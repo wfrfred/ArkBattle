@@ -64,7 +64,7 @@ consume 按完整指定数额消费，允许负余量，不自动结束；check 
 
 ammoReplenished 仅通知普通补弹的正实际增量，保存 requested、实际量和前后快照；grant 不派发该通知。嵌套业务不重算已经确定的报告。
 
-具体行动决定消费节点。[弹药行动组合器](action.md#8-普通攻击释放-hook-与移动)在启动时采样 Activation Ref，在自己的 afterOutput 消费／检查；旧行动不能消费新激活。取消本身不推导消费或返还。AMMO 是预算模型，不是全部“弹药类技能”加成资格。
+具体行动决定消费节点。[弹药行动组合器](action.md#8-普通攻击释放-hook-与移动)在启动时采样 Activation Ref，由具体消费时点决定 RELEASE 或 AFTER_OUTPUT；消费后即使行动中断也检查同轮耗尽，末弹输出与耗尽结束分离。旧行动不能消费新激活，取消本身不推导消费或返还。AMMO 是预算模型，不是全部“弹药类技能”加成资格。
 
 ## 4. Restriction、程序与 Hook
 

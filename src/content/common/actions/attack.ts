@@ -41,6 +41,7 @@ export interface Definition<
     ) => Result<readonly Ref<Unit>[]>;
     readonly output: ExecutionCallback<P, State<E>, H>;
     readonly onStart?: ExecutionCallback<P, State<E>, H>;
+    readonly onRelease?: ExecutionCallback<P, State<E>, H>;
     readonly afterOutput?: ExecutionCallback<P, State<E>, H>;
     readonly onEnd?: ActionDefinition<P, State<E>, H>["onEnd"];
 }
@@ -243,6 +244,18 @@ export function createWithState<P extends object, E extends object, H extends ob
                     });
 
                     return actions.cancel(battle, identity, "INTERRUPTED");
+                }
+
+                // The release program runs after permission and before the released notification.
+                if (definition.onRelease !== undefined) {
+                    battle = definition.onRelease(battle, host, current, action);
+                    const released = identity.get(battle);
+                    if (released?.lifecycle !== "ACTIVE") {
+                        return battle;
+                    }
+                    if (!isSourceActive(battle, host)) {
+                        return actions.cancel(battle, identity, "SOURCE_ABSENT");
+                    }
                 }
 
                 battle = appendEvents(battle, [
