@@ -1,4 +1,4 @@
-import type { State as BattleState } from "../../core/battle/state.js";
+import type { State as BattleState } from "../../core/battle/index.js";
 import type { Ref } from "../../core/common/ref.js";
 import * as targeting from "../../core/battle/targeting/index.js";
 import * as units from "../../core/unit/index.js";

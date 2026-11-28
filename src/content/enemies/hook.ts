@@ -1,4 +1,4 @@
-import type { Result, State as BattleState } from "../../core/battle/state.js";
+import type { Result, State as BattleState } from "../../core/battle/index.js";
 import { Vec2 } from "../../core/common/vector.js";
 import { hasAction, hasExecution } from "../../core/unit/capability/action/index.js";
 import { fromVector, hasFacing, turn } from "../../core/unit/capability/facing/index.js";

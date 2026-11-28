@@ -12,7 +12,7 @@ import { blockable, type Blocker } from "../../core/unit/capability/blocking/ind
 import { fromTiles } from "../../core/geometry/range.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { topK } from "../../core/common/collection/order.js";
-import type { State as BattleState } from "../../core/battle/state.js";
+import type { State as BattleState } from "../../core/battle/index.js";
 
 export const inDefaultCategory = targeting.inCategories(["DEFAULT"]);
 

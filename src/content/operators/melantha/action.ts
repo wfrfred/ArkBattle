@@ -9,7 +9,7 @@ import type { Classification } from "../../../core/unit/capability/classificatio
 import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";
 import type { Offense } from "../../../core/unit/capability/offense/index.js";
 import type { TilePosition } from "../../../core/geometry/coordinate.js";
-import type { State as BattleState } from "../../../core/battle/state.js";
+import type { State as BattleState } from "../../../core/battle/index.js";
 
 export interface State {
     readonly inSession: boolean;

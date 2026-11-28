@@ -41,6 +41,7 @@ import { sort } from "../../../core/common/collection/order.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
 
 import { createRng } from "../../../core/common/rng.js";
+import { replaceIn } from "../../../core/common/object.js";
 import { stun } from "../../../core/effects/control.js";
 import { install } from "../../../core/effect/index.js";
 import { healSelf } from "./common.js";
@@ -195,7 +196,7 @@ export function createSkill({
                 state = applyDamage(request, calculateDamage(state, request, null), null).state;
                 const rng = createRng(state.execution.rngState);
                 const applyStun = rng.chance(stunChance);
-                state = { ...state, execution: { ...state.execution, rngState: rng.state() } };
+                state = replaceIn(state, ["execution", "rngState"], rng.state());
                 const survivor = unitRef(target).get(state);
                 if (applyStun && survivor !== undefined) {
                     state = install(state, unitRef(survivor), stun, {
