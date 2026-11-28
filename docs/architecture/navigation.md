@@ -56,7 +56,7 @@ type Destination =
     | { readonly type: "EXIT"; readonly position: TilePosition; readonly requireFinish: boolean };
 ```
 
-MOVE 表达抵达后留场的持续路线终点；EXIT 表达 Main 的自然出口；null 表达没有固定的最终目标。Data 将普通原始路线转换为 EXIT，Content／Meta 按实际内容与模式构造 MOVE 或无固定终点的 Plan。卫戍登记时禁止自然退出的路线使用 MOVE，不另建运行期 canExit。关卡通用 END Marker 不赋予 Unit 退出资格。
+MOVE 表达抵达后留场的持续路线终点；EXIT 表达 Main 的自然出口；null 表达没有固定的最终目标。Content 关卡路线转换默认使用 EXIT，Content／Meta 按实际内容与模式构造 MOVE 或无固定终点的 Plan。卫戍登记时禁止自然退出的路线使用 MOVE，不另建运行期 canExit。关卡通用 END Marker 不赋予 Unit 退出资格。
 
 Context 保存 Plan、offset、index、已进入的 current 和有效的不可达政策。每个 Context 各有独立 Ref，Ref 持有宿主引用，并在宿主中按 Ref 对象身份读取对应 Context。更新和移除使用对应 Context 的 Ref。
 
@@ -78,7 +78,7 @@ Route State 保存 `main: Context`、`alternative: Context | null`、`overrides:
 | GOTO | 跳转并按进入语义重建目标指令。 |
 | DISAPPEAR／APPEAR | 同步执行消失或固定位置出现。 |
 
-Plan 使用完整 Checkpoint 联合；ActiveCheckpoint 从中提取 MOVE／WAIT／TRACE，只有这三类指令可保存在 current。GOTO／DISAPPEAR／APPEAR 即时消费，不写入 current。随机 MOVE 每次进入按各轴半宽独立采样，current 保留样本，Plan 保留原配置；固定 MOVE／APPEAR 使用固定偏移。GOTO 重新进入会重建 WAIT 和随机样本。原生巡逻段在 Data 编译为显式 MOVE／GOTO，不复制有限路线或把每点编译成自循环。
+Plan 使用完整 Checkpoint 联合；ActiveCheckpoint 从中提取 MOVE／WAIT／TRACE，只有这三类指令可保存在 current。GOTO／DISAPPEAR／APPEAR 即时消费，不写入 current。随机 MOVE 每次进入按各轴半宽独立采样，current 保留样本，Plan 保留原配置；固定 MOVE／APPEAR 使用固定偏移。GOTO 重新进入会重建 WAIT 和随机样本。原生巡逻段在 Content 关卡路线转换中编译为显式 MOVE／GOTO，不复制有限路线或把每点编译成自循环。
 
 #### WAIT
 
@@ -108,7 +108,7 @@ APPEAR／DISAPPEAR 先提交已消费的指令进度，再执行跨领域操作�
 
 reassign 保留身份、offset 和执行政策，绑定新 Plan 并从指定索引重建当前执行；不提供编辑 Plan 后保留旧 current 的隐式索引映射。skipWait 与 setTraceTarget 各修改自己的事实。除创建和推进完整业务外，写入通过 Route Change 组合发布。
 
-思旧已核关卡中用于取路线的 Branch 均为单 Phase、单 SPAWN，且未见同名分支实际执行出怪。Data 可绑定对应 Plan，Content 用 reassign 更新路线；只有发现同一游标同时用于取路线与触发出怪的实际样本时，才重新审查独立消费 Branch Phase 的需求。[原生证据](../research/cases/31-route-operations-and-state.md)
+思旧已核关卡中用于取路线的 Branch 均为单 Phase、单 SPAWN，且未见同名分支实际执行出怪。Content 可绑定对应 Plan，Content 用 reassign 更新路线；只有发现同一游标同时用于取路线与触发出怪的实际样本时，才重新审查独立消费 Branch Phase 的需求。[原生证据](../research/cases/31-route-operations-and-state.md)
 
 ### 运动目标与 Main 出口
 
@@ -134,7 +134,7 @@ Main 的 destination 必须为 EXIT 且实际抵达其位置（含 Main.offset�
 
 ## Locomotion
 
-Locomotion 保存历史 velocity、当前 mode（WALK／FLY）、target（`MovementTarget | null`）、speed 的 [Attribute](attribute.md) State 与移动限制。Initial 必须提供 mode，初始 target 为 null。目标和运动方式分别以 `setTarget`、`setMode` Change 修改，目标一经设置持续到下一次修改；真实位置归 Unit。无 Route 的自主移动单位也可直接设置目标。速度及范围使用格／Tick，普通内容将0.1格／秒转换为默认下限；半身宽独立于 Hitbox。Data 将 steeringFactor 除以 Tick 率、maxSteeringForce 除以 Tick 率平方，内容绑定运动配置。
+Locomotion 保存历史 velocity、当前 mode（WALK／FLY）、target（`MovementTarget | null`）、speed 的 [Attribute](attribute.md) State 与移动限制。Initial 必须提供 mode，初始 target 为 null。目标和运动方式分别以 `setTarget`、`setMode` Change 修改，目标一经设置持续到下一次修改；真实位置归 Unit。无 Route 的自主移动单位也可直接设置目标。速度及范围使用格／Tick，普通内容将0.1格／秒转换为默认下限；半身宽独立于 Hitbox。具体 Content 声明转换后的固定运动配置，steeringFactor 除以 Tick 率、maxSteeringForce 除以 Tick 率平方。
 
 ### 关键语义
 

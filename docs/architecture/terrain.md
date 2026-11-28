@@ -10,7 +10,7 @@ Terrain 在构造入口建立 Definition 与逐格 params 配对，不列举全�
 
 高度、可部署类型、通行类型与 allowsBlocking 是不同事实。显式 tile_blockable 优先决定初始阻挡许可，无配置才按原始高地回退；Blocking 消费当前许可，不用当前 elevation 再否决显式允许。相关原生依据见[地形研究](../research/03-space-units-and-mechanisms.md)。
 
-siteCondition 是单个条件身份或 null，null 不等于普通场地条件。Content 部署限制判断是否支持；Data 将原始位值转换为 normal／deepsea／tide／night／brokenWalkway。后者目前仅接场地许可，完整步道切换和坠落尚未接入。
+siteCondition 是单个条件身份或 null，null 不等于普通场地条件。Content 部署限制判断是否支持；Content 关卡装配将原始位值转换为 normal／deepsea／tide／night／brokenWalkway。后者目前仅接场地许可，完整步道切换和坠落尚未接入。
 
 ## 地形控制器
 

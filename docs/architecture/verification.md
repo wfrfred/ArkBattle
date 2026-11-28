@@ -181,24 +181,23 @@
 | [Event · 类型归属与收集](event.md#类型归属与收集) | [四种成功结算输出实际变化，HP 取消输出零而 EP 损伤取消无输出，下一 Tick 清空而旧状态仍可读](../../test/core/event.test.js#L20) |
 | [Event · 输出时点与业务独立](event.md#输出时点与业务独立) | [爆发保留发生时位置，Tick 内后续移动和死亡不会改写历史 Event](../../test/core/event.test.js#L80) |
 
-## Data 与单位内容
+## 静态资料、关卡与单位内容
 
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
-| [Data · 业务输入](data.md#业务输入) | [实际场景中的沼泽与深水控制器被绑定为无宿主 Effect，所选真实技能黑板提供各自地形参数](../../test/data/level/predefined.test.js#L103) |
+| [Content · 关卡装配](content.md#关卡装配) | [标准关卡按编队生成可部署手牌、创建可见预置和选定敌人出生，初始化部署及生命资源；不解释未选中的预置、Action 或地块 Prefab，明确拒绝当前 rune](../../test/content/level/create.test.js#L16) |
+| [Data · 业务输入](data.md#业务输入) | [实际场景中的沼泽与深水控制器被绑定为无宿主 Effect，所选真实技能黑板提供各自地形参数](../../test/content/level/predefined.test.js#L91) |
 | [Action · 8. 普通攻击、释放 Hook 与移动](action.md#8-普通攻击释放-hook-与移动) | [作者帧换算保留 Begin 与连续小数，负上限按无限制规范化](../../test/content/actions/timing.test.js#L12) |
-| [Data · 共享读取与换算](data.md#共享读取与换算) | [预置个体指定技能级别并覆盖黑板时，实际场景参数使用覆盖值](../../test/data/level/predefined.test.js#L122) |
-| [Data · 干员静态资料](data.md#干员静态资料) | [按角色身份连接组织标签、养成、范围与选定技能数据，解析结果可组装 Unit Definition，转换范围并保留技能费用和黑板](../../test/data/unit/operator.test.js#L43)<br>[完整原表保留未消费原始行和模式候选，常规内容只解释本次选中数据](../../test/data/unit/operator.test.js#L67)<br>[阶段成长保留连续基础间隔，只对整数属性舍入，并拒绝越过定级上限](../../test/data/unit/operator.test.js#L112)<br>[界面潜能映射累积原表等级，同一份潜能同时影响基础修正与可用天赋候选](../../test/data/unit/operator.test.js#L120)<br>[信赖独立插值和舍入后叠加，超过 100% 与 100% 战斗属性一致](../../test/data/unit/operator.test.js#L134)<br>[实际技能按解锁与专精门槛选择，校验跨表身份，专精后读取新的费用和倍率](../../test/data/unit/operator.test.js#L148)<br>[同个精英阶段内可以跨级更换天赋候选，天赋额外攻击不写进基础攻击属性](../../test/data/unit/operator.test.js#L161)<br>[模组各阶段用各自总属性并检查信赖、等级、归属，替换候选仍受潜能和所选模组身份约束](../../test/data/unit/operator.test.js#L170)<br>[模组的纯数据槽覆盖或追加天赋时保留原生身份和字符串黑板](../../test/data/unit/operator.test.js#L192) |
-| [Data · 敌人静态资料](data.md#敌人静态资料) | [猎狗绑定确认的固定运动配置，解析属性进入回血、位阶和元素绑定；拒绝未支持的 Prefab、运动方式及眩晕免疫](../../test/content/enemies.test.js#L77)<br>[等级继承与关卡覆盖逐字段依 m_defined 合并，显式零扣血量及标签、位阶、回血规范化](../../test/data/unit/enemy.test.js#L17)<br>[基础、选中等级和关卡原始层分别保留技能、天赋及共享 SP，同层普通属性仍正常读取](../../test/data/unit/enemy.test.js#L51) |
-| [Data · 静态配置与数值](data.md#静态配置与数值) | [真实预置保留别名、隐藏和登记坐标，具体装置声明固定分类、战斗筛选标签及受选类别，并读取可变的角色组织标签、生命、回血与嘲讽](../../test/data/level/predefined.test.js#L34)<br>[未选中潜能的未支持公式不影响通常装配，选中才在内容配置入口拒绝](../../test/data/unit/operator.test.js#L212)<br>[标签转换保留大小写和首次出现顺序，重复项去除，缺源和无效成员在入口拒绝](../../test/data/unit/tags.test.js#L6) |
-| [Data · 当前支持边界](data.md#当前支持边界) | [原生叠层解析分别保存总层上限、生效层、满层续期、到期清理和样本选项](../../test/data/effect.test.js#L19)<br>[修正公式、属性标识规范化，仍保留黑板和原属性延后采样标记](../../test/data/effect.test.js#L41) |
-| [Elemental · 1. 能力与定义](elemental.md#1-能力与定义) | [原生字符串 ANGER 与数值 5 都规范成统一运行类型 MANIA](../../test/data/effect.test.js#L14) |
-| [Navigation · Checkpoint 与进入](navigation.md#checkpoint-与进入) | [原始运动方式独立于 Plan 保存，原生巡逻解析成 MOVE 与 GOTO，四类 WAIT 各保留其时间基准并换算为 Tick；普通原始终点转换为 EXIT 并保留完成要求，无终点转换为 null](../../test/data/level/route-schedule.test.js#L55) |
-| [Navigation · 施力入口](navigation.md#施力入口) | [关卡可设推击倍率，显式零不会被默认值覆盖](../../test/data/level/route-schedule.test.js#L79) |
-| [Schedule · 静态计划](schedule.md#静态计划) | [主线加权组先选 Action，按原顺序展开选中组的 count/interval、传递运动方式、独立计数资格和无害扣血量，预处理拒绝不支持的 Pack](../../test/data/level/route-schedule.test.js#L105) |
-| [Data · 路线静态资料](data.md#路线静态资料) | [真实 dragon Branch 的敌人未定义扣血量时使用原生默认值 1，不受 Branch 计数资格影响](../../test/data/level/route-schedule.test.js#L86) |
-| [Schedule · Branch 抽选与同步重入](schedule.md#branch-抽选与同步重入) | [Branch 保持完整候选组和来源顺序，把抽选和随机状态消耗留给 Runtime](../../test/data/level/route-schedule.test.js#L132) |
-| [Schedule · 等待关系与生命周期](schedule.md#等待关系与生命周期) | [关卡 Action 与敌人数据库的统计豁免转换为独立的出生资格和 Wait，普通计数与等待及实际离场相互区分；未计数敌人仍按关卡覆写的损失量扣血](../../test/data/level/route-schedule.test.js#L150) |
+| [Data · 共享读取与换算](data.md#共享读取与换算) | [预置个体指定技能级别并覆盖黑板时，实际场景参数使用覆盖值](../../test/content/level/predefined.test.js#L112) |
+| [Data · 干员静态资料](data.md#干员静态资料) | [按角色身份连接组织标签、养成、范围与选定技能数据，解析结果可组装 Unit Definition，转换范围并保留技能费用和黑板](../../test/content/operators/parameters.test.js#L43)<br>[完整原表保留未消费原始行和模式候选，常规内容只解释本次选中数据](../../test/content/operators/parameters.test.js#L67)<br>[阶段成长保留连续基础间隔，只对整数属性舍入，并拒绝越过定级上限](../../test/content/operators/parameters.test.js#L112)<br>[界面潜能映射累积原表等级，同一份潜能同时影响基础修正与可用天赋候选](../../test/content/operators/parameters.test.js#L120)<br>[信赖独立插值和舍入后叠加，超过 100% 与 100% 战斗属性一致](../../test/content/operators/parameters.test.js#L134)<br>[实际技能按解锁与专精门槛选择，校验跨表身份，专精后读取新的费用和倍率](../../test/content/operators/parameters.test.js#L148)<br>[同个精英阶段内可以跨级更换天赋候选，天赋额外攻击不写进基础攻击属性](../../test/content/operators/parameters.test.js#L161)<br>[模组各阶段用各自总属性并检查信赖、等级、归属，替换候选仍受潜能和所选模组身份约束](../../test/content/operators/parameters.test.js#L170)<br>[模组的纯数据槽覆盖或追加天赋时保留原生身份和字符串黑板](../../test/content/operators/parameters.test.js#L192) |
+| [Data · 敌人静态资料](data.md#敌人静态资料) | [猎狗绑定确认的固定运动配置，解析属性进入回血、位阶和元素绑定；拒绝未支持的 Prefab、运动方式及眩晕免疫](../../test/content/enemies.test.js#L77)<br>[等级继承与关卡覆盖逐字段依 m_defined 合并，显式零扣血量及标签、位阶、回血规范化](../../test/content/enemies/parameters.test.js#L17)<br>[基础、选中等级和关卡原始层分别保留技能、天赋及共享 SP，同层普通属性仍正常读取](../../test/content/enemies/parameters.test.js#L51) |
+| [Data · 静态配置与数值](data.md#静态配置与数值) | [真实预置保留别名、隐藏和登记坐标，具体装置声明固定分类、战斗筛选标签及受选类别，并读取可变的角色组织标签、生命、回血与嘲讽](../../test/content/level/predefined.test.js#L27)<br>[未选中潜能的未支持公式不影响通常装配，选中才在内容配置入口拒绝](../../test/content/operators/parameters.test.js#L212)<br>[标签转换保留大小写和首次出现顺序，重复项去除，缺源和无效成员在入口拒绝](../../test/content/common/tags.test.js#L6) |
+| [Navigation · Checkpoint 与进入](navigation.md#checkpoint-与进入) | [原始运动方式独立于 Plan 保存，原生巡逻解析成 MOVE 与 GOTO，四类 WAIT 各保留其时间基准并换算为 Tick；普通原始终点转换为 EXIT 并保留完成要求，无终点转换为 null](../../test/content/level/route-schedule.test.js#L55) |
+| [Navigation · 施力入口](navigation.md#施力入口) | [关卡可设推击倍率，显式零不会被默认值覆盖](../../test/content/level/create.test.js#L16) |
+| [Schedule · 静态计划](schedule.md#静态计划) | [主线加权组先选 Action，按原顺序展开选中组的 count/interval、传递运动方式、独立计数资格和无害扣血量，预处理拒绝不支持的 Pack](../../test/content/level/route-schedule.test.js#L99) |
+| [Data · 路线静态资料](data.md#路线静态资料) | [真实 dragon Branch 的敌人未定义扣血量时使用原生默认值 1，不受 Branch 计数资格影响](../../test/content/level/route-schedule.test.js#L79) |
+| [Schedule · Branch 抽选与同步重入](schedule.md#branch-抽选与同步重入) | [Branch 保持完整候选组和来源顺序，把抽选和随机状态消耗留给 Runtime](../../test/content/level/route-schedule.test.js#L153) |
+| [Schedule · 等待关系与生命周期](schedule.md#等待关系与生命周期) | [关卡 Action 与敌人数据库的统计豁免转换为独立的出生资格和 Wait，普通计数与等待及实际离场相互区分；未计数敌人仍按关卡覆写的损失量扣血](../../test/content/level/route-schedule.test.js#L171) |
 | [Action · 8. 普通攻击、释放 Hook 与移动](action.md#8-普通攻击释放-hook-与移动) | [弩手按固定作者事件释放、弹箭以已确认速度到达才造成伤害，恢复期间继续停步并在结束后恢复路线，注册攻击方式汇总 ALL](../../test/content/enemies.test.js#L187)<br>[首次攻击等待 Begin，连续攻击跳过，目标间断或中止后的下一轮恢复 Begin](../../test/content/operators/melantha.test.js#L66) |
 | [Content · Core 标准机制与 Content 共享工厂](content.md#core-标准机制与-content-共享工厂) | [登场面向读取首检查点执行完的最新位置及后继移动目标](../../test/content/enemies.test.js#L107)<br>[真实弩手近远模式切换不覆盖对方冷却，分别按自己 ready 时间再次输出](../../test/content/enemies.test.js#L228) |
 | [Targeting · 调用业务](targeting.md#调用业务) | [猎狗可攻击真正阻挡自己的隐匿目标，命中仍尊重无敌](../../test/content/enemies.test.js#L134)<br>[弩手近战绑定实际阻挡关系，未阻挡时使用远程选择且仍受远程默认限制](../../test/content/enemies.test.js#L153)<br>[玫兰莎即使建立阻挡也保持普通攻击的隐匿资格](../../test/content/operators/melantha.test.js#L57) |

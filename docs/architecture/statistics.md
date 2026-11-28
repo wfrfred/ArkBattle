@@ -11,7 +11,7 @@
 | `killed` | 已按普通击杀口径结算的数量，不一定对应真实死亡。 |
 | `pending` | 以稳定 `Ref<Unit>` 为键，记录尚未结算的个体及其 Policy。 |
 
-`Battle.initialize` 在 Data 完成主 Wave 的选择与数量展开之后，遍历主 Wave 的 Fragment 条目，计算 `statistics !== null` 的 Spawn 数量，传给 Statistics.initialize。不计初始 Unit、Operation 或 Branch，也不由 Wait 反推；调用方不重复提供总数。运行期登记和结算不改变它，目前不提供独立增量操作。`finished` 和 `killed` 初始为零。派生的剩余数可由消费者计算 `total - finished`，不保存额外字段，也不根据计划总数拒绝或裁剪实际结算。
+`Battle.initialize` 在关卡装配完成主 Wave 的选择与数量展开之后，遍历主 Wave 的 Fragment 条目，计算 `statistics !== null` 的 Spawn 数量，传给 Statistics.initialize。不计初始 Unit、Operation 或 Branch，也不由 Wait 反推；调用方不重复提供总数。运行期登记和结算不改变它，目前不提供独立增量操作。`finished` 和 `killed` 初始为零。派生的剩余数可由消费者计算 `total - finished`，不保存额外字段，也不根据计划总数拒绝或裁剪实际结算。
 
 ## 资格与登记
 

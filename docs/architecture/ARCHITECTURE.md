@@ -1,6 +1,6 @@
 # ArkBattle 架构
 
-ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完整状态；Content 定义具体机制；Data 转换静态资料。卫戍协议是当前重点玩法，不是 Core 的语义边界。生息演算、保全派驻等特殊模式及船运寻路暂不支持。
+ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完整状态；Content 定义具体机制；Data 提供原始资料读取与通用格式转换。卫戍协议是当前重点玩法，不是 Core 的语义边界。生息演算、保全派驻等特殊模式及船运寻路暂不支持。
 
 本文说明整体边界和调度；领域契约由[专题文档](README.md)维护，原生依据见 [Research](../research/00-INDEX.md)。
 
@@ -14,13 +14,13 @@ ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完�
 
 | 层次 | 输入 | 输出与职责 |
 | --- | --- | --- |
-| Data | 原始资料、本次静态配置 | 原表读取、静态数据转换与初始地图 |
-| Content | 原始资料和转换后的静态数据 | 完整 Definition，包括回调和初始化程序 |
+| Data | 原始资料 | 原表读取、通用格式校验、选择、覆写和转换 |
+| Content | 原始资料、本次静态配置 | 具体内容参数、完整 Definition（包括回调和初始化程序）及关卡 Battle.Input |
 | Core 初始化 | Definition、Initial | 初始 State |
 | Core 推进 | 当前 State、命令 | 下一 State 及本次业务报告、UI 事件 |
 | 外部调用者 | 战斗输入与 Core 返回值 | 驱动、胜负、得分、Meta、I/O 与展示 |
 
-Data 按 [Unit、Skill、Action、Effect、Level](data.md)组织。调用已有工厂绑定静态参数不改变其转换职责；具体行为程序由 Content 或 Core 标准实现提供。内容私有数据随实例保存在 Core State 中，Content 模块不另存运行态。
+[Unit、Skill、Action、Effect、Level](data.md) 是静态输入主题，不是 Data 的目录。Data 不依赖 Content；具体业务字段由所属 Content 解释，关卡由 Content 装配。具体行为程序由 Content 或 Core 标准实现提供。内容私有数据随实例保存在 Core State 中，Content 模块不另存运行态。
 
 ## Meta 与 ArkBattle
 

@@ -18,8 +18,7 @@
 test/
 ├── common/     # 通用算法、容器与惰性查询
 ├── core/       # Core 领域与公共执行契约
-├── data/       # 静态转换及其产物
-├── content/    # 具体角色、装置、弹道与地形行为
+├── content/    # 静态参数、关卡与具体角色、装置、弹道和地形
 ├── fixtures/   # 原始资料样本
 └── helpers/    # 合法场景构造与实际操作组合
 ```
@@ -49,8 +48,8 @@ test/
 | [Targeting／Targetable](../docs/architecture/targeting.md)、[Presence](../docs/architecture/presence.md) | [eligibility](core/targeting/eligibility.test.js)、[targetable](core/targeting/targetable.test.js)、[presence](core/presence.test.js) |
 | [Blocking](../docs/architecture/blocking.md)、[Occupancy](../docs/architecture/occupancy.md)、[Deployment](../docs/architecture/deployment.md) | [blocking](core/blocking.test.js)、[occupancy](core/occupancy.test.js)、[deployment](core/deployment.test.js) |
 | [Projectile](../docs/architecture/projectile.md)、[Event](../docs/architecture/event.md) | [projectile](core/projectile.test.js)、[event](core/event.test.js) |
-| [单位配置解析](../docs/architecture/data.md) · [Content 接入](../docs/architecture/content.md) | [operator](data/unit/operator.test.js)、[enemy](data/unit/enemy.test.js)、[tags](data/unit/tags.test.js) |
-| [Data：Effect 与关卡](../docs/architecture/data.md) | [effect](data/effect.test.js)、[route／schedule](data/level/route-schedule.test.js)、[predefined](data/level/predefined.test.js) |
+| [单位配置解析](../docs/architecture/data.md) · [Content 接入](../docs/architecture/content.md) | [operator](content/operators/parameters.test.js)、[enemy](content/enemies/parameters.test.js)、[tags](content/common/tags.test.js) |
+| [Content：关卡装配](../docs/architecture/content.md#关卡装配) · [静态资料](../docs/architecture/data.md) | [create](content/level/create.test.js)、[route／schedule](content/level/route-schedule.test.js)、[predefined](content/level/predefined.test.js) |
 | [Content：行动与角色](../docs/architecture/content.md) | [attack](content/actions/attack.test.js)、[timing](content/actions/timing.test.js)、[enemies](content/enemies.test.js)、[Melantha](content/operators/melantha.test.js)、[Mudrock](content/operators/mudrock.test.js) |
 | [Content：装置、弹道与地形](../docs/architecture/content.md) | [tiles](content/devices/tiles.test.js)、[shooting-platform](content/devices/shooting-platform.test.js)、[arrow](content/projectiles/arrow.test.js)、[terrain](content/terrain.test.js) |
 
@@ -58,6 +57,6 @@ test/
 
 ## 运行
 
-`npm test` 先编译，再递归执行 test 下的全部 `*.test.js`，包含上述四类套件，不执行 fixtures 和 helpers。`npm run check` 检查 lint、源码格式和类型。
+`npm test` 先编译，再递归执行 test 下的全部 `*.test.js`，包含上述三类套件，不执行 fixtures 和 helpers。`npm run check` 检查 lint、源码格式和类型。
 
 局部修改先运行受影响套件，例如 `node --test test/core/vitality.test.js`；JS 测试从 dist 导入，定向执行前先 build。跨领域整理后运行完整检查。

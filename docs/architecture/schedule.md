@@ -6,9 +6,9 @@ Schedule 推进主 Wave 和 Branch 的战斗操作，管理出生 Unit 的波次
 
 Definition 包含主 Waves 与按名称查找的 Branches。Wave 提供前延迟、后延迟、可空最大等待和 Fragment 序列。Fragment 提供前延迟与 Entry 序列。Branch 的每个 Phase 提供前延迟，允许混排确定 Entry 与按权重抽选的整组 Entry。
 
-Entry 可以是 Spawn 或 Operation。Spawn 描述一次出生，包含完整 UnitDefinition、本次 Route Plan、Locomotion mode、固定 offset、随机半宽 randomRange、前延迟后的 atTick、Wait、可空统计资格 statistics 和出口扣血量 lifePointLoss。主线 count／interval 与随机组在 Data 预处理为确定序列，Branch 随执行抽选。
+Entry 可以是 Spawn 或 Operation。Spawn 描述一次出生，包含完整 UnitDefinition、本次 Route Plan、Locomotion mode、固定 offset、随机半宽 randomRange、前延迟后的 atTick、Wait、可空统计资格 statistics 和出口扣血量 lifePointLoss。主线 count／interval 与随机组在 Content 关卡装配中预处理为确定序列，Branch 随执行抽选。
 
-Operation 包含相对时刻 `atTick` 和 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Data 的 `compileSpawnSchedule` 负责出怪转换，其他操作由关卡组装。
+Operation 包含相对时刻 `atTick` 和 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Content 的 `compileSpawnSchedule` 负责出怪转换，其他操作由关卡组装。
 
 普通 Spawn 的定义必须有 Route 及其依赖 Locomotion，可选择 Facing 等其他能力；不支持 Occupancy／Deployable，因为出生不提供登记地块。创建同时提供 Route 的 Plan／offset、Locomotion 的 mode 和 Facing 的 RIGHT 初值；未声明 Facing 时按通用规则忽略额外已知输入。Plan 与实例偏移独立于共享 UnitDefinition，具体类型见 [schedule/index.ts](../../src/core/battle/schedule/index.ts)。
 
@@ -56,7 +56,7 @@ Route 在实际初始化时取得主线时间快照，登记后的 entered 同�
 
 PRE_DELAY → 各 FRAGMENT → WAITING → POST_DELAY → 下一 Wave／COMPLETED。
 
-一次 advance 推进至未来条目、待重试的操作、阶段延迟、未解除的 Wave 等待或主线结束。Fragment 完成表示所有条目执行完，空 Fragment 立即完成。Unit 离场等待由 WAITING 处理，只看 wave 集合。
+一次 advance 推进至未来条目、待重试的操作、阶段延迟、未解除的 Wave 等待或主线结束。Fragment 完成表示所有条目执行完，空 Fragment 立即完成。当前关卡转换保留既有项目策略：整个主 Fragment 等待其所有计划条目完成，不按原生 blockFragment 字段细分动作等待；这并非原生回调机制的完整复现。Unit 离场等待由 WAITING 处理，只看 wave 集合。
 
 常规主线每 Tick 推进一次。同步操作和 Hook 返回后从最新 BattleState 继续剩余条目。
 
@@ -68,7 +68,7 @@ Operation 或 entered 钩子触发同一 Branch 时，会看到已发布的索�
 
 triggerBranch 处理新实例触发 Tick 的到期项。常规 advance 只推进 startTick 早于本 Tick 的已有实例，各一次。
 
-Data 当前支持无 Pack 的加权组：主线先选 Action 再按原序展开，Branch 要求组候选连续。交错组与 Pack 关联明确报不支持；Core 只执行转换后的序列和整组候选。
+Content 关卡装配当前支持无 Pack 的加权组：主线先选 Action 再按原序展开，Branch 要求组候选连续。交错组与 Pack 关联明确报不支持；Core 只执行转换后的序列和整组候选。
 
 ## Route 的主流程时间上下文
 
@@ -88,7 +88,7 @@ Branch 出生也使用实际出生时的主线时基，不用 Phase 时间。Rou
 
 项目简化：原生普通路径启用 `useRecycleToFinishScheduler` 时，死亡销毁释放波次等待，对象池回收才释放终局等待，已核主线 0-1 普通敌人默认回收预算为 1 秒，因此终局等待可能晚于死亡解除。项目不模拟这段回收等待；完整离场同步解除两种等待，无需另存待回收实例或延迟 Branch。终局表现时序由外部决定。[原生证据](../research/evidence/scheduler-recycle-config-20261122/README.md)
 
-Data 合并 Action／Enemy 的 notCountInTotal 后，按以下优先级转换：不计数或不受 Scheduler 管理为 NONE；否则 dontBlockWave 或 Branch 默认豁免为 FINAL；其余 WAVE。forceBlockWaveInBranch 只取消 Branch 默认豁免，不能压过前述 NONE 或 dontBlockWave。Core 不再从出生位置猜默认政策。
+Content 关卡装配合并 Action／Enemy 的 notCountInTotal 后，按以下优先级转换：不计数或不受 Scheduler 管理为 NONE；否则 dontBlockWave 或 Branch 默认豁免为 FINAL；其余 WAVE。forceBlockWaveInBranch 只取消 Branch 默认豁免，不能压过前述 NONE 或 dontBlockWave。Core 不再从出生位置猜默认政策。
 
 ## 领域边界
 

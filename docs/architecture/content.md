@@ -1,10 +1,10 @@
 # 内容接入
 
-Core 提供通用机制并保存模拟状态，Content 解释具体内容的静态配置并提供行为，Data 负责静态资料的通用读取和关卡转换。结构以可观察玩法语义为依据，不照搬原生类和字段布局。
+Core 提供通用机制并保存模拟状态，Content 解释具体内容的静态配置并提供行为，Data 负责静态资料的通用读取和格式转换。结构以可观察玩法语义为依据，不照搬原生类和字段布局。
 
 ## 数据与行为
 
-[Data](data.md)提供原表、通用读取、等级层选择、覆写和换算等工具，并进行关卡转换；具体单位的 Content 解析自身需要的参数，通过 ESM 明确组合 Capability、Effect、Hook 和 Action，提供完整 Definition。Core 使用 Definition／Initial 创建和推进实例。
+[Data](data.md)提供原表、通用读取、等级层选择、覆写和换算等工具，不选择具体内容或装配关卡；具体单位的 Content 解析自身需要的参数，通过 ESM 明确组合 Capability、Effect、Hook 和 Action，提供完整 Definition。Core 使用 Definition／Initial 创建和推进实例。
 
 Unit Definition 保存实际消费者读取的配置。具体单位先通过 `resolve` 读取资料与本次配置得到 `Parameters`，再用 `create(parameters)` 组装完整 Unit Definition。已经确认的固定行为和配置直接在对应 Content 中声明，不作为场景必须传入的数据。行动配置集中在 `action.definitions`。
 
@@ -12,11 +12,25 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ## 内容目录与共享规则
 
-具体内容按所属业务组织，共享程序按功能组织。关卡装配提供可以独立调用的地图、路线、调度和预置装配程序，标准关卡只是一种组合方式；调用者可选择路线终点、开场预置和本场效果。普通实体不依赖特定玩法。模式专属装备、盟约等行为也可由外部 Meta 使用 Core 和 Content 接口提供，不要求 ArkBattle 识别该模式的资料或规则。
+具体内容按所属业务组织，共享程序按功能组织。`content/level/` 提供可独立调用的地图、路线、调度和预置装配程序，标准关卡只是一种组合方式；调用者可选择路线终点、开场预置和本场效果。详见[关卡装配](#关卡装配)。普通实体不依赖特定玩法。模式专属装备、盟约等行为也可由外部 Meta 使用 Core 和 Content 接口提供，不要求 ArkBattle 识别该模式的资料或规则。
+
+### 关卡装配
+
+关卡转换按用途组织，不为原生关卡配置另建完整中间模型。以下入口直接消费原始资料并产出实际所需的 Core 输入：
+
+| 文件 | 入口及职责 |
+| --- | --- |
+| [map.ts](../../src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数及原始地块 Prefab 提取结果，仅解释命中地图地块身份的 Prefab。调用者可用 consumeTileBlackboard 处理额外黑板字段；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
+| [route.ts](../../src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
+| [schedule.ts](../../src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
+| [predefined.ts](../../src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT／MIRE／DEEPSEA 专属创建输入。 |
+| [create.ts](../../src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input，而不是运行 Battle。 |
+
+`createLevel` 的 Sources 包含 tables、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 roster（角色 id 及养成、技能配置）、schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。标准组合按已接入角色身份直接派发，不要求注册表或通用 Profile。它为编队组装手牌，选择非隐藏预置，绑定地形效果，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）；未选中的隐藏预置、出怪及未使用地块 Prefab 不解释。未选择的 optionalRunes／hardPredefines 和纯展示资料同样不进入标准组合。非空的当前 runes、globalBuffs、预置卡牌、地块定位限制和干员排除名单明确拒绝，其他已知不支持的战斗选项按入口校验拒绝。maxPlayTime 不是 Core 自动停止条件，由外部调用者负责终局裁决。
 
 ### 单位内容的归属
 
-`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。跨类别共享的程序按功能放在 `content/common/`，当前包括 `actions/` 和 `projectiles/`；仅供同一类别复用的养成、能力装配和索敌留在该类别内。[Classification](capability.md#classification)
+`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。跨类别共享的程序按功能放在 `content/common/`，当前包括 `actions/`、`projectiles/` 和 `tags.ts`；仅供同一类别复用的养成、能力装配和索敌留在该类别内。[Classification](capability.md#classification)
 
 具体单位按实际职责拆分文件。单个召唤物的实现可写在一个文件，内容较多时可继续按这些职责拆分。
 
@@ -102,7 +116,7 @@ type Device = Unit & Classification<"DEVICE">;
 
 ### 具体单位的写法
 
-干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/parameters.ts` 共享。[干员静态资料](data.md#干员静态资料)
+干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/parameters.ts` 共享，技能参数读取由 `operators/skill-parameters.ts` 共享。[干员静态资料](data.md#干员静态资料)
 
 在 `content/operators/melantha/unit.ts` 中声明具体单位的能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。
 
