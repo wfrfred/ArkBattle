@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
-import { parseLevelDefinition } from "../../../dist/data/level/definition.js";
-import { parseRouteDefinition } from "../../../dist/data/level/route.js";
-import { compileSpawnSchedule } from "../../../dist/data/level/schedule.js";
+import { parseBattlefieldMap } from "../../../dist/content/level/map.js";
+import { parseRouteDefinition } from "../../../dist/content/level/route.js";
+import { compileSpawnSchedule } from "../../../dist/content/level/schedule.js";
 import { selectEnemyLayers, mergeDefinedFields } from "../../../dist/data/enemy-database.js";
 import { readSpawnFacts } from "../../../dist/content/enemies/parameters.js";
 import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
@@ -19,7 +19,7 @@ import { get } from "../../helpers/battle.js";
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../fixtures/arknights/${name}.json`, import.meta.url), "utf8"));
 
 function source() {
-    const level = parseLevelDefinition(fixture("level_act1autochess_01"), { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
+    const level = fixture("level_act1autochess_01");
     const original = level.waves[0].fragments[0].actions[0];
     const action = (key, group, weight, count = 1) => ({
         ...original, key, randomSpawnGroupKey: group, weight, count,
@@ -54,10 +54,10 @@ function source() {
 
 test("native routes compile patrol loops and retain wait anchors before birth", () => {
     const raw = fixture("level_act1autochess_h07_02");
-    const level = parseLevelDefinition(raw, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
-    assert.deepEqual(level.routes.map(({ mode }) => mode), raw.routes.map(({ motionMode }) => motionMode));
-    assert.deepEqual(level.routes[6].plan.checkpoints.map(({ type }) => type), ["MOVE", "MOVE", "MOVE", "GOTO"]);
-    assert.equal(level.routes[6].plan.checkpoints[3].index, 0);
+    const routes = raw.routes.map((route) => parseRouteDefinition(route));
+    assert.deepEqual(routes.map(({ mode }) => mode), raw.routes.map(({ motionMode }) => motionMode));
+    assert.deepEqual(routes[6].plan.checkpoints.map(({ type }) => type), ["MOVE", "MOVE", "MOVE", "GOTO"]);
+    assert.equal(routes[6].plan.checkpoints[3].index, 0);
 
     const route = parseRouteDefinition({
         ...raw.routes[0],
@@ -69,22 +69,15 @@ test("native routes compile patrol loops and retain wait anchors before birth", 
         type: "EXIT", position: [raw.routes[0].endPosition.col, raw.routes[0].endPosition.row],
         requireFinish: true,
     });
-    assert.equal(level.routes[0].plan.destination.requireFinish, false);
+    assert.equal(routes[0].plan.destination.requireFinish, false);
     assert.equal(parseRouteDefinition({ ...raw.routes[0], endPosition: null }).plan.destination, null);
     assert.deepEqual(route.plan.checkpoints.map(({ anchor, tick }) => [anchor, tick]), [
         ["ENTER", 30], ["BATTLE", 30], ["WAVE", 30], ["FRAGMENT", 30],
     ]);
 });
 
-test("level push multiplier retains the configured value, including zero", () => {
-    const raw = fixture("level_act1autochess_h07_02");
-    assert.equal(parseLevelDefinition(raw, { mire: null, deepsea: null, tileDeploymentPrefabs: [] }).pushMultiplier, 0.5);
-    const level = parseLevelDefinition({ ...raw, options: { ...raw.options, moveMultiplier: 0 } }, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
-    assert.equal(level.pushMultiplier, 0);
-});
-
 test("native dragon branch uses the default one point loss when the database leaves it undefined", () => {
-    const level = parseLevelDefinition(fixture("level_act1autochess_01"), { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
+    const level = fixture("level_act1autochess_01");
     const raw = fixture("enemy_9012_acloon");
     assert.deepEqual(raw.Value[0].enemyData.lifePointReduce, { m_defined: false, m_value: 0 });
     const compiled = compileSpawnSchedule(level, { actions: [], branches: ["dragon"] }, reference => {
@@ -98,32 +91,60 @@ test("native dragon branch uses the default one point loss when the database lea
     }, 123);
     const [spawn] = compiled.schedule.branches.dragon.phases[0].entries;
     assert.equal(spawn.definition.id, raw.Key);
+    assert.equal(spawn.plan.destination.type, "EXIT");
     assert.equal(spawn.statistics, null);
     assert.equal(spawn.lifePointLoss, 1);
 });
 
 test("main random groups preserve source order and expand the selected count once", () => {
-    const { level, resolve } = source();
+    const { level, resolve, actions } = source();
     const seed = 123;
-    const compiled = compileSpawnSchedule(level, {
+    const selectedLevel = {
+        ...level,
+        // Unused route and enemy reference, even when belonging to a losing candidate.
+        routes: [...level.routes, { motionMode: "unsupported" }],
+        enemyDbRefs: level.enemyDbRefs.map((reference) =>
+            reference.id === "A" ? { ...reference, useDb: false } : reference
+        ),
+        waves: [{ ...level.waves[0], fragments: [{ preDelay: 0, actions: [
+            { ...actions[0], routeIndex: level.routes.length },
+            { ...actions[1], uiPreviewKey: "unused UI metadata" },
+            actions[2],
+            { actionType: "ACTIVATE_PREDEFINED" },
+        ] }] }],
+        branches: { unused: { phases: [{ preDelay: 0, actions: [{ actionType: "STORY" }] }] } },
+    };
+    const compiled = compileSpawnSchedule(selectedLevel, {
         actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
         branches: [],
-    }, resolve, seed);
+    }, resolve, seed, (rawRoute) => parseRouteDefinition(rawRoute, "MOVE"));
     const spawns = compiled.schedule.waves[0].fragments[0].entries;
 
     assert.deepEqual(spawns.map(({ definition }) => definition.id), ["N", "B", "B"]);
     assert.deepEqual(spawns.map(({ atTick }) => atTick), [0, 0, 3]);
-    assert.deepEqual(spawns.map(({ mode }) => mode), Array(3).fill(level.routes[0].mode));
+    assert.deepEqual(spawns.map(({ mode }) => mode), Array(3).fill(level.routes[0].motionMode));
     assert.deepEqual(spawns.map(({ wait }) => wait), ["FINAL", "NONE", "NONE"]);
     assert.deepEqual(spawns.map(({ statistics }) => statistics), ["NORMAL", "ALWAYS_KILLED", "ALWAYS_KILLED"]);
     assert.deepEqual(spawns.map(({ lifePointLoss }) => lifePointLoss), [2, 0, 0]);
+    assert.deepEqual(spawns.map(({ plan }) => plan.destination.type), ["MOVE", "MOVE", "MOVE"]);
     assert.notEqual(compiled.rngState, seed);
-    const actions = level.waves[0].fragments[0].actions.map((action) => ({
+    assert.deepEqual(compiled.omittedActions, ["waves[0].fragments[0].actions[3]"]);
+    assert.deepEqual(compiled.inactiveBranches, ["unused"]);
+    assert.throws(() => compileSpawnSchedule(selectedLevel, {
+        actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 3 }], branches: [],
+    }, resolve, seed), /unsupported actionType/);
+    assert.throws(() => compileSpawnSchedule(selectedLevel, {
+        actions: [], branches: ["unused"],
+    }, resolve, seed), /unsupported actionType/);
+    assert.throws(() => compileSpawnSchedule({
+        ...selectedLevel, waves: [{ ...selectedLevel.waves[0], advancedWaveTag: "bosswave" }],
+    }, { actions: [], branches: [] }, resolve, seed), /advanced wave triggers/);
+    const packedActions = level.waves[0].fragments[0].actions.map((action) => ({
         ...action, weight: action.randomSpawnGroupKey === null ? 0 : 1,
         randomSpawnGroupPackKey: action.key === "A" ? "pack" : null,
     }));
     assert.throws(() => compileSpawnSchedule({ ...level, waves: [{ ...level.waves[0],
-        fragments: [{ preDelay: 0, actions }],
+        fragments: [{ preDelay: 0, actions: packedActions }],
     }] }, { actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
         branches: [] }, resolve, 1), /random packs/);
 
@@ -172,13 +193,13 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
         } },
     ];
     const records = fixture("main-mode-units").enemies;
-    const level = parseLevelDefinition(raw, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
+    const map = parseBattlefieldMap(raw.mapData, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
     const definition = {
         id: "scheduled-unit", hooks: Hooks.empty(),
         route: { alwaysCheckCurrentPoint: true },
         locomotion: { speed: { default: 0, min: 0, max: null }, halfBodyWidth: 0, steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } },
     };
-    const compiled = compileSpawnSchedule(level, {
+    const compiled = compileSpawnSchedule(raw, {
         actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
         branches: ["uncounted"],
     }, (reference) => {
@@ -193,9 +214,9 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
     assert.deepEqual(spawns.map(({ lifePointLoss }) => lifePointLoss), [1, 1, 3]);
     assert.equal(compiled.schedule.branches.uncounted.phases[0].entries[0].lifePointLoss, 3);
     let state = step(initialize({
-        map: level.map, schedule: compiled.schedule, initialUnits: [], initialEffects: [],
-        lifePoints: { balance: level.options.maxLifePoint, temporary: 0 },
-        moveMultiplier: 1, pushMultiplier: level.pushMultiplier, deployment: null, initialCards: [], rngState: compiled.rngState,
+        map, schedule: compiled.schedule, initialUnits: [], initialEffects: [],
+        lifePoints: { balance: raw.options.maxLifePoint, temporary: 0 },
+        moveMultiplier: 1, pushMultiplier: raw.options.moveMultiplier, deployment: null, initialCards: [], rngState: compiled.rngState,
     }), []);
     const waiting = ref(get(state, 1));
     assert.deepEqual(state.schedule.waiting, { wave: [waiting], final: [waiting] });

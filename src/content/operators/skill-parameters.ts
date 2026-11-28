@@ -1,7 +1,7 @@
 import type { Recovery, SpDefinition, Trigger } from "../../core/unit/capability/skill/index.js";
 import { secondsToTicks } from "../../core/tick.js";
-import { parseBlackboard, type BlackboardEntry } from "../blackboard.js";
-import { record } from "../json.js";
+import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
+import { record } from "../../data/json.js";
 
 export interface SkillLevel {
     readonly blackboard: readonly BlackboardEntry[];
@@ -63,7 +63,7 @@ function spRecovery(value: unknown): Recovery["type"] {
     }
 }
 
-export function parseArknightsSkillLevel(value: unknown, level: number): SkillLevel {
+export function parseSkillLevel(value: unknown, level: number): SkillLevel {
     const skill = record(value, "skill record");
     if (typeof skill.skillId !== "string" || skill.skillId.length === 0) {
         throw new TypeError("skill record requires an identity");

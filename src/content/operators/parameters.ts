@@ -7,7 +7,7 @@ import { roundToEven } from "../../core/common/math.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
 import { parseRange } from "../../data/range.js";
-import { parseArknightsSkillLevel } from "../../data/skill/operator.js";
+import { parseSkillLevel } from "./skill-parameters.js";
 import { record, type JsonObject } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
 import type { Configuration, SkillSelection } from "./configuration.js";
@@ -385,7 +385,7 @@ export function selectSkill(
         throw new RangeError("selected skill level requires a higher elite phase or level");
     }
 
-    const { rangeId, ...level } = parseArknightsSkillLevel(source, skillLevel);
+    const { rangeId, ...level } = parseSkillLevel(source, skillLevel);
 
     return {
         id,

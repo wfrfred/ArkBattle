@@ -1,9 +1,10 @@
 import { assertFiniteNumber } from "../../core/common/assert.js";
 import type { MotionMode } from "../../core/battlefield/navigation/state.js";
-import type { TilePosition, WorldPosition } from "../../core/geometry/coordinate.js";
-import type { Checkpoint, Plan } from "../../core/unit/capability/route/capability.js";
+import type { WorldPosition } from "../../core/geometry/coordinate.js";
+import type { Checkpoint, Destination, Plan } from "../../core/unit/capability/route/capability.js";
 import { secondsToTicks } from "../../core/tick.js";
-import { parseTilePosition } from "../level.js";
+import { parseTilePosition } from "../../data/level.js";
+import { boolean, denseArray, record } from "../../data/json.js";
 
 export interface Route {
     readonly plan: Plan;
@@ -20,42 +21,14 @@ type NativeCheckpoint =
     | Exclude<Checkpoint, { readonly type: "MOVE" | "TRACE" | "GOTO" }>
     | { readonly type: "ALERT" };
 
-function object(value: unknown, name: string, fields: readonly string[]): Record<string, unknown> {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError(`${name} must be an object`);
-    }
-
-    const data = value as Record<string, unknown>;
-
-    for (const key of Object.keys(data)) {
-        if (!fields.includes(key)) {
-            throw new TypeError(`${name} has unsupported field ${key}`);
-        }
-    }
-
-    return data;
-}
-
 function number(value: unknown, name: string): number {
     assertFiniteNumber(value, name);
 
     return value;
 }
 
-function boolean(value: unknown, name: string): boolean {
-    if (typeof value !== "boolean") {
-        throw new TypeError(`${name} must be boolean`);
-    }
-
-    return value;
-}
-
-function position(value: unknown, name: string): TilePosition {
-    return parseTilePosition(object(value, name, ["row", "col"]), name);
-}
-
 function offset(value: unknown, name: string): WorldPosition {
-    const data = object(value, name, ["x", "y"]);
+    const data = record(value, name);
 
     return [number(data.x, `${name}.x`), number(data.y, `${name}.y`)];
 }
@@ -68,21 +41,18 @@ const waitAnchors = {
 } as const;
 
 function checkpoint(value: unknown): NativeCheckpoint {
-    const data = object(value, "checkpoint", [
-        "type",
-        "time",
-        "position",
-        "reachOffset",
-        "randomizeReachOffset",
-        "reachDistance",
-    ]);
+    const data = record(value, "checkpoint");
 
     switch (data.type) {
         case "MOVE":
         case "PATROL_MOVE":
+            if (data.reachDistance !== undefined && data.reachDistance !== 0) {
+                throw new TypeError("checkpoint.reachDistance is not supported");
+            }
+
             return {
                 type: data.type,
-                position: position(data.position, "checkpoint.position"),
+                position: parseTilePosition(data.position, "checkpoint.position"),
                 offset: offset(data.reachOffset, "checkpoint.reachOffset"),
                 randomizeOffset: boolean(
                     data.randomizeReachOffset,
@@ -107,16 +77,17 @@ function checkpoint(value: unknown): NativeCheckpoint {
         case "APPEAR_AT_POS":
             return {
                 type: "APPEAR",
-                position: position(data.position, "checkpoint.position"),
+                position: parseTilePosition(data.position, "checkpoint.position"),
                 offset: offset(data.reachOffset, "checkpoint.reachOffset"),
             };
 
         case "DISAPPEAR":
         case "ALERT":
+            // ALERT is a presentation event, retained only while compiling patrol boundaries.
             return { type: data.type };
 
         default:
-            throw new RangeError("unsupported Arknights route checkpoint type");
+            throw new RangeError("unsupported route checkpoint type");
     }
 }
 
@@ -151,57 +122,47 @@ function compileCheckpoints(source: readonly NativeCheckpoint[]): readonly Check
     return checkpoints;
 }
 
-export function parseRouteDefinition(value: unknown): Route {
-    const data = object(value, "route", [
-        "motionMode",
-        "startPosition",
-        "endPosition",
-        "spawnOffset",
-        "spawnRandomRange",
-        "checkpoints",
-        "allowDiagonalMove",
-        "visitEveryTileCenter",
-        "visitEveryNodeCenter",
-        "visitEveryCheckPoint",
-    ]);
+export function parseRouteDefinition(
+    value: unknown,
+    destinationType: Destination["type"] = "EXIT",
+): Route {
+    const data = record(value, "route");
     const motionMode = data.motionMode;
     if (motionMode !== "WALK" && motionMode !== "FLY") {
-        throw new RangeError("unsupported Arknights route motion mode");
+        throw new RangeError("unsupported route motion mode");
     }
-    if (!Array.isArray(data.checkpoints)) {
-        throw new TypeError("route.checkpoints must be an array");
+    if (data.allowDiagonalMove !== undefined && data.allowDiagonalMove !== true) {
+        throw new TypeError("route.allowDiagonalMove must be true when supplied");
     }
-
-    const checkpoints: NativeCheckpoint[] = [];
-
-    for (let index = 0; index < data.checkpoints.length; index++) {
-        const value: unknown = data.checkpoints[index];
-        if (!Object.hasOwn(data.checkpoints, index) || value === undefined) {
-            throw new TypeError("route.checkpoints must be dense");
-        }
-
-        checkpoints.push(checkpoint(value));
+    if (data.visitEveryTileCenter !== undefined && data.visitEveryTileCenter !== false) {
+        throw new TypeError("route.visitEveryTileCenter is not supported");
+    }
+    if (data.visitEveryNodeCenter !== undefined && data.visitEveryNodeCenter !== false) {
+        throw new TypeError("route.visitEveryNodeCenter is not supported");
     }
 
+    const checkpoints = denseArray(data.checkpoints, "route.checkpoints").map(checkpoint);
     const spawnRandomRange = offset(data.spawnRandomRange, "route.spawnRandomRange");
     if (spawnRandomRange.some((halfWidth) => halfWidth < 0)) {
         throw new RangeError("route.spawnRandomRange must be nonnegative");
     }
 
     const requireFinish = boolean(data.visitEveryCheckPoint, "route.visitEveryCheckPoint");
+    const endPosition =
+        data.endPosition === null ? null : parseTilePosition(data.endPosition, "route.endPosition");
+    let destination: Destination | null = null;
+    if (endPosition !== null) {
+        destination =
+            destinationType === "MOVE"
+                ? { type: "MOVE", position: endPosition }
+                : { type: "EXIT", position: endPosition, requireFinish };
+    }
 
     return {
         mode: motionMode,
         plan: {
-            startPosition: position(data.startPosition, "route.startPosition"),
-            destination:
-                data.endPosition === null
-                    ? null
-                    : {
-                          type: "EXIT",
-                          position: position(data.endPosition, "route.endPosition"),
-                          requireFinish,
-                      },
+            startPosition: parseTilePosition(data.startPosition, "route.startPosition"),
+            destination,
             checkpoints: compileCheckpoints(checkpoints),
         },
         spawnOffset: offset(data.spawnOffset, "route.spawnOffset"),

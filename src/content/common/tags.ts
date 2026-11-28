@@ -1,4 +1,4 @@
-import { record } from "../json.js";
+import { record } from "../../data/json.js";
 
 export function parseTags(value: unknown): readonly string[] {
     if (!Array.isArray(value)) {

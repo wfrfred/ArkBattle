@@ -6,8 +6,7 @@ import { hasOccupancy, type Occupancy } from "../../core/unit/capability/occupan
 import type { Targetable } from "../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../core/unit/capability/vitality/index.js";
 import type { Device } from "./device.js";
-import type { ArknightsCharacterInstanceConfig } from "../../data/level/definition.js";
-import { resolveParameters, type Parameters } from "./parameters.js";
+import { resolveParameters, type Configuration, type Parameters } from "./parameters.js";
 import { apply, restore } from "./tile.js";
 
 export type { Parameters } from "./parameters.js";
@@ -16,10 +15,7 @@ export type Crate = Device & Vitality & Targetable & Occupancy & Deployable;
 
 export type Definition = Crate["definition"];
 
-export function resolve(
-    configuration: ArknightsCharacterInstanceConfig,
-    characterValue: unknown,
-): Parameters {
+export function resolve(configuration: Configuration, characterValue: unknown): Parameters {
     return resolveParameters(configuration, characterValue, "trap_1105_accrate");
 }
 

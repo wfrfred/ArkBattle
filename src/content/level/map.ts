@@ -1,4 +1,3 @@
-import { assertSafeInteger } from "../../core/common/assert.js";
 import {
     create as createMap,
     type BlockEdge,
@@ -10,6 +9,7 @@ import {
     type Placement,
     type Elevation,
     type Passability,
+    type SiteCondition,
 } from "../../core/battlefield/map/tile.js";
 import type { Terrain } from "../../core/battlefield/map/terrain.js";
 import { Tiles } from "../../core/battlefield/map/tiles.js";
@@ -22,28 +22,26 @@ import {
     smog,
     type DeepseaParams,
     type MireParams,
-} from "../../content/terrain/definition.js";
+} from "../terrain/definition.js";
+import * as conditions from "../terrain/condition.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { Direction } from "../../core/geometry/direction.js";
-import { parseBlackboard, type BlackboardEntry } from "../blackboard.js";
+import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
 import { secondsToTicks } from "../../core/tick.js";
-import type { TileDeploymentPrefab } from "./prefab.js";
-import { parseSiteCondition } from "./site-condition.js";
-import { parseMapMatrix } from "../level.js";
+import { parseMapMatrix, parseTilePosition } from "../../data/level.js";
+import { boolean, denseArray, record, string, type JsonObject } from "../../data/json.js";
+import { getPrefabComponent, parsePrefabExtraction } from "../../data/prefab.js";
 
-export interface ArknightsTileContext {
+export interface TileContext {
     readonly tileKey: string;
     readonly position: TilePosition;
 }
 
-export interface ArknightsMapOptions {
+export interface MapOptions {
     readonly mire: MireParams | null;
     readonly deepsea: DeepseaParams | null;
-    readonly tileDeploymentPrefabs: readonly TileDeploymentPrefab[];
-    readonly consumeTileBlackboard?: (
-        context: ArknightsTileContext,
-        entry: BlackboardEntry,
-    ) => boolean;
+    readonly tileDeploymentPrefabs: readonly JsonObject[];
+    readonly consumeTileBlackboard?: (context: TileContext, entry: BlackboardEntry) => boolean;
 }
 
 const ORDINARY_TILE_KEYS = new Set([
@@ -66,51 +64,91 @@ const MARKER_TYPES: Readonly<Record<string, Marker["type"]>> = {
     tile_telout: "TELEPORT_OUT",
 };
 
-function record(value: unknown, name: string): Record<string, unknown> {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError(`${name} must be an object`);
-    }
-
-    return value as Record<string, unknown>;
-}
-
-function array(value: unknown, name: string): readonly unknown[] {
-    if (!Array.isArray(value)) {
-        throw new TypeError(`${name} must be an array`);
-    }
-    for (let index = 0; index < value.length; index++) {
-        if (!Object.hasOwn(value, index) || value[index] === undefined) {
-            throw new RangeError(`${name} is missing index ${index}`);
-        }
-    }
-
-    return value;
-}
-
-function string(value: unknown, name: string): string {
-    if (typeof value !== "string") {
-        throw new TypeError(`${name} must be a string`);
-    }
-
-    return value;
-}
-
-function requireKnownFields(
-    source: Record<string, unknown>,
-    fields: readonly string[],
-    name: string,
-): void {
-    for (const key of Object.keys(source)) {
-        if (!fields.includes(key)) {
-            throw new TypeError(`${name} has unsupported field ${key}`);
-        }
-    }
-}
-
 function requireEmpty(value: unknown, name: string): void {
-    if (value !== undefined && value !== null && array(value, name).length !== 0) {
+    if (value !== undefined && value !== null && denseArray(value, name).length !== 0) {
         throw new TypeError(`${name} is not supported`);
     }
+}
+
+function elevation(value: unknown): Elevation {
+    if (value !== "LOWLAND" && value !== "HIGHLAND") {
+        throw new TypeError("unsupported tile height type");
+    }
+
+    return value;
+}
+
+function placement(value: unknown): Placement {
+    if (value !== "NONE" && value !== "MELEE" && value !== "RANGED" && value !== "ALL") {
+        throw new TypeError("unsupported tile buildable type");
+    }
+
+    return value;
+}
+
+function passability(value: unknown, name: string): Passability {
+    if (value !== "NONE" && value !== "WALK_ONLY" && value !== "FLY_ONLY" && value !== "ALL") {
+        throw new TypeError(`unsupported ${name}`);
+    }
+
+    return value;
+}
+
+const CONDITIONS: readonly (readonly [number, SiteCondition])[] = [
+    [1, conditions.normal],
+    [2, conditions.deepsea],
+    [4, conditions.tide],
+    [8, conditions.night],
+    [32, conditions.brokenWalkway],
+];
+
+const SUPPORTED_MASK = CONDITIONS.reduce((result, [bit]) => result | bit, 0);
+
+export function parseSiteCondition(value: unknown, name: string): SiteCondition | null {
+    if (
+        typeof value !== "number" ||
+        !Number.isSafeInteger(value) ||
+        value < 0 ||
+        value > 0xffff_ffff ||
+        (value & ~SUPPORTED_MASK) !== 0
+    ) {
+        throw new RangeError(`${name} contains an unsupported advanced buildable mask`);
+    }
+    if (value === 0) {
+        return null;
+    }
+
+    const condition = CONDITIONS.find(([bit]) => bit === value)?.[1];
+    if (condition === undefined) {
+        throw new TypeError(`${name} requires multiple site conditions`);
+    }
+
+    return condition;
+}
+
+function parseTileDeploymentPrefab(value: unknown) {
+    const source = parsePrefabExtraction(value);
+    const tile = getPrefabComponent(source, "_tileKey");
+
+    if (tile._tileKey !== source.prefabKey) {
+        throw new TypeError(`tile key does not match prefab key ${source.prefabKey}`);
+    }
+
+    const forceBoxCollider =
+        tile._forceBoxCollider === 0 || tile._forceBoxCollider === 1
+            ? tile._forceBoxCollider === 1
+            : tile._forceBoxCollider;
+
+    return {
+        siteCondition: parseSiteCondition(
+            tile._advancedBuildableMask,
+            "tile _advancedBuildableMask",
+        ),
+        forceBoxCollider:
+            forceBoxCollider === undefined
+                ? false
+                : boolean(forceBoxCollider, "tile _forceBoxCollider"),
+    };
 }
 
 function tileBlackboard(value: unknown): readonly BlackboardEntry[] {
@@ -127,32 +165,23 @@ function tileBlackboard(value: unknown): readonly BlackboardEntry[] {
 function parseTile(
     value: unknown,
     position: TilePosition,
-    options: ArknightsMapOptions,
+    options: MapOptions,
     tiles: Tiles,
 ): { readonly tiles: Tiles; readonly marker: Marker | null } {
     const source = record(value, "tile definition");
-    requireKnownFields(
-        source,
-        [
-            "tileKey",
-            "heightType",
-            "buildableType",
-            "passableMask",
-            "playerSideMask",
-            "advancedBuildableMask",
-            "blackboard",
-            "effects",
-        ],
-        "tile definition",
-    );
-
     const tileKey = string(source.tileKey, "tile key");
 
     requireEmpty(source.effects, `${tileKey} effects`);
 
+    if (source.playerSideMask !== undefined && source.playerSideMask !== "ALL") {
+        throw new TypeError(`unsupported player side mask for ${tileKey}`);
+    }
+
     const blackboard = tileBlackboard(source.blackboard);
     const consumed = new Set<string>();
-    const heightType = string(source.heightType, "tile height type") as Elevation;
+    const heightType = elevation(source.heightType);
+    const buildableType = placement(source.buildableType);
+    const passableMask = passability(source.passableMask, "tile passable mask");
     const blockable = blackboard.find((entry) => entry.key === "tile_blockable");
     if (blockable !== undefined) {
         if (blockable.valueStr !== null) {
@@ -174,15 +203,18 @@ function parseTile(
             }
         }
 
-        const prefab = options.tileDeploymentPrefabs.find((entry) => entry.prefabKey === tileKey);
+        const extraction = options.tileDeploymentPrefabs.find(
+            (entry) => entry.prefabKey === tileKey,
+        );
+        const prefab = extraction === undefined ? undefined : parseTileDeploymentPrefab(extraction);
         const tile = createTile({
             terrain,
             initial: {
                 elevation: heightType,
                 allowsBlocking:
                     blockable === undefined ? heightType === "LOWLAND" : blockable.value !== 0,
-                placement: string(source.buildableType, "tile buildable type") as Placement,
-                passability: string(source.passableMask, "tile passable mask") as Passability,
+                placement: buildableType,
+                passability: passableMask,
                 collision:
                     heightType === "HIGHLAND" || prefab?.forceBoxCollider === true
                         ? { type: "BOX", offset: [0, 0], halfExtents: [0.5, 0.5] }
@@ -259,36 +291,25 @@ function parseTile(
 
 function parseBlockEdge(value: unknown): BlockEdge {
     const source = record(value, "block edge");
-    requireKnownFields(source, ["pos", "direction", "blockMask"], "block edge");
-    const pos = record(source.pos, "block edge position");
-    requireKnownFields(pos, ["row", "col"], "block edge position");
     const direction = source.direction;
     if (!Direction.is(direction)) {
         throw new TypeError("unsupported block edge direction");
     }
 
-    assertSafeInteger(pos.row, "block edge row");
-    assertSafeInteger(pos.col, "block edge column");
-
     return {
-        position: [pos.col, pos.row],
+        position: parseTilePosition(source.pos, "block edge position"),
         direction,
-        blockMask: string(source.blockMask, "block edge mask") as Passability,
+        blockMask: passability(source.blockMask, "block edge mask"),
     };
 }
 
-export function parseBattlefieldMap(value: unknown, options: ArknightsMapOptions): Map {
+export function parseBattlefieldMap(value: unknown, options: MapOptions): Map {
     const source = record(value, "map data");
-    requireKnownFields(
-        source,
-        ["map", "tiles", "blockEdges", "tags", "effects", "layerRects"],
-        "map data",
-    );
     requireEmpty(source.tags, "map tags");
     requireEmpty(source.effects, "map effects");
     requireEmpty(source.layerRects, "map layers");
 
-    const definitions = array(source.tiles, "tile definitions");
+    const definitions = denseArray(source.tiles, "tile definitions");
     const matrix = parseMapMatrix(source.map, definitions.length);
     const columns = matrix[0]!.length;
     let tiles = Tiles.empty();
@@ -313,7 +334,7 @@ export function parseBattlefieldMap(value: unknown, options: ArknightsMapOptions
     const blockEdges =
         source.blockEdges === null || source.blockEdges === undefined
             ? []
-            : array(source.blockEdges, "block edges").map(parseBlockEdge);
+            : denseArray(source.blockEdges, "block edges").map(parseBlockEdge);
 
     return createMap(matrix.length, columns, tiles, markers, blockEdges);
 }

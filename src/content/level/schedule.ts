@@ -1,0 +1,478 @@
+import {
+    assertNonnegativeNumber,
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+} from "../../core/common/assert.js";
+import { createRng, type Rng, type Seed } from "../../core/common/rng.js";
+import type {
+    Branch,
+    BranchPhase,
+    Definition,
+    Spawn,
+    Wait,
+} from "../../core/battle/schedule/index.js";
+import {
+    boolean,
+    denseArray,
+    nonemptyString,
+    record,
+    string,
+    type JsonObject,
+} from "../../data/json.js";
+import { parseRouteDefinition, type Route } from "./route.js";
+import { secondsToTicks } from "../../core/tick.js";
+
+export interface ActionSelection {
+    readonly waveIndex: number;
+    readonly fragmentIndex: number;
+    readonly actionIndex: number;
+}
+
+export interface Selection {
+    readonly actions: readonly ActionSelection[];
+    readonly branches: readonly string[];
+}
+
+export interface EnemyReference {
+    readonly useDb: true;
+    readonly id: string;
+    readonly level: number;
+    readonly overwrittenData: JsonObject | null;
+}
+
+export type EnemyResolver = (reference: EnemyReference) => {
+    readonly definition: Spawn["definition"];
+    readonly notCountInTotal: boolean;
+    readonly lifePointLoss: number;
+    readonly delayToBornTicks: number;
+};
+
+type RouteResolver = (raw: unknown) => Route;
+
+export interface Compilation {
+    readonly schedule: Definition;
+    readonly rngState: Seed;
+    readonly omittedActions: readonly string[];
+    readonly inactiveBranches: readonly string[];
+}
+
+interface SpawnAction {
+    readonly key: string;
+    readonly count: number;
+    readonly preDelay: number;
+    readonly interval: number;
+    readonly routeIndex: number;
+    readonly managedByScheduler: boolean;
+    readonly notCountInTotal: boolean;
+    readonly isUnharmfulAndAlwaysCountAsKilled: boolean;
+    readonly randomSpawnGroupKey: string | null;
+    readonly weight: number;
+    readonly dontBlockWave: boolean;
+    readonly forceBlockWaveInBranch: boolean;
+}
+
+function actionPath(selection: ActionSelection): string {
+    return `waves[${selection.waveIndex}].fragments[${selection.fragmentIndex}].actions[${selection.actionIndex}]`;
+}
+
+function hasAction(waves: readonly unknown[], selection: ActionSelection): boolean {
+    const wave = waves[selection.waveIndex];
+    if (wave === undefined) {
+        return false;
+    }
+
+    const wavePath = `waves[${selection.waveIndex}]`;
+    const fragment = denseArray(record(wave, wavePath).fragments, `${wavePath}.fragments`)[
+        selection.fragmentIndex
+    ];
+    if (fragment === undefined) {
+        return false;
+    }
+
+    const fragmentPath = `${wavePath}.fragments[${selection.fragmentIndex}]`;
+
+    return (
+        denseArray(record(fragment, fragmentPath).actions, `${fragmentPath}.actions`)[
+            selection.actionIndex
+        ] !== undefined
+    );
+}
+
+function nonnegative(value: unknown, name: string): number {
+    assertNonnegativeNumber(value, name);
+
+    return value;
+}
+
+function parseAction(value: unknown, name: string): SpawnAction {
+    const action = record(value, name);
+    if (action.actionType !== "SPAWN") {
+        throw new RangeError(`${name} has unsupported actionType ${String(action.actionType)}`);
+    }
+    if (
+        action.hiddenGroup !== null ||
+        action.randomSpawnGroupPackKey !== null ||
+        action.randomType !== "ALWAYS" ||
+        action.refreshType !== "ALWAYS"
+    ) {
+        throw new RangeError(
+            `${name}: spawn schedules do not support hidden groups, random packs or non-ALWAYS random policies`,
+        );
+    }
+
+    if ((action.isValid !== undefined && action.isValid !== true) || action.extraMeta != null) {
+        throw new RangeError(
+            `${name}: spawn schedules do not support invalid actions or action extraMeta`,
+        );
+    }
+
+    const randomSpawnGroupKey =
+        action.randomSpawnGroupKey === null
+            ? null
+            : string(action.randomSpawnGroupKey, `${name}.randomSpawnGroupKey`);
+    const weight = nonnegative(action.weight, `${name}.weight`);
+    if (randomSpawnGroupKey === null && weight !== 0) {
+        throw new RangeError("weighted spawns require a random group");
+    }
+
+    assertPositiveSafeInteger(action.count, `${name}.count`);
+    assertNonnegativeSafeInteger(action.routeIndex, `${name}.routeIndex`);
+
+    return {
+        key: nonemptyString(action.key, `${name}.key`),
+        count: action.count,
+        preDelay: nonnegative(action.preDelay, `${name}.preDelay`),
+        interval: nonnegative(action.interval, `${name}.interval`),
+        routeIndex: action.routeIndex,
+        managedByScheduler: boolean(action.managedByScheduler, `${name}.managedByScheduler`),
+        notCountInTotal:
+            action.notCountInTotal === undefined
+                ? false
+                : boolean(action.notCountInTotal, `${name}.notCountInTotal`),
+        isUnharmfulAndAlwaysCountAsKilled: boolean(
+            action.isUnharmfulAndAlwaysCountAsKilled,
+            `${name}.isUnharmfulAndAlwaysCountAsKilled`,
+        ),
+        randomSpawnGroupKey,
+        weight,
+        dontBlockWave: boolean(action.dontBlockWave, `${name}.dontBlockWave`),
+        forceBlockWaveInBranch: boolean(
+            action.forceBlockWaveInBranch,
+            `${name}.forceBlockWaveInBranch`,
+        ),
+    };
+}
+
+function enemyReference(level: JsonObject, id: string): EnemyReference {
+    const entries = denseArray(level.enemyDbRefs, "level.enemyDbRefs");
+    const matches = entries.filter(
+        (value) => value !== null && typeof value === "object" && "id" in value && value.id === id,
+    );
+    if (matches.length === 0) {
+        throw new RangeError(`spawn references missing enemy ${id}`);
+    }
+    if (matches.length > 1) {
+        throw new RangeError(`level.enemyDbRefs has duplicate enemy ${id}`);
+    }
+
+    const reference = record(matches[0], `enemy reference ${id}`);
+    if (reference.useDb !== true) {
+        throw new TypeError(`enemy reference ${id}.useDb=false is not supported`);
+    }
+
+    assertNonnegativeSafeInteger(reference.level, `enemy reference ${id}.level`);
+
+    return {
+        useDb: true,
+        id,
+        level: reference.level,
+        overwrittenData:
+            reference.overwrittenData === null
+                ? null
+                : record(reference.overwrittenData, `enemy reference ${id}.overwrittenData`),
+    };
+}
+
+function resolveActionSpawn(
+    level: JsonObject,
+    action: SpawnAction,
+    route: Route,
+    fromBranch: boolean,
+    resolveEnemy: EnemyResolver,
+): Omit<Spawn, "atTick"> {
+    const content = resolveEnemy(enemyReference(level, action.key));
+    assertNonnegativeSafeInteger(content.lifePointLoss, "enemy life point loss");
+
+    if (content.delayToBornTicks !== 0) {
+        throw new RangeError("spawn schedules require synchronous enemy births");
+    }
+
+    const notCountInTotal = action.notCountInTotal || content.notCountInTotal;
+
+    return {
+        definition: content.definition,
+        plan: route.plan,
+        mode: route.mode,
+        offset: route.spawnOffset,
+        randomRange: route.spawnRandomRange,
+        wait: wait(action, fromBranch, notCountInTotal),
+        statistics: statistics(action, fromBranch, notCountInTotal),
+        lifePointLoss: action.isUnharmfulAndAlwaysCountAsKilled ? 0 : content.lifePointLoss,
+    };
+}
+
+function wait(action: SpawnAction, fromBranch: boolean, notCountInTotal: boolean): Wait {
+    if (notCountInTotal || !action.managedByScheduler) {
+        return "NONE";
+    }
+    if (action.dontBlockWave || (fromBranch && !action.forceBlockWaveInBranch)) {
+        return "FINAL";
+    }
+
+    return "WAVE";
+}
+
+function statistics(
+    action: SpawnAction,
+    fromBranch: boolean,
+    notCountInTotal: boolean,
+): Spawn["statistics"] {
+    if (fromBranch || notCountInTotal) {
+        return null;
+    }
+
+    return action.isUnharmfulAndAlwaysCountAsKilled ? "ALWAYS_KILLED" : "NORMAL";
+}
+
+function compileAction(
+    level: JsonObject,
+    action: SpawnAction,
+    preDelay: number,
+    fromBranch: boolean,
+    resolveEnemy: EnemyResolver,
+    resolveRoute: RouteResolver,
+): readonly Spawn[] {
+    const routeKey = fromBranch ? "extraRoutes" : "routes";
+    const rawRoute = denseArray(level[routeKey], `level.${routeKey}`)[action.routeIndex];
+    if (rawRoute === undefined) {
+        throw new RangeError(`spawn references missing route ${action.routeIndex}`);
+    }
+
+    const spawn = resolveActionSpawn(
+        level,
+        action,
+        resolveRoute(rawRoute),
+        fromBranch,
+        resolveEnemy,
+    );
+    const preDelayTicks = secondsToTicks(preDelay);
+
+    return Array.from({ length: action.count }, (_, index) => ({
+        ...spawn,
+        atTick:
+            secondsToTicks(preDelay + action.preDelay + index * action.interval) - preDelayTicks,
+    }));
+}
+
+function compileBranchEntries(
+    level: JsonObject,
+    actions: readonly SpawnAction[],
+    preDelay: number,
+    resolveEnemy: EnemyResolver,
+    resolveRoute: RouteResolver,
+): BranchPhase["entries"] {
+    const entries: BranchPhase["entries"][number][] = [];
+    const groups = new Map<string, { weight: number; entries: readonly Spawn[] }[]>();
+    let previousGroup: string | null = null;
+
+    for (const action of actions) {
+        const group = action.randomSpawnGroupKey;
+        if (group !== null && group !== previousGroup && groups.has(group)) {
+            throw new RangeError("branch random spawn group candidates must be contiguous");
+        }
+
+        previousGroup = group;
+        const spawns = compileAction(level, action, preDelay, true, resolveEnemy, resolveRoute);
+        if (group === null) {
+            entries.push(...spawns);
+            continue;
+        }
+
+        let options = groups.get(group);
+        if (options === undefined) {
+            options = [];
+            groups.set(group, options);
+            entries.push({ options });
+        }
+
+        options.push({ weight: action.weight, entries: spawns });
+    }
+
+    for (const options of groups.values()) {
+        if (!options.some((option) => option.weight > 0)) {
+            throw new RangeError("random spawn groups require a positive total weight");
+        }
+    }
+
+    return entries;
+}
+
+function selectActions(actions: readonly SpawnAction[], rng: Rng): readonly SpawnAction[] {
+    const groups = new Map<string, SpawnAction[]>();
+
+    for (const action of actions) {
+        if (action.randomSpawnGroupKey !== null) {
+            const group = groups.get(action.randomSpawnGroupKey) ?? [];
+            group.push(action);
+            groups.set(action.randomSpawnGroupKey, group);
+        }
+    }
+
+    const selected = new Set<SpawnAction>();
+
+    for (const group of groups.values()) {
+        const [first, ...rest] = group;
+        selected.add(
+            rng.weighted([
+                [first!, first!.weight],
+                ...rest.map((action) => [action, action.weight] as const),
+            ]),
+        );
+    }
+
+    return actions.filter((action) => action.randomSpawnGroupKey === null || selected.has(action));
+}
+
+export function compileSpawnSchedule(
+    level: JsonObject,
+    selection: Selection,
+    resolveEnemy: EnemyResolver,
+    rngState: Seed,
+    resolveRoute: RouteResolver = parseRouteDefinition,
+): Compilation {
+    const waveRecords = denseArray(level.waves, "level.waves");
+    const branchRecords = level.branches === null ? {} : record(level.branches, "level.branches");
+    const selected = new Set<string>();
+
+    for (const item of selection.actions) {
+        for (const index of [item.waveIndex, item.fragmentIndex, item.actionIndex]) {
+            assertNonnegativeSafeInteger(index, "action selection indices");
+        }
+
+        const path = actionPath(item);
+        if (selected.has(path) || !hasAction(waveRecords, item)) {
+            throw new RangeError(`action selection requires unique existing actions: ${path}`);
+        }
+
+        selected.add(path);
+    }
+
+    const selectedBranches = new Set<string>();
+
+    for (const id of selection.branches) {
+        nonemptyString(id, "branch name");
+
+        if (selectedBranches.has(id) || !Object.hasOwn(branchRecords, id)) {
+            throw new RangeError(`branch selection requires a unique existing branch: ${id}`);
+        }
+
+        selectedBranches.add(id);
+    }
+
+    const rng = createRng(rngState);
+    const omittedActions: string[] = [];
+    const waves = waveRecords.map((value, waveIndex) => {
+        const path = `waves[${waveIndex}]`;
+        const wave = record(value, path);
+        if (wave.advancedWaveTag !== null) {
+            throw new RangeError("advanced wave triggers require a content rule");
+        }
+
+        const maxTimeWaitingForNextWave = wave.maxTimeWaitingForNextWave;
+
+        return {
+            preDelayTicks: secondsToTicks(nonnegative(wave.preDelay, `${path}.preDelay`)),
+            postDelayTicks: secondsToTicks(nonnegative(wave.postDelay, `${path}.postDelay`)),
+            maxWaitingTicks:
+                maxTimeWaitingForNextWave === -1
+                    ? null
+                    : secondsToTicks(
+                          nonnegative(
+                              maxTimeWaitingForNextWave,
+                              `${path}.maxTimeWaitingForNextWave`,
+                          ),
+                      ),
+            fragments: denseArray(wave.fragments, `${path}.fragments`).map(
+                (value, fragmentIndex) => {
+                    const path = `waves[${waveIndex}].fragments[${fragmentIndex}]`;
+                    const fragment = record(value, path);
+                    const preDelay = nonnegative(fragment.preDelay, `${path}.preDelay`);
+                    const selectedActions: SpawnAction[] = [];
+
+                    for (const [actionIndex, action] of denseArray(
+                        fragment.actions,
+                        `${path}.actions`,
+                    ).entries()) {
+                        const path = actionPath({ waveIndex, fragmentIndex, actionIndex });
+                        if (selected.has(path)) {
+                            selectedActions.push(parseAction(action, path));
+                        } else {
+                            omittedActions.push(path);
+                        }
+                    }
+
+                    return {
+                        preDelayTicks: secondsToTicks(preDelay),
+                        entries: selectActions(selectedActions, rng).flatMap((action) =>
+                            compileAction(
+                                level,
+                                action,
+                                preDelay,
+                                false,
+                                resolveEnemy,
+                                resolveRoute,
+                            ),
+                        ),
+                    };
+                },
+            ),
+        };
+    });
+
+    const branches: [string, Branch][] = [...selectedBranches].map((id) => {
+        const path = `branches.${id}`;
+        const branch = record(branchRecords[id], path);
+
+        return [
+            id,
+            {
+                phases: denseArray(branch.phases, `${path}.phases`).map((value, phaseIndex) => {
+                    const path = `branches.${id}.phases[${phaseIndex}]`;
+                    const phase = record(value, path);
+                    const preDelay = nonnegative(phase.preDelay, `${path}.preDelay`);
+                    const actions = denseArray(phase.actions, `${path}.actions`).map(
+                        (action, index) => parseAction(action, `${path}.actions[${index}]`),
+                    );
+
+                    return {
+                        preDelayTicks: secondsToTicks(preDelay),
+                        entries: compileBranchEntries(
+                            level,
+                            actions,
+                            preDelay,
+                            resolveEnemy,
+                            resolveRoute,
+                        ),
+                    };
+                }),
+            },
+        ];
+    });
+
+    return {
+        schedule: { waves, branches: Object.fromEntries(branches) },
+        rngState: rng.state(),
+        omittedActions,
+        inactiveBranches: Object.keys(branchRecords).filter((id) => !selectedBranches.has(id)),
+    };
+}

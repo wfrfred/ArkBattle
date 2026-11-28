@@ -5,7 +5,7 @@ import {
     assertPositiveNumber,
 } from "../../core/common/assert.js";
 import { RANKS, type Rank } from "../../core/unit/capability/classification/index.js";
-import { parseTags } from "../../data/unit/tags.js";
+import { parseTags } from "../common/tags.js";
 import {
     record,
     nonemptyString as textValue,

@@ -1,7 +1,7 @@
 import { secondsToTicks } from "../../../core/tick.js";
 import { record } from "../../../data/json.js";
 import type { Tables } from "../../../data/tables.js";
-import { parseGroupTags } from "../../../data/unit/tags.js";
+import { parseGroupTags } from "../../common/tags.js";
 import type { Configuration, SkillSelection } from "../configuration.js";
 import {
     resolveTrust,

@@ -1,8 +1,8 @@
-// Contract: [data](../../../docs/architecture/data.md).
+// Contract: [content](../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
-import { parseGroupTags } from "../../../dist/data/unit/tags.js";
+import { parseGroupTags } from "../../../dist/content/common/tags.js";
 import { create as createMudrock } from "../../../dist/content/operators/mudrock/unit.js";
 import { resolve as resolveMudrock } from "../../../dist/content/operators/mudrock/parameters.js";
 import {

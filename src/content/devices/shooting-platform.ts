@@ -12,8 +12,7 @@ import type { Targetable } from "../../core/unit/capability/targetable/capabilit
 import type { Vitality } from "../../core/unit/capability/vitality/index.js";
 import { blocker, type Restriction } from "../../core/unit/capability/blocking/index.js";
 import type { Device } from "./device.js";
-import type { ArknightsCharacterInstanceConfig } from "../../data/level/definition.js";
-import { resolveParameters, type Parameters } from "./parameters.js";
+import { resolveParameters, type Configuration, type Parameters } from "./parameters.js";
 import { apply, restore } from "./tile.js";
 
 export type { Parameters } from "./parameters.js";
@@ -22,10 +21,7 @@ export type ShootingPlatform = Device & Vitality & Targetable & Occupancy & Depl
 
 export type Definition = ShootingPlatform["definition"];
 
-export function resolve(
-    configuration: ArknightsCharacterInstanceConfig,
-    characterValue: unknown,
-): Parameters {
+export function resolve(configuration: Configuration, characterValue: unknown): Parameters {
     return resolveParameters(configuration, characterValue, "trap_1106_achplat");
 }
 

@@ -5,8 +5,15 @@ import {
     assertSafeInteger,
 } from "../../core/common/assert.js";
 import { record, type JsonObject } from "../../data/json.js";
-import type { ArknightsCharacterInstanceConfig } from "../../data/level/definition.js";
-import { parseGroupTags } from "../../data/unit/tags.js";
+import { parseGroupTags } from "../common/tags.js";
+
+export interface Configuration {
+    readonly characterKey: string;
+    readonly level: number;
+    readonly phase: "PHASE_0" | "PHASE_1" | "PHASE_2";
+    readonly favorPoint: number;
+    readonly potentialRank: number;
+}
 
 export interface Parameters {
     readonly maxHp: number;
@@ -15,28 +22,27 @@ export interface Parameters {
     readonly groupTags: readonly string[];
 }
 
-function characterPhase(
-    configuration: ArknightsCharacterInstanceConfig,
-    characterValue: unknown,
-): JsonObject {
+function characterPhase(configuration: Configuration, characterValue: unknown): JsonObject {
     const character = record(characterValue, "predefined character record");
     if (!Array.isArray(character.phases)) {
         throw new TypeError("predefined character phases must be an array");
     }
 
-    const phaseIndex = Number(configuration.phase.slice(-1));
+    const phaseIndex = { PHASE_0: 0, PHASE_1: 1, PHASE_2: 2 }[configuration.phase];
 
     return record(character.phases[phaseIndex], "predefined character phase");
 }
 
 export function resolveParameters(
-    configuration: ArknightsCharacterInstanceConfig,
+    configuration: Configuration,
     characterValue: unknown,
     characterKey: string,
 ): Parameters {
     if (configuration.characterKey !== characterKey) {
         throw new TypeError(`expected predefined character ${characterKey}`);
     }
+
+    assertPositiveSafeInteger(configuration.level, "predefined unit level");
 
     const phase = characterPhase(configuration, characterValue);
     if (phase.characterPrefabKey !== characterKey) {
