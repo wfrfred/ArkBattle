@@ -18,7 +18,7 @@
 
 `pending: ReadonlyMap<Ref<Unit>, number>` 保存每个实例尚待结算的出口扣血量。`register(battle, ref, amount)` 接受非负安全整数；正值登记或更新当前损失量，零删除登记。不纳入扣血的实例不保留登记。
 
-初始 Unit 与 Schedule.Spawn 显式提供 `lifePointLoss`；在 `Unit.initialize` 之后、`Unit.add` 之前登记，以支持 entered 中的同步离场。其他创建者可自行登记。此资格独立于 Unit Definition、普通击杀统计与调度等待；`statistics.markKilled` 不取消生命损失。
+`Schedule.Spawn` 显式提供 `lifePointLoss`；在 `Unit.initialize` 之后、`Unit.add` 之前登记，以支持 entered 中的同步离场。Battle 的开场 Unit 输入不提供该字段，初始化不自动登记。其他创建者可自行登记。此资格独立于 Unit Definition、普通击杀统计与调度等待；`statistics.markKilled` 不取消生命损失。
 
 Battle 装配全局 `battle.unit.removed` Hook。完整离场时先消费对应登记，再在原结束原因是 `EXIT` 时请求相应负向生命修改；自然与强制出口走同一入口。其他原因离场只删除登记，无扣血。先清除登记确保一次离场只提交一次个体损失。
 

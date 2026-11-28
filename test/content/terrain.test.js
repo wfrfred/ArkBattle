@@ -17,7 +17,7 @@ import { get as getTile } from "../../dist/core/battlefield/map/map.js";
 import { Tiles } from "../../dist/core/battlefield/map/tiles.js";
 import { create as createMap } from "../../dist/core/battlefield/map/map.js";
 import { update } from "../../dist/core/unit/operations.js";
-import { initialize, step } from "../../dist/core/battle/index.js";
+import { initialize, initialUnit, initialEffect, step } from "../../dist/core/battle/index.js";
 import { update as updateTile } from "../../dist/core/battle/tile.js";
 import { actionCapability } from "../helpers/actions.js";
 import { ref as executionRef, finish } from "../../dist/core/unit/capability/action/index.js";
@@ -28,7 +28,8 @@ import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import { setType } from "../../dist/core/unit/capability/layer/index.js";
 import { shiftable, unbalance } from "../../dist/core/unit/capability/shifting/index.js";
 import { create as createModifier } from "../../dist/core/common/modifier.js";
-import { effectInitial } from "../helpers/effect.js";
+import { battleEffectInitial } from "../helpers/effect.js";
+import { emptyDeployment } from "../helpers/battle.js";
 
 const infectionParams = (damage = 80) => ({
     damage, attackBonusRatio: 0.2, attackSpeedBonus: 20, durationTicks: 65,
@@ -64,10 +65,10 @@ function setup(terrains, placements, definitions) {
     const controllers = definitions.map(definition => createTerrainEffect(definition, null));
     const battle = initialize({
         map: createMap(1, terrains.length, tiles, [], []),
-        initialEffects: controllers.map(definition => ({ initial: effectInitial, definition })),
+        initialEffects: controllers.map(definition => initialEffect({ definition, ...battleEffectInitial })),
         lifePoints: { balance: 0, temporary: 0 },
-        initialUnits: placements.map(unit => ({ ...unit, statistics: null, lifePointLoss: 0 })),
-        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5, deployment: null, initialCards: [], rngState: 7,
+        initialUnits: placements.map(initialUnit),
+        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5, deployment: emptyDeployment, initialCards: [], rngState: 7,
     });
     return {
         battle,

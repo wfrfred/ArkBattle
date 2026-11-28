@@ -7,7 +7,7 @@ import { create } from "../../../dist/content/operators/melantha/unit.js";
 import { resolve } from "../../../dist/content/operators/melantha/parameters.js";
 import { tables } from "../../helpers/operator.js";
 import { initialize, getUnit } from "../../helpers/unit.js";
-import { createBattleState } from "../../../dist/core/battle/state.js";
+import { createBattleState } from "../../helpers/battle.js";
 import { add } from "../../../dist/core/unit/operations.js";
 import { activate, advance, modify } from "../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../helpers/skill.js";

@@ -1,6 +1,10 @@
+export const battleEffectInitial = {
+    expiration: { type: "INFINITE" },
+    enabled: true,
+};
+
 export const effectInitial = {
     source: null,
     scopes: [],
-    expiration: { type: "INFINITE" },
-    enabled: true,
+    ...battleEffectInitial,
 };

@@ -46,7 +46,7 @@ Restriction 只提供纯 `allows(battle, context)`，不携带登记身份。领
 
 文件组织应帮助读者从业务概念找到所属模块，并连贯理解实现。经常一起阅读、修改的内容尽量靠近；模型、初始化、查询和操作可以共同构成一个文件，形成独立主题后再拆分。相似领域采用容易预测的组织方式，同时允许实际复杂度带来差异，不以文件短小或目录整齐衡量效果。
 
-状态定义文件（如 `capability.ts` 或实体同名文件）负责 Definition／State、初始化、守卫和普通字段变更，包括 Restriction／Contribution 登记与撤销。这些字段变更即使附带 Settlement 也不改变职责；Settlement 所委托的完整业务归所属操作。`operations.ts` 负责具有独立业务语义的完整操作、实例生命周期和调度推进，包括为组合发布而返回 Change 的操作（如 Presence.appear／disappear、Route.removeContext／reassign／skipWait／setTraceTarget）。文件归属由操作语义决定，不由返回类型或是否存在 Settlement 决定；`query.ts` 负责只读业务查询。`battle/initialize.ts` 和 `battle/step.ts` 负责跨领域战斗协调，领域自己的推进归 `operations.ts`，不另建同义 runtime 文件。小领域可以在一个文件内保留这些职责，按规模拆分，不要求每个领域都建立全部文件。
+状态定义文件（如 `capability.ts` 或实体同名文件）负责 Definition／State、初始化、守卫和普通字段变更，包括 Restriction／Contribution 登记与撤销。这些字段变更即使附带 Settlement 也不改变职责；Settlement 所委托的完整业务归所属操作。`operations.ts` 负责具有独立业务语义的完整操作、实例生命周期和调度推进，包括为组合发布而返回 Change 的操作（如 Presence.appear／disappear、Route.removeContext／reassign／skipWait／setTraceTarget）。文件归属由操作语义决定，不由返回类型或是否存在 Settlement 决定；`query.ts` 负责只读业务查询。`battle/initialize.ts` 和 `battle/step.ts` 负责跨领域战斗协调，分别定义所需的 Input 和 Command，战斗 Definition 与 State 同属 `battle/state.ts`，由 `battle/index.ts` 公开所需的公共入口及类型。领域自己的推进归 `operations.ts`，不另建同义 runtime 文件。小领域可以在一个文件内保留这些职责，按规模拆分，不要求每个领域都建立全部文件。
 
 明确属于某领域的内容可由其他领域直接依赖；脱离具体领域仍成立的基础机制集中在 common，避免为共享而拆散完整概念。多个实现文件组成公共领域时，由 index 显式导出；不使用无选择的 `export * from` 展平实现文件。独立子领域可以按具名命名空间导出其已明确的公共入口，不为单一清晰入口强加 barrel。
 
@@ -81,6 +81,8 @@ Content 使用具体的私有状态、宿主与能力类型；构造与装配入
 普通 Core 查询与操作使用默认 `object` 私有状态类型；异构容器内部及实际派发、精确类型恢复的受信边界允许必要的类型擦除和 `any`；实例已能向默认类型泛化时，异构 Store 也可直接保存默认类型，不保留多余断言。派发只调用实例已配对的 Definition，不让普通调用者任意调用已擦除的程序。精确写回保留其私有状态类型；宽类型调用者不知道私有状态形状时不得主动写入该状态，这是接口使用约定，不再以人为不变性限制泛化。不得在 Content 回调逐项断言。具体创建分支提供具体 Definition，不增加专为联合 Definition 服务的校验框架。
 
 Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的已知能力输入允许提供并忽略，未知键由普通对象类型检查。精确构造约束见 [Capability](capability.md#初始化与装配)。
+
+`Battle.Input` 使用非泛型的 `InitialCard`、`InitialEffect`、`InitialUnit` 只读数组。在开场集合中储存尚未构造的异构输入前，调用者分别用 `Battle.initialCard`、`Battle.initialEffect`、`Battle.initialUnit` 传入具备准确配对的创建参数。这三个入口只在类型层面标记已校验的擦除输入，不构造实例、不运行 Definition 程序也不改写输入；Battle 初始化在内部恢复必要类型并按数组次序调用领域构造与登记入口。不要求 Content 使用断言或以泛型元组描述整个集合。
 
 ### 查询与候选
 

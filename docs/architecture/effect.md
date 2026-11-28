@@ -25,7 +25,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、私有 state、expiration、enabled 与 lifecycle，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次安装输入，包含四个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）及 `enabled`（启用许可）。没有来源、额外依赖或到期限制时，也分别显式提供 null、空数组和 INFINITE。
 
-私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `initialEffects` 开场安装，每项均提供 Definition 与完整 Initial。
+私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
 
 `Effect<S, H>` 是基础实例；`StackEffect<S, H>` 继承它，增加 `stackCount` 和具体叠层定义。`S` 表达私有状态，`H extends Lifetime | null` 表达宿主要求，任意已登记且可用的 Lifetime 可作为宿主，`null` 表达无宿主。精确 Ref 保留具体私有状态、宿主和叠层实例类型；普通查询返回基础 `Effect`，通过 `hasStack` 按 `stackCount` 字段是否存在收窄叠层实例。
 

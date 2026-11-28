@@ -34,7 +34,6 @@ import { hasTargetable } from ${module("unit/capability/targetable/capability")}
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import { createWithState as attack, type StatefulDefinition } from ${module("../content/common/actions/attack")};
 import * as runtime from ${module("battle/index")};
-import type { Input as BattleInput } from ${module("battle/contract")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
 
@@ -333,7 +332,7 @@ if (result.type === 'APPLIED') {
 }
 
 // Independent constructors enforce pairing before heterogeneous storage.
-declare const baseInput: Omit<BattleInput, 'deployment' | 'initialCards' | 'initialUnits' | 'initialEffects'>;
+declare const baseInput: Omit<runtime.Input, 'deployment' | 'initialCards' | 'initialUnits' | 'initialEffects'>;
 declare const cardUnit: cards.UnitDefinition;
 declare const cardDefaults: Omit<cards.Definition<object, 'DEFAULT'>, 'initialize' | 'onTick' | 'policy'>;
 const countCard: cards.Definition<{ count: number }, 'QUEUED'> = {
@@ -388,8 +387,6 @@ for (const card of cards.all(battle)) {
 }
 // @ts-expect-error a deployable unit cannot own Locomotion and Route.
 cards.initialize(battle, { ...countInput, unitDefinition: { ...cardUnit, route: routeDefinition.route, locomotion: routeDefinition.locomotion } });
-// @ts-expect-error construction must pair the initialized state and Definition callbacks.
-cards.initialize(battle, { ...countInput, definition: { ...countCard, initialize: state => ({ state, value: { count: 'wrong' } }) } });
 const counter: effects.Definition<{ count: number }, null> = {
     id: 'counter', group: null, initialize: () => ({ count: 0 }),
     onTick: (state, self) => effects.setState(state, effects.ref(self), { count: self.state.count + 1 }),
@@ -398,24 +395,34 @@ const named: effects.Definition<{ name: string }, null> = {
     id: 'named', group: null, initialize: () => ({ name: 'controller' }),
     onTick: (state, self) => effects.setState(state, effects.ref(self), { name: self.state.name }),
 };
-const startup = {
-    ...baseInput,
-    deployment: { costCeiling: 99, dp: { initial: 0, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
-    initialCards: [countInput, { definition: nameCard, unitDefinition: cardUnit }],
-} as const;
-runtime.initialize({
-    ...startup, initialUnits: [{ ...armedInput, statistics: null, lifePointLoss: 0 }, { ...routeInput, statistics: 'NORMAL', lifePointLoss: 0 }],
-    initialEffects: [{ definition: counter, initial: effectInitial }, { definition: named, initial: effectInitial }],
-});
-runtime.initialize({
-    ...startup,
-    // @ts-expect-error startup must still require Facing's Initial for the selected Unit.
-    initialUnits: [{ ...armedInput, statistics: null, lifePointLoss: 0, initial: { occupancy: armedInput.initial.occupancy } }],
-    initialEffects: [],
-});
+const initialCards: runtime.InitialCard[] = [];
+initialCards.push(runtime.initialCard(countInput));
+initialCards.push(runtime.initialCard({ definition: nameCard, unitDefinition: cardUnit }));
+// @ts-expect-error startup must pair the initialized state and Card Definition callbacks.
+runtime.initialCard({ ...countInput, definition: { ...countCard, initialize: state => ({ state, value: { count: 'wrong' } }) } });
+
+const initialUnits: runtime.InitialUnit[] = [];
+initialUnits.push(runtime.initialUnit(armedInput));
+initialUnits.push(runtime.initialUnit(routeInput));
+// @ts-expect-error startup must still require Facing's Initial for the selected Unit.
+runtime.initialUnit({ ...armedInput, initial: { occupancy: armedInput.initial.occupancy } });
+
+const initialEffects: runtime.InitialEffect[] = [];
+const { expiration, enabled } = effectInitial;
+initialEffects.push(runtime.initialEffect({ definition: counter, expiration, enabled }));
+initialEffects.push(runtime.initialEffect({ definition: named, expiration, enabled }));
 const wrongEffect = { ...counter, initialize: () => ({ name: 'wrong' }) };
 // @ts-expect-error startup must preserve initializer and callback pairing before aggregation.
-runtime.initialize({ ...startup, initialUnits: [], initialEffects: [{ definition: wrongEffect, initial: effectInitial }] });
+runtime.initialEffect({ definition: wrongEffect, expiration, enabled });
+
+const startup: runtime.Input = {
+    ...baseInput,
+    deployment: { costCeiling: 99, dp: { initial: 0, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
+    initialCards,
+    initialUnits,
+    initialEffects,
+};
+runtime.initialize(startup);
 `;
     const options = {
         noEmit: true,

@@ -9,7 +9,7 @@ import { initialize, getUnit } from "../../helpers/unit.js";
 import { fixtureBattlefieldState } from "../../helpers/battlefield.js";
 import { tables } from "../../helpers/operator.js";
 import { damage, parameters } from "../../helpers/vitality.js";
-import { createBattleState } from "../../../dist/core/battle/state.js";
+import { createBattleState } from "../../helpers/battle.js";
 import { add, update } from "../../../dist/core/unit/operations.js";
 import { ref, setHook, removeHook } from "../../../dist/core/unit/index.js";
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";

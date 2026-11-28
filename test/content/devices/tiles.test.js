@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { create as createCrate } from "../../../dist/content/devices/crate.js";
 import { hole, normal } from "../../../dist/content/terrain/definition.js";
 import * as conditions from "../../../dist/content/terrain/condition.js";
-import { createBattleState } from "../../../dist/core/battle/state.js";
+import { createBattleState } from "../../helpers/battle.js";
 import { update as updateTile } from "../../../dist/core/battle/tile.js";
 import { add, remove } from "../../../dist/core/unit/operations.js";
 import { create as createField } from "../../../dist/core/battlefield/state.js";

@@ -3,14 +3,15 @@ import {
     assertNonnegativeNumber,
     assertPositiveSafeInteger,
 } from "../../core/common/assert.js";
-import type {
-    Definition as EffectDefinition,
-    Initial as EffectInitial,
-} from "../../core/effect/index.js";
+import {
+    initialEffect,
+    initialUnit,
+    type InitialEffect,
+    type InitialUnit,
+} from "../../core/battle/index.js";
 import { Tile } from "../../core/geometry/coordinate.js";
 import { Hooks } from "../../core/hook.js";
 import { TICKS_PER_SECOND } from "../../core/tick.js";
-import type { Input as UnitInput } from "../../core/unit/index.js";
 import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
 import { denseArray, nonemptyString, record, type JsonObject } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
@@ -18,20 +19,15 @@ import { parseTilePosition } from "../../data/level.js";
 import * as crate from "../devices/crate.js";
 import * as platform from "../devices/shooting-platform.js";
 import type { Configuration } from "../devices/parameters.js";
-import { createTerrainEffect, type ContactState } from "../terrain/controller.js";
+import { createTerrainEffect } from "../terrain/controller.js";
 import { deepsea, mire, type DeepseaParams, type MireParams } from "../terrain/definition.js";
 
-interface EffectInput {
-    readonly definition: EffectDefinition<ContactState, null>;
-    readonly initial: EffectInitial;
-}
-
 export type PredefinedCreation =
-    | { readonly type: "UNIT"; readonly unit: UnitInput<crate.Definition> }
-    | { readonly type: "MIRE"; readonly effect: EffectInput; readonly parameters: MireParams }
+    | { readonly type: "UNIT"; readonly unit: InitialUnit }
+    | { readonly type: "MIRE"; readonly effect: InitialEffect; readonly parameters: MireParams }
     | {
           readonly type: "DEEPSEA";
-          readonly effect: EffectInput;
+          readonly effect: InitialEffect;
           readonly parameters: DeepseaParams;
       };
 
@@ -201,20 +197,6 @@ function deepseaParameters(blackboard: Map<string, BlackboardEntry>): DeepseaPar
     return parameters;
 }
 
-function unitInput(
-    instance: JsonObject,
-    definition: crate.Definition,
-): UnitInput<crate.Definition> {
-    const tile = parseTilePosition(instance.position, "predefined position");
-
-    return {
-        definition,
-        position: Tile.center(tile),
-        hooks: Hooks.empty(),
-        initial: { occupancy: { tile, direction: null } },
-    };
-}
-
 function validateController(config: Configuration, character: JsonObject): void {
     const phase = record(
         denseArray(character.phases, "predefined character phases")[Number(config.phase.slice(-1))],
@@ -236,11 +218,12 @@ function validateController(config: Configuration, character: JsonObject): void 
     }
 }
 
-function effectInput(id: string, terrain: typeof mire | typeof deepsea): EffectInput {
-    return {
+function effectInput(id: string, terrain: typeof mire | typeof deepsea): InitialEffect {
+    return initialEffect({
         definition: { ...createTerrainEffect(terrain, null), id },
-        initial: { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true },
-    };
+        expiration: { type: "INFINITE" },
+        enabled: true,
+    });
 }
 
 /** Converts a predefined instance already selected by the caller. */
@@ -259,10 +242,17 @@ export function parsePredefined(
             rejectUnconsumed(
                 skillBlackboard(instance, character, tables.skills, "sktok_accrate", null),
             );
+            const definition = crate.create(crate.resolve(config, character));
+            const tile = parseTilePosition(instance.position, "predefined position");
 
             return {
                 type: "UNIT",
-                unit: unitInput(instance, crate.create(crate.resolve(config, character))),
+                unit: initialUnit<crate.Definition>({
+                    definition,
+                    position: Tile.center(tile),
+                    hooks: Hooks.empty(),
+                    initial: { occupancy: { tile, direction: null } },
+                }),
             };
         }
 
@@ -277,10 +267,17 @@ export function parsePredefined(
                     "sktok_achplat",
                 ),
             );
+            const definition = platform.create(platform.resolve(config, character));
+            const tile = parseTilePosition(instance.position, "predefined position");
 
             return {
                 type: "UNIT",
-                unit: unitInput(instance, platform.create(platform.resolve(config, character))),
+                unit: initialUnit<platform.Definition>({
+                    definition,
+                    position: Tile.center(tile),
+                    hooks: Hooks.empty(),
+                    initial: { occupancy: { tile, direction: null } },
+                }),
             };
         }
 

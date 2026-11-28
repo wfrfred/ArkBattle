@@ -1,10 +1,12 @@
 import type { State } from "./state.js";
-import type { Command } from "./contract.js";
+import type { Unit } from "../unit/unit.js";
+import type { Operation } from "../unit/capability/skill/activation.js";
 import { replaceIn } from "../common/object.js";
-import { ref } from "../common/ref.js";
+import { ref, type Ref } from "../common/ref.js";
 import {
     advance as advanceDeployment,
     resolveDeploymentCommands,
+    type DeploymentCommand,
 } from "./deployment/operations.js";
 import { advance as advanceSchedule } from "./schedule/operations.js";
 import { advance as advanceUnits } from "../unit/operations.js";
@@ -14,7 +16,7 @@ import { hasVitality } from "../unit/capability/vitality/capability.js";
 import * as vitality from "../unit/capability/vitality/operations.js";
 import { hasElemental } from "../unit/capability/elemental/capability.js";
 import * as elemental from "../unit/capability/elemental/operations.js";
-import { hasSkill } from "../unit/capability/skill/capability.js";
+import { hasSkill, type Skill } from "../unit/capability/skill/capability.js";
 import * as skills from "../unit/capability/skill/operations.js";
 import * as actions from "../unit/capability/action/operations.js";
 import { forUnit } from "../unit/capability/action/query.js";
@@ -35,13 +37,24 @@ import { hasShiftable } from "../unit/capability/shifting/shiftable.js";
 import * as unbalance from "../unit/capability/shifting/unbalance.js";
 import { advance as advanceBlocking } from "./blocking/operations.js";
 
+export interface SkillCommand {
+    readonly type: "SKILL";
+    readonly ref: Ref<Unit & Skill>;
+    readonly operation: "ACTIVATE" | Operation;
+}
+
+export type Command = DeploymentCommand | SkillCommand;
+
 export function step(battle: State, commands: readonly Command[]): State {
     const projectileCandidates = projectiles.all(battle).map(projectiles.ref);
     let state = replaceIn(battle, ["events"], []);
 
     state = advanceDeployment(state);
 
-    state = resolveDeploymentCommands(state, commands);
+    state = resolveDeploymentCommands(
+        state,
+        commands.filter((command) => command.type !== "SKILL"),
+    );
 
     state = advanceSchedule(state);
 
@@ -53,7 +66,10 @@ export function step(battle: State, commands: readonly Command[]): State {
 
     state = advanceElements(state);
 
-    state = advanceSkills(state, commands);
+    state = advanceSkills(
+        state,
+        commands.filter((command) => command.type === "SKILL"),
+    );
 
     state = advanceActions(state);
 
@@ -86,7 +102,7 @@ function advanceElements(battle: State): State {
     return battle;
 }
 
-function advanceSkills(state: State, commands: readonly Command[]): State {
+function advanceSkills(state: State, commands: readonly SkillCommand[]): State {
     const candidates = units.all(state).filter(hasSkill);
 
     for (const unit of candidates) {
@@ -94,10 +110,6 @@ function advanceSkills(state: State, commands: readonly Command[]): State {
     }
 
     for (const command of commands) {
-        if (command.type !== "SKILL") {
-            continue;
-        }
-
         const unit = command.ref.get(state);
         if (unit === undefined) {
             continue;

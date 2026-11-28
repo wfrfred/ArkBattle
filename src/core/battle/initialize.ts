@@ -1,31 +1,82 @@
-import { createBattleState, type State } from "./state.js";
-import { install, type Definition as EffectDefinition } from "../effect/index.js";
+import { createBattleState, type Definition, type State } from "./state.js";
+import {
+    install,
+    type Definition as EffectDefinition,
+    type StackDefinition as StackEffectDefinition,
+    type Expiration,
+} from "../effect/index.js";
 import { assert, assertNonnegativeNumber } from "../common/assert.js";
-import { ref } from "../common/ref.js";
 import { create as createBattlefield } from "../battlefield/state.js";
-import type { Input } from "./contract.js";
+import type { Map } from "../battlefield/map/map.js";
+import type { Seed } from "../common/rng.js";
+import type { Definition as ScheduleDefinition } from "./schedule/definition.js";
+import type { Input as CardInput } from "./deployment/deck/card/initialize.js";
+import type { Policy as CardPolicy } from "./deployment/deck/card/card.js";
 import type { Definition as UnitDefinition } from "../unit/unit.js";
+import { initialize as initializeUnit, type Input as UnitInput } from "../unit/initialize.js";
 import type { Definitions as CapabilityDefinitions } from "../unit/capability/catalog.js";
 import { initialize as initializeSchedule } from "./schedule/state.js";
-import { initialize as initializeUnit } from "../unit/initialize.js";
 import { add as addUnit } from "../unit/operations.js";
-import { initialize as initializeDeployment } from "./deployment/deployment.js";
+import {
+    initialize as initializeDeployment,
+    type Definition as DeploymentDefinition,
+} from "./deployment/deployment.js";
 import * as cards from "./deployment/deck/card/index.js";
-import {
-    initialize as initializeStatistics,
-    register as registerStatistics,
-} from "./statistics.js";
-import {
-    initialize as initializeLifePoints,
-    register as registerLifePoints,
-} from "./life-points.js";
+import { initialize as initializeStatistics } from "./statistics.js";
+import { initialize as initializeLifePoints } from "./life-points.js";
 
-export function initialize<
-    CardStates extends readonly object[],
-    EffectStates extends readonly object[],
-    UnitDefinitions extends readonly (UnitDefinition & Partial<CapabilityDefinitions>)[],
->(input: Input<CardStates, EffectStates, UnitDefinitions>): State;
-export function initialize(input: Input<readonly any[], readonly any[]>): State {
+declare const checked: unique symbol;
+
+export type InitialCard = CardInput<any> & {
+    readonly [checked]: "CARD";
+};
+
+export interface InitialEffect {
+    readonly definition: EffectDefinition<any, null> | StackEffectDefinition<any, null>;
+    readonly expiration: Expiration;
+    readonly enabled: boolean;
+    readonly [checked]: "EFFECT";
+}
+
+export type InitialUnit = UnitInput<UnitDefinition & Partial<CapabilityDefinitions>> & {
+    readonly [checked]: "UNIT";
+};
+
+export interface Input extends Definition {
+    readonly deployment: DeploymentDefinition;
+    readonly map: Map;
+    readonly schedule: ScheduleDefinition;
+    readonly lifePoints: {
+        readonly balance: number;
+        readonly temporary: number;
+    };
+    readonly initialCards: readonly InitialCard[];
+    readonly initialEffects: readonly InitialEffect[];
+    readonly initialUnits: readonly InitialUnit[];
+    readonly rngState: Seed;
+}
+
+export function initialCard<S extends object, P extends CardPolicy>(
+    input: CardInput<S, P>,
+): InitialCard {
+    return input as unknown as InitialCard;
+}
+
+export function initialEffect<S extends object>(input: {
+    readonly definition: EffectDefinition<S, null> | StackEffectDefinition<S, null>;
+    readonly expiration: Expiration;
+    readonly enabled: boolean;
+}): InitialEffect {
+    return input as InitialEffect;
+}
+
+export function initialUnit<D extends UnitDefinition & Partial<CapabilityDefinitions>>(
+    input: UnitInput<D>,
+): InitialUnit {
+    return input as unknown as InitialUnit;
+}
+
+export function initialize(input: Input): State {
     const { pushMultiplier } = input;
     assertNonnegativeNumber(input.moveMultiplier, "moveMultiplier");
     assertNonnegativeNumber(pushMultiplier, "pushMultiplier");
@@ -50,6 +101,7 @@ export function initialize(input: Input<readonly any[], readonly any[]>): State 
     const battlefield = createBattlefield(input.map);
     let state = createBattleState(
         battlefield,
+        initializeDeployment(input.deployment),
         {
             rngState: input.rngState,
             nextUnitId: 0,
@@ -57,7 +109,6 @@ export function initialize(input: Input<readonly any[], readonly any[]>): State 
             nextEffectId: 0,
         },
         0,
-        initializeDeployment(input.deployment),
         initializeSchedule(input.schedule),
         {
             moveMultiplier: input.moveMultiplier,
@@ -73,23 +124,17 @@ export function initialize(input: Input<readonly any[], readonly any[]>): State 
     }
 
     for (const effect of input.initialEffects) {
-        state = install(
-            state,
-            null,
-            effect.definition as EffectDefinition<object, null>,
-            effect.initial,
-        ).state;
+        state = install(state, null, effect.definition as EffectDefinition<any, null>, {
+            source: null,
+            scopes: [],
+            expiration: effect.expiration,
+            enabled: effect.enabled,
+        }).state;
     }
 
     for (const unit of input.initialUnits) {
         const initialized = initializeUnit(state, unit);
-        const reference = ref(initialized.value);
-        state =
-            unit.statistics === null
-                ? initialized.state
-                : registerStatistics(initialized.state, reference, unit.statistics);
-        state = registerLifePoints(state, reference, unit.lifePointLoss);
-        state = addUnit(state, initialized.value);
+        state = addUnit(initialized.state, initialized.value);
     }
 
     return state;

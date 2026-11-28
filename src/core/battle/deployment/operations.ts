@@ -3,7 +3,6 @@ import type { Unit } from "../../unit/unit.js";
 import type { Deployable } from "../../unit/capability/deployable/capability.js";
 import { canRetreat, resolveRefund } from "../../unit/capability/deployable/query.js";
 import { remove } from "../../unit/operations.js";
-import type { Command } from "../contract.js";
 import type { State as BattleState, Result } from "../state.js";
 import type { TilePosition } from "../../geometry/coordinate.js";
 import type { Direction } from "../../geometry/direction.js";
@@ -24,7 +23,7 @@ export type DeploymentCommand =
 
 export function resolveDeploymentCommands(
     battle: BattleState,
-    commands: readonly Command[],
+    commands: readonly DeploymentCommand[],
 ): BattleState {
     for (const command of commands) {
         if (command.type === "DEPLOY_UNIT") {
@@ -35,7 +34,7 @@ export function resolveDeploymentCommands(
                 quote: null,
                 restrictions: [],
             }).state;
-        } else if (command.type === "RETREAT_UNIT") {
+        } else {
             battle = retreat(battle, command.ref);
         }
     }

@@ -47,13 +47,14 @@ function find(state, id) {
 }
 
 test("counting qualification is published before entry and settles independently of schedule waiting", () => {
-    const initial = unit("initial", (state, self) => units.remove(state, units.ref(self), { reason: "SCRIPT" }));
+    const scripted = unit("scripted", (state, self) => units.remove(state, units.ref(self), { reason: "SCRIPT" }));
     const death = unit("death", (state, self) => units.remove(state, units.ref(self), { reason: "DEATH", killer: null }));
     const dynamic = unit("dynamic", (state, self) => markKilled(state, units.ref(self)));
-    let state = battle([{ ...initial, statistics: "ALWAYS_KILLED" }], {
+    let state = battle([], {
         schedule: {
             waves: [{ preDelayTicks: 0, postDelayTicks: 0, maxWaitingTicks: null,
                 fragments: [{ preDelayTicks: 0, entries: [
+                    spawn("scripted", 0, "NONE", "ALWAYS_KILLED", scripted.definition.hooks),
                     spawn("death", 0, "NONE", "NORMAL", death.definition.hooks),
                     spawn("exit", 1, "FINAL", "NORMAL"),
                     spawn("uncounted", 1, "WAVE", null),
@@ -70,18 +71,18 @@ test("counting qualification is published before entry and settles independently
             },
         },
     });
-    assert.deepEqual(counts(state), { total: 2, finished: 1, killed: 1 });
-    assert.equal(find(state, "initial"), undefined);
+    assert.deepEqual(counts(state), { total: 3, finished: 0, killed: 0 });
 
     state = step(state, []);
+    assert.equal(find(state, "scripted"), undefined);
     assert.equal(find(state, "exit"), undefined);
     assert.equal(find(state, "death"), undefined);
-    assert.deepEqual(counts(state), { total: 2, finished: 2, killed: 2 });
+    assert.deepEqual(counts(state), { total: 3, finished: 2, killed: 2 });
 
     state = step(state, []);
     state = units.remove(state, units.ref(find(state, "exit")), { reason: "EXIT" });
     const reference = units.ref(find(state, "dynamic"));
-    assert.deepEqual(counts(state), { total: 2, finished: 4, killed: 3 });
+    assert.deepEqual(counts(state), { total: 3, finished: 4, killed: 3 });
     assert.equal(reference.get(state).lifecycle, "ACTIVE");
     assert.ok(state.schedule.waiting.wave.includes(reference));
     assert.ok(state.schedule.waiting.final.includes(reference));
@@ -89,6 +90,6 @@ test("counting qualification is published before entry and settles independently
     state = units.remove(state, units.ref(find(state, "dynamic")), { reason: "DEATH", killer: null });
     state = units.remove(state, units.ref(find(state, "uncounted")), { reason: "DEATH", killer: null });
     state = step(state, []);
-    assert.deepEqual(counts(state), { total: 2, finished: 4, killed: 3 });
+    assert.deepEqual(counts(state), { total: 3, finished: 4, killed: 3 });
     assert.equal(isCompleted(state.schedule), true);
 });

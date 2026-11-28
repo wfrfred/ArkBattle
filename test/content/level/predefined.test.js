@@ -9,6 +9,7 @@ import { at as occupancyAt } from "../../../dist/core/battlefield/occupancy.js";
 import { add, all, initialize as initializeUnit } from "../../../dist/core/unit/index.js";
 import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
 import { inCategories } from "../../../dist/core/battle/targeting/index.js";
+import { emptyDeployment } from "../../helpers/battle.js";
 
 const fixture = (name) => JSON.parse(readFileSync(
     new URL(`../../fixtures/arknights/${name}.json`, import.meta.url), "utf8",
@@ -43,7 +44,7 @@ test("real hidden devices preserve placement, static classification and target c
     let battle = initialize({
         map, initialUnits: [], initialEffects: [],
         lifePoints: { balance: raw.options.maxLifePoint, temporary: 0 },
-        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5, deployment: null, initialCards: [], rngState: 123,
+        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5, deployment: emptyDeployment, initialCards: [], rngState: 123,
     });
     const initializedCrate = initializeUnit(battle, crateCreation.unit);
     battle = add(initializedCrate.state, initializedCrate.value);
@@ -102,9 +103,8 @@ test("real controller and skill data supply shared terrain parameters and indepe
         const creation = parsePredefined(instance, tables);
         assert.equal(creation.type, terrain);
         assert.equal(creation.effect.definition.id, key);
-        assert.deepEqual(creation.effect.initial, {
-            source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true,
-        });
+        assert.deepEqual(creation.effect.expiration, { type: "INFINITE" });
+        assert.equal(creation.effect.enabled, true);
         assert.deepEqual(creation.parameters, parameters);
     }
 });

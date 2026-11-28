@@ -9,34 +9,29 @@ import { step } from "../../dist/core/battle/index.js";
 import { battle } from "../helpers/battle.js";
 
 test("exit losses are registered before entry and independent of ordinary statistics and other departures", () => {
-    const initial = {
+    const exitOnEntry = Hooks.empty().set(units.entered, {
+        id: "exit/entered",
+        priority: 0,
+        invoke: (state, self) => ({
+            state: units.remove(state, units.ref(self), { reason: "EXIT" }),
+            value: undefined,
+        }),
+    });
+    const spawn = (id, loss, policy, destination = null, hooks = Hooks.empty()) => ({
         definition: {
-            id: "initial",
-            hooks: Hooks.empty().set(units.entered, {
-                id: "exit/entered",
-                priority: 0,
-                invoke: (state, self) => ({
-                    state: units.remove(state, units.ref(self), { reason: "EXIT" }),
-                    value: undefined,
-                }),
-            }),
-        },
-        hooks: Hooks.empty(), initial: {}, position: [0, 0], lifePointLoss: 2,
-    };
-    const spawn = (id, loss, policy, destination = null) => ({
-        definition: {
-            id, hooks: Hooks.empty(), route: { alwaysCheckCurrentPoint: true },
+            id, hooks, route: { alwaysCheckCurrentPoint: true },
             locomotion: { speed: { default: 0, min: 0, max: null }, halfBodyWidth: 0, steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } },
         },
         plan: { startPosition: [1, 1], destination, checkpoints: [] },
         mode: "WALK", offset: [0, 0], randomRange: [0, 0], atTick: 0, wait: "NONE",
         statistics: policy, lifePointLoss: loss,
     });
-    let state = battle([initial], {
+    let state = battle([], {
         lifePoints: { balance: 10, temporary: 2 },
         schedule: {
             waves: [{ preDelayTicks: 0, postDelayTicks: 0, maxWaitingTicks: null,
                 fragments: [{ preDelayTicks: 0, entries: [
+                    spawn("immediate-exit", 2, null, null, exitOnEntry),
                     spawn("natural", 3, null, { type: "EXIT", position: [1, 1], requireFinish: true }),
                     spawn("forced", 2, "NORMAL"),
                     spawn("death", 4, "NORMAL"),
@@ -47,10 +42,11 @@ test("exit losses are registered before entry and independent of ordinary statis
         },
     });
     assert.equal(state.lifePoints.balance, 10);
-    assert.equal(state.lifePoints.temporary, 0);
+    assert.equal(state.lifePoints.temporary, 2);
 
     state = step(state, []);
     assert.equal(state.lifePoints.balance, 7);
+    assert.equal(state.lifePoints.temporary, 0);
     const find = id => units.ref(units.all(state).find(self => self.definition.id === id));
     const forced = find("forced");
     state = statistics.markKilled(state, forced);

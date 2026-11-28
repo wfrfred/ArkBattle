@@ -16,7 +16,7 @@ ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完�
 | --- | --- | --- |
 | Data | 原始资料 | 原表读取、通用格式校验、选择、覆写和转换 |
 | Content | 原始资料、本次静态配置 | 具体内容参数、完整 Definition（包括回调和初始化程序）及关卡 Battle.Input |
-| Core 初始化 | Definition、Initial | 初始 State |
+| Core 初始化 | Battle.Input | 初始 State |
 | Core 推进 | 当前 State、命令 | 下一 State 及本次业务报告、UI 事件 |
 | 外部调用者 | 战斗输入与 Core 返回值 | 驱动、胜负、得分、Meta、I/O 与展示 |
 
@@ -34,7 +34,7 @@ Core 不裁定胜负，也不因 Schedule 完成而冻结。调用者读取调�
 
 每项业务事实有唯一所属领域。索引随权威状态同步维护，不形成第二份 Unit；UI 事件只记录表现所需的瞬时事实，不作为结算命令重放。各领域的所有权见[专题文档](README.md)，不可变和状态接续规则见[函数式内核](functional-core.md)。
 
-`initialize` 按手牌、`initialEffects`、`initialUnits` 的顺序创建完整初态，每组按输入顺序逐个初始化并登记。`initialEffects` 指定无宿主 Effect 的 Definition 与完整 Initial，使用正常安装入口。`step(battle, commands)` 接收必填只读命令数组，每次成功调用推进一个 30 Hz 逻辑 Tick。无命令时传 `[]`。
+`initialize(input: Input)` 按 `initialCards`、`initialEffects`、`initialUnits` 的顺序创建完整初态，每组按输入顺序逐个初始化并登记。`Input` 不携带各实例的泛型；调用者在加入异构数组前通过 `initialCard`、`initialEffect`、`initialUnit` 建立各自的 Definition 与输入配对。开场 Effect 仅指定无宿主 Definition、expiration 与 enabled，Battle 使用正常安装入口补齐无来源、无额外依赖的事实；开场 Unit 不自动登记普通统计和出口生命损失资格。`step(battle, commands)` 接收必填只读命令数组，每次成功调用推进一个 30 Hz 逻辑 Tick。无命令时传 `[]`。
 
 当前 Tick 顺序如下，前一步返回的状态是后一步的输入：
 

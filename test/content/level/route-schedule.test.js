@@ -11,6 +11,7 @@ import { readSpawnFacts } from "../../../dist/content/enemies/parameters.js";
 import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
 import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/crossbowman/parameters.js";
 import { initialize, step } from "../../../dist/core/battle/index.js";
+import { emptyDeployment } from "../../helpers/battle.js";
 import { isCompleted, triggerBranch } from "../../../dist/core/battle/schedule/index.js";
 import { remove } from "../../../dist/core/unit/operations.js";
 import { all, ref } from "../../../dist/core/unit/query.js";
@@ -216,7 +217,7 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
     let state = step(initialize({
         map, schedule: compiled.schedule, initialUnits: [], initialEffects: [],
         lifePoints: { balance: raw.options.maxLifePoint, temporary: 0 },
-        moveMultiplier: 1, pushMultiplier: raw.options.moveMultiplier, deployment: null, initialCards: [], rngState: compiled.rngState,
+        moveMultiplier: 1, pushMultiplier: raw.options.moveMultiplier, deployment: emptyDeployment, initialCards: [], rngState: compiled.rngState,
     }), []);
     const waiting = ref(get(state, 1));
     assert.deepEqual(state.schedule.waiting, { wave: [waiting], final: [waiting] });

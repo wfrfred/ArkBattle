@@ -19,7 +19,7 @@ import { create as createHound } from '../../dist/content/enemies/hound/unit.js'
 import { create as createCrossbowman } from '../../dist/content/enemies/crossbowman/unit.js';
 import { initialize } from "../helpers/unit.js";
 
-import { createBattleState } from '../../dist/core/battle/state.js';
+import { createBattleState } from '../helpers/battle.js';
 import { add as addUnit, update } from '../../dist/core/unit/operations.js';
 import { getUnit } from '../helpers/unit.js';
 import { create as createBattlefield } from '../../dist/core/battlefield/state.js';

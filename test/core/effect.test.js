@@ -13,7 +13,7 @@ import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { update, remove } from "../../dist/core/unit/operations.js";
 import { step } from "../../dist/core/battle/index.js";
-import { effectInitial } from "../helpers/effect.js";
+import { battleEffectInitial, effectInitial } from "../helpers/effect.js";
 
 const operator = { id: "operator", hooks: Hooks.empty(), offense: { attack: defineAttribute(100) } };
 
@@ -44,7 +44,7 @@ test("unhosted and Card effects share the lifecycle and keep host groups indepen
         },
     };
     const initial = battle([], {
-        initialEffects: [{ initial: effectInitial, definition: controller }],
+        initialEffects: [{ ...battleEffectInitial, definition: controller }],
         deployment: {
             costCeiling: 99,
             dp: { initial: 0, min: 0, max: 99, recoveryInterval: null },

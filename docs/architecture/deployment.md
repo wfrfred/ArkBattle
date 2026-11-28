@@ -26,9 +26,9 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 
 各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../src/core/battle/deployment/index.ts)。
 
-`Deployment.State` 聚合 `deck`、`dp`、`slot` 与部署历史。初始化配置由三个子域的 Definition 组合，`Deployment.Definition.dp` 和 `Deployment.Definition.slot` 分别提供账户和部署位的基础配置。`Deployment.Definition.costCeiling` 必填，是 Card 费用计算的截断上限，DP 的有效上限约束账户余额。Battle Input 的 deployment 为必填的 Deployment.Definition 或 null；null 使用 99 费用上限、零 DP（账户范围 0–99、无自然回复）及不限部署位的默认配置。
+`Deployment.State` 聚合 `deck`、`dp`、`slot` 与部署历史。初始化配置由三个子域的 Definition 组合，`Deployment.Definition.dp` 和 `Deployment.Definition.slot` 分别提供账户和部署位的基础配置。`Deployment.Definition.costCeiling` 必填，是 Card 费用计算的截断上限，DP 的有效上限约束账户余额。Battle Input 的 deployment 必须显式提供完整的 Deployment.Definition，即使本场手牌为空也不例外。底层 `createBattleState` 也要求提供已构造的 Deployment.State，不隐式补部署配置。
 
-`deployment.initialize(definition)` 只构造三个子领域的 State 与空部署历史。初始 Card 列表由 Battle.Input.initialCards 提供，与 initialEffects、initialUnits 并列；Battle 按输入顺序使用 Card 自身的构造和登记操作，在开场 Effect 和 Unit 装配前完成手牌登记。
+`deployment.initialize(definition)` 只构造三个子领域的 State 与空部署历史。初始 Card 列表由 Battle.Input.initialCards 提供，与 initialEffects、initialUnits 并列；每项由 `Battle.initialCard` 校验具体 `Card.Input` 的类型配对后擦除泛型。Battle 按输入顺序使用 Card 自身的构造和登记操作，在开场 Effect 和 Unit 装配前完成手牌登记。
 
 ## 静态内容与 Card
 
@@ -92,7 +92,7 @@ Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本
 
 ## 开场 Unit
 
-`Battle.initialize()` 的 `initialUnits` 接收普通 `Unit.Input`。开场依次调用 `Unit.initialize()` 和 `Unit.add()`，用各自的 Definition、位置及 Initial 创建、登记并派发 `entered`。通过这个入口创建的 Deployable 初始来源 Card 为空，COST 与额度为零。
+`Battle.Input.initialUnits` 接收由 `Battle.initialUnit` 从具体 `Unit.Input` 建立的开场输入。开场依次调用 `Unit.initialize()` 和 `Unit.add()`，用各自的 Definition、位置及 Initial 创建、登记并派发 `entered`。通过这个入口创建的 Deployable 初始来源 Card 为空，COST 与额度为零。
 
 关卡运行中的出现或离场由具体关卡程序调用 Unit 或 Effect 的创建及结束入口。开场装配的业务通知沿用所创建实体的登场流程。
 

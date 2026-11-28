@@ -9,7 +9,6 @@ import {
 } from "../lifetime/lifetime.js";
 import { Hooks } from "../hook.js";
 import { removed as unitRemoved } from "./unit-hook.js";
-import type { Definition } from "./contract.js";
 import type { Event } from "./event.js";
 import type { Id as ProjectileId } from "../projectile/projectile.js";
 import type { Seed } from "../common/rng.js";
@@ -26,10 +25,7 @@ import {
     removedHook as lifePointsRemovedHook,
     type State as LifePointsState,
 } from "./life-points.js";
-import {
-    initialize as initializeDeployment,
-    type State as DeploymentState,
-} from "./deployment/deployment.js";
+import type { State as DeploymentState } from "./deployment/deployment.js";
 
 export interface BattleExecutionState {
     readonly rngState: Seed;
@@ -46,6 +42,11 @@ const defaultExecution: BattleExecutionState = {
 };
 
 export const DEFAULT_PUSH_MULTIPLIER = 0.5;
+
+export interface Definition {
+    readonly moveMultiplier: number;
+    readonly pushMultiplier: number;
+}
 
 const defaultDefinition: Definition = {
     moveMultiplier: 1,
@@ -74,9 +75,9 @@ export interface Result<A> {
 
 export function createBattleState(
     battlefield: BattlefieldState,
+    deployment: DeploymentState,
     execution: BattleExecutionState = defaultExecution,
     tick = 0,
-    deployment: DeploymentState = initializeDeployment(null),
     schedule: ScheduleState = initializeSchedule({ waves: [], branches: {} }),
     definition: Definition = defaultDefinition,
     statistics: StatisticsState = initializeStatistics(0),

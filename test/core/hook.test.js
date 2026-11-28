@@ -8,7 +8,7 @@ import { remove, update } from "../../dist/core/unit/operations.js";
 import * as hooks from "../../dist/core/hook.js";
 import * as effects from "../../dist/core/effect/index.js";
 import { entered as unitEntered, removed as unitRemoved, setHook, removeHook } from "../../dist/core/battle/unit-hook.js";
-import { effectInitial } from "../helpers/effect.js";
+import { battleEffectInitial, effectInitial } from "../helpers/effect.js";
 
 test("Hook keys preserve identity and replacing an ID preserves its position", () => {
     const stage = key("test.stage");
@@ -84,7 +84,7 @@ test("Battle entered applies a global Effect before the Unit runs its own entere
     const effect = { id: "global-effect", group: null, initialize: () => ({}) };
     const initial = battle([], {
         initialEffects: [{
-            initial: effectInitial,
+            ...battleEffectInitial,
             definition: {
                 id: "global-rule",
                 group: null,

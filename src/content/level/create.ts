@@ -1,4 +1,11 @@
-import type { Input as BattleInput } from "../../core/battle/index.js";
+import {
+    initialCard,
+    initialEffect,
+    type Input as BattleInput,
+    type InitialCard,
+    type InitialEffect,
+    type InitialUnit,
+} from "../../core/battle/index.js";
 import {
     assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
@@ -22,8 +29,7 @@ import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
-import type { Definition as DeviceDefinition } from "../devices/crate.js";
-import { createTerrainEffect, type ContactState } from "../terrain/controller.js";
+import { createTerrainEffect } from "../terrain/controller.js";
 import { infection, hole, smog } from "../terrain/definition.js";
 import { parseBattlefieldMap, type MapOptions } from "./map.js";
 import { parsePredefined } from "./predefined.js";
@@ -93,28 +99,25 @@ function options(
     };
 }
 
-function createRoster(
-    tables: Tables,
-    roster: Configuration["roster"],
-): BattleInput["initialCards"] {
+function createRoster(tables: Tables, roster: Configuration["roster"]): readonly InitialCard[] {
     return roster.map(({ id, configuration }) => {
         switch (id) {
             case melanthaParameters.operatorId: {
                 const parameters = melanthaParameters.resolve(configuration, tables);
 
-                return {
+                return initialCard({
                     definition: melanthaCard(parameters),
                     unitDefinition: melantha.create(parameters),
-                };
+                });
             }
 
             case mudrockParameters.operatorId: {
                 const parameters = mudrockParameters.resolve(configuration, tables);
 
-                return {
+                return initialCard({
                     definition: mudrockCard(parameters),
                     unitDefinition: mudrock.create(parameters),
-                };
+                });
             }
 
             default:
@@ -127,7 +130,7 @@ export function createLevel(
     level: JsonObject,
     sources: Sources,
     configuration: Configuration,
-): BattleInput<readonly object[], readonly ContactState[], readonly DeviceDefinition[]> {
+): BattleInput {
     requireEmpty(level.runes, "level runes");
     requireEmpty(level.globalBuffs, "level global buffs");
     requireEmpty(level.tilesDisallowToLocate, "level tile location restrictions");
@@ -135,16 +138,8 @@ export function createLevel(
 
     const rules = options(level.options);
     const initialCards = createRoster(sources.tables, configuration.roster);
-    const initialUnits: BattleInput<
-        readonly object[],
-        readonly ContactState[],
-        readonly DeviceDefinition[]
-    >["initialUnits"][number][] = [];
-    const initialEffects: BattleInput<
-        readonly object[],
-        readonly ContactState[],
-        readonly DeviceDefinition[]
-    >["initialEffects"][number][] = [];
+    const initialUnits: InitialUnit[] = [];
+    const initialEffects: InitialEffect[] = [];
     let mire: MapOptions["mire"] = null;
     let deepsea: MapOptions["deepsea"] = null;
 
@@ -166,7 +161,7 @@ export function createLevel(
 
             switch (creation.type) {
                 case "UNIT":
-                    initialUnits.push({ ...creation.unit, statistics: null, lifePointLoss: 0 });
+                    initialUnits.push(creation.unit);
                     break;
 
                 case "MIRE":
@@ -198,15 +193,13 @@ export function createLevel(
 
     for (const terrain of [infection, smog, hole]) {
         if (map.tiles.values().some((tile) => tile.definition.terrain.definition === terrain)) {
-            initialEffects.push({
-                definition: createTerrainEffect(terrain, null),
-                initial: {
-                    source: null,
-                    scopes: [],
+            initialEffects.push(
+                initialEffect({
+                    definition: createTerrainEffect(terrain, null),
                     expiration: { type: "INFINITE" },
                     enabled: true,
-                },
-            });
+                }),
+            );
         }
     }
 
