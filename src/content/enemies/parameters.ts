@@ -69,33 +69,26 @@ export function readCombatParameters(attributes: JsonObject, fields: JsonObject)
     const maxHp = numeric(attributes, "maxHp");
     const baseAttackTime = numeric(attributes, "baseAttackTime");
     const massLevel = numeric(attributes, "massLevel", 0);
-    const blockVolume = numeric(attributes, "blockCnt", 1);
     const taunt = attributes.tauntLevel ?? 0;
     assertPositiveNumber(maxHp, "enemy maxHp");
     assertPositiveNumber(baseAttackTime, "enemy baseAttackTime");
     assertNonnegativeSafeInteger(massLevel, "enemy mass level");
-    assertNonnegativeSafeInteger(blockVolume, "enemy block volume");
     assertFiniteNumber(taunt, "enemy taunt level");
-
-    if (flag(attributes.stunImmune ?? false, "enemy stunImmune")) {
-        throw new TypeError("this enemy content does not implement stun immunity");
-    }
-    if (blockVolume === 0) {
-        throw new TypeError("this enemy content requires a blockable ground unit");
-    }
 
     return {
         maxHp,
         attack: numeric(attributes, "atk"),
         defense: numeric(attributes, "def", 0),
         resistance: numeric(attributes, "magicResistance", 0),
+        elementResistance: numeric(attributes, "epResistance", 0),
+        damageResistance: numeric(attributes, "epDamageResistance", 0),
         recoverySpeed: numeric(attributes, "hpRecoveryPerSec", 0),
         attackSpeed: numeric(attributes, "attackSpeed", 100),
         taunt,
         baseAttackTime,
         moveSpeedPerSecond: numeric(attributes, "moveSpeed"),
         massLevel,
-        blockVolume,
+        stunImmune: flag(attributes.stunImmune ?? false, "enemy stunImmune"),
         filterTags: parseTags(fields.enemyTags ?? []),
         rank: rank(fields.levelType === undefined ? "NORMAL" : fields.levelType),
     };

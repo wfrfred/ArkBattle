@@ -74,7 +74,7 @@ function guard(id, position, blockCapacity = 1, restrictions = []) {
   } });
 }
 
-test('hound content binds configured regeneration and rejects unimplemented stun immunity', () => {
+test('walking enemy content binds configured combat attributes without interpreting blocker capacity as block volume', () => {
   const configured = houndParameters(1, {
     levelType: { m_defined: true, m_value: 'BOSS' },
     attributes: {
@@ -82,6 +82,9 @@ test('hound content binds configured regeneration and rejects unimplemented stun
       atk: { m_defined: false, m_value: 9999 },
       moveSpeed: { m_defined: true, m_value: 1.1 },
       hpRecoveryPerSec: { m_defined: true, m_value: 20 },
+      epResistance: { m_defined: true, m_value: 30 },
+      epDamageResistance: { m_defined: true, m_value: 45 },
+      blockCnt: { m_defined: true, m_value: 0 },
     },
   });
   const regenerating = createHound(configured);
@@ -92,6 +95,9 @@ test('hound content binds configured regeneration and rejects unimplemented stun
   assert.equal(regenerating.vitality.recoverySpeed.default, 20);
   assert.equal(regenerating.classification.rank, 'BOSS');
   assert.equal(regenerating.elemental.maxEp.default, 2000);
+  assert.equal(regenerating.elemental.elementResistance.default, 30);
+  assert.equal(regenerating.elemental.damageResistance.default, 45);
+  assert.equal(regenerating.blockable.volume, 1);
   assert.throws(() => houndParameters(0, { attributes: { stunImmune: { m_defined: true, m_value: true } } }), /stun immunity/);
   assert.throws(() => houndParameters(0, { prefabKey: { m_defined: true, m_value: 'enemy_1000_gopro_variant' } }), /unsupported enemy prefab/);
   assert.throws(() => houndParameters(0, { motion: { m_defined: true, m_value: 'FLY' } }), /unsupported enemy motion/);

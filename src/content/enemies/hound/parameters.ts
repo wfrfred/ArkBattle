@@ -21,9 +21,13 @@ export function resolve(configuration: Configuration, raw: unknown) {
 
     const fields = mergeDefinedFields(layers);
     validateWalkingPrefab(fields, enemyId);
+    const { stunImmune, ...combat } = readCombatParameters(readAttributes(layers), fields);
+    if (stunImmune) {
+        throw new TypeError("this enemy content does not implement stun immunity");
+    }
 
     return {
-        ...readCombatParameters(readAttributes(layers), fields),
+        ...combat,
         ...readSpawnFacts(fields),
         delayToBornTicks: 0,
     };

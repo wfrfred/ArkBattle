@@ -42,8 +42,8 @@ export function create(parameters: Parameters) {
         elemental: {
             maxEp: { default: parameters.rank === "BOSS" ? 2000 : 1000, min: 1, max: null },
             recoverySpeed: { default: 0, min: 0, max: null },
-            elementResistance: { default: 0, min: 0, max: 100 },
-            damageResistance: { default: 0, min: 0, max: 100 },
+            elementResistance: { default: parameters.elementResistance, min: 0, max: 100 },
+            damageResistance: { default: parameters.damageResistance, min: 0, max: 100 },
             burstRecoverySpeed: { default: 1, min: 0, max: null },
             bursts: enemyBursts,
         },
@@ -66,7 +66,7 @@ export function create(parameters: Parameters) {
         hitbox: {
             shape: { type: "CIRCLE", offset: [0, 0], radius: 0.2 },
         },
-        blockable: { volume: parameters.blockVolume, restrictions: [] },
+        blockable: { volume: 1, restrictions: [] },
         locomotion: {
             speed: {
                 default: perSecondToPerTick(parameters.moveSpeedPerSecond),
