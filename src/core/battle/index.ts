@@ -6,8 +6,6 @@ export { step } from "./step.js";
 
 export type { Command, SkillCommand } from "./step.js";
 
-export type { Event } from "./event.js";
-
-export type { State, Result, Definition } from "./state.js";
+export type { State, Result, Definition, Event } from "./state.js";
 
 export { appendEvents } from "./state.js";

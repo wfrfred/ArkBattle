@@ -9,7 +9,6 @@ import {
 } from "../lifetime/lifetime.js";
 import { Hooks } from "../hook.js";
 import { removed as unitRemoved } from "./unit-hook.js";
-import type { Event } from "./event.js";
 import type { Id as ProjectileId } from "../projectile/projectile.js";
 import type { Seed } from "../common/rng.js";
 import type { Id as UnitId } from "../unit/unit.js";
@@ -26,6 +25,14 @@ import {
     type State as LifePointsState,
 } from "./life-points.js";
 import type { State as DeploymentState } from "./deployment/deployment.js";
+import type { Event as UnitEvent } from "../unit/event.js";
+import type { Event as ActionEvent } from "../unit/capability/action/event.js";
+import type { Event as SkillEvent } from "../unit/capability/skill/event.js";
+import type { Event as ElementalEvent } from "../unit/capability/elemental/event.js";
+import type { Event as HpDamageEvent } from "./resource/hp/damage/contract.js";
+import type { Event as EpDamageEvent } from "./resource/ep/damage/contract.js";
+import type { Event as HpHealingEvent } from "./resource/hp/healing/contract.js";
+import type { Event as EpHealingEvent } from "./resource/ep/healing/contract.js";
 
 export interface BattleExecutionState {
     readonly rngState: Seed;
@@ -52,6 +59,16 @@ const defaultDefinition: Definition = {
     moveMultiplier: 1,
     pushMultiplier: DEFAULT_PUSH_MULTIPLIER,
 };
+
+export type Event =
+    | UnitEvent
+    | ActionEvent
+    | SkillEvent
+    | ElementalEvent
+    | HpDamageEvent
+    | EpDamageEvent
+    | HpHealingEvent
+    | EpHealingEvent;
 
 export interface State {
     readonly definition: Definition;
