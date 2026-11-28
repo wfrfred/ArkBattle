@@ -1,0 +1,3576 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-11-29"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-11-29",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "cf7956bf88a61986859ef55c026d231713e2d12cf69ffd9a19779ab491cf76ff",
+        "records": [
+          "coroutine-move-next.json#/provenance/client/dll",
+          "filter-all-and-coroutine.json#/provenance/client/dll",
+          "filter-binding.json#/provenance/dll",
+          "native.json#/provenance/client/dll",
+          "wait-fp.json#/provenance/client/dll"
+        ],
+        "bytes": 223112680
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "e58fb854ae519bc22f7d8bc7ac83502425a51b896a907a3374f5215202f9caa5",
+        "records": [
+          "coroutine-move-next.json#/provenance/client/metadata",
+          "filter-all-and-coroutine.json#/provenance/client/metadata",
+          "native.json#/provenance/client/metadata",
+          "wait-fp.json#/provenance/client/metadata"
+        ],
+        "bytes": 46669332
+      }
+    },
+    "sourceRecords": [
+      "coroutine-move-next.json",
+      "filter-all-and-coroutine.json",
+      "filter-binding.json",
+      "mudrock-character.json",
+      "native.json",
+      "wait-fp.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.14.8 (main, Oct  1 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "coroutine-move-next.json",
+        "kind": "record",
+        "bytes": 333609,
+        "sha256": "c3180711af4c068b0cb02639cdb523de25e5942f56040f2e8694094b97119622"
+      },
+      {
+        "path": "extract_mudrock.py",
+        "kind": "historical-script",
+        "bytes": 4495,
+        "sha256": "e2a4414bd96c783a08e6afe8ba84056ae2d7ba4dda28da963ba9097ce484a409"
+      },
+      {
+        "path": "filter-all-and-coroutine.json",
+        "kind": "record",
+        "bytes": 331486,
+        "sha256": "91015515271e9f533ee30544a228ab3d53f8c0b316be170540c66636a6987c73"
+      },
+      {
+        "path": "filter-binding.json",
+        "kind": "record",
+        "bytes": 819,
+        "sha256": "247d919ab5608f73f06d53928bd94eca688fa5ee19ad2892ed65e3832b8fdd45"
+      },
+      {
+        "path": "filter-binding.py",
+        "kind": "historical-script",
+        "bytes": 1332,
+        "sha256": "8f838c67ca7db2bcf608513c9f31a25fc03eb5f95ac7cd328e5af4ceffb39db0"
+      },
+      {
+        "path": "mudrock-character.json",
+        "kind": "record",
+        "bytes": 62479,
+        "sha256": "10fcfcbf5615b9b84adb6b2c67ea6f346f49595539fe96b374f604c2f607b86d"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 656867,
+        "sha256": "460501ce1823d50cb5fb2000bdac61687ad310693e95496acb239908f6ee2c6d"
+      },
+      {
+        "path": "wait-fp.json",
+        "kind": "record",
+        "bytes": 280025,
+        "sha256": "648339a536d51cf2199e52fdd493ab760e318b293872908ad4385d46caca579c"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 65094,
+          "mode": "disasm",
+          "records": [
+            "coroutine-move-next.json#/result/bodies/0/method",
+            "coroutine-move-next.json#/result/bodies/0/parts/0",
+            "coroutine-move-next.json#/result/bodies/0/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.AsyncUtil.WaitForFixedSeconds",
+          "address": "0x180676b10"
+        },
+        {
+          "index": 65099,
+          "mode": "disasm",
+          "records": [
+            "coroutine-move-next.json#/result/bodies/1/method",
+            "coroutine-move-next.json#/result/bodies/1/parts/0",
+            "coroutine-move-next.json#/result/bodies/1/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.AsyncUtil.WaitForFixedSeconds",
+          "address": "0x180676aa0"
+        },
+        {
+          "index": 65146,
+          "mode": "disasm",
+          "records": [
+            "wait-fp.json#/result/bodies/0/method",
+            "wait-fp.json#/result/bodies/0/parts/0",
+            "wait-fp.json#/result/bodies/0/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.AsyncUtil/<WaitForFixedSeconds>d__5.MoveNext",
+          "address": "0x1806900a0"
+        },
+        {
+          "index": 65197,
+          "mode": "metadata",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator.SimulateTick",
+          "address": "0x18068bcb0"
+        },
+        {
+          "index": 65198,
+          "mode": "metadata",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator.Reset",
+          "address": "0x18068bc30"
+        },
+        {
+          "index": 65199,
+          "mode": "disasm",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0/methods/2",
+            "filter-all-and-coroutine.json#/result/bodies/0/method",
+            "filter-all-and-coroutine.json#/result/bodies/0/parts/0",
+            "filter-all-and-coroutine.json#/result/bodies/0/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator.StartCoroutine",
+          "address": "0x18068be10"
+        },
+        {
+          "index": 65200,
+          "mode": "metadata",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator.StopCoroutine",
+          "address": "0x18068c190"
+        },
+        {
+          "index": 65201,
+          "mode": "metadata",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0/methods/4"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator.StopAllCoroutines",
+          "address": "0x18068c040"
+        },
+        {
+          "index": 65202,
+          "mode": "metadata",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator..ctor",
+          "address": "0x18068c290"
+        },
+        {
+          "index": 65207,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator/RuntimeHandler.get_id",
+          "address": "0x180524660"
+        },
+        {
+          "index": 65208,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator/RuntimeHandler.get_fakeHost",
+          "address": "0x180519c50"
+        },
+        {
+          "index": 65209,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator/RuntimeHandler..ctor",
+          "address": "0x18068ef90"
+        },
+        {
+          "index": 65210,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator/RuntimeHandler.Stop",
+          "address": "0x18068ef10"
+        },
+        {
+          "index": 65211,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/0/methods/4"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator/RuntimeHandler.IsFinished",
+          "address": "0x18068eac0"
+        },
+        {
+          "index": 65212,
+          "mode": "disasm",
+          "records": [
+            "coroutine-move-next.json#/result/types/0/methods/5",
+            "coroutine-move-next.json#/result/bodies/2/method",
+            "coroutine-move-next.json#/result/bodies/2/parts/0",
+            "coroutine-move-next.json#/result/bodies/2/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.CoroutineSimulator/RuntimeHandler.MoveNext",
+          "address": "0x18068eb70"
+        },
+        {
+          "index": 65718,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/bodies/0/method",
+            "native.json#/result/bodies/0/parts/0",
+            "native.json#/result/bodies/0/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController.StartBattleCoroutine",
+          "address": "0x180661940"
+        },
+        {
+          "index": 75478,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/0",
+            "filter-all-and-coroutine.json#/result/types/1/methods/0",
+            "native.json#/result/types/0/methods/0",
+            "wait-fp.json#/result/types/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_limitTargetNum",
+          "address": "0x1809f3090"
+        },
+        {
+          "index": 75479,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/1",
+            "filter-all-and-coroutine.json#/result/types/1/methods/1",
+            "native.json#/result/types/0/methods/1",
+            "wait-fp.json#/result/types/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_targetSide",
+          "address": "0x1809f3450"
+        },
+        {
+          "index": 75480,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/2",
+            "filter-all-and-coroutine.json#/result/types/1/methods/2",
+            "native.json#/result/types/0/methods/2",
+            "wait-fp.json#/result/types/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_targetMotion",
+          "address": "0x1809f33e0"
+        },
+        {
+          "index": 75481,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/3",
+            "filter-all-and-coroutine.json#/result/types/1/methods/3",
+            "native.json#/result/types/0/methods/3",
+            "wait-fp.json#/result/types/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_targetCategory",
+          "address": "0x1809f3370"
+        },
+        {
+          "index": 75482,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/4",
+            "filter-all-and-coroutine.json#/result/types/1/methods/4",
+            "native.json#/result/types/0/methods/4",
+            "wait-fp.json#/result/types/0/methods/4"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_maxTargetNum",
+          "address": "0x1809f3110"
+        },
+        {
+          "index": 75483,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/5",
+            "filter-all-and-coroutine.json#/result/types/1/methods/5",
+            "native.json#/result/types/0/methods/5",
+            "wait-fp.json#/result/types/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_ignoreTargetFree",
+          "address": "0x1809f2f90"
+        },
+        {
+          "index": 75484,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/6",
+            "filter-all-and-coroutine.json#/result/types/1/methods/6",
+            "native.json#/result/types/0/methods/6",
+            "wait-fp.json#/result/types/0/methods/6"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_ignoreAllyTargetFree",
+          "address": "0x1809f2d80"
+        },
+        {
+          "index": 75485,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/7",
+            "filter-all-and-coroutine.json#/result/types/1/methods/7",
+            "native.json#/result/types/0/methods/7",
+            "wait-fp.json#/result/types/0/methods/7"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_ignoreHealFree",
+          "address": "0x1809f2e00"
+        },
+        {
+          "index": 75486,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/8",
+            "filter-all-and-coroutine.json#/result/types/1/methods/8",
+            "native.json#/result/types/0/methods/8",
+            "wait-fp.json#/result/types/0/methods/8"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_ignoreMotionMode",
+          "address": "0x1809f2f10"
+        },
+        {
+          "index": 75487,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/9",
+            "filter-all-and-coroutine.json#/result/types/1/methods/9",
+            "native.json#/result/types/0/methods/9",
+            "wait-fp.json#/result/types/0/methods/9"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_forceIgnoreCamouflage",
+          "address": "0x1809f2d00"
+        },
+        {
+          "index": 75488,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/10",
+            "filter-all-and-coroutine.json#/result/types/1/methods/10",
+            "native.json#/result/types/0/methods/10",
+            "wait-fp.json#/result/types/0/methods/10"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_ignoreHitRange",
+          "address": "0x1809f2e80"
+        },
+        {
+          "index": 75489,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/11",
+            "filter-all-and-coroutine.json#/result/types/1/methods/11",
+            "native.json#/result/types/0/methods/11",
+            "wait-fp.json#/result/types/0/methods/11"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_onlyIgnoreSomeOfTargetFreeCase",
+          "address": "0x1809f3200"
+        },
+        {
+          "index": 75490,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/12",
+            "filter-all-and-coroutine.json#/result/types/1/methods/12",
+            "native.json#/result/types/0/methods/12",
+            "wait-fp.json#/result/types/0/methods/12"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_needProfessionMask",
+          "address": "0x1809f3180"
+        },
+        {
+          "index": 75491,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/13",
+            "filter-all-and-coroutine.json#/result/types/1/methods/13",
+            "native.json#/result/types/0/methods/13",
+            "wait-fp.json#/result/types/0/methods/13"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_abnormalFlag",
+          "address": "0x1809f2980"
+        },
+        {
+          "index": 75492,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/14",
+            "filter-all-and-coroutine.json#/result/types/1/methods/14",
+            "native.json#/result/types/0/methods/14",
+            "wait-fp.json#/result/types/0/methods/14"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_abnormalCombo",
+          "address": "0x1809f2910"
+        },
+        {
+          "index": 75493,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/15",
+            "filter-all-and-coroutine.json#/result/types/1/methods/15",
+            "native.json#/result/types/0/methods/15",
+            "wait-fp.json#/result/types/0/methods/15"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_professionMask",
+          "address": "0x1809f3290"
+        },
+        {
+          "index": 75494,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/16",
+            "filter-all-and-coroutine.json#/result/types/1/methods/16",
+            "native.json#/result/types/0/methods/16",
+            "wait-fp.json#/result/types/0/methods/16"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_excludeSomeAbnormalFlagsEnabled",
+          "address": "0x1809f2b70"
+        },
+        {
+          "index": 75495,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/17",
+            "filter-all-and-coroutine.json#/result/types/1/methods/17",
+            "native.json#/result/types/0/methods/17",
+            "wait-fp.json#/result/types/0/methods/17"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_excludeSomeAbnormalFlags",
+          "address": "0x1809f2bf0"
+        },
+        {
+          "index": 75496,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/18",
+            "filter-all-and-coroutine.json#/result/types/1/methods/18",
+            "native.json#/result/types/0/methods/18",
+            "wait-fp.json#/result/types/0/methods/18"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_excludeAbnormalFlag",
+          "address": "0x1809f2af0"
+        },
+        {
+          "index": 75497,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/19",
+            "filter-all-and-coroutine.json#/result/types/1/methods/19",
+            "native.json#/result/types/0/methods/19",
+            "wait-fp.json#/result/types/0/methods/19"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_filterTypeAllAndLimitTargetNum",
+          "address": "0x1809f2c70"
+        },
+        {
+          "index": 75498,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/20",
+            "filter-all-and-coroutine.json#/result/types/1/methods/20",
+            "native.json#/result/types/0/methods/20",
+            "wait-fp.json#/result/types/0/methods/20"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_isAlly",
+          "address": "0x1809f3010"
+        },
+        {
+          "index": 75499,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/21",
+            "filter-all-and-coroutine.json#/result/types/1/methods/21",
+            "native.json#/result/types/0/methods/21",
+            "wait-fp.json#/result/types/0/methods/21"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_dontExcludeOwner",
+          "address": "0x1809f2a70"
+        },
+        {
+          "index": 75500,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/22",
+            "filter-all-and-coroutine.json#/result/types/1/methods/22",
+            "native.json#/result/types/0/methods/22",
+            "wait-fp.json#/result/types/0/methods/22"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_checkUnitType",
+          "address": "0x1809f29f0"
+        },
+        {
+          "index": 75501,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/23",
+            "filter-all-and-coroutine.json#/result/types/1/methods/23",
+            "native.json#/result/types/0/methods/23",
+            "wait-fp.json#/result/types/0/methods/23"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.get_unitTypeMask",
+          "address": "0x1809f34c0"
+        },
+        {
+          "index": 75502,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/24",
+            "filter-all-and-coroutine.json#/result/types/1/methods/24",
+            "native.json#/result/types/0/methods/24",
+            "wait-fp.json#/result/types/0/methods/24"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.Reset",
+          "address": "0x1809f1960"
+        },
+        {
+          "index": 75503,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/25",
+            "filter-all-and-coroutine.json#/result/types/1/methods/25",
+            "native.json#/result/types/0/methods/25",
+            "wait-fp.json#/result/types/0/methods/25"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.SetData",
+          "address": "0x1809f1b90"
+        },
+        {
+          "index": 75504,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/26",
+            "filter-all-and-coroutine.json#/result/types/1/methods/26",
+            "native.json#/result/types/0/methods/26",
+            "wait-fp.json#/result/types/0/methods/26"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector._CompareEntityTauntLevel",
+          "address": "0x1809f2140"
+        },
+        {
+          "index": 75505,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/27",
+            "filter-all-and-coroutine.json#/result/types/1/methods/27",
+            "native.json#/result/types/0/methods/27",
+            "wait-fp.json#/result/types/0/methods/27"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.OnPostFilter",
+          "address": "0x1809f1630"
+        },
+        {
+          "index": 75506,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/28",
+            "filter-all-and-coroutine.json#/result/types/1/methods/28",
+            "native.json#/result/types/0/methods/28",
+            "wait-fp.json#/result/types/0/methods/28"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.OnPostFilter",
+          "address": "0x1809f15b0"
+        },
+        {
+          "index": 75507,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/29",
+            "filter-all-and-coroutine.json#/result/types/1/methods/29",
+            "native.json#/result/types/0/methods/29",
+            "wait-fp.json#/result/types/0/methods/29"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.Awake",
+          "address": "0x1809f1470"
+        },
+        {
+          "index": 75508,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/30",
+            "filter-all-and-coroutine.json#/result/types/1/methods/30",
+            "native.json#/result/types/0/methods/30",
+            "wait-fp.json#/result/types/0/methods/30"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.ValidateTarget",
+          "address": "0x1809f1e60"
+        },
+        {
+          "index": 75509,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/31",
+            "filter-all-and-coroutine.json#/result/types/1/methods/31",
+            "native.json#/result/types/0/methods/31",
+            "wait-fp.json#/result/types/0/methods/31"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector._CheckAbilityInputTargetValid",
+          "address": "0x1809f1f30"
+        },
+        {
+          "index": 75510,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/32",
+            "filter-all-and-coroutine.json#/result/types/1/methods/32",
+            "native.json#/result/types/0/methods/32",
+            "wait-fp.json#/result/types/0/methods/32"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector._ResetTargetOptionParams",
+          "address": "0x1809f22f0"
+        },
+        {
+          "index": 75511,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/33",
+            "filter-all-and-coroutine.json#/result/types/1/methods/33",
+            "native.json#/result/types/0/methods/33",
+            "wait-fp.json#/result/types/0/methods/33"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector._UpdateTargetOptionsByBlackboard",
+          "address": "0x1809f23d0"
+        },
+        {
+          "index": 75512,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/34",
+            "filter-all-and-coroutine.json#/result/types/1/methods/34",
+            "native.json#/result/types/0/methods/34",
+            "wait-fp.json#/result/types/0/methods/34"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector._InitHookedKeyHashSet",
+          "address": "0x1809f2200"
+        },
+        {
+          "index": 75513,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/35",
+            "filter-all-and-coroutine.json#/result/types/1/methods/35",
+            "native.json#/result/types/0/methods/35",
+            "wait-fp.json#/result/types/0/methods/35"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.AddExcludeTarget",
+          "address": "0x1809f13c0"
+        },
+        {
+          "index": 75514,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/36",
+            "filter-all-and-coroutine.json#/result/types/1/methods/36",
+            "native.json#/result/types/0/methods/36",
+            "wait-fp.json#/result/types/0/methods/36"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.ClearExcludeTarget",
+          "address": "0x1809f1510"
+        },
+        {
+          "index": 75515,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/37",
+            "filter-all-and-coroutine.json#/result/types/1/methods/37",
+            "native.json#/result/types/0/methods/37",
+            "wait-fp.json#/result/types/0/methods/37"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector..ctor",
+          "address": "0x1809f2780"
+        },
+        {
+          "index": 75516,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/38",
+            "filter-all-and-coroutine.json#/result/types/1/methods/38",
+            "native.json#/result/types/0/methods/38",
+            "wait-fp.json#/result/types/0/methods/38"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector..cctor",
+          "address": "0x1809f26e0"
+        },
+        {
+          "index": 75517,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/39",
+            "filter-all-and-coroutine.json#/result/types/1/methods/39",
+            "native.json#/result/types/0/methods/39",
+            "wait-fp.json#/result/types/0/methods/39"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_ignoreAllyTargetFree",
+          "address": "0x1809f1df0"
+        },
+        {
+          "index": 75518,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/40",
+            "filter-all-and-coroutine.json#/result/types/1/methods/40",
+            "native.json#/result/types/0/methods/40",
+            "wait-fp.json#/result/types/0/methods/40"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_ignoreHealFree",
+          "address": "0x1809f1e00"
+        },
+        {
+          "index": 75519,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/41",
+            "filter-all-and-coroutine.json#/result/types/1/methods/41",
+            "native.json#/result/types/0/methods/41",
+            "wait-fp.json#/result/types/0/methods/41"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_ignoreMotionMode",
+          "address": "0x1809f1e20"
+        },
+        {
+          "index": 75520,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/42",
+            "filter-all-and-coroutine.json#/result/types/1/methods/42",
+            "native.json#/result/types/0/methods/42",
+            "wait-fp.json#/result/types/0/methods/42"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_forceIgnoreCamouflage",
+          "address": "0x1809f1de0"
+        },
+        {
+          "index": 75521,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/43",
+            "filter-all-and-coroutine.json#/result/types/1/methods/43",
+            "native.json#/result/types/0/methods/43",
+            "wait-fp.json#/result/types/0/methods/43"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_ignoreHitRange",
+          "address": "0x1809f1e10"
+        },
+        {
+          "index": 75522,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/44",
+            "filter-all-and-coroutine.json#/result/types/1/methods/44",
+            "native.json#/result/types/0/methods/44",
+            "wait-fp.json#/result/types/0/methods/44"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_onlyIgnoreSomeOfTargetFreeCase",
+          "address": "0x1809f1e30"
+        },
+        {
+          "index": 75523,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/45",
+            "filter-all-and-coroutine.json#/result/types/1/methods/45",
+            "native.json#/result/types/0/methods/45",
+            "wait-fp.json#/result/types/0/methods/45"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_abnormalFlag",
+          "address": "0x1809f1da0"
+        },
+        {
+          "index": 75524,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/46",
+            "filter-all-and-coroutine.json#/result/types/1/methods/46",
+            "native.json#/result/types/0/methods/46",
+            "wait-fp.json#/result/types/0/methods/46"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_abnormalCombo",
+          "address": "0x1809f1d90"
+        },
+        {
+          "index": 75525,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/47",
+            "filter-all-and-coroutine.json#/result/types/1/methods/47",
+            "native.json#/result/types/0/methods/47",
+            "wait-fp.json#/result/types/0/methods/47"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_professionMask",
+          "address": "0x1809f1e40"
+        },
+        {
+          "index": 75526,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/48",
+            "filter-all-and-coroutine.json#/result/types/1/methods/48",
+            "native.json#/result/types/0/methods/48",
+            "wait-fp.json#/result/types/0/methods/48"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_excludeSomeAbnormalFlags",
+          "address": "0x1809f1dd0"
+        },
+        {
+          "index": 75527,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/49",
+            "filter-all-and-coroutine.json#/result/types/1/methods/49",
+            "native.json#/result/types/0/methods/49",
+            "wait-fp.json#/result/types/0/methods/49"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_excludeAbnormalFlag",
+          "address": "0x1809f1dc0"
+        },
+        {
+          "index": 75528,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/50",
+            "filter-all-and-coroutine.json#/result/types/1/methods/50",
+            "native.json#/result/types/0/methods/50",
+            "wait-fp.json#/result/types/0/methods/50"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_checkUnitType",
+          "address": "0x1809f1db0"
+        },
+        {
+          "index": 75529,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/51",
+            "filter-all-and-coroutine.json#/result/types/1/methods/51",
+            "native.json#/result/types/0/methods/51",
+            "wait-fp.json#/result/types/0/methods/51"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_get_unitTypeMask",
+          "address": "0x1809f1e50"
+        },
+        {
+          "index": 75530,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/52",
+            "filter-all-and-coroutine.json#/result/types/1/methods/52",
+            "native.json#/result/types/0/methods/52",
+            "wait-fp.json#/result/types/0/methods/52"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_Reset",
+          "address": "0x1809f1d60"
+        },
+        {
+          "index": 75531,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/53",
+            "filter-all-and-coroutine.json#/result/types/1/methods/53",
+            "native.json#/result/types/0/methods/53",
+            "wait-fp.json#/result/types/0/methods/53"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_SetData",
+          "address": "0x1809f1d70"
+        },
+        {
+          "index": 75532,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/54",
+            "filter-all-and-coroutine.json#/result/types/1/methods/54",
+            "native.json#/result/types/0/methods/54",
+            "wait-fp.json#/result/types/0/methods/54"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_Awake",
+          "address": "0x1809f1d50"
+        },
+        {
+          "index": 75533,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/1/methods/55",
+            "filter-all-and-coroutine.json#/result/types/1/methods/55",
+            "native.json#/result/types/0/methods/55",
+            "wait-fp.json#/result/types/0/methods/55"
+          ],
+          "fullname": "Torappu.Battle.AdvancedSelector.<>xLuaBaseProxy_ValidateTarget",
+          "address": "0x1809f1d80"
+        },
+        {
+          "index": 75732,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/2/methods/0",
+            "filter-all-and-coroutine.json#/result/types/2/methods/0",
+            "native.json#/result/types/1/methods/0",
+            "wait-fp.json#/result/types/1/methods/0"
+          ],
+          "fullname": "Torappu.Battle.BlockedBaseSelector.ValidateTarget",
+          "address": "0x180a15190"
+        },
+        {
+          "index": 75733,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/2/methods/1",
+            "filter-all-and-coroutine.json#/result/types/2/methods/1",
+            "native.json#/result/types/1/methods/1",
+            "wait-fp.json#/result/types/1/methods/1"
+          ],
+          "fullname": "Torappu.Battle.BlockedBaseSelector._ValidateWithTargetFree",
+          "address": "0x180a15310"
+        },
+        {
+          "index": 75734,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/2/methods/2",
+            "filter-all-and-coroutine.json#/result/types/2/methods/2",
+            "native.json#/result/types/1/methods/2",
+            "wait-fp.json#/result/types/1/methods/2"
+          ],
+          "fullname": "Torappu.Battle.BlockedBaseSelector..ctor",
+          "address": "0x180a15420"
+        },
+        {
+          "index": 75735,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/2/methods/3",
+            "filter-all-and-coroutine.json#/result/types/2/methods/3",
+            "native.json#/result/types/1/methods/3",
+            "wait-fp.json#/result/types/1/methods/3"
+          ],
+          "fullname": "Torappu.Battle.BlockedBaseSelector.<>xLuaBaseProxy_ValidateTarget",
+          "address": "0x18092de90"
+        },
+        {
+          "index": 75736,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/0",
+            "filter-all-and-coroutine.json#/result/types/3/methods/0",
+            "native.json#/result/types/2/methods/0",
+            "wait-fp.json#/result/types/2/methods/0"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.get_blocker",
+          "address": "0x180a167d0"
+        },
+        {
+          "index": 75737,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/1",
+            "filter-all-and-coroutine.json#/result/types/3/methods/1",
+            "native.json#/result/types/2/methods/1",
+            "wait-fp.json#/result/types/2/methods/1"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.set_blocker",
+          "address": "0x180a16890"
+        },
+        {
+          "index": 75738,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/2",
+            "filter-all-and-coroutine.json#/result/types/3/methods/2",
+            "native.json#/result/types/2/methods/2",
+            "wait-fp.json#/result/types/2/methods/2"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.get_limitedMaxTargetNumToBlockedCnt",
+          "address": "0x180a16830"
+        },
+        {
+          "index": 75739,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/3",
+            "filter-all-and-coroutine.json#/result/types/3/methods/3",
+            "native.json#/result/types/2/methods/3",
+            "wait-fp.json#/result/types/2/methods/3"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.get_allowZeroBlockCntLimit",
+          "address": "0x180a16770"
+        },
+        {
+          "index": 75740,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/4",
+            "filter-all-and-coroutine.json#/result/types/3/methods/4",
+            "native.json#/result/types/2/methods/4",
+            "wait-fp.json#/result/types/2/methods/4"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.Reset",
+          "address": "0x180a16520"
+        },
+        {
+          "index": 75741,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/5",
+            "filter-all-and-coroutine.json#/result/types/3/methods/5",
+            "native.json#/result/types/2/methods/5",
+            "wait-fp.json#/result/types/2/methods/5"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.DoFindTargets_DISPOSE",
+          "address": "0x180a15f50"
+        },
+        {
+          "index": 75742,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/6",
+            "filter-all-and-coroutine.json#/result/types/3/methods/6",
+            "native.json#/result/types/2/methods/6",
+            "wait-fp.json#/result/types/2/methods/6"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.DoBaseFindTargets_DISPOSE",
+          "address": "0x180a15ed0"
+        },
+        {
+          "index": 75743,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/7",
+            "filter-all-and-coroutine.json#/result/types/3/methods/7",
+            "native.json#/result/types/2/methods/7",
+            "wait-fp.json#/result/types/2/methods/7"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.ValidateTarget",
+          "address": "0x180a16660"
+        },
+        {
+          "index": 75744,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/8",
+            "filter-all-and-coroutine.json#/result/types/3/methods/8",
+            "native.json#/result/types/2/methods/8",
+            "wait-fp.json#/result/types/2/methods/8"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector..ctor",
+          "address": "0x180a16710"
+        },
+        {
+          "index": 75745,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/9",
+            "filter-all-and-coroutine.json#/result/types/3/methods/9",
+            "native.json#/result/types/2/methods/9",
+            "wait-fp.json#/result/types/2/methods/9"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.<>xLuaBaseProxy_Reset",
+          "address": "0x1809f11f0"
+        },
+        {
+          "index": 75746,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/10",
+            "filter-all-and-coroutine.json#/result/types/3/methods/10",
+            "native.json#/result/types/2/methods/10",
+            "wait-fp.json#/result/types/2/methods/10"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.<>xLuaBaseProxy_DoFindTargets_DISPOSE",
+          "address": "0x1809f0ba0"
+        },
+        {
+          "index": 75747,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/3/methods/11",
+            "filter-all-and-coroutine.json#/result/types/3/methods/11",
+            "native.json#/result/types/2/methods/11",
+            "wait-fp.json#/result/types/2/methods/11"
+          ],
+          "fullname": "Torappu.Battle.BlockedOrAdvancedSelector.<>xLuaBaseProxy_ValidateTarget",
+          "address": "0x180a14f90"
+        },
+        {
+          "index": 75865,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/4/methods/0",
+            "filter-all-and-coroutine.json#/result/types/4/methods/0",
+            "native.json#/result/types/3/methods/0",
+            "wait-fp.json#/result/types/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.ChainedSelectorWithTargetFreeUnit.get_ignoreTargetFree",
+          "address": "0x180a1ca10"
+        },
+        {
+          "index": 75866,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/4/methods/1",
+            "filter-all-and-coroutine.json#/result/types/4/methods/1",
+            "native.json#/result/types/3/methods/1",
+            "wait-fp.json#/result/types/3/methods/1"
+          ],
+          "fullname": "Torappu.Battle.ChainedSelectorWithTargetFreeUnit.ValidateTarget",
+          "address": "0x180a1c7f0"
+        },
+        {
+          "index": 75867,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/4/methods/2",
+            "filter-all-and-coroutine.json#/result/types/4/methods/2",
+            "native.json#/result/types/3/methods/2",
+            "wait-fp.json#/result/types/3/methods/2"
+          ],
+          "fullname": "Torappu.Battle.ChainedSelectorWithTargetFreeUnit..ctor",
+          "address": "0x180a1c8d0"
+        },
+        {
+          "index": 75868,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/4/methods/3",
+            "filter-all-and-coroutine.json#/result/types/4/methods/3",
+            "native.json#/result/types/3/methods/3",
+            "wait-fp.json#/result/types/3/methods/3"
+          ],
+          "fullname": "Torappu.Battle.ChainedSelectorWithTargetFreeUnit.<>xLuaBaseProxy_get_ignoreTargetFree",
+          "address": "0x180a1c790"
+        },
+        {
+          "index": 75869,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/4/methods/4",
+            "filter-all-and-coroutine.json#/result/types/4/methods/4",
+            "native.json#/result/types/3/methods/4",
+            "wait-fp.json#/result/types/3/methods/4"
+          ],
+          "fullname": "Torappu.Battle.ChainedSelectorWithTargetFreeUnit.<>xLuaBaseProxy_ValidateTarget",
+          "address": "0x1809f1d80"
+        },
+        {
+          "index": 75906,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/0"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.Filter"
+        },
+        {
+          "index": 75907,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/1"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.Filter"
+        },
+        {
+          "index": 75908,
+          "mode": "disasm",
+          "records": [
+            "filter-all-and-coroutine.json#/result/bodies/1/method",
+            "filter-all-and-coroutine.json#/result/bodies/1/parts/0",
+            "filter-all-and-coroutine.json#/result/bodies/1/parts/0/method",
+            "native.json#/result/types/4/methods/2"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._SecondFilterInExtraMode",
+          "address": "0x180a2b080"
+        },
+        {
+          "index": 75909,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/3"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._SecondFilterInSandBox",
+          "address": "0x180a2b170"
+        },
+        {
+          "index": 75910,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/4"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.Filter"
+        },
+        {
+          "index": 75911,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/5"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.Filter"
+        },
+        {
+          "index": 75912,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/6"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterWithVolumne"
+        },
+        {
+          "index": 75913,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/7"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterWithVolumne"
+        },
+        {
+          "index": 75914,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/8"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterWithVolume",
+          "address": "0x180a20e60"
+        },
+        {
+          "index": 75915,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/9"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterTileWithinSliceInplace",
+          "address": "0x180a207a0"
+        },
+        {
+          "index": 75916,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/10"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterTileWithinSliceInplace",
+          "address": "0x180a203c0"
+        },
+        {
+          "index": 75917,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/11"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterTileWithinSliceInplace",
+          "address": "0x180a20c40"
+        },
+        {
+          "index": 75918,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/12"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterTileWithinSliceInplace",
+          "address": "0x180a20b60"
+        },
+        {
+          "index": 75919,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/13"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterRandomTileWithOneGridOffset",
+          "address": "0x180a1ffc0"
+        },
+        {
+          "index": 75920,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/14"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.Filter",
+          "address": "0x180a212c0"
+        },
+        {
+          "index": 75921,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/15"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.FilterWithFilterByPriorCompFunc",
+          "address": "0x180a20d20"
+        },
+        {
+          "index": 75922,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/16"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.ClearStaticVariables",
+          "address": "0x180a1f920"
+        },
+        {
+          "index": 75923,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/types/4/methods/17",
+            "native.json#/result/bodies/1/method",
+            "native.json#/result/bodies/1/parts/0",
+            "native.json#/result/bodies/1/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._CreateFilterFuncs",
+          "address": "0x180a229c0"
+        },
+        {
+          "index": 75924,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/18"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._CreateFilterFuncsWithPriorWeight",
+          "address": "0x180a216b0"
+        },
+        {
+          "index": 75925,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/19"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._GetWeightSmallEnoughGap",
+          "address": "0x180a2aef0"
+        },
+        {
+          "index": 75926,
+          "mode": "disasm",
+          "records": [
+            "filter-all-and-coroutine.json#/result/bodies/2/method",
+            "filter-all-and-coroutine.json#/result/bodies/2/parts/0",
+            "filter-all-and-coroutine.json#/result/bodies/2/parts/0/method",
+            "native.json#/result/types/4/methods/20"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_All",
+          "address": "0x180a231b0"
+        },
+        {
+          "index": 75927,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/21"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioNotFullAsc",
+          "address": "0x180a291d0"
+        },
+        {
+          "index": 75928,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/22"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioNotFullAscFlyFirst",
+          "address": "0x180a28cf0"
+        },
+        {
+          "index": 75929,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/23"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAsc",
+          "address": "0x180a28b00"
+        },
+        {
+          "index": 75930,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/24"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscHatredDes",
+          "address": "0x180a289e0"
+        },
+        {
+          "index": 75931,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/25"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscDistToSourceAsc",
+          "address": "0x180a286a0"
+        },
+        {
+          "index": 75932,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/26"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MagicResistAscDistToSourceAscFirst",
+          "address": "0x180a29920"
+        },
+        {
+          "index": 75933,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/27"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioDes",
+          "address": "0x180a28bc0"
+        },
+        {
+          "index": 75934,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/28"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioNotFull",
+          "address": "0x180a292f0"
+        },
+        {
+          "index": 75935,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/29"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DistToExitAsc",
+          "address": "0x180a24830"
+        },
+        {
+          "index": 75936,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/30"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDes",
+          "address": "0x180a27b90"
+        },
+        {
+          "index": 75937,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/31"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredAsc",
+          "address": "0x180a25d50"
+        },
+        {
+          "index": 75938,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/32"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_NotStunnedHatredDes",
+          "address": "0x180a2a380"
+        },
+        {
+          "index": 75939,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/33"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_OnlyLevitatedHatredDes",
+          "address": "0x180a2a490"
+        },
+        {
+          "index": 75940,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/34"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DefDes",
+          "address": "0x180a244e0"
+        },
+        {
+          "index": 75941,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/35"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DefAsc",
+          "address": "0x180a243c0"
+        },
+        {
+          "index": 75942,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/36"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesFlyFirst",
+          "address": "0x180a26ce0"
+        },
+        {
+          "index": 75943,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/37"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesRangedFirst",
+          "address": "0x180a27320"
+        },
+        {
+          "index": 75944,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/38"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_LowlandFirstCreatedTimeDes",
+          "address": "0x180a29790"
+        },
+        {
+          "index": 75945,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/39"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_CharBuildableTypeMeleeFirstHatredDes",
+          "address": "0x180a23e40"
+        },
+        {
+          "index": 75946,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/40"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DistToSourceAsc",
+          "address": "0x180a24e50"
+        },
+        {
+          "index": 75947,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/41"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DistToSourceDes",
+          "address": "0x180a24f90"
+        },
+        {
+          "index": 75948,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/42"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_Haak_Only_ForwardFirstManhattanAsc",
+          "address": "0x180a259d0"
+        },
+        {
+          "index": 75949,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/43"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DirectionalDistToSourceAsc",
+          "address": "0x180a24610"
+        },
+        {
+          "index": 75950,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/44"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_Random",
+          "address": "0x180a2a9a0"
+        },
+        {
+          "index": 75951,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/45"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpDes",
+          "address": "0x180a27dc0"
+        },
+        {
+          "index": 75952,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/46"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_EpSanityDes",
+          "address": "0x180a25410"
+        },
+        {
+          "index": 75953,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/47"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_EpWaterDes",
+          "address": "0x180a25560"
+        },
+        {
+          "index": 75954,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/48"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpAsc",
+          "address": "0x180a27ca0"
+        },
+        {
+          "index": 75955,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/49"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_AtkDes",
+          "address": "0x180a23860"
+        },
+        {
+          "index": 75956,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/50"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_AtkAsc",
+          "address": "0x180a23540"
+        },
+        {
+          "index": 75957,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/51"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MaxHpDes",
+          "address": "0x180a2a250"
+        },
+        {
+          "index": 75958,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/52"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MaxHpAsc",
+          "address": "0x180a2a130"
+        },
+        {
+          "index": 75959,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/53"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_BlockCountDes",
+          "address": "0x180a23cf0"
+        },
+        {
+          "index": 75960,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/54"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesUnblockedFirst",
+          "address": "0x180a27940"
+        },
+        {
+          "index": 75961,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/55"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesBlockedFirst",
+          "address": "0x180a26090"
+        },
+        {
+          "index": 75962,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/56"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpNotFullRandom",
+          "address": "0x180a27ef0"
+        },
+        {
+          "index": 75963,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/57"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesInvisibleFirst",
+          "address": "0x180a26fd0"
+        },
+        {
+          "index": 75964,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/58"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesSleepingFirst",
+          "address": "0x180a27490"
+        },
+        {
+          "index": 75965,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/59"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesSleepingLast",
+          "address": "0x180a277d0"
+        },
+        {
+          "index": 75966,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/60"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesSleepingLastExcludeImmuneSleeping",
+          "address": "0x180a27600"
+        },
+        {
+          "index": 75967,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/61"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesExcludeImmuneSleeping",
+          "address": "0x180a26b80"
+        },
+        {
+          "index": 75968,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/62"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscContainsStatusResistableBuffFirst",
+          "address": "0x180a282a0"
+        },
+        {
+          "index": 75969,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/63"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscContainsStatusResistableBuff",
+          "address": "0x180a28410"
+        },
+        {
+          "index": 75970,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/64"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesDistFartherFirst",
+          "address": "0x180a26670"
+        },
+        {
+          "index": 75971,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/65"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesDistNearerFirst",
+          "address": "0x180a267f0"
+        },
+        {
+          "index": 75972,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/66"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MassDes",
+          "address": "0x180a29ff0"
+        },
+        {
+          "index": 75973,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/67"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MassAsc",
+          "address": "0x180a29cc0"
+        },
+        {
+          "index": 75974,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/68"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_CreatedTimeDes",
+          "address": "0x180a24150"
+        },
+        {
+          "index": 75975,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/69"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_CreatedTimeAsc",
+          "address": "0x180a24070"
+        },
+        {
+          "index": 75976,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/70"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_GridposBySmallColBigRow",
+          "address": "0x180a258a0"
+        },
+        {
+          "index": 75977,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/71"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioNotFullAscMyTokenOrMeFirst",
+          "address": "0x180a28ed0"
+        },
+        {
+          "index": 75978,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/72"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_EpMinAscHpRatioAscFirstNotAllFull",
+          "address": "0x180a25220"
+        },
+        {
+          "index": 75979,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/73"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscEpMinAscFirstNotAllFull",
+          "address": "0x180a287f0"
+        },
+        {
+          "index": 75980,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/74"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscCreatedTimeDesFirst",
+          "address": "0x180a28580"
+        },
+        {
+          "index": 75981,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/75"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesColdFirstThenNotFrozen",
+          "address": "0x180a264c0"
+        },
+        {
+          "index": 75982,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/76"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MassDesSleepingFirst",
+          "address": "0x180a29e00"
+        },
+        {
+          "index": 75983,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/77"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_TileHeightDes",
+          "address": "0x180a2ad80"
+        },
+        {
+          "index": 75984,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/78"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_EnemyFirstHatredDes",
+          "address": "0x180a250d0"
+        },
+        {
+          "index": 75985,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/79"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesLowLandFirst",
+          "address": "0x180a27190"
+        },
+        {
+          "index": 75986,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/80"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesHighLandFirst",
+          "address": "0x180a26e40"
+        },
+        {
+          "index": 75987,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/81"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesEliteBossFirst",
+          "address": "0x180a26960"
+        },
+        {
+          "index": 75988,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/82"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_AtkDesEliteBossFirst",
+          "address": "0x180a23660"
+        },
+        {
+          "index": 75989,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/83"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_CrossOnlyWithHatredDes",
+          "address": "0x180a24260"
+        },
+        {
+          "index": 75990,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/84"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_FootballSearchTeammate",
+          "address": "0x180a256b0"
+        },
+        {
+          "index": 75991,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/85"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_BlockCntNoZeroDistToSourceAsc",
+          "address": "0x180a23ae0"
+        },
+        {
+          "index": 75992,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/86"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_PreferNotInEpBreakAndHatredDes",
+          "address": "0x180a2a840"
+        },
+        {
+          "index": 75993,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/87"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_PreferInEpBreakAndMinEpThenHatredDes",
+          "address": "0x180a2a6f0"
+        },
+        {
+          "index": 75994,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/88"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_StayStillRandom",
+          "address": "0x180a2ac30"
+        },
+        {
+          "index": 75995,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/89"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesBlockedByOwnerFirst",
+          "address": "0x180a25e30"
+        },
+        {
+          "index": 75996,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/90"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_BlockCntAscCreatedTimeDes",
+          "address": "0x180a23990"
+        },
+        {
+          "index": 75997,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/91"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HatredDesCharacterFirst",
+          "address": "0x180a262e0"
+        },
+        {
+          "index": 75998,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/92"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_KALSIT_M3_SELECTOR",
+          "address": "0x180a29420"
+        },
+        {
+          "index": 75999,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/93"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MagicResistAsc",
+          "address": "0x180a29a70"
+        },
+        {
+          "index": 76000,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/94"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_MagicResistDes",
+          "address": "0x180a29b90"
+        },
+        {
+          "index": 76001,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/95"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscContainsStatusResistableBuffFirstEvenHpFull",
+          "address": "0x180a28180"
+        },
+        {
+          "index": 76002,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/96"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_HpRatioAscButSpLossDesFirst",
+          "address": "0x180a28060"
+        },
+        {
+          "index": 76003,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/97"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_AmmoNotFullCreatedTimeDesFirst",
+          "address": "0x180a23290"
+        },
+        {
+          "index": 76004,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/98"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DistToExitDes",
+          "address": "0x180a24a60"
+        },
+        {
+          "index": 76005,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/99"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_PathDistToSourceAsc",
+          "address": "0x180a2a5a0"
+        },
+        {
+          "index": 76006,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/100"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_DistToSourceAscLowLandFirst",
+          "address": "0x180a24ca0"
+        },
+        {
+          "index": 76007,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/101"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil._Filter_SpRatioDesCreatedTimeDesMaxSpNonZeroFirst",
+          "address": "0x180a2aac0"
+        },
+        {
+          "index": 76008,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/102"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil.CollectLocatedCharacterLinkedWithTarget_DISPOSE",
+          "address": "0x180a1fa40"
+        },
+        {
+          "index": 76009,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/4/methods/103"
+          ],
+          "fullname": "Torappu.Battle.FilterUtil..cctor",
+          "address": "0x180a2b3a0"
+        },
+        {
+          "index": 76169,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/0",
+            "filter-all-and-coroutine.json#/result/types/5/methods/0",
+            "native.json#/result/types/5/methods/0",
+            "wait-fp.json#/result/types/4/methods/0"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_targetSide"
+        },
+        {
+          "index": 76170,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/1",
+            "filter-all-and-coroutine.json#/result/types/5/methods/1",
+            "native.json#/result/types/5/methods/1",
+            "wait-fp.json#/result/types/4/methods/1"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_targetMotion"
+        },
+        {
+          "index": 76171,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/2",
+            "filter-all-and-coroutine.json#/result/types/5/methods/2",
+            "native.json#/result/types/5/methods/2",
+            "wait-fp.json#/result/types/4/methods/2"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_targetCategory"
+        },
+        {
+          "index": 76172,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/3",
+            "filter-all-and-coroutine.json#/result/types/5/methods/3",
+            "native.json#/result/types/5/methods/3",
+            "wait-fp.json#/result/types/4/methods/3"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_ignoreTargetFree"
+        },
+        {
+          "index": 76173,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/4",
+            "filter-all-and-coroutine.json#/result/types/5/methods/4",
+            "native.json#/result/types/5/methods/4",
+            "wait-fp.json#/result/types/4/methods/4"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_ignoreAllyTargetFree",
+          "address": "0x180a3b610"
+        },
+        {
+          "index": 76174,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/5",
+            "filter-all-and-coroutine.json#/result/types/5/methods/5",
+            "native.json#/result/types/5/methods/5",
+            "wait-fp.json#/result/types/4/methods/5"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_ignoreHealFree",
+          "address": "0x180a39830"
+        },
+        {
+          "index": 76175,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/6",
+            "filter-all-and-coroutine.json#/result/types/5/methods/6",
+            "native.json#/result/types/5/methods/6",
+            "wait-fp.json#/result/types/4/methods/6"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_ignoreMotionMode",
+          "address": "0x180a3b670"
+        },
+        {
+          "index": 76176,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/7",
+            "filter-all-and-coroutine.json#/result/types/5/methods/7",
+            "native.json#/result/types/5/methods/7",
+            "wait-fp.json#/result/types/4/methods/7"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_onlyIgnoreSomeOfTargetFreeCase",
+          "address": "0x180a3b6d0"
+        },
+        {
+          "index": 76177,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/8",
+            "filter-all-and-coroutine.json#/result/types/5/methods/8",
+            "native.json#/result/types/5/methods/8",
+            "wait-fp.json#/result/types/4/methods/8"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_abnormalFlag",
+          "address": "0x180a3b490"
+        },
+        {
+          "index": 76178,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/9",
+            "filter-all-and-coroutine.json#/result/types/5/methods/9",
+            "native.json#/result/types/5/methods/9",
+            "wait-fp.json#/result/types/4/methods/9"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_abnormalCombo",
+          "address": "0x180a3b430"
+        },
+        {
+          "index": 76179,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/10",
+            "filter-all-and-coroutine.json#/result/types/5/methods/10",
+            "native.json#/result/types/5/methods/10",
+            "wait-fp.json#/result/types/4/methods/10"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_professionMask",
+          "address": "0x180a39890"
+        },
+        {
+          "index": 76180,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/11",
+            "filter-all-and-coroutine.json#/result/types/5/methods/11",
+            "native.json#/result/types/5/methods/11",
+            "wait-fp.json#/result/types/4/methods/11"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_excludeSomeAbnormalFlags",
+          "address": "0x180a3b5b0"
+        },
+        {
+          "index": 76181,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/12",
+            "filter-all-and-coroutine.json#/result/types/5/methods/12",
+            "native.json#/result/types/5/methods/12",
+            "wait-fp.json#/result/types/4/methods/12"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_excludeAbnormalFlag",
+          "address": "0x180a3b550"
+        },
+        {
+          "index": 76182,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/13",
+            "filter-all-and-coroutine.json#/result/types/5/methods/13",
+            "native.json#/result/types/5/methods/13",
+            "wait-fp.json#/result/types/4/methods/13"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_checkUnitType",
+          "address": "0x180a3b4f0"
+        },
+        {
+          "index": 76183,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/14",
+            "filter-all-and-coroutine.json#/result/types/5/methods/14",
+            "native.json#/result/types/5/methods/14",
+            "wait-fp.json#/result/types/4/methods/14"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_unitTypeMask",
+          "address": "0x180a3b8e0"
+        },
+        {
+          "index": 76184,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/15",
+            "filter-all-and-coroutine.json#/result/types/5/methods/15",
+            "native.json#/result/types/5/methods/15",
+            "wait-fp.json#/result/types/4/methods/15"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_targetOptions",
+          "address": "0x180a3b800"
+        },
+        {
+          "index": 76185,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/16",
+            "filter-all-and-coroutine.json#/result/types/5/methods/16",
+            "native.json#/result/types/5/methods/16",
+            "wait-fp.json#/result/types/4/methods/16"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_range",
+          "address": "0x180a3b730"
+        },
+        {
+          "index": 76186,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/17",
+            "filter-all-and-coroutine.json#/result/types/5/methods/17",
+            "native.json#/result/types/5/methods/17",
+            "wait-fp.json#/result/types/4/methods/17"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.get_sourcePurposeMask",
+          "address": "0x180a3b790"
+        },
+        {
+          "index": 76187,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/18",
+            "filter-all-and-coroutine.json#/result/types/5/methods/18",
+            "native.json#/result/types/5/methods/18",
+            "wait-fp.json#/result/types/4/methods/18"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.Reset",
+          "address": "0x180a3a750"
+        },
+        {
+          "index": 76188,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/19",
+            "filter-all-and-coroutine.json#/result/types/5/methods/19",
+            "native.json#/result/types/5/methods/19",
+            "wait-fp.json#/result/types/4/methods/19"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.OnAbilityExtendUpdated",
+          "address": "0x180a3a650"
+        },
+        {
+          "index": 76189,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/20",
+            "filter-all-and-coroutine.json#/result/types/5/methods/20",
+            "native.json#/result/types/5/methods/20",
+            "wait-fp.json#/result/types/4/methods/20"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.DoFindTargets_DISPOSE",
+          "address": "0x180a39fd0"
+        },
+        {
+          "index": 76190,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/21",
+            "filter-all-and-coroutine.json#/result/types/5/methods/21",
+            "native.json#/result/types/5/methods/21",
+            "wait-fp.json#/result/types/4/methods/21"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.FindTiles",
+          "address": "0x180a3a360"
+        },
+        {
+          "index": 76191,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/22",
+            "filter-all-and-coroutine.json#/result/types/5/methods/22",
+            "native.json#/result/types/5/methods/22",
+            "wait-fp.json#/result/types/4/methods/22"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector._PostFilterViaGameMode",
+          "address": "0x180a3b140"
+        },
+        {
+          "index": 76192,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/23",
+            "filter-all-and-coroutine.json#/result/types/5/methods/23",
+            "native.json#/result/types/5/methods/23",
+            "wait-fp.json#/result/types/4/methods/23"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.CheckTargetIn",
+          "address": "0x180a39f20"
+        },
+        {
+          "index": 76193,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/24",
+            "filter-all-and-coroutine.json#/result/types/5/methods/24",
+            "native.json#/result/types/5/methods/24",
+            "wait-fp.json#/result/types/4/methods/24"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.CheckTargetInOriginRange",
+          "address": "0x180a39e70"
+        },
+        {
+          "index": 76194,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/25",
+            "filter-all-and-coroutine.json#/result/types/5/methods/25",
+            "native.json#/result/types/5/methods/25",
+            "wait-fp.json#/result/types/4/methods/25"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.VerifyTarget",
+          "address": "0x180a3aff0"
+        },
+        {
+          "index": 76195,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/26",
+            "filter-all-and-coroutine.json#/result/types/5/methods/26",
+            "native.json#/result/types/5/methods/26",
+            "wait-fp.json#/result/types/4/methods/26"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.OnPostFilter"
+        },
+        {
+          "index": 76196,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/27",
+            "filter-all-and-coroutine.json#/result/types/5/methods/27",
+            "native.json#/result/types/5/methods/27",
+            "wait-fp.json#/result/types/4/methods/27"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.OnPostFilter"
+        },
+        {
+          "index": 76197,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/28",
+            "filter-all-and-coroutine.json#/result/types/5/methods/28",
+            "native.json#/result/types/5/methods/28",
+            "wait-fp.json#/result/types/4/methods/28"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.Awake",
+          "address": "0x180a39df0"
+        },
+        {
+          "index": 76198,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/29",
+            "filter-all-and-coroutine.json#/result/types/5/methods/29",
+            "native.json#/result/types/5/methods/29",
+            "wait-fp.json#/result/types/4/methods/29"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector..ctor",
+          "address": "0x180a3b330"
+        },
+        {
+          "index": 76199,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/30",
+            "filter-all-and-coroutine.json#/result/types/5/methods/30",
+            "native.json#/result/types/5/methods/30",
+            "wait-fp.json#/result/types/4/methods/30"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.<>xLuaBaseProxy_get_sourcePurposeMask",
+          "address": "0x180a3af90"
+        },
+        {
+          "index": 76200,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/31",
+            "filter-all-and-coroutine.json#/result/types/5/methods/31",
+            "native.json#/result/types/5/methods/31",
+            "wait-fp.json#/result/types/4/methods/31"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.<>xLuaBaseProxy_Reset",
+          "address": "0x180a18ae0"
+        },
+        {
+          "index": 76201,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/32",
+            "filter-all-and-coroutine.json#/result/types/5/methods/32",
+            "native.json#/result/types/5/methods/32",
+            "wait-fp.json#/result/types/4/methods/32"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.<>xLuaBaseProxy_OnAbilityExtendUpdated",
+          "address": "0x180a3af20"
+        },
+        {
+          "index": 76202,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/33",
+            "filter-all-and-coroutine.json#/result/types/5/methods/33",
+            "native.json#/result/types/5/methods/33",
+            "wait-fp.json#/result/types/4/methods/33"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.<>xLuaBaseProxy_CheckTargetInOriginRange",
+          "address": "0x180a3ae90"
+        },
+        {
+          "index": 76203,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/5/methods/34",
+            "filter-all-and-coroutine.json#/result/types/5/methods/34",
+            "native.json#/result/types/5/methods/34",
+            "wait-fp.json#/result/types/4/methods/34"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.<>xLuaBaseProxy_VerifyTarget",
+          "address": "0x180a3af80"
+        },
+        {
+          "index": 76204,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/0",
+            "filter-all-and-coroutine.json#/result/types/6/methods/0",
+            "native.json#/result/types/6/methods/0",
+            "wait-fp.json#/result/types/5/methods/0"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector.get_IsFilterTag",
+          "address": "0x180a3c550"
+        },
+        {
+          "index": 76205,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/1",
+            "filter-all-and-coroutine.json#/result/types/6/methods/1",
+            "native.json#/result/types/6/methods/1",
+            "wait-fp.json#/result/types/5/methods/1"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector.get_IsFilterBuff",
+          "address": "0x180a3c4f0"
+        },
+        {
+          "index": 76206,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/2",
+            "filter-all-and-coroutine.json#/result/types/6/methods/2",
+            "native.json#/result/types/6/methods/2",
+            "wait-fp.json#/result/types/5/methods/2"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector.get_IsFilterBuffPairOr",
+          "address": "0x180a3c490"
+        },
+        {
+          "index": 76207,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/3",
+            "filter-all-and-coroutine.json#/result/types/6/methods/3",
+            "native.json#/result/types/6/methods/3",
+            "wait-fp.json#/result/types/5/methods/3"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector.OnPostFilter",
+          "address": "0x180a3b940"
+        },
+        {
+          "index": 76208,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/4",
+            "filter-all-and-coroutine.json#/result/types/6/methods/4",
+            "native.json#/result/types/6/methods/4",
+            "wait-fp.json#/result/types/5/methods/4"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector._CheckEnemies",
+          "address": "0x180a3bdb0"
+        },
+        {
+          "index": 76209,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/5",
+            "filter-all-and-coroutine.json#/result/types/6/methods/5",
+            "native.json#/result/types/6/methods/5",
+            "wait-fp.json#/result/types/5/methods/5"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector._CheckSecondFilter",
+          "address": "0x180a3c060"
+        },
+        {
+          "index": 76210,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/6",
+            "filter-all-and-coroutine.json#/result/types/6/methods/6",
+            "native.json#/result/types/6/methods/6",
+            "wait-fp.json#/result/types/5/methods/6"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector..ctor",
+          "address": "0x180a3c3e0"
+        },
+        {
+          "index": 76211,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/6/methods/7",
+            "filter-all-and-coroutine.json#/result/types/6/methods/7",
+            "native.json#/result/types/6/methods/7",
+            "wait-fp.json#/result/types/5/methods/7"
+          ],
+          "fullname": "Torappu.Battle.SecondaryFilterAdvancedSelector.<>xLuaBaseProxy_OnPostFilter",
+          "address": "0x1809f0070"
+        },
+        {
+          "index": 76356,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/0",
+            "filter-all-and-coroutine.json#/result/types/7/methods/0",
+            "native.json#/result/types/7/methods/0",
+            "wait-fp.json#/result/types/6/methods/0"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_enableAdvanced",
+          "address": "0x180a411f0"
+        },
+        {
+          "index": 76357,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/1",
+            "filter-all-and-coroutine.json#/result/types/7/methods/1",
+            "native.json#/result/types/7/methods/1",
+            "wait-fp.json#/result/types/6/methods/1"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_ignoreTargetFreeOptions",
+          "address": "0x180a41210"
+        },
+        {
+          "index": 76358,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/2",
+            "filter-all-and-coroutine.json#/result/types/7/methods/2",
+            "native.json#/result/types/7/methods/2",
+            "wait-fp.json#/result/types/6/methods/2"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_onlyIgnoreSomeOfTargetFreeCaseOptions",
+          "address": "0x180a41220"
+        },
+        {
+          "index": 76359,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/3",
+            "filter-all-and-coroutine.json#/result/types/7/methods/3",
+            "native.json#/result/types/7/methods/3",
+            "wait-fp.json#/result/types/6/methods/3"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_forceExcludeSomeAbnormalFlags",
+          "address": "0x1805269e0"
+        },
+        {
+          "index": 76360,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/4",
+            "filter-all-and-coroutine.json#/result/types/7/methods/4",
+            "native.json#/result/types/7/methods/4",
+            "wait-fp.json#/result/types/6/methods/4"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_forceContainSomeAbnormalFlags",
+          "address": "0x180a41200"
+        },
+        {
+          "index": 76361,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/5",
+            "filter-all-and-coroutine.json#/result/types/7/methods/5",
+            "native.json#/result/types/7/methods/5",
+            "wait-fp.json#/result/types/6/methods/5"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_targetSideMask",
+          "address": "0x180a41240"
+        },
+        {
+          "index": 76362,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/6",
+            "filter-all-and-coroutine.json#/result/types/7/methods/6",
+            "native.json#/result/types/7/methods/6",
+            "wait-fp.json#/result/types/6/methods/6"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.get_sourcePlayerSideMask",
+          "address": "0x180a41230"
+        },
+        {
+          "index": 76363,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/7",
+            "filter-all-and-coroutine.json#/result/types/7/methods/7",
+            "native.json#/result/types/7/methods/7",
+            "wait-fp.json#/result/types/6/methods/7"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.EasyOptions",
+          "address": "0x180a40780"
+        },
+        {
+          "index": 76364,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/8",
+            "filter-all-and-coroutine.json#/result/types/7/methods/8",
+            "native.json#/result/types/7/methods/8",
+            "wait-fp.json#/result/types/6/methods/8"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.AdvancedOptions",
+          "address": "0x180a40680"
+        },
+        {
+          "index": 76365,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/9",
+            "filter-all-and-coroutine.json#/result/types/7/methods/9",
+            "native.json#/result/types/7/methods/9",
+            "wait-fp.json#/result/types/6/methods/9"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.Init",
+          "address": "0x180a40810"
+        },
+        {
+          "index": 76366,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/10",
+            "filter-all-and-coroutine.json#/result/types/7/methods/10",
+            "native.json#/result/types/7/methods/10",
+            "wait-fp.json#/result/types/6/methods/10"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.Init",
+          "address": "0x180a407c0"
+        },
+        {
+          "index": 76367,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/11",
+            "filter-all-and-coroutine.json#/result/types/7/methods/11",
+            "native.json#/result/types/7/methods/11",
+            "wait-fp.json#/result/types/6/methods/11"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.SetPurposeMask",
+          "address": "0x180523070"
+        },
+        {
+          "index": 76368,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/12",
+            "filter-all-and-coroutine.json#/result/types/7/methods/12",
+            "native.json#/result/types/7/methods/12",
+            "wait-fp.json#/result/types/6/methods/12"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.GetLayerMask",
+          "address": "0x180a407b0"
+        },
+        {
+          "index": 76369,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/13",
+            "filter-all-and-coroutine.json#/result/types/7/methods/13",
+            "native.json#/result/types/7/methods/13",
+            "wait-fp.json#/result/types/6/methods/13"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.VerifyTarget",
+          "address": "0x180a40a30"
+        },
+        {
+          "index": 76370,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/14",
+            "filter-all-and-coroutine.json#/result/types/7/methods/14",
+            "native.json#/result/types/7/methods/14",
+            "wait-fp.json#/result/types/6/methods/14"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.VerifyTargetWithPlayerSide",
+          "address": "0x180a40930"
+        },
+        {
+          "index": 76371,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/15",
+            "filter-all-and-coroutine.json#/result/types/7/methods/15",
+            "native.json#/result/types/7/methods/15",
+            "wait-fp.json#/result/types/6/methods/15"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions.VerifyTargetWithoutCheckingTargetSide",
+          "address": "0x180a409c0"
+        },
+        {
+          "index": 76372,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/16",
+            "filter-all-and-coroutine.json#/result/types/7/methods/16",
+            "native.json#/result/types/7/methods/16",
+            "wait-fp.json#/result/types/6/methods/16"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions._TryGetSourceMotionMode",
+          "address": "0x180a40db0"
+        },
+        {
+          "index": 76373,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/17",
+            "filter-all-and-coroutine.json#/result/types/7/methods/17",
+            "native.json#/result/types/7/methods/17",
+            "wait-fp.json#/result/types/6/methods/17"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions._InitSourceSnapshot",
+          "address": "0x180a40c20"
+        },
+        {
+          "index": 76374,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/18",
+            "filter-all-and-coroutine.json#/result/types/7/methods/18",
+            "native.json#/result/types/7/methods/18",
+            "wait-fp.json#/result/types/6/methods/18"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions._InitSourceMapLayer",
+          "address": "0x180a40ac0"
+        },
+        {
+          "index": 76375,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/19",
+            "filter-all-and-coroutine.json#/result/types/7/methods/19",
+            "native.json#/result/types/7/methods/19",
+            "wait-fp.json#/result/types/6/methods/19"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions._VerifyAdvanced",
+          "address": "0x180a40eb0"
+        },
+        {
+          "index": 76376,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/7/methods/20",
+            "filter-all-and-coroutine.json#/result/types/7/methods/20",
+            "native.json#/result/types/7/methods/20",
+            "wait-fp.json#/result/types/6/methods/20"
+          ],
+          "fullname": "Torappu.Battle.TargetOptions._VerifyExtraProfession",
+          "address": "0x180a411e0"
+        },
+        {
+          "index": 76378,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/0",
+            "filter-all-and-coroutine.json#/result/types/8/methods/0",
+            "native.json#/result/types/8/methods/0",
+            "wait-fp.json#/result/types/7/methods/0"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_owner",
+          "address": "0x180a41e60"
+        },
+        {
+          "index": 76379,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/1",
+            "filter-all-and-coroutine.json#/result/types/8/methods/1",
+            "native.json#/result/types/8/methods/1",
+            "wait-fp.json#/result/types/7/methods/1"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.set_owner",
+          "address": "0x180a42140"
+        },
+        {
+          "index": 76380,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/2",
+            "filter-all-and-coroutine.json#/result/types/8/methods/2",
+            "native.json#/result/types/8/methods/2",
+            "wait-fp.json#/result/types/7/methods/2"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_ability",
+          "address": "0x180a41ce0"
+        },
+        {
+          "index": 76381,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/3",
+            "filter-all-and-coroutine.json#/result/types/8/methods/3",
+            "native.json#/result/types/8/methods/3",
+            "wait-fp.json#/result/types/7/methods/3"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.set_ability",
+          "address": "0x180a420c0"
+        },
+        {
+          "index": 76382,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/4",
+            "filter-all-and-coroutine.json#/result/types/8/methods/4",
+            "native.json#/result/types/8/methods/4",
+            "wait-fp.json#/result/types/7/methods/4"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_ignoreMapLayer",
+          "address": "0x180a41e00"
+        },
+        {
+          "index": 76383,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/5",
+            "filter-all-and-coroutine.json#/result/types/8/methods/5",
+            "native.json#/result/types/8/methods/5",
+            "wait-fp.json#/result/types/7/methods/5"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_ignoreHitRange",
+          "address": "0x180a41da0"
+        },
+        {
+          "index": 76384,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/6",
+            "filter-all-and-coroutine.json#/result/types/8/methods/6",
+            "native.json#/result/types/8/methods/6",
+            "wait-fp.json#/result/types/7/methods/6"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_forceIgnoreCamouflage",
+          "address": "0x180a41d40"
+        },
+        {
+          "index": 76385,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/7",
+            "filter-all-and-coroutine.json#/result/types/8/methods/7",
+            "native.json#/result/types/8/methods/7",
+            "wait-fp.json#/result/types/7/methods/7"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_sourcePurposeMask",
+          "address": "0x180a3af90"
+        },
+        {
+          "index": 76386,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/8",
+            "filter-all-and-coroutine.json#/result/types/8/methods/8",
+            "native.json#/result/types/8/methods/8",
+            "wait-fp.json#/result/types/7/methods/8"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_validator",
+          "address": "0x180a42060"
+        },
+        {
+          "index": 76387,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/9",
+            "filter-all-and-coroutine.json#/result/types/8/methods/9",
+            "native.json#/result/types/8/methods/9",
+            "wait-fp.json#/result/types/7/methods/9"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_validateTargetFunc",
+          "address": "0x180a41ec0"
+        },
+        {
+          "index": 76388,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/10",
+            "filter-all-and-coroutine.json#/result/types/8/methods/10",
+            "native.json#/result/types/8/methods/10",
+            "wait-fp.json#/result/types/7/methods/10"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.get_validateTileFunc",
+          "address": "0x180a41f90"
+        },
+        {
+          "index": 76389,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/11",
+            "filter-all-and-coroutine.json#/result/types/8/methods/11",
+            "native.json#/result/types/8/methods/11",
+            "wait-fp.json#/result/types/7/methods/11"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.Reset",
+          "address": "0x180a41530"
+        },
+        {
+          "index": 76390,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/12",
+            "filter-all-and-coroutine.json#/result/types/8/methods/12",
+            "native.json#/result/types/8/methods/12",
+            "wait-fp.json#/result/types/7/methods/12"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.FindTargets_DISPOSE",
+          "address": "0x180a412f0"
+        },
+        {
+          "index": 76391,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/13",
+            "filter-all-and-coroutine.json#/result/types/8/methods/13",
+            "native.json#/result/types/8/methods/13",
+            "wait-fp.json#/result/types/7/methods/13"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.FindTargets_DISPOSE",
+          "address": "0x180a41250"
+        },
+        {
+          "index": 76392,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/14",
+            "filter-all-and-coroutine.json#/result/types/8/methods/14",
+            "native.json#/result/types/8/methods/14",
+            "wait-fp.json#/result/types/7/methods/14"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.DoFindTargets_DISPOSE"
+        },
+        {
+          "index": 76393,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/15",
+            "filter-all-and-coroutine.json#/result/types/8/methods/15",
+            "native.json#/result/types/8/methods/15",
+            "wait-fp.json#/result/types/7/methods/15"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.CheckTargetIn"
+        },
+        {
+          "index": 76394,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/16",
+            "filter-all-and-coroutine.json#/result/types/8/methods/16",
+            "native.json#/result/types/8/methods/16",
+            "wait-fp.json#/result/types/7/methods/16"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.CheckTargetInOriginRange",
+          "address": "0x180a3ae90"
+        },
+        {
+          "index": 76395,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/17",
+            "filter-all-and-coroutine.json#/result/types/8/methods/17",
+            "native.json#/result/types/8/methods/17",
+            "wait-fp.json#/result/types/7/methods/17"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.ValidateTarget",
+          "address": "0x180a41700"
+        },
+        {
+          "index": 76396,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/18",
+            "filter-all-and-coroutine.json#/result/types/8/methods/18",
+            "native.json#/result/types/8/methods/18",
+            "wait-fp.json#/result/types/7/methods/18"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.ValidateTile",
+          "address": "0x180a41a80"
+        },
+        {
+          "index": 76397,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/19",
+            "filter-all-and-coroutine.json#/result/types/8/methods/19",
+            "native.json#/result/types/8/methods/19",
+            "wait-fp.json#/result/types/7/methods/19"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.VerifyTarget",
+          "address": "0x180a41b90"
+        },
+        {
+          "index": 76398,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/20",
+            "filter-all-and-coroutine.json#/result/types/8/methods/20",
+            "native.json#/result/types/8/methods/20",
+            "wait-fp.json#/result/types/7/methods/20"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.VerifyTarget",
+          "address": "0x180a41af0"
+        },
+        {
+          "index": 76399,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/21",
+            "filter-all-and-coroutine.json#/result/types/8/methods/21",
+            "native.json#/result/types/8/methods/21",
+            "wait-fp.json#/result/types/7/methods/21"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.FindTiles"
+        },
+        {
+          "index": 76400,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/22",
+            "filter-all-and-coroutine.json#/result/types/8/methods/22",
+            "native.json#/result/types/8/methods/22",
+            "wait-fp.json#/result/types/7/methods/22"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.FindProjectiles_CLEAR",
+          "address": "0x180a2bc90"
+        },
+        {
+          "index": 76401,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/23",
+            "filter-all-and-coroutine.json#/result/types/8/methods/23",
+            "native.json#/result/types/8/methods/23",
+            "wait-fp.json#/result/types/7/methods/23"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.SetData",
+          "address": "0x180a41630"
+        },
+        {
+          "index": 76402,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/24",
+            "filter-all-and-coroutine.json#/result/types/8/methods/24",
+            "native.json#/result/types/8/methods/24",
+            "wait-fp.json#/result/types/7/methods/24"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.OnCastedOnTarget",
+          "address": "0x180a414d0"
+        },
+        {
+          "index": 76403,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/25",
+            "filter-all-and-coroutine.json#/result/types/8/methods/25",
+            "native.json#/result/types/8/methods/25",
+            "wait-fp.json#/result/types/7/methods/25"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector.OnAbilityExtendUpdated",
+          "address": "0x180a3af20"
+        },
+        {
+          "index": 76404,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/8/methods/26",
+            "filter-all-and-coroutine.json#/result/types/8/methods/26",
+            "native.json#/result/types/8/methods/26",
+            "wait-fp.json#/result/types/7/methods/26"
+          ],
+          "fullname": "Torappu.Battle.TargetSelector..ctor",
+          "address": "0x180a41c80"
+        },
+        {
+          "index": 76852,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/9/methods/0",
+            "filter-all-and-coroutine.json#/result/types/9/methods/0",
+            "native.json#/result/types/9/methods/0",
+            "wait-fp.json#/result/types/8/methods/0"
+          ],
+          "fullname": "Torappu.Battle.FilterBuffTargetValidator.Validate",
+          "address": "0x180a89f90"
+        },
+        {
+          "index": 76853,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/9/methods/1",
+            "filter-all-and-coroutine.json#/result/types/9/methods/1",
+            "native.json#/result/types/9/methods/1",
+            "wait-fp.json#/result/types/8/methods/1"
+          ],
+          "fullname": "Torappu.Battle.FilterBuffTargetValidator..ctor",
+          "address": "0x180a8a170"
+        },
+        {
+          "index": 76854,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/9/methods/2",
+            "filter-all-and-coroutine.json#/result/types/9/methods/2",
+            "native.json#/result/types/9/methods/2",
+            "wait-fp.json#/result/types/8/methods/2"
+          ],
+          "fullname": "Torappu.Battle.FilterBuffTargetValidator.<>xLuaBaseProxy_Validate",
+          "address": "0x180a81330"
+        },
+        {
+          "index": 76972,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/0",
+            "filter-all-and-coroutine.json#/result/types/10/methods/0",
+            "native.json#/result/types/10/methods/0",
+            "wait-fp.json#/result/types/9/methods/0"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.get_owner",
+          "address": "0x180a97920"
+        },
+        {
+          "index": 76973,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/1",
+            "filter-all-and-coroutine.json#/result/types/10/methods/1",
+            "native.json#/result/types/10/methods/1",
+            "wait-fp.json#/result/types/9/methods/1"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.SetData",
+          "address": "0x180a97650"
+        },
+        {
+          "index": 76974,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/2",
+            "filter-all-and-coroutine.json#/result/types/10/methods/2",
+            "native.json#/result/types/10/methods/2",
+            "wait-fp.json#/result/types/9/methods/2"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.Validate",
+          "address": "0x180a97740"
+        },
+        {
+          "index": 76975,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/3",
+            "filter-all-and-coroutine.json#/result/types/10/methods/3",
+            "native.json#/result/types/10/methods/3",
+            "wait-fp.json#/result/types/9/methods/3"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.GetLayerMask",
+          "address": "0x180a97590"
+        },
+        {
+          "index": 76976,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/4",
+            "filter-all-and-coroutine.json#/result/types/10/methods/4",
+            "native.json#/result/types/10/methods/4",
+            "wait-fp.json#/result/types/9/methods/4"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.VerifyOnlyMotionAndCategory",
+          "address": "0x180a977d0"
+        },
+        {
+          "index": 76977,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/5",
+            "filter-all-and-coroutine.json#/result/types/10/methods/5",
+            "native.json#/result/types/10/methods/5",
+            "wait-fp.json#/result/types/9/methods/5"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.VerifyTargetOptionsSideType",
+          "address": "0x180a97850"
+        },
+        {
+          "index": 76978,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/6",
+            "filter-all-and-coroutine.json#/result/types/10/methods/6",
+            "native.json#/result/types/10/methods/6",
+            "wait-fp.json#/result/types/9/methods/6"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator.OnTick",
+          "address": "0x180a975f0"
+        },
+        {
+          "index": 76979,
+          "mode": "metadata",
+          "records": [
+            "coroutine-move-next.json#/result/types/10/methods/7",
+            "filter-all-and-coroutine.json#/result/types/10/methods/7",
+            "native.json#/result/types/10/methods/7",
+            "wait-fp.json#/result/types/9/methods/7"
+          ],
+          "fullname": "Torappu.Battle.TargetValidator..ctor",
+          "address": "0x180a978c0"
+        },
+        {
+          "index": 92207,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.GetProjectileActions",
+          "address": "0x180f3ffe0"
+        },
+        {
+          "index": 92208,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.GetEventActions",
+          "address": "0x180f3ff70"
+        },
+        {
+          "index": 92209,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/types/11/methods/2",
+            "native.json#/result/bodies/2/method",
+            "native.json#/result/bodies/2/parts/0",
+            "native.json#/result/bodies/2/parts/0/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.OnSpellStart",
+          "address": "0x180f40070"
+        },
+        {
+          "index": 92210,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.GeneratePurposeMask",
+          "address": "0x180f3fee0"
+        },
+        {
+          "index": 92211,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.GatherActionNodes",
+          "address": "0x180f3fe40"
+        },
+        {
+          "index": 92212,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility..ctor",
+          "address": "0x180f402f0"
+        },
+        {
+          "index": 92213,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.<>xLuaBaseProxy_OnSpellStart",
+          "address": "0x180f402e0"
+        },
+        {
+          "index": 92214,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.<>xLuaBaseProxy_GeneratePurposeMask",
+          "address": "0x180f3fa60"
+        },
+        {
+          "index": 92215,
+          "mode": "metadata",
+          "records": [
+            "native.json#/result/types/11/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility.<>xLuaBaseProxy_GatherActionNodes",
+          "address": "0x180f402d0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Abilities.AnimatedActionToOwnerAbility",
+          "records": [
+            "native.json#/result/types/11"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AdvancedSelector",
+          "records": [
+            "coroutine-move-next.json#/result/types/1",
+            "filter-all-and-coroutine.json#/result/types/1",
+            "native.json#/result/types/0",
+            "wait-fp.json#/result/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BlockedBaseSelector",
+          "records": [
+            "coroutine-move-next.json#/result/types/2",
+            "filter-all-and-coroutine.json#/result/types/2",
+            "native.json#/result/types/1",
+            "wait-fp.json#/result/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BlockedOrAdvancedSelector",
+          "records": [
+            "coroutine-move-next.json#/result/types/3",
+            "filter-all-and-coroutine.json#/result/types/3",
+            "native.json#/result/types/2",
+            "wait-fp.json#/result/types/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.ChainedSelectorWithTargetFreeUnit",
+          "records": [
+            "coroutine-move-next.json#/result/types/4",
+            "filter-all-and-coroutine.json#/result/types/4",
+            "native.json#/result/types/3",
+            "wait-fp.json#/result/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.CoroutineSimulator",
+          "records": [
+            "filter-all-and-coroutine.json#/result/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.CoroutineSimulator/RuntimeHandler",
+          "records": [
+            "coroutine-move-next.json#/result/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.FilterBuffTargetValidator",
+          "records": [
+            "coroutine-move-next.json#/result/types/9",
+            "filter-all-and-coroutine.json#/result/types/9",
+            "native.json#/result/types/9",
+            "wait-fp.json#/result/types/8"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.FilterUtil",
+          "records": [
+            "native.json#/result/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.RangeSelector",
+          "records": [
+            "coroutine-move-next.json#/result/types/5",
+            "filter-all-and-coroutine.json#/result/types/5",
+            "native.json#/result/types/5",
+            "wait-fp.json#/result/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.SecondaryFilterAdvancedSelector",
+          "records": [
+            "coroutine-move-next.json#/result/types/6",
+            "filter-all-and-coroutine.json#/result/types/6",
+            "native.json#/result/types/6",
+            "wait-fp.json#/result/types/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.TargetOptions",
+          "records": [
+            "coroutine-move-next.json#/result/types/7",
+            "filter-all-and-coroutine.json#/result/types/7",
+            "native.json#/result/types/7",
+            "wait-fp.json#/result/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.TargetSelector",
+          "records": [
+            "coroutine-move-next.json#/result/types/8",
+            "filter-all-and-coroutine.json#/result/types/8",
+            "native.json#/result/types/8",
+            "wait-fp.json#/result/types/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.TargetValidator",
+          "records": [
+            "coroutine-move-next.json#/result/types/10",
+            "filter-all-and-coroutine.json#/result/types/10",
+            "native.json#/result/types/10",
+            "wait-fp.json#/result/types/9"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_311_mudrok.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_311_mudrok.ab",
+          "sha256": "4a778b6aefc00b405d5d32acffdf1d601cbec2d3a5dafe0bfaf3657eeed3992b",
+          "records": [
+            "mudrock-character.json#/provenance/sources/0"
+          ],
+          "bytes": 22177
+        },
+        {
+          "kind": "bundle",
+          "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/StreamingAssets/AB/Windows/anon/bac85f8fe65f27a2b7ea13fff6de62e8.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/bac85f8fe65f27a2b7ea13fff6de62e8.bin",
+          "sha256": "10fca9cc0cc0fde445e5133c004ef08f776640fb99440e3cb8949fa7d9541c99",
+          "records": [
+            "mudrock-character.json#/provenance/sources/1"
+          ],
+          "bytes": 477255
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

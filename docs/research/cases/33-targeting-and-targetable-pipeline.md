@@ -1,6 +1,6 @@
 # Targeting／Targetable：配置、选择、绑定与作用
 
-研究日期：2026-11-09；项目对照 `9a24854`。本案沿通用单位选择流程组织已有证据，并补齐资格来源、优先级和再次验证。这里的 Targetable 指项目能力；原生没有与它一一对应的单一组件。
+研究日期：2026-11-09，2026-11-29 定向补核；初次项目对照 `9a24854`。本案沿通用单位选择流程组织已有证据，并补齐资格来源、优先级和再次验证。这里的 Targetable 指项目能力；原生没有与它一一对应的单一组件。
 
 ## 1. 证据与范围
 
@@ -10,6 +10,8 @@
 - **未决**：缺少真实启用配置、完整调用者或动态验证的具体问题。方法存在、组件存在、最终在所选模式启用不是同一层证据。
 
 当前 `GameAssembly.dll` SHA-256 为 `cf7956bf88a61986859ef55c026d231713e2d12cf69ffd9a19779ab491cf76ff`，metadata 为 `e58fb854ae519bc22f7d8bc7ac83502425a51b896a907a3374f5215202f9caa5`，Windows x64／metadata v29。新增证据、字段布局、脚本与复跑入口见[本批 README](../evidence/targeting-pipeline-20261109/README.md)。引用旧批次时使用其各自版本及适用范围；新增消费者按当前完整方法名重新定位，没有套用旧 index／VA。
+
+2026-11-29 在相同客户端指纹下补核[仇恨比较与 FP 阈值](../evidence/targeting-hatred-20261129/README.md)、[克洛丝、普通近战／阻挡作战、泥岩普攻与 S2 选择及输出](../evidence/targeting-selector-followup-20261129/README.md)。本次结论为静态普通 native 路径及实际配置的组合推导，不是实机动态观测，也不代表项目接口已修改。
 
 主线是 Entity 目标选择；Self／地块／弹道对象选择不被强行合并为同一套单位候选流程。样本覆盖普通近战、远程、医师／行医、特殊排序、状态施加和光环，不能据此宣称全部派生 Selector 或特殊玩法均已穷尽。
 
@@ -34,6 +36,7 @@ PRTS 的[选择器](https://prts.wiki/w/选择器)、[仇恨](https://prts.wiki/
 | --- | --- | --- |
 | 玫兰莎普通攻击 | 实际近战能力与阻挡／范围 Selector | 阻挡名单加前、范围补足，与普通仇恨排序分开。 |
 | 普通弩手 | 近战阻挡入口、远程选择、`projectile_crossbow` | 发射前选择与原目标弹道保底不共用全部资格。 |
+| 泥岩普攻／S2 | 普攻 BlockedOrAdvancedSelector；S2 额外 RollAttack 的 AdvancedSelector、postFilter=0 | 关系前缀与范围全量作用分别组织；子能力绑定及伤害输出并非根动作的同一次同步调用。 |
 | 妮芙 S1 | `FROM_OWNER + AT_BEGINING` | 启动选取；前摇结束不因 timing 自动重新普通索敌。 |
 | 维什戴尔普攻 | `INPUT_TARGET + BEFORE_SPELL_START`，独立补入输入目标 | 更新施放名单不等于重新从 owner 范围选择另一目标。 |
 | 陈 S3 | 实际 MultiMeleeAttack，`RESELECT_IF_TARGET_DEAD` | 输入目标死亡才触发重选，并重绑输入身份。 |
@@ -221,6 +224,12 @@ Mon3tr S1 的实际 RangedHeal 能力 `_ignoreHealFree=true`，其 AdvancedSelec
 
 普通 Filter 为候选计算一个或两个权重后进入优先队列，资格失败发生在入队与名额裁剪之前。WeightedTarget 的比较涉及高等／普通权重、相应 FP 比较间距与分桶；比较仍相同时调用 Entity.CompareTo，以实例 UID 决胜。因此它不是所有情况下都保持候选输入顺序的稳定 topK。最后嘲讽路径所用的 StableBubbleSort 则在嘲讽相同的情况下保留此前名单次序。这两种平局政策不能合并描述。
 
+2026-11-29 补核明确以下区别：
+
+- **克洛丝普通攻击**实际配置 postFilter=4、secondaryFilter=0、maxNum=1、最后嘲讽排序关闭。先按仇恨作基础筛选（预算128），再检测飞行优先；若存在合格飞行目标，删除非匹配对象，否则保留基础名单。因而合格飞行目标优先于仇恨更高的地面目标，不是先锁定仇恨第一名再判断是否飞行。通用 Secondary 的多目标／最后嘲讽路径使用交换将匹配对象前置，匹配组保持原相对次序，非匹配组不保证稳定。例如 `[G1,G2,G3,F1,F2] → [F1,F2,G3,G1,G2]`；晚嘲讽若开启则再稳定按 taunt 重排，随后裁剪。后两项是通用分支事实，不是克洛丝实际配置。
+- **玫兰莎、泥岩普攻**的实际 Trigger 使用 BlockedOrAdvancedSelector（泥岩 maxNum=1、postFilter=4、不按阻挡数限制、无晚嘲讽），先取自身阻挡列表中的合格对象，数量不足再走范围；**普通弩手**同时具有独立 CombatWrapper 的 blocker／combatTarget 近战入口及一般 RangedAttack 的范围仇恨 Trigger。不能将三者简化为同一个全场“阻挡加权”排序。
+- **最后嘲讽**：普通 Advanced 若启用，先 `Filter(...,128,postFilter)`，再按当前 tauntLevel 降序稳定排序，最后 Shrink(maxNum)。这里的128是传入基础 Filter 的预算，ALL(0) 会改用候选 Count；不能将晚嘲讽解释为只重排已经裁剪的 k 项，或普通仇恨天然全局 taunt 优先。
+
 随机 postFilter 为候选逐个从 Battle RNG 抽随机数作为排序权重，再经相同队列选择。项目的无放回洗牌消费方式不同；本案不据此要求复刻随机数消费轨迹。
 
 `_abilityInputTargetAsSortSource` 为 true 且输入目标身份通过检查时，可将 Ability 的 inputTarget 作为本次 FilterUtil 的排序参考源；普通分支使用 owner。能力拥有者、搜索中心、排序距离的参考源是不同事实。所取 `skchr_chen3_2` 的子 Selector 配置提供了该开关的非默认正例；它与普通陈 S3 的 `skchr_chen_3` 不是同一个技能。
@@ -243,11 +252,23 @@ Enemy（有运动 Cursor 时）:
 
 常量与实际 float 表示见原件。`tauntLevel` 来自属性20的整数求值；Character 在实际创建时保存 fixedPlayTime、递增全局同帧计数并重算，嘲讽属性变脏也会触发重算，此时仍读取全局当前帧计数，不是本实例冻结的创建 ordinal。BattleController 的 Tick 清零该计数。Enemy getter 则读取当时的嘲讽和路线距离。
 
+精确数值路径：Character 的时间、嘲讽乘法采用 FP；Enemy 的路线距离为 float32，先取负再转 FP 并限幅，嘲讽乘 `10⁸` 也是 float32 乘法后转 FP。普通 `_Filter_HatredDes` 在每个候选上调用虚 slot48 的 getter，取负值作为共同排序权重；没有先比较 taunt 或按阵营、实体类分组。故可混排 Character 与 Enemy（包括友方 Enemy）。例如 Character taunt=1 的普通仇恨至少为3亿，Enemy taunt=2 且距离非负时至多为2亿，前者优先。这是普通公式的静态区分例，不是晚嘲讽分支的结果。
+
+**普通 FP 比较补核：** [新批原件](../evidence/targeting-hatred-20261129/README.md)确认 FP 使用 Q32.32，仇恨间距 `g=0.1f` 转为 FP 后 raw=429496736；大权重判断阈值为1,000,000。对于普通权重（仇恨取负后的 `w`）的两个候选：
+
+1. 若存在高等权重，先比较其 FP 值。
+2. 双方 `abs(w)` 严格小于阈值时，比较 `floor(w/g)`；双方严格大于阈值时，先比较 `floor(w)`，整数一致再比较 `floor((w-floor(w))/g)`。
+3. 跨区间或任一等于阈值时直接比较原 FP 权重。上述比较结果仍相同时，以 `Entity.CompareTo` 比较实例 uint UID 升序。
+
+这些是普通原生比较的量化和兜底，不是任意近值差小于0.1即平局的绝对误差判断；也没有把 FP 溢出及舍入转换为 JavaScript 数值行为。项目使用 UID 表达入场先后是独立取舍，不能直接称为原生 Character 创建时间数值，更不能在混合实体候选中将其当作已知等价的敌人距离。
+
 Enemy 无运动 Cursor 时的距离按0处理；不是读取一个不存在的终点，也不能将此规则直接等同于项目任意无终点 Plan 的距离。
 
 当前 Enemy getter 经 `get_moveCursor` 取得距离：有效 Trace 采用 Trace，否则采用 Main。Fear／Attract 虽可能接管身体移动，却不直接成为这个 getter 返回的 Cursor；其间距离仍从单位新的身体位置向 Main／Trace 路线估算，不是冻结旧距离。
 
 使用的是普通 estimated distToExit，不是名为 precise 的查询；不能直接改成“当前位置到最终终点的直线距离”。地图内可达时使用对应导航图及位置修正，地图外／不可达时有直线回退。项目的无终点 Plan 没有一个可直接照搬的原生 RouteData.endPosition=null 分支，不能补造原生数值。
+
+具体区分：若当前索引之后存在 MoveCheckpoint，估算优先从该路点的导航图取累计距离及投影修正，失败时退为到该路点的直线距离；若无后续 MoveCheckpoint，则从最终地图估算，失败时退为到最终格的直线距离。原生无 Cursor 的零距离不等于这些回退。项目无有效终点但仍有可计算路程、或完全无可用剩余路程时如何处理，须单独定义；以0兜底或用 UID 排序均是项目取舍，UID 不是真实路线距离。
 
 累计导航距离从后续路段向前衔接；原生 APPEAR_AT_POS 的传送前后空间跳跃不作为普通行走路程累计。因此即使都能取得最终格，按坐标直接串联所有路点也不等价于这个查询。
 
@@ -263,6 +284,12 @@ Enemy 无运动 Cursor 时的距离按0处理；不是读取一个不存在的�
 爆发恢复中用 maxEP 作为此处的有效 EP，即按满 EP 判断；这不是读取一个始终递增的 EP 损伤比例。不能仅凭某条 EP 接收 Rule 不通过，就从联合治疗的候选集合中移除整个目标。满 HP 但缺 EP 可以占据名额，缺 HP 但当前不能回复 EP 也不能由此统一排除。这里是内容选择政策；实际 HP／EP 仍分别结算，[案例29](29-hp-and-ep-healing-settlement.md)已确认桑葚所选普通命中链先附加 EP 再执行主 HP。
 
 区分例（静态控制流推导）：A 半血但 EP 满，B 满 HP 但缺 EP，普通37先选 A、S2的38先选 B；只有 B 时普通37仍可选它。B 满 HP 且处于爆发恢复时，因两项都按满值而被排除；若其 HP 受伤则仍可因治疗需要入选。两个 Filter 本体不负责 HEAL_FREE，禁疗资格仍来自前述通用选项和 Purpose。
+
+### 5.4 范围全量作用与实际作用次序
+
+泥岩 S2 的实际 RollAttack 使用 AdvancedSelector，敌方／地面／普通 category，postFilter=ALL(0)，数量限制关闭、序列化 maxNum=1、晚嘲讽关闭。[补核原件](../evidence/targeting-selector-followup-20261129/README.md)确认 ALL 在 FilterUtil.Filter 中将数量预算替换为候选 Count，且 `_Filter_All` 以候选的 createdTime 为普通权重并返回 true，经共同优先队列按创建时间升序排序，仍受 FP 权重比较影响，平局按 UID 升序。因此 ALL 不用仇恨或自身阻挡顺序，但也不等于未经排序的范围枚举。
+
+这与单体普攻的输入目标及关系加前不同，也不意味着任何范围全量作用都配置 ALL。施放名单一旦形成，普通 DoCastOnTargets 从索引0递增依次验证身份与 alive，再调用实际作用虚槽；失效项跳过，另有能力自身的中止循环判断。不会按新的仇恨或普通资格重新整理本次名单。
 
 ## 6. 绑定、更新时点与再次验证
 
@@ -309,6 +336,14 @@ Enemy 无运动 Cursor 时的距离按0处理；不是读取一个不存在的�
 
 远程还有独立的位置输出分支：基类没有处理有效目标且 allowNoTarget 及相应配置成立时，`RangedAttack.DoCastOnTargets` 可用保存输入位置或其所在格中心创建 FixedPosition 并发射。它不重新挑选 Unit；跳过失效的 castTarget 不保证整个能力没有输出。原目标补入、无目标发射、弹道抵达后的原目标保底分别属于不同层，不能合并成一个“始终命中目标”的开关。
 
+### 6.4 普通攻击与泥岩 S2 的实际绑定和等待
+
+玫兰莎、泥岩普攻及普通弩手所取实际普通能力配置 selector=null、AT_BEGINING、alive 原输入目标补入。动画攻击事件发生时，不重新执行其 Trigger 的通用范围候选搜索；当前仇恨、射程变化本身不会改绑到另一目标。弩手的独立 CombatWrapper 近战入口也不必先经一般范围 Trigger。
+
+泥岩 S2 则通过根 AnimatedActionToOwnerAbility 的 RunActions，依序调用 TriggerAbility（RollAttack，castDirectly=false、useCastResult=false）、自身 HealViaMaxHpRatio（忽略 HealFree）、CreateEffect。根的调用顺序不等于伤害结算顺序。RollAttack 从 owner 搜索，AT_BEGINING 绑定范围名单，不补原输入目标；指定前后摇0、无动画事件等待。当前普通 native 的确定性协程路径 StartBattleCoroutine → CoroutineSimulator.StartCoroutine 会立即推进子协程至实际等待；OnWaitForPreDelay 构造 FP WaitForFixedSeconds，即使 preDelay=0，也将 RoundToInt(time/deltaPlayTime) 的下限夹为1，首次迭代产生至少一次等待。继而根动作可继续回复生命，子能力恢复后才输出伤害，且不因等待结束重新搜索；逐项仍检查身份及 alive。
+
+这条“先绑定名单、根先回复、子随后伤害”是实际配置与普通 native 协程静态链的组合推导，未观测实机同一逻辑帧内的恢复次数，不能据此断言它对应项目固定一个 Tick 或某个确定的实际帧间隔。证据及复跑入口见[补核批次](../evidence/targeting-selector-followup-20261129/README.md)。
+
 ## 7. 最终作用与项目对应
 
 选中、施放、命中、接收和实际资源变化分别成立。已锁定弹道继续命中不等于无视无敌；睡眠免疫者不占名额也不等于任何复合 Buff 都安装失败。来源、几何中心、排序参考与实际作用目标不保证相同；原生 Purpose、Selector、Validator 和异常字段不是项目类型模板。
@@ -324,6 +359,7 @@ Enemy 无运动 Cursor 时的距离按0处理；不是读取一个不存在的�
 1. timing3 已有普通消费分支，但本次选定资源没有实际启用正例；不把方法存在当成新增支持需求。
 2. 号角等真实 hook-key 声明的最终覆盖值来源尚未闭合；不能把普通黑板没有键推导成所有模块／玩法都不赋值。
 3. 本次有限组件调查没有为所有 ignoreMotionMode、ignoreHitRange、异常排除、最终嘲讽、keepTarget、搜索间隔覆盖开关找到非默认实际启用样本。分支语义与启用证据分别记录，不推导这些字段无用；Shared skills 的统计也不冒充全部角色包调查。
+4. 2026-11-29 已补齐混合实体普通仇恨、FP 权重阈值、飞行二次优先、阻挡列表与范围 ALL，以及泥岩普攻／S2 的普通静态调用链。尚未实机验证 S2 零前摇等待恢复的具体逻辑帧；原生 FP 位级复现、项目 UID 入场映射与无终点／无有效路线距离回退仍属于项目设计取舍，不是补核得到的原生规则。
 5. 活跃 XLua 与特殊派生 Selector 可替换通用分支，本案未执行实机观测；静态普通链不证明所有动态组合最终结果相同。
 
 这些未决项分别限制具体配置或特殊路径；不重新推翻已经直接核实的普通流程，也不以“未穷尽全游戏”掩盖本案已明确的适用范围。

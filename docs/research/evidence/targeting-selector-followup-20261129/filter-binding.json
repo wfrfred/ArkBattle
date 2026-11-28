@@ -1,0 +1,23 @@
+{
+  "provenance": {
+    "collectedOn": "2026-11-29",
+    "dll": {
+      "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/GameAssembly.dll",
+      "bytes": 223112680,
+      "sha256": "cf7956bf88a61986859ef55c026d231713e2d12cf69ffd9a19779ab491cf76ff"
+    },
+    "script": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/targeting-selector-followup-20261129/filter-binding.py",
+      "bytes": 1332,
+      "sha256": "8f838c67ca7db2bcf608513c9f31a25fc03eb5f95ac7cd328e5af4ceffb39db0"
+    },
+    "scope": "Encoded MethodDef loaded by _CreateFilterFuncs at 0x180a22ba7 before dictionary key 0 addition."
+  },
+  "result": {
+    "address": "0x188c327b8",
+    "encodedUsage": "0x6002512d",
+    "usage": 3,
+    "methodDefinitionIndex": 75926,
+    "delegateRegistrationKey": 0
+  }
+}
