@@ -8,7 +8,7 @@ import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
 import { parseRange } from "../../data/range.js";
 import { parseSkillLevel } from "./skill-parameters.js";
-import { record, type JsonObject } from "../../data/json.js";
+import { denseArray, nonemptyString, record, type JsonObject } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
 import type { Configuration, SkillSelection } from "./configuration.js";
 
@@ -97,28 +97,6 @@ const moduleAttributes: Readonly<Record<string, keyof Attributes>> = {
     respawn_time: "redeployTime",
 };
 
-function array(value: unknown, name: string): readonly unknown[] {
-    if (!Array.isArray(value)) {
-        throw new TypeError(`${name} must be an array`);
-    }
-
-    for (let index = 0; index < value.length; index++) {
-        if (!Object.hasOwn(value, index) || value[index] === undefined) {
-            throw new TypeError(`${name} must be dense`);
-        }
-    }
-
-    return value as readonly unknown[];
-}
-
-function text(value: unknown, name: string): string {
-    if (typeof value !== "string" || value.length === 0) {
-        throw new TypeError(`${name} must be a nonempty string`);
-    }
-
-    return value;
-}
-
 function number(value: unknown, name: string): number {
     assertFiniteNumber(value, name);
 
@@ -176,7 +154,7 @@ function readAttributes(value: unknown): Attributes {
 }
 
 function readFrames(value: unknown): readonly Frame[] {
-    const frames = array(value, "operator attribute keyframes").map((value) => {
+    const frames = denseArray(value, "operator attribute keyframes").map((value) => {
         const frame = record(value, "operator attribute keyframe");
         assertNonnegativeSafeInteger(frame.level, "operator attribute keyframe level");
 
@@ -208,9 +186,9 @@ function readPotential(value: unknown): Partial<Attributes> {
     const buff = record(potential.buff, "potential buff");
     const data = record(buff.attributes, "potential buff attributes");
 
-    for (const value of array(data.attributeModifiers, "potential attribute modifiers")) {
+    for (const value of denseArray(data.attributeModifiers, "potential attribute modifiers")) {
         const modifier = record(value, "potential attribute modifier");
-        const type = text(modifier.attributeType, "potential attribute type");
+        const type = nonemptyString(modifier.attributeType, "potential attribute type");
         const key = Object.hasOwn(potentialAttributes, type)
             ? potentialAttributes[type]
             : undefined;
@@ -244,7 +222,7 @@ export function growth(
         throw new RangeError("operator configuration is outside its supported range");
     }
 
-    const selected = array(character.phases, "operator phases")[configuration.elite];
+    const selected = denseArray(character.phases, "operator phases")[configuration.elite];
     if (selected === undefined) {
         throw new RangeError("operator does not have the selected elite phase");
     }
@@ -256,7 +234,7 @@ export function growth(
         throw new RangeError("operator level exceeds the selected phase maximum");
     }
 
-    const ranks = array(character.potentialRanks, "operator potential ranks");
+    const ranks = denseArray(character.potentialRanks, "operator potential ranks");
     const rank = configuration.potential - 1;
     if (rank > ranks.length) {
         throw new RangeError("operator potential exceeds its available ranks");
@@ -274,7 +252,7 @@ export function growth(
 }
 
 export function resolveTrust(favor: JsonObject, trust: number): TrustFrame {
-    for (const value of array(favor.favorFrames, "favor frames")) {
+    for (const value of denseArray(favor.favorFrames, "favor frames")) {
         const frame = record(value, "favor frame");
         const { percent, battlePhase, favorPoint } = record(frame.data, "favor frame data");
         if (percent === trust) {
@@ -352,7 +330,7 @@ export function selectSkill(
     assertNonnegativeSafeInteger(skillIndex, "operator skill index");
     assertPositiveSafeInteger(skillLevel, "operator skill level");
 
-    const selected = array(character.skills, "operator skills")[skillIndex];
+    const selected = denseArray(character.skills, "operator skills")[skillIndex];
     if (selected === undefined) {
         throw new RangeError("selected operator skill is unavailable");
     }
@@ -362,17 +340,17 @@ export function selectSkill(
         throw new RangeError("selected operator skill is locked");
     }
 
-    const id = text(slot.skillId, "selected skill identity");
+    const id = nonemptyString(slot.skillId, "selected skill identity");
     const source = record(tables.skills[id], "skill record");
     if (source.skillId !== id) {
         throw new TypeError("selected skill record does not match the operator skill");
     }
 
-    const common = array(character.allSkillLvlup, "common skill upgrades");
-    const mastery = array(slot.levelUpCostCond, "skill mastery upgrades");
+    const common = denseArray(character.allSkillLvlup, "common skill upgrades");
+    const mastery = denseArray(slot.levelUpCostCond, "skill mastery upgrades");
     const upgrades = [...common, ...mastery];
     const index = skillLevel - 1;
-    if (index > upgrades.length || array(source.levels, "skill levels")[index] === undefined) {
+    if (index > upgrades.length || denseArray(source.levels, "skill levels")[index] === undefined) {
         throw new RangeError("selected skill level exceeds its available upgrades");
     }
     if (
@@ -422,7 +400,7 @@ export function selectModule(
     }
 
     const battle = record(tables.battleEquipment[selection.id], "module battle equipment record");
-    const selected = array(battle.phases, "module phases").find(
+    const selected = denseArray(battle.phases, "module phases").find(
         (value) => record(value, "module phase").equipLevel === selection.level,
     );
     if (selected === undefined) {
@@ -456,7 +434,7 @@ export function selectModule(
     return {
         level: selection.level,
         attributes,
-        parts: array(stage.parts, "module parts"),
+        parts: denseArray(stage.parts, "module parts"),
     };
 }
 
@@ -472,7 +450,7 @@ function selectCandidate(
           }
         | undefined;
 
-    for (const value of array(candidates, "talent candidates")) {
+    for (const value of denseArray(candidates, "talent candidates")) {
         const data = record(value, "talent candidate");
         if (data.validModeIndices != null) {
             continue;
@@ -501,7 +479,7 @@ function selectCandidate(
 
 function readTalent(candidate: JsonObject): Talent {
     return {
-        key: text(candidate.prefabKey, "talent prefab key"),
+        key: nonemptyString(candidate.prefabKey, "talent prefab key"),
         blackboard: parseBlackboard(candidate.blackboard, "talent blackboard", {
             allowEmptyKeys: false,
             allowMissingValueStr: false,
@@ -525,7 +503,8 @@ export function selectTalents(
     configuration: Configuration,
     module: ModuleStage | null,
 ): readonly Talent[] {
-    const slots = character.talents === null ? [] : array(character.talents, "operator talents");
+    const slots =
+        character.talents === null ? [] : denseArray(character.talents, "operator talents");
     const talents = slots.map((value) =>
         selectCandidate(record(value, "operator talent").candidates, configuration),
     );
@@ -544,7 +523,7 @@ export function selectTalents(
 
         const index = candidate.talentIndex;
         if (index === -1) {
-            const key = text(candidate.prefabKey, "talent prefab key");
+            const key = nonemptyString(candidate.prefabKey, "talent prefab key");
             const previous = talents.findIndex((item) => item?.prefabKey === key);
             if (previous === -1) {
                 talents.push(candidate);

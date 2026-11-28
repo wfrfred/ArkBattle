@@ -43,7 +43,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const stage = selectModule(operatorId, tables, configuration, trustFrame);
     const attributes = resolveAttributes(progression, configuration, stage, trustFrame);
     const { id, level } = selectSkill(character, tables, configuration);
-    const { range, sp, trigger, cost, blackboard } = level;
+    const { range, sp, trigger, cost, blackboard, durationType } = level;
+    if (durationType !== "NONE") {
+        throw new TypeError("Mudrock content does not support AMMO skills");
+    }
     if (range === null) {
         throw new TypeError("Mudrock content requires a range for her second skill");
     }

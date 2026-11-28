@@ -1,5 +1,4 @@
 import type { Recovery, SpDefinition, Trigger } from "../../core/unit/capability/skill/index.js";
-import { secondsToTicks } from "../../core/tick.js";
 import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
 import { record } from "../../data/json.js";
 
@@ -8,7 +7,8 @@ export interface SkillLevel {
     readonly trigger: Trigger;
     readonly sp: SpDefinition;
     readonly cost: number;
-    readonly durationTicks: number | null;
+    readonly durationType: "NONE" | "AMMO";
+    readonly duration: number;
     readonly prefabId: string;
     readonly rangeId: string | null;
 }
@@ -78,29 +78,34 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
     }
 
     const selected = record(skill.levels[level - 1], "skill level");
-    if (selected.durationType === "AMMO" || selected.durationType === 1) {
-        throw new TypeError(
-            "AMMO operator skills require dedicated content and are unsupported here",
-        );
-    }
-    if (
-        selected.durationType !== undefined &&
-        selected.durationType !== "NONE" &&
-        selected.durationType !== 0
-    ) {
-        throw new TypeError("unsupported skill duration mode");
+    let durationType: SkillLevel["durationType"];
+
+    switch (selected.durationType) {
+        case "NONE":
+        case 0:
+        case undefined:
+            durationType = "NONE";
+            break;
+
+        case "AMMO":
+        case 1:
+            durationType = "AMMO";
+            break;
+
+        default:
+            throw new TypeError("unsupported skill duration mode");
     }
 
     const sp = record(selected.spData, "skill SP data");
     const spCost = number(sp.spCost, "skill SP cost");
     const recovery = spRecovery(sp.spType);
     const increment = number(sp.increment, "skill SP increment");
-    const durationSeconds = number(selected.duration, "skill duration");
+    const duration = number(selected.duration, "skill duration");
 
     if (increment < 0 || (recovery === "TIME" && increment === 0)) {
         throw new RangeError("skill SP increment must enable its recovery mode");
     }
-    if (durationSeconds < 0 && durationSeconds !== -1) {
+    if (durationType === "NONE" && duration < 0 && duration !== -1) {
         throw new RangeError("skill duration must be nonnegative or unlimited");
     }
 
@@ -136,8 +141,8 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
         },
         trigger: activation(selected.skillType),
         cost: spCost,
-        durationTicks:
-            durationSeconds === -1 ? null : secondsToTicks(durationSeconds, "skill duration"),
+        durationType,
+        duration,
         prefabId,
         rangeId,
         blackboard: parseBlackboard(selected.blackboard, "skill blackboard", {

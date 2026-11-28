@@ -82,6 +82,7 @@ test("operator tables retain native fields and default content ignores unselecte
     parts.push(modeTrait);
     const skill = structuredClone(tables.skills.skchr_mudrok_2);
     skill.levels.at(-1).durationType = "AMMO";
+    skill.levels.at(-1).duration = -1;
     const charEquip = { [mudrock]: [moduleX, moduleY] };
     const source = {
         ...tables,
@@ -107,6 +108,12 @@ test("operator tables retain native fields and default content ignores unselecte
     const withModule = resolveMudrock({ ...configuration, module: { id: moduleX, level: 3 } }, source);
     assert.equal(withModule.shield.healRatio, 0.25);
     assert.equal(withModule.shield.blockedDamageScale, 0.85);
+
+    const ammoConfiguration = { ...configuration, skillLevel: 10 };
+    const ammo = select(mudrock, ammoConfiguration, source).skill.level;
+    assert.equal(ammo.durationType, "AMMO");
+    assert.equal(ammo.duration, -1);
+    assert.throws(() => resolveMudrock(ammoConfiguration, source), /does not support AMMO/);
 });
 
 test("phase interpolation rounds integer fields and preserves floating attributes", () => {

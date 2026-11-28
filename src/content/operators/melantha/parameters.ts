@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../core/tick.js";
 import { record } from "../../../data/json.js";
 import type { Tables } from "../../../data/tables.js";
 import { parseGroupTags } from "../../common/tags.js";
@@ -26,9 +27,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const trustFrame = resolveTrust(tables.favor, configuration.trust);
     const attributes = resolveAttributes(progression, configuration, null, trustFrame);
     const { id, level } = selectSkill(character, tables, configuration);
-    const { blackboard, cost, durationTicks, sp, trigger } = level;
+    const { blackboard, cost, duration, durationType, sp, trigger } = level;
+    if (durationType !== "NONE") {
+        throw new TypeError("Melantha content does not support AMMO skills");
+    }
+
     const attackBonus = blackboard.find((entry) => entry.key === "atk")?.value;
-    if (attackBonus === undefined || durationTicks === null) {
+    if (attackBonus === undefined || duration === -1) {
         throw new TypeError("Melantha's first skill requires an attack bonus and a duration");
     }
 
@@ -41,7 +46,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags: parseGroupTags(character),
         attributes,
         attack: { range: phase.range },
-        s1: { id, cost, durationTicks, sp, trigger, attackBonus },
+        s1: {
+            id,
+            cost,
+            durationTicks: secondsToTicks(duration, "skill duration"),
+            sp,
+            trigger,
+            attackBonus,
+        },
         talentBonus,
     };
 }
