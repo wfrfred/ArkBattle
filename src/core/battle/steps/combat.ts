@@ -7,17 +7,6 @@ import {
 } from "../../unit/capability/action/capability.js";
 import * as presence from "../../unit/capability/presence/capability.js";
 import type { State as BattleState } from "../state.js";
-import type { Command } from "../contract.js";
-
-export function prepare(battle: BattleState, commands: readonly Command[]): BattleState {
-    for (const command of commands) {
-        if (command.type === "CANCEL_ACTION_EXECUTION") {
-            battle = actions.cancel(battle, command.ref, "CANCELLED");
-        }
-    }
-
-    return battle;
-}
 
 export function advance(battle: BattleState): BattleState {
     const initial = battle;

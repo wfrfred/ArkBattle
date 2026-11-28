@@ -6,7 +6,7 @@ import { create as createBattlefield } from "../battlefield/state.js";
 import type { Input, Command } from "./contract.js";
 import type { Definition as UnitDefinition } from "../unit/unit.js";
 import type { Definitions as CapabilityDefinitions } from "../unit/capability/catalog.js";
-import { prepare as prepareCombat, advance as advanceCombat } from "./steps/combat.js";
+import { advance as advanceCombat } from "./steps/combat.js";
 import { advance as advanceSchedule } from "./schedule/operations.js";
 import {
     advance as advanceDeployment,
@@ -87,8 +87,6 @@ export function step(battle: State, commands: readonly Command[]): State {
     let state = replaceIn(battle, ["events"], []);
 
     state = advanceDeployment(state);
-
-    state = prepareCombat(state, commands);
 
     state = resolveDeploymentCommands(state, commands);
 

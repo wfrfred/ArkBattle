@@ -174,7 +174,6 @@ if (started.value !== null) {
     actions.setExecutionState(started.state, execution, { hits: 'wrong' });
     // @ts-expect-error an execution and its persistent action are different identities.
     const persistent: typeof actionRef = execution;
-    runtime.step(started.state, [{ type: 'CANCEL_ACTION_EXECUTION', ref: execution }]);
 }
 const executionRef = actions.forUnit(battle, owner)[0]!;
 const publicExecution = executionRef.get(battle)!;

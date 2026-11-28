@@ -13,7 +13,6 @@ import type { Definition as DeploymentDefinition } from "./deployment/deployment
 import type { Input as CardInput } from "./deployment/deck/card/initialize.js";
 import type { DeploymentCommand } from "./deployment/operations.js";
 import type { Ref } from "../common/ref.js";
-import type { ExecutionRef } from "../unit/capability/action/execution.js";
 import type { Operation } from "../unit/capability/skill/activation.js";
 import type { Skill } from "../unit/capability/skill/capability.js";
 import type { Policy } from "./statistics.js";
@@ -64,10 +63,4 @@ export interface SkillCommand {
     readonly operation: "ACTIVATE" | Operation;
 }
 
-export type Command =
-    | DeploymentCommand
-    | SkillCommand
-    | {
-          readonly type: "CANCEL_ACTION_EXECUTION";
-          readonly ref: ExecutionRef;
-      };
+export type Command = DeploymentCommand | SkillCommand;

@@ -42,7 +42,7 @@ Core 不裁定胜负，也不因 Schedule 完成而冻结。调用者读取调�
 | --- | --- |
 | 开帧 | 固定本 Tick 的 Projectile 候选，清空上一 Tick 的 events |
 | 1 | Deployment 计时与资源推进 |
-| 2 | Combat 命令准备，再处理部署命令 |
+| 2 | 处理部署命令 |
 | 3 | Schedule |
 | 4 | Unit tick Hook |
 | 5 | Effect（含全场无宿主程序） |
