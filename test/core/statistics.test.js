@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../dist/core/hook.js";
 import * as units from "../../dist/core/unit/index.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import { isCompleted, registerWait } from "../../dist/core/battle/schedule/index.js";
 import { register, markKilled } from "../../dist/core/battle/statistics.js";
 import { battle } from "../helpers/battle.js";

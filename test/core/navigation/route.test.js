@@ -9,7 +9,7 @@ import { isMoving } from "../../../dist/core/unit/capability/locomotion/index.js
 import * as route from "../../../dist/core/unit/capability/route/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { update } from "../../../dist/core/unit/operations.js";
-import { step } from "../../../dist/core/battle/runtime.js";
+import { step } from "../../../dist/core/battle/index.js";
 import { appear } from "../../../dist/core/unit/capability/presence/index.js";
 import { shiftable, unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
 import { calculateOffset, search } from "../../../dist/core/battle/blocking/index.js";

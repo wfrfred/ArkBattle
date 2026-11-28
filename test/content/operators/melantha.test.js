@@ -19,7 +19,7 @@ import { advance as advanceBlocking, relations } from "../../../dist/core/battle
 import { invisible, invisibleRestriction } from "../../../dist/core/effects/visibility.js";
 
 import { install, remove as removeEffect } from "../../../dist/core/effect/index.js";
-import { advance as advanceCombat } from "../../../dist/core/battle/steps/combat.js";
+import { advanceActions } from "../../../dist/core/battle/step.js";
 import { effectInitial } from "../../helpers/effect.js";
 
 const configuration = { module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100 };
@@ -65,10 +65,10 @@ test("Melantha's ordinary attack still requires a visible target while blocking 
 
 test("Melantha pays Begin on first entry, skips it for consecutive attacks, and restores it after a target gap or interruption", () => {
     const actor = source();
-    let battle = advanceCombat(add(add(createBattleState(fixtureBattlefieldState([])), actor), receiver()));
+    let battle = advanceActions(add(add(createBattleState(fixtureBattlefieldState([])), actor), receiver()));
     const through = untilTick => {
         for (let tick = battle.tick + 1; tick <= untilTick; tick++) {
-            battle = advanceCombat({ ...battle, tick });
+            battle = advanceActions({ ...battle, tick });
         }
     };
     const releases = () => battle.events

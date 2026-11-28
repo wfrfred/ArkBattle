@@ -12,7 +12,7 @@ import * as deployment from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { update, remove } from "../../dist/core/unit/operations.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import { effectInitial } from "../helpers/effect.js";
 
 const operator = { id: "operator", hooks: Hooks.empty(), offense: { attack: defineAttribute(100) } };

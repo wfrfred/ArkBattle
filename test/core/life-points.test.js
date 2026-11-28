@@ -5,7 +5,7 @@ import { Hooks } from "../../dist/core/hook.js";
 import * as lifePoints from "../../dist/core/battle/life-points.js";
 import * as statistics from "../../dist/core/battle/statistics.js";
 import * as units from "../../dist/core/unit/index.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import { battle } from "../helpers/battle.js";
 
 test("exit losses are registered before entry and independent of ordinary statistics and other departures", () => {

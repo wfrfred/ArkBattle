@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Hooks } from "../../dist/core/hook.js";
 import { update } from "../../dist/core/unit/operations.js";
 import * as units from "../../dist/core/unit/index.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import * as facing from "../../dist/core/unit/capability/facing/index.js";
 import * as locomotion from "../../dist/core/unit/capability/locomotion/index.js";
 import { battle, get } from "../helpers/battle.js";

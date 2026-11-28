@@ -13,7 +13,7 @@ import { reflect } from "../../../dist/core/unit/capability/locomotion/motion.js
 import { update } from "../../../dist/core/unit/operations.js";
 import { advance, setTarget, isMoving } from "../../../dist/core/unit/capability/locomotion/index.js";
 import { unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
-import { step } from "../../../dist/core/battle/runtime.js";
+import { step } from "../../../dist/core/battle/index.js";
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} ≈ ${expected}`);
 const definition = {

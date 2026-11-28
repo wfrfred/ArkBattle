@@ -5,7 +5,7 @@ import { battle, get } from "../helpers/battle.js";
 import { Hooks } from "../../dist/core/hook.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as effects from "../../dist/core/effect/index.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import { dp } from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";

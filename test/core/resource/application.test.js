@@ -7,7 +7,7 @@ import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { Hooks, key } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { update, remove } from "../../../dist/core/unit/operations.js";
-import { advance as advanceCombat } from "../../../dist/core/battle/steps/combat.js";
+import { advanceActions } from "../../../dist/core/battle/step.js";
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
@@ -865,7 +865,7 @@ test("HP-03: Applied can recover zero HP and preserve blocking before death conf
                     hpHealing.calculateHealing(zeroRecovery.state, recovery, null), null,
                 );
                 assert.equal(attempted.value.type, "REJECTED");
-                const resumed = advanceCombat(attempted.state);
+                const resumed = advanceActions(attempted.state);
                 assert.equal(get(resumed, 1)?.lifecycle, "ACTIVE");
                 return { state: resumed, value: undefined };
             },

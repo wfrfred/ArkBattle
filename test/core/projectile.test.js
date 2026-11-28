@@ -7,7 +7,7 @@ import { battle, unit, actionDefinition } from "../helpers/action-fixture.js";
 import * as projectiles from "../../dist/core/projectile/index.js";
 import { advance } from "../../dist/core/projectile/operations.js";
 
-import { step as stepBattle } from "../../dist/core/battle/runtime.js";
+import { step as stepBattle } from "../../dist/core/battle/index.js";
 import { battle as createBattle } from "../helpers/battle.js";
 
 

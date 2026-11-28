@@ -1,31 +1,24 @@
 import { createBattleState, type State } from "./state.js";
-import { advance as advanceEffects } from "../effect/operations.js";
+import { install, type Definition as EffectDefinition } from "../effect/index.js";
 import { assert, assertNonnegativeNumber } from "../common/assert.js";
-import { replaceIn } from "../common/object.js";
+import { ref } from "../common/ref.js";
 import { create as createBattlefield } from "../battlefield/state.js";
-import type { Input, Command } from "./contract.js";
+import type { Input } from "./contract.js";
 import type { Definition as UnitDefinition } from "../unit/unit.js";
 import type { Definitions as CapabilityDefinitions } from "../unit/capability/catalog.js";
-import { advance as advanceCombat } from "./steps/combat.js";
-import { advance as advanceSchedule } from "./schedule/operations.js";
-import {
-    advance as advanceDeployment,
-    resolveDeploymentCommands,
-} from "./deployment/operations.js";
-import { advanceMovement } from "./steps/movement.js";
-import { advance as advanceBlocking } from "./blocking/operations.js";
-import { advance as advanceProjectiles } from "../projectile/operations.js";
-import * as projectiles from "../projectile/query.js";
-import { advanceElements } from "./steps/elemental.js";
-import { advanceVitality } from "./steps/vitality.js";
-import { advanceSkills } from "./steps/skills.js";
 import { initialize as initializeSchedule } from "./schedule/state.js";
-import { initializeBattlefield } from "./initialization.js";
-import * as unit from "../unit/operations.js";
+import { initialize as initializeUnit } from "../unit/initialize.js";
+import { add as addUnit } from "../unit/operations.js";
 import { initialize as initializeDeployment } from "./deployment/deployment.js";
 import * as cards from "./deployment/deck/card/index.js";
-import { initialize as initializeStatistics } from "./statistics.js";
-import { initialize as initializeLifePoints } from "./life-points.js";
+import {
+    initialize as initializeStatistics,
+    register as registerStatistics,
+} from "./statistics.js";
+import {
+    initialize as initializeLifePoints,
+    register as registerLifePoints,
+} from "./life-points.js";
 
 export function initialize<
     CardStates extends readonly object[],
@@ -55,7 +48,7 @@ export function initialize(input: Input<readonly any[], readonly any[]>): State 
     }
 
     const battlefield = createBattlefield(input.map);
-    let initial = createBattleState(
+    let state = createBattleState(
         battlefield,
         {
             rngState: input.rngState,
@@ -75,40 +68,29 @@ export function initialize(input: Input<readonly any[], readonly any[]>): State 
     );
 
     for (const card of input.initialCards) {
-        const initialized = cards.initialize(initial, card);
-        initial = cards.add(initialized.state, initialized.value);
+        const initialized = cards.initialize(state, card);
+        state = cards.add(initialized.state, initialized.value);
     }
 
-    return initializeBattlefield(initial, input);
-}
+    for (const effect of input.initialEffects) {
+        state = install(
+            state,
+            null,
+            effect.definition as EffectDefinition<object, null>,
+            effect.initial,
+        ).state;
+    }
 
-export function step(battle: State, commands: readonly Command[]): State {
-    const projectileCandidates = projectiles.all(battle).map(projectiles.ref);
-    let state = replaceIn(battle, ["events"], []);
+    for (const unit of input.initialUnits) {
+        const initialized = initializeUnit(state, unit);
+        const reference = ref(initialized.value);
+        state =
+            unit.statistics === null
+                ? initialized.state
+                : registerStatistics(initialized.state, reference, unit.statistics);
+        state = registerLifePoints(state, reference, unit.lifePointLoss);
+        state = addUnit(state, initialized.value);
+    }
 
-    state = advanceDeployment(state);
-
-    state = resolveDeploymentCommands(state, commands);
-
-    state = advanceSchedule(state);
-
-    state = unit.advance(state);
-
-    state = advanceEffects(state);
-
-    state = advanceVitality(state);
-
-    state = advanceElements(state);
-
-    state = advanceSkills(state, commands);
-
-    state = advanceCombat(state);
-
-    state = advanceProjectiles(state, projectileCandidates);
-
-    state = advanceMovement(state);
-
-    state = advanceBlocking(state);
-
-    return replaceIn(state, ["tick"], battle.tick + 1);
+    return state;
 }

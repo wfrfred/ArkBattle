@@ -1,4 +1,4 @@
-import { initialize } from "../../dist/core/battle/runtime.js";
+import { initialize } from "../../dist/core/battle/index.js";
 import { create as createMap } from "../../dist/core/battlefield/map/map.js";
 import { create as createTile } from "../../dist/core/battlefield/map/tile.js";
 import { Tiles } from "../../dist/core/battlefield/map/tiles.js";

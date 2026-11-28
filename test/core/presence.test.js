@@ -13,7 +13,7 @@ import { blocker } from "../../dist/core/unit/capability/blocking/index.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import { effectInitial } from "../helpers/effect.js";
 
 test("disappearance preserves deployment and lifetimes, releases blocking before cancelling actions, and removes only its restrictions", () => {

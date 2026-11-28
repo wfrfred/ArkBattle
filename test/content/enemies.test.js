@@ -32,8 +32,8 @@ import { invincible } from '../../dist/core/effects/protection.js';
 import { install } from '../../dist/core/effect/index.js';
 import { inRange } from '../../dist/core/battle/targeting/index.js';
 import { advance as advanceAction } from '../../dist/core/unit/capability/action/index.js';
-import { advance as advanceCombat } from '../../dist/core/battle/steps/combat.js';
-import { step } from '../../dist/core/battle/runtime.js';
+import { advanceActions } from '../../dist/core/battle/step.js';
+import { step } from '../../dist/core/battle/index.js';
 import { advance as advanceSchedule } from '../../dist/core/battle/schedule/index.js';
 import { battle as createBattle } from '../helpers/battle.js';
 import { effectInitial } from "../helpers/effect.js";
@@ -56,8 +56,8 @@ function emptyBattle() {
   return createBattleState(createBattlefield(createMap(5, 5, tileEntries(Array.from({ length: 25 }, () => tile)), [], [])));
 }
 
-function advanceCombatUntil(state, untilTick) {
-  for (let tick = state.tick + 1; tick <= untilTick; tick++) state = advanceCombat({ ...state, tick });
+function advanceActionsUntil(state, untilTick) {
+  for (let tick = state.tick + 1; tick <= untilTick; tick++) state = advanceActions({ ...state, tick });
   return state;
 }
 
@@ -168,8 +168,8 @@ test('crossbow selects melee for its actual blocker while ranged targeting keeps
   assert.notEqual(startAction(state, melee).value, null);
   assert.equal(startAction(state, ranged).value, null);
   assert.deepEqual(definition.action.select(state, getUnit(state, 1)).value, ['melee']);
-  const started = advanceCombat(state);
-  const released = advanceCombatUntil(started, 15);
+  const started = advanceActions(state);
+  const released = advanceActionsUntil(started, 15);
   assert.equal(getUnit(released, 0).vitality.health.hp, 800);
   assert.equal(released.battlefield.projectiles.size, 0);
   assert.deepEqual(definition.action.select(released, getUnit(released, 1)).value, []);
@@ -233,24 +233,24 @@ test('crossbow switching between ranged and blocker melee preserves independent 
   const cooldown = (battle, action) => getUnit(battle, 1).action.actions.get(action.id).cooldown.readyAtTick;
   const period = definition.action.interval.default;
 
-  const ranged = advanceCombatUntil(advanceCombat(initial), 16);
+  const ranged = advanceActionsUntil(advanceActions(initial), 16);
   assert.equal(ranged.battlefield.projectiles.size, 1);
   assert.equal(cooldown(ranged, rangedAction), period);
   assert.equal(cooldown(ranged, meleeAction), 0);
 
-  const recovered = advanceCombatUntil(ranged, 30);
+  const recovered = advanceActionsUntil(ranged, 30);
   const blocked = advanceBlocking({ ...recovered, tick: 31 });
   assert.deepEqual(blockingQueries.relations(blocked).map(({ blocked }) => blocked.id), [1]);
-  const melee = advanceCombatUntil(advanceCombat(blocked), 46);
+  const melee = advanceActionsUntil(advanceActions(blocked), 46);
   assert.equal(getUnit(melee, 0).vitality.health.hp, 800);
   assert.equal(melee.battlefield.projectiles.size, 1);
   assert.equal(cooldown(melee, meleeAction), period + 31);
   assert.equal(cooldown(melee, rangedAction), period);
 
-  const meleeRecovered = advanceCombatUntil(melee, 61);
+  const meleeRecovered = advanceActionsUntil(melee, 61);
   const unblocked = releaseBlocking({ ...meleeRecovered, tick: 62 }, blockingQueries.relations(meleeRecovered, unitRef(getUnit(meleeRecovered, 1))));
-  assert.equal(advanceCombat(unblocked).battlefield.projectiles.size, 1);
-  const rangedAgain = advanceCombatUntil(advanceCombat({ ...unblocked, tick: period }), period + 16);
+  assert.equal(advanceActions(unblocked).battlefield.projectiles.size, 1);
+  const rangedAgain = advanceActionsUntil(advanceActions({ ...unblocked, tick: period }), period + 16);
   assert.equal(rangedAgain.battlefield.projectiles.size, 2);
   assert.equal(cooldown(rangedAgain, rangedAction), period * 2);
   assert.equal(cooldown(rangedAgain, meleeAction), period + 31);

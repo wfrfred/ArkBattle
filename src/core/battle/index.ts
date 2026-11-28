@@ -1,4 +1,6 @@
-export { initialize, step } from "./runtime.js";
+export { initialize } from "./initialize.js";
+
+export { step } from "./step.js";
 
 export type { Definition, Input, Command, SkillCommand, Event } from "./contract.js";
 

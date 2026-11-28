@@ -6,7 +6,7 @@ import { attribute as defineAttribute, vitality as defineVitality } from "../hel
 import { Hooks } from "../../dist/core/hook.js";
 import * as units from "../../dist/core/unit/index.js";
 import { update, remove } from "../../dist/core/unit/operations.js";
-import { step } from "../../dist/core/battle/runtime.js";
+import { step } from "../../dist/core/battle/index.js";
 import { TICKS_PER_SECOND } from "../../dist/core/tick.js";
 import * as hpDamage from "../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../dist/core/battle/resource/hp/decrease.js";

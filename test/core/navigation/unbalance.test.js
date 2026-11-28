@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle, get } from "../../helpers/battle.js";
 import { attribute } from "../../helpers/attribute.js";
-import { step } from "../../../dist/core/battle/runtime.js";
+import { step } from "../../../dist/core/battle/index.js";
 import * as blocking from "../../../dist/core/battle/blocking/index.js";
 import { blockable, blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { update as updateTile } from "../../../dist/core/battle/tile.js";

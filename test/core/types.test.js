@@ -33,7 +33,7 @@ import type { Spawn } from ${module("battle/schedule/index")};
 import { hasTargetable } from ${module("unit/capability/targetable/capability")};
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import { createWithState as attack, type StatefulDefinition } from ${module("../content/common/actions/attack")};
-import * as runtime from ${module("battle/runtime")};
+import * as runtime from ${module("battle/index")};
 import type { Input as BattleInput } from ${module("battle/contract")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};

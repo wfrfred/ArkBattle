@@ -10,7 +10,7 @@ import { selectEnemyLayers, mergeDefinedFields } from "../../../dist/data/enemy-
 import { readSpawnFacts } from "../../../dist/content/enemies/parameters.js";
 import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
 import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/crossbowman/parameters.js";
-import { initialize, step } from "../../../dist/core/battle/runtime.js";
+import { initialize, step } from "../../../dist/core/battle/index.js";
 import { isCompleted, triggerBranch } from "../../../dist/core/battle/schedule/index.js";
 import { remove } from "../../../dist/core/unit/operations.js";
 import { all, ref } from "../../../dist/core/unit/query.js";
