@@ -20,7 +20,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 | 文件 | 入口及职责 |
 | --- | --- |
-| [map.ts](../../src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数及原始地块 Prefab 提取结果，仅解释命中地图地块身份的 Prefab。调用者可用 consumeTileBlackboard 处理额外黑板字段；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
+| [map.ts](../../src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数（无控制器时为 null）及原始地块 Prefab 提取结果（无条目时为空数组），仅解释命中地图地块身份的 Prefab，同一身份匹配首条资料；未命中条目不解析，每次装配按地块身份惰性缓存解析结果（含未命中）。调用者可用 consumeTileBlackboard 处理额外黑板字段；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
 | [route.ts](../../src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
 | [schedule.ts](../../src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
 | [predefined.ts](../../src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
@@ -30,9 +30,9 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### 单位内容的归属
 
-`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。跨类别共享的程序按功能放在 `content/common/`，当前包括 `actions/`、`projectiles/` 和 `tags.ts`；仅供同一类别复用的养成、能力装配和索敌留在该类别内。[Classification](capability.md#classification)
+`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。跨类别共享的程序按功能放在 `content/common/`，仅供同一类别复用的程序按功能留在其类别根目录。不强求不同类别具有对称的文件结构。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。[Classification](capability.md#classification)
 
-具体单位按实际职责拆分文件。单个召唤物的实现可写在一个文件，内容较多时可继续按这些职责拆分。
+具体单位按实际职责拆分文件，不要求每个单位具备完整的一套文件；单位目录内可用 `common.ts` 组织该单位内部的复用程序。小型单位或召唤物可用单文件实现；独立 Card Definition 与 Unit Definition 的职责仍须区分。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -47,17 +47,17 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### Core 标准机制与 Content 共享工厂
 
-Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并独立配置 maxEp、元素损伤回复速率、抗性和爆发回复速度。当前普通干员容量为 1000，猎狗和弩手依传入位阶配置普通单位 1000、BOSS 2000 的容量。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
+Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并独立配置 maxEp、元素损伤回复速率、抗性和爆发回复速度。标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
 Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。`content/common/actions/output.ts` 提供可复用的常见攻击输出程序，不另建 Action。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
 攻击工厂负责时序、目标锁定与释放，显式提供 `select`、`output` 和 `applyWay`，不解释声明式输出列表。弹药行动工厂要求明确提供每次输出消耗的 `ammoPerAction`。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
-猎狗和弩手各自通过 `resolve(configuration, raw)` 选择敌人等级及关卡覆写，拒绝不支持的 Prefab、非 WALK 运动方式、眩晕免疫或零被阻挡体积，再由 `create(parameters)` 组装 Unit Definition。转向、避让宽度、路点策略和出生延迟取已确认的固定配置，攻时由各自的 Action 声明，场景不需要传入这些固定数据。两者复用近战阻挡者索敌，以及攻击停步与登场面向 Hook。弩手近远程独立冷却与主行动互斥属于其内容政策，场景负责选择内容和波次。[敌人数据接入](data.md#敌人静态资料) · [共用敌人索敌](../../src/content/enemies/targeting.ts) · [共用敌人 Hook](../../src/content/enemies/hook.ts)
+具体敌人的解析器只接受已实现的 Prefab、运动方式及能力配置；任意替换模型不能自动复用普通行为。共享敌人解析器读取原表眩晕免疫事实，由具体内容判断能否实现；现有普通敌人仍拒绝眩晕免疫。被阻挡体积由具体内容明确配置，不使用原表 `blockCnt`（阻挡容量）推导体积；现有近战及远程普通敌人体积为 1。固定转向、避让宽度、路点策略和出生延迟等不要求场景传入；特殊行动选择与独立冷却由具体内容组织。[敌人数据接入](data.md#敌人静态资料)
 
-Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速与连续基础攻击间隔归 Action Capability，每个 Action 显式选择 ATTACK_SPEED 或 FIXED 周期。当前普通攻击直接使用所属 Action 声明的已确认时序，共享程序处理缩放、开始预算和分段等待。玫兰莎与泥岩复用普通近战索敌规则及已共同采用的能力配置工厂。玫兰莎的首次／续轮起手由其持久 Action 状态组织，不由 Core 保存动画状态，详细时序见 [Action](action.md#8-普通攻击释放-hook-与移动)。
+Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速与连续基础攻击间隔归 Action Capability，每个 Action 显式选择 ATTACK_SPEED 或 FIXED 周期。固定时序由具体 Action 声明，普通攻击共享缩放、开始预算和分段等待程序，专属的首次／续轮时序使用持久 Action 状态，详见 [Action](action.md#8-普通攻击释放-hook-与移动)。
 
-装置也使用普通 Unit。整理箱和射击台各自声明固定身份、阵营、战斗筛选标签、受选类别和改格规则；从角色资料解析生命、回血、嘲讽及组织标签。整理箱禁止本格部署，射击台将本格改为高台且允许远程部署，两者设置普通障碍移动成本 1000，保留地穴固定成本。射击台以 SUPPORT 配对向当前乘员登记平台独占限制，只禁止 GROUND 阻挡，解除只撤销自身来源，不改地块允许阻挡字段。改格及离场恢复由具体装置程序执行；结构索引支持交换不意味着游戏允许任意搬格，见 [Occupancy](occupancy.md)与 [Terrain](terrain.md)。
+装置也使用普通 Unit。具体装置声明固定身份、阵营、筛选标签、受选类别及改格政策。地块装置共享地块修改和恢复程序，不提供通用 Card 部署资格；卡牌的部署格限制由相应 Card 声明。地块贡献与占格关系分别使用所属领域的操作，承载关系解除时仅撤销对应来源的贡献。结构索引支持交换不意味着游戏允许任意搬格，见 [Occupancy](occupancy.md) 与 [Terrain](terrain.md)。
 
 ## 状态与登场
 
@@ -69,13 +69,9 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## 语义证据与项目政策
 
-泥岩 S2 满足目标条件时不等待普攻周期，其 Action 周期为 FIXED(0)；启动先显式取消正在执行的普攻，再清空相关冷却，旧普攻不继续输出，依据见[技能状态切换](../research/cases/08-action-eligibility-and-interruption.md)。普通攻击已接入攻速时序，S2 的执行使用专属 FIXED 时序，未完整接入其根／子程序的原生时间链。
+具体内容依据实际机制选择时序、资格与后继。例如技能取代普攻必须明确取消及冷却处理；抵挡类效果须判定实际接收类型、性质与许可，只有取消成功后才执行耗盾、治疗或额外 SP 等后继，普通 HIT 资格仍独立。通用运行协议见 [Action](action.md)、[Resource](resource.md) 与 [Effect](effect.md)。
 
-泥岩护盾监听 hp.decrease.receiving，但明确只接受实际普通 DAMAGE 类型且 nature 非 LOSS；Adjustment 不授予其普通抵挡响应。护盾耗尽不移除充能机制。先成功以 BLOCKED 取消才扣盾、自疗和获得盾额外 SP，禁止抵挡或已有取消不执行这些后继；普通 HIT 仍独立按本笔资格。NORMAL 的萨卡兹／阻挡减伤与 FIXED 保值分别遵守接收协议，见[抵挡研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
-
-护盾满层仍推进充能、S2 对实际结算目标独立抽样，以及现有受击回复时点采用明确项目政策；不以组件拆分相似证明原生一致。原生嵌套依据见[同步结算](../research/cases/03-dispatch-and-nested-settlement.md)，公开玩法资料见[PRTS 泥岩](https://prts.wiki/w/泥岩)，两类证据不能互相冒充。
-
-当前支持泥岩 S2（无模组／X）、玫兰莎 S1、猎狗与弩手等代表内容；未实现 Y 模组或其他技能明确拒绝。完整内容和机制缺口集中见 [Tactical 语义](tactical-semantics.md)。
+具体内容必须区分原生证据、已经确认的项目选择及尚未核实的差异。已确认的具体项目政策见 [Tactical](tactical-semantics.md#已确认的项目政策)；公开玩法与原生运行证据不能互相冒充。未实现的技能、模组与其他选项由具体内容入口拒绝，而非维护中心化角色支持目录。
 
 ## Unit 与 Capability 的类型约束
 
@@ -112,7 +108,7 @@ type Device = Unit & Classification<"DEVICE">;
 
 普通干员和敌人都具备 `Elemental` 和用于空间命中的 `Hitbox`。具体 Definition 选择适用的元素爆发表、配置各元素属性，并配置命中体形状。元素免疫由接收限制表达。[元素接收](elemental.md#1-能力与定义) · [空间查询](spatial.md)
 
-猎狗和弩手各自在 `Enemy` 上组合被阻挡、受力移动、路线和 Presence。战术装备整理箱和战术射击台各自在 `Device` 上组合生命、受选、占格与部署。两种装置按各自的出入场流程调用共用的地块修改和恢复函数。具体单位均从自身的 `definition` 推导配置类型。[猎狗](../../src/content/enemies/hound/unit.ts) · [战术装备整理箱](../../src/content/devices/crate.ts) · [地块操作](../../src/content/devices/tile.ts)
+具体单位按实际需求扩展类别基型，例如敌人可组合被阻挡、受力移动、路线和 Presence；地块装置可组合生命、受选、占格和部署能力。具体单位均从自身的 `definition` 推导配置类型。
 
 ### 具体单位的写法
 
@@ -143,6 +139,6 @@ Effect 也通过 Definition 声明宿主要求，安装时显式提供统一的 
 
 Unit 的调用者先确定具体构造分支，Capability Catalog 自动推导标准状态和必需 Initial；允许额外已知 Initial，不为联合 Definition 维护并行校验层。
 
-干员的 `create(parameters)` 返回 Unit Definition。编队可将它与该干员通过 `createCard(parameters)` 创建的独立 Card Definition 绑定为开场手牌，使用同一份已解析参数中的费用和再部署时间。玫兰莎和泥岩的 Card 均声明近战部署资格，复用 `operators/card.ts` 中的普通干员卡牌工厂。Unit 的 `Deployable` 和 `Occupancy` 由各具体内容声明。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[玫兰莎 Card](../../src/content/operators/melantha/card.ts) · [泥岩 Card](../../src/content/operators/mudrock/card.ts) · [共用 Card 工厂](../../src/content/operators/card.ts) · [部署](deployment.md#静态内容与-card)
+干员的 `create(parameters)` 返回 Unit Definition。编队可将它与该干员通过 `createCard(parameters)` 创建的独立 Card Definition 绑定为开场手牌，使用同一份已解析参数中的费用和再部署时间。普通干员可明确选用 `operators/card.ts` 中的标准卡牌工厂，并显式指定部署格资格；普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/card.ts) · [部署](deployment.md#静态内容与-card)
 
 同宿主多个领域写入组合其合法 Change 后一次提交；动态能力判断由 optional 读取实际前序结果。精确私有写回、完整生命周期与跨领域结算保持所属业务契约，不直接调用 Core 内部 replace。完整规则见[接口约定](api-conventions.md)与[领域能力](capability.md)。

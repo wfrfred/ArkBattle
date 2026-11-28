@@ -1,6 +1,6 @@
 # Tactical 目标语义与实现缺口
 
-本页集中记录支持边界与未闭合机制；当前职责、时序和接口以各领域文档为权威，必要验收统一见 [Verification](verification.md)。现有代码、解析分支或测试通过均不能证明真实机制完整覆盖。
+本页集中记录通用战术机制的支持边界与未闭合语义；具体内容的配置支持由其各自入口保证，不在这里维护角色接入清单。当前职责、时序和接口以各领域文档为权威，必要验收统一见 [Verification](verification.md)。现有代码、解析分支或测试通过均不能证明真实机制完整覆盖。
 
 ## 范围与依据
 
@@ -14,56 +14,57 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 
 [总体架构](ARCHITECTURE.md)是领域分工权威。Data 提供原始格式转换，Content 解释具体配置、装配关卡并提供具体程序，Core 初始化和推进运行 State；调用者裁决终局。领域可组合接口只是实现基础，不代替实际内容链。
 
+已提供机制而仅待具体内容消费的事项不单列为缺口；现有属性范围仍遵守原生单槽政策，参见 [Attribute](attribute.md) 和[属性研究](../research/cases/39-death-attribution-and-attribute-ranges.md)。伤害及环境 EP 分类参见 [Resource](resource.md) 和[分类调查](../research/cases/38-damage-classification-and-permissions.md)。技能发动变化的既有组合见 [Skill](skill.md#6-覆盖边界) 及[发动变化研究](../research/cases/09-skill-mechanisms-and-requirements.md#10-发动变化的数量与表达范围2026-11-17)，已有地形的支持范围见 [Terrain](terrain.md)。
+
 ## 逐项目标与缺口
 
 | 范围 | 已接入基础 | 尚未闭合的实际需求 |
 | --- | --- | --- |
-| ATTR-02 属性范围 | 公共 Attribute、单槽范围覆写／完整恢复、所属资源后继及攻速周期同步。 | 已核实际机制的具体内容接入，见[属性研究](../research/cases/39-death-attribution-and-attribute-ranges.md)；不将原生单槽改成来源恢复栈。 |
-| ATTR-04 数值竞争 | Contribution 与 Effect 各有明确竞争。 | 具体 Buff 如何分组与互斥仍须接入，不从结构能力推定完成。 |
-| DMG-02 分类与阶段 | 四类 Calculate／Apply、HP DAMAGE／ENVIRONMENT／LOSS、EP DAMAGE／ENVIRONMENT、单值攻击类型／途径、死亡归属与 targetKilled。 | 齐尔查克条件免疫、具体环境 EP 来源等 Content 接入，见[分类调查](../research/cases/38-damage-classification-and-permissions.md)。 |
-| DMG-03 生命流失 | LOSS 共用完整管线，普通机制按性质响应，无敌／Presence 允许流失且不授予 HIT。 | 具体流失来源和特殊生命交互仍须验证。 |
+| DMG-03 生命流失 | LOSS 共用完整管线，普通机制按性质响应，无敌／Presence 允许流失且不授予 HIT。 | 生命流失与特殊生命机制的交互仍须验证。 |
 | DMG-04 特殊生命 | Health／债务、联合提交干预与固定报告后的后继。 | 具体不死／免死、复活／替身／锁血、成功消耗和特殊死亡链未完整接入；Core 不新增 ES。 |
-| DMG-05 弱点 | 双候选完整计算、选择完整结果再 Apply 一次的项目规则。 | 代表弱点 Content 尚未接入。 |
-| HEAL-02 自回与复原 | 自回、偿债、直接增血和真实 overflow 报告。 | 号角等生命复原、屏障转换、复制／持续同步的具体内容及交互。 |
-| TARGET-01 普通排序 | 嘲讽、UID、Route 剩余路程查询。 | 现有 distance 策略不等于完整普通仇恨；对应内容仍须选择正确比较政策。 |
-| TARGET-02 身份与受选类别 | Classification 的明确单位类别、独立阵营、按类别限定的筛选／组织标签、关联职业／子职业、召唤物子职业复用、额外职业及敌人级别查询；装置工厂指定初始受选类别，Targetable 支持战中切换，范围查询按允许类别筛选。 | 豆苗磐蟹等具体形态及特殊查询仍须接入。类筛选对应的真实选择集合和额外组织标签的实际启用链仍需闭合。 |
-| TARGET-03 特殊选择 | Query、比较器及多组组合。 | 高防／空中优先、特殊候选组及真实例外尚未逐项接入。 |
-| TARGET-04 混合治疗 | HP 或有效 EP 需求及基础比较。 | 行医实际混合排序的内容接入，不以 HP 谓词排除满血缺 EP 单位。 |
+| HEAL-02 自回与复原 | 自回、偿债、直接增血和真实 overflow 报告。 | 生命复原、屏障转换、复制／持续同步的交互。 |
+| TARGET-01 普通排序 | 嘲讽、UID、Route 剩余路程查询。 | 现有 distance 策略不等于完整普通仇恨，准确比较政策仍须核对。 |
+| TARGET-02 身份与受选类别 | Classification 的明确单位类别、独立阵营、按类别限定的筛选／组织标签、关联职业／子职业、召唤物子职业复用、额外职业及敌人级别查询；装置工厂指定初始受选类别，Targetable 支持战中切换，范围查询按允许类别筛选。 | 类筛选对应的真实选择集合、形态切换时的受选类别及额外组织标签的实际启用链仍需闭合。 |
+| TARGET-03 特殊选择 | Query、比较器及多组组合。 | 特殊候选组及选择例外的实际规则仍未全部闭合。 |
+| TARGET-04 混合治疗 | HP 或有效 EP 需求及基础比较。 | 混合治疗实际排序政策仍须闭合，不以 HP 谓词排除满血缺 EP 单位。 |
 | TARGET-06 迷彩 | 独立定义对象及精确豁免。 | 光环、中点和格子策略等具体例外。 |
 | TARGET-07 隐匿／反隐 | 隐匿、迷彩及烟雾链。 | 反隐、敌方阻挡破隐和恢复政策；烟雾本身不因阻挡破隐。 |
 | GEO-01 几何 | 连续形状、范围和扫掠。 | 特殊判定方式与动态范围，不能用通用相交代替全部选择政策。 |
-| ACTION-02 时间与中断 | 普通攻速缩放、开始预算缓存、分段等待、玫兰莎首次／续轮起手，以及释放／输出／恢复和独立取消。 | 特殊强制前后摇、连击／持续引导、额外取消与锁定政策，见[计时调查](../research/cases/07-action-timing-and-animation.md)和[行动研究](../research/cases/08-action-eligibility-and-interruption.md)。 |
+| ACTION-02 时间与中断 | 普通攻速缩放、开始预算缓存、分段等待、具体内容的首次／续轮起手（玫兰莎为例），以及释放／输出／恢复和独立取消。 | 特殊强制前后摇、连击／持续引导、额外取消与锁定政策，见[计时调查](../research/cases/07-action-timing-and-animation.md)和[行动研究](../research/cases/08-action-eligibility-and-interruption.md)。 |
 | SP-01 回复许可 | TIME／ACTION／HIT／EXTERNAL 与独立阻回。 | 特殊资源的隔离政策按实际表示接入；玛露魔力的原生 SP 复用不直接证明需要通用封闭接口，见[Skill 审查](../research/cases/09-skill-mechanisms-and-requirements.md#9-skill-覆盖审查2026-11-17)。 |
-| SP-02 连击 | 成功释放的 ACTION 回复。 | 多次攻击、剑豪例外与每段受击不等于每次攻击的内容。 |
-| SKILL-01 特殊技能 | 持久／本轮状态、静态及本次门槛／支付、本轮 Duration 初始化与弹药贡献、按共享定义豁免启动限制、显式发动与主动操作及独立结束；跨部署持久化和已查 Fever 延时可组合。 | 按次数／充能选择预算、止颂 S3和 Fever 的具体内容尚未接入，见[发动变化研究](../research/cases/09-skill-mechanisms-and-requirements.md#10-发动变化的数量与表达范围2026-11-17)。 |
-| SKILL-02 耗弹时点 | 消费与耗尽检查分开，旧 Activation 身份受保护。 | 具体弹药技能的耗尽检查时点与内容组合器 afterOutput 的适用范围。 |
-| EFFECT-02 重应用 | 五种政策、来源分组、层数和到期衰减。 | 静态重应用／修正描述到具体 Definition 的接入，不能将通用引擎等同所有 Buff。 |
-| EFFECT-03 Aura | Effect、查询、子效果的依赖 的组合基础。 | 生产 Aura 的刷新、暂停、样本替换与离开链路。 |
+| SP-02 连击 | 成功释放的 ACTION 回复。 | 多次攻击的回复次数及例外、每段受击与每次攻击的区分。 |
+| SKILL-02 耗弹时点 | 消费与耗尽检查分开，旧 Activation 身份受保护。 | 不同弹药机制的耗尽检查时点与内容组合器 afterOutput 的适用范围。 |
+| EFFECT-02 重应用 | 五种政策、来源分组、层数和到期衰减。 | 原生重应用／修正配置的转换仍未完整接入，不能将通用引擎等同所有 Buff。 |
+| EFFECT-03 Aura | Effect、查询、子效果依赖的组合基础。 | 生产 Aura 的刷新、暂停、样本替换与离开链路。 |
 | ABNORMAL-02 沉默／静默 | silence 目前仅限制 Skill 发动。 | 可沉默性与既有 Effect 暂停、完整沉默／静默仍缺失，不以当前名称宣称完成。 |
-| ABNORMAL-03 免疫／反制／抵抗 | [Effect 父子组合](effect.md#需要区分的基础机制)已验证，标准眩晕可单独启停，父项负责计时和清理。 | 标准眩晕免疫及具体反制、抵抗随效果内容接入。抵抗的适用范围和计时、免疫解除后的恢复按实际机制核对。 |
+| ABNORMAL-03 免疫／反制／抵抗 | [Effect 父子组合](effect.md#需要区分的基础机制)已验证，标准眩晕可单独启停，父项负责计时和清理。 | 标准眩晕免疫及反制、抵抗机制仍未闭合。抵抗的适用范围和计时、免疫解除后的恢复按实际机制核对。 |
 | ABNORMAL-04 其他异常 | 眩晕等已有成品。 | 寒冷、冻结、缴械、束缚、沉睡、浮空等尚未完整接入。 |
-| EP-03 免疫／屏障 | EP 损伤和恢复准入分开，Burst 独立限制两者。 | 纯烬艾雅法拉等独立池与 EPFreeAll 的真实内容及 force／skip 差异，依据见[Case25](../research/cases/25-elemental-burst-recovery-timing.md)。 |
-| EP-04 标准爆发与时间操作 | 五型十套标准效果、狂躁两套程序、动态恢复速度、保留进度的缩时与同步 EP 回填。 | 酒神、珊比天赋的具体触发内容；郁金香 S1 的狂躁空施放例外暂缓。实际范围见 [Elemental](elemental.md#支持边界)。 |
-| BLOCK-02 特殊阻挡 | 完整规则指定目标层集合、基础半径与地块豁免，支持跨层阻挡、规则切换、动态半径修正及自定义阻挡偏移。 | 具体起降、半径修正来源、迷狂牢笼的具体阻挡偏移计算及其他特殊几何。 |
-| BLOCK-03 关系增容 | 当前固定候选、实时容量政策。 | 大君之触／赐的增容来源与满容量取得边界，见[Blocking](blocking.md#满阻挡筛选与关系引起的容量变化)。 |
-| SPACE-02 承载 | 双槽结构与共享 Pair，具体平台后继可完整移除乘员。 | 更多设施的承载、销毁与替代政策。 |
-| SPACE-03 地形 | 活性源石、烟雾、沼泽、深水、地穴链路。 | 更多地形与原生变体，见 [Terrain](terrain.md)。 |
-| MOVE-01 路线 | Plan／Context、显式指令、计时／控制分开与 Main 出口。Locomotion 独立持有运动方式和目标，提供自主运动意图查询。 | Fear／Attract／Trace 的实际控制来源、缓存恢复和特殊操作内容，以及具体冲撞技能绑定。 |
-| MOVE-02 强制移动 | Route 固定位置出现。[Shifting](navigation.md#强制位移) 推击、牵引、近停与失衡生命周期，受力免疫与地图实体碰撞。Locomotion 累计实际位移。 | 具体推拉技能和地形绑定、浮空及特殊撤退再部署。 |
+| EP-03 免疫／屏障 | EP 损伤和恢复准入分开，Burst 独立限制两者。 | 独立 EP 池与 EPFreeAll 的实际结算政策及 force／skip 差异，依据见[Case25](../research/cases/25-elemental-burst-recovery-timing.md)。 |
+| EP-04 标准爆发与时间操作 | 五型十套标准效果、狂躁两套程序、动态恢复速度、保留进度的缩时与同步 EP 回填。 | 狂躁的成功发动但空施放不计数例外暂缓（郁金香 S1 为证据）。实际范围见 [Elemental](elemental.md#支持边界)。 |
+| BLOCK-02 特殊阻挡 | 完整规则指定目标层集合、基础半径与地块豁免，支持跨层阻挡、规则切换、动态半径修正及自定义阻挡偏移。 | 起降时的阻挡关系切换、半径修正及特殊几何的实际计算（例如迷狂牢笼的阻挡偏移）仍需闭合。 |
+| BLOCK-03 关系增容 | 当前固定候选、实时容量政策。 | 由实际阻挡关系引起的增容与满容量取得边界（大君之触／赐为例），见[Blocking](blocking.md#满阻挡筛选与关系引起的容量变化)。 |
+| SPACE-02 承载 | 双槽结构与共享 Pair，具体平台后继可完整移除乘员。 | 不同承载、销毁与替代政策的交互仍需闭合。 |
+| MOVE-01 路线 | Plan／Context、显式指令、计时／控制分开与 Main 出口。Locomotion 独立持有运动方式和目标，提供自主运动意图查询。 | Fear／Attract／Trace 的实际控制来源、缓存恢复和特殊操作的行为。 |
+| MOVE-02 强制移动 | Route 固定位置出现。[Shifting](navigation.md#强制位移) 推击、牵引、近停与失衡生命周期，受力免疫与地图实体碰撞。Locomotion 累计实际位移。 | 浮空及特殊撤退再部署。 |
 | MOVE-03 面向 | LEFT／RIGHT、普通／强制转向与既有移动／攻击接入。 | 受力、待机及特殊转向，见[面向调查](../research/cases/35-facing-and-turning-conditions.md)。 |
-| PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪。 | 弩箭超时、变速和消除资格及更多弹道模板随内容接入。 [Projectile](projectile.md) |
+| PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪。 | 弹道超时政策及实际变体的变速和消除资格仍需闭合。 [Projectile](projectile.md) |
 | DEPLOY-02 费用 | 独立费用上限与阶段计算。 | 多来源原生公式、完整来源写入和动态同步。 |
-| DEPLOY-03 方向 | 本次 Occupancy 方向与范围。 | 更多方向相关内容，不强制所有对象有方向。 |
-| DEPLOY-04 撤退 | 主动资格、请求前账务、被动死亡。 | 具体限制与特殊强退，控制者授权归外层。 |
+| DEPLOY-04 撤退 | 主动资格、请求前账务、被动死亡。 | 特殊强退的资格与后继，控制者授权归外层。 |
 | DEPLOY-05 特殊部署 | 完整 Request、Quote 与统一资格。 | 免费来源、完整移动重部署及状态／失败后继。 |
 | DEPLOY-06 多实例回收 | 每次回收保存串行恢复份数。 | 真实 Reset 路径、并行恢复、特殊退出及来源竞争。 |
 | DEPLOY-07 场下资源 | Card 持久状态、当前／未来计时、负 DP 半速。 | 复杂暂停组合和更多持久资源；Card 供给政策布尔字段组织亦待收口。 |
 | SCHEDULE-01 调度 | 主 Spawn、Branch 抽选、等待与同步离场反馈。 | 其他关卡 Action 和完整统计，不由普通出生推定。 |
 | RESULT-01 结果 | step 返回完整 Tick，调用者裁决停止与胜负。 | 普通全局统计由 [Statistics](statistics.md) 提供，关卡生命值由 [Life Points](life-points.md) 提供；不能用通用超时替代模式结果。 |
-| CONTENT-01 内容 | 玫兰莎、泥岩、猎狗、弩手及代表装置。 | 其他角色、技能、模组、敌人模式和分支模板。 |
-| DATA-01 静态输入 | Unit／Skill／Effect／Level 及已提取作者帧时序的转换。 | 敌人招式／SP、更多动作模板／选择／弹道和 Effect 参数；不以时序转换宣称全量 Prefab／Spine 解码。 |
 | MODE-01 模式机制 | 公开领域组合入口。 | 卫戍倒地、自动部署、共享额度与收益等生产调用链。 |
 | MODE-02 Meta | 外层提供本次配置。 | 经营、回合、联防和领袖战的完整结果反馈。 |
+
+## 已确认的项目政策
+
+当前泥岩 S2 取代普攻时采用 FIXED(0) 周期并显式取消及清理旧行动冷却，专属执行时序未完整接入其根／子程序的原生时间链。其护盾只接受 DAMAGE 类型且 nature 非 LOSS 的生命减少，不响应 Adjustment，成功 BLOCKED 后才耗盾、自疗和额外回 SP；耗尽不移除充能机制。NORMAL 的萨卡兹／实际阻挡减伤与 FIXED 保值分别遵守接收协议。护盾满层仍推进充能、S2 对实际结算目标独立抽样及现有受击回复时点为明确项目政策。相关依据见[技能状态切换](../research/cases/08-action-eligibility-and-interruption.md)、[抵挡研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)、[同步结算](../research/cases/03-dispatch-and-nested-settlement.md)；公开玩法与原生运行证据不能互相冒充。
+
+已接入普通敌人的命中圆半径 0.2 是项目近似，不是从原生避让宽度推导；原生运动配置及弩箭的弹速与停止延迟依据见[路点策略](../research/cases/13-route-and-movement-timing.md)、[弩箭运动配置](../research/evidence/projectile-boundaries-20261021/examples/REPORT.md#1-actual-ordinary-crossbowman---locked-projectile)及[停止延迟](../research/evidence/projectile-stop-20261021/delay/REPORT.md#crossbow-control)。
+
+整理箱改格保留地穴固定成本；射击台以 SUPPORT 配对登记自身来源的 GROUND 阻挡限制，解绑只撤销该来源，不改地块允许阻挡字段。
 
 ## 待完成工作的补充说明
 
@@ -77,7 +78,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 
 领域权威见 [Blocking](blocking.md)。固定阶段／实时容量是项目政策；特殊满阻挡、关系引起的容量变化与具体阻挡偏移仍须用实际内容闭合，不将通用回调能力当作已完成证据。
 
-## 普通索敌的内容缺口
+## 索敌与绑定后的资格边界
 
 Targeting 的查询抽象见[领域设计](targeting.md)，完整上下游依据见[原生索敌调查](../research/cases/33-targeting-and-targetable-pipeline.md)。
 
@@ -85,7 +86,7 @@ Targeting 的查询抽象见[领域设计](targeting.md)，完整上下游依据
 
 Targetable 提供有效嘲讽，UID 表达入场先后，Route 提供剩余路程。内容选择比较政策，distance 不冒充普通仇恨，也不从阵营推导实体类别。
 
-### 弩手锁定后的阵营检查
+### 锁定后命中的阵营复验
 
 当前弩箭命中仅复验目标 ACTIVE 与正生命，不重新检查阵营。是否需要在锁定后复验、使用哪个阶段的阵营事实仍依实际弹道核对；它与启动索敌是不同业务时点，不能由标准候选政策自动推导。
 
