@@ -9,8 +9,7 @@ import { update as updateUnits } from "../../dist/core/battlefield/unit.js";
 import { at } from "../../dist/core/battlefield/occupancy.js";
 import { get as getTile } from "../../dist/core/battlefield/map/map.js";
 import { update as updateTile } from "../../dist/core/battlefield/tile.js";
-import { update as updateBattleTile } from "../../dist/core/battle/tile.js";
-import * as overlays from "../../dist/core/battle/overlay.js";
+import { updateTile as updateBattleTile, createOverlay, updateOverlay, removeOverlay } from "../../dist/core/battle/battlefield.js";
 import { nextTile, path } from "../../dist/core/battlefield/navigation/query.js";
 import { within, overlap, sweep } from "../../dist/core/battlefield/spatial/query.js";
 import { disappear } from "../../dist/core/unit/capability/presence/operations.js";
@@ -73,7 +72,7 @@ test("fractional tile addresses cannot alias an integer tile", () => {
         initial: { occupancy: { direction: null, tile } },
     }], dimensions), RangeError);
 
-    const covered = overlays.create(state, "WALK", {
+    const covered = createOverlay(state, "WALK", {
         cost: 1,
         cells: [tile],
         denyPassage: true,
@@ -87,14 +86,14 @@ test("navigation follows current tile costs, directional restrictions and indepe
     const destination = [2, 0];
 
     const blocked = { cost: 1, cells: [[1, 0]], denyPassage: true, denyDepartures: [] };
-    const first = overlays.create(original, "WALK", blocked);
-    const second = overlays.create(first.state, "WALK", { ...blocked, cost: 7 });
+    const first = createOverlay(original, "WALK", blocked);
+    const second = createOverlay(first.state, "WALK", { ...blocked, cost: 7 });
     assert.deepEqual(nextTile(second.state.battlefield.navigation, "FLY", [0, 0], destination), [2, 0]);
-    const flight = overlays.create(second.state, "FLY", blocked);
+    const flight = createOverlay(second.state, "FLY", blocked);
 
-    const covered = overlays.remove(flight.state, first.value);
+    const covered = removeOverlay(flight.state, first.value);
     assert.equal(nextTile(covered.battlefield.navigation, "WALK", [0, 0], destination), null);
-    const direction = overlays.update(covered, second.value, {
+    const direction = updateOverlay(covered, second.value, {
         cost: 1,
         cells: [[0, 0]],
         denyPassage: false,
@@ -107,14 +106,14 @@ test("navigation follows current tile costs, directional restrictions and indepe
     assert.deepEqual(nextTile(navigation, "WALK", [2, 0], [0, 0]), [0, 0]);
     assert.equal(nextTile(navigation, "FLY", [0, 0], destination), null);
 
-    const walkOpened = overlays.remove(changed, second.value);
+    const walkOpened = removeOverlay(changed, second.value);
     assert.deepEqual(nextTile(walkOpened.battlefield.navigation, "WALK", [0, 0], destination), [2, 0]);
     assert.equal(nextTile(walkOpened.battlefield.navigation, "FLY", [0, 0], destination), null);
-    const open = overlays.remove(walkOpened, flight.value);
-    const replacement = overlays.create(open, "WALK", blocked);
-    const staleRemoval = overlays.remove(replacement.state, first.value);
+    const open = removeOverlay(walkOpened, flight.value);
+    const replacement = createOverlay(open, "WALK", blocked);
+    const staleRemoval = removeOverlay(replacement.state, first.value);
     assert.equal(nextTile(staleRemoval.battlefield.navigation, "WALK", [0, 0], destination), null);
-    assert.throws(() => overlays.update(staleRemoval, first.value, blocked), RangeError);
+    assert.throws(() => updateOverlay(staleRemoval, first.value, blocked), RangeError);
     assert.deepEqual(nextTile(original.battlefield.navigation, "WALK", [0, 0], destination), [2, 0]);
 
     const closed = updateTile(open.battlefield, [1, 0], { ...tile.state, passability: "FLY_ONLY" });

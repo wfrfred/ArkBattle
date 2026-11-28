@@ -18,7 +18,7 @@ import { Tiles } from "../../dist/core/battlefield/map/tiles.js";
 import { create as createMap } from "../../dist/core/battlefield/map/map.js";
 import { update } from "../../dist/core/unit/operations.js";
 import { initialize, initialUnit, initialEffect, step } from "../../dist/core/battle/index.js";
-import { update as updateTile } from "../../dist/core/battle/tile.js";
+import { updateTile } from "../../dist/core/battle/battlefield.js";
 import { actionCapability } from "../helpers/actions.js";
 import { ref as executionRef, finish } from "../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../dist/core/unit/capability/offense/index.js";

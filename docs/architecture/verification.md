@@ -77,10 +77,10 @@
 
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
-| [Battlefield · 关键语义](battlefield.md#关键语义) | [批量交换按最终布局占格，保留旧版本和身体位置，结构写回不派发生命周期通知](../../test/core/battlefield.test.js#L19) |
-| [Battlefield · 地图与地块](battlefield.md#地图与地块) | [非整数地址不能命中已有格，也不能登记占格或将覆盖误投到整数格](../../test/core/battlefield.test.js#L63) |
-| [Navigation · Overlay 登记](navigation.md#overlay-登记) | [独立覆盖可以按身份撤销，有向出口和地块代价改变导航的实际路径，旧覆盖引用无法误删新限制，更新失效引用报告错误](../../test/core/battlefield.test.js#L85) |
-| [Spatial · 数据归属与查询入口](spatial.md#数据归属与查询入口) | [身体原点与偏移命中体分开选中，扫掠按接触比例排列且排除消失和仍登记的 ENDING 对象](../../test/core/battlefield.test.js#L144) |
+| [Battlefield · 关键语义](battlefield.md#关键语义) | [批量交换按最终布局占格，保留旧版本和身体位置，结构写回不派发生命周期通知](../../test/core/battlefield.test.js#L18) |
+| [Battlefield · 地图与地块](battlefield.md#地图与地块) | [非整数地址不能命中已有格，也不能登记占格或将覆盖误投到整数格](../../test/core/battlefield.test.js#L62) |
+| [Navigation · Overlay 登记](navigation.md#overlay-登记) | [独立覆盖可以按身份撤销，有向出口和地块代价改变导航的实际路径，旧覆盖引用无法误删新限制，更新失效引用报告错误](../../test/core/battlefield.test.js#L84) |
+| [Spatial · 数据归属与查询入口](spatial.md#数据归属与查询入口) | [身体原点与偏移命中体分开选中，扫掠按接触比例排列且排除消失和仍登记的 ENDING 对象](../../test/core/battlefield.test.js#L143) |
 | [Blocking · 关系资格与 Restriction](blocking.md#关系资格与-restriction) | [双方有效限制、阵营、当前规则的目标层集合、目标占量及地块根格共同决定能否取得或维持阻挡，可同时保持地面和空中关系](../../test/core/blocking.test.js#L94) |
 | [Blocking · 阻挡规则与有效半径](blocking.md#阻挡规则与有效半径) | [半径贡献扩大接敌范围；撤销贡献仍保持既有远距关系，但已解除的远距目标无法重新取得](../../test/core/blocking.test.js#L178) |
 | [Blocking · 已确定的操作接口](blocking.md#已确定的操作接口)、[两侧通知顺序](blocking.md#两侧通知顺序) | [同值自身切层仍清理，整批双端先释放再通知，旧关系不能解除同双方后来重建的关系；普通离场程序看到已解除的实时关系及离场入口快照](../../test/core/blocking.test.js#L293) |
@@ -103,7 +103,7 @@
 | [Statistics · 资格与登记、个体结算](statistics.md#资格与登记) | [总数由主波计数 Spawn 推导，不因动态或不计数出生改变；entered 已可完成个体账务，死亡、出口与提前结算按独立资格一次性计数，动态登记与 Wait 独立](../../test/core/statistics.test.js#L49) |
 | [Life Points · 个体出口结算](life-points.md#个体出口结算) | [调度出生先登记扣血量；自然及强制出口扣血，提前统计、死亡和取消登记不混淆，各实例完整离场消费一次登记](../../test/core/life-points.test.js#L11) |
 | [Life Points · 资源与修改](life-points.md#资源与修改) | [两类生命共享前后 Hook，零量临时生命请求不参与前置加值；损失优先消耗临时生命，普通生命最低为零且无运行时上限；仅实际变化通知，首次普通生命损失可以重入扣减](../../test/core/life-points.test.js#L65) |
-| [Navigation · 格图查询](navigation.md#格图查询) | [后继格查询遵循通行方式；路径含起终格并沿平滑后继链跳过中间格](../../test/core/battlefield.test.js#L85) |
+| [Navigation · 格图查询](navigation.md#格图查询) | [后继格查询遵循通行方式；路径含起终格并沿平滑后继链跳过中间格](../../test/core/battlefield.test.js#L84) |
 | [Route · 运动目标与 Main 出口](navigation.md#运动目标与-main-出口) | [跨格 MOVE 用原格决定后继与不可达，末段仍为实际偏移目标；路线剩余距离保留该区分，直接抵达段保持欧氏长度](../../test/core/navigation/route.test.js#L67) |
 | [Route · 运动目标与 Main 出口](navigation.md#运动目标与-main-出口) | [路线剩余距离按身体偏移投影修正首段、使用导航几何长度且排除瞬移路段，不用搜索代价](../../test/core/navigation/route.test.js#L42) |
 | [Navigation · Route／Locomotion 的交互约束](navigation.md#routelocomotion-的交互约束) | [受力时路线等待继续经过且自主运动资格为 false，失衡结束当 Tick 不同时自主积分，随后恢复资格及下一 Tick 的自主推进](../../test/core/navigation/route.test.js#L160)<br>[所在格变为不可通时无显式运动目标也具备脱困资格，能移向邻格恢复，当前 MOVE 不因无导航建议而被消费](../../test/core/navigation/route.test.js#L187) |

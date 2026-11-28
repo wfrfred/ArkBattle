@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../core/battle/index.js";
-import { update as updateTile } from "../../core/battle/tile.js";
+import { updateTile } from "../../core/battle/battlefield.js";
 import { get as getTile } from "../../core/battlefield/map/map.js";
 import type { State as TileState } from "../../core/battlefield/map/tile.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";

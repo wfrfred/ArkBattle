@@ -6,7 +6,7 @@ import { attribute } from "../../helpers/attribute.js";
 import { step } from "../../../dist/core/battle/index.js";
 import * as blocking from "../../../dist/core/battle/blocking/index.js";
 import { blockable, blocker } from "../../../dist/core/unit/capability/blocking/index.js";
-import { update as updateTile } from "../../../dist/core/battle/tile.js";
+import { updateTile } from "../../../dist/core/battle/battlefield.js";
 import { get as getTile } from "../../../dist/core/battlefield/map/map.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { Hooks } from "../../../dist/core/hook.js";

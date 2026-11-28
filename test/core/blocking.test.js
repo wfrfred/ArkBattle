@@ -10,7 +10,7 @@ import * as unit from "../../dist/core/unit/operations.js";
 import * as blocking from "../../dist/core/battle/blocking/index.js";
 import { blockable, blocker as blockerCapability, sides } from "../../dist/core/unit/capability/blocking/index.js";
 import * as layer from "../../dist/core/unit/capability/layer/index.js";
-import * as tiles from "../../dist/core/battle/tile.js";
+import { updateTile } from "../../dist/core/battle/battlefield.js";
 import * as maps from "../../dist/core/battlefield/map/map.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import { advanceMovement } from "../../dist/core/battle/step.js";
@@ -140,10 +140,10 @@ test("search and maintenance use effective pair restrictions, volume, layers and
     );
 
     const bodyTile = maps.get(state.battlefield.map, [2, 1]);
-    state = tiles.update(state, [2, 1], { ...bodyTile.state, allowsBlocking: false });
+    state = updateTile(state, [2, 1], { ...bodyTile.state, allowsBlocking: false });
     assert.equal(blocking.blockerOf(state, units.ref(get(state, 4))).id, owner.id);
     const rootTile = maps.get(state.battlefield.map, [2, 0]);
-    state = tiles.update(state, [2, 0], { ...rootTile.state, allowsBlocking: false });
+    state = updateTile(state, [2, 0], { ...rootTile.state, allowsBlocking: false });
     state = blocking.search(state, owner);
     assert.deepEqual(blocking.blocked(state, owner), []);
     state = unit.update(state, owner, blockerCapability.setRule(blockerCapability.air));

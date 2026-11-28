@@ -15,7 +15,7 @@ import { shiftable, unbalance } from "../../../dist/core/unit/capability/shiftin
 import { calculateOffset, search } from "../../../dist/core/battle/blocking/index.js";
 import { blockable, blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { get as getTile } from "../../../dist/core/battlefield/map/map.js";
-import { update as updateTile } from "../../../dist/core/battle/tile.js";
+import { updateTile } from "../../../dist/core/battle/battlefield.js";
 
 const plan = (checkpoints = [], extra = {}) => ({
     startPosition: [0, 0], destination: null,

@@ -7,7 +7,7 @@ import { Hooks } from "../../../dist/core/hook.js";
 import { ref } from "../../../dist/core/unit/query.js";
 import { Map } from "../../../dist/core/battlefield/navigation/map.js";
 import { get as getTile } from "../../../dist/core/battlefield/map/map.js";
-import { update as updateTile } from "../../../dist/core/battle/tile.js";
+import { updateTile } from "../../../dist/core/battle/battlefield.js";
 import { integrate } from "../../../dist/core/unit/capability/locomotion/steering.js";
 import { reflect } from "../../../dist/core/unit/capability/locomotion/motion.js";
 import { update } from "../../../dist/core/unit/operations.js";

@@ -22,7 +22,7 @@ Navigation 不依赖 BattleState 或战场地块类型。具体类型和签名�
 
 ### Overlay 登记
 
-运行时由 Battle 创建、更新和移除覆盖。创建时提供运动方式和规则，由 Battle 分配并返回稳定 Ref，Ref 持有不可变的 mode。`ref.get(battle)` 在指定版本的对应运动方式集合中按 Ref 对象身份读取覆盖。更新在原运动方式的集合中整份替换规则并保留顺序，cost 为一表示不增加代价。更新缺失的 Ref 会抛出 RangeError，重复移除返回原状态。 [覆盖操作](../../src/core/battle/overlay.ts)
+运行时由 Battle 创建、更新和移除覆盖。创建时提供运动方式和规则，由 Battle 分配并返回稳定 Ref，Ref 持有不可变的 mode。`ref.get(battle)` 在指定版本的对应运动方式集合中按 Ref 对象身份读取覆盖。更新在原运动方式的集合中整份替换规则并保留顺序，cost 为一表示不增加代价。更新缺失的 Ref 会抛出 RangeError，重复移除返回原状态。 [覆盖操作](../../src/core/battle/battlefield.ts)
 
 Navigation 按运动方式保存覆盖，校验代价并投影到有效图。cost 必须为正安全整数，FLY 代价必须为一。覆盖的创建和撤销时机由业务所有者决定。
 
