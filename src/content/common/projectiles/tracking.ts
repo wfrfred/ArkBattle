@@ -1,5 +1,5 @@
 import type { Ref } from "../../../core/common/ref.js";
-import type { State as BattleState } from "../../../core/battle/index.js";
+import type { Result, State as BattleState } from "../../../core/battle/index.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import type {
     Definition as ProjectileDefinition,
@@ -8,18 +8,13 @@ import type {
 
 import { type WorldPosition } from "../../../core/geometry/coordinate.js";
 
-import { isAlive, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import { towards } from "./motion.js";
 
 export interface State {
     readonly source: Ref<Unit> | null;
-    readonly target: Ref<Unit & Vitality>;
+    readonly target: Ref<Unit>;
     readonly destination: WorldPosition;
-    readonly speedPerTick: number;
-    readonly stopDelayTicks: number;
-    readonly stopAtTick: number | null;
-    readonly hitAttempted: boolean;
     readonly launchedAtTick: number;
 }
 
@@ -60,69 +55,21 @@ export function project(battle: BattleState, reference: Ref<Projectile>): Presen
     };
 }
 
-export function hit<S extends State, T extends object>(
+export function move<S extends State>(
     battle: BattleState,
-    self: Projectile<S> & T,
-    invoke: (battle: BattleState, self: Projectile<S> & T, target: Unit & Vitality) => BattleState,
-): BattleState {
-    const reference = projectiles.ref(self);
-    const current = reference.get(battle);
-    if (current === undefined || current.state.hitAttempted) {
-        return battle;
-    }
-
-    battle = projectiles.update(battle, reference, {
-        state: { ...current.state, hitAttempted: true },
-    });
-    const marked = reference.get(battle)!;
-    const target = marked.state.target.get(battle);
-    if (target?.lifecycle !== "ACTIVE" || !isAlive(target)) {
-        return battle;
-    }
-
-    return invoke(battle, marked, target);
-}
-
-export function advance<S extends State, T extends object>(
-    battle: BattleState,
-    self: Projectile<S> & T,
+    self: Projectile<S>,
+    speedPerTick: number,
     deltaTicks: number,
-    onReached: (battle: BattleState, self: Projectile<S> & T) => BattleState,
-): BattleState {
-    const reference = projectiles.ref(self);
-
-    if (self.state.stopAtTick !== null) {
-        return battle.tick >= self.state.stopAtTick
-            ? projectiles.remove(battle, reference, "ARRIVED")
-            : battle;
-    }
-
+): Result<boolean> {
     const target = self.state.target.get(battle);
     const destination = target?.position ?? self.state.destination;
-    const { position, reached } = towards(
-        self.position,
-        destination,
-        self.state.speedPerTick,
-        deltaTicks,
-    );
-    const stopAtTick = reached ? battle.tick + self.state.stopDelayTicks : null;
+    const { position, reached } = towards(self.position, destination, speedPerTick, deltaTicks);
 
-    battle = projectiles.update(battle, reference, {
-        position,
-        state: { ...self.state, destination, stopAtTick },
-    });
-
-    if (!reached) {
-        return battle;
-    }
-
-    const advanced = reference.get(battle)!;
-    battle = onReached(battle, advanced);
-    const latest = reference.get(battle);
-
-    return latest?.lifecycle === "ACTIVE" &&
-        latest.state.stopAtTick !== null &&
-        battle.tick >= latest.state.stopAtTick
-        ? projectiles.remove(battle, reference, "ARRIVED")
-        : battle;
+    return {
+        state: projectiles.update(battle, projectiles.ref(self), {
+            position,
+            state: { ...self.state, destination },
+        }),
+        value: reached,
+    };
 }

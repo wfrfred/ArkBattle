@@ -33,7 +33,6 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | ACTION-02 时间与中断 | 普通攻速缩放、开始预算缓存、分段等待、具体内容的首次／续轮起手（玫兰莎为例），以及释放／输出／恢复和独立取消。 | 特殊强制前后摇、连击／持续引导、额外取消与锁定政策，见[计时调查](../research/cases/07-action-timing-and-animation.md)和[行动研究](../research/cases/08-action-eligibility-and-interruption.md)。 |
 | SP-01 回复许可 | TIME／ACTION／HIT／EXTERNAL 与独立阻回。 | 特殊资源的隔离政策按实际表示接入；玛露魔力的原生 SP 复用不直接证明需要通用封闭接口，见[Skill 审查](../research/cases/09-skill-mechanisms-and-requirements.md#9-skill-覆盖审查2026-11-17)。 |
 | SP-02 连击 | 成功释放的 ACTION 回复。 | 多次攻击的回复次数及例外、每段受击与每次攻击的区分。 |
-| SKILL-02 耗弹时点 | 消费与耗尽检查分开，旧 Activation 身份受保护。 | 不同弹药机制的耗尽检查时点与内容组合器 afterOutput 的适用范围。 |
 | EFFECT-02 重应用 | 五种政策、来源分组、层数和到期衰减。 | 原生重应用／修正配置的转换仍未完整接入，不能将通用引擎等同所有 Buff。 |
 | EFFECT-03 Aura | Effect、查询、子效果依赖的组合基础。 | 生产 Aura 的刷新、暂停、样本替换与离开链路。 |
 | ABNORMAL-02 沉默／静默 | silence 目前仅限制 Skill 发动。 | 可沉默性与既有 Effect 暂停、完整沉默／静默仍缺失，不以当前名称宣称完成。 |
@@ -47,7 +46,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | MOVE-01 路线 | Plan／Context、显式指令、计时／控制分开与 Main 出口。Locomotion 独立持有运动方式和目标，提供自主运动意图查询。 | Fear／Attract／Trace 的实际控制来源、缓存恢复和特殊操作的行为。 |
 | MOVE-02 强制移动 | Route 固定位置出现。[Shifting](navigation.md#强制位移) 推击、牵引、近停与失衡生命周期，受力免疫与地图实体碰撞。Locomotion 累计实际位移。 | 浮空及特殊撤退再部署。 |
 | MOVE-03 面向 | LEFT／RIGHT、普通／强制转向与既有移动／攻击接入。 | 受力、待机及特殊转向，见[面向调查](../research/cases/35-facing-and-turning-conditions.md)。 |
-| PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪。 | 弹道超时政策及实际变体的变速和消除资格仍需闭合。 [Projectile](projectile.md) |
+| PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪、独立原目标命中及五秒超时。 | 实际变体的变速和消除资格仍需闭合。 [Projectile](projectile.md) |
 | DEPLOY-02 费用 | 独立费用上限与阶段计算。 | 多来源原生公式、完整来源写入和动态同步。 |
 | DEPLOY-04 撤退 | 主动资格、请求前账务、被动死亡。 | 特殊强退的资格与后继，控制者授权归外层。 |
 | DEPLOY-05 特殊部署 | 完整 Request、Quote 与统一资格。 | 免费来源、完整移动重部署及状态／失败后继。 |

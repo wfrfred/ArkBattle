@@ -1,56 +1,71 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import {
-    calculateDamage,
-    applyDamage,
-    type Request as DamageRequest,
-} from "../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../core/common/ref.js";
+import * as projectiles from "../../../core/projectile/index.js";
 import type { Projectile as ProjectileInstance } from "../../../core/projectile/index.js";
+import { secondsToTicks } from "../../../core/tick.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import * as units from "../../../core/unit/index.js";
 import * as tracking from "../../common/projectiles/tracking.js";
+import * as hits from "../../common/projectiles/hit.js";
+import { normalDamage } from "../../common/output.js";
 
-interface ArrowState extends tracking.State {
+interface ArrowState extends tracking.State, hits.State {
     readonly source: Ref<units.Unit & Offense> | null;
+    readonly target: hits.State["target"];
     readonly cachedAtk: number;
+    readonly speedPerTick: number;
+    readonly elapsedTicks: number;
 }
+
+const lifetimeTicks = secondsToTicks(5);
 
 export const arrowApplyWay = "RANGED";
 
 export function createArrow(): tracking.Definition<ArrowState> {
     const hit = (battle: BattleState, self: ProjectileInstance<ArrowState>): BattleState =>
-        tracking.hit(battle, self, (state, current, target) => {
+        hits.traceTargetOnce(battle, self, (state, current, target) => {
             const sourceRef = current.state.source;
             const source = sourceRef === null ? undefined : sourceRef.get(state);
-            const request: DamageRequest = {
-                attackType: "NORMAL",
-                applyWay: arrowApplyWay,
+
+            return normalDamage(state, {
                 source: source === undefined ? null : sourceRef,
                 killer: sourceRef,
                 target: units.ref(target),
-                nature: "DAMAGE",
-                hitRecovery: true,
-                parameters: {
-                    type: "PHYSICAL",
-                    attack: {
-                        power:
-                            source === undefined
-                                ? current.state.cachedAtk
-                                : resolveAttack(state, source),
-                        multiplier: 1,
-                        addition: 0,
-                    },
-                    penetration: { fixed: 0, proportional: 0 },
-                },
-            };
-
-            return applyDamage(request, calculateDamage(state, request, null), null).state;
+                applyWay: arrowApplyWay,
+                type: "PHYSICAL",
+                power:
+                    source === undefined ? current.state.cachedAtk : resolveAttack(state, source),
+            }).state;
         });
 
     return {
         id: "main-mode-crossbow-arrow",
         tracking: true,
-        onTick: (battle, self) => tracking.advance(battle, self, 1, hit),
+        onTick(battle, self) {
+            const reference = projectiles.ref(self);
+            const elapsedTicks = self.state.elapsedTicks + 1;
+            battle = projectiles.update(battle, reference, {
+                state: { ...self.state, elapsedTicks },
+            });
+
+            if (elapsedTicks >= lifetimeTicks) {
+                return projectiles.remove(battle, reference, "EXPIRED");
+            }
+
+            const current = reference.get(battle)!;
+            const moved = tracking.move(battle, current, current.state.speedPerTick, 1);
+            battle = moved.state;
+
+            if (!moved.value) {
+                return battle;
+            }
+
+            battle = hit(battle, reference.get(battle)!);
+
+            return reference.get(battle)?.lifecycle === "ACTIVE"
+                ? projectiles.remove(battle, reference, "ARRIVED")
+                : battle;
+        },
         onEnd: (battle, self, reason) => (reason === "ELIMINATED" ? battle : hit(battle, self)),
     };
 }

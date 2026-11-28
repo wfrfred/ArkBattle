@@ -20,13 +20,14 @@ import { create as createCrossbowman } from '../../dist/content/enemies/crossbow
 import { initialize } from "../helpers/unit.js";
 
 import { createBattleState } from '../helpers/battle.js';
-import { add as addUnit, update } from '../../dist/core/unit/operations.js';
+import { add as addUnit, update, remove as removeUnit } from '../../dist/core/unit/operations.js';
 import { getUnit } from '../helpers/unit.js';
 import { create as createBattlefield } from '../../dist/core/battlefield/state.js';
 import { create as createMap } from '../../dist/core/battlefield/map/map.js';
 import { start as startAction, ref as actionRef, resolveApplyWay } from '../../dist/core/unit/capability/action/index.js';
 import { ref as unitRef } from '../../dist/core/unit/index.js';
 import { allowsRestrictions, setCategory } from '../../dist/core/unit/capability/targetable/capability.js';
+import { setType } from '../../dist/core/unit/capability/layer/index.js';
 import { invisibleRestriction } from '../../dist/core/effects/visibility.js';
 import { invincible } from '../../dist/core/effects/protection.js';
 import { install } from '../../dist/core/effect/index.js';
@@ -180,9 +181,11 @@ test('crossbow selects melee for its actual blocker while ranged targeting keeps
   assert.equal(released.battlefield.projectiles.size, 0);
   assert.deepEqual(definition.action.select(released, getUnit(released, 1)).value, []);
 
-  const unblocked = addUnit(addUnit(emptyBattle(), guard(0, [2, 2.5], 0, [
+  let unblocked = addUnit(addUnit(emptyBattle(), guard(0, [2, 2.5], 0, [
     { id: 'innate', group: null, value: invisibleRestriction },
   ])), bow);
+  const aerial = guard(2, [2, 2.5], 0);
+  unblocked = update(addUnit(unblocked, aerial), unitRef(aerial), setType("AIR"));
   assert.deepEqual(blockingQueries.relations(unblocked).map(({ blocker, blocked }) => ({ blockerUnitId: blocker.id, blockedUnitId: blocked.id })), []);
   assert.equal(inRange(bow.position, narrow)(getUnit(unblocked, 0)), true);
   assert.equal(startAction(unblocked, melee).value, null);
@@ -261,4 +264,22 @@ test('crossbow switching between ranged and blocker melee preserves independent 
   assert.equal(cooldown(rangedAgain, rangedAction), period * 2);
   assert.equal(cooldown(rangedAgain, meleeAction), period + 31);
 
+});
+
+test('crossbow does not launch an arrow when its bound target leaves before release', () => {
+  const definition = createCrossbowman(crossbowman());
+  const [, ranged] = definition.action.definitions;
+  const bow = initialize({ id: 1, position: [2, 2.5], definition, initial: routeInitial([2, 2.5]) });
+  const target = guard(0, [2, 2], 0);
+  const other = guard(2, [2, 1.5], 0);
+  const initial = addUnit(addUnit(emptyBattle(), target), bow);
+  const started = startAction(initial, actionRef(bow.action.actions.get(ranged)));
+  assert.notEqual(started.value, null);
+  assert.deepEqual(started.value.get(started.state).state.targets, [target.ref]);
+
+  const departed = addUnit(removeUnit(started.state, target.ref, { reason: 'RETREAT' }), other);
+  assert.equal(inRange(bow.position, [{ type: "CIRCLE", offset: [0, 0], radius: crossbowman().rangeRadius }])(other), true);
+  const released = advanceActionUntil(departed, started.value, 16);
+  assert.equal(released.battlefield.projectiles.size, 0);
+  assert.ok(released.events.some(event => event.type === 'ACTION_RELEASED' && event.sourceUnitId === 1));
 });

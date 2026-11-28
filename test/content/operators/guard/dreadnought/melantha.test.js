@@ -8,7 +8,7 @@ import { resolve } from "../../../../../dist/content/operators/guard/dreadnought
 import { tables } from "../../../../helpers/operator.js";
 import { initialize, getUnit } from "../../../../helpers/unit.js";
 import { createBattleState } from "../../../../helpers/battle.js";
-import { add } from "../../../../../dist/core/unit/operations.js";
+import { add, update } from "../../../../../dist/core/unit/operations.js";
 import { activate, advance, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -22,9 +22,12 @@ import { install, remove as removeEffect } from "../../../../../dist/core/effect
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
+import { setCategory } from "../../../../../dist/core/unit/capability/targetable/capability.js";
+import { selectNormalMeleeTarget } from "../../../../../dist/content/operators/targeting.js";
+
 const configuration = { module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100 };
-const receiver = (restrictions = []) => initialize({
-    id: 1, position: [0.6, 0], definition: {
+const receiver = (restrictions = [], id = 1, position = [0.6, 0]) => initialize({
+    id, position, definition: {
         id: "enemy", hooks: Hooks.empty(), targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions },
         vitality: vitality(10000),
         blockable: { volume: 1, restrictions: [] }, classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" }, layer: { type: "GROUND" },
@@ -98,4 +101,19 @@ test("Melantha pays Begin on first entry, skips it for consecutive attacks, and 
     assert.deepEqual(releases(), [29, 66, 120]);
     through(165);
     assert.deepEqual(releases(), [29, 66, 120, 165]);
+});
+
+test("ordinary melee takes the actual blocked target first and fills remaining slots without repeats", () => {
+    const actor = source();
+    const blocked = receiver();
+    const ranged = receiver([], 2, [1, 0]);
+    const range = resolve(configuration, tables).attack.range;
+    let battle = advanceBlocking(add(add(add(createBattleState(fixtureBattlefieldState([])), actor), blocked), ranged));
+    assert.deepEqual(relations(battle).map(relation => relation.blocked), [blocked.ref]);
+
+    const select = count => selectNormalMeleeTarget(battle, getUnit(battle, 0), range, count);
+    assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
+    battle = update(battle, blocked.ref, setCategory("DEVICE"));
+    assert.deepEqual(select(1), [blocked.ref]);
+    assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
 });

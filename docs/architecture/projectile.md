@@ -70,7 +70,7 @@ Runtime 在整个 Tick 开始时固定弹道 Ref 候选，到 Projectile 阶段�
 
 `onTick` 决定本步如何运动。正常一个 Tick 的时间增量为 `1`，接入 `move` 后按有效倍率缩放。飞行和随飞行缩放的寿命消耗使用同一份 `deltaTicks`，累积时保留小数。抵达后的等待和周期业务按各自的计时规则推进。 [计时入口](../research/cases/17-projectile-stop-and-termination.md#22-逻各斯的敌方弹道选择减速与消除)
 
-Content 以纯函数计算运动结果，由 `onTick` 读取目标位置、提交状态、处理碰撞与业务后继。`towards` 接收位置、目标、速度和 `deltaTicks`，返回下一位置及本步是否几何抵达。线性步进可直接组合 `Vec2.add` 和 `Vec2.scale`。抛物线和绕行函数的签名随实际轨迹确定。 [运动案例](../research/cases/16-projectile-motion-and-hit-boundaries.md) · [当前追踪](../../src/content/common/projectiles/tracking.ts)
+Content 以纯函数计算运动结果。具体 `onTick` 通过运动原语读取目标位置、提交状态，再自行处理碰撞与业务后继。`towards` 接收位置、目标、速度和 `deltaTicks`，返回下一位置及本步是否几何抵达。线性步进可直接组合 `Vec2.add` 和 `Vec2.scale`。`tracking.move` 使用目标的实时位置或最后记忆位置，提交位置和目的地，返回本步是否几何抵达，不负责命中、停止或寿命。`tracking.project` 提供追踪弹道的表现投影，保留来源、原目标 ID、位置、目的地和发射 Tick。抛物线和绕行函数的签名随实际轨迹确定。 [运动案例](../research/cases/16-projectile-motion-and-hit-boundaries.md) · [当前追踪](../../src/content/common/projectiles/tracking.ts)
 
 ## 6. 终止请求与 Finalize
 
@@ -108,7 +108,7 @@ export function remove(
 
 原目标直选、落点范围、沿途接触和周期重选各有资格，不能统一套用空间重叠或普通索敌。命中记录在可重入回调前提交；次数、轮次、原目标保底及终结防重分别保存，不默认整条弹道每目标只命中一次。
 
-tracking 在目标身份仍存在时读取真实位置，暂时消失不回退记忆；身份失效才使用记忆位置。原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable；最终 Damage 是否接收仍独立判断。
+tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，暂时消失不回退记忆；身份失效才使用记忆位置。独立的 `traceTargetOnce` 原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable；资格通过后才登记命中尝试，并在业务回调前写入，最终 Damage 是否接收仍独立判断。 [命中原语](../../src/content/common/projectiles/hit.ts)
 
 已接入的弩箭保存来源、目标、记忆位置、攻击样本和必要记录，到达与普通停止协调同一次原目标命中。来源仍在场时按其当前攻击力，否则沿用发射样本；这是具体弹体政策，不是通用来源快照。
 
@@ -118,6 +118,6 @@ tracking 在目标身份仍存在时读取真实位置，暂时消失不回退�
 
 ## 8. 内容接入与研究依据
 
-沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭的五秒超时属于模板行为，实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](tactical-semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json)
+沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭发射时将寿命累计清零，每次推进先累计一 Tick；达到五秒时以 EXPIRED 结束，不执行本次运动，否则继续追踪，几何抵达后尝试原目标命中并立即结束（回调已经结束则不重复请求）。EXPIRED 仍执行普通停止保底，ELIMINATED 跳过；实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](tactical-semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json) · [寿命初始化补核](../research/evidence/crossbow-lifetime-20261129/README.md)
 
 原生依据见[运动与命中](../research/cases/16-projectile-motion-and-hit-boundaries.md)、[停止与终结](../research/cases/17-projectile-stop-and-termination.md)、[来源和目标](../research/cases/18-projectile-source-and-target-lifecycles.md)。当前实现的必要结果按[统一验收](verification.md)验证。

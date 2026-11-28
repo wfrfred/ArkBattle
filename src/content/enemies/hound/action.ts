@@ -1,5 +1,5 @@
 import { selectBlocker } from "../targeting.js";
-import * as output from "../../common/actions/output.js";
+import * as output from "../../common/output.js";
 import {
     create as createAttack,
     faceTarget,
@@ -28,6 +28,7 @@ export function create(): Attack {
         },
         applyWay: "MELEE",
         select: selectBlocker,
-        output: output.normalMelee,
+        output: (battle, host, self) =>
+            output.normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
     });
 }

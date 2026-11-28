@@ -29,7 +29,7 @@ function setup(targetHooks = Hooks.empty()) {
   const battle = addUnit(addUnit(fixtureBattle(), source), target);
   const state = {
     source: ref(source), target: ref(target), destination: target.position,
-    cachedAtk: 40, speedPerTick: 1, stopDelayTicks: 0, stopAtTick: null,
+    cachedAtk: 40, speedPerTick: 1, elapsedTicks: 0,
     hitAttempted: false, launchedAtTick: 0,
   };
   return { battle, source, target, state };
@@ -49,27 +49,21 @@ function step(battle, tick) {
 
 test('locked arrows follow a disappeared target position and separate identity hits from damage reception', () => {
   const fixture = setup();
-  const launched = launch(fixture.battle, { ...fixture.state, stopDelayTicks: 1 });
+  const launched = launch(fixture.battle, fixture.state);
   let state = updateUnits(launched.state, ref(fixture.target), compose(appear([3, 0]), disappear()));
   state = step(state, 1);
   assert.deepEqual(launched.value.get(state).position, [1, 0]);
   assert.deepEqual(launched.value.get(state).state.destination, [3, 0]);
   state = step(state, 2);
   state = step(state, 3);
-  assert.equal(launched.value.get(state).state.hitAttempted, true);
   assert.equal(getUnit(state, 1).vitality.health.hp, 1000);
-  state = step(state, 4);
   assert.equal(launched.value.get(state), undefined);
 
   state = updateUnits(state, ref(fixture.target), appear([3, 0]));
-  const visible = launch(state, { ...fixture.state, stopDelayTicks: 2 }, [3, 0]);
-  state = step(visible.state, 5);
+  const visible = launch(state, fixture.state, [3, 0]);
+  state = step(visible.state, 4);
   assert.equal(getUnit(state, 1).vitality.health.hp, 960);
-  state = step(state, 6);
-  assert.equal(visible.value.get(state).lifecycle, 'ACTIVE');
-  state = step(state, 7);
   assert.equal(visible.value.get(state), undefined);
-  assert.equal(getUnit(state, 1).vitality.health.hp, 960);
 });
 
 test('elimination skips the arrow fallback hit while explicit removal performs it once', () => {
@@ -107,7 +101,7 @@ test('an arrow cannot hit twice when its damage response stops the projectile', 
   assert.equal(arrow.get(after), undefined);
 });
 
-test('tracking reads current source attack and falls back to its launch sample after removal', () => {
+test('an arrow reads current source attack and falls back to its launch sample after removal', () => {
   const sources = [];
   const fixture = setup(Hooks.empty().set(targetApplied, {
     id: 'observe-source',
@@ -143,4 +137,29 @@ test('an arrow continues toward the last locked position after its target goes a
 
   assert.equal(getUnit(after, 2).vitality.health.hp, 100);
   assert.equal(after.battlefield.projectiles.size, 0);
+});
+
+
+test('an arrow expires after five seconds of advancement before a same-tick arrival', () => {
+  const fixture = setup();
+  const movedTarget = updateUnits(fixture.battle, ref(fixture.target), appear([150, 0]));
+  const definition = createArrow();
+  const ended = [];
+  const launched = launch(movedTarget, { ...fixture.state, destination: [150, 0] }, [0, 0], {
+    ...definition,
+    onEnd(battle, self, reason) {
+      ended.push({ reason, position: self.position });
+      return definition.onEnd(battle, self, reason);
+    },
+  });
+  let state = launched.state;
+  for (let tick = 0; tick < 149; tick++) {
+    state = step(state, tick);
+  }
+  assert.deepEqual(launched.value.get(state).position, [149, 0]);
+  assert.equal(getUnit(state, 1).vitality.health.hp, 1000);
+  state = step(state, 149);
+  assert.deepEqual(ended, [{ reason: 'EXPIRED', position: [149, 0] }]);
+  assert.equal(getUnit(state, 1).vitality.health.hp, 960);
+  assert.equal(launched.value.get(state), undefined);
 });

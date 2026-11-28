@@ -92,13 +92,13 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 beforeRelease 返回继续或中断及恢复时长；released 表示已到达成功释放点，先于伤害／治疗输出。派发要求当前执行与宿主均为 ACTIVE，首个中断停止；恢复信息交给具体攻击，不增加通用 Unit 恢复字段。
 
-攻击通过拦截后记录 ACTION_RELEASED、派发 released，再读取最新执行的输出载荷。释放通知可以取消执行或结束宿主，此时旧输出停止，已完成的释放事实和回复保留。Skill 在此登记 ACTION 回复，Action 本身不读取 Skill。
+攻击通过拦截后先执行可选 onRelease，重新读取同一 Execution 与宿主；仅两者仍为 ACTIVE 才记录 ACTION_RELEASED、派发 released，再读取最新执行的输出载荷。onRelease 位于释放许可通过之后、释放通知之前，是攻击模板的程序，不新增 Core Hook。释放通知可以取消执行或结束宿主，此时旧输出停止，已完成的释放事实和回复保留。Skill 在 released 登记 ACTION 回复，Action 本身不读取 Skill。
 
-攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按其实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。
+攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按其实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。共享 `common/output.ts` 的 normalAttack 处理一笔已绑定目标的普通直接攻击，逐目标调用时每笔读取最新 ATK；normalDamage 接收已确定的威力、来源、归属、途径和伤害类型，构造标准普通伤害并返回完整结算结果。具体输出可以绕过此工厂声明其他性质或采样政策。
 
 afterOutput 只在对应执行仍 ACTIVE 时进入，不是无条件清理回调；它自身也可取消执行或结束技能。回调后重新读取同一身份，避免重复完成。已经发生的输出、耗弹与后继责任由具体内容的消费时序决定。
 
-[弹药行动组合器](../../src/content/common/actions/ammo.ts)在启动时采样 AMMO Activation Ref，并在自己的 afterOutput 消费及检查该轮弹药；旧攻击不能消费后来激活的弹药。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
+[弹药行动组合器](../../src/content/common/actions/ammo.ts)在启动时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，正常 afterOutput 清除后检查，若本轮先结束则由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
 
 Locomotion 的移动许可独立判断当前状态；敌人可登记 casting 限制。Action 字段发布不自动维护 Blocking，改变阻挡资格的内容须显式复核关系。
 

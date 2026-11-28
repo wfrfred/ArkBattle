@@ -4,7 +4,7 @@ import {
     inDefaultCategory,
     selectNormalMeleeTarget,
 } from "../../../targeting.js";
-import * as output from "../../../../common/actions/output.js";
+import * as output from "../../../../common/output.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {
     create as createAttack,
@@ -112,10 +112,11 @@ export function createNormal({
 
             return {
                 state: battle,
-                value: selectNormalMeleeTarget(battle, self, range),
+                value: selectNormalMeleeTarget(battle, self, range, 1),
             };
         },
-        output: output.normalMelee,
+        output: (battle, host, self) =>
+            output.normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
     });
 }
 

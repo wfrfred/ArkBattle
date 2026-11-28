@@ -1,5 +1,6 @@
 import { selectBlocker } from "../targeting.js";
-import * as output from "../../common/actions/output.js";
+import { rangeDamageCandidates } from "../../common/targeting.js";
+import * as output from "../../common/output.js";
 import {
     create as createAttack,
     faceTarget,
@@ -10,10 +11,9 @@ import { perSecondToPerTick } from "../../../core/tick.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 
-import { hasVitality } from "../../../core/unit/capability/vitality/index.js";
+import { hasVitality, isAlive } from "../../../core/unit/capability/vitality/index.js";
 import * as targeting from "../../../core/battle/targeting/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
-import { hasTargetable } from "../../../core/unit/capability/targetable/capability.js";
 import type { Classification } from "../../../core/unit/capability/classification/index.js";
 import { topK } from "../../../core/common/collection/order.js";
 import { arrowApplyWay, createArrow } from "./projectile.js";
@@ -37,7 +37,8 @@ export function createMelee(): Attack {
         },
         applyWay: "MELEE",
         select: selectBlocker,
-        output: output.normalMelee,
+        output: (battle, host, self) =>
+            output.normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
     });
 }
 
@@ -63,18 +64,12 @@ export function createRanged(rangeRadius: number): Attack {
                 return { state: battle, value: [] };
             }
 
-            const blocker = self.blockable.relation?.blocker;
-            const candidates = units
-                .all(battle)
-                .filter(hasTargetable)
-                .filter(targeting.inCategories(["DEFAULT"]))
-                .filter(targeting.damage(self)(battle))
-                .filter((target) => target.ref !== blocker)
-                .filter(
-                    targeting.inRange(self.position, [
-                        { type: "CIRCLE", offset: [0, 0], radius: rangeRadius },
-                    ]),
-                );
+            const candidates = rangeDamageCandidates(battle, self, {
+                origin: self.position,
+                range: [{ type: "CIRCLE", offset: [0, 0], radius: rangeRadius }],
+                layers: ["GROUND"],
+                categories: ["DEFAULT"],
+            });
 
             return {
                 state: battle,
@@ -84,7 +79,12 @@ export function createRanged(rangeRadius: number): Attack {
         output: (state, host, self) => {
             const source = host.get(state);
             const target = self.state.targets[0].get(state);
-            if (source === undefined || target === undefined || !hasVitality(target)) {
+            if (
+                source === undefined ||
+                target?.lifecycle !== "ACTIVE" ||
+                !hasVitality(target) ||
+                !isAlive(target)
+            ) {
                 return state;
             }
 
@@ -98,8 +98,7 @@ export function createRanged(rangeRadius: number): Attack {
                     destination: target.position,
                     cachedAtk: resolveAttack(state, source),
                     speedPerTick: perSecondToPerTick(10),
-                    stopDelayTicks: 0,
-                    stopAtTick: null,
+                    elapsedTicks: 0,
                     hitAttempted: false,
                     launchedAtTick: state.tick,
                 },
