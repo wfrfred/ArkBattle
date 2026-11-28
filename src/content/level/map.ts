@@ -1,7 +1,7 @@
 import {
     create as createMap,
     type BlockEdge,
-    type Map,
+    type Map as BattlefieldMap,
     type Marker,
 } from "../../core/battlefield/map/map.js";
 import {
@@ -167,6 +167,7 @@ function parseTile(
     position: TilePosition,
     options: MapOptions,
     tiles: Tiles,
+    prefabs: Map<string, ReturnType<typeof parseTileDeploymentPrefab> | undefined>,
 ): { readonly tiles: Tiles; readonly marker: Marker | null } {
     const source = record(value, "tile definition");
     const tileKey = string(source.tileKey, "tile key");
@@ -203,10 +204,17 @@ function parseTile(
             }
         }
 
-        const extraction = options.tileDeploymentPrefabs.find(
-            (entry) => entry.prefabKey === tileKey,
-        );
-        const prefab = extraction === undefined ? undefined : parseTileDeploymentPrefab(extraction);
+        if (!prefabs.has(tileKey)) {
+            const extraction = options.tileDeploymentPrefabs.find(
+                (entry) => entry.prefabKey === tileKey,
+            );
+            prefabs.set(
+                tileKey,
+                extraction === undefined ? undefined : parseTileDeploymentPrefab(extraction),
+            );
+        }
+
+        const prefab = prefabs.get(tileKey);
         const tile = createTile({
             terrain,
             initial: {
@@ -303,7 +311,7 @@ function parseBlockEdge(value: unknown): BlockEdge {
     };
 }
 
-export function parseBattlefieldMap(value: unknown, options: MapOptions): Map {
+export function parseBattlefieldMap(value: unknown, options: MapOptions): BattlefieldMap {
     const source = record(value, "map data");
     requireEmpty(source.tags, "map tags");
     requireEmpty(source.effects, "map effects");
@@ -312,6 +320,7 @@ export function parseBattlefieldMap(value: unknown, options: MapOptions): Map {
     const definitions = denseArray(source.tiles, "tile definitions");
     const matrix = parseMapMatrix(source.map, definitions.length);
     const columns = matrix[0]!.length;
+    const prefabs = new Map<string, ReturnType<typeof parseTileDeploymentPrefab> | undefined>();
     let tiles = Tiles.empty();
     const markers: Marker[] = [];
 
@@ -322,7 +331,13 @@ export function parseBattlefieldMap(value: unknown, options: MapOptions): Map {
         for (let col = 0; col < columns; col++) {
             const definitionIndex = rawRow[col]!;
 
-            const parsed = parseTile(definitions[definitionIndex], [col, row], options, tiles);
+            const parsed = parseTile(
+                definitions[definitionIndex],
+                [col, row],
+                options,
+                tiles,
+                prefabs,
+            );
             tiles = parsed.tiles;
 
             if (parsed.marker !== null) {

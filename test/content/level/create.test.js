@@ -26,9 +26,13 @@ test("standard level assembly binds the roster, visible predefines, selected bir
             skills: { ...tables.skills, sktok_accrate: fixture("skill_sktok_accrate") },
         },
         enemyDatabase,
-        tileDeploymentPrefabs: [{ prefabKey: "unused-tile", components: null }],
+        tileDeploymentPrefabs: [
+            { prefabKey: "tile_floor", components: [{ fields: { _tileKey: "tile_floor", _advancedBuildableMask: 1 } }] },
+            { prefabKey: "tile_floor", components: null },
+            { prefabKey: "unused-tile", components: null },
+        ],
     };
-    const baseTile = { tileKey: "tile_floor", heightType: "LOWLAND", buildableType: "MELEE", passableMask: "ALL", blackboard: null };
+    const baseTile = { tileKey: "tile_floor", heightType: "LOWLAND", buildableType: "MELEE", passableMask: "ALL", blackboard: null, advancedBuildableMask: 0 };
     const route = {
         ...source.routes[0],
         startPosition: { row: 0, col: 0 },
