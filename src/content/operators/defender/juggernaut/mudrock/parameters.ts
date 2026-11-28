@@ -1,8 +1,8 @@
-import { secondsToTicks } from "../../../core/tick.js";
-import { record } from "../../../data/json.js";
-import type { Tables } from "../../../data/tables.js";
-import { parseGroupTags } from "../../common/tags.js";
-import type { Configuration, SkillSelection } from "../configuration.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import { record } from "../../../../../data/json.js";
+import type { Tables } from "../../../../../data/tables.js";
+import { parseGroupTags } from "../../../../common/tags.js";
+import type { Configuration, SkillSelection } from "../../../configuration.js";
 import {
     resolveTrust,
     growth,
@@ -12,7 +12,7 @@ import {
     selectTalents,
     selectTrait,
     type Blackboard,
-} from "../parameters.js";
+} from "../../../parameters.js";
 
 export const operatorId = "char_311_mudrok";
 

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
-import { create as createMudrock } from "../../../dist/content/operators/mudrock/unit.js";
-import { resolve as resolveMudrock } from "../../../dist/content/operators/mudrock/parameters.js";
+import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import {
     resolveTrust,
     growth,

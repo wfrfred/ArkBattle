@@ -1,26 +1,26 @@
-import { attribute, vitality } from "../../helpers/attribute.js";
-// Contract: [content](../../../docs/architecture/content.md).
-import { Hooks } from "../../../dist/core/hook.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
+// Contract: [content](../../../../../docs/architecture/content.md).
+import { Hooks } from "../../../../../dist/core/hook.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { create } from "../../../dist/content/operators/melantha/unit.js";
-import { resolve } from "../../../dist/content/operators/melantha/parameters.js";
-import { tables } from "../../helpers/operator.js";
-import { initialize, getUnit } from "../../helpers/unit.js";
-import { createBattleState } from "../../helpers/battle.js";
-import { add } from "../../../dist/core/unit/operations.js";
-import { activate, advance, modify } from "../../../dist/core/unit/capability/skill/index.js";
-import { ref as skillRef } from "../../helpers/skill.js";
-import { resolveAttack } from "../../../dist/core/unit/capability/offense/index.js";
-import { fixtureBattlefieldState } from "../../helpers/battlefield.js";
-import { ref } from "../../../dist/core/unit/index.js";
-import { start, advance as advanceAction, ref as actionRef, cancel, forUnit } from "../../../dist/core/unit/capability/action/index.js";
-import { advance as advanceBlocking, relations } from "../../../dist/core/battle/blocking/index.js";
-import { invisible, invisibleRestriction } from "../../../dist/core/effects/visibility.js";
+import { create } from "../../../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
+import { resolve } from "../../../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
+import { tables } from "../../../../helpers/operator.js";
+import { initialize, getUnit } from "../../../../helpers/unit.js";
+import { createBattleState } from "../../../../helpers/battle.js";
+import { add } from "../../../../../dist/core/unit/operations.js";
+import { activate, advance, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { ref as skillRef } from "../../../../helpers/skill.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { fixtureBattlefieldState } from "../../../../helpers/battlefield.js";
+import { ref } from "../../../../../dist/core/unit/index.js";
+import { start, advance as advanceAction, ref as actionRef, cancel, forUnit } from "../../../../../dist/core/unit/capability/action/index.js";
+import { advance as advanceBlocking, relations } from "../../../../../dist/core/battle/blocking/index.js";
+import { invisible, invisibleRestriction } from "../../../../../dist/core/effects/visibility.js";
 
-import { install, remove as removeEffect } from "../../../dist/core/effect/index.js";
-import { advanceActions } from "../../../dist/core/battle/step.js";
-import { effectInitial } from "../../helpers/effect.js";
+import { install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
+import { advanceActions } from "../../../../../dist/core/battle/step.js";
+import { effectInitial } from "../../../../helpers/effect.js";
 
 const configuration = { module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100 };
 const receiver = (restrictions = []) => initialize({

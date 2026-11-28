@@ -3,13 +3,13 @@ import {
     cancel as cancelAction,
     ref as actionRef,
     type ActionCapability,
-} from "../../../core/unit/capability/action/index.js";
-import type { TilePosition } from "../../../core/geometry/coordinate.js";
+} from "../../../../../core/unit/capability/action/index.js";
+import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type {
     Definition as SkillDefinition,
     SpDefinition,
     Trigger,
-} from "../../../core/unit/capability/skill/index.js";
+} from "../../../../../core/unit/capability/skill/index.js";
 import {
     skillTargets,
     type AttackHost,

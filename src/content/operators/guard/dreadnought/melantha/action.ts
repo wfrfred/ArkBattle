@@ -1,15 +1,15 @@
-import { normalMeleeCandidates, selectNormalMeleeTarget } from "../targeting.js";
-import * as output from "../../common/actions/output.js";
-import { createWithState, faceTarget, type Attack } from "../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../common/actions/timing.js";
-import { setState } from "../../../core/unit/capability/action/index.js";
-import type { Unit } from "../../../core/unit/index.js";
-import type { Blocker } from "../../../core/unit/capability/blocking/index.js";
-import type { Classification } from "../../../core/unit/capability/classification/index.js";
-import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";
-import type { Offense } from "../../../core/unit/capability/offense/index.js";
-import type { TilePosition } from "../../../core/geometry/coordinate.js";
-import type { State as BattleState } from "../../../core/battle/index.js";
+import { normalMeleeCandidates, selectNormalMeleeTarget } from "../../../targeting.js";
+import * as output from "../../../../common/actions/output.js";
+import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
+import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import { setState } from "../../../../../core/unit/capability/action/index.js";
+import type { Unit } from "../../../../../core/unit/index.js";
+import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
+import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import type { Offense } from "../../../../../core/unit/capability/offense/index.js";
+import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
+import type { State as BattleState } from "../../../../../core/battle/index.js";
 
 export interface State {
     readonly inSession: boolean;

@@ -1,24 +1,24 @@
-import { Hooks } from "../../../core/hook.js";
-import * as unitHooks from "../../../core/unit/hook.js";
+import { Hooks } from "../../../../../core/hook.js";
+import * as unitHooks from "../../../../../core/unit/hook.js";
 import {
     ref as actionRef,
     setState as setActionState,
     type ActionCapability,
-} from "../../../core/unit/capability/action/index.js";
-import { ref as unitRef } from "../../../core/unit/index.js";
+} from "../../../../../core/unit/capability/action/index.js";
+import { ref as unitRef } from "../../../../../core/unit/index.js";
 
-import type { SkillCapability } from "../../../core/unit/capability/skill/index.js";
+import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 
-import { hasOffense } from "../../../core/unit/capability/offense/index.js";
-import { install } from "../../../core/effect/index.js";
+import { hasOffense } from "../../../../../core/unit/capability/offense/index.js";
+import { install } from "../../../../../core/effect/index.js";
 
 import { create as createAttack, hasTarget } from "./action.js";
 import { createAttackBonus } from "./effect.js";
 import { create as createSkill } from "./skill.js";
-import type { Operator } from "../operator.js";
-import * as capabilities from "../capabilities.js";
+import type { Operator } from "../../../operator.js";
+import * as capabilities from "../../../capabilities.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { allows } from "../../../core/restriction.js";
+import { allows } from "../../../../../core/restriction.js";
 
 export type Melantha = Operator & ActionCapability<Melantha> & SkillCapability<Melantha>;
 

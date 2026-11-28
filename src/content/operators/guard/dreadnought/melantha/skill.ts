@@ -1,12 +1,12 @@
-import type { Offense } from "../../../core/unit/capability/offense/index.js";
+import type { Offense } from "../../../../../core/unit/capability/offense/index.js";
 import {
     ref as activationRef,
     type Definition,
     type SpDefinition,
     type Trigger,
-} from "../../../core/unit/capability/skill/index.js";
-import { install } from "../../../core/effect/index.js";
-import { ref } from "../../../core/unit/index.js";
+} from "../../../../../core/unit/capability/skill/index.js";
+import { install } from "../../../../../core/effect/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import { createAttackBonus } from "./effect.js";
 
 export interface SkillParameters {

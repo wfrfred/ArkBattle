@@ -12,7 +12,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ## 内容目录与共享规则
 
-具体内容按所属业务组织，共享程序按功能组织。`content/level/` 提供可独立调用的地图、路线、调度和预置装配程序，标准关卡只是一种组合方式；调用者可选择路线终点、开场预置和本场效果。详见[关卡装配](#关卡装配)。普通实体不依赖特定玩法。模式专属装备、盟约等行为也可由外部 Meta 使用 Core 和 Content 接口提供，不要求 ArkBattle 识别该模式的资料或规则。
+具体内容按所属业务组织，共享程序按实际机制及其复用范围组织。`content/level/` 提供可独立调用的地图、路线、调度和预置装配程序，标准关卡只是一种组合方式；调用者可选择路线终点、开场预置和本场效果。详见[关卡装配](#关卡装配)。普通实体不依赖特定玩法。模式专属装备、盟约等行为也可由外部 Meta 使用 Core 和 Content 接口提供，不要求 ArkBattle 识别该模式的资料或规则。
 
 ### 关卡装配
 
@@ -30,7 +30,11 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### 单位内容的归属
 
-`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。跨类别共享的程序按功能放在 `content/common/`，仅供同一类别复用的程序按功能留在其类别根目录。不强求不同类别具有对称的文件结构。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。[Classification](capability.md#classification)
+`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。干员按 `content/operators/{profession}/{subprofession}/{unit}/` 组织，职业及子职业目录使用 [Classification](capability.md#classification) 当前标识的小写形式，多词用连字符分隔（lower kebab-case）。已接入的干员为 [guard/dreadnought/melantha](../../src/content/operators/guard/dreadnought/melantha) 和 [defender/juggernaut/mudrock](../../src/content/operators/defender/juggernaut/mudrock)。对应的具名干员测试在 `test/content/operators/` 下保持相同职业和子职业层次，例如 `guard/dreadnought/melantha.test.js` 和 `defender/juggernaut/mudrock.test.js`。以干员的基础职业及子职业作为目录归属，额外职业不改变目录，也不因此自动获得行为。
+
+包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
+
+共享程序根据已经确认的机制共性和实际适用范围组织：子职业内共享放在子职业目录，职业内共享放在职业目录，类别内共享放在类别根目录，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。具体内容显式选用适用的共享程序，不要求统一继承模板，也不强制每个子职业设立 `trait.ts`。不为未接入内容预建空目录，不强求不同类别具有对称的文件结构。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。
 
 具体单位按实际职责拆分文件，不要求每个单位具备完整的一套文件；单位目录内可用 `common.ts` 组织该单位内部的复用程序。小型单位或召唤物可用单文件实现；独立 Card Definition 与 Unit Definition 的职责仍须区分。
 
@@ -114,7 +118,7 @@ type Device = Unit & Classification<"DEVICE">;
 
 干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/parameters.ts` 共享，技能参数读取由 `operators/skill-parameters.ts` 共享。[干员静态资料](data.md#干员静态资料)
 
-在 `content/operators/melantha/unit.ts` 中声明具体单位的能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。
+在 `content/operators/guard/dreadnought/melantha/unit.ts` 中声明具体单位的能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。
 
 ```typescript
 type Melantha =

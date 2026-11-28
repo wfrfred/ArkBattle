@@ -19,12 +19,12 @@ import type {
     Configuration as OperatorConfiguration,
     SkillSelection,
 } from "../operators/configuration.js";
-import * as melanthaParameters from "../operators/melantha/parameters.js";
-import * as melantha from "../operators/melantha/unit.js";
-import { createCard as melanthaCard } from "../operators/melantha/card.js";
-import * as mudrockParameters from "../operators/mudrock/parameters.js";
-import * as mudrock from "../operators/mudrock/unit.js";
-import { createCard as mudrockCard } from "../operators/mudrock/card.js";
+import * as melanthaParameters from "../operators/guard/dreadnought/melantha/parameters.js";
+import * as melantha from "../operators/guard/dreadnought/melantha/unit.js";
+import { createCard as melanthaCard } from "../operators/guard/dreadnought/melantha/card.js";
+import * as mudrockParameters from "../operators/defender/juggernaut/mudrock/parameters.js";
+import * as mudrock from "../operators/defender/juggernaut/mudrock/unit.js";
+import { createCard as mudrockCard } from "../operators/defender/juggernaut/mudrock/card.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";

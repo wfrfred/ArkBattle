@@ -3,47 +3,47 @@ import {
     inAttackRange,
     inDefaultCategory,
     selectNormalMeleeTarget,
-} from "../targeting.js";
-import * as output from "../../common/actions/output.js";
-import type { AttackSpeedTiming } from "../../common/actions/timing.js";
+} from "../../../targeting.js";
+import * as output from "../../../../common/actions/output.js";
+import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {
     create as createAttack,
     createWithState,
     faceTarget,
     type Attack,
-} from "../../common/actions/attack.js";
-import { ref as executionRef } from "../../../core/unit/capability/action/index.js";
-import { ref as unitRef, all as allUnits, type Unit } from "../../../core/unit/index.js";
-import { type Targetable } from "../../../core/unit/capability/targetable/capability.js";
-import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
-import type { Classification } from "../../../core/unit/capability/classification/index.js";
+} from "../../../../common/actions/attack.js";
+import { ref as executionRef } from "../../../../../core/unit/capability/action/index.js";
+import { ref as unitRef, all as allUnits, type Unit } from "../../../../../core/unit/index.js";
+import { type Targetable } from "../../../../../core/unit/capability/targetable/capability.js";
+import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
+import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 
 import {
     finish,
     ref as activationRef,
     type ActivationRef,
     type SkillCapability,
-} from "../../../core/unit/capability/skill/index.js";
+} from "../../../../../core/unit/capability/skill/index.js";
 
-import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
+import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import {
     calculateDamage,
     applyDamage,
     type Request as DamageRequest,
-} from "../../../core/battle/resource/hp/damage/index.js";
+} from "../../../../../core/battle/resource/hp/damage/index.js";
 
-import * as targeting from "../../../core/battle/targeting/index.js";
-import type { Blocker } from "../../../core/unit/capability/blocking/index.js";
-import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";
-import type { Layer } from "../../../core/unit/capability/layer/index.js";
-import type { TilePosition } from "../../../core/geometry/coordinate.js";
-import { sort } from "../../../core/common/collection/order.js";
-import type { State as BattleState } from "../../../core/battle/index.js";
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import type { Layer } from "../../../../../core/unit/capability/layer/index.js";
+import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
+import { sort } from "../../../../../core/common/collection/order.js";
+import type { State as BattleState } from "../../../../../core/battle/index.js";
 
-import { createRng } from "../../../core/common/rng.js";
-import { replaceIn } from "../../../core/common/object.js";
-import { stun } from "../../../core/effects/control.js";
-import { install } from "../../../core/effect/index.js";
+import { createRng } from "../../../../../core/common/rng.js";
+import { replaceIn } from "../../../../../core/common/object.js";
+import { stun } from "../../../../../core/effects/control.js";
+import { install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
 
 export type AttackHost = Classification & Occupancy & Blocker & Offense;

@@ -1,19 +1,19 @@
-import * as unitHooks from "../../../core/unit/hook.js";
+import * as unitHooks from "../../../../../core/unit/hook.js";
 import {
     hasClassification,
     hasFilterTag,
-} from "../../../core/unit/capability/classification/index.js";
-import { update as updateUnit, ref as unitRef, type Unit } from "../../../core/unit/index.js";
-import { blocked } from "../../../core/battle/blocking/index.js";
-import { blocker } from "../../../core/unit/capability/blocking/index.js";
-import { hasSkill, modify } from "../../../core/unit/capability/skill/index.js";
-import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
-import { cancel, receiving } from "../../../core/battle/resource/hp/decrease.js";
+} from "../../../../../core/unit/capability/classification/index.js";
+import { update as updateUnit, ref as unitRef, type Unit } from "../../../../../core/unit/index.js";
+import { blocked } from "../../../../../core/battle/blocking/index.js";
+import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import { hasSkill, modify } from "../../../../../core/unit/capability/skill/index.js";
+import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { cancel, receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import {
     type Definition as EffectDefinition,
     ref as effectRef,
     setState,
-} from "../../../core/effect/index.js";
+} from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
 
 interface ShieldState {
