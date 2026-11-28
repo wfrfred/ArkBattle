@@ -19,6 +19,10 @@ const exportedOverload = {
 const exportedFunction = {
     selector: "ExportNamedDeclaration[declaration.type='FunctionDeclaration']",
 };
+const contentDependency = {
+    regex: "(?:^|/)content(?:/|$)",
+    message: "Data must not depend on Content.",
+};
 
 export default defineConfig({
     files: ["src/**/*.ts"],
@@ -31,6 +35,58 @@ export default defineConfig({
             files: ["src/core/**/*.ts"],
             rules: {
                 "@typescript-eslint/no-explicit-any": "off",
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        patterns: [
+                            {
+                                regex: "(?:^|/)(?:data|content)(?:/|$)",
+                                message: "Core must not depend on Data or Content.",
+                            },
+                        ],
+                    },
+                ],
+            },
+        },
+        {
+            files: ["src/data/load.ts"],
+            rules: {
+                "no-restricted-imports": ["error", { patterns: [contentDependency] }],
+            },
+        },
+        {
+            files: ["src/data/**/*.ts"],
+            ignores: ["src/data/load.ts"],
+            rules: {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        patterns: [
+                            contentDependency,
+                            {
+                                regex: "^(?:node:)?fs(?:/|$)",
+                                message: "File system access belongs in data/load.ts.",
+                            },
+                        ],
+                    },
+                ],
+            },
+        },
+        {
+            files: ["src/content/common/**/*.ts"],
+            rules: {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        patterns: [
+                            {
+                                regex: "(?:^|/)(?:operators|enemies|devices|terrain|level)(?:/|$)",
+                                message:
+                                    "Shared Content must not depend on concrete Content or level assembly.",
+                            },
+                        ],
+                    },
+                ],
             },
         },
     ],
