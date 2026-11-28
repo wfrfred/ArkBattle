@@ -51,9 +51,11 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### Core 标准机制与 Content 共享工厂
 
-Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并独立配置 maxEp、元素损伤回复速率、抗性和爆发回复速度。标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
+Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
 Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。`content/common/actions/output.ts` 提供可复用的常见攻击输出程序，不另建 Action。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
+
+`content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, taunt)` 要求显式指定受选类别和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。`content/operators/capabilities.ts` 保留干员类别内共享的 `blocker` 与 `deployable` 配置工厂。
 
 攻击工厂负责时序、目标锁定与释放，显式提供 `select`、`output` 和 `applyWay`，不解释声明式输出列表。弹药行动工厂要求明确提供每次输出消耗的 `ammoPerAction`。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 

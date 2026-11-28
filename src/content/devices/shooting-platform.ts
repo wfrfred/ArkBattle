@@ -11,6 +11,7 @@ import { hasLayer } from "../../core/unit/capability/layer/index.js";
 import type { Targetable } from "../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../core/unit/capability/vitality/index.js";
 import { blocker, type Restriction } from "../../core/unit/capability/blocking/index.js";
+import { targetable, vitality } from "../common/capabilities.js";
 import type { Device } from "./device.js";
 import { resolveParameters, type Configuration, type Parameters } from "./parameters.js";
 import { apply, restore } from "./tile.js";
@@ -53,18 +54,8 @@ export function create(parameters: Parameters): Definition {
             filterTags: ["SANDBOX_FACTORY"],
             groupTags,
         },
-        targetable: {
-            category: "DEVICE",
-            taunt: { default: taunt, min: -2, max: 2 },
-            restrictions: [],
-        },
-        vitality: {
-            defense: { default: 0, min: 0, max: null },
-            resistance: { default: 0, min: 0, max: 100 },
-            maxHp: { default: maxHp, min: 1, max: null },
-            recoverySpeed: { default: recoverySpeed, min: 0, max: null },
-            recoveryRatio: { default: 0, min: 0, max: 1 },
-        },
+        targetable: targetable("DEVICE", taunt),
+        vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
         deployable: { retreatRestrictions: [], refund: null },
         occupancy: {
             slot: "SUPPORT",

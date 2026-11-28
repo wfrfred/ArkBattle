@@ -7,7 +7,9 @@ import { healFree } from "../../../../../core/effects/protection.js";
 import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { install } from "../../../../../core/effect/index.js";
 import type { Operator } from "../../../operator.js";
-import * as capabilities from "../../../capabilities.js";
+import { allyBursts } from "../../../../../core/effects/elemental/index.js";
+import * as commonCapabilities from "../../../../common/capabilities.js";
+import * as operatorCapabilities from "../../../capabilities.js";
 import { createNormal, createSkill as createSkillAction } from "./action.js";
 import { shieldEffect } from "./effect.js";
 import { create as createSkill } from "./skill.js";
@@ -25,14 +27,19 @@ export function create(parameters: Parameters) {
     const skill = createSkill(parameters.s2Skill, normalAttack, action);
 
     const definition = {
-        elemental: capabilities.elemental(),
+        elemental: commonCapabilities.elemental({
+            maxEp: 1000,
+            elementResistance: 0,
+            damageResistance: 0,
+            bursts: allyBursts,
+        }),
         id: operatorId,
         occupancy: { slot: "OCCUPANT" },
         facing: { restrictions: [] },
-        targetable: capabilities.targetable(attributes.taunt),
-        deployable: capabilities.deployable(),
-        vitality: capabilities.vitality(attributes),
-        offense: capabilities.offense(attributes.attack),
+        targetable: commonCapabilities.targetable("DEFAULT", attributes.taunt),
+        deployable: operatorCapabilities.deployable(),
+        vitality: commonCapabilities.vitality(attributes),
+        offense: commonCapabilities.offense(attributes.attack),
 
         classification: {
             type: "OPERATOR",
@@ -44,9 +51,12 @@ export function create(parameters: Parameters) {
         },
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
-        blocker: capabilities.blocker(attributes.blockCapacity),
+        blocker: operatorCapabilities.blocker(attributes.blockCapacity),
         action: {
-            ...capabilities.actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
+            ...commonCapabilities.actionAttributes(
+                attributes.attackSpeed,
+                attributes.baseAttackTime,
+            ),
             definitions: [normalAttack, action],
             select: (battle, self) => ({
                 state: battle,

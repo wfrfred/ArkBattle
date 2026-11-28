@@ -5,6 +5,7 @@ import type { Deployable } from "../../core/unit/capability/deployable/index.js"
 import { hasOccupancy, type Occupancy } from "../../core/unit/capability/occupancy/index.js";
 import type { Targetable } from "../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../core/unit/capability/vitality/index.js";
+import { targetable, vitality } from "../common/capabilities.js";
 import type { Device } from "./device.js";
 import { resolveParameters, type Configuration, type Parameters } from "./parameters.js";
 import { apply, restore } from "./tile.js";
@@ -31,18 +32,8 @@ export function create(parameters: Parameters): Definition {
             filterTags: [],
             groupTags,
         },
-        targetable: {
-            category: "OBSTACLE",
-            taunt: { default: taunt, min: -2, max: 2 },
-            restrictions: [],
-        },
-        vitality: {
-            defense: { default: 0, min: 0, max: null },
-            resistance: { default: 0, min: 0, max: 100 },
-            maxHp: { default: maxHp, min: 1, max: null },
-            recoverySpeed: { default: recoverySpeed, min: 0, max: null },
-            recoveryRatio: { default: 0, min: 0, max: 1 },
-        },
+        targetable: targetable("OBSTACLE", taunt),
+        vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
         deployable: { retreatRestrictions: [], refund: null },
         occupancy: { slot: "OCCUPANT" },
         hooks: Hooks.empty()

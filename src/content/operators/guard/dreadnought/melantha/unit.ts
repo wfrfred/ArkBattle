@@ -16,7 +16,9 @@ import { create as createAttack, hasTarget } from "./action.js";
 import { createAttackBonus } from "./effect.js";
 import { create as createSkill } from "./skill.js";
 import type { Operator } from "../../../operator.js";
-import * as capabilities from "../../../capabilities.js";
+import { allyBursts } from "../../../../../core/effects/elemental/index.js";
+import * as commonCapabilities from "../../../../common/capabilities.js";
+import * as operatorCapabilities from "../../../capabilities.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { allows } from "../../../../../core/restriction.js";
 
@@ -35,11 +37,16 @@ export function create(parameters: Parameters) {
         id: operatorId,
         occupancy: { slot: "OCCUPANT" },
         facing: { restrictions: [] },
-        targetable: capabilities.targetable(attributes.taunt),
-        deployable: capabilities.deployable(),
-        elemental: capabilities.elemental(),
-        vitality: capabilities.vitality(attributes),
-        offense: capabilities.offense(attributes.attack),
+        targetable: commonCapabilities.targetable("DEFAULT", attributes.taunt),
+        deployable: operatorCapabilities.deployable(),
+        elemental: commonCapabilities.elemental({
+            maxEp: 1000,
+            elementResistance: 0,
+            damageResistance: 0,
+            bursts: allyBursts,
+        }),
+        vitality: commonCapabilities.vitality(attributes),
+        offense: commonCapabilities.offense(attributes.attack),
 
         classification: {
             type: "OPERATOR",
@@ -51,9 +58,12 @@ export function create(parameters: Parameters) {
         },
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
-        blocker: capabilities.blocker(attributes.blockCapacity),
+        blocker: operatorCapabilities.blocker(attributes.blockCapacity),
         action: {
-            ...capabilities.actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
+            ...commonCapabilities.actionAttributes(
+                attributes.attackSpeed,
+                attributes.baseAttackTime,
+            ),
             definitions: [attack],
             select(battle, self) {
                 const current = self.action.actions.get(attack);

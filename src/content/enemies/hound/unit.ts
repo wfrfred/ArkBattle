@@ -7,6 +7,13 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import * as unitHooks from "../../../core/unit/hook.js";
 import { enemyBursts } from "../../../core/effects/elemental/index.js";
+import {
+    actionAttributes,
+    elemental,
+    offense,
+    targetable,
+    vitality,
+} from "../../common/capabilities.js";
 import { enemyId, type Parameters } from "./parameters.js";
 import type { Enemy } from "../enemy.js";
 import { faceRoute, restrictMovementDuringAction } from "../hook.js";
@@ -32,23 +39,20 @@ export function create(parameters: Parameters) {
                 priority: 0,
                 invoke: faceRoute,
             }),
-        elemental: {
-            maxEp: { default: parameters.rank === "BOSS" ? 2000 : 1000, min: 1, max: null },
-            recoverySpeed: { default: 0, min: 0, max: null },
-            elementResistance: { default: parameters.elementResistance, min: 0, max: 100 },
-            damageResistance: { default: parameters.damageResistance, min: 0, max: 100 },
-            burstRecoverySpeed: { default: 1, min: 0, max: null },
+        elemental: elemental({
+            maxEp: parameters.rank === "BOSS" ? 2000 : 1000,
+            elementResistance: parameters.elementResistance,
+            damageResistance: parameters.damageResistance,
             bursts: enemyBursts,
-        },
+        }),
         facing: { restrictions: [] },
-        vitality: {
-            maxHp: { default: parameters.maxHp, min: 1, max: null },
-            defense: { default: parameters.defense, min: 0, max: null },
-            resistance: { default: parameters.resistance, min: 0, max: 100 },
-            recoverySpeed: { default: parameters.recoverySpeed, min: 0, max: null },
-            recoveryRatio: { default: 0, min: 0, max: 1 },
-        },
-        offense: { attack: { default: parameters.attack, min: 0, max: null } },
+        vitality: vitality({
+            maxHp: parameters.maxHp,
+            defense: parameters.defense,
+            resistance: parameters.resistance,
+            recoverySpeed: parameters.recoverySpeed,
+        }),
+        offense: offense(parameters.attack),
         classification: {
             type: "ENEMY",
             side: "ENEMY",
@@ -89,14 +93,9 @@ export function create(parameters: Parameters) {
         },
         route: { alwaysCheckCurrentPoint: false },
         presence: {},
-        targetable: {
-            category: "DEFAULT",
-            taunt: { default: parameters.taunt, min: -2, max: 2 },
-            restrictions: [],
-        },
+        targetable: targetable("DEFAULT", parameters.taunt),
         action: {
-            speed: { default: parameters.attackSpeed, min: 20, max: null },
-            interval: { default: parameters.baseAttackTime * TICKS_PER_SECOND, min: 0, max: null },
+            ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),
             definitions: [attack],
         },
     } satisfies Definition;
