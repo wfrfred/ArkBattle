@@ -1,0 +1,730 @@
+{
+  "sources": {
+    "cn": {
+      "url": "https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/excel/uniequip_table.json",
+      "sha256": "c436d9ca672c8e8c3926d0ccbd496f7591004baf944f8cb47458572f4eaa8590"
+    },
+    "en": {
+      "url": "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/e0cd8f274ffbcf57ed0b0684cb681620478ffe0e/en/gamedata/excel/uniequip_table.json",
+      "sha256": "9b3341331d2d0152d79177067abb77f120c82e7b3dea250d91f75a2b4d5f073e",
+      "commitDate": "2026-11-16T19:00:39Z"
+    }
+  },
+  "scope": "All keys in the local CN uniequip_table.subProfToProfDict; match EN subProfDict by raw subProfessionId. Profession labels cross-referenced with matching missionList descriptors.",
+  "classEvidence": [
+    {
+      "rawProfession": "PIONEER",
+      "enName": "Vanguard",
+      "source": {
+        "paramList": "/missionList/uniequip_002_mgllan_2/paramList",
+        "desc": "/missionList/uniequip_002_mgllan_2/desc"
+      }
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "enName": "Guard",
+      "source": {
+        "paramList": "/missionList/uniequip_002_swire_1/paramList",
+        "desc": "/missionList/uniequip_002_swire_1/desc"
+      }
+    },
+    {
+      "rawProfession": "TANK",
+      "enName": "Defender",
+      "source": {
+        "paramList": "/missionList/uniequip_002_sophia_2/paramList",
+        "desc": "/missionList/uniequip_002_sophia_2/desc"
+      }
+    },
+    {
+      "rawProfession": "SNIPER",
+      "enName": "Sniper",
+      "source": {
+        "paramList": "/missionList/uniequip_002_folivo_2/paramList",
+        "desc": "/missionList/uniequip_002_folivo_2/desc"
+      }
+    },
+    {
+      "rawProfession": "CASTER",
+      "enName": "Caster",
+      "source": {
+        "paramList": "/missionList/uniequip_002_hmau_2/paramList",
+        "desc": "/missionList/uniequip_002_hmau_2/desc"
+      }
+    },
+    {
+      "rawProfession": "MEDIC",
+      "enName": "Medic",
+      "source": {
+        "paramList": "/missionList/uniequip_002_pallas_2/paramList",
+        "desc": "/missionList/uniequip_002_pallas_2/desc"
+      }
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "enName": "Supporter",
+      "source": {
+        "paramList": "/missionList/uniequip_002_lisa_2/paramList",
+        "desc": "/missionList/uniequip_002_lisa_2/desc"
+      }
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "enName": "Specialist",
+      "source": {
+        "paramList": "/missionList/uniequip_002_peacok_2/paramList",
+        "desc": "/missionList/uniequip_002_peacok_2/desc"
+      }
+    }
+  ],
+  "subProfessions": [
+    {
+      "rawProfession": "PIONEER",
+      "professionMask": 512,
+      "profession": "VANGUARD",
+      "subProfessionId": "pioneer",
+      "zhName": "尖兵",
+      "enName": "Pioneer",
+      "subProfession": "PIONEER"
+    },
+    {
+      "rawProfession": "PIONEER",
+      "professionMask": 512,
+      "profession": "VANGUARD",
+      "subProfessionId": "charger",
+      "zhName": "冲锋手",
+      "enName": "Charger",
+      "subProfession": "CHARGER"
+    },
+    {
+      "rawProfession": "PIONEER",
+      "professionMask": 512,
+      "profession": "VANGUARD",
+      "subProfessionId": "tactician",
+      "zhName": "战术家",
+      "enName": "Tactician",
+      "subProfession": "TACTICIAN"
+    },
+    {
+      "rawProfession": "PIONEER",
+      "professionMask": 512,
+      "profession": "VANGUARD",
+      "subProfessionId": "bearer",
+      "zhName": "执旗手",
+      "enName": "Standard Bearer",
+      "subProfession": "STANDARD_BEARER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "centurion",
+      "zhName": "强攻手",
+      "enName": "Centurion",
+      "subProfession": "CENTURION"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "fighter",
+      "zhName": "斗士",
+      "enName": "Fighter",
+      "subProfession": "FIGHTER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "artsfghter",
+      "zhName": "术战者",
+      "enName": "Arts Fighter",
+      "subProfession": "ARTS_FIGHTER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "instructor",
+      "zhName": "教官",
+      "enName": "Instructor",
+      "subProfession": "INSTRUCTOR"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "lord",
+      "zhName": "领主",
+      "enName": "Lord",
+      "subProfession": "LORD"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "sword",
+      "zhName": "剑豪",
+      "enName": "Swordmaster",
+      "subProfession": "SWORDMASTER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "musha",
+      "zhName": "武者",
+      "enName": "Soloblade",
+      "subProfession": "SOLOBLADE"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "fearless",
+      "zhName": "无畏者",
+      "enName": "Dreadnought",
+      "subProfession": "DREADNOUGHT"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "reaper",
+      "zhName": "收割者",
+      "enName": "Reaper",
+      "subProfession": "REAPER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "librator",
+      "zhName": "解放者",
+      "enName": "Liberator",
+      "subProfession": "LIBERATOR"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "protector",
+      "zhName": "铁卫",
+      "enName": "Protector",
+      "subProfession": "PROTECTOR"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "guardian",
+      "zhName": "守护者",
+      "enName": "Guardian",
+      "subProfession": "GUARDIAN"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "unyield",
+      "zhName": "不屈者",
+      "enName": "Juggernaut",
+      "subProfession": "JUGGERNAUT"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "artsprotector",
+      "zhName": "驭法铁卫",
+      "enName": "Arts Protector",
+      "subProfession": "ARTS_PROTECTOR"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "duelist",
+      "zhName": "决战者",
+      "enName": "Duelist",
+      "subProfession": "DUELIST"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "fortress",
+      "zhName": "要塞",
+      "enName": "Fortress",
+      "subProfession": "FORTRESS"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "fastshot",
+      "zhName": "速射手",
+      "enName": "Marksman",
+      "subProfession": "MARKSMAN"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "closerange",
+      "zhName": "重射手",
+      "enName": "Heavyshooter",
+      "subProfession": "HEAVYSHOOTER"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "aoesniper",
+      "zhName": "炮手",
+      "enName": "Artilleryman",
+      "subProfession": "ARTILLERYMAN"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "longrange",
+      "zhName": "神射手",
+      "enName": "Deadeye",
+      "subProfession": "DEADEYE"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "reaperrange",
+      "zhName": "散射手",
+      "enName": "Spreadshooter",
+      "subProfession": "SPREADSHOOTER"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "siegesniper",
+      "zhName": "攻城手",
+      "enName": "Besieger",
+      "subProfession": "BESIEGER"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "bombarder",
+      "zhName": "投掷手",
+      "enName": "Flinger",
+      "subProfession": "FLINGER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "corecaster",
+      "zhName": "中坚术师",
+      "enName": "Core Caster",
+      "subProfession": "CORE_CASTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "splashcaster",
+      "zhName": "扩散术师",
+      "enName": "Splash Caster",
+      "subProfession": "SPLASH_CASTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "funnel",
+      "zhName": "驭械术师",
+      "enName": "Mech-accord Caster",
+      "subProfession": "MECH_ACCORD_CASTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "phalanx",
+      "zhName": "阵法术师",
+      "enName": "Phalanx Caster",
+      "subProfession": "PHALANX_CASTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "mystic",
+      "zhName": "秘术师",
+      "enName": "Mystic Caster",
+      "subProfession": "MYSTIC_CASTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "chain",
+      "zhName": "链术师",
+      "enName": "Chain Caster",
+      "subProfession": "CHAIN_CASTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "blastcaster",
+      "zhName": "轰击术师",
+      "enName": "Blast Caster",
+      "subProfession": "BLAST_CASTER"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "physician",
+      "zhName": "医师",
+      "enName": "Medic",
+      "subProfession": "MEDIC"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "ringhealer",
+      "zhName": "群愈师",
+      "enName": "Multi-target Medic",
+      "subProfession": "MULTI_TARGET_MEDIC"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "healer",
+      "zhName": "疗养师",
+      "enName": "Therapist",
+      "subProfession": "THERAPIST"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "wandermedic",
+      "zhName": "行医",
+      "enName": "Wandering Medic",
+      "subProfession": "WANDERING_MEDIC"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "slower",
+      "zhName": "凝滞师",
+      "enName": "Decel Binder",
+      "subProfession": "DECEL_BINDER"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "underminer",
+      "zhName": "削弱者",
+      "enName": "Hexer",
+      "subProfession": "HEXER"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "bard",
+      "zhName": "吟游者",
+      "enName": "Bard",
+      "subProfession": "BARD"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "blessing",
+      "zhName": "护佑者",
+      "enName": "Abjurer",
+      "subProfession": "ABJURER"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "summoner",
+      "zhName": "召唤师",
+      "enName": "Summoner",
+      "subProfession": "SUMMONER"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "craftsman",
+      "zhName": "工匠",
+      "enName": "Artificer",
+      "subProfession": "ARTIFICER"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "executor",
+      "zhName": "处决者",
+      "enName": "Executor",
+      "subProfession": "EXECUTOR"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "pusher",
+      "zhName": "推击手",
+      "enName": "Push Stroker",
+      "subProfession": "PUSH_STROKER"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "stalker",
+      "zhName": "伏击客",
+      "enName": "Ambusher",
+      "subProfession": "AMBUSHER"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "hookmaster",
+      "zhName": "钩索师",
+      "enName": "Hookmaster",
+      "subProfession": "HOOKMASTER"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "geek",
+      "zhName": "怪杰",
+      "enName": "Geek",
+      "subProfession": "GEEK"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "merchant",
+      "zhName": "行商",
+      "enName": "Merchant",
+      "subProfession": "MERCHANT"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "traper",
+      "zhName": "陷阱师",
+      "enName": "Trapmaster",
+      "subProfession": "TRAPMASTER"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "dollkeeper",
+      "zhName": "傀儡师",
+      "enName": "Dollkeeper",
+      "subProfession": "DOLLKEEPER"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "incantationmedic",
+      "zhName": "咒愈师",
+      "enName": "Incantation Medic",
+      "subProfession": "INCANTATION_MEDIC"
+    },
+    {
+      "rawProfession": "PIONEER",
+      "professionMask": 512,
+      "profession": "VANGUARD",
+      "subProfessionId": "agent",
+      "zhName": "情报官",
+      "enName": "Agent",
+      "subProfession": "AGENT"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "shotprotector",
+      "zhName": "哨戒铁卫",
+      "enName": "Sentry Protector",
+      "subProfession": "SENTRY_PROTECTOR"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "chainhealer",
+      "zhName": "链愈师",
+      "enName": "Chain Medic",
+      "subProfession": "CHAIN_MEDIC"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "crusher",
+      "zhName": "重剑手",
+      "enName": "Crusher",
+      "subProfession": "CRUSHER"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "ritualist",
+      "zhName": "巫役",
+      "enName": "Ritualist",
+      "subProfession": "RITUALIST"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "hunter",
+      "zhName": "猎手",
+      "enName": "Hunter",
+      "subProfession": "HUNTER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "primcaster",
+      "zhName": "本源术师",
+      "enName": "Primal Caster",
+      "subProfession": "PRIMAL_CASTER"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "loopshooter",
+      "zhName": "回环射手",
+      "enName": "Loopshooter",
+      "subProfession": "LOOPSHOOTER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "hammer",
+      "zhName": "撼地者",
+      "enName": "Earthshaker",
+      "subProfession": "EARTHSHAKER"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "alchemist",
+      "zhName": "炼金师",
+      "enName": "Alchemist",
+      "subProfession": "ALCHEMIST"
+    },
+    {
+      "rawProfession": "TANK",
+      "professionMask": 4,
+      "profession": "DEFENDER",
+      "subProfessionId": "primprotector",
+      "zhName": "本源铁卫",
+      "enName": "Primal Protector",
+      "subProfession": "PRIMAL_PROTECTOR"
+    },
+    {
+      "rawProfession": "SPECIAL",
+      "professionMask": 64,
+      "profession": "SPECIALIST",
+      "subProfessionId": "skywalker",
+      "zhName": "巡空者",
+      "enName": "Skyranger",
+      "subProfession": "SKYRANGER"
+    },
+    {
+      "rawProfession": "CASTER",
+      "professionMask": 32,
+      "profession": "CASTER",
+      "subProfessionId": "soulcaster",
+      "zhName": "塑灵术师",
+      "enName": "Shaper Caster",
+      "subProfession": "SHAPER_CASTER"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "primguard",
+      "zhName": "本源近卫",
+      "enName": "Primal Guard",
+      "subProfession": "PRIMAL_GUARD"
+    },
+    {
+      "rawProfession": "PIONEER",
+      "professionMask": 512,
+      "profession": "VANGUARD",
+      "subProfessionId": "counsellor",
+      "zhName": "策士",
+      "enName": "Strategist",
+      "subProfession": "STRATEGIST"
+    },
+    {
+      "rawProfession": "WARRIOR",
+      "professionMask": 1,
+      "profession": "GUARD",
+      "subProfessionId": "mercenary",
+      "zhName": "佣兵",
+      "enName": "Mercenary",
+      "subProfession": "MERCENARY"
+    },
+    {
+      "rawProfession": "SNIPER",
+      "professionMask": 2,
+      "profession": "SNIPER",
+      "subProfessionId": "skybreaker",
+      "zhName": "裂空炮手",
+      "enName": "Skybreaker",
+      "subProfession": "SKYBREAKER"
+    },
+    {
+      "rawProfession": "MEDIC",
+      "professionMask": 8,
+      "profession": "MEDIC",
+      "subProfessionId": "watchman",
+      "zhName": "守望者",
+      "enName": "Watchman",
+      "subProfession": "WATCHMAN"
+    },
+    {
+      "rawProfession": "SUPPORT",
+      "professionMask": 16,
+      "profession": "SUPPORTER",
+      "subProfessionId": "supportiveranger",
+      "zhName": "游击手",
+      "enName": null,
+      "subProfession": "SUPPORTIVE_RANGER"
+    }
+  ]
+}

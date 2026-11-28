@@ -37,8 +37,8 @@ export function create(parameters: Parameters) {
         classification: {
             type: "OPERATOR",
             side: "ALLY",
-            profession: "TANK",
-            subProfession: "UNYIELD",
+            profession: "DEFENDER",
+            subProfession: "JUGGERNAUT",
             extraProfessions: [],
             groupTags: parameters.groupTags,
         },

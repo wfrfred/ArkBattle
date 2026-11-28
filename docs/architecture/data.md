@@ -76,7 +76,7 @@ Content 的 `common/actions/timing.ts` 中 `fromFrames` 接收明确的作者帧
 
 Content 明确 [Classification](capability.md#classification) 的单位类别、职业／子职业及固定标签，并从资料读取可配置的组织与战斗筛选标签。角色的 mainPower／subPower 合并为 `groupTags`，以首次出现顺序去重；敌人的 enemyTags／levelType 规范为 filterTags／rank。标签必须是非空字符串，转换保留大小写；跨类别通用标签读取归 [content/common/tags.ts](../../src/content/common/tags.ts)。
 
-预置单位从角色资料读取所需属性、组织标签，具体分类、受选类别及改格规则由其 Content 声明。原表的 `alias` 和 `hidden` 留在关卡配置里，由关卡接入处选择开场创建项与后续触发逻辑，见[关卡装配](content.md#关卡装配)。资料中的 TOKEN／TRAP 不进入八职业，subProfession 不按原始字符串直接透传；Rune／模组提供的额外职业与组织标签预处理尚未接入。
+预置单位从角色资料读取所需属性、组织标签，具体分类、受选类别及改格规则由其 Content 声明。原表的 `alias` 和 `hidden` 留在关卡配置里，由关卡接入处选择开场创建项与后续触发逻辑，见[关卡装配](content.md#关卡装配)。资料中的 TOKEN／TRAP 不进入八职业，职业与子职业均按 [Classification](capability.md#classification) 的命名规则声明，不按原始字符串直接透传；Rune／模组提供的额外职业与组织标签预处理尚未接入。
 
 组装 Core 属性 Definition 时，Content 或已有工厂显式提供 [Attribute](attribute.md) 的 default/min/max。hpRecoveryPerSec 保持 HP／秒，绑定到 Vitality.recoverySpeed.default。自然 SP 速率保持 SP／秒。基础攻击间隔乘 Tick 率后保留连续值。
 

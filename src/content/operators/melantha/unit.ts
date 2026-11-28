@@ -44,8 +44,8 @@ export function create(parameters: Parameters) {
         classification: {
             type: "OPERATOR",
             side: "ALLY",
-            profession: "WARRIOR",
-            subProfession: "FEARLESS",
+            profession: "GUARD",
+            subProfession: "DREADNOUGHT",
             extraProfessions: [],
             groupTags,
         },

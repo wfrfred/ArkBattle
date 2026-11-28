@@ -38,7 +38,9 @@ Definition 由 Content 或调用方组装，可以调用已有工厂静态绑定
 
 Classification 按需装配，Definition 保存静态分类资料，配对的 State 为空。Content 明确单位类别：OPERATOR、SUMMON、DEVICE 或 ENEMY；它们不建立 Unit 的行为继承，也不自动赋予 Capability。公共字段只有 side，其他事实按类别限定，所有静态数组显式提供。
 
-OPERATOR 保存 groupTags、八职业之一、对应 subProfession 及 extraProfessions；合法职业与子职业配对由 professions 表确定，子职业使用闭合的大写标识。SUMMON 保存 groupTags，没有八职业，可复用子职业或明确为 null；DEVICE 保存 groupTags 与 filterTags，没有职业及子职业；ENEMY 保存 filterTags 与 NORMAL／ELITE／BOSS 级别。召唤物复用 EXECUTOR 不使其成为 SPECIAL 干员，额外职业也不改写基础职业与子职业。
+OPERATOR 保存 groupTags、八职业之一、对应 subProfession 及 extraProfessions；合法职业与子职业配对由 professions 表确定，两者使用闭合的大写标识。SUMMON 保存 groupTags，没有八职业，可复用子职业或明确为 null；DEVICE 保存 groupTags 与 filterTags，没有职业及子职业；ENEMY 保存 filterTags 与 NORMAL／ELITE／BOSS 级别。召唤物复用 EXECUTOR 不使其成为 SPECIALIST 干员，额外职业也不改写基础职业与子职业。
+
+职业与子职业标识采用英服正式名称的大写形式，词间使用下划线；尚无英服正式名称的新分支暂用规范化的原表 ID，正式名称发布后迁移标识，不保留旧别名，也不引入运行时国际化。当前仅 SUPPORTIVE_RANGER 属于此临时命名情形。MEDIC 可同时是职业与子职业标识，由所属配对字段区分，不另造名称。命名依据见[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)。
 
 类别、阵营与创建方式分别独立：ALLY／ENEMY／NEUTRAL 不决定单位类别，部署、调度或召唤操作也不自动改分类。原生依据见[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)及[我方 Enemy 召唤物](../research/cases/32-leithanien-summons-blocking-and-movement.md)；明确游戏类别、单一 Capability 与空 State 是项目组织选择，不复刻原生 Character／Token／Trap 类链。
 

@@ -33,8 +33,8 @@ test("CLASSIFICATION-01: unit category does not determine side or hostility", ()
             type: "OPERATOR",
             side: "ENEMY",
             groupTags: [],
-            profession: "WARRIOR",
-            subProfession: "FEARLESS",
+            profession: "GUARD",
+            subProfession: "DREADNOUGHT",
             extraProfessions: [],
         }),
         creation("neutral-device", {
@@ -74,8 +74,8 @@ test("CLASSIFICATION-02: filter and group tags are distinct facts available to t
             type: "OPERATOR",
             side: "ALLY",
             groupTags: ["rhodes"],
-            profession: "TANK",
-            subProfession: "UNYIELD",
+            profession: "DEFENDER",
+            subProfession: "JUGGERNAUT",
             extraProfessions: [],
         }),
         creation("tagged-device", {
@@ -114,15 +114,15 @@ test("CLASSIFICATION-03: extra professions and a summon's reused subprofession d
             type: "OPERATOR",
             side: "ALLY",
             groupTags: [],
-            profession: "WARRIOR",
-            subProfession: "FEARLESS",
+            profession: "GUARD",
+            subProfession: "DREADNOUGHT",
             extraProfessions: ["CASTER"],
         }),
         creation("executor-operator", {
             type: "OPERATOR",
             side: "ALLY",
             groupTags: [],
-            profession: "SPECIAL",
+            profession: "SPECIALIST",
             subProfession: "EXECUTOR",
             extraProfessions: [],
         }),
@@ -151,16 +151,16 @@ test("CLASSIFICATION-03: extra professions and a summon's reused subprofession d
     const boss = get(state, 3);
     const device = get(state, 4);
 
-    assert.equal(matchesProfession(profession, ["WARRIOR"], false), true);
-    assert.equal(matchesSubProfession(profession, ["FEARLESS"]), true);
+    assert.equal(matchesProfession(profession, ["GUARD"], false), true);
+    assert.equal(matchesSubProfession(profession, ["DREADNOUGHT"]), true);
     assert.equal(matchesProfession(profession, ["CASTER"], false), false);
     assert.equal(matchesProfession(profession, ["CASTER"], true), true);
-    assert.equal(matchesProfession(executor, ["SPECIAL"], false), true);
+    assert.equal(matchesProfession(executor, ["SPECIALIST"], false), true);
     assert.equal(matchesSubProfession(executor, ["EXECUTOR"]), true);
     assert.equal(matchesSubProfession(summon, ["EXECUTOR"]), true);
-    assert.equal(matchesProfession(summon, ["SPECIAL"], true), false);
+    assert.equal(matchesProfession(summon, ["SPECIALIST"], true), false);
     assert.equal(matchesProfession(boss, ["CASTER"], true), false);
-    assert.equal(matchesProfession(device, ["WARRIOR"], true), false);
+    assert.equal(matchesProfession(device, ["GUARD"], true), false);
     assert.equal(matchesSubProfession(boss, ["EXECUTOR"]), false);
     assert.equal(matchesSubProfession(device, ["EXECUTOR"]), false);
     assert.equal(matchesRank(boss, ["NORMAL", "BOSS"]), true);

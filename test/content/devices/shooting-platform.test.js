@@ -19,7 +19,7 @@ function passenger(id = 10, tile = first, rule = blocker.ground) {
     return initialize({
         id, position: Tile.center(tile), initial: { occupancy: { tile, direction: null } }, definition: {
             id: "passenger", hooks: Hooks.empty(), occupancy: { slot: "OCCUPANT" }, presence: {},
-            classification: { type: "OPERATOR", side: "ALLY", profession: "WARRIOR", subProfession: "FEARLESS", extraProfessions: [], groupTags: [] }, vitality: vitality(100),
+            classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] }, vitality: vitality(100),
             blocker: { calculateOffset, rule, capacity: 1, restrictions: [{ id: "opposing-side", group: null, value: sides("ENEMY") }] },
         },
     });

@@ -24,6 +24,12 @@
 
 类型、掩码和职业的完整字段／常量见[身份证据](../evidence/unit-classification-20261114/identity/README.md)；EnemyData 布局和攻击方式读取见[消费者证据](../evidence/unit-classification-20261114/inventory/README.md)。本表说明已证实的差别，不要求项目复制原生类层次或全部枚举。
 
+### 1.1 职业与子职业的原始标识和显示名称（2026-11-29）
+
+国服 `uniequip_table.json` 的 `subProfDict` 提供分支 ID 与显示名称，`subProfToProfDict` 提供所属职业掩码；按原始分支 ID 与 2026-11-16 英文客户端镜像对齐，72 个实际职业分支中 71 个具有对应英文名称和一致的职业掩码，仅 `supportiveranger` 未命中该英文快照。原始 ID 与本地化文字不是同一事实，例如 `fearless` 对应 Dreadnought，`unyield` 对应 Juggernaut，`counsellor` 对应 Strategist。职业原始标识和英文描述也分别核对，例如 PIONEER 对应 Vanguard；英文 Medic 同时作为职业和 `physician` 分支的显示名，不表示二者是同一分类字段。
+
+完整名称对应、固定来源指纹、原文路径及复跑入口见[职业本地化补证](../evidence/profession-localization-20261129/README.md)。匹配只覆盖这两个资料快照，不推断分支行为或英文名称以后是否改变。
+
 ## 2. 实际内容能区分这些事实
 
 ### 2.1 我方 Enemy 与 Token 类型掩码
