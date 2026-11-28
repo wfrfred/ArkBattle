@@ -1,49 +1,37 @@
-import { record as object } from "./json.js";
+import { denseArray, nonemptyString, record, type JsonObject } from "./json.js";
 
 export interface PrefabExtraction {
     readonly prefabKey: string;
-    readonly components: readonly Record<string, unknown>[];
-    readonly objects: ReadonlyMap<string, Record<string, unknown>>;
+    readonly components: readonly JsonObject[];
+    readonly objects: ReadonlyMap<string, JsonObject>;
 }
 
 export function parsePrefabExtraction(value: unknown): PrefabExtraction {
-    const source = object(value, "prefab extraction");
-    if (typeof source.prefabKey !== "string" || source.prefabKey.length === 0) {
-        throw new TypeError("prefab extraction prefabKey must be nonempty");
-    }
-    if (!Array.isArray(source.components)) {
-        throw new TypeError("prefab components must be an array");
-    }
+    const source = record(value, "prefab extraction");
+    const prefabKey = nonemptyString(source.prefabKey, "prefab extraction prefabKey");
+    const components: JsonObject[] = [];
+    const objects = new Map<string, JsonObject>();
 
-    const components: Record<string, unknown>[] = [];
-    const objects = new Map<string, Record<string, unknown>>();
-
-    for (let index = 0; index < source.components.length; index++) {
-        if (!Object.hasOwn(source.components, index)) {
-            throw new TypeError("prefab components must be dense");
-        }
-
-        const component = object(source.components[index], `prefab component ${index}`);
-        const fields = object(component.fields, `prefab component ${index} fields`);
+    for (const [index, value] of denseArray(source.components, "prefab components").entries()) {
+        const component = record(value, `prefab component ${index}`);
+        const fields = record(component.fields, `prefab component ${index} fields`);
         components.push(fields);
 
         if (component.object !== undefined) {
-            const record = object(component.object, `prefab component ${index} object`);
-            if (typeof record.id !== "string" || record.id.length === 0 || objects.has(record.id)) {
+            const object = record(component.object, `prefab component ${index} object`);
+            const id = nonemptyString(object.id, `prefab component ${index} object id`);
+            if (objects.has(id)) {
                 throw new TypeError(`invalid prefab component object id at index ${index}`);
             }
 
-            objects.set(record.id, fields);
+            objects.set(id, fields);
         }
     }
 
-    return { prefabKey: source.prefabKey, components, objects };
+    return { prefabKey, components, objects };
 }
 
-export function getPrefabComponent(
-    source: PrefabExtraction,
-    field: string,
-): Record<string, unknown> {
+export function getPrefabComponent(source: PrefabExtraction, field: string): JsonObject {
     const matches = source.components.filter((value) => Object.hasOwn(value, field));
     if (matches.length !== 1) {
         throw new TypeError(`${source.prefabKey} requires one component with ${field}`);

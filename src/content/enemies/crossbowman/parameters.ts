@@ -10,7 +10,7 @@ import {
 
 export const enemyId = "enemy_1003_ncbow";
 
-export function resolve(raw: unknown, configuration: Configuration) {
+export function resolve(configuration: Configuration, raw: unknown) {
     const { id, layers } = selectEnemyLayers(
         raw,
         configuration.level,

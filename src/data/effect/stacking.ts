@@ -1,3 +1,5 @@
+import { record } from "../json.js";
+
 const overrideTypes = { DEFAULT: 0, STACK: 1, UNIQUE: 2, EXTEND: 3, EXTEND_TIME: 4 } as const;
 
 export type BuffOverrideType = keyof typeof overrideTypes;
@@ -31,11 +33,7 @@ function stackLimit(value: unknown, name: string): number {
 }
 
 export function parseBuffStacking(value: unknown): BuffStacking {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError("buff stacking must be an object");
-    }
-
-    const source = value as Record<string, unknown>;
+    const source = record(value, "buff stacking");
     const refreshRemainingTimeWhenStackMax = source.refreshRemainingTimeWhenStackMax;
     const clearAllStackCntWhenTimeUp = source.clearAllStackCntWhenTimeUp;
     const takeSnapshotWhenExtend = source.takeSnapshotWhenExtend;

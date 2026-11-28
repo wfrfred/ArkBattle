@@ -1,8 +1,12 @@
-import type { Ref } from "../../core/common/ref.js";
-import { Vec2 } from "../../core/common/vector.js";
-import { appendEvents, type State as BattleState, type Result } from "../../core/battle/index.js";
-import * as units from "../../core/unit/index.js";
-import type { Unit } from "../../core/unit/index.js";
+import type { Ref } from "../../../core/common/ref.js";
+import { Vec2 } from "../../../core/common/vector.js";
+import {
+    appendEvents,
+    type State as BattleState,
+    type Result,
+} from "../../../core/battle/index.js";
+import * as units from "../../../core/unit/index.js";
+import type { Unit } from "../../../core/unit/index.js";
 
 import {
     ref,
@@ -15,12 +19,12 @@ import {
     type ExecutionCallback,
     type Definition as ActionDefinition,
     type Period,
-} from "../../core/unit/capability/action/index.js";
-import * as actions from "../../core/unit/capability/action/index.js";
+} from "../../../core/unit/capability/action/index.js";
+import * as actions from "../../../core/unit/capability/action/index.js";
 import * as timing from "./timing.js";
 import type { Timing, Sample as TimingSample } from "./timing.js";
-import type { ApplyWay } from "../../core/battle/resource/damage.js";
-import { hasFacing, fromVector, turn } from "../../core/unit/capability/facing/index.js";
+import type { ApplyWay } from "../../../core/battle/resource/damage.js";
+import { hasFacing, fromVector, turn } from "../../../core/unit/capability/facing/index.js";
 
 export interface Definition<
     P extends object = object,

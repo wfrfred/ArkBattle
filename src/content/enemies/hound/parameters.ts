@@ -9,7 +9,7 @@ import {
 
 export const enemyId = "enemy_1000_gopro";
 
-export function resolve(raw: unknown, configuration: Configuration) {
+export function resolve(configuration: Configuration, raw: unknown) {
     const { id, layers } = selectEnemyLayers(
         raw,
         configuration.level,

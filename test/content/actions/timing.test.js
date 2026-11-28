@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseAttackTiming } from "../../../dist/content/actions/timing.js";
+import { fromFrames } from "../../../dist/content/common/actions/timing.js";
 
 const timing = JSON.parse(readFileSync(
     new URL("../../fixtures/arknights/action_timing.json", import.meta.url),
@@ -10,7 +10,7 @@ const timing = JSON.parse(readFileSync(
 ));
 
 test("authored attack timing preserves the beginning segment, unlimited scaling and fractional ticks", () => {
-    assert.deepEqual(parseAttackTiming(timing.melantha), {
+    assert.deepEqual(fromFrames(timing.melantha), {
         type: "ATTACK_SPEED",
         beginTicks: 15,
         durationTicks: 30,
@@ -18,7 +18,7 @@ test("authored attack timing preserves the beginning segment, unlimited scaling 
         minScale: 0,
         maxScale: null,
     });
-    assert.deepEqual(parseAttackTiming({ ...timing.melantha, authoredSpeed: 2 }), {
+    assert.deepEqual(fromFrames({ ...timing.melantha, authoredSpeed: 2 }), {
         type: "ATTACK_SPEED",
         beginTicks: 7.5,
         durationTicks: 15,

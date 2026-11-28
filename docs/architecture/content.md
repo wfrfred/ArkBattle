@@ -12,9 +12,11 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ## 内容目录与共享规则
 
+具体内容按所属业务组织，共享程序按功能组织。关卡装配提供可以独立调用的地图、路线、调度和预置装配程序，标准关卡只是一种组合方式；调用者可选择路线终点、开场预置和本场效果。普通实体不依赖特定玩法。模式专属装备、盟约等行为也可由外部 Meta 使用 Core 和 Content 接口提供，不要求 ArkBattle 识别该模式的资料或规则。
+
 ### 单位内容的归属
 
-`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。跨单位共享的攻击、弹道和地形程序放在对应的 `actions/`、`projectiles/` 和 `terrain/`。[Classification](capability.md#classification)
+`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，例如 `operators/ling/summons/dragon.ts` 和 `operators/kaltsit/summons/mon3tr.ts`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。跨类别共享的程序按功能放在 `content/common/`，当前包括 `actions/` 和 `projectiles/`；仅供同一类别复用的养成、能力装配和索敌留在该类别内。[Classification](capability.md#classification)
 
 具体单位按实际职责拆分文件。单个召唤物的实现可写在一个文件，内容较多时可继续按这些职责拆分。
 
@@ -33,11 +35,11 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并独立配置 maxEp、元素损伤回复速率、抗性和爆发回复速度。当前普通干员容量为 1000，猎狗和弩手依传入位阶配置普通单位 1000、BOSS 2000 的容量。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
-Content 共享的是可选工厂。`content/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。共享工厂按产出的 Definition 归类。`content/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。返回 Skill Definition 的共享工厂归 `content/skills/`。共用规则用普通函数组合，具体数值读取规范化数据。
+Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。`content/common/actions/output.ts` 提供可复用的常见攻击输出程序，不另建 Action。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
 攻击工厂负责时序、目标锁定与释放，显式提供 `select`、`output` 和 `applyWay`，不解释声明式输出列表。弹药行动工厂要求明确提供每次输出消耗的 `ammoPerAction`。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
-猎狗和弩手各自通过 `resolve(raw, configuration)` 选择敌人等级及关卡覆写，拒绝不支持的 Prefab、非 WALK 运动方式、眩晕免疫或零被阻挡体积，再由 `create(parameters)` 组装 Unit Definition。转向、避让宽度、路点策略和出生延迟取已确认的固定配置，攻时由各自的 Action 声明，场景不需要传入这些固定数据。两者复用近战阻挡者索敌，以及攻击停步与登场面向 Hook。弩手近远程独立冷却与主行动互斥属于其内容政策，场景负责选择内容和波次。[敌人数据接入](data.md#敌人静态资料) · [共用敌人索敌](../../src/content/enemies/targeting.ts) · [共用敌人 Hook](../../src/content/enemies/hook.ts)
+猎狗和弩手各自通过 `resolve(configuration, raw)` 选择敌人等级及关卡覆写，拒绝不支持的 Prefab、非 WALK 运动方式、眩晕免疫或零被阻挡体积，再由 `create(parameters)` 组装 Unit Definition。转向、避让宽度、路点策略和出生延迟取已确认的固定配置，攻时由各自的 Action 声明，场景不需要传入这些固定数据。两者复用近战阻挡者索敌，以及攻击停步与登场面向 Hook。弩手近远程独立冷却与主行动互斥属于其内容政策，场景负责选择内容和波次。[敌人数据接入](data.md#敌人静态资料) · [共用敌人索敌](../../src/content/enemies/targeting.ts) · [共用敌人 Hook](../../src/content/enemies/hook.ts)
 
 Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速与连续基础攻击间隔归 Action Capability，每个 Action 显式选择 ATTACK_SPEED 或 FIXED 周期。当前普通攻击直接使用所属 Action 声明的已确认时序，共享程序处理缩放、开始预算和分段等待。玫兰莎与泥岩复用普通近战索敌规则及已共同采用的能力配置工厂。玫兰莎的首次／续轮起手由其持久 Action 状态组织，不由 Core 保存动画状态，详细时序见 [Action](action.md#8-普通攻击释放-hook-与移动)。
 

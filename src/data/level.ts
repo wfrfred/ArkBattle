@@ -1,8 +1,8 @@
 import { assertNonnegativeSafeInteger, assertSafeInteger } from "../core/common/assert.js";
 import type { TilePosition } from "../core/geometry/coordinate.js";
-import { denseArray, record } from "./json.js";
+import { denseArray, record, type JsonObject } from "./json.js";
 
-export function parseLevel(value: unknown): Readonly<Record<string, unknown>> {
+export function parseLevel(value: unknown): JsonObject {
     return record(value, "level");
 }
 

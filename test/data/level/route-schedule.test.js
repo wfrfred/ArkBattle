@@ -184,7 +184,7 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
     }, (reference) => {
         const record = records.find(({ Key }) => Key === reference.id);
         const { notCountInTotal, lifePointLoss, delayToBornTicks } =
-            (reference.id === enemy ? resolveCrossbowman : resolveHound)(record, reference);
+            (reference.id === enemy ? resolveCrossbowman : resolveHound)(reference, record);
         return { definition, notCountInTotal, lifePointLoss, delayToBornTicks };
     }, 7);
     const spawns = compiled.schedule.waves[0].fragments[0].entries;

@@ -3,9 +3,10 @@ import {
     assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
     assertPositiveNumber,
-} from "../../core/common/assert.js";
-import { roundToEven } from "../../core/common/math.js";
-import { TICKS_PER_SECOND } from "../../core/tick.js";
+} from "../../../core/common/assert.js";
+import { roundToEven } from "../../../core/common/math.js";
+import { TICKS_PER_SECOND } from "../../../core/tick.js";
+import { record } from "../../../data/json.js";
 
 export interface FixedTiming {
     readonly type: "FIXED";
@@ -133,12 +134,8 @@ export function release(current: Sample, startedAtTick: number, tick: number): S
           };
 }
 
-export function parseAttackTiming(value: unknown): AttackSpeedTiming {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError("attack timing must be an object");
-    }
-
-    const source = value as Record<string, unknown>;
+export function fromFrames(value: unknown): AttackSpeedTiming {
+    const source = record(value, "attack timing");
     const framesPerSecond = source.framesPerSecond;
     const beginFrames = source.beginFrames;
     const durationFrames = source.durationFrames;

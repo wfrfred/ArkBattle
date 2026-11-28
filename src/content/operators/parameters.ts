@@ -8,8 +8,8 @@ import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
 import { parseRange } from "../../data/range.js";
 import { parseArknightsSkillLevel } from "../../data/skill/operator.js";
-import { record } from "../../data/json.js";
-import type { Table, Tables } from "../../data/tables.js";
+import { record, type JsonObject } from "../../data/json.js";
+import type { Tables } from "../../data/tables.js";
 import type { Configuration, SkillSelection } from "./configuration.js";
 
 export interface Attributes {
@@ -230,7 +230,11 @@ function readPotential(value: unknown): Partial<Attributes> {
     return attributes;
 }
 
-export function growth(character: Table, ranges: Table, configuration: Configuration): Growth {
+export function growth(
+    character: JsonObject,
+    ranges: JsonObject,
+    configuration: Configuration,
+): Growth {
     assertNonnegativeSafeInteger(configuration.elite, "operator elite");
     assertPositiveSafeInteger(configuration.level, "operator level");
     assertPositiveSafeInteger(configuration.potential, "operator potential");
@@ -269,7 +273,7 @@ export function growth(character: Table, ranges: Table, configuration: Configura
     };
 }
 
-export function resolveTrust(favor: Table, trust: number): TrustFrame {
+export function resolveTrust(favor: JsonObject, trust: number): TrustFrame {
     for (const value of array(favor.favorFrames, "favor frames")) {
         const frame = record(value, "favor frame");
         const { percent, battlePhase, favorPoint } = record(frame.data, "favor frame data");
@@ -340,7 +344,7 @@ export function resolveAttributes(
 }
 
 export function selectSkill(
-    character: Table,
+    character: JsonObject,
     tables: Pick<Tables, "skills" | "ranges">,
     configuration: Configuration & SkillSelection,
 ) {
@@ -456,10 +460,13 @@ export function selectModule(
     };
 }
 
-function selectCandidate(candidates: unknown, configuration: Configuration): Table | undefined {
+function selectCandidate(
+    candidates: unknown,
+    configuration: Configuration,
+): JsonObject | undefined {
     let selected:
         | {
-              readonly data: Table;
+              readonly data: JsonObject;
               readonly condition: Unlock;
               readonly rank: number;
           }
@@ -492,7 +499,7 @@ function selectCandidate(candidates: unknown, configuration: Configuration): Tab
     return selected?.data;
 }
 
-function readTalent(candidate: Table): Talent {
+function readTalent(candidate: JsonObject): Talent {
     return {
         key: text(candidate.prefabKey, "talent prefab key"),
         blackboard: parseBlackboard(candidate.blackboard, "talent blackboard", {
@@ -502,7 +509,7 @@ function readTalent(candidate: Table): Talent {
     };
 }
 
-function ordinaryPart(value: unknown, target: "TRAIT" | "TALENT"): Table | undefined {
+function ordinaryPart(value: unknown, target: "TRAIT" | "TALENT"): JsonObject | undefined {
     const part = record(value, "module part");
 
     return part.isToken === true ||
@@ -514,7 +521,7 @@ function ordinaryPart(value: unknown, target: "TRAIT" | "TALENT"): Table | undef
 }
 
 export function selectTalents(
-    character: Table,
+    character: JsonObject,
     configuration: Configuration,
     module: ModuleStage | null,
 ): readonly Talent[] {

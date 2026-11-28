@@ -78,9 +78,9 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 ## 8. 普通攻击、释放 Hook 与移动
 
-[普通攻击模板](../../src/content/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。首次 onTick 先发布开始进度，再调用可选 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
+[普通攻击模板](../../src/content/common/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。首次 onTick 先发布开始进度，再调用可选 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
-时序程序归 Content，只消费静态业务参数，不把 Animator、Spine 或渲染状态引入 Core。FIXED 使用明确的前摇与恢复 Tick；ATTACK_SPEED 使用起手段、主段长度、主段内释放位置与缩放范围，作者帧换算归 [timing.ts](../../src/content/actions/timing.ts)。
+时序程序归 Content，只消费静态业务参数，不把 Animator、Spine 或渲染状态引入 Core。FIXED 使用明确的前摇与恢复 Tick；ATTACK_SPEED 使用起手段、主段长度、主段内释放位置与缩放范围，作者帧换算归 [timing.ts](../../src/content/common/actions/timing.ts)。
 
 设宿主有效普通攻击周期为 T、起手段长为 B、主段长为 L，缩放量为 `a = clamp(T / (B + L), minScale, maxScale)`，无上限时只限制下限。T独立读取宿主属性，不以本 Action 的 FIXED 冷却代替。开始时缓存动作预算 `(B + L) × a`；起手段的等待进入后固定，进入后续主段时可以用最新周期重新求释放时间。已经进入的等待与释放截止时间不随后来的改速重新缩放，冷却仍按自身契约更新。
 
@@ -98,7 +98,7 @@ beforeRelease 返回继续或中断及恢复时长；released 表示已到达成
 
 afterOutput 只在对应执行仍 ACTIVE 时进入，不是无条件清理回调；它自身也可取消执行或结束技能。回调后重新读取同一身份，避免重复完成。已经发生的输出、耗弹与后继责任由具体内容的消费时序决定。
 
-[弹药行动组合器](../../src/content/actions/ammo.ts)在启动时采样 AMMO Activation Ref，并在自己的 afterOutput 消费及检查该轮弹药；旧攻击不能消费后来激活的弹药。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
+[弹药行动组合器](../../src/content/common/actions/ammo.ts)在启动时采样 AMMO Activation Ref，并在自己的 afterOutput 消费及检查该轮弹药；旧攻击不能消费后来激活的弹药。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
 
 Locomotion 的移动许可独立判断当前状态；敌人可登记 casting 限制。Action 字段发布不自动维护 Blocking，改变阻挡资格的内容须显式复核关系。
 

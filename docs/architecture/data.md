@@ -42,21 +42,21 @@ Effect 的重复施加、启用竞争、接收免疫／抵抗和生命周期关�
 
 当前具体干员和敌人的已确认固定时序，猎狗与弩手的固定运动配置，以及整理箱与射击台的固定改格规则，均由对应 Content 声明；Prefab 与动画证据不再作为每次构造的输入。只转换模拟需要的时间和关联，纯画面与音效资料不要求进入战斗输入。
 
-Content 的 `actions/timing.ts` 中 `parseAttackTiming` 接收明确的作者帧率、起手／主段长度、释放帧、原始播放速率及缩放边界，换算为连续 Tick；负下限规范为零、负上限为无限制。转换不预先取整、不读取运行时攻速。当前具体 Action 直接使用依据该换算得到的固定时序；共享攻击程序将该时序与运行时单位属性组合，在实际攻击开始和等待进入时采样，见 [Action](action.md#8-普通攻击释放-hook-与移动)。
+Content 的 `common/actions/timing.ts` 中 `fromFrames` 接收明确的作者帧率、起手／主段长度、释放帧、原始播放速率及缩放边界，换算为连续 Tick；负下限规范为零、负上限为无限制。转换不预先取整、不读取运行时攻速。当前具体 Action 直接使用依据该换算得到的固定时序；共享攻击程序将该时序与运行时单位属性组合，在实际攻击开始和等待进入时采样，见 [Action](action.md#8-普通攻击释放-hook-与移动)。
 
 固定时序的依据是已提取的默认模型参数及其 Prefab／动画映射证据，不提供全量 Prefab／Spine 解码器，也不把标称事件时间称为官方实测释放帧。皮肤、特殊 Ability 和热更新未由这项转换自动覆盖。
 
 ## 干员静态资料
 
-完整原表来自 `assets/arknights-game-data` 子模块固定的数据版本。使用完整表时先运行 `git submodule update --init --depth 1 assets/arknights-game-data`，再用 `data/load.ts` 的 `loadTables()` 读取 `zh_CN/gamedata/excel` 并把结果交给干员的 `resolve(configuration, tables)`。解析结果可分别交给 `create(parameters)` 和 `createCard(parameters)`，后者复用已解析的部署费用和再部署时间。同一份加载结果可用于多个干员。测试使用 `fromTables()` 接入原表摘录。[原表加载](../../src/data/load.ts) · [原表关联](../research/cases/06-talent-lifecycle-and-model.md#干员跨表绑定2026-11-21)
+完整原表来自 `assets/arknights-game-data` 子模块固定的数据版本。使用完整表时先运行 `git submodule update --init --depth 1 assets/arknights-game-data`，再用 `data/load.ts` 的 `loadTables()` 读取 `zh_CN/gamedata/excel` 并把结果交给干员的 `resolve(configuration, tables)`。解析结果可分别交给 `create(parameters)` 和 `createCard(parameters)`，后者复用已解析的部署费用和再部署时间。同一份加载结果可用于多个干员。已持有合法原表对象的调用者（包括测试夹具）直接组合 `Tables`。[原表加载](../../src/data/load.ts) · [原表关联](../research/cases/06-talent-lifecycle-and-model.md#干员跨表绑定2026-11-21)
 
-`tables.ts` 定义原表的 `Tables`。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用常规养成、范围和技能读取，也可以直接读专属机制需要的字段。信赖从同一数据版本的 `favor_table.json` 选择，普攻固定时序由各自的 Action 定义，取自默认模型的动画证据。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
+`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用常规养成、范围和技能读取，也可以直接读专属机制需要的字段。信赖从同一数据版本的 `favor_table.json` 选择，普攻固定时序由各自的 Action 定义，取自默认模型的动画证据。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
 
 常规养成按配置读取所选精英阶段、已获得的潜能、信赖、所选技能等级及模组阶段。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
 
 ## 敌人静态资料
 
-猎狗和弩手各自的 `resolve(raw, configuration)` 接收按关卡 ID 找到的敌人数据库条目。`data/enemy-database.ts` 提供 `selectEnemyLayers` 与 `mergeDefinedFields`：标有 `m_defined` 的字段和属性按等级 0、指定等级、关卡覆写的顺序合并；选择结果的 `layers` 保留完整原始层，包括 `skills`、`talentBlackboard` 和 `spData`，由需要这些数据的内容读取。内容解析器复用普通战斗属性和出生事实的读取，分别提供其 `create(parameters)` 所需参数和出生配置所需的 `notCountInTotal`、`lifePointLoss`、`delayToBornTicks`。[原始敌人资料](../../src/data/enemy-database.ts) · [猎狗参数](../../src/content/enemies/hound/parameters.ts) · [弩手参数](../../src/content/enemies/crossbowman/parameters.ts)
+猎狗和弩手各自的 `resolve(configuration, raw)` 接收按关卡 ID 找到的敌人数据库条目。`data/enemy-database.ts` 提供 `selectEnemyLayers` 与 `mergeDefinedFields`：标有 `m_defined` 的字段和属性按等级 0、指定等级、关卡覆写的顺序合并；选择结果的 `layers` 保留完整原始层，包括 `skills`、`talentBlackboard` 和 `spData`，由需要这些数据的内容读取。内容解析器复用普通战斗属性和出生事实的读取，分别提供其 `create(parameters)` 所需参数和出生配置所需的 `notCountInTotal`、`lifePointLoss`、`delayToBornTicks`。[原始敌人资料](../../src/data/enemy-database.ts) · [猎狗参数](../../src/content/enemies/hound/parameters.ts) · [弩手参数](../../src/content/enemies/crossbowman/parameters.ts)
 
 猎狗和弩手校验最终 `prefabKey` 为各自已实现的普通模型且运动方式为 WALK；不把任意替换 Prefab 自动视作已支持内容。两者的 Prefab 原始转向系数 8、最大转向力 10（分别除以 Tick 率及其平方）、避让半宽 0.20000000298023224、alwaysCheckCurrentPoint=false、出生延迟 0 直接取已确认的固定配置。命中圆半径 0.2 仍是项目模型近似，不是由避让半宽推导出的原生命中体。弩手弹箭速度为 10 格／秒，到达后停止延迟为 0，依据实际 `projectile_crossbow` 运动组件和停止配置；不再由场景传入自定义弹速。[猎狗 Prefab 摘录](../../test/fixtures/arknights/prefab_enemy_1000_gopro.json) · [弩手 Prefab 摘录](../../test/fixtures/arknights/prefab_enemy_1003_ncbow.json) · [路点策略依据](../research/cases/13-route-and-movement-timing.md) · [弩箭配置证据](../research/evidence/projectile-boundaries-20261021/examples/REPORT.md#1-actual-ordinary-crossbowman---locked-projectile) · [停止延迟证据](../research/evidence/projectile-stop-20261021/delay/REPORT.md#crossbow-control)
 

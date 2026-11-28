@@ -1,17 +1,17 @@
-import type { State as BattleState } from "../../core/battle/state.js";
-import type { Ref } from "../../core/common/ref.js";
-import * as units from "../../core/unit/index.js";
-import type { Execution } from "../../core/unit/capability/action/index.js";
-import { resolveAttack, type Offense } from "../../core/unit/capability/offense/index.js";
-import { hasVitality } from "../../core/unit/capability/vitality/index.js";
+import type { State as BattleState } from "../../../core/battle/state.js";
+import type { Ref } from "../../../core/common/ref.js";
+import * as units from "../../../core/unit/index.js";
+import type { Execution } from "../../../core/unit/capability/action/index.js";
+import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
+import { hasVitality } from "../../../core/unit/capability/vitality/index.js";
 import {
     applyDamage,
     calculateDamage,
     type Request as DamageRequest,
-} from "../../core/battle/resource/hp/damage/index.js";
+} from "../../../core/battle/resource/hp/damage/index.js";
 import type { State as AttackState } from "./attack.js";
 
-export function normalMeleeOutput(
+export function normalMelee(
     battle: BattleState,
     host: Ref<units.Unit & Offense>,
     self: Execution<AttackState>,

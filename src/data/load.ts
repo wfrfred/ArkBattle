@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { fromTables, type Tables } from "./tables.js";
+import { record } from "./json.js";
+import type { Tables } from "./tables.js";
 import { parseLevel } from "./level.js";
 import { parseEnemyDatabase } from "./enemy-database.js";
 
@@ -19,7 +20,14 @@ export async function loadTables(excel = new URL("excel/", gamedata)): Promise<T
         readJson(new URL("favor_table.json", excel)),
     ]);
 
-    return fromTables({ characters, skills, ranges, equipment, battleEquipment, favor });
+    return {
+        characters: record(characters, "character table"),
+        skills: record(skills, "skill table"),
+        ranges: record(ranges, "range table"),
+        equipment: record(equipment, "equipment table"),
+        battleEquipment: record(battleEquipment, "battle equipment table"),
+        favor: record(favor, "favor table"),
+    };
 }
 
 export async function loadEnemyDatabase(

@@ -1,23 +1,10 @@
-import { record } from "./json.js";
-
-export type Table = Readonly<Record<string, unknown>>;
+import type { JsonObject } from "./json.js";
 
 export interface Tables {
-    readonly characters: Table;
-    readonly skills: Table;
-    readonly ranges: Table;
-    readonly equipment: Table;
-    readonly battleEquipment: Table;
-    readonly favor: Table;
-}
-
-export function fromTables(tables: Readonly<Record<keyof Tables, unknown>>): Tables {
-    return {
-        characters: record(tables.characters, "character table"),
-        skills: record(tables.skills, "skill table"),
-        ranges: record(tables.ranges, "range table"),
-        equipment: record(tables.equipment, "equipment table"),
-        battleEquipment: record(tables.battleEquipment, "battle equipment table"),
-        favor: record(tables.favor, "favor table"),
-    };
+    readonly characters: JsonObject;
+    readonly skills: JsonObject;
+    readonly ranges: JsonObject;
+    readonly equipment: JsonObject;
+    readonly battleEquipment: JsonObject;
+    readonly favor: JsonObject;
 }

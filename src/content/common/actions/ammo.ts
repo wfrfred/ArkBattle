@@ -1,13 +1,13 @@
-import { assertPositiveSafeInteger } from "../../core/common/assert.js";
+import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
 
-import { ref as executionRef } from "../../core/unit/capability/action/index.js";
+import { ref as executionRef } from "../../../core/unit/capability/action/index.js";
 import {
     ref as activationRef,
     type ActivationRef,
     consume,
     check,
     type SkillCapability,
-} from "../../core/unit/capability/skill/index.js";
+} from "../../../core/unit/capability/skill/index.js";
 
 import { createWithState, type Attack, type Definition as AttackDefinition } from "./attack.js";
 
@@ -28,7 +28,7 @@ export function create<H extends object = object>(
 ): Attack<object, State, H & SkillCapability> {
     const amount = definition.ammoPerAction;
     const afterOutput = definition.afterOutput;
-    assertPositiveSafeInteger(amount, "skill attack ammunition consumption");
+    assertPositiveSafeInteger(amount, "attack ammunition consumption");
 
     return createWithState<object, State, H & SkillCapability>({
         ...definition,

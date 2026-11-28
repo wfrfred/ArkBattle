@@ -1,9 +1,11 @@
-export function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+export type JsonObject = Readonly<Record<string, unknown>>;
+
+export function record(value: unknown, name: string): JsonObject {
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
         throw new TypeError(`${name} must be an object`);
     }
 
-    return value as Readonly<Record<string, unknown>>;
+    return value as JsonObject;
 }
 
 export function denseArray(value: unknown, name: string): readonly unknown[] {

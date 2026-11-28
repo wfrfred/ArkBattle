@@ -10,7 +10,7 @@ import { resolveDefense } from "../../../dist/core/unit/capability/vitality/inde
 import { selectDamage } from "../../helpers/targeting.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { step as stepBattle } from "../../../dist/core/battle/index.js";
-import { create as createAttack } from "../../../dist/content/actions/attack.js";
+import { create as createAttack } from "../../../dist/content/common/actions/attack.js";
 import { actionCapability } from "../../helpers/actions.js";
 import { ref as unitRef } from "../../../dist/core/unit/index.js";
 import { ref as skillRef, definition as createSkillDefinition } from "../../helpers/skill.js";

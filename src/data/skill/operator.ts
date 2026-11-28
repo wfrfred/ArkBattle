@@ -1,6 +1,7 @@
 import type { Recovery, SpDefinition, Trigger } from "../../core/unit/capability/skill/index.js";
 import { secondsToTicks } from "../../core/tick.js";
 import { parseBlackboard, type BlackboardEntry } from "../blackboard.js";
+import { record } from "../json.js";
 
 export interface SkillLevel {
     readonly blackboard: readonly BlackboardEntry[];
@@ -10,14 +11,6 @@ export interface SkillLevel {
     readonly durationTicks: number | null;
     readonly prefabId: string;
     readonly rangeId: string | null;
-}
-
-function object(value: unknown, name: string): Record<string, unknown> {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError(`${name} must be an object`);
-    }
-
-    return value as Record<string, unknown>;
 }
 
 function number(value: unknown, name: string): number {
@@ -71,7 +64,7 @@ function spRecovery(value: unknown): Recovery["type"] {
 }
 
 export function parseArknightsSkillLevel(value: unknown, level: number): SkillLevel {
-    const skill = object(value, "skill record");
+    const skill = record(value, "skill record");
     if (typeof skill.skillId !== "string" || skill.skillId.length === 0) {
         throw new TypeError("skill record requires an identity");
     }
@@ -84,7 +77,7 @@ export function parseArknightsSkillLevel(value: unknown, level: number): SkillLe
         throw new RangeError(`unknown skill level ${level} for ${skill.skillId}`);
     }
 
-    const selected = object(skill.levels[level - 1], "skill level");
+    const selected = record(skill.levels[level - 1], "skill level");
     if (selected.durationType === "AMMO" || selected.durationType === 1) {
         throw new TypeError(
             "AMMO operator skills require dedicated content and are unsupported here",
@@ -98,7 +91,7 @@ export function parseArknightsSkillLevel(value: unknown, level: number): SkillLe
         throw new TypeError("unsupported skill duration mode");
     }
 
-    const sp = object(selected.spData, "skill SP data");
+    const sp = record(selected.spData, "skill SP data");
     const spCost = number(sp.spCost, "skill SP cost");
     const recovery = spRecovery(sp.spType);
     const increment = number(sp.increment, "skill SP increment");

@@ -1,4 +1,5 @@
 import { assertFiniteNumber } from "../../core/common/assert.js";
+import type { JsonObject } from "../json.js";
 
 const attributes = {
     MAX_HP: 0,
@@ -64,7 +65,7 @@ export function parseAttributeModifiers(value: unknown): readonly AttributeModif
             throw new TypeError(`invalid attribute modifier at index ${index}`);
         }
 
-        const source = entry as Record<string, unknown>;
+        const source = entry as JsonObject;
 
         for (const key of Object.keys(source)) {
             if (!fields.has(key)) {

@@ -1,7 +1,6 @@
-import { fromTables } from "../../dist/data/tables.js";
 import fixture from "../fixtures/arknights/main-mode-units.json" with { type: "json" };
 
-export const rawTables = {
+export const tables = {
     characters: fixture.characters,
     skills: fixture.skills,
     ranges: fixture.ranges,
@@ -9,5 +8,3 @@ export const rawTables = {
     battleEquipment: fixture.battleEquipment,
     favor: fixture.favor,
 };
-
-export const tables = fromTables(rawTables);

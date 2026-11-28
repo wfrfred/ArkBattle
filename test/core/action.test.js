@@ -12,7 +12,7 @@ import { attribute, vitality } from "../helpers/attribute.js";
 import { actionCapability } from "../helpers/actions.js";
 import { update } from "../../dist/core/unit/operations.js";
 import { step } from "../../dist/core/battle/runtime.js";
-import { create as attack } from "../../dist/content/actions/attack.js";
+import { create as attack } from "../../dist/content/common/actions/attack.js";
 import { damage, parameters } from "../helpers/vitality.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
 

@@ -4,6 +4,7 @@ import {
     assertPositiveSafeInteger,
     assertSafeInteger,
 } from "../../core/common/assert.js";
+import { record, type JsonObject } from "../../data/json.js";
 import type { ArknightsCharacterInstanceConfig } from "../../data/level/definition.js";
 import { parseGroupTags } from "../../data/unit/tags.js";
 
@@ -14,26 +15,18 @@ export interface Parameters {
     readonly groupTags: readonly string[];
 }
 
-function object(value: unknown, name: string): Record<string, unknown> {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError(`${name} must be an object`);
-    }
-
-    return value as Record<string, unknown>;
-}
-
 function characterPhase(
     configuration: ArknightsCharacterInstanceConfig,
     characterValue: unknown,
-): Record<string, unknown> {
-    const character = object(characterValue, "predefined character record");
+): JsonObject {
+    const character = record(characterValue, "predefined character record");
     if (!Array.isArray(character.phases)) {
         throw new TypeError("predefined character phases must be an array");
     }
 
     const phaseIndex = Number(configuration.phase.slice(-1));
 
-    return object(character.phases[phaseIndex], "predefined character phase");
+    return record(character.phases[phaseIndex], "predefined character phase");
 }
 
 export function resolveParameters(
@@ -63,8 +56,8 @@ export function resolveParameters(
     let maximumLevel = -Infinity;
 
     for (const value of phase.attributesKeyFrames) {
-        const frame = object(value, "predefined attribute keyframe");
-        const attributes = object(frame.data, "predefined keyframe attributes");
+        const frame = record(value, "predefined attribute keyframe");
+        const attributes = record(frame.data, "predefined keyframe attributes");
 
         assertPositiveSafeInteger(frame.level, "predefined keyframe level");
 

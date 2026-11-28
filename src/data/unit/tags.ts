@@ -1,10 +1,4 @@
-function record(value: unknown, name: string): Record<string, unknown> {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
-        throw new TypeError(`${name} must be an object`);
-    }
-
-    return value as Record<string, unknown>;
-}
+import { record } from "../json.js";
 
 export function parseTags(value: unknown): readonly string[] {
     if (!Array.isArray(value)) {

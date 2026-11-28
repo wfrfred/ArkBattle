@@ -1,7 +1,7 @@
 import { normalMeleeCandidates, selectNormalMeleeTarget } from "../targeting.js";
-import { normalMeleeOutput } from "../../actions/normal-melee.js";
-import { createWithState, faceTarget, type Attack } from "../../actions/attack.js";
-import type { AttackSpeedTiming } from "../../actions/timing.js";
+import * as output from "../../common/actions/output.js";
+import { createWithState, faceTarget, type Attack } from "../../common/actions/attack.js";
+import type { AttackSpeedTiming } from "../../common/actions/timing.js";
 import { setState } from "../../../core/unit/capability/action/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import type { Blocker } from "../../../core/unit/capability/blocking/index.js";
@@ -65,6 +65,6 @@ export function create({ range }: AttackParameters): Attack<State, object, Host>
                 value: selectNormalMeleeTarget(battle, self, range),
             };
         },
-        output: normalMeleeOutput,
+        output: output.normalMelee,
     });
 }

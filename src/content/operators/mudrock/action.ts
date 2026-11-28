@@ -4,14 +4,14 @@ import {
     inDefaultCategory,
     selectNormalMeleeTarget,
 } from "../targeting.js";
-import { normalMeleeOutput } from "../../actions/normal-melee.js";
-import type { AttackSpeedTiming } from "../../actions/timing.js";
+import * as output from "../../common/actions/output.js";
+import type { AttackSpeedTiming } from "../../common/actions/timing.js";
 import {
     create as createAttack,
     createWithState,
     faceTarget,
     type Attack,
-} from "../../actions/attack.js";
+} from "../../common/actions/attack.js";
 import { ref as executionRef } from "../../../core/unit/capability/action/index.js";
 import { ref as unitRef, all as allUnits, type Unit } from "../../../core/unit/index.js";
 import { type Targetable } from "../../../core/unit/capability/targetable/capability.js";
@@ -114,7 +114,7 @@ export function createNormal({
                 value: selectNormalMeleeTarget(battle, self, range),
             };
         },
-        output: normalMeleeOutput,
+        output: output.normalMelee,
     });
 }
 

@@ -6,17 +6,20 @@ import {
 } from "../../core/common/assert.js";
 import { RANKS, type Rank } from "../../core/unit/capability/classification/index.js";
 import { parseTags } from "../../data/unit/tags.js";
-import { record, nonemptyString as textValue, boolean as flag } from "../../data/json.js";
+import {
+    record,
+    nonemptyString as textValue,
+    boolean as flag,
+    type JsonObject,
+} from "../../data/json.js";
 import { mergeDefinedFields } from "../../data/enemy-database.js";
-
-type RecordData = Readonly<Record<string, unknown>>;
 
 export interface Configuration {
     readonly level: number;
     readonly overwrittenData?: unknown;
 }
 
-export function readAttributes(layers: readonly RecordData[]) {
+export function readAttributes(layers: readonly JsonObject[]) {
     return mergeDefinedFields(
         layers
             .filter((layer) => layer.attributes !== undefined)
@@ -24,7 +27,7 @@ export function readAttributes(layers: readonly RecordData[]) {
     );
 }
 
-export function readSpawnFacts(fields: RecordData) {
+export function readSpawnFacts(fields: JsonObject) {
     const notCountInTotal = fields.notCountInTotal;
     const lifePointLoss = fields.lifePointReduce === undefined ? 1 : fields.lifePointReduce;
     assertNonnegativeSafeInteger(lifePointLoss, "enemy lifePointReduce");
@@ -36,7 +39,7 @@ export function readSpawnFacts(fields: RecordData) {
     };
 }
 
-export function validateWalkingPrefab(fields: RecordData, prefabKey: string): void {
+export function validateWalkingPrefab(fields: JsonObject, prefabKey: string): void {
     if (textValue(fields.prefabKey, "enemy prefabKey") !== prefabKey) {
         throw new TypeError(`unsupported enemy prefab ${String(fields.prefabKey)}`);
     }
@@ -45,7 +48,7 @@ export function validateWalkingPrefab(fields: RecordData, prefabKey: string): vo
     }
 }
 
-export function numeric(source: RecordData, key: string, fallback?: number): number {
+export function numeric(source: JsonObject, key: string, fallback?: number): number {
     const value = source[key] ?? fallback;
     assertNonnegativeNumber(value, `enemy ${key}`);
 
@@ -62,7 +65,7 @@ function rank(value: unknown): Rank {
     throw new TypeError(`unknown enemy rank ${String(value)}`);
 }
 
-export function readCombatParameters(attributes: RecordData, fields: RecordData) {
+export function readCombatParameters(attributes: JsonObject, fields: JsonObject) {
     const maxHp = numeric(attributes, "maxHp");
     const baseAttackTime = numeric(attributes, "baseAttackTime");
     const massLevel = numeric(attributes, "massLevel", 0);

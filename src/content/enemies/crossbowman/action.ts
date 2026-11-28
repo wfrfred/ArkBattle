@@ -1,10 +1,10 @@
 import { selectBlocker } from "../targeting.js";
-import { normalMeleeOutput } from "../../actions/normal-melee.js";
+import * as output from "../../common/actions/output.js";
 import {
     create as createAttack,
     faceTarget,
     type Attack as BaseAttack,
-} from "../../actions/attack.js";
+} from "../../common/actions/attack.js";
 import * as units from "../../../core/unit/index.js";
 import { perSecondToPerTick } from "../../../core/tick.js";
 import * as projectiles from "../../../core/projectile/index.js";
@@ -37,7 +37,7 @@ export function createMelee(): Attack {
         },
         applyWay: "MELEE",
         select: selectBlocker,
-        output: normalMeleeOutput,
+        output: output.normalMelee,
     });
 }
 

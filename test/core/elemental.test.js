@@ -14,13 +14,11 @@ import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as locomotion from "../../dist/core/unit/capability/locomotion/index.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
-import { createStun } from "../../dist/core/effects/elemental/neural.js";
-import { createSpDrain } from "../../dist/core/effects/elemental/necrosis.js";
 import { silence, blockSpRecovery } from "../../dist/core/effects/control.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { elementHealing } from "../../dist/core/battle/targeting/index.js";
 import { hasTargetable } from "../../dist/core/unit/capability/targetable/capability.js";
-import { allyBursts } from "../../dist/core/effects/elemental/index.js";
+import { allyBursts, neural as neuralBurst, necrosis as necrosisBurst } from "../../dist/core/effects/elemental/index.js";
 
 const elementalReceiver = {
     id: "ep-receiver", hooks: Hooks.empty(), presence: {}, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
@@ -188,8 +186,8 @@ test("EP-03: zero recovery budgets keep installation output and independent stun
             ...elementalReceiver.elemental,
             bursts: {
                 ...elementalReceiver.elemental.bursts,
-                NEURAL: createStun({ durationTicks: 0, stunDurationTicks: 300, damage: 1000 }),
-                NECROSIS: createSpDrain({ durationTicks: 0, damagePerSecond: 100, spDrainPerSecond: 1 }),
+                NEURAL: neuralBurst.createStun({ durationTicks: 0, stunDurationTicks: 300, damage: 1000 }),
+                NECROSIS: necrosisBurst.createSpDrain({ durationTicks: 0, damagePerSecond: 100, spDrainPerSecond: 1 }),
             },
         },
     };

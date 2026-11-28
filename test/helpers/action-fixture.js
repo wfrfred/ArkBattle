@@ -11,7 +11,7 @@ import { create as createTile } from "../../dist/core/battlefield/map/tile.js";
 import { normal as normalSite } from "../../dist/content/terrain/condition.js";
 import { initialize } from "./unit.js";
 import { actionCapability } from "./actions.js";
-import { create as createAttack } from "../../dist/content/actions/attack.js";
+import { create as createAttack } from "../../dist/content/common/actions/attack.js";
 
 import { damage, parameters } from "./vitality.js";
 

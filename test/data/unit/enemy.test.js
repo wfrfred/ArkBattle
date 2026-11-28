@@ -12,7 +12,7 @@ const fixture = JSON.parse(readFileSync(
 const database = parseEnemyDatabase(fixture);
 const rawEnemy = id => database.get(id);
 const parameters = (id, level = 0, overwrittenData) =>
-    (id === "enemy_1000_gopro" ? resolveHound : resolveCrossbowman)(rawEnemy(id), { level, overwrittenData });
+    (id === "enemy_1000_gopro" ? resolveHound : resolveCrossbowman)({ level, overwrittenData }, rawEnemy(id));
 
 test("main-mode enemy levels inherit individual defined fields and apply stage overrides last", () => {
     const base = parameters("enemy_1000_gopro");
@@ -41,10 +41,10 @@ test("main-mode enemy levels inherit individual defined fields and apply stage o
     });
     assert.equal(bow.attackSpeed, 0);
     assert.throws(() => parameters("enemy_1000_gopro", 2));
-    const harmless = resolveHound(rawEnemy("enemy_1000_gopro"), {
+    const harmless = resolveHound({
         level: 1,
         overwrittenData: { lifePointReduce: { m_defined: true, m_value: 0 } },
-    });
+    }, rawEnemy("enemy_1000_gopro"));
     assert.equal(harmless.lifePointLoss, 0);
 });
 
@@ -66,7 +66,7 @@ test("enemy merging retains native skill, talent and SP data for their consumers
     assert.deepEqual(enemy.layers[1].talentBlackboard, advanced.enemyData.talentBlackboard);
     assert.deepEqual(enemy.layers[1].spData, advanced.enemyData.spData);
     assert.deepEqual(enemy.layers[2], overwrittenData);
-    const parameters = resolveHound(raw, { level: 1, overwrittenData });
+    const parameters = resolveHound({ level: 1, overwrittenData }, raw);
     assert.equal(parameters.attack, 400);
     assert.equal(parameters.maxHp, 4000);
 });

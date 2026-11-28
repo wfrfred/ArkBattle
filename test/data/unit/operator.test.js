@@ -1,7 +1,6 @@
 // Contract: [data](../../../docs/architecture/data.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromTables } from "../../../dist/data/tables.js";
 import { record } from "../../../dist/data/json.js";
 import { parseGroupTags } from "../../../dist/data/unit/tags.js";
 import { create as createMudrock } from "../../../dist/content/operators/mudrock/unit.js";
@@ -15,7 +14,7 @@ import {
     selectTalents,
     selectTrait,
 } from "../../../dist/content/operators/parameters.js";
-import { rawTables, tables } from "../../helpers/operator.js";
+import { tables } from "../../helpers/operator.js";
 
 const mudrock = "char_311_mudrok";
 const melantha = "char_208_melan";
@@ -53,20 +52,20 @@ test("operator selection uses table identity, group tags and canonical ranges", 
     assert.equal(selected.skill.id, "skchr_mudrok_2");
     assert.equal(selected.skill.level.cost, 5);
     assert.equal(blackboard(selected.skill.level.blackboard).atk_scale, 2.1);
-    assert.equal(selected.skill.level.range.length, rawTables.ranges["x-4"].grids.length);
+    assert.equal(selected.skill.level.range.length, tables.ranges["x-4"].grids.length);
     const character = {
-        ...rawTables.characters[melantha],
+        ...tables.characters[melantha],
         nationId: "laterano", groupId: "abyssal", teamId: "followers",
         subPower: [
-            ...rawTables.characters[melantha].subPower,
-            rawTables.characters[melantha].mainPower,
+            ...tables.characters[melantha].subPower,
+            tables.characters[melantha].mainPower,
         ],
     };
     assert.deepEqual(parseGroupTags(character), ["rhodes", "reserve4", "victoria"]);
 });
 
 test("operator tables retain native fields and default content ignores unselected variants", () => {
-    const character = structuredClone(rawTables.characters[mudrock]);
+    const character = structuredClone(tables.characters[mudrock]);
     character.appellation = "Mudrock";
     const candidates = character.talents[0].candidates;
     const modeTalent = structuredClone(candidates.at(-1));
@@ -75,26 +74,26 @@ test("operator tables retain native fields and default content ignores unselecte
     modeTalent.blackboard.find(entry => entry.key === "hp_ratio").value = 0.5;
     candidates.push(modeTalent);
 
-    const xBattle = structuredClone(rawTables.battleEquipment[moduleX]);
+    const xBattle = structuredClone(tables.battleEquipment[moduleX]);
     const parts = xBattle.phases[2].parts;
     const modeTrait = structuredClone(parts[0]);
     modeTrait.validInGameTag = "roguelike";
     modeTrait.overrideTraitDataBundle.candidates[0].blackboard[0].value = 0.5;
     parts.push(modeTrait);
-    const skill = structuredClone(rawTables.skills.skchr_mudrok_2);
+    const skill = structuredClone(tables.skills.skchr_mudrok_2);
     skill.levels.at(-1).durationType = "AMMO";
     const charEquip = { [mudrock]: [moduleX, moduleY] };
-    const source = fromTables({
-        ...rawTables,
-        characters: { ...rawTables.characters, [mudrock]: character },
-        skills: { ...rawTables.skills, [skill.skillId]: skill },
-        equipment: { ...rawTables.equipment, charEquip },
+    const source = {
+        ...tables,
+        characters: { ...tables.characters, [mudrock]: character },
+        skills: { ...tables.skills, [skill.skillId]: skill },
+        equipment: { ...tables.equipment, charEquip },
         battleEquipment: {
-            ...rawTables.battleEquipment,
+            ...tables.battleEquipment,
             [moduleX]: xBattle,
-            [moduleY]: { ...rawTables.battleEquipment[moduleY], phases: null },
+            [moduleY]: { ...tables.battleEquipment[moduleY], phases: null },
         },
-    });
+    };
 
     assert.equal(source.characters[mudrock].appellation, "Mudrock");
     assert.deepEqual(source.characters[mudrock].talents[0].candidates.at(-1), modeTalent);
@@ -152,10 +151,10 @@ test("selected skills enforce unlocks, mastery gates and matching data", () => {
     const mastery = select(mudrock, { ...base, skillLevel: 10 });
     assert.equal(mastery.skill.level.cost, 4);
     assert.equal(blackboard(mastery.skill.level.blackboard).atk_scale, 2.7);
-    const wrongSkill = fromTables({
-        ...rawTables,
-        skills: { ...rawTables.skills, skchr_mudrok_2: rawTables.skills["skcom_atk_up[1]"] },
-    });
+    const wrongSkill = {
+        ...tables,
+        skills: { ...tables.skills, skchr_mudrok_2: tables.skills["skcom_atk_up[1]"] },
+    };
     assert.throws(() => select(mudrock, base, wrongSkill), /does not match/);
 });
 
@@ -191,7 +190,7 @@ test("module stages use their total attributes, trust gates and potential-aware 
 });
 
 test("module data-only replacements preserve talent keys and string blackboards", () => {
-    const battle = structuredClone(rawTables.battleEquipment[moduleX]);
+    const battle = structuredClone(tables.battleEquipment[moduleX]);
     const phase = battle.phases[2];
     phase.parts[1].target = "TALENT_DATA_ONLY";
     const addition = structuredClone(phase.parts[1]);
@@ -201,19 +200,19 @@ test("module data-only replacements preserve talent keys and string blackboards"
     }];
     phase.parts.push(addition);
     const configuration = { ...base, trust: 100, module: { id: moduleX, level: 3 } };
-    const source = fromTables({
-        ...rawTables,
-        battleEquipment: { ...rawTables.battleEquipment, [moduleX]: battle },
-    });
+    const source = {
+        ...tables,
+        battleEquipment: { ...tables.battleEquipment, [moduleX]: battle },
+    };
     const selected = select(mudrock, configuration, source);
     assert.deepEqual(selected.talents.map(talent => talent.key), ["1", "2", "extra"]);
     assert.equal(selected.talents[2].blackboard[0].valueStr, "preserved");
 });
 
 test("unsupported potential formulas are rejected when selected", () => {
-    const character = structuredClone(rawTables.characters[mudrock]);
+    const character = structuredClone(tables.characters[mudrock]);
     character.potentialRanks[0].buff.attributes.attributeModifiers[0].formulaItem = "MULTIPLIER";
-    const source = fromTables({ ...rawTables, characters: { ...rawTables.characters, [mudrock]: character } });
+    const source = { ...tables, characters: { ...tables.characters, [mudrock]: character } };
     assert.equal(select(mudrock, base, source).attributes.cost, 36);
     assert.throws(() => select(mudrock, { ...base, potential: 2 }, source), /unsupported.*modifier/);
 });

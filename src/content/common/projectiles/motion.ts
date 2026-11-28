@@ -1,5 +1,5 @@
-import { Vec2 } from "../../core/common/vector.js";
-import type { WorldPosition } from "../../core/geometry/coordinate.js";
+import { Vec2 } from "../../../core/common/vector.js";
+import type { WorldPosition } from "../../../core/geometry/coordinate.js";
 
 export function towards(
     position: WorldPosition,

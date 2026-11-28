@@ -1,10 +1,8 @@
 import { assertNonnegativeSafeInteger } from "../core/common/assert.js";
-import { denseArray, nonemptyString, record } from "./json.js";
+import { denseArray, nonemptyString, record, type JsonObject } from "./json.js";
 
-type RecordData = Readonly<Record<string, unknown>>;
-
-export function parseEnemyDatabase(value: unknown): ReadonlyMap<string, RecordData> {
-    const entries = new Map<string, RecordData>();
+export function parseEnemyDatabase(value: unknown): ReadonlyMap<string, JsonObject> {
+    const entries = new Map<string, JsonObject>();
     const source = record(value, "enemy database");
 
     for (const item of denseArray(source.enemies, "enemy database enemies")) {
@@ -23,7 +21,7 @@ export function parseEnemyDatabase(value: unknown): ReadonlyMap<string, RecordDa
 export interface EnemyLayers {
     readonly id: string;
     readonly level: number;
-    readonly layers: readonly RecordData[];
+    readonly layers: readonly JsonObject[];
 }
 
 export function selectEnemyLayers(
@@ -35,7 +33,7 @@ export function selectEnemyLayers(
 
     const source = record(value, "enemy database entry");
     const id = nonemptyString(source.Key, "enemy database Key");
-    const levels = new Map<number, RecordData>();
+    const levels = new Map<number, JsonObject>();
 
     for (const item of denseArray(source.Value, "enemy database Value")) {
         const entry = record(item, "enemy level entry");
@@ -70,7 +68,7 @@ export function selectEnemyLayers(
     return { id, level, layers };
 }
 
-export function mergeDefinedFields(layers: readonly RecordData[]): RecordData {
+export function mergeDefinedFields(layers: readonly JsonObject[]): JsonObject {
     const result = new Map<string, unknown>();
 
     for (const layer of layers) {

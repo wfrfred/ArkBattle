@@ -1,15 +1,15 @@
-import type { Ref } from "../../core/common/ref.js";
-import type { State as BattleState } from "../../core/battle/index.js";
-import * as projectiles from "../../core/projectile/index.js";
+import type { Ref } from "../../../core/common/ref.js";
+import type { State as BattleState } from "../../../core/battle/index.js";
+import * as projectiles from "../../../core/projectile/index.js";
 import type {
     Definition as ProjectileDefinition,
     Projectile,
-} from "../../core/projectile/index.js";
+} from "../../../core/projectile/index.js";
 
-import { type WorldPosition } from "../../core/geometry/coordinate.js";
+import { type WorldPosition } from "../../../core/geometry/coordinate.js";
 
-import { isAlive, type Vitality } from "../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../core/unit/index.js";
+import { isAlive, type Vitality } from "../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../core/unit/index.js";
 import { towards } from "./motion.js";
 
 export interface State {

@@ -41,9 +41,9 @@ import { effectInitial } from "../helpers/effect.js";
 const fixture = JSON.parse(readFileSync(new URL('../fixtures/arknights/main-mode-units.json', import.meta.url), 'utf8'));
 const database = parseEnemyDatabase(fixture);
 const houndParameters = (level = 0, overwrittenData) =>
-  resolveHound(database.get('enemy_1000_gopro'), { level, overwrittenData });
+  resolveHound({ level, overwrittenData }, database.get('enemy_1000_gopro'));
 const crossbowman = (level = 0, overwrittenData) =>
-  resolveCrossbowman(database.get('enemy_1003_ncbow'), { level, overwrittenData });
+  resolveCrossbowman({ level, overwrittenData }, database.get('enemy_1003_ncbow'));
 
 function emptyBattle() {
   const tile = createTile({
