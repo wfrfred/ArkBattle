@@ -106,7 +106,8 @@ export function projectMap(map: BattlefieldMap): BoardMapView {
             tiles.push({
                 col,
                 row,
-                elevation: tile.state.elevation,
+                // Devices such as shooting platforms supply their own surface geometry.
+                elevation: tile.definition.initial.elevation,
                 placement: tile.state.placement,
                 terrain: terrainKind(tile.definition.terrain),
                 allowsBlocking: tile.state.allowsBlocking,

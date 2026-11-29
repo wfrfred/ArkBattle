@@ -593,6 +593,45 @@ test("ProceduralBoardSurface uses banker's rounding for half-tile elevation and 
     surface.dispose();
 });
 
+test("a shooting platform changes combat placement without rendering a second highland underneath it", async () => {
+    const { get: getTile } = await import("arkbattle/core/battlefield/map/map.js");
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { ProceduralBoardSurface } = await server.ssrLoadModule("/src/stage/board-mesh.ts");
+    const { LOWLAND_Y } = await server.ssrLoadModule("/src/stage/space.ts");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: ["char_208_melan", "char_258_podego"],
+    });
+    const battle = scenario.createInitialState();
+    const position = [3, 2];
+    const tile = getTile(battle.battlefield.map, position);
+    assert.equal(tile.definition.initial.elevation, "LOWLAND");
+    assert.equal(tile.state.elevation, "HIGHLAND");
+    assert.equal(tile.state.placement, "RANGED");
+
+    const snapshot = projectBattleSnapshot(battle, scenario.resolveLabel);
+    const ground = snapshot.map.tiles.find((tile) => tile.col === position[0] && tile.row === position[1]);
+    assert.equal(ground.elevation, "LOWLAND");
+    assert.equal(ground.placement, "RANGED");
+    const surface = new ProceduralBoardSurface();
+    try {
+        surface.sync(snapshot.map);
+        assert.equal(surface.tileTopHeight(position), LOWLAND_Y);
+    } finally {
+        surface.dispose();
+    }
+
+    const available = [...cards.all(battle)];
+    const melee = available.find((card) => card.unitDefinition.id === "char_208_melan");
+    const ranged = available.find((card) => card.unitDefinition.id === "char_258_podego");
+    const permitsPlatform = (card) => cards.positions(battle, cards.ref(card))
+        .some(([col, row]) => col === position[0] && row === position[1]);
+    assert.equal(permitsPlatform(melee), false);
+    assert.equal(permitsPlatform(ranged), true);
+});
+
 test("resolveDirectionFromProjection hits all four visible arrows even on narrow viewports where arrows are 16-19px away", async () => {
     const { resolveDirectionFromProjection } = await server.ssrLoadModule("/src/stage/pointer.ts");
 

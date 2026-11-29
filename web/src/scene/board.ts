@@ -15,6 +15,7 @@ export type MarkerKind = "START" | "END" | "TELEPORT_IN" | "TELEPORT_OUT";
 export interface TileView {
     readonly col: number;
     readonly row: number;
+    /** Physical board surface elevation, excluding separately rendered supports. */
     readonly elevation: TileElevation;
     readonly placement: TilePlacement;
     readonly terrain: TerrainKind;
