@@ -15,9 +15,9 @@ import * as vitality from "../../../../../core/unit/capability/vitality/index.js
 import { all, update, type Unit } from "../../../../../core/unit/index.js";
 import * as hits from "../../../../common/projectiles/hit.js";
 import type * as tracking from "../../../../common/projectiles/tracking.js";
-import { artsDamage } from "./damage.js";
+import { artsDamage } from "../../damage.js";
 import type { Ignition } from "./parameters.js";
-import { move } from "./projectile.js";
+import { move } from "../../../../common/projectiles/bolt.js";
 import type { Eyjafjalla } from "./unit.js";
 
 type Target = Unit & vitality.Vitality;

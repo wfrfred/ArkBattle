@@ -13,7 +13,8 @@ import {
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createWithState } from "../../../../common/actions/attack.js";
-import { candidates, type create as createNormal } from "./normal.js";
+import { candidates } from "../../attack.js";
+import type { create as createNormal } from "./normal.js";
 import { releaseVolcano } from "./projectile.js";
 import type { Parameters, Volcano } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";

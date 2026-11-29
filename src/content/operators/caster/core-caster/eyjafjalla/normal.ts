@@ -1,10 +1,10 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { ref } from "../../../../../core/unit/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
+import { hatred } from "../../../../common/targeting.js";
+import { candidates } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
 import { releaseNormal } from "./projectile.js";
 import type { Eyjafjalla } from "./unit.js";
@@ -17,17 +17,6 @@ export const normalTiming: AttackSpeedTiming = {
     minScale: 0.1,
     maxScale: 1,
 };
-
-export function candidates(battle: BattleState, self: Eyjafjalla, range: Parameters["range"]) {
-    const { direction } = self.occupancy;
-
-    return rangeDamageCandidates(battle, self, {
-        origin: self.position,
-        range: direction === null ? [] : fromTiles(range, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-}
 
 export function selectNormalTargets(
     battle: BattleState,

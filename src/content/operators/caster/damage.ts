@@ -1,9 +1,9 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
+import type { State as BattleState } from "../../../core/battle/index.js";
 import {
     applyDamage,
     calculateDamage,
     type Request,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+} from "../../../core/battle/resource/hp/damage/index.js";
 
 export function artsDamage(
     battle: BattleState,
