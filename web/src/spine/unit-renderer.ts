@@ -3,14 +3,15 @@ import type { UnitView, WorldCoord } from "../scene/index.js";
 import { TacticalUnitRenderer, type UnitRenderer } from "../stage/unit-renderer.js";
 import { ActorAnimation } from "./animation.js";
 import type { SpineCue, SpineFrame, SpineUnitFrame } from "./frame.js";
-import { loadPixiSpineRuntime, type SpineActor, type SpineRuntime } from "./pixi-runtime.js";
+import { createAueSpineRuntime } from "./aue-runtime.js";
+import type { SpineActor, SpineRuntime } from "./runtime.js";
 import { loadSpineResources, type SpineResource, type SpineResources } from "./resources.js";
 
 export interface SpineRendererOptions {
     /** Caller-hosted normalized manifest and assets; nothing is bundled by ArkBattle. */
     readonly resourceBaseUrl: string;
     /** Optional injection for hosts with their own compatible runtime. */
-    readonly loadRuntime?: typeof loadPixiSpineRuntime;
+    readonly loadRuntime?: () => SpineRuntime | Promise<SpineRuntime>;
     readonly loadResources?: typeof loadSpineResources;
 }
 
@@ -57,6 +58,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         units: readonly UnitView[],
         surfaceHeightAt: (world: WorldCoord) => number,
         dtSeconds: number,
+        camera?: THREE.Camera,
     ): void {
         if (this.runtime === null || this.resources === null) {
             this.frame = null;
@@ -64,7 +66,7 @@ export class SpineUnitRenderer implements UnitRenderer {
             return;
         }
         try {
-            this.syncSpine(units, surfaceHeightAt, dtSeconds);
+            this.syncSpine(units, surfaceHeightAt, dtSeconds, camera);
         } catch {
             // A failed optional GPU backend must never take the board down with it.
             this.clearActors();
@@ -79,6 +81,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         units: readonly UnitView[],
         surfaceHeightAt: (world: WorldCoord) => number,
         dtSeconds: number,
+        camera?: THREE.Camera,
     ): void {
         const frame = this.frame;
         this.frame = null;
@@ -188,7 +191,7 @@ export class SpineUnitRenderer implements UnitRenderer {
             }
         }
         this.shell.sync(units, surfaceHeightAt, dtSeconds);
-        this.runtime!.render();
+        this.runtime!.render(camera);
     }
 
     pickUnit(raycaster: THREE.Raycaster): string | null {
@@ -224,10 +227,10 @@ export class SpineUnitRenderer implements UnitRenderer {
             const resources = await (options.loadResources ?? loadSpineResources)(
                 options.resourceBaseUrl,
             );
-            if (this.isDisposed() || resources.runtime === undefined) {
+            if (this.isDisposed()) {
                 return;
             }
-            const runtime = await (options.loadRuntime ?? loadPixiSpineRuntime)(resources.runtime);
+            const runtime = await (options.loadRuntime ?? createAueSpineRuntime)();
             if (this.isDisposed()) {
                 runtime.dispose();
                 return;

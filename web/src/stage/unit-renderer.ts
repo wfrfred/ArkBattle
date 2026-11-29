@@ -19,6 +19,8 @@ export interface UnitRenderer {
         units: readonly UnitView[],
         surfaceHeightAt: (world: WorldCoord) => number,
         dtSeconds: number,
+        /** Camera-aware bodies may orient their meshes without owning a camera. */
+        camera?: THREE.Camera,
     ): void;
     pickUnit(raycaster: THREE.Raycaster): string | null;
     headHeightOffset(unit: UnitView): number;

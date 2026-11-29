@@ -104,6 +104,11 @@ test("standalone and integrated consumers resolve actual public package exports 
         assert.equal(existsSync(path.join(consumerModules, "arkbattle")), false);
         assert.equal(existsSync(path.join(consumerModules, "preact")), false);
         assert.equal(existsSync(path.join(consumerModules, "typescript")), false);
+        // The optional Spine entry bundles the selected AUE source, rather
+        // than requiring its private pnpm packages or a vendor checkout in
+        // an external npm-based consumer.
+        assert.equal(existsSync(path.join(consumerModules, "@aue")), false);
+        assert.equal(existsSync(path.join(consumerModules, web.name, "vendor")), false);
         writeFileSync(path.join(consumer, "package.json"), JSON.stringify({ type: "module" }));
         writeFileSync(path.join(consumer, "tsconfig.json"), JSON.stringify({
             compilerOptions: {

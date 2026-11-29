@@ -4,7 +4,7 @@
 
 - `arkbattle-web`：受控 `BoardStage`、Scene 类型、表现与拾取接口；不依赖 ArkBattle。
 - `arkbattle-web/integration`：从 ArkBattle State 和 Event 投影 Scene，并提供历史记录 Runner。使用此入口的调用者同时安装 ArkBattle。
-- `arkbattle-web/spine`：可选的 Spine 3.8 资源兼容层，依赖调用者提供的资源和浏览器运行时，复用原有棋盘、拾取和状态标记。此入口也不依赖 ArkBattle。
+- `arkbattle-web/spine`：可选的 Spine 3.8 资源兼容层，复用 AUE 的骨骼计算和 Three.js 网格绘制。读取调用者提供的资源，复用原有棋盘、拾取和状态标记。此入口也不依赖 ArkBattle。
 - `src/sandbox/`：项目内的演示调用者，不属于库的公共入口。游戏数据子模块只用于演示应用的构建。
 
 Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer 共享同一个 Three.js 实例。`@types/three` 随库声明提供；Preact 仅用于 Sandbox。
@@ -14,6 +14,7 @@ Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer
 从仓库根目录执行：
 
 ```sh
+git submodule update --init web/vendor/aue assets/arknights-game-data
 npm ci
 npm run build
 cd web
@@ -22,11 +23,11 @@ npm run check
 npm run dev
 ```
 
-完整 Sandbox 构建需要已初始化的 `assets/arknights-game-data` 子模块。仅构建公共库时，在 Core 已构建后运行 `npm run build:lib`。
+Web 构建需要已初始化的 `web/vendor/aue` 源码子模块，固定到 AUE v0.1.4。构建仅引用其 `packages/spine/src/index.js` 和 `packages/render/src/spine.js`，不安装或运行 AUE 的完整工作区，也不接入其战斗或 UI 包。完整 Sandbox 构建另外需要 `assets/arknights-game-data` 子模块；仅构建公共库时，在 Core 已构建后运行 `npm run build:lib`。
 
 ## 可选 Spine 3.8 显示
 
-本项目**不提供或分发任何游戏美术资源或 Spine 运行时**。没有资源、模型缺失、不兼容或加载失败时，仍使用默认战术示意模型。
+本项目**不提供或分发任何游戏美术资源**。Spine 计算及网格代码来自固定版本的 [Arknights Universal Engine](https://github.com/ArknightsDevs/Arknights-Universal-Engine)（GPL-3.0-or-later），随可选表现库构建；不再需要调用者提供 Pixi 或 Spine 运行时脚本。没有资源、模型缺失、不兼容或加载失败时，仍使用默认战术示意模型。当前支持 Spine 3.8 二进制 `.skel`、文本 `.atlas` 和纹理页。
 
 Sandbox 的开发和预览服务器支持以下本地目录布局（文件或符号链接均可）：
 
@@ -36,12 +37,9 @@ assets/spine/                  # 被 Git 忽略
   local-assets.json           # 可选的外部本地模型索引
   enemies.json                # 可选的外部敌人模型比例索引（仅读取 modelScale / modelScaleY）
   assets/                     # 外部 public/assets
-  runtime/
-    pixi.min.js               # 调用者提供的 Pixi 7 运行时
-    pixi-spine.js             # 调用者提供的 Pixi-Spine，须支持 Spine 3.8
 ```
 
-只读取清单登记且存在的文件，服务器将清单转换为规范化的资源索引；不走 Vite 的静态资源复制流程。模型按 `definitionId` 精确匹配。正式部署时，调用者自行托管规范化清单、资源及兼容运行时，无须修改 Core 或渲染棋盘。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`，`runtime` 为 `{ pixi, spine }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。可选 `modelScale` 和 `modelScaleY` 分别表示整体尺寸因子和纵横比例，缺失时为 1；Sandbox 只从本地敌人索引中抽取这两个视觉字段，不提供敌人原始索引或战斗数据。
+只读取清单登记且存在的文件，服务器将清单转换为规范化的资源索引；不走 Vite 的静态资源复制流程。模型按 `definitionId` 精确匹配。正式部署时，调用者自行托管规范化清单及资源，无须修改 Core 或渲染棋盘。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。可选 `modelScale` 和 `modelScaleY` 分别表示整体尺寸因子和纵横比例，缺失时为 1；Sandbox 只从本地敌人索引中抽取这两个视觉字段，不提供敌人原始索引或战斗数据。
 
 外部调用示例：
 
@@ -56,7 +54,7 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 
 使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致；弹道和特效仍走原有战术表现层。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
-Spine 资源和运行时由使用者自行准备。兼容渲染通过一个共享 Pixi 离屏图集接入 Three.js，以避免给每个单位创建 WebGL 上下文。当前图集为 2048 × 2048，每个实例有 256 × 256 的绘制区域，最多 64 个实例；超过容量的单位使用战术示意模型。参照 Stronghold 的脚点投影方式，以脚点的透视缩放等比例显示角色，保留素材原始相对大小，HUD 使用相同的投影基准。仅深度测试使用脚点处的垂直平面，避免后方高地遮切角色，同时不拉伸其二维图像。
+Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。保留既定的脚点投影、模型坐标比例和 HUD 锚点，Stage 统一管理摄像机、地形、拾取与交互。
 
 ## 视觉参数基准
 

@@ -1,6 +1,6 @@
 import type { UnitView } from "../scene/index.js";
 import type { SpineCue, SpineUnitFrame } from "./frame.js";
-import type { SpineActor } from "./pixi-runtime.js";
+import type { SpineActor } from "./runtime.js";
 import type { SpineAnimation, SpineAnimationSequence, SpineAnimations } from "./resources.js";
 
 function sequence(value: SpineAnimation | undefined): SpineAnimationSequence {

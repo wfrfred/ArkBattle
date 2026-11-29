@@ -1,4 +1,4 @@
-// Optional asset compatibility entry. No Core, Pixi or Spine bundle dependency.
+// Optional AUE-backed Spine compatibility entry, independent of Core.
 export { SpineUnitRenderer, type SpineRendererOptions } from "./spine/unit-renderer.js";
 export {
     loadSpineResources,
@@ -10,5 +10,5 @@ export {
     type SpineAnimationSequence,
     type SpineBounds,
 } from "./spine/resources.js";
-export type { SpineActor, SpineRuntime } from "./spine/pixi-runtime.js";
+export type { SpineActor, SpineRuntime } from "./spine/runtime.js";
 export type { SpineFrame, SpineUnitFrame, SpineCue, SpineCueType } from "./spine/frame.js";

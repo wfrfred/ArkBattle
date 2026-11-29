@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import * as THREE from "three";
 import { createServer } from "vite";
 import { sandboxDataPlugin } from "../sandbox-data-plugin.mjs";
+import { aueSourceResolve } from "../aue-source.mjs";
 
 const webRoot = path.resolve(new URL("..", import.meta.url).pathname);
 const repoRoot = path.resolve(webRoot, "..");
@@ -16,6 +17,7 @@ before(async () => {
         root: webRoot,
         configFile: false,
         plugins: [sandboxDataPlugin(repoRoot)],
+        resolve: aueSourceResolve(),
         ssr: {
             external: ["arkbattle", "three"],
         },

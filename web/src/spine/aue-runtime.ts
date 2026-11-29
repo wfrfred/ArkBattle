@@ -1,0 +1,378 @@
+import * as THREE from "three";
+import { readAtlas } from "@aue/spine";
+import { createFigure, spineModel, type Figure, type Model } from "@aue/figure";
+import { normalizeSpineScale, type SpineResource } from "./resources.js";
+import type { SpineActor, SpineRuntime } from "./runtime.js";
+
+// Keep the current visual baseline independent from AUE's default model scale.
+const TILE_SCALE = 1 / 320;
+
+interface ModelAsset {
+    readonly model: Model;
+    dispose(): void;
+}
+
+interface AssetEntry {
+    readonly abort: AbortController;
+    references: number;
+    asset: ModelAsset | null;
+    promise: Promise<ModelAsset>;
+}
+
+function assetKey(resource: SpineResource): string {
+    return JSON.stringify([
+        resource.skeleton,
+        resource.atlas,
+        resource.textures,
+        resource.premultipliedAlpha,
+    ]);
+}
+
+async function fetchResource(url: string, signal: AbortSignal): Promise<Response> {
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+        throw new Error(`Could not load Spine resource: ${url}`);
+    }
+    return response;
+}
+
+/** Read only atlas pages that are explicitly present in the resource manifest. */
+async function loadModel(resource: SpineResource, signal: AbortSignal): Promise<ModelAsset> {
+    const [bytes, atlasText] = await Promise.all([
+        fetchResource(resource.skeleton, signal).then((response) => response.arrayBuffer()),
+        fetchResource(resource.atlas, signal).then((response) => response.text()),
+    ]);
+    signal.throwIfAborted();
+
+    const atlasUrl = new URL(resource.atlas, typeof document === "undefined" ? undefined : document.baseURI);
+    const allowed = new Set(resource.textures.map((url) => new URL(url, atlasUrl).href));
+    const atlas = readAtlas(atlasText);
+    const pageUrls = new Map<string, string>();
+    for (const page of atlas.pages) {
+        const url = new URL(page.name, atlasUrl).href;
+        if (!allowed.has(url)) {
+            throw new Error(`Unlisted Spine atlas page: ${page.name}`);
+        }
+        if (!Number.isFinite(page.width) || !Number.isFinite(page.height) || page.width <= 0 || page.height <= 0) {
+            throw new Error(`Invalid Spine atlas page size: ${page.name}`);
+        }
+        pageUrls.set(page.name, url);
+    }
+    if (pageUrls.size === 0) {
+        throw new Error("Spine atlas has no pages");
+    }
+
+    const textures = new Map<string, THREE.Texture>();
+    const bitmaps: ImageBitmap[] = [];
+    const dispose = () => {
+        for (const texture of textures.values()) {
+            texture.dispose();
+        }
+        for (const bitmap of bitmaps) {
+            bitmap.close();
+        }
+        textures.clear();
+        bitmaps.length = 0;
+    };
+
+    try {
+        for (const [name, url] of pageUrls) {
+            const blob = await fetchResource(url, signal).then((response) => response.blob());
+            // Preserve the stored pixels, including RGB in a premultiplied atlas.
+            const bitmap = await createImageBitmap(blob, {
+                imageOrientation: "none",
+                premultiplyAlpha: "none",
+                colorSpaceConversion: "none",
+            });
+            bitmaps.push(bitmap);
+            signal.throwIfAborted();
+            textures.set(name, new THREE.Texture(bitmap));
+        }
+        const model = spineModel(new Uint8Array(bytes), atlasText, textures, resource.premultipliedAlpha);
+        return { model, dispose };
+    } catch (error) {
+        dispose();
+        throw error;
+    }
+}
+
+/** A valid foot-centred sort bound, independent of the current attack pose. */
+function updateBounds(geometry: THREE.BufferGeometry): number | undefined {
+    const position = geometry.getAttribute("position");
+    let radius = 0;
+    let top = -Infinity;
+    for (let i = 0; i < position.count; i += 1) {
+        const x = position.getX(i);
+        const y = position.getY(i);
+        const z = position.getZ(i);
+        const length = Math.hypot(x, y, z);
+        if (!Number.isFinite(length)) {
+            throw new Error("Invalid Spine pose geometry");
+        }
+        radius = Math.max(radius, length);
+        top = Math.max(top, y);
+    }
+    geometry.boundingSphere ??= new THREE.Sphere();
+    geometry.boundingSphere.radius = radius;
+    return Number.isFinite(top) ? Math.max(0, top) : undefined;
+}
+
+/**
+ * AUE's shader's light/dark colors are shared by all slots of a draw batch.
+ * Fade the final source contribution, rather than rewriting skeleton slot colors.
+ */
+function opacityUniform(material: THREE.ShaderMaterial): THREE.IUniform<number> {
+    const uniform = { value: 1 };
+    material.uniforms.arkbattleOpacity = uniform;
+    // Straight-alpha blend modes already multiply by alpha. Premultiplied,
+    // multiply and screen modes also need the RGB source contribution faded.
+    const rgb = material.blendSrc === THREE.SrcAlphaFactor ? "" : "gl_FragColor.rgb *= arkbattleOpacity;";
+    const end = material.fragmentShader.lastIndexOf("}");
+    material.fragmentShader =
+        "uniform float arkbattleOpacity;\n" + material.fragmentShader.slice(0, end) +
+        `\n  gl_FragColor.a *= arkbattleOpacity;\n  ${rgb}\n}`;
+    material.needsUpdate = true;
+    return uniform;
+}
+
+class AueActor implements SpineActor {
+    readonly object = new THREE.Group();
+    readonly headHeight: number;
+    private readonly figure: Figure;
+    private readonly names: ReadonlySet<string>;
+    private readonly uniforms = new Map<THREE.ShaderMaterial, THREE.IUniform<number>>();
+    private readonly rotation = new THREE.Quaternion();
+    private clip = "";
+    private loop = true;
+    private clock = 0;
+    private timeScale = 1;
+    private mirror = false;
+    private opacity = 1;
+    private dirty = true;
+    private disposed = false;
+
+    constructor(
+        model: Model,
+        resource: SpineResource,
+        private readonly release: () => void,
+    ) {
+        const scaleX = normalizeSpineScale(resource.modelScale, "base") ?? 1;
+        const scaleY = scaleX * (normalizeSpineScale(resource.modelScaleY, "vertical") ?? 1);
+        this.figure = createFigure({ ...model, scale: [scaleX, scaleY] }, TILE_SCALE);
+        this.names = new Set(this.figure.animations);
+
+        try {
+            const idle = resource.animations.idle;
+            const name = typeof idle === "string" ? idle : (idle?.idle ?? idle?.loop ?? idle?.begin);
+            if (name !== undefined && this.names.has(name)) {
+                this.clip = name;
+            }
+            const top = this.updatePose();
+            const fallback = resource.bounds === undefined ? 380 : resource.bounds.y + resource.bounds.height;
+            this.headHeight = top ?? Math.max(0, fallback * TILE_SCALE * scaleY);
+            this.object.add(this.figure.object);
+        } catch (error) {
+            this.figure.dispose();
+            throw error;
+        }
+    }
+
+    animationDuration(name: string): number | undefined {
+        return this.names.has(name) ? this.figure.duration(name) : undefined;
+    }
+
+    play(name: string, loop: boolean, timeScale = 1, startAtSeconds = 0): boolean {
+        if (this.disposed || !this.names.has(name)) {
+            return false;
+        }
+        this.clip = name;
+        this.loop = loop;
+        this.timeScale = Number.isFinite(timeScale) ? Math.max(0, timeScale) : 1;
+        this.clock = Number.isFinite(startAtSeconds) ? Math.max(0, startAtSeconds) : 0;
+        this.dirty = true;
+        return true;
+    }
+
+    advance(seconds: number): void {
+        if (!this.disposed && seconds > 0 && Number.isFinite(seconds) && this.timeScale > 0) {
+            this.clock += seconds * this.timeScale;
+            this.dirty = true;
+        }
+    }
+
+    setFacing(mirror: boolean): void {
+        if (this.mirror !== mirror && !this.disposed) {
+            this.mirror = mirror;
+            this.dirty = true;
+        }
+    }
+
+    setVisible(visible: boolean): void {
+        if (!this.disposed) {
+            this.object.visible = visible;
+        }
+    }
+
+    setOpacity(opacity: number): void {
+        if (!this.disposed) {
+            this.opacity = Number.isFinite(opacity) ? THREE.MathUtils.clamp(opacity, 0, 1) : 1;
+            for (const uniform of this.uniforms.values()) {
+                uniform.value = this.opacity;
+            }
+        }
+    }
+
+    private updatePose(): number | undefined {
+        this.figure.show(this.clip, this.clock, this.loop, this.mirror);
+        for (const material of this.figure.object.material) {
+            let uniform = this.uniforms.get(material);
+            if (uniform === undefined) {
+                uniform = opacityUniform(material);
+                this.uniforms.set(material, uniform);
+            }
+            uniform.value = this.opacity;
+        }
+        this.dirty = false;
+        return updateBounds(this.figure.object.geometry);
+    }
+
+    prepareFrame(cameraRotation?: THREE.Quaternion): void {
+        if (this.disposed || !this.object.visible) {
+            return;
+        }
+        if (cameraRotation !== undefined) {
+            // The figure is a screen-facing plane; its depth shader still uses the
+            // upright pole at the feet. Respect a caller-owned parent transform.
+            this.object.getWorldQuaternion(this.rotation).invert().multiply(cameraRotation);
+            this.figure.object.quaternion.copy(this.rotation);
+        }
+        if (this.dirty) {
+            this.updatePose();
+        }
+    }
+
+    dispose(): void {
+        if (this.disposed) {
+            return;
+        }
+        this.disposed = true;
+        this.object.removeFromParent();
+        this.object.remove(this.figure.object);
+        try {
+            this.figure.dispose();
+            this.uniforms.clear();
+        } finally {
+            this.release();
+        }
+    }
+}
+
+class AueRuntime implements SpineRuntime {
+    private readonly actors = new Set<AueActor>();
+    private readonly assets = new Map<string, AssetEntry>();
+    private readonly cameraRotation = new THREE.Quaternion();
+    private disposed = false;
+
+    private requireActive(): void {
+        if (this.disposed) {
+            throw new Error("Spine runtime is disposed");
+        }
+    }
+
+    private acquire(resource: SpineResource): {
+        readonly promise: Promise<ModelAsset>;
+        release(): void;
+    } {
+        const key = assetKey(resource);
+        let entry = this.assets.get(key);
+        if (entry === undefined) {
+            const abort = new AbortController();
+            const created: AssetEntry = {
+                abort,
+                references: 0,
+                asset: null,
+                promise: loadModel(resource, abort.signal),
+            };
+            created.promise = created.promise.then((asset) => {
+                if (this.disposed || created.references === 0) {
+                    asset.dispose();
+                    throw new Error("Spine resource no longer needed");
+                }
+                created.asset = asset;
+                return asset;
+            });
+            entry = created;
+            this.assets.set(key, entry);
+        }
+
+        const current = entry;
+        current.references += 1;
+        let released = false;
+        return {
+            promise: current.promise,
+            release: () => {
+                if (released) {
+                    return;
+                }
+                released = true;
+                if (--current.references === 0) {
+                    if (this.assets.get(key) === current) {
+                        this.assets.delete(key);
+                    }
+                    current.abort.abort();
+                    current.asset?.dispose();
+                    current.asset = null;
+                }
+            },
+        };
+    }
+
+    async create(resource: SpineResource): Promise<SpineActor> {
+        this.requireActive();
+        const lease = this.acquire(resource);
+        try {
+            const asset = await lease.promise;
+            this.requireActive();
+            const actor: AueActor = new AueActor(asset.model, resource, () => {
+                this.actors.delete(actor);
+                lease.release();
+            });
+            this.actors.add(actor);
+            return actor;
+        } catch (error) {
+            lease.release();
+            throw error;
+        }
+    }
+
+    render(camera?: THREE.Camera): void {
+        if (this.disposed) {
+            return;
+        }
+        const rotation = camera?.getWorldQuaternion(this.cameraRotation);
+        for (const actor of this.actors) {
+            actor.prepareFrame(rotation);
+        }
+    }
+
+    dispose(): void {
+        if (this.disposed) {
+            return;
+        }
+        this.disposed = true;
+        for (const actor of this.actors) {
+            actor.dispose();
+        }
+        for (const entry of this.assets.values()) {
+            entry.abort.abort();
+            entry.asset?.dispose();
+            entry.asset = null;
+        }
+        this.assets.clear();
+    }
+}
+
+/** The optional direct-mesh backend; no Pixi runtime, canvas or fixed atlas. */
+export function createAueSpineRuntime(): SpineRuntime {
+    return new AueRuntime();
+}

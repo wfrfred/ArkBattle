@@ -8,7 +8,6 @@ const types = {
     ".skel": "application/octet-stream",
     ".atlas": "text/plain; charset=utf-8",
     ".png": "image/png",
-    ".js": "text/javascript; charset=utf-8",
 };
 
 function record(value) {
@@ -167,23 +166,6 @@ function localModel(root, value, localGroups, files) {
     );
 }
 
-function runtimeFiles(spineRoot, files) {
-    const root = directory(path.join(spineRoot, "runtime"));
-    if (!root) {
-        return undefined;
-    }
-    const scripts = ["pixi.min.js", "pixi-spine.js"];
-    if (scripts.some((name) => fileWithin(root, name) === undefined)) {
-        return undefined;
-    }
-    const [pixi, spine] = scripts.map((relative) => {
-        const url = `runtime/${relative}`;
-        files.set(url, { url, root, relative, contentType: types[".js"] });
-        return url;
-    });
-    return { pixi, spine };
-}
-
 /**
  * Normalize only skeleton, atlas, texture, animation and model-scale metadata from the
  * supplied local manifests. No resource is copied and unrelated data is excluded.
@@ -223,11 +205,9 @@ export function createLocalSpineAssets(spineRoot) {
             }
         }
     }
-    const runtime = runtimeFiles(spineRoot, files);
     return {
         manifest: {
             units: Object.fromEntries(units),
-            ...(runtime ? { runtime } : {}),
         },
         files,
     };

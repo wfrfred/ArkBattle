@@ -3,6 +3,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { createServer } from "vite";
 import { sandboxDataPlugin } from "../sandbox-data-plugin.mjs";
+import { aueSourceResolve } from "../aue-source.mjs";
 import { appendEvents, defineEvent, emitEvent } from "arkbattle/core/battle/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import * as units from "arkbattle/core/unit/index.js";
@@ -21,6 +22,7 @@ before(async () => {
         root: webRoot,
         configFile: false,
         plugins: [sandboxDataPlugin(path.resolve(webRoot, ".."))],
+        resolve: aueSourceResolve(),
         ssr: { external: ["arkbattle", "three"] },
         optimizeDeps: { noDiscovery: true },
         server: { middlewareMode: true, hmr: false, ws: false },

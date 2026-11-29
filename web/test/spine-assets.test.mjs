@@ -99,7 +99,7 @@ test("missing and partial local Spine resources leave the optional manifest unav
     }
 });
 
-test("local Spine normalization and serving only include complete manifest-listed models and the two runtime bundles", async () => {
+test("local Spine normalization and serving only include complete manifest-listed models", async () => {
     const root = mkdtempSync(path.join(os.tmpdir(), "ark-spine-fixture-"));
     try {
         const front = model(root, "spine/op/char-fixture/front", {
@@ -206,11 +206,8 @@ test("local Spine normalization and serving only include complete manifest-liste
             "local/spine/token/token-fixture/skeleton.skel",
         );
         assert.equal(source.manifest.units["token-fixture"].front.modelScale, undefined);
-        assert.deepEqual(source.manifest.runtime, {
-            pixi: "runtime/pixi.min.js",
-            spine: "runtime/pixi-spine.js",
-        });
-        assert.equal(source.files.size, 14);
+        assert.equal("runtime" in source.manifest, false);
+        assert.equal(source.files.size, 12);
         const middleware = createSpineAssetMiddleware(root);
         const manifest = await request(middleware, `${SPINE_ASSET_PREFIX}manifest.json`);
         assert.equal(manifest.status, 200);
@@ -219,15 +216,17 @@ test("local Spine normalization and serving only include complete manifest-liste
         assert.equal(atlas.status, 200);
         assert.equal(atlas.body, "fixture");
         assert.equal(atlas.headers["Content-Type"], "text/plain; charset=utf-8");
-        const runtime = await request(
+        const skeleton = await request(
             middleware,
-            SPINE_ASSET_PREFIX + source.manifest.runtime.pixi,
+            SPINE_ASSET_PREFIX + char.front.skeleton,
             "HEAD",
         );
-        assert.equal(runtime.status, 200);
-        assert.equal(runtime.body, "");
+        assert.equal(skeleton.status, 200);
+        assert.equal(skeleton.body, "");
         for (const relative of [
             "spine/unlisted.skel",
+            "runtime/pixi.min.js",
+            "runtime/pixi-spine.js",
             "runtime/unlisted.js",
             "spine/escape/skeleton.skel",
             "../outside.skel",
@@ -331,10 +330,7 @@ test("external Spine manifest loader resolves complete exact-ID resources relati
             },
         },
     });
-    assert.deepEqual(resources.runtime, {
-        pixi: base + "runtime/pixi.min.js",
-        spine: base + "runtime/pixi-spine.js",
-    });
+    assert.equal("runtime" in resources, false);
     for (const id of ["missing", "Fixture", "incomplete", "escaped", "unsafe"]) {
         assert.equal(resources.resolve(id), undefined);
     }
@@ -343,7 +339,6 @@ test("external Spine manifest loader resolves complete exact-ID resources relati
         async () => new Response(null, { status: 404 }),
     );
     assert.equal(unavailable.resolve("fixture"), undefined);
-    assert.equal(unavailable.runtime, undefined);
     const failed = await loadSpineResources(base, async () => {
         throw new Error("offline");
     });

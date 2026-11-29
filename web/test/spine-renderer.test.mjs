@@ -123,19 +123,16 @@ function ray(x = 0) {
     return new THREE.Raycaster(new THREE.Vector3(x, 3, 0), new THREE.Vector3(0, -1, 0));
 }
 
-test("optional Spine renderer retains tactical picking with missing runtime or missing unit art", async () => {
-    let runtimeCalls = 0;
+test("optional Spine renderer retains tactical picking with missing art or failed model", async () => {
+    const emptyRuntime = fakeRuntime();
     const fallback = new SpineUnitRenderer({
         resourceBaseUrl: "unused",
         loadResources: async () => ({ resolve: () => undefined }),
-        loadRuntime: async () => {
-            runtimeCalls++;
-            return fakeRuntime();
-        },
+        loadRuntime: () => emptyRuntime,
     });
     await flush();
     frame(fallback, [unit()], 0);
-    assert.equal(runtimeCalls, 0);
+    assert.equal(emptyRuntime.actors.length, 0);
     assert.equal(fallback.pickUnit(ray()), "u:1");
     fallback.dispose();
 
@@ -143,7 +140,6 @@ test("optional Spine renderer retains tactical picking with missing runtime or m
     const renderer = new SpineUnitRenderer({
         resourceBaseUrl: "unused",
         loadResources: async () => ({
-            runtime: { pixi: "p", spine: "s" },
             resolve: (id) =>
                 id === "bad" ? { front: { ...resource, skeleton: "bad.skel" } } : undefined,
         }),
@@ -164,7 +160,6 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     const renderer = new SpineUnitRenderer({
         resourceBaseUrl: "unused",
         loadResources: async () => ({
-            runtime: { pixi: "p", spine: "s" },
             resolve: (id) =>
                 id === "model"
                     ? { front: resource }

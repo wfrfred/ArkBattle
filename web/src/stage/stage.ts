@@ -120,6 +120,7 @@ export class BoardStage {
             scene.units,
             (world) => this.surface.surfaceHeightAt(world),
             dtSeconds,
+            this.camera.camera,
         );
         this.overlays.sync(
             scene.overlay,

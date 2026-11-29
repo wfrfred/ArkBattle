@@ -47,7 +47,6 @@ export interface SpineUnitResources {
 
 export interface SpineResources {
     resolve(definitionId: string): SpineUnitResources | undefined;
-    readonly runtime?: { readonly pixi: string; readonly spine: string };
 }
 
 const animationRoles = [
@@ -220,13 +219,7 @@ export async function loadSpineResources(
             const back = resource(base, variants?.back);
             units.set(id, { front, ...(back === undefined ? {} : { back }) });
         }
-        const runtime = record(manifest?.runtime);
-        const pixi = resourceUrl(base, runtime?.pixi);
-        const spine = resourceUrl(base, runtime?.spine);
-        return {
-            resolve: (id) => units.get(id),
-            ...(pixi !== undefined && spine !== undefined ? { runtime: { pixi, spine } } : {}),
-        };
+        return { resolve: (id) => units.get(id) };
     } catch {
         return emptyResources;
     }
