@@ -21,6 +21,8 @@
         "prebench": "npm run build",
         "bench": "node --expose-gc bench/run.mjs",
         "bench:check": "npm run build && node --expose-gc --test bench/bench.test.mjs",
+        "bench:collections": "node --expose-gc bench/collections/run.mjs",
+        "bench:collections:check": "node --test bench/collections/*.test.mjs",
         "typecheck": "tsc -p tsconfig.json --noEmit",
         "lint": "eslint src --max-warnings=0",
         "lint:fix": "eslint src --fix --max-warnings=0",
