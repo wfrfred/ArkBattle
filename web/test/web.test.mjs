@@ -160,6 +160,8 @@ test("BattleRunner preserves history on ineffective deploy/skill commands, forks
 
 test("projection preserves deployDirection/horizontalFacing, emits neutral '0' for zero damage, and handles real combat", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { defineEvent, emitEvent } = await import("arkbattle/core/battle/index.js");
+    const { attackStarted } = await import("arkbattle/content/common/actions/event.js");
     const { BattleRunner, projectBattleSnapshot, extractSceneEvents } = await import(
         "arkbattle-web/integration"
     );
@@ -222,6 +224,14 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     };
     const zeroFloat = extractSceneEvents(zeroEventState).find((e) => e.type === "FLOATING_TEXT");
     assert.equal(zeroFloat?.text, "0");
+
+    // Tactical rendering does not consume attack-start or unknown Content cues yet.
+    const attackingState = emitEvent(zeroEventState, attackStarted, {
+        sourceUnitId: melantha.ref.id,
+        targetUnitId: melantha.ref.id,
+    });
+    const withUnknownContent = emitEvent(attackingState, defineEvent("test/unknown-cue"), {});
+    assert.deepEqual(extractSceneEvents(withUnknownContent), extractSceneEvents(zeroEventState));
 
     const prevSnap = projectBattleSnapshot(runner.previousState(), scenario.resolveLabel);
     const currSnap = projectBattleSnapshot(runner.currentState(), scenario.resolveLabel);

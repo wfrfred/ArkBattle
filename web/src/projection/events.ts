@@ -126,7 +126,7 @@ function appendEvent(
             break;
         }
 
-        case "ATTACK_STARTED":
+        case "CONTENT":
         case "ACTION_FINISHED":
         case "ACTION_CANCELLED":
         case "SKILL_ENDED":
