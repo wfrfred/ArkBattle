@@ -84,6 +84,8 @@ Skill 通知包括 SP 回复／支付／修改、耗弹／普通补弹和激活�
 
 常规调度由 trigger 决定。advance 调度 AUTO 与尚未成功发动的 PASSIVE，entered 尝试 PASSIVE。手动、自动和被动入口都用宿主的 Skill Ref 调用 `activate`。发动时读取宿主当前的 Skill 并调用它的程序。Content 可以直接调用 `activate` 显式发动任意触发类型的技能。PASSIVE 始终只允许成功发动一次。
 
+`canActivate(battle, reference, parameters)` 是给定当前 State 的纯资格查询，使用与 `activate` 相同的宿主、身份、占槽、PASSIVE 历史、限制、accepts、门槛与支付检查；本次 Parameters 也遵守相同的校验规则。不调用本轮 initialize、不支付、不创建 Activation、不派发 Hook 或输出 Event。其结果不决定调度触发类型：手动按钮还须检查 MANUAL。UI 可以用该查询显示当前可用态，但它不预测下一 Tick 的回复／限制变化；实际命令仍在执行时由 Core 完整校验。
+
 发动先检查宿主、占槽、限制、accepts、本次门槛与足额支付；拒绝不初始化、不支付。通过后调用本轮 initialize 一次，构造 Duration，再一次发布扣费、Activation 与已成功激活的标记，登记本轮 Activation 对宿主 Unit 的 Lifetime 依赖。随后记录启动表现、派发 activationStarted 和 spPaid，再重读同一身份、ACTIVE 状态及宿主生命资格，决定是否执行 onStart。零时长也先执行仍有效的 onStart，再复查到期并结束。
 
 暂时消失本身不跳过仍成立的 onStart，也不自动结束已有持续技能。启动通知可同步结束本轮；返回的 Ref 仍表示创建事实，支付与已经完成的业务不回滚。依赖本轮身份的业务在登记后执行，不能为前置判断另建本轮状态。

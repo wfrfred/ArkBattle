@@ -12,7 +12,9 @@ import { create as createSkillAttack } from "../../dist/content/common/actions/a
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { update } from "../../dist/core/unit/operations.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
-import { attribute } from "../helpers/attribute.js";
+import { lossCommitted } from "../../dist/core/unit/capability/vitality/index.js";
+import { attribute, vitality } from "../helpers/attribute.js";
+import { damage, parameters } from "../helpers/vitality.js";
 
 test("activation publishes payment before onStart and clears only the completed round before notification", () => {
     const observed = [];
@@ -146,18 +148,24 @@ test("per-call activation parameters preserve ordinary policy and still require 
     let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
     const source = units.ref(get(state, 0));
     const reference = skills.ref(source.get(state).skill);
+    assert.equal(skills.canActivate(state, reference, null), false);
     assert.equal(skills.activate(state, reference, null).value, null);
+    assert.equal(skills.canActivate(state, reference, { requirement: 4, cost: 0 }), false);
     const belowRequirement = skills.activate(state, reference, { requirement: 4, cost: 0 });
     assert.equal(belowRequirement.value, null);
     assert.equal(belowRequirement.state, state);
+    assert.equal(skills.canActivate(state, reference, { requirement: 0, cost: 4 }), false);
     const belowPayment = skills.activate(state, reference, { requirement: 0, cost: 4 });
     assert.equal(belowPayment.value, null);
     assert.equal(belowPayment.state, state);
     assert.deepEqual(payments, []);
 
+    assert.equal(skills.canActivate(state, reference, { requirement: 0, cost: 0 }), true);
+    assert.deepEqual(payments, []);
     const free = skills.activate(state, reference, { requirement: 0, cost: 0 });
     state = free.state;
     assert.notEqual(free.value, null);
+    assert.equal(skills.canActivate(state, reference, { requirement: 0, cost: 0 }), false);
     assert.equal(get(state, 0).skill.sp.value, 3);
     assert.deepEqual(payments, [[0, 3, 3]]);
     assert.equal(reference.get(state).definition, program);
@@ -166,10 +174,153 @@ test("per-call activation parameters preserve ordinary policy and still require 
     state = skills.finish(state, free.value);
     assert.equal(skills.activate(state, reference, null).value, null);
     state = skills.modify(state, source, 7, false).state;
+    assert.equal(skills.canActivate(state, reference, null), true);
     const ordinary = skills.activate(state, reference, null);
     assert.notEqual(ordinary.value, null);
     assert.equal(get(ordinary.state, 0).skill.sp.value, 3);
     assert.deepEqual(payments[1], [7, 10, 3]);
+});
+
+test("canActivate shares eligibility without initializing, paying, notifying or changing State", () => {
+    let acceptsCalls = 0;
+    let initialized = 0;
+    let started = 0;
+    let notifications = 0;
+    const ignored = { allows: () => false };
+    const other = { ...ignored };
+    const program = {
+        id: "query", sp: { initial: 8, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+        initialize: state => ({ state, value: { allowed: false } }),
+        activation: {
+            trigger: "MANUAL", ignoreRestrictions: [ignored], requirement: 8, cost: 5,
+            accepts(state, host, self) {
+                acceptsCalls++;
+                assert.equal(host.get(state).skill, self);
+                return self.state.allowed;
+            },
+            initialize() {
+                initialized++;
+                return { state: {}, duration: { type: "INFINITE" } };
+            },
+            onStart(state) {
+                started++;
+                return state;
+            },
+            onEnd(state, _host, self, reference) {
+                assert.equal(self.lifecycle, "ENDING");
+                assert.equal(skills.canActivate(state, reference, { requirement: 0, cost: 0 }), false);
+                return state;
+            },
+        },
+    };
+    const observe = id => ({ id, priority: 0, invoke(state) {
+        notifications++;
+        return { state, value: undefined };
+    } });
+    const definition = {
+        id: "operator", presence: {}, skill: { definition: program },
+        hooks: Hooks.empty().set(skills.activationStarted, observe("start")).set(skills.spPaid, observe("payment")),
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const source = units.ref(get(state, 0));
+    const reference = skills.ref(source.get(state).skill);
+    assert.equal(skills.canActivate(state, reference, null), false);
+    assert.equal(acceptsCalls, 1);
+    state = skills.setState(state, reference, { allowed: true });
+    for (const id of ["one", "two"]) {
+        state = update(state, source, skills.setRestriction("activationRestrictions", { id, group: null, value: ignored }));
+    }
+    const restricted = update(state, source, skills.setRestriction("activationRestrictions", { id: "other", group: null, value: other }));
+    assert.equal(skills.canActivate(restricted, reference, null), false);
+    assert.equal(acceptsCalls, 1, "only the exact ignored restriction is exempt, and rejection precedes accepts");
+    assert.equal(skills.canActivate(update(state, source, presence.disappear()), reference, null), false);
+    const snapshot = source.get(state);
+    const execution = state.execution;
+    const rngState = execution.rngState;
+    const events = state.events;
+    const lifetime = state.lifetime;
+
+    assert.equal(skills.canActivate(state, reference, null), true);
+    assert.equal(skills.canActivate(state, reference, null), true);
+    assert.equal(acceptsCalls, 3);
+    assert.equal(initialized, 0);
+    assert.equal(started, 0);
+    assert.equal(notifications, 0);
+    assert.equal(source.get(state), snapshot);
+    assert.equal(snapshot.skill.sp.value, 8);
+    assert.equal(snapshot.skill.activation, null);
+    assert.equal(snapshot.skill.activated, false);
+    assert.equal(state.execution, execution);
+    assert.equal(state.execution.rngState, rngState);
+    assert.equal(state.events, events);
+    assert.deepEqual(state.events, []);
+    assert.equal(state.lifetime, lifetime);
+
+    const activated = skills.activate(state, reference, null);
+    assert.notEqual(activated.value, null);
+    assert.equal(acceptsCalls, 4, "activation checks accepts once per operation");
+    assert.equal(initialized, 1);
+    assert.equal(started, 1);
+    assert.equal(notifications, 2);
+    assert.equal(source.get(activated.state).skill.sp.value, 3);
+    assert.equal(skills.canActivate(activated.state, reference, { requirement: 0, cost: 0 }), false);
+    assert.equal(acceptsCalls, 4, "an occupied activation slot rejects before accepts");
+    assert.equal(snapshot.skill.sp.value, 8, "historical state is unchanged");
+    const completed = skills.finish(activated.state, activated.value);
+    assert.equal(acceptsCalls, 4, "an ending slot is still occupied");
+    assert.equal(skills.canActivate(completed, reference, { requirement: 0, cost: 0 }), true);
+});
+
+test("canActivate follows host lifetime, absent skill definitions, no-SP and passive rules", () => {
+    const program = {
+        id: "ordinary", sp: null, initialize: state => ({ state, value: {} }),
+        activation: {
+            trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+            initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
+        },
+    };
+    const passive = { ...program, id: "passive", activation: {
+        ...program.activation, trigger: "PASSIVE",
+        initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
+    } };
+    const programs = [program, { ...program, id: "without-activation", activation: null }, passive];
+    const input = programs.map(program => ({
+        definition: { id: program.id, hooks: Hooks.empty(), vitality: vitality(10), skill: { definition: program } },
+        hooks: Hooks.empty(), initial: {}, position: [1, 1],
+    }));
+    let state = battle(input);
+    const source = units.ref(get(state, 0));
+    const reference = skills.ref(source.get(state).skill);
+    assert.equal(skills.canActivate(state, reference, null), true);
+    assert.equal(skills.canActivate(state, reference, { requirement: 1, cost: 0 }), false);
+    assert.equal(skills.canActivate(state, reference, { requirement: 0, cost: 1 }), false);
+    assert.equal(skills.canActivate(state, skills.ref(get(state, 1).skill), null), false);
+    assert.equal(get(state, 2).skill.activation, null);
+    assert.equal(get(state, 2).skill.activated, true);
+    assert.equal(skills.canActivate(state, skills.ref(get(state, 2).skill), null), false);
+
+    const observed = [];
+    state = update(state, source, units.compose(units.setHook(lossCommitted, {
+        id: "query-dead", priority: 0, invoke(state) {
+            assert.equal(source.get(state).lifecycle, "ACTIVE");
+            assert.equal(source.get(state).vitality.health.hp, 0);
+            observed.push(skills.canActivate(state, reference, null));
+            return { state, value: undefined };
+        },
+    }), units.setHook(units.removing, {
+        id: "query-ending", priority: 0, invoke(state) {
+            assert.equal(source.get(state).lifecycle, "ENDING");
+            observed.push(skills.canActivate(state, reference, null));
+            return { state, value: undefined };
+        },
+    })));
+    state = damage(state, { source: null, target: source, parameters: parameters(10, "TRUE") }).state;
+    assert.deepEqual(observed, [false, false]);
+    assert.equal(reference.get(state), undefined);
+    assert.equal(skills.canActivate(state, reference, null), false);
+    assert.equal(skills.canActivate(battle(input), reference, null), false, "same numeric unit ID is not the same identity");
+    assert.throws(() => skills.canActivate(state, reference, { requirement: -1, cost: 0 }), RangeError);
+    assert.throws(() => skills.canActivate(state, reference, { requirement: 0, cost: 0.5 }), RangeError);
 });
 
 test("cancellation during payment notification retains payment and suppresses the old onStart", () => {

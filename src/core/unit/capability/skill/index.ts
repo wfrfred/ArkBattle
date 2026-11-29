@@ -19,6 +19,7 @@ export type {
 export {
     setState,
     setActivationState,
+    canActivate,
     activate,
     finish,
     cancel,

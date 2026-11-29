@@ -107,11 +107,11 @@ export function setActivationState<A extends object>(
         : replaceUnits(battle, [replaceIn(unit, ["skill", "activation"], { ...self, state })]);
 }
 
-export function activate<S extends object, A extends object>(
+function activationCandidate<S extends object, A extends object>(
     battle: BattleState,
     reference: Ref<Skill<S, A>>,
     parameters: ActivationParameters | null,
-): Result<Ref<Activation<A>> | null> {
+) {
     if (parameters !== null) {
         assertNonnegativeSafeInteger(parameters.requirement, "skill activation SP requirement");
         assertNonnegativeSafeInteger(parameters.cost, "skill activation SP cost");
@@ -120,23 +120,23 @@ export function activate<S extends object, A extends object>(
     const source = reference.host;
     const unit = source.get(battle);
     if (unit?.lifecycle !== "ACTIVE" || (hasVitality(unit) && !isAlive(unit))) {
-        return { state: battle, value: null };
+        return null;
     }
 
     const self = reference.get(battle);
     if (self === undefined) {
-        return { state: battle, value: null };
+        return null;
     }
 
     const definition = self.definition.activation as ActivationDefinition<S, A> | null;
     if (definition === null) {
-        return { state: battle, value: null };
+        return null;
     }
     if (self.activation !== null) {
-        return { state: battle, value: null };
+        return null;
     }
     if (definition.trigger === "PASSIVE" && unit.skill.activated) {
-        return { state: battle, value: null };
+        return null;
     }
     if (
         !allows(battle, { self: unit }, unit.skill.activationRestrictions, (restriction) =>
@@ -144,15 +144,37 @@ export function activate<S extends object, A extends object>(
         ) ||
         !(definition.accepts?.(battle, source, self) ?? true)
     ) {
-        return { state: battle, value: null };
+        return null;
     }
 
     const { requirement, cost } = parameters ?? definition;
     const previousSp = self.sp;
     if ((previousSp?.value ?? 0) < requirement || (previousSp?.value ?? 0) < cost) {
+        return null;
+    }
+
+    return { source, unit, self, definition, previousSp, cost };
+}
+
+export function canActivate<S extends object, A extends object>(
+    battle: BattleState,
+    reference: Ref<Skill<S, A>>,
+    parameters: ActivationParameters | null,
+): boolean {
+    return activationCandidate(battle, reference, parameters) !== null;
+}
+
+export function activate<S extends object, A extends object>(
+    battle: BattleState,
+    reference: Ref<Skill<S, A>>,
+    parameters: ActivationParameters | null,
+): Result<Ref<Activation<A>> | null> {
+    const candidate = activationCandidate(battle, reference, parameters);
+    if (candidate === null) {
         return { state: battle, value: null };
     }
 
+    const { source, unit, self, definition, previousSp, cost } = candidate;
     const initialized = definition.initialize(battle, source, self);
     const duration = initialDuration(battle, unit, initialized.duration);
     const active = createActivation(source, battle.tick, duration, initialized.state);

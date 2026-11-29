@@ -34,6 +34,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     const units = await import("arkbattle/core/unit/index.js");
     const { BattleRunner } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
 
     const scenario = createSandboxScenario({
         squadSeed: 20261129,
@@ -121,6 +122,10 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
         (u) => u.definition.id === "char_208_melan",
     );
     assert.ok(melanthaUnit !== undefined);
+    const canActivateNow = () => selectUiSnapshot(
+        runner, scenario, `unit:${melanthaUnit.ref.id}`, null, null,
+    ).selectedUnit?.skill?.canActivate;
+    assert.equal(canActivateNow(), false);
     const revBeforeSkill = runner.timelineRevision();
     runner.enqueue({
         type: "SKILL",
@@ -158,12 +163,15 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
         runner.stepOnce();
     }
     const beforeForkLength = runner.historyLength();
+    runner.seek(boundaryCursor + 1);
+    assert.equal(canActivateNow(), true, "current-state UI eligibility follows Core after SP recovery");
     runner.seek(boundaryCursor);
     const revAtBoundary = runner.timelineRevision();
     const boundaryMelantha = [...units.all(runner.currentState())].find(
         (u) => u.definition.id === "char_208_melan",
     );
     assert.ok(boundaryMelantha.skill.sp.value < boundaryMelantha.skill.definition.activation.requirement);
+    assert.equal(canActivateNow(), false, "eligibility must not predict the next Tick's SP recovery");
     runner.enqueue({
         type: "SKILL",
         ref: units.ref(boundaryMelantha),
@@ -172,6 +180,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     const forked = runner.stepOnce();
     const afterMelantha = [...units.all(forked)].find((u) => u.definition.id === "char_208_melan");
     assert.ok(afterMelantha.skill.activation !== null, "tick-boundary SP recovery must allow skill activation");
+    assert.equal(canActivateNow(), false, "an occupied activation slot is not available");
     assert.equal(runner.historyLength(), boundaryCursor + 2);
     assert.ok(runner.historyLength() < beforeForkLength);
     assert.equal(runner.timelineRevision(), revAtBoundary + 1);

@@ -219,6 +219,7 @@ export function App() {
                                     !view.selectedUnit.skill.active && (
                                         <button
                                             class="ark-btn ark-btn-primary"
+                                            disabled={!view.selectedUnit.skill.canActivate}
                                             onClick={() => {
                                                 controller.operateSelectedSkill("ACTIVATE");
                                             }}

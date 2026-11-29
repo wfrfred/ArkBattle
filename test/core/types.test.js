@@ -185,6 +185,10 @@ publicExecution.definition;
 const forged: Ref<Unit> = { id: 0 };
 declare const exactSkill: skills.Skill<{ completed: number }, { remaining: number }>;
 const skillRef = skills.ref(exactSkill);
+skills.canActivate(battle, skillRef, null) satisfies boolean;
+skills.canActivate(battle, skillRef, { requirement: 0, cost: 0 }) satisfies boolean;
+// @ts-expect-error the qualification query also requires the complete per-call policy.
+skills.canActivate(battle, skillRef, { requirement: 0 });
 const activated = skills.activate(battle, skillRef, { requirement: 0, cost: 0 });
 if (activated.value !== null) {
     const active = activated.value.get(activated.state)!;
@@ -192,6 +196,8 @@ if (activated.value !== null) {
     skillRef.get(activated.state)!.state.completed satisfies number;
     // @ts-expect-error an Activation Ref identifies one round rather than the persistent Skill.
     skills.activate(activated.state, activated.value, null);
+    // @ts-expect-error activation eligibility queries the persistent Skill identity too.
+    skills.canActivate(activated.state, activated.value, null);
 }
 // @ts-expect-error this call must specify both the gate and the payment.
 skills.activate(battle, skillRef, { requirement: 0 });
