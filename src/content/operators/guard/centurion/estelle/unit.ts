@@ -29,6 +29,7 @@ export function create(parameters: Parameters) {
                 source,
                 range,
                 Math.max(1, resolveCapacity(source.definition.blocker, source.blocker)),
+                // The ALL range fallback uses creation order after the blocked prefix.
                 (left, right) => left.ref.id - right.ref.id,
             ),
     );

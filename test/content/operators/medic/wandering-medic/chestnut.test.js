@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/parameters.js";
 import { create } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
+import { targets } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/healing.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { get as tileAt } from "../../../../../dist/core/battlefield/map/map.js";
 import { update as changeTile } from "../../../../../dist/core/battlefield/tile.js";
@@ -26,7 +27,7 @@ const groundScale = 1.3;
 const ratio = 0.6;
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} ≠ ${expected}`);
 
-function setup(skillIndex) {
+function setup(skillIndex, highMaxEp = 5000) {
     const actor = spawn(battle(), create(resolve({...base, skillIndex}, tables)), [0,1], {
         occupancy: {tile: [0,1], direction: "RIGHT"}, facing: {direction: "RIGHT"},
     });
@@ -37,7 +38,7 @@ function setup(skillIndex) {
     const tile = [2,1];
     const field = ground.state.battlefield;
     const high = spawn({...ground.state, battlefield: changeTile(field, tile, {...tileAt(field.map, tile).state, elevation: "HIGHLAND"})},
-        ally, tile, {occupancy: {tile, direction: null}});
+        {...ally, elemental: {...ally.elemental, maxEp: attribute(highMaxEp, 1)}}, tile, {occupancy: {tile, direction: null}});
     const side = spawn(high.state, ally, [1,2], {occupancy: {tile: [1,2], direction: null}});
     return {state: side.state, medic: actor.ref, ground: ground.ref, high: high.ref, side: side.ref};
 }
@@ -66,6 +67,17 @@ function nextHeal(state, target) {
     }
     assert.fail("no healing within the next five seconds");
 }
+
+test("equal HP ratios are compared by absolute remaining EP across different maxima", () => {
+    const {state: initial, medic, ground, high} = setup(0, 1000);
+    let state = wound(initial, ground, 1000);
+    state = wound(state, high, 1000);
+    state = injure(state, ground, 3900);
+    const {range} = resolve({...base, skillIndex: 0}, tables);
+    for (const epFirst of [false, true]) {
+        assert.deepEqual(targets(state, medic.get(state), range, epFirst), [high]);
+    }
+});
 
 test("Chestnut resolves the Wandering Medic trait, ground talent and charge unlocks across promotions and module stages", () => {
     const build = overrides => resolve({...base, ...overrides}, tables);

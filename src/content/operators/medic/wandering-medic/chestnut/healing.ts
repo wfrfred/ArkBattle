@@ -51,6 +51,7 @@ export function targets(
                     )),
         );
 
+    // Healing filters compare absolute available EP, with burst targets treated as full.
     function effectiveEp(target: Unit) {
         if (!hasElemental(target)) {
             return Infinity;
