@@ -57,13 +57,12 @@ export function start<P extends object, E extends object>(
         if (action.execution !== null) {
             return null;
         }
+        if (cooldown.remaining(action.cooldown, battle.tick) > 0) {
+            return null;
+        }
         if (
             !allows(battle, { self: unit, definition: action.definition }, unit.action.restrictions)
         ) {
-            return null;
-        }
-
-        if (cooldown.remaining(action.cooldown, battle.tick) > 0) {
             return null;
         }
 

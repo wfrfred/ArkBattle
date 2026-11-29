@@ -721,3 +721,48 @@ test("release consumption precedes notification and output, and exhaustion settl
         assert.equal(activated.value.get(state), undefined);
     }
 });
+
+test("skill SP requirement and payment reject before restriction and accepts queries", () => {
+    const observed = [];
+    const program = {
+        id: "sp-gate", sp: { initial: 3, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+        initialize: state => ({ state, value: {} }),
+        activation: {
+            trigger: "MANUAL", ignoreRestrictions: [], requirement: 5, cost: 3,
+            accepts() {
+                observed.push("accepts");
+                return true;
+            },
+            initialize() {
+                observed.push("initialize");
+                return { state: {}, duration: { type: "INFINITE" } };
+            },
+        },
+    };
+    const definition = {
+        id: "operator", hooks: Hooks.empty(), skill: { definition: program },
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const source = units.ref(get(state, 0));
+    const reference = skills.ref(source.get(state).skill);
+    state = update(state, source, skills.setRestriction("activationRestrictions", {
+        id: "observe-start", group: null, value: { allows() {
+            observed.push("restriction");
+            return true;
+        } },
+    }));
+
+    for (const parameters of [null, { requirement: 0, cost: 4 }]) {
+        assert.equal(skills.canActivate(state, reference, parameters), false);
+        assert.deepEqual(skills.activate(state, reference, parameters), { state, value: null });
+    }
+    assert.deepEqual(observed, []);
+
+    const affordable = { requirement: 3, cost: 2 };
+    assert.equal(skills.canActivate(state, reference, affordable), true);
+    assert.deepEqual(observed, ["restriction", "accepts"]);
+    const started = skills.activate(state, reference, affordable);
+    assert.ok(started.value);
+    assert.equal(reference.get(started.state).sp.value, 1);
+    assert.deepEqual(observed, ["restriction", "accepts", "restriction", "accepts", "initialize"]);
+});

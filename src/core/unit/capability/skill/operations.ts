@@ -138,18 +138,18 @@ function activationCandidate<S extends object, A extends object>(
     if (definition.trigger === "PASSIVE" && unit.skill.activated) {
         return null;
     }
+
+    const { requirement, cost } = parameters ?? definition;
+    const previousSp = self.sp;
+    if ((previousSp?.value ?? 0) < requirement || (previousSp?.value ?? 0) < cost) {
+        return null;
+    }
     if (
         !allows(battle, { self: unit }, unit.skill.activationRestrictions, (restriction) =>
             definition.ignoreRestrictions.includes(restriction),
         ) ||
         !(definition.accepts?.(battle, source, self) ?? true)
     ) {
-        return null;
-    }
-
-    const { requirement, cost } = parameters ?? definition;
-    const previousSp = self.sp;
-    if ((previousSp?.value ?? 0) < requirement || (previousSp?.value ?? 0) < cost) {
         return null;
     }
 

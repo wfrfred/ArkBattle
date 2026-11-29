@@ -404,3 +404,51 @@ test("Combat advances an instantaneous action once per Tick and skips selection 
     assert.equal(selections, 1);
     assert.equal(reference.get(after).state.completed, 1);
 });
+
+test("action cooldown rejects before restrictions both before and after preparation", () => {
+    const observed = [];
+    const program = {
+        id: "cooldown-gate", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 5 },
+        initialize: state => ({ state, value: { attempts: 0 } }),
+        prepare(state, _source, self) {
+            observed.push("prepare");
+            const reference = actions.ref(self);
+            state = actions.setState(state, reference, { attempts: self.state.attempts + 1 });
+            if (self.state.attempts === 0) {
+                state = actions.resetCooldown(state, reference);
+            }
+            return { state, value: {} };
+        },
+        onTick: state => state,
+    };
+    const definition = {
+        id: "actor", hooks: Hooks.empty(), action: actionCapability(program),
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const host = units.ref(get(state, 0));
+    const reference = actions.ref(host.get(state).action.actions.get(program));
+    state = update(state, host, actions.setRestriction({
+        id: "observe-start", group: null, value: { allows() {
+            observed.push("restriction");
+            return true;
+        } },
+    }));
+
+    state = actions.resetCooldown(state, reference);
+    assert.deepEqual(actions.start(state, reference), { state, value: null });
+    assert.deepEqual(observed, []);
+
+    state = actions.clearCooldown(state, reference);
+    const rejected = actions.start(state, reference);
+    assert.equal(rejected.value, null);
+    state = rejected.state;
+    assert.equal(reference.get(state).state.attempts, 1);
+    assert.equal(reference.get(state).execution, null);
+    assert.equal(reference.get(state).cooldown.readyAtTick, state.tick + 5);
+    assert.deepEqual(observed, ["restriction", "prepare"]);
+
+    const started = actions.start({ ...state, tick: state.tick + 5 }, reference);
+    assert.ok(started.value);
+    assert.equal(reference.get(started.state).state.attempts, 2);
+    assert.deepEqual(observed, ["restriction", "prepare", "restriction", "prepare", "restriction"]);
+});
