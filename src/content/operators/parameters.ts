@@ -51,6 +51,7 @@ export type Blackboard = readonly BlackboardEntry[];
 
 export interface Talent {
     readonly key: string;
+    readonly rangeId: string | null;
     readonly blackboard: Blackboard;
 }
 
@@ -480,6 +481,8 @@ function selectCandidate(
 function readTalent(candidate: JsonObject): Talent {
     return {
         key: nonemptyString(candidate.prefabKey, "talent prefab key"),
+        rangeId:
+            candidate.rangeId == null ? null : nonemptyString(candidate.rangeId, "talent range"),
         blackboard: parseBlackboard(candidate.blackboard, "talent blackboard", {
             allowEmptyKeys: false,
             allowMissingValueStr: false,
@@ -544,26 +547,27 @@ export function selectTalents(
     return talents.filter((talent) => talent !== undefined).map(readTalent);
 }
 
-export function selectTrait(configuration: Configuration, module: ModuleStage | null): Blackboard {
-    const trait = new Map<string, Blackboard[number]>();
-
-    for (const value of module?.parts ?? []) {
-        const part = ordinaryPart(value, "TRAIT");
-        if (part === undefined) {
-            continue;
-        }
-
-        const bundle = record(part.overrideTraitDataBundle, "module trait bundle");
+export function selectTrait(
+    configuration: Configuration,
+    module: ModuleStage | null,
+    source?: unknown,
+): Blackboard {
+    const entries = new Map<string, Blackboard[number]>();
+    function merge(bundle: JsonObject) {
         const candidate = selectCandidate(bundle.candidates, configuration);
-        if (candidate !== undefined) {
-            for (const entry of parseBlackboard(candidate.blackboard, "module trait blackboard", {
-                allowEmptyKeys: false,
-                allowMissingValueStr: false,
-            })) {
-                trait.set(entry.key, entry);
-            }
+        if (candidate === undefined) return;
+        for (const entry of parseBlackboard(candidate.blackboard, "trait blackboard", {
+            allowEmptyKeys: false,
+            allowMissingValueStr: false,
+        })) {
+            entries.set(entry.key, entry);
         }
     }
 
-    return [...trait.values()];
+    if (source != null) merge(record(source, "operator trait"));
+    for (const value of module?.parts ?? []) {
+        const part = ordinaryPart(value, "TRAIT");
+        if (part !== undefined) merge(record(part.overrideTraitDataBundle, "module trait bundle"));
+    }
+    return [...entries.values()];
 }

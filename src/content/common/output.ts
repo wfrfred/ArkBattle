@@ -21,10 +21,11 @@ export function normalDamage(
         readonly applyWay: ApplyWay;
         readonly type: DamageType;
         readonly power: number;
+        readonly multiplier?: number;
     },
 ): Result<Outcome> {
-    const { type, power, ...identity } = input;
-    const attack = { power, multiplier: 1, addition: 0 };
+    const { type, power, multiplier = 1, ...identity } = input;
+    const attack = { power, multiplier, addition: 0 };
     const request: Request = {
         ...identity,
         attackType: "NORMAL",
@@ -45,6 +46,7 @@ export function normalAttack(
     target: Ref<Unit>,
     applyWay: ApplyWay,
     type: DamageType,
+    multiplier = 1,
 ): Result<Outcome> {
     const receiver = target.get(battle);
     const attacker = source.get(battle);
@@ -64,5 +66,6 @@ export function normalAttack(
         applyWay,
         type,
         power: resolveAttack(battle, attacker),
+        multiplier,
     });
 }

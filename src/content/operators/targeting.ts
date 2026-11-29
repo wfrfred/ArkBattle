@@ -11,7 +11,7 @@ import { create as createQuery } from "../../core/common/query.js";
 import type { State as BattleState } from "../../core/battle/index.js";
 import { hatred, rangeDamageCandidates } from "../common/targeting.js";
 
-function blockedMeleeCandidates(battle: BattleState, self: Unit & Classification & Blocker) {
+export function blockedMeleeCandidates(battle: BattleState, self: Unit & Classification & Blocker) {
     const eligible = targeting.damage(self)(battle);
 
     return createQuery(function* () {
@@ -55,6 +55,7 @@ export function selectNormalMeleeTargets(
     self: Unit & Classification & Occupancy & Blocker,
     range: readonly TilePosition[],
     count: number,
+    compare = hatred(battle),
 ) {
     const blocked = blockedMeleeCandidates(battle, self).take(count).toArray();
     if (blocked.length === count) {
@@ -67,7 +68,7 @@ export function selectNormalMeleeTargets(
             (target) => !selected.has(target.ref),
         ),
         count - blocked.length,
-        hatred(battle),
+        compare,
     );
 
     return [...blocked.map(unitRef), ...additional.map(unitRef)];
