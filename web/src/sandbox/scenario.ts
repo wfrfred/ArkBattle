@@ -11,6 +11,7 @@ import { Tiles } from "@arkbattle/core/battlefield/map/tiles.js";
 import type { Terrain } from "@arkbattle/core/battlefield/map/terrain.js";
 import { Tile, type TilePosition } from "@arkbattle/core/geometry/coordinate.js";
 import { Hooks } from "@arkbattle/core/hook.js";
+import { createRng } from "@arkbattle/core/common/rng.js";
 import { TICKS_PER_SECOND } from "@arkbattle/core/tick.js";
 import type { Spawn } from "@arkbattle/core/battle/schedule/index.js";
 import * as melantha from "@arkbattle/content/operators/guard/dreadnought/melantha/unit.js";
@@ -28,6 +29,14 @@ import * as shootingPlatform from "@arkbattle/content/devices/shooting-platform.
 import * as siteConditions from "@arkbattle/content/terrain/condition.js";
 import { createTerrainEffect } from "@arkbattle/content/terrain/controller.js";
 import { hole, infection, mire, normal, smog } from "@arkbattle/content/terrain/definition.js";
+import { createExtendedPool, type OperatorEntry } from "./operators.js";
+
+export const MAX_SQUAD_SIZE = 12;
+
+export interface SandboxScenarioOptions {
+    readonly squadSeed?: number;
+    readonly pinnedIds?: readonly string[];
+}
 
 export interface SandboxScenario {
     readonly title: string;
@@ -302,7 +311,44 @@ function buildSandboxMap() {
     return createMap(rows, columns, tiles, markers, []);
 }
 
-export function createSandboxScenario(): SandboxScenario {
+function selectSquad(
+    pool: readonly OperatorEntry[],
+    options?: SandboxScenarioOptions,
+): readonly OperatorEntry[] {
+    const selected: OperatorEntry[] = [];
+    const chosenIds = new Set<string>();
+
+    for (const id of options?.pinnedIds ?? []) {
+        const match = pool.find((entry) => entry.id === id);
+        if (match !== undefined && !chosenIds.has(match.id) && selected.length < MAX_SQUAD_SIZE) {
+            selected.push(match);
+            chosenIds.add(match.id);
+        }
+    }
+
+    const remaining = pool.filter((entry) => !chosenIds.has(entry.id));
+    const seed =
+        options?.squadSeed ?? (Math.floor(Math.random() * 0x7ffffffe) + 1);
+    const rng = createRng(seed);
+
+    for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(rng.next() * (i + 1));
+        const temp = remaining[i]!;
+        remaining[i] = remaining[j]!;
+        remaining[j] = temp;
+    }
+
+    for (const entry of remaining) {
+        if (selected.length >= MAX_SQUAD_SIZE) {
+            break;
+        }
+        selected.push(entry);
+    }
+
+    return selected;
+}
+
+export function createSandboxScenario(options?: SandboxScenarioOptions): SandboxScenario {
     const melanthaParams = createMelanthaParams();
     const mudrockParams = createMudrockParams();
     const houndParams = createHoundParams();
@@ -326,13 +372,48 @@ export function createSandboxScenario(): SandboxScenario {
         groupTags: [],
     });
 
-    const attackRangesByUnitDefId = new Map<string, readonly TilePosition[]>([
-        [melanthaDef.id, melanthaParams.attack.range],
-        [mudrockDef.id, mudrockParams.normalAttack.range],
-    ]);
-    const skillRangesByUnitDefId = new Map<string, readonly TilePosition[]>([
-        [mudrockDef.id, mudrockParams.s2Skill.range],
-    ]);
+    const extended = createExtendedPool();
+    const operatorPool: readonly OperatorEntry[] = [
+        {
+            id: melanthaDef.id,
+            label: LABELS[melanthaDef.id]!,
+            card: initialCard({
+                definition: createMelanthaCard(melanthaParams),
+                unitDefinition: melanthaDef,
+            }),
+            effects: [],
+            attackRange: melanthaParams.attack.range,
+        },
+        {
+            id: mudrockDef.id,
+            label: LABELS[mudrockDef.id]!,
+            card: initialCard({
+                definition: createMudrockCard(mudrockParams),
+                unitDefinition: mudrockDef,
+            }),
+            effects: [],
+            attackRange: mudrockParams.normalAttack.range,
+            skillRange: mudrockParams.s2Skill.range,
+        },
+        ...extended.operators,
+    ];
+
+    const labels: Record<string, string> = {
+        ...LABELS,
+        ...extended.extraLabels,
+    };
+    const attackRangesByUnitDefId = new Map<string, readonly TilePosition[]>(
+        extended.extraAttackRanges,
+    );
+    const skillRangesByUnitDefId = new Map<string, readonly TilePosition[]>();
+
+    for (const entry of operatorPool) {
+        labels[entry.id] = entry.label;
+        attackRangesByUnitDefId.set(entry.id, entry.attackRange);
+        if (entry.skillRange !== undefined) {
+            skillRangesByUnitDefId.set(entry.id, entry.skillRange);
+        }
+    }
 
     const upperPlan = {
         startPosition: [9, 4] as TilePosition,
@@ -369,8 +450,10 @@ export function createSandboxScenario(): SandboxScenario {
         lifePointLoss: 1,
     });
 
-    const createInitialState = (): BattleState =>
-        initialize({
+    const createInitialState = (): BattleState => {
+        const squad = selectSquad(operatorPool, options);
+
+        return initialize({
             moveMultiplier: 1,
             pushMultiplier: 0.5,
             rngState: 20261129,
@@ -383,19 +466,10 @@ export function createSandboxScenario(): SandboxScenario {
                     max: 99,
                     recoveryInterval: TICKS_PER_SECOND,
                 },
-                slot: { limit: 4 },
+                slot: { limit: 8 },
             },
             lifePoints: { balance: 3, temporary: 0 },
-            initialCards: [
-                initialCard({
-                    definition: createMelanthaCard(melanthaParams),
-                    unitDefinition: melanthaDef,
-                }),
-                initialCard({
-                    definition: createMudrockCard(mudrockParams),
-                    unitDefinition: mudrockDef,
-                }),
-            ],
+            initialCards: squad.map((entry) => entry.card),
             initialEffects: [
                 initialEffect({
                     definition: createTerrainEffect(infection, null),
@@ -417,6 +491,7 @@ export function createSandboxScenario(): SandboxScenario {
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),
+                ...squad.flatMap((entry) => entry.effects),
             ],
             initialUnits: [
                 initialUnit({
@@ -459,12 +534,13 @@ export function createSandboxScenario(): SandboxScenario {
                 branches: {},
             },
         });
+    };
 
     return {
         title: "ArkBattle · 通用战斗沙盒",
         subtitle: "3D 受控棋盘舞台 · 真实 30 Hz 引擎驱动",
         createInitialState,
-        resolveLabel: (id) => LABELS[id] ?? id,
+        resolveLabel: (id) => labels[id] ?? id,
         attackRangesByUnitDefId,
         skillRangesByUnitDefId,
     };

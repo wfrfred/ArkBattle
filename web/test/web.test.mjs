@@ -26,7 +26,10 @@ test("BattleRunner captures every stepped tick at 2x speed, bumps revision on se
     const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
-    const scenario = createSandboxScenario();
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: ["char_208_melan", "char_311_mudrok"],
+    });
     const runner = new BattleRunner(scenario.createInitialState());
 
     // Deploy Melantha first (-13 DP, leaving 23 DP at T1..T5), then advance at 2x speed.
@@ -86,7 +89,10 @@ test("projection preserves deployDirection/horizontalFacing, emits fatal damage 
     const { EMPTY_OVERLAY } = await server.ssrLoadModule("/src/scene/index.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
-    const scenario = createSandboxScenario();
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: ["char_208_melan", "char_311_mudrok"],
+    });
     const runner = new BattleRunner(scenario.createInitialState());
     const presentation = new BoardPresentation();
 
@@ -157,7 +163,10 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
     const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
 
-    const scenario = createSandboxScenario();
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: ["char_208_melan", "char_311_mudrok"],
+    });
     const runner = new BattleRunner(scenario.createInitialState());
 
     // Advance until Mudrock is affordable and a hound spawns, then deploy Melantha + Mudrock.
@@ -397,4 +406,100 @@ test("built public library entry resolves cleanly via package name 'arkbattle-we
     assert.equal(typeof lib.resolveDirectionFromProjection, "function");
     assert.equal(typeof lib.roundToEven, "function");
     assert.equal("App" in lib, false, "public library entry must not expose sandbox App");
+});
+
+test("sandbox scenario draws 12 random operators from the 20-operator pool, spawns Roberta makeup machines, and projects new statuses", async () => {
+    const cards = await server.ssrLoadModule("/../src/core/battle/deployment/deck/card/index.ts");
+    const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
+    const { projectBattleSnapshot } = await server.ssrLoadModule("/src/projection/index.ts");
+    const { createSandboxScenario, MAX_SQUAD_SIZE } = await server.ssrLoadModule(
+        "/src/sandbox/scenario.ts",
+    );
+
+    const squadA = [...cards.all(createSandboxScenario({ squadSeed: 101 }).createInitialState())].map(
+        (card) => card.unitDefinition.id,
+    );
+    const squadB = [...cards.all(createSandboxScenario({ squadSeed: 202 }).createInitialState())].map(
+        (card) => card.unitDefinition.id,
+    );
+    assert.equal(squadA.length, MAX_SQUAD_SIZE);
+    assert.equal(new Set(squadA).size, MAX_SQUAD_SIZE);
+    assert.equal(squadB.length, MAX_SQUAD_SIZE);
+    assert.notDeepEqual(squadA, squadB);
+
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: [
+            "char_237_gravel",
+            "char_484_robrta",
+            "char_258_podego",
+            "char_4165_ctrail",
+            "char_337_utage",
+            "char_355_ethan",
+            "char_381_bubble",
+            "char_150_snakek",
+        ],
+    });
+    const runner = new BattleRunner(scenario.createInitialState());
+    const initialCards = [...cards.all(runner.currentState())];
+
+    assert.equal(initialCards.length, 12);
+    for (const id of [
+        "char_237_gravel",
+        "char_484_robrta",
+        "char_258_podego",
+        "char_4165_ctrail",
+        "char_337_utage",
+        "char_355_ethan",
+        "char_381_bubble",
+        "char_150_snakek",
+    ]) {
+        assert.ok(
+            initialCards.some((card) => card.unitDefinition.id === id),
+            `expected ${id} in sandbox roster`,
+        );
+        assert.notEqual(scenario.resolveLabel(id), id);
+        assert.ok(scenario.attackRangesByUnitDefId.has(id));
+    }
+
+    // Deploy Gravel (S2 passive barrier) and Roberta (spawns Makeup Machine card).
+    const gravelCard = initialCards.find((card) => card.unitDefinition.id === "char_237_gravel");
+    const robertaCard = initialCards.find((card) => card.unitDefinition.id === "char_484_robrta");
+    assert.ok(gravelCard && robertaCard);
+
+    assert.equal(
+        runner.enqueue({
+            type: "DEPLOY_UNIT",
+            ref: cards.ref(gravelCard),
+            tilePosition: [6, 4],
+            direction: "LEFT",
+        }),
+        true,
+    );
+    runner.stepOnce();
+    assert.equal(
+        runner.enqueue({
+            type: "DEPLOY_UNIT",
+            ref: cards.ref(robertaCard),
+            tilePosition: [4, 2],
+            direction: "RIGHT",
+        }),
+        true,
+    );
+    runner.stepOnce();
+
+    const state = runner.currentState();
+    const machineCard = [...cards.all(state)].find(
+        (card) => card.unitDefinition.id === "token_10018_robrta_mach",
+    );
+    assert.ok(machineCard !== undefined, "deploying Roberta should add Makeup Machine card");
+    assert.equal(scenario.resolveLabel("token_10018_robrta_mach"), "造型仪");
+
+    const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
+    const gravelSnap = snapshot.units.find((unit) => unit.definitionId === "char_237_gravel");
+    assert.ok(gravelSnap !== undefined);
+    assert.ok(
+        gravelSnap.statuses.some((status) => status.startsWith("BARRIER:")),
+        `expected Gravel barrier status, got ${gravelSnap.statuses.join(",")}`,
+    );
 });

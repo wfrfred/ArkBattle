@@ -885,7 +885,12 @@ export function App() {
                                 }}
                             >
                                 <div class="ark-card-cost">{card.cost}</div>
-                                <div class="ark-card-name">{card.label}</div>
+                                <div class="ark-card-name">
+                                    {card.label}
+                                    {card.stock > 1 ? (
+                                        <span class="ark-card-stock">×{card.stock}</span>
+                                    ) : null}
+                                </div>
                                 <div class="ark-card-sub">
                                     {card.cooldownSeconds > 0
                                         ? `再部署 ${card.cooldownSeconds.toFixed(1)}s`

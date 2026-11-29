@@ -20,9 +20,18 @@ import { hasLayer } from "@arkbattle/core/unit/capability/layer/index.js";
 import { isPresent } from "@arkbattle/core/unit/capability/presence/index.js";
 import { hasHitbox } from "@arkbattle/core/unit/capability/hitbox/capability.js";
 import { forHost } from "@arkbattle/core/effect/index.js";
-import { stun } from "@arkbattle/core/effects/control.js";
-import { healFree } from "@arkbattle/core/effects/protection.js";
-import { invisible } from "@arkbattle/core/effects/visibility.js";
+import {
+    bind,
+    cold,
+    disarm,
+    frozen,
+    silence,
+    sluggish,
+    stun,
+} from "@arkbattle/core/effects/control.js";
+import { liftoff } from "@arkbattle/core/effects/liftoff.js";
+import { healFree, invincible } from "@arkbattle/core/effects/protection.js";
+import { camouflage, invisible } from "@arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "@arkbattle/core/projectile/index.js";
 import { deepsea, hole, infection, mire, normal, smog } from "@arkbattle/content/terrain/definition.js";
 import type {
@@ -109,27 +118,58 @@ function unitRadius(unit: Unit): number {
 }
 
 function collectStatuses(battle: BattleState, unit: Unit): readonly string[] {
-    const statuses: string[] = [];
+    const statuses = new Set<string>();
+    let barrierTotal = 0;
 
     for (const effect of forHost(battle, unitRef(unit))) {
         if (effect.lifecycle !== "ACTIVE") {
             continue;
         }
         if (effect.definition === stun) {
-            statuses.push("STUN");
+            statuses.add("STUN");
+        } else if (effect.definition === bind) {
+            statuses.add("BIND");
+        } else if (effect.definition === sluggish) {
+            statuses.add("SLUGGISH");
+        } else if (effect.definition === cold.PAIR || effect.definition === cold.REFRESH) {
+            statuses.add("COLD");
+        } else if (effect.definition === frozen.PAIR || effect.definition === frozen.REFRESH) {
+            statuses.add("FROZEN");
+        } else if (effect.definition === silence) {
+            statuses.add("SILENCE");
+        } else if (effect.definition === disarm) {
+            statuses.add("DISARM");
+        } else if (effect.definition === liftoff) {
+            statuses.add("LIFTOFF");
+        } else if (effect.definition === invincible) {
+            statuses.add("INVINCIBLE");
         } else if (effect.definition === invisible) {
-            statuses.push("INVISIBLE");
+            statuses.add("INVISIBLE");
+        } else if (effect.definition === camouflage) {
+            statuses.add("CAMOUFLAGE");
         } else if (effect.definition === healFree) {
-            statuses.push("HEAL_FREE");
+            statuses.add("HEAL_FREE");
         } else if (effect.definition.id === "mudrock/shield") {
             const layers = (effect.state as { readonly layers?: number }).layers;
             if (typeof layers === "number" && layers > 0) {
-                statuses.push(`SHIELD:${layers}`);
+                statuses.add(`SHIELD:${layers}`);
+            }
+        } else if (effect.definition.id === "protection/shield") {
+            const charges = (effect.state as { readonly charges?: number }).charges;
+            statuses.add(typeof charges === "number" && charges > 0 ? `SHIELD:${charges}` : "SHIELD");
+        } else if (effect.definition.id === "protection/barrier") {
+            const amount = (effect.state as { readonly amount?: number }).amount;
+            if (typeof amount === "number" && amount > 0) {
+                barrierTotal += amount;
             }
         }
     }
 
-    return statuses;
+    if (barrierTotal > 0) {
+        statuses.add(`BARRIER:${Math.round(barrierTotal)}`);
+    }
+
+    return [...statuses];
 }
 
 export function unitKeyForId(id: number): string {
