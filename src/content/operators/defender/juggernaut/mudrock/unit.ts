@@ -19,7 +19,7 @@ export type Mudrock = Operator & ActionCapability<Mudrock> & SkillCapability<Mud
 
 export type Definition = Mudrock["definition"];
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Definition {
     const { attributes } = parameters;
     const shield = shieldEffect(parameters.shield);
     const normalAttack = createNormal(parameters.normalAttack);

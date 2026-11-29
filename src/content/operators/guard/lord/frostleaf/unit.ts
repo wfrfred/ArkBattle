@@ -64,7 +64,7 @@ function createSkill(
     };
 }
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Frostleaf["definition"] {
     const { attributes, baseAttackTimeDelta, skill, artsScale } = parameters;
     const attack = createAttack(parameters);
 

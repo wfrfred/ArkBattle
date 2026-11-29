@@ -10,7 +10,7 @@ import * as skill from "./skill.js";
 
 export type Indigo = Operator & ActionCapability<Indigo> & SkillCapability<Indigo>;
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Indigo["definition"] {
     const { attributes } = parameters;
 
     return {

@@ -165,7 +165,7 @@ function skill(p: Parameters) {
     } satisfies skills.Definition<object, Timers, Earthspirit>;
 }
 
-export function create(p: Parameters) {
+export function create(p: Parameters): Earthspirit["definition"] {
     const normal = attack<Earthspirit>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],

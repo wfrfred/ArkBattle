@@ -15,6 +15,7 @@
         "noFallthroughCasesInSwitch": true,
         "verbatimModuleSyntax": true,
         "noEmitOnError": true,
+        "declaration": true,
         "sourceMap": true,
         "forceConsistentCasingInFileNames": true,
         "skipLibCheck": true

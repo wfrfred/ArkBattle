@@ -48,7 +48,7 @@ function createSkill(skill: Parameters["skill"]): SkillDefinition<object, object
     };
 }
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Mousse["definition"] {
     const { attributes, skill, freeAttackSpeed: speed } = parameters;
 
     return {

@@ -99,7 +99,7 @@ function createSkill(
     };
 }
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Jackie["definition"] {
     const { attributes, skill } = parameters;
     const normal = attack(parameters, false);
     const counter = skill.type === "FOCUS" ? attack(parameters, true) : null;

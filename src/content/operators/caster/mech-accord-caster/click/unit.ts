@@ -18,7 +18,7 @@ import { operatorId, type Parameters } from "./parameters.js";
 
 export type Click = Operator & actions.ActionCapability<Click> & SkillCapability<Click>;
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Click["definition"] {
     const normal = attacks.create(parameters);
     const { skill, attributes } = parameters;
 

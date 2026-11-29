@@ -5,6 +5,11 @@
     "description": "A deterministic Arknights battle simulation engine.",
     "license": "GPL-3.0-or-later",
     "type": "module",
+    "exports": {
+        "./core/*": "./dist/core/*",
+        "./content/*": "./dist/content/*",
+        "./data/*": "./dist/data/*"
+    },
     "scripts": {
         "build": "tsc -p tsconfig.json",
         "pretest": "npm run build",
