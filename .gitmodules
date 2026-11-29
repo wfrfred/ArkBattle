@@ -1,3 +1,6 @@
 [submodule "arknights-game-data"]
 	path = assets/arknights-game-data
 	url = https://github.com/Kengxxiao/ArknightsGameData.git
+[submodule "aue"]
+	path = web/vendor/aue
+	url = https://github.com/ArknightsDevs/Arknights-Universal-Engine.git
