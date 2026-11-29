@@ -1,0 +1,125 @@
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
+import {
+    install,
+    remove,
+    setState,
+    type Definition,
+    type Effect,
+} from "../../../../../core/effect/index.js";
+import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
+import { update, type Unit } from "../../../../../core/unit/index.js";
+import { groundDefaultRangeCandidates } from "../../../targeting.js";
+import type { Parameters } from "./parameters.js";
+import type { Ethan } from "./unit.js";
+
+type Target = Unit & locomotion.Locomotion;
+
+type Child = Ref<Effect<object, Target>>;
+
+interface Aura {
+    readonly targets: ReadonlyMap<Ref<Target>, Child>;
+}
+
+export function create(range: Parameters["range"], scale: number): Definition<Aura, Ethan> {
+    const slow: Definition<object, Target> = {
+        id: "ethan/module-slow",
+        group: null,
+        initialize: () => ({}),
+        onEnable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                locomotion.setSpeedContribution({
+                    id: `@effect/${self.id}/ethan-slow`,
+                    group: null,
+                    value: [modifier({ finalScaler: scale })],
+                }),
+            ),
+        onDisable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                locomotion.removeSpeedContribution(`@effect/${self.id}/ethan-slow`),
+            ),
+    };
+
+    function refresh(battle: BattleState, self: Effect<Aura, Ethan>): BattleState {
+        const host = self.ref.host.get(battle);
+        if (host?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
+
+        const identity = ref(self);
+        const visible = new Set<Ref<Target>>(
+            groundDefaultRangeCandidates(battle, host, range)
+                .filter(locomotion.hasLocomotion)
+                .map(ref),
+        );
+
+        for (const [target, child] of self.state.targets) {
+            if (visible.has(target) && child.get(battle) !== undefined) {
+                continue;
+            }
+
+            const current = identity.get(battle);
+            if (current?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
+            const targets = new Map(current.state.targets);
+            targets.delete(target);
+            battle = setState(battle, identity, { targets });
+            battle = remove(battle, child);
+        }
+
+        for (const target of visible) {
+            const current = identity.get(battle);
+            if (current?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+            if (current.state.targets.has(target)) {
+                continue;
+            }
+
+            const result = install(battle, target, slow, {
+                source: self.ref.host,
+                scopes: [identity],
+                expiration: { type: "INFINITE" },
+                enabled: true,
+            });
+            battle = result.state;
+
+            if (result.value !== null) {
+                const latest = identity.get(battle);
+                if (latest?.lifecycle !== "ACTIVE") {
+                    return remove(battle, result.value);
+                }
+
+                battle = setState(battle, identity, {
+                    targets: new Map(latest.state.targets).set(target, result.value),
+                });
+            }
+        }
+
+        return battle;
+    }
+
+    return {
+        id: "ethan/module-aura",
+        group: null,
+        initialize: () => ({ targets: new Map() }),
+        onEnable: refresh,
+        onTick: refresh,
+        onDisable(battle, self) {
+            battle = setState(battle, ref(self), { targets: new Map() });
+
+            for (const child of self.state.targets.values()) {
+                battle = remove(battle, child);
+            }
+
+            return battle;
+        },
+    };
+}
