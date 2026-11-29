@@ -39,27 +39,24 @@ export interface OperatorEntry {
     readonly label: string;
     readonly card: InitialCard;
     readonly effects: readonly InitialEffect[];
-    readonly attackRange: readonly TilePosition[];
-    readonly skillRange?: readonly TilePosition[];
+    readonly skillPreview?: readonly TilePosition[];
 }
 
 export interface OperatorPool {
     readonly operators: readonly OperatorEntry[];
     readonly extraLabels: Readonly<Record<string, string>>;
-    readonly extraAttackRanges: ReadonlyMap<string, readonly TilePosition[]>;
+    readonly effectPreviews: ReadonlyMap<string, readonly TilePosition[]>;
 }
 
 function standardEntry<
     P extends {
         readonly attributes: { readonly cost: number; readonly redeployTime: number };
-        readonly range: readonly TilePosition[];
     },
 >(
     label: string,
     placement: Placement,
     params: P,
     createUnit: (params: P) => UnitDefinition,
-    skillRange?: readonly TilePosition[],
 ): OperatorEntry {
     const unitDefinition = createUnit(params);
 
@@ -75,8 +72,6 @@ function standardEntry<
             unitDefinition,
         }),
         effects: [],
-        attackRange: params.range,
-        ...(skillRange !== undefined ? { skillRange } : {}),
     };
 }
 
@@ -117,7 +112,6 @@ export function createOperatorPool(): OperatorPool {
                 unitDefinition: melanthaDef,
             }),
             effects: [],
-            attackRange: melanthaParams.attack.range,
         },
         {
             id: mudrockDef.id,
@@ -127,19 +121,12 @@ export function createOperatorPool(): OperatorPool {
                 unitDefinition: mudrockDef,
             }),
             effects: [],
-            attackRange: mudrockParams.normalAttack.range,
-            skillRange: mudrockParams.s2Skill.range,
+            skillPreview: mudrockParams.s2Skill.range,
         },
         standardEntry("砾", "MELEE", gravelParams, gravel.create),
         standardEntry("罗比菈塔", "MELEE", robertaParams, roberta.create),
         standardEntry("波登可", "RANGED", podencoParams, podenco.create),
-        standardEntry(
-            "云迹",
-            "MELEE",
-            cloudtrailParams,
-            cloudtrail.create,
-            cloudtrailParams.skill.type === "S2" ? cloudtrailParams.skill.range : undefined,
-        ),
+        standardEntry("云迹", "MELEE", cloudtrailParams, cloudtrail.create),
         standardEntry("宴", "MELEE", utageParams, utage.create),
         standardEntry("伊桑", "MELEE", ethanParams, ethan.create),
         standardEntry("泡泡", "MELEE", bubbleParams, bubble.create),
@@ -160,28 +147,12 @@ export function createOperatorPool(): OperatorPool {
                       }),
                   ]
                 : [],
-            attackRange: eyjafjallaParams.range,
-            ...(eyjafjallaParams.skill.type === "VOLCANO"
-                ? { skillRange: eyjafjallaParams.skill.range }
-                : {}),
         },
         standardEntry("深靛", "RANGED", indigoParams, indigo.create),
         standardEntry("霜叶", "MELEE", frostleafParams, frostleaf.create),
         standardEntry("地灵", "RANGED", earthspiritParams, earthspirit.create),
-        standardEntry(
-            "卡达",
-            "RANGED",
-            clickParams,
-            click.create,
-            clickParams.skill.type === "SYNCHRONIZED_ATTACK" ? clickParams.skill.range : undefined,
-        ),
-        standardEntry(
-            "褐果",
-            "RANGED",
-            chestnutParams,
-            chestnut.create,
-            chestnutParams.skill.type === "FOCUS" ? chestnutParams.skill.range : undefined,
-        ),
+        standardEntry("卡达", "RANGED", clickParams, click.create),
+        standardEntry("褐果", "RANGED", chestnutParams, chestnut.create),
         standardEntry("杰克", "MELEE", jackieParams, jackie.create),
         standardEntry("艾丝黛尔", "MELEE", estelleParams, estelle.create),
         standardEntry("慕斯", "MELEE", mousseParams, mousse.create),
@@ -191,7 +162,7 @@ export function createOperatorPool(): OperatorPool {
     return {
         operators,
         extraLabels: { [robertaMachineId]: "造型仪" },
-        extraAttackRanges: new Map<string, readonly TilePosition[]>([
+        effectPreviews: new Map<string, readonly TilePosition[]>([
             [robertaMachineId, robertaParams.machine.range],
         ]),
     };

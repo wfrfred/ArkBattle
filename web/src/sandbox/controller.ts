@@ -7,6 +7,7 @@ import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
+import { hasRange, hasRangeDefinition } from "arkbattle/core/unit/capability/range/index.js";
 import {
     BoardPresentation,
     BoardStage,
@@ -35,7 +36,6 @@ import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selec
 interface DraggingCardState {
     readonly key: string;
     readonly cardRef: Ref<Card>;
-    readonly unitDefId: string;
     readonly label: string;
     readonly validTiles: readonly TileCoord[];
     readonly hoveredTile: TileCoord | null;
@@ -44,7 +44,6 @@ interface DraggingCardState {
 
 interface PendingDirectionState {
     readonly cardRef: Ref<Card>;
-    readonly unitDefId: string;
     readonly label: string;
     readonly tile: TileCoord;
     readonly direction: FacingDirection | null;
@@ -178,7 +177,6 @@ export class SandboxController {
         this.draggingCard = {
             key: card.key,
             cardRef: card.ref,
-            unitDefId: card.unitDefId,
             label: card.label,
             validTiles,
             hoveredTile: null,
@@ -370,30 +368,34 @@ export class SandboxController {
                 }
 
                 if (hasOccupancy(unit) && unit.occupancy.direction !== null) {
-                    const attackRange = this.scenario.attackRangesByUnitDefId.get(
-                        unit.definition.id,
-                    );
-                    if (attackRange !== undefined) {
+                    // The actual current attack/healing range belongs to the Unit's Range capability.
+                    // A device's independent effect area is a preview, not an attack range.
+                    const range = hasRange(unit)
+                        ? unit.range.tiles
+                        : this.scenario.effectPreviewsByUnitDefId.get(unit.definition.id);
+                    if (range !== undefined) {
                         for (const tile of projectRangeTiles(
                             battle.battlefield.map,
                             [unit.occupancy.tile[0], unit.occupancy.tile[1]],
-                            attackRange,
+                            range,
                             unit.occupancy.direction,
                         )) {
                             highlights.push({ position: tile, kind: "RANGE" });
                         }
                     }
 
-                    const skillRange = this.scenario.skillRangesByUnitDefId.get(unit.definition.id);
+                    const skillPreview = this.scenario.skillPreviewsByUnitDefId.get(
+                        unit.definition.id,
+                    );
                     if (
-                        skillRange !== undefined &&
+                        skillPreview !== undefined &&
                         hasSkill(unit) &&
                         unit.skill.activation !== null
                     ) {
                         for (const tile of projectRangeTiles(
                             battle.battlefield.map,
                             [unit.occupancy.tile[0], unit.occupancy.tile[1]],
-                            skillRange,
+                            skillPreview,
                             unit.occupancy.direction,
                         )) {
                             highlights.push({ position: tile, kind: "RANGE_SKILL" });
@@ -449,22 +451,23 @@ export class SandboxController {
                 }
 
                 const battle = this.runner.currentState();
-                const validNow = cards
-                    .positions(battle, current.cardRef)
-                    .some((pos) => sameTile([pos[0], pos[1]], tile));
-                if (!validNow) {
+                const card = current.cardRef.get(battle);
+                if (
+                    card === undefined ||
+                    !cards.positions(battle, current.cardRef).some((pos) => sameTile(pos, tile))
+                ) {
                     this.runner.setTimeScale(1);
                     this.emitUi();
 
                     return;
                 }
 
-                const relativeRange = this.scenario.attackRangesByUnitDefId.get(
-                    current.unitDefId,
-                ) ?? [[0, 0]];
+                const definition = card.unitDefinition;
+                const relativeRange = hasRangeDefinition(definition)
+                    ? definition.range.tiles
+                    : (this.scenario.effectPreviewsByUnitDefId.get(definition.id) ?? []);
                 this.pendingDirection = {
                     cardRef: current.cardRef,
-                    unitDefId: current.unitDefId,
                     label: current.label,
                     tile,
                     direction: null,

@@ -35,8 +35,8 @@ export interface SandboxScenario {
     readonly subtitle: string;
     readonly createInitialState: () => BattleState;
     readonly resolveLabel: (definitionId: string) => string;
-    readonly attackRangesByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
-    readonly skillRangesByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
+    readonly skillPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
+    readonly effectPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
 }
 
 const NON_OPERATOR_LABELS: Readonly<Record<string, string>> = {
@@ -208,14 +208,12 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
         ...NON_OPERATOR_LABELS,
         ...pool.extraLabels,
     };
-    const attackRangesByUnitDefId = new Map<string, readonly TilePosition[]>(pool.extraAttackRanges);
-    const skillRangesByUnitDefId = new Map<string, readonly TilePosition[]>();
+    const skillPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
 
     for (const entry of pool.operators) {
         labels[entry.id] = entry.label;
-        attackRangesByUnitDefId.set(entry.id, entry.attackRange);
-        if (entry.skillRange !== undefined) {
-            skillRangesByUnitDefId.set(entry.id, entry.skillRange);
+        if (entry.skillPreview !== undefined) {
+            skillPreviewsByUnitDefId.set(entry.id, entry.skillPreview);
         }
     }
 
@@ -345,7 +343,7 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
         subtitle: "3D 受控棋盘舞台 · 真实 30 Hz 引擎驱动",
         createInitialState,
         resolveLabel: (id) => labels[id] ?? id,
-        attackRangesByUnitDefId,
-        skillRangesByUnitDefId,
+        skillPreviewsByUnitDefId,
+        effectPreviewsByUnitDefId: pool.effectPreviews,
     };
 }

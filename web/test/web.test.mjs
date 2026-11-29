@@ -857,10 +857,18 @@ test("built dual entries share runtime Core identity with external callers", asy
 
 test("sandbox scenario resolves all 20 operators from pinned game tables, draws 12 random operators, spawns Roberta makeup machines, and projects structured statuses", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { hasRangeDefinition } = await import("arkbattle/core/unit/capability/range/index.js");
     const { BattleRunner, projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { createOperatorPool } = await server.ssrLoadModule("/src/sandbox/operators.ts");
     const { createSandboxScenario, MAX_SQUAD_SIZE } = await server.ssrLoadModule(
         "/src/sandbox/scenario.ts",
     );
+    const pool = createOperatorPool();
+    assert.equal(pool.operators.length, 20);
+    for (const entry of pool.operators) {
+        assert.ok(hasRangeDefinition(entry.card.unitDefinition), `${entry.id} must carry its own range definition`);
+        assert.ok(entry.card.unitDefinition.range.tiles.length > 0);
+    }
 
     const squadA = [...cards.all(createSandboxScenario({ squadSeed: 101 }).createInitialState())].map(
         (card) => card.unitDefinition.id,
@@ -900,12 +908,10 @@ test("sandbox scenario resolves all 20 operators from pinned game tables, draws 
         "char_381_bubble",
         "char_150_snakek",
     ]) {
-        assert.ok(
-            initialCards.some((card) => card.unitDefinition.id === id),
-            `expected ${id} in sandbox roster`,
-        );
+        const card = initialCards.find((card) => card.unitDefinition.id === id);
+        assert.ok(card, `expected ${id} in sandbox roster`);
         assert.notEqual(scenario.resolveLabel(id), id);
-        assert.ok(scenario.attackRangesByUnitDefId.has(id));
+        assert.ok(hasRangeDefinition(card.unitDefinition));
     }
 
     const gravelCard = initialCards.find((card) => card.unitDefinition.id === "char_237_gravel");
@@ -933,6 +939,10 @@ test("sandbox scenario resolves all 20 operators from pinned game tables, draws 
     );
     assert.ok(machineCard !== undefined, "deploying Roberta should add Makeup Machine card");
     assert.equal(scenario.resolveLabel("token_10018_robrta_mach"), "造型仪");
+    assert.equal(hasRangeDefinition(machineCard.unitDefinition), false, "Makeup Machine's protective area is not an attack range");
+    assert.deepEqual([...scenario.effectPreviewsByUnitDefId], [...pool.effectPreviews]);
+    assert.ok(scenario.effectPreviewsByUnitDefId.get(machineCard.unitDefinition.id).length > 0);
+    assert.deepEqual([...scenario.skillPreviewsByUnitDefId.keys()], ["char_311_mudrok"]);
 
     const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
     const gravelSnap = snapshot.units.find((unit) => unit.definitionId === "char_237_gravel");
@@ -940,6 +950,124 @@ test("sandbox scenario resolves all 20 operators from pinned game tables, draws 
     assert.ok(
         gravelSnap.statuses.some((status) => status.kind === "BARRIER" && status.amount > 0),
         "expected structured BARRIER status on Gravel",
+    );
+});
+
+test("SandboxController previews the card's base range and projects the selected unit's current range through changes and skill activation", async () => {
+    const units = await import("arkbattle/core/unit/index.js");
+    const skills = await import("arkbattle/core/unit/capability/skill/index.js");
+    const { setTiles, hasRange } = await import("arkbattle/core/unit/capability/range/index.js");
+    const { buildPreviewRanges, projectRangeTiles, unitKeyForId } = await import("arkbattle-web/integration");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const scenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: ["char_328_cammou"] });
+    const controller = new SandboxController(scenario, () => {});
+    const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === "char_328_cammou");
+    assert.ok(card);
+    const initial = controller.currentState();
+    const map = initial.battlefield.map;
+    const base = card.ref.get(initial).unitDefinition.range.tiles;
+    const tile = [4, 3];
+    const direction = "LEFT";
+    controller.togglePause();
+    const handlers = controller.buildInteractionHandlers();
+    controller.beginCardDrag(card, 0, 0, 1);
+    handlers.onDrop(tile);
+    assert.deepEqual(
+        controller.buildOverlay(initial).directionPicker.previewRanges,
+        buildPreviewRanges(map, tile, base),
+    );
+    handlers.onDirectionConfirm(direction);
+    const deployed = controller.currentState();
+    const unit = [...units.all(deployed)].find((candidate) => candidate.definition.id === "char_328_cammou");
+    assert.ok(unit && hasRange(unit));
+    const ref = units.ref(unit);
+    controller.selectUnit(unitKeyForId(ref.id));
+    const highlights = (battle) => controller.buildOverlay(battle).highlights;
+    const expected = (tiles) => projectRangeTiles(map, tile, tiles, direction).map((position) => ({
+        position, kind: "RANGE",
+    }));
+    assert.deepEqual(highlights(deployed), expected(base));
+
+    const replacement = [[0, 0], [1, 0]];
+    const changed = units.update(deployed, ref, setTiles(replacement));
+    assert.deepEqual(highlights(changed), expected(replacement));
+    assert.deepEqual(highlights(deployed), expected(base), "projecting new state must not alter historical range");
+    const restored = units.update(changed, ref, setTiles(base));
+    assert.deepEqual(highlights(restored), expected(base));
+
+    const active = skills.activate(restored, skills.ref(ref.get(restored).skill), { requirement: 0, cost: 0 });
+    assert.ok(active.value);
+    const expanded = ref.get(active.state).range.tiles;
+    assert.notDeepEqual(expanded, base);
+    assert.deepEqual(highlights(active.state), expected(expanded), "mode changes replace the current range rather than stacking a static skill overlay");
+    const finished = skills.finish(active.state, active.value);
+    assert.deepEqual(highlights(finished), expected(base));
+    assert.deepEqual(highlights(active.state), expected(expanded), "historical mode keeps its own current range");
+});
+
+test("SandboxController draws an explicit Makeup Machine effect preview but no invented range for a range-less device", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const units = await import("arkbattle/core/unit/index.js");
+    const { hasRangeDefinition, hasRange } = await import("arkbattle/core/unit/capability/range/index.js");
+    const { create: createCard } = await import("arkbattle/content/operators/card.js");
+    const { buildPreviewRanges, projectRangeTiles, unitKeyForId } = await import("arkbattle-web/integration");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const baseScenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: ["char_484_robrta"] });
+    const scenario = {
+        ...baseScenario,
+        createInitialState() {
+            const state = baseScenario.createInitialState();
+            const crate = [...units.all(state)].find((unit) => unit.definition.id === "trap_1105_accrate");
+            assert.ok(crate && !hasRangeDefinition(crate.definition));
+            // The production scenario places this device initially; a card fixture also exercises its deployment preview.
+            const initialized = cards.initialize(state, {
+                definition: createCard({ cost: 0, redeployTime: 0, placement: "MELEE" }),
+                unitDefinition: crate.definition,
+            });
+            return cards.add(initialized.state, initialized.value);
+        },
+    };
+    const controller = new SandboxController(scenario, () => {});
+    controller.togglePause();
+    const handlers = controller.buildInteractionHandlers();
+    const startPreview = (id, tile) => {
+        const entry = controller.readUiSnapshot().deck.find((candidate) => candidate.unitDefId === id);
+        assert.ok(entry);
+        const state = controller.currentState();
+        assert.ok(cards.positions(state, entry.ref).some(([x, y]) => x === tile[0] && y === tile[1]));
+        controller.beginCardDrag(entry, 0, 0, 1);
+        handlers.onDrop(tile);
+        return controller.buildOverlay(state).directionPicker.previewRanges;
+    };
+    assert.deepEqual(startPreview("trap_1105_accrate", [6, 4]), {
+        UP: [], RIGHT: [], DOWN: [], LEFT: [],
+    });
+    handlers.onDirectionCancel();
+    startPreview("char_484_robrta", [4, 2]);
+    handlers.onDirectionConfirm("RIGHT");
+    const machineId = "token_10018_robrta_mach";
+    const machine = [...cards.all(controller.currentState())].find((card) => card.unitDefinition.id === machineId);
+    assert.ok(machine && !hasRangeDefinition(machine.unitDefinition));
+    const effectRange = scenario.effectPreviewsByUnitDefId.get(machineId);
+    assert.ok(effectRange.length > 0);
+    const previewTile = cards.positions(controller.currentState(), cards.ref(machine))[0];
+    assert.ok(previewTile);
+    assert.deepEqual(
+        startPreview(machineId, previewTile),
+        buildPreviewRanges(controller.currentState().battlefield.map, previewTile, effectRange),
+    );
+    handlers.onDirectionConfirm("RIGHT");
+    const deployed = controller.currentState();
+    const machineUnit = [...units.all(deployed)].find((unit) => unit.definition.id === machineId);
+    assert.ok(machineUnit && !hasRange(machineUnit));
+    controller.selectUnit(unitKeyForId(machineUnit.ref.id));
+    assert.deepEqual(
+        controller.buildOverlay(deployed).highlights,
+        projectRangeTiles(deployed.battlefield.map, previewTile, effectRange, "RIGHT").map((position) => ({
+            position, kind: "RANGE",
+        })),
     );
 });
 
