@@ -396,3 +396,31 @@ test("inactive cold cannot trigger freeze and host removal cleans up all control
     assert.equal(host.get(state), undefined);
     assert.equal(effects.forHost(state, host).toArray().length, 0);
 });
+
+test("periodic sluggish applications overlap continuously and the final application expires after the emitter ends", () => {
+    let state = controlBattle(actor([]));
+    const host = units.ref(get(state, 0));
+    const emitter = {
+        id: "periodic-slow-fixture",
+        group: null,
+        initialize: () => ({}),
+        onTick(battle) {
+            return battle.tick % 4 === 0
+                ? effects.install(battle, host, sluggish, timed(5)).state
+                : battle;
+        },
+    };
+    const installed = effects.install(state, host, emitter, effectInitial);
+    state = effects.install(installed.state, host, sluggish, timed(5)).state;
+    for (let tick = 1; tick <= 12; tick++) {
+        state = advance(state, tick);
+        assert.equal(moveSpeed(state, host), 0.2, `tick ${tick}`);
+    }
+
+    state = effects.remove(state, installed.value);
+    state = advance(state, 16);
+    assert.equal(moveSpeed(state, host), 0.2);
+    state = advance(state, 17);
+    assert.equal(moveSpeed(state, host), 1);
+    assert.equal(active(state, host, sluggish).length, 0);
+});

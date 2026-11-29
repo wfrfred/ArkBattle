@@ -73,7 +73,7 @@
 | [Effect · 5. 回调与同步操作](effect.md#5-回调与同步操作) | [安装中续期或结束采样当前实例，零期限不短暂生效，结束读取撤销输出后的最新私有状态](../../test/core/effect.test.js#L89) |
 | [Effect · 6. 时间推进](effect.md#6-时间推进) | [停用时仍扣时，只有 ACTIVE 执行业务，可手动推进和末次续期，新增实例不进本轮](../../test/core/effect.test.js#L235) |
 | [Effect · 支持范围](effect.md#支持范围) | [眩晕中断 Action 并限制受影响的能力，允许独立 SP 恢复，其他同类来源仍有效时撤掉一个来源不能恢复](../../test/core/effects/control.test.js#L83)<br>[关闭父项下的 SP 回复限制可恢复回复，沉默仍阻止技能发动。父项结束清理两个标准子效果](../../test/core/effects/control.test.js#L127)<br>[技能按定义豁免各来源的眩晕发动限制，沉默、SP 门槛及其他能力的眩晕限制仍生效](../../test/core/effects/control.test.js#L154) |
-| [Effect · 标准移动与寒冷控制](effect.md#支持范围) | [束缚仅限制自主移动，各实例独立撤销](../../test/core/effects/control.test.js#L189)<br>[停顿独立计时，共享速度贡献且与普通减速共同结算](../../test/core/effects/control.test.js#L220)<br>[寒冷配对、冻结限制及独立到期](../../test/core/effects/control.test.js#L246)<br>[重复施加刷新冻结、不同阵营的法抗处理](../../test/core/effects/control.test.js#L301)<br>[不同寒冷模式隔离、属性贡献不叠加](../../test/core/effects/control.test.js#L332)<br>[禁用及来源、宿主离场后的状态与清理](../../test/core/effects/control.test.js#L365) |
+| [Effect · 标准移动与寒冷控制](effect.md#支持范围) | [束缚仅限制自主移动，各实例独立撤销](../../test/core/effects/control.test.js#L189)<br>[停顿独立计时，共享速度贡献且与普通减速共同结算](../../test/core/effects/control.test.js#L220)<br>[寒冷配对、冻结限制及独立到期](../../test/core/effects/control.test.js#L246)<br>[重复施加刷新冻结、不同阵营的法抗处理](../../test/core/effects/control.test.js#L301)<br>[不同寒冷模式隔离、属性贡献不叠加](../../test/core/effects/control.test.js#L332)<br>[禁用及来源、宿主离场后的状态与清理](../../test/core/effects/control.test.js#L365)<br>[周期施加停顿连续覆盖且末次独立到期](../../test/core/effects/control.test.js#L400) |
 
 ## Battlefield、空间与调度
 
