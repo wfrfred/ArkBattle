@@ -122,7 +122,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
         id: "cast-spores",
         tags: [],
         applyWay: "RANGED",
-        period: { type: "ATTACK_SPEED" },
+        period: { type: "FIXED", ticks: 0 },
         timing: {
             type: "ATTACK_SPEED",
             beginTicks: 0,

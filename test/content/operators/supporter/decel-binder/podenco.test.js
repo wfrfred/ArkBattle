@@ -161,6 +161,24 @@ test("S2 clouds target current area occupants, retain repeated hit clocks after 
     assert.ok(!hasEffect(state, entrant.ref, silence));
 });
 
+test("S2 can cast again immediately after the first cast ends if SP is restored", () => {
+    const host = podenco();
+    const target = enemy(host.state, [3, 1]);
+    const clouds = state => projectiles.all(state).filter(p => p.definition.id === "projectile_chr_podego_s2").toArray();
+    let state = activate(target.state, host.ref);
+    state = until(state, current => host.ref.get(current).skill.activation === null);
+    assert.equal(clouds(state).length, 1);
+    const first = clouds(state)[0].id;
+
+    state = activate(state, host.ref);
+    assert.ok(host.ref.get(state).skill.activation);
+    assert.ok(host.ref.get(state).action.actions.get("cast-spores").execution);
+    state = until(state, current => clouds(current).length === 2);
+    assert.ok(clouds(state).some(p => p.id === first));
+    assert.ok(clouds(state).some(p => p.id !== first));
+    state = until(state, current => host.ref.get(current).skill.activation === null);
+});
+
 test("Ordinary attack applies the trait's finite sluggish and does not apply silence", () => {
     const host = podenco();
     const target = enemy(host.state, [3, 1]);
