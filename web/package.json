@@ -40,15 +40,15 @@
         }
     },
     "dependencies": {
-        "preact": "^10.26.4",
-        "three": "^0.175.0"
+        "@types/three": "^0.175.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@preact/preset-vite": "^2.10.2",
-        "@types/three": "^0.175.0",
         "arkbattle": "file:..",
         "eslint": "^10.12.0",
+        "preact": "^10.26.4",
+        "three": "^0.175.0",
         "typescript": "^5.8.2",
         "typescript-eslint": "^8.29.0",
         "vite": "^6.2.5"

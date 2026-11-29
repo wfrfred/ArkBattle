@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -696,7 +695,7 @@ test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map b
     ]);
 });
 
-test("built dual entries share runtime Core identity with external callers and pass external TypeScript compilation", async () => {
+test("built dual entries share runtime Core identity with external callers", async () => {
     assert.equal(existsSync(path.join(webRoot, "dist/lib/index.js")), true);
     assert.equal(existsSync(path.join(webRoot, "dist/lib/index.d.ts")), true);
     assert.equal(existsSync(path.join(webRoot, "dist/lib/integration.js")), true);
@@ -806,56 +805,6 @@ test("built dual entries share runtime Core identity with external callers and p
     assert.equal(hookCalls, 3, "commanded historical playback must invoke Core exactly once");
     assert.equal(runner.historyLength(), 2);
     assert.equal(runner.timelineRevision(), revision + 1);
-
-    // External TypeScript consumer check: verify zero TS2307 or declaration errors.
-    const tmpDir = mkdtempSync(path.join(os.tmpdir(), "arkbattle-web-consumer-"));
-    try {
-        writeFileSync(
-            path.join(tmpDir, "tsconfig.json"),
-            JSON.stringify({
-                compilerOptions: {
-                    target: "ES2022",
-                    module: "NodeNext",
-                    moduleResolution: "NodeNext",
-                    strict: true,
-                    noEmit: true,
-                    skipLibCheck: true,
-                    paths: {
-                        arkbattle: [path.join(repoRoot, "package.json")],
-                        "arkbattle/*": [path.join(repoRoot, "dist/*")],
-                        "arkbattle-web": [path.join(webRoot, "dist/lib/index.d.ts")],
-                        "arkbattle-web/integration": [path.join(webRoot, "dist/lib/integration.d.ts")],
-                    },
-                },
-                include: ["consumer.ts"],
-            }),
-        );
-        writeFileSync(
-            path.join(tmpDir, "consumer.ts"),
-            [
-                `import { BoardStage, BoardPresentation, type BoardScene } from "arkbattle-web";`,
-                `import { BattleRunner, projectBattleSnapshot, extractSceneEvents } from "arkbattle-web/integration";`,
-                `import type { State as BattleState } from "arkbattle/core/battle/index.js";`,
-                `export function check(state: BattleState, host: HTMLElement): BoardScene {`,
-                `    const stage = new BoardStage({ container: host, handlers: {} });`,
-                `    const runner = new BattleRunner(state);`,
-                `    const presentation = new BoardPresentation();`,
-                `    const snap = projectBattleSnapshot(runner.currentState(), (id) => id);`,
-                `    presentation.ingestEvents(extractSceneEvents(runner.currentState()));`,
-                `    const scene = presentation.composeScene(snap, snap, 1, { highlights: [], selectedUnitKey: null, hoveredTile: null, hoveredUnitKey: null, dragGhost: null, directionPicker: null });`,
-                `    stage.dispose();`,
-                `    return scene;`,
-                `}`,
-            ].join("\n"),
-        );
-        execFileSync(
-            path.join(webRoot, "node_modules/.bin/tsc"),
-            ["-p", path.join(tmpDir, "tsconfig.json")],
-            { stdio: "pipe" },
-        );
-    } finally {
-        rmSync(tmpDir, { recursive: true, force: true });
-    }
 });
 
 test("sandbox scenario resolves all 20 operators from pinned game tables, draws 12 random operators, spawns Roberta makeup machines, and projects structured statuses", async () => {

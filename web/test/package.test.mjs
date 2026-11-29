@@ -1,0 +1,204 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+
+const webRoot = path.resolve(import.meta.dirname, "..");
+const coreRoot = path.resolve(webRoot, "..");
+const localModules = path.join(webRoot, "node_modules");
+
+function readManifest(root) {
+    return JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+}
+
+// Use npm's actual pack file list, without rebuilding or contacting the registry.
+// Copy into an isolated package rather than following a checkout symlink.
+function installBuiltPackage(root, consumerModules) {
+    const manifest = readManifest(root);
+    const destination = path.join(consumerModules, manifest.name);
+    mkdirSync(destination, { recursive: true });
+    const packArgs = ["pack", "--dry-run", "--ignore-scripts", "--json"];
+    const npmPath = process.env.npm_execpath;
+    const [packed] = JSON.parse(execFileSync(
+        npmPath ? process.execPath : "npm",
+        npmPath ? [npmPath, ...packArgs] : packArgs,
+        { cwd: root, encoding: "utf8" },
+    ));
+    for (const { path: entry } of packed.files) {
+        const target = path.join(destination, entry);
+        mkdirSync(path.dirname(target), { recursive: true });
+        cpSync(path.join(root, entry), target);
+    }
+
+    return manifest;
+}
+
+function resolveInstalledDependency(owner, name) {
+    for (let directory = owner; ; directory = path.dirname(directory)) {
+        const candidate = path.join(directory, "node_modules", name);
+        if (existsSync(path.join(candidate, "package.json"))) {
+            return candidate;
+        }
+        if (directory === webRoot) {
+            throw new Error(`Missing installed runtime dependency: ${name}`);
+        }
+    }
+}
+
+// Materialize only declared dependency and required peer dependency closures
+// from the existing installation. Preserve its nesting and never copy an
+// owner's entire node_modules tree. This requires no registry access.
+function installRuntimeDependencies(root, consumerModules, copied = new Set()) {
+    const manifest = readManifest(root);
+    const peers = Object.keys(manifest.peerDependencies ?? {}).filter(
+        (name) => !manifest.peerDependenciesMeta?.[name]?.optional,
+    );
+    for (const name of new Set([...Object.keys(manifest.dependencies ?? {}), ...peers])) {
+        const source = resolveInstalledDependency(root, name);
+        if (copied.has(source)) {
+            continue;
+        }
+        copied.add(source);
+        const destination = path.join(consumerModules, path.relative(localModules, source));
+        mkdirSync(path.dirname(destination), { recursive: true });
+        cpSync(source, destination, {
+            recursive: true,
+            dereference: true,
+            filter: (file) => path.basename(file) !== "node_modules",
+        });
+        installRuntimeDependencies(source, consumerModules, copied);
+    }
+}
+
+function typecheck(consumer, source) {
+    writeFileSync(path.join(consumer, "consumer.ts"), source);
+    execFileSync(
+        process.execPath,
+        [path.join(localModules, "typescript/bin/tsc"), "-p", "tsconfig.json", "--pretty", "false"],
+        { cwd: consumer, stdio: "inherit" },
+    );
+}
+
+function run(consumer, source) {
+    writeFileSync(path.join(consumer, "consumer.mjs"), source);
+    execFileSync(process.execPath, ["consumer.mjs"], { cwd: consumer, stdio: "inherit" });
+}
+
+test("standalone and integrated consumers resolve actual public package exports with strict declarations", () => {
+    const consumer = mkdtempSync(path.join(os.tmpdir(), "arkbattle-web-package-"));
+    const consumerModules = path.join(consumer, "node_modules");
+    try {
+        const web = installBuiltPackage(webRoot, consumerModules);
+        assert.equal(web.dependencies?.three, undefined);
+        assert.ok(web.peerDependencies.three);
+        assert.equal(web.devDependencies.three, web.peerDependencies.three);
+        assert.ok(web.dependencies["@types/three"]);
+        assert.equal(web.devDependencies["@types/three"], undefined);
+        assert.equal(web.dependencies.preact, undefined);
+        assert.ok(web.devDependencies.preact);
+        assert.equal(web.peerDependenciesMeta.arkbattle.optional, true);
+
+        installRuntimeDependencies(webRoot, consumerModules);
+        assert.equal(existsSync(path.join(consumerModules, "arkbattle")), false);
+        assert.equal(existsSync(path.join(consumerModules, "preact")), false);
+        assert.equal(existsSync(path.join(consumerModules, "typescript")), false);
+        writeFileSync(path.join(consumer, "package.json"), JSON.stringify({ type: "module" }));
+        writeFileSync(path.join(consumer, "tsconfig.json"), JSON.stringify({
+            compilerOptions: {
+                target: "ES2022",
+                module: "NodeNext",
+                moduleResolution: "NodeNext",
+                strict: true,
+                noEmit: true,
+                exactOptionalPropertyTypes: true,
+            },
+            include: ["consumer.ts"],
+        }));
+
+        // External adapters use Three.js types directly through the Stage API.
+        typecheck(consumer, `
+            import { Group } from "three";
+            import { BoardStage, type BoardSurface, type UnitRenderer } from "arkbattle-web";
+            export function createStage(container: HTMLElement): BoardStage {
+                const surface: BoardSurface = {
+                    group: new Group(), sync() {}, surfaceHeightAt: () => 0,
+                    tileTopHeight: () => 0, pickTile: () => null, dispose() {},
+                };
+                const unitRenderer: UnitRenderer = {
+                    group: new Group(), sync() {}, pickUnit: () => null,
+                    headHeightOffset: () => 1, dispose() {},
+                };
+                return new BoardStage({ container, surface, unitRenderer });
+            }
+        `);
+        run(consumer, `
+            import assert from "node:assert/strict";
+            import * as stage from "arkbattle-web";
+            assert.equal(typeof stage.BoardStage, "function");
+            assert.equal(typeof stage.BoardPresentation, "function");
+            assert.equal("BattleRunner" in stage, false);
+            assert.equal("App" in stage, false);
+        `);
+
+        // Only Integration consumers need Core, installed once by the caller.
+        const core = installBuiltPackage(coreRoot, consumerModules);
+        assert.equal(web.peerDependencies.arkbattle, core.version);
+        assert.equal(existsSync(path.join(consumerModules, "preact")), false);
+        typecheck(consumer, `
+            import { BoardPresentation, EMPTY_OVERLAY, type BoardScene } from "arkbattle-web";
+            import { BattleRunner, extractSceneEvents, projectBattleSnapshot } from "arkbattle-web/integration";
+            import type { State } from "arkbattle/core/battle/index.js";
+            export function compose(state: State): BoardScene {
+                const runner = new BattleRunner(state);
+                const presentation = new BoardPresentation();
+                const snapshot = projectBattleSnapshot(runner.currentState(), (id) => id);
+                presentation.ingestEvents(extractSceneEvents(runner.currentState()));
+                return presentation.composeScene(snapshot, snapshot, 1, EMPTY_OVERLAY);
+            }
+        `);
+        run(consumer, `
+            import assert from "node:assert/strict";
+            import { BattleRunner, projectMap } from "arkbattle-web/integration";
+            import { initialize, initialUnit } from "arkbattle/core/battle/index.js";
+            import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
+            import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
+            import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
+            import { Hooks } from "arkbattle/core/hook.js";
+            import { tick } from "arkbattle/core/unit/hook.js";
+            import { normal } from "arkbattle/content/terrain/definition.js";
+            import { normal as siteCondition } from "arkbattle/content/terrain/condition.js";
+
+            let calls = 0;
+            const map = createMap(1, 1, Tiles.empty().add(createTile({
+                terrain: normal.create({}),
+                initial: {
+                    elevation: "LOWLAND", allowsBlocking: true, placement: "MELEE",
+                    passability: "ALL", collision: null, siteCondition, walkCost: 1,
+                },
+            })), [], []);
+            const state = initialize({
+                moveMultiplier: 1, pushMultiplier: 1, rngState: 1, map,
+                deployment: {
+                    costCeiling: 99, dp: { initial: 10, min: 0, max: 99, recoveryInterval: 30 },
+                    slot: { limit: 1 },
+                },
+                lifePoints: { balance: 1, temporary: 0 }, initialCards: [], initialEffects: [],
+                initialUnits: [initialUnit({
+                    definition: { id: "external-probe", hooks: Hooks.empty().set(tick, {
+                        id: "external/probe", priority: 0,
+                        invoke: (state) => { calls += 1; return { state, value: undefined }; },
+                    }) },
+                    position: [0, 0], hooks: Hooks.empty(), initial: {},
+                })],
+                schedule: { waves: [], branches: {} },
+            });
+            assert.equal(projectMap(state.battlefield.map).tiles[0].terrain, "NORMAL");
+            new BattleRunner(state).stepOnce();
+            assert.equal(calls, 1, "Integration must share module identity with the consumer's Core");
+        `);
+    } finally {
+        rmSync(consumer, { recursive: true, force: true });
+    }
+});
