@@ -5,11 +5,12 @@ import { Hooks } from "../../../../../core/hook.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
+import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type {
     SkillCapability,
     Definition as Skill,
 } from "../../../../../core/unit/capability/skill/index.js";
-import { update } from "../../../../../core/unit/index.js";
+import { compose, update } from "../../../../../core/unit/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import type { Operator } from "../../../operator.js";
 import { baseUnit } from "../../../standard.js";
@@ -63,14 +64,17 @@ export function create(parameters: Parameters): Click["definition"] {
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host) {
+                const attack = offense.setAttackContribution({
+                    id: skill.id,
+                    group: null,
+                    value: [modifier.create({ multiplier: skill.attackBonus })],
+                });
                 battle = update(
                     battle,
                     host,
-                    offense.setAttackContribution({
-                        id: skill.id,
-                        group: null,
-                        value: [modifier.create({ multiplier: skill.attackBonus })],
-                    }),
+                    skill.type === "SYNCHRONIZED_ATTACK"
+                        ? compose(attack, setTiles(skill.range))
+                        : attack,
                 );
 
                 return reset(battle, host);
@@ -81,7 +85,19 @@ export function create(parameters: Parameters): Click["definition"] {
                     battle = projectiles.remove(battle, drone, "EXPLICIT");
                 }
 
-                battle = update(battle, host, offense.removeAttackContribution(skill.id));
+                const unit = host.get(battle);
+                if (unit === undefined) {
+                    return battle;
+                }
+
+                const attack = offense.removeAttackContribution(skill.id);
+                battle = update(
+                    battle,
+                    host,
+                    skill.type === "SYNCHRONIZED_ATTACK"
+                        ? compose(attack, setTiles(unit.definition.range.tiles))
+                        : attack,
+                );
 
                 return reset(battle, host);
             },

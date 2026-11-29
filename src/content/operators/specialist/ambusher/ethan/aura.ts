@@ -11,7 +11,6 @@ import {
 import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import { groundDefaultRangeCandidates } from "../../../targeting.js";
-import type { Parameters } from "./parameters.js";
 import type { Ethan } from "./unit.js";
 
 type Target = Unit & locomotion.Locomotion;
@@ -22,7 +21,7 @@ interface Aura {
     readonly targets: ReadonlyMap<Ref<Target>, Child>;
 }
 
-export function create(range: Parameters["range"], scale: number): Definition<Aura, Ethan> {
+export function create(scale: number): Definition<Aura, Ethan> {
     const slow: Definition<object, Target> = {
         id: "ethan/module-slow",
         group: null,
@@ -53,7 +52,7 @@ export function create(range: Parameters["range"], scale: number): Definition<Au
 
         const identity = ref(self);
         const visible = new Set<Ref<Target>>(
-            groundDefaultRangeCandidates(battle, host, range)
+            groundDefaultRangeCandidates(battle, host, host.range.tiles)
                 .filter(locomotion.hasLocomotion)
                 .map(ref),
         );

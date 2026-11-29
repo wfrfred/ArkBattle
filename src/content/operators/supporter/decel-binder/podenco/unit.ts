@@ -38,16 +38,16 @@ export type Podenco = Operator &
     actions.ActionCapability<Podenco> &
     skills.SkillCapability<Podenco>;
 
-function range(source: Podenco, parameters: Parameters) {
+function range(source: Podenco) {
     return source.occupancy.direction === null
         ? []
-        : fromTiles(parameters.range, source.occupancy.direction);
+        : fromTiles(source.range.tiles, source.occupancy.direction);
 }
-function damageTargets(battle: BattleState, source: Podenco, parameters: Parameters) {
+function damageTargets(battle: BattleState, source: Podenco) {
     return topK(
         rangeDamageCandidates(battle, source, {
             origin: source.position,
-            range: range(source, parameters),
+            range: range(source),
             layers: ["GROUND", "AIR"],
             categories: ["DEFAULT"],
         }),
@@ -55,13 +55,13 @@ function damageTargets(battle: BattleState, source: Podenco, parameters: Paramet
         hatred(battle),
     ).map(ref);
 }
-function healTargets(battle: BattleState, source: Podenco, parameters: Parameters) {
+function healTargets(battle: BattleState, source: Podenco) {
     const candidates = all(battle)
         .filter(hasTargetable)
         .filter(targeting.healing(source)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(hasLayer)
-        .filter(targeting.inRange(source.position, range(source, parameters)));
+        .filter(targeting.inRange(source.position, range(source)));
 
     const compare = hatred(battle);
 
@@ -116,7 +116,7 @@ const heal = createBolt<Podenco, { readonly power: number }>(
     },
 );
 
-function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { type: "S2" }>) {
+function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
     const launch = spores(s);
     const cast = createWithState<object, { position: WorldPosition | null }, Podenco>({
         id: "cast-spores",
@@ -135,7 +135,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
         prepare: (state) => ({ state, value: { position: null } }),
         select: (battle, host) => ({
             state: battle,
-            value: damageTargets(battle, host.get(battle)!, parameters),
+            value: damageTargets(battle, host.get(battle)!),
         }),
         onStart: faceTarget,
         output(battle, host, self) {
@@ -200,7 +200,7 @@ export function create(parameters: Parameters) {
         },
         select: (battle, host) => ({
             state: battle,
-            value: damageTargets(battle, host.get(battle)!, parameters),
+            value: damageTargets(battle, host.get(battle)!),
         }),
         onStart: faceTarget,
         output: (battle, host, shot) =>
@@ -224,7 +224,7 @@ export function create(parameters: Parameters) {
         },
         select: (battle, host) => ({
             state: battle,
-            value: healTargets(battle, host.get(battle)!, parameters),
+            value: healTargets(battle, host.get(battle)!),
         }),
         onStart: faceTarget,
         output: (battle, host, shot) =>
@@ -232,7 +232,7 @@ export function create(parameters: Parameters) {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });
-    const cast = s.type === "S2" ? createCast(parameters, s) : null;
+    const cast = s.type === "S2" ? createCast(s) : null;
     const base = {
         id: s.id,
         sp: s.sp,
@@ -284,7 +284,7 @@ export function create(parameters: Parameters) {
                   activation: {
                       ...activation,
                       accepts: (battle, host) =>
-                          damageTargets(battle, host.get(battle)!, parameters).length > 0,
+                          damageTargets(battle, host.get(battle)!).length > 0,
                       initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
                       onStart(battle, host, active) {
                           battle = actions.cancelForUnit(battle, host, "INTERRUPTED");

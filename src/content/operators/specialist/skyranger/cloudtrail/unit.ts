@@ -17,6 +17,7 @@ import {
     resolveAttack,
     setAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
+import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import {
     setContribution,
@@ -54,10 +55,12 @@ const airborne = (battle: BattleState, host: Ref<Unit>) =>
 const transitionTicks = secondsToTicks(1);
 
 function targets(battle: BattleState, self: Cloudtrail, parameters: Parameters, flight: boolean) {
-    const range = flight ? parameters.skill.range : parameters.range;
     const inRange = rangeDamageCandidates(battle, self, {
         origin: self.position,
-        range: self.occupancy.direction === null ? [] : fromTiles(range, self.occupancy.direction),
+        range:
+            self.occupancy.direction === null
+                ? []
+                : fromTiles(self.range.tiles, self.occupancy.direction),
         layers: ["GROUND", "AIR"],
         categories: ["DEFAULT"],
     });
@@ -200,6 +203,11 @@ export function create(parameters: Parameters) {
                     phase: next,
                     flight: next === "GROUND" ? null : flight,
                 });
+                battle = update(
+                    battle,
+                    host,
+                    setTiles(next === "GROUND" ? self.definition.range.tiles : s.range),
+                );
 
                 if (next === "GROUND" && flight !== null) {
                     battle = remove(battle, flight, "LANDED");
@@ -223,6 +231,7 @@ export function create(parameters: Parameters) {
     function switchMode(battle: BattleState, host: Ref<Cloudtrail>, phase: "TAKEOFF" | "LANDING") {
         const self = host.get(battle)!;
         battle = skills.setState(battle, modeRef(self), { ...mode(self), phase });
+        battle = update(battle, host, setTiles(s.range));
         battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
         const current = host.get(battle);
         if (current?.lifecycle !== "ACTIVE") {

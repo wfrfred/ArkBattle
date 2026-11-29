@@ -9,7 +9,8 @@ import { forHost } from "../../../../../dist/core/effect/index.js";
 import { sluggish } from "../../../../../dist/core/effects/control.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -116,4 +117,19 @@ test("Earthspirit's module and talent extend Quicksand sluggish across its 1.4s 
         current = time(current, tick);
         assert.ok(slowed(current, target.ref), `expected continuous sluggish at tick ${tick}`);
     }
+});
+
+test("Quicksand uses current attack range even though ordinary attacks are disabled", () => {
+    const { state: initial, ref: host } = caster({ skillIndex: 1 });
+    const target = enemy(initial, [2, 1]);
+    let state = update(target.state, host, setTiles([]));
+    state = activate(state, host);
+    assert.equal(slowed(state, target.ref), undefined);
+
+    state = update(state, host, setTiles([[1, 0]]));
+    state = step(state, []);
+    assert.ok(slowed(state, target.ref));
+    assert.deepEqual(host.get(state).range.tiles, [[1, 0]]);
+    assert.equal(host.get(state).action.actions.get("normal-attack").execution, null);
+    assert.equal(target.ref.get(state).vitality.health.hp, 15000);
 });

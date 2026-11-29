@@ -8,6 +8,7 @@ import type { Hitbox } from "../../core/unit/capability/hitbox/capability.js";
 import type { Layer } from "../../core/unit/capability/layer/index.js";
 import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
 import type { Offense } from "../../core/unit/capability/offense/index.js";
+import type { Range } from "../../core/unit/capability/range/index.js";
 import type { Targetable } from "../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../core/unit/capability/vitality/index.js";
 import type { State as BattleState } from "../../core/battle/index.js";
@@ -25,6 +26,7 @@ export type Operator = Unit &
     Hitbox &
     Facing &
     Occupancy &
+    Range &
     Deployable & {
         readonly definition: { readonly baseDeploymentCost: number };
     };

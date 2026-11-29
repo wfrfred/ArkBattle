@@ -33,13 +33,9 @@ function attackTiming(active: boolean, charging: boolean): timing.Timing {
 }
 
 function targets(battle: BattleState, unit: Indigo, parameters: Parameters) {
-    const { skill, talent } = parameters;
-    const range =
-        unit.skill.activation !== null && skill.type === "LIGHTHOUSE"
-            ? skill.range
-            : parameters.range;
+    const { talent } = parameters;
 
-    return candidates(battle, unit, range).filter(
+    return candidates(battle, unit, unit.range.tiles).filter(
         (target) => talent === null || !bound(battle, ref(target)),
     );
 }

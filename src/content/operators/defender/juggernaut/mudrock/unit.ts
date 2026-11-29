@@ -22,7 +22,7 @@ export type Definition = Mudrock["definition"];
 export function create(parameters: Parameters): Definition {
     const { attributes } = parameters;
     const shield = shieldEffect(parameters.shield);
-    const normalAttack = createNormal(parameters.normalAttack);
+    const normalAttack = createNormal();
     const action = createSkillAction(parameters.s2Action);
     const skill = createSkill(parameters.s2Skill, normalAttack, action);
 
@@ -36,6 +36,7 @@ export function create(parameters: Parameters): Definition {
         }),
         id: operatorId,
         occupancy: { slot: "OCCUPANT" },
+        range: { tiles: parameters.normalAttack.range },
         facing: { restrictions: [] },
         targetable: commonCapabilities.targetable("DEFAULT", attributes.taunt),
         deployable: operatorCapabilities.deployable(),

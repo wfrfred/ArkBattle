@@ -1,4 +1,5 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
+import { parseRange } from "../../../../../data/range.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../configuration.js";
 import { resolveStandard, value } from "../../../standard.js";
@@ -30,6 +31,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   },
         recoverySpeed:
             recovery === undefined ? 0 : value(recovery.blackboard, "sp_recovery_per_sec"),
+        recoveryRange: recovery === undefined ? [] : parseRange(tables.ranges, "y-2"),
     };
     const { id, level } = skill;
     const common = { id, sp: level.sp, cost: level.cost, trigger: level.trigger };

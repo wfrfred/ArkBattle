@@ -55,8 +55,10 @@ test("Click's coordinated attacks ramp to the module cap, change targets indepen
 test("Click's released drone keeps attacking outside range while its caster is stunned and returns at skill end", () => {
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
     const source = caster(create(parameters), 7);
+    assert.deepEqual(source.ref.get(source.state).range.tiles, parameters.range);
     const first = enemy(source.state, [4, 1]);
     const active = activate(first.state, source.ref);
+    assert.deepEqual(source.ref.get(active.state).range.tiles, parameters.skill.range);
     const lock = (s) =>
         projectiles.all(s).find((p) => p.definition.id === "projectile_chr_cammou_funnel_s2");
     let state = until(active.state, (s) => lock(s) !== undefined);
@@ -75,6 +77,7 @@ test("Click's released drone keeps attacking outside range while its caster is s
     assert.equal(drone.ref.get(state).state.target, first.ref);
     state = until(state, (s) => forHost(s, first.ref).some((e) => e.definition === stun), 300);
     state = skills.finish(state, active.value);
+    assert.deepEqual(source.ref.get(state).range.tiles, parameters.range);
     assert.equal(drone.ref.get(state), undefined);
     const after = first.ref.get(state).vitality.health.hp;
     for (let i = 0; i < 80; i++) state = step(state, []);

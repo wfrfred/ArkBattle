@@ -11,6 +11,7 @@
 - 当前普攻及 S2 采用反向主次：先比较 HP 比例，再比较有效 EP 的绝对剩余量。有效 EP 取各类型当前 EP 中最小者，爆发恢复时按 maxEP，非 Elemental 单位按无穷大；同值使用 Ref ID 稳定排序。
 - S1 消耗一层充能后取消普攻，立即开始独立 Action，在释放点直接进行两项回复；Action 结束或被中断时联动结束／取消技能，其他充能保留。见 `restore.ts`。
 - S2 改变攻击范围及攻速；只有同一次 Activation 中连续向同一目标发射，才增加后续弹道的 HP 与 EP 回复倍率。换目标或重新开启技能不延续上一次倍率。见 `unit.ts`。
+- S2 `[uc]skills.ab` CastSkill PathID `4697159838207391344` 的 `_rangeIdModeIndex=1`、附加 mode 2 将 `3-2` 绑定两种持续治疗模式；`chnut_s_2[switch_mode]` 结束恢复默认。普通治疗读取单位当前 Range，S2 显式切换范围。S1 CastSkill `-1422709672307057342` 无单位范围覆写，独立施法的选择规则保持原实现。
 - HP、EP 分别计算及提交，不以实际 HP 回复量为 EP 回复的输入。EP 使用攻击力 × 分支比例 × 本轮倍率，并由来源 Output Hook 对位于 LOWLAND 地块的目标及 S1 技能期间分别追加乘区。见 `healing.ts` 与 [Case 29 §4](../../../../research/cases/29-hp-and-ep-healing-settlement.md#4-普通医师与行医的真实配置)。
 - 上轮读取普通治疗、S1 与 S2 的 Heal 系列组件均配置 `_applyEPHeal=true`，沿用同一案例记载的内置 HP 后追加 EP 分支。
 

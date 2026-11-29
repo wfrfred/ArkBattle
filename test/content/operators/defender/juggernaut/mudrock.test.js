@@ -21,6 +21,7 @@ import { ref as skillRef } from "../../../../helpers/skill.js";
 import { start, advance as advanceAction, ref as actionRef } from "../../../../../dist/core/unit/capability/action/index.js";
 import { advance as advanceLocomotion, setTarget } from "../../../../../dist/core/unit/capability/locomotion/index.js";
 import { setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { setType } from "../../../../../dist/core/unit/capability/layer/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
@@ -262,6 +263,21 @@ test("S2 interrupts an ordinary attack before its authored release and prevents 
     approximate(getUnit(battle, 1).vitality.health.hp, afterSkill);
     for (let tick = 6; tick <= 48; tick++) battle = advanceAction({ ...battle, tick }, pending.value);
     approximate(getUnit(battle, 1).vitality.health.hp, afterSkill);
+});
+
+test("Mudrock S2 uses its independent area even with an empty ordinary attack range", () => {
+    const fixture = setup({}, [enemy(1, [1, 0])]);
+    const host = ref(fixture.unit);
+    let battle = update(fixture.battle, host, setTiles([]));
+    assert.equal(start(battle, actionRef(host.get(battle).action.actions.get("normal-attack"))).value, null);
+    battle = modify(battle, host, 5 - host.get(battle).skill.sp.value, false).state;
+    const activated = activate(battle, skillRef(host.get(battle)), null);
+    assert.notEqual(activated.value, null);
+    const special = start(activated.state, actionRef(host.get(activated.state).action.actions.get("mudrock/s2")));
+    assert.notEqual(special.value, null);
+    battle = advanceAction(special.state, special.value);
+    approximate(getUnit(battle, 1).vitality.health.hp, 10000 - baseAttack * 2.1);
+    assert.deepEqual(host.get(battle).range.tiles, []);
 });
 
 test("Mudrock rejects the unimplemented module Y instead of applying module X behavior", () => {

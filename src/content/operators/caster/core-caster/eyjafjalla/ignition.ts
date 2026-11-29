@@ -28,8 +28,7 @@ export function createIgnition(parameters: Parameters, ignition: Ignition) {
 
             return {
                 state: battle,
-                value:
-                    unit === undefined ? [] : selectNormalTargets(battle, unit, parameters.range),
+                value: unit === undefined ? [] : selectNormalTargets(battle, unit),
             };
         },
         onStart(battle, host, shot) {

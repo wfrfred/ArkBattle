@@ -26,6 +26,7 @@ import {
     setAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import { hasRange } from "../../../../../core/unit/capability/range/index.js";
 import { hasSkill, modify } from "../../../../../core/unit/capability/skill/index.js";
 import {
     allowsRestrictions,
@@ -111,16 +112,17 @@ function wildFire(
     battle: BattleState,
     host: units.Unit,
     fire: NonNullable<Parameters["wildFire"]>,
-    range: Parameters["range"],
 ): BattleState {
-    if (!hasSkill(host) || !hasAction(host) || !hasOccupancy(host)) {
+    if (!hasSkill(host) || !hasAction(host) || !hasOccupancy(host) || !hasRange(host)) {
         return battle;
     }
 
     const direction = host.occupancy.direction;
     const tiles =
         fire.maximizeOnElite && direction !== null
-            ? range.map((offset) => Vec2.add(host.occupancy.tile, Tile.rotate(offset, direction)))
+            ? host.range.tiles.map((offset) =>
+                  Vec2.add(host.occupancy.tile, Tile.rotate(offset, direction)),
+              )
             : [];
     // The deployment check looks up enemy grid positions, independently of attack targeting.
     const guaranteed =
@@ -172,7 +174,6 @@ function wildFire(
 export function talentHooks({
     flameBreath: breath,
     wildFire: fire,
-    range,
     eliteHitSp,
 }: Parameters): Hooks {
     let hooks = Hooks.empty();
@@ -216,7 +217,7 @@ export function talentHooks({
 
                 const current = source.get(state);
                 if (fire !== null && current?.lifecycle === "ACTIVE") {
-                    state = wildFire(state, current, fire, range);
+                    state = wildFire(state, current, fire);
                 }
 
                 return { state, value: undefined };

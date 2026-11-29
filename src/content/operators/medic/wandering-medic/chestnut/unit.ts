@@ -5,8 +5,9 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { ref, update, type Unit } from "../../../../../core/unit/index.js";
+import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import type { Operator } from "../../../operator.js";
@@ -49,12 +50,8 @@ function action(parameters: Parameters) {
         },
         select(battle, host) {
             const self = host.get(battle)!;
-            const range =
-                focused(self) && parameters.skill.type === "FOCUS"
-                    ? parameters.skill.range
-                    : parameters.range;
 
-            return { state: battle, value: healing.targets(battle, self, range, false) };
+            return { state: battle, value: healing.targets(battle, self, self.range.tiles, false) };
         },
         onStart: faceTarget,
         output(battle, host, execution, action) {
@@ -113,20 +110,41 @@ function focusSkill(selected: Extract<Parameters["skill"], { type: "FOCUS" }>) {
                     battle = turn(battle, host, direction, "FORCED");
                 }
 
+                if (
+                    host.get(battle)?.lifecycle !== "ACTIVE" ||
+                    ref(self).get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    return battle;
+                }
+
                 return update(
                     battle,
                     host,
-                    actions.setSpeedContribution({
-                        id: selected.id,
-                        group: null,
-                        value: [modifier.create({ addition: selected.speed })],
-                    }),
+                    compose(
+                        actions.setSpeedContribution({
+                            id: selected.id,
+                            group: null,
+                            value: [modifier.create({ addition: selected.speed })],
+                        }),
+                        setTiles(selected.range),
+                    ),
                 );
             },
             onEnd(battle, host) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
 
-                return update(battle, host, actions.removeSpeedContribution(selected.id));
+                const current = host.get(battle);
+
+                return current === undefined
+                    ? battle
+                    : update(
+                          battle,
+                          host,
+                          compose(
+                              actions.removeSpeedContribution(selected.id),
+                              setTiles(current.definition.range.tiles),
+                          ),
+                      );
             },
         },
     } satisfies skills.Definition<object, object, Chestnut>;

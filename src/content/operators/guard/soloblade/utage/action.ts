@@ -27,7 +27,7 @@ export function create(parameters: Parameters) {
                 value:
                     self === undefined
                         ? []
-                        : selectNormalMeleeTargets(battle, self, parameters.range, 1),
+                        : selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
             };
         },
         onStart: faceTarget,

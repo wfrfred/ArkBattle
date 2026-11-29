@@ -16,5 +16,6 @@
 ## 验收与取舍
 
 - 起飞和降落与持续技能时间分别推进，技能开始到起飞动作启动的同帧顺序采用 Core 基线。起飞／降落不当作普通攻击行为；眩晕中断仍执行模式结束业务。
+- `[uc]skills.ab` S1 AppearSkill PathID `-5863615413469446801` 将技能范围 `2-3` 绑定 mode 2 及附加 mode `[1,3,7]`（含起飞／降落）；S2 CastSkill `-9115798634907516187` 将 `3-1` 绑定 mode 5 及附加 mode `[4,6]`。两个降落 BuffToOwner（S1 `4288942502387268474`、S2 `-6604343522442855558`）分别通过 `ctrail_height_ctrl[finish]`、`ctrail_height_ctrl[finish_s2_land]` 的 mode=0 回到基础范围。项目在进入 TAKEOFF 时发布技能 Range，FLIGHT 与 LANDING 保留，完成降落恢复配置基线；不是通过当前能否攻击推断范围。部署预览继续表示基础配置，S1 的部署后被动立即切换。
 - 飞行层区分、控制效果及闪避沿用标准 Core，渲染高度、协程与普通动作的亚帧边界不复制。
 - [内容回归测试](../../../../../test/content/operators/specialist/skyranger/cloudtrail.test.js)。

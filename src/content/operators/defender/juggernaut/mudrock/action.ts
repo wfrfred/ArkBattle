@@ -28,6 +28,7 @@ import {
 
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import type { Range } from "../../../../../core/unit/capability/range/index.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { sort } from "../../../../../core/common/collection/order.js";
 
@@ -37,11 +38,7 @@ import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/control.js";
 import { install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
 
-export type AttackHost = Classification & Occupancy & Blocker & Offense;
-
-export interface NormalAttackParameters {
-    readonly range: readonly TilePosition[];
-}
+export type AttackHost = Classification & Occupancy & Blocker & Offense & Range;
 
 interface SkillAttackState {
     readonly activation: ActivationRef | null;
@@ -64,9 +61,7 @@ const timing = {
     maxScale: 1,
 } satisfies AttackSpeedTiming;
 
-export function createNormal({
-    range,
-}: NormalAttackParameters): Attack<object, object, AttackHost> {
+export function createNormal(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
@@ -82,7 +77,7 @@ export function createNormal({
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(battle, self, range, 1),
+                value: selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
             };
         },
         output: (battle, host, self) =>

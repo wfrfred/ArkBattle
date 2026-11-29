@@ -33,7 +33,7 @@ const normalTiming: AttackSpeedTiming = {
 };
 const doubleTiming: AttackSpeedTiming = { ...normalTiming, releaseTicks: 11 };
 
-export function create({ skill, range, doubleChance }: Parameters) {
+export function create({ skill, doubleChance }: Parameters) {
     const bonus = skillBonus(skill);
     const debuff = skill.type === "SCRATCH" ? scratchDebuff(skill.reduction) : null;
 
@@ -47,7 +47,10 @@ export function create({ skill, range, doubleChance }: Parameters) {
         select: (state, host) => {
             const self = host.get(state);
 
-            return { state, value: self ? selectNormalMeleeTargets(state, self, range, 1) : [] };
+            return {
+                state,
+                value: self ? selectNormalMeleeTargets(state, self, self.range.tiles, 1) : [],
+            };
         },
         prepare: (state) => ({ state, value: { secondHit: false, scratch: false } }),
         onStart(state, host, swing) {

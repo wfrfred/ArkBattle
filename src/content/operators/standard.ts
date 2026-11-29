@@ -1,4 +1,5 @@
 import { allyBursts } from "../../core/effects/elemental/index.js";
+import type { TilePosition } from "../../core/geometry/coordinate.js";
 import type { ProfessionDefinition } from "../../core/unit/capability/classification/index.js";
 import { record } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
@@ -58,7 +59,11 @@ export function value(blackboard: Blackboard, key: string): number {
 export function baseUnit(
     id: string,
     profession: ProfessionDefinition,
-    parameters: { readonly attributes: Attributes; readonly groupTags: readonly string[] },
+    parameters: {
+        readonly attributes: Attributes;
+        readonly groupTags: readonly string[];
+        readonly range: readonly TilePosition[];
+    },
 ) {
     const { attributes, groupTags } = parameters;
 
@@ -77,6 +82,7 @@ export function baseUnit(
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         facing: { restrictions: [] },
         occupancy: { slot: "OCCUPANT" },
+        range: { tiles: parameters.range },
         blocker: blocker(attributes.blockCapacity),
         deployable: deployable(),
         vitality: capabilities.vitality(attributes),

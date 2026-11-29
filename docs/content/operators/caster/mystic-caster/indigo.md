@@ -9,6 +9,7 @@
 
 - 储能上限来自特性 `times`；已存能量与正在进行的蓄能动作分别处理，切招中断当前动作时保留已存能量。
 - 天赋解锁后普通选敌排除有效束缚目标；各攻击能量独立判定触发。依据 [PRTS 特性及天赋](https://prts.wiki/w/深靛)。
+- S1 的 `[uc]skills.ab` CastSkill PathID `-4848214013370282062` 将 `4-1` 绑定 mode 3 及附加 mode 2；`indigo_s_1[mode]` 有进入模式及结束恢复默认的 SwitchMode。技能起止显式改变单位 Range，普攻、蓄力资格及 S2 的攻击范围内束缚光环读取当前单位范围，而各自目标资格不合并。
 - S2 父光环上轮 Prefab 读取结果为 0.2 秒检查间隔且等待首次触发（`waitFirstTriggerInterval = true`），故使用每 6 Tick 检查。
 - `indigo_s_2[aura]` 检查束缚并控制派生伤害效果，`indigo_s_2[damage]` 独立周期输出。派生效果等待首次伤害周期，伤害触发本身无再次检查束缚的节点。依据 `buff_template_data.json` 及技能黑板。
 - 目标出范围或 S2 结束后清理该目标计时；派生效果的父子生命周期见[案例 01](../../../../research/cases/01-buff-installation-and-parent-scope.md)。

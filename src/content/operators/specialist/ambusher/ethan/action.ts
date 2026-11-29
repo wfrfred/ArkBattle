@@ -12,7 +12,7 @@ import { poison } from "./poison.js";
 import type { Ethan } from "./unit.js";
 
 export function create(parameters: Parameters) {
-    const { skill, talent, range } = parameters;
+    const { skill, talent } = parameters;
     const toxin = skill.type === "POISON" ? poison(skill.poisonDamage) : null;
 
     return createAttack<Ethan>({
@@ -33,7 +33,7 @@ export function create(parameters: Parameters) {
             const targets =
                 self === undefined
                     ? []
-                    : [...groundDefaultRangeCandidates(battle, self, range)]
+                    : [...groundDefaultRangeCandidates(battle, self, self.range.tiles)]
                           .sort((a, b) => a.ref.id - b.ref.id)
                           .map(ref);
 

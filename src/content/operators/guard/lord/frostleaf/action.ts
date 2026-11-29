@@ -42,7 +42,7 @@ const ranged: AttackSpeedTiming = {
 };
 const melee: AttackSpeedTiming = { ...ranged, durationTicks: 35, releaseTicks: 15 };
 
-function target(state: BattleState, unit: Frostleaf, range: Parameters["range"]) {
+function target(state: BattleState, unit: Frostleaf) {
     const first = blockedMeleeCandidates(state, unit).find(() => true);
     if (first !== undefined) {
         return [ref(first)];
@@ -51,7 +51,7 @@ function target(state: BattleState, unit: Frostleaf, range: Parameters["range"])
     const direction = unit.occupancy.direction;
     const candidates = rangeDamageCandidates(state, unit, {
         origin: unit.position,
-        range: direction === null ? [] : fromTiles(range, direction),
+        range: direction === null ? [] : fromTiles(unit.range.tiles, direction),
         layers: ["GROUND", "AIR"],
         categories: ["DEFAULT"],
     });
@@ -60,7 +60,7 @@ function target(state: BattleState, unit: Frostleaf, range: Parameters["range"])
 }
 
 export function createAttack(parameters: Parameters) {
-    const { skill, range, cold, rangedScale } = parameters;
+    const { skill, cold, rangedScale } = parameters;
     const attach = applyEffects(parameters);
 
     function impact(
@@ -105,7 +105,7 @@ export function createAttack(parameters: Parameters) {
         select(state, host) {
             const source = host.get(state);
 
-            return { state, value: source === undefined ? [] : target(state, source, range) };
+            return { state, value: source === undefined ? [] : target(state, source) };
         },
         onStart(state, host, swing) {
             const unit = host.get(state)!;

@@ -10,6 +10,8 @@ import * as actions from "../../../../../dist/core/unit/capability/action/index.
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { healFree } from "../../../../../dist/core/effects/protection.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
@@ -67,6 +69,8 @@ test("Cuora S1 and X module contribute additive defense multipliers and preserve
 test("Cuora S2 stops attack, adds a block, regenerates max HP despite healFree and releases excess on expiry", () => {
     const { state: initial, host, enemy, config } = setup();
     let state = blocking.acquire(initial, host, enemy);
+    const footprint = [[4, 0]];
+    state = update(state, host, setTiles(footprint));
     const base = config.attributes.defense;
     const attack = actions.ref(host.get(state).action.actions.get("normal-attack"));
     const started = actions.start(state, attack);
@@ -74,6 +78,7 @@ test("Cuora S2 stops attack, adds a block, regenerates max HP despite healFree a
     assert.equal(started.value.get(state), undefined);
     assert.equal(actions.start(state, attack).value, null);
     const current = host.get(state);
+    assert.deepEqual(current.range.tiles, footprint);
     assert.equal(resolveCapacity(current.definition.blocker, current.blocker), 4);
     near(vitality.resolveDefense(state, current), base * 2.68);
     for (let index = 0; index < 3; index++) {
@@ -88,6 +93,7 @@ test("Cuora S2 stops attack, adds a block, regenerates max HP despite healFree a
     near(host.get(state).vitality.health.hp, full * 0.53);
     assert.ok(!state.events.some(event => event.type === "HEAL"));
     state = skills.advance({ ...state, tick: config.skill.durationTicks }, host);
+    assert.deepEqual(host.get(state).range.tiles, footprint);
     assert.equal(resolveCapacity(host.get(state).definition.blocker, host.get(state).blocker), 3);
     assert.equal(blocking.blocked(state, host).length, 3);
     near(vitality.resolveRecoverySpeed(state, host.get(state)), 0);

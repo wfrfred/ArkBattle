@@ -9,6 +9,7 @@
 
 - 普通攻击和 S2 都使用受模组及天赋影响的停顿时间；原表 S2 的 `sluggish` 为基础值。依据 [PRTS S2 备注](https://prts.wiki/w/地灵#技能)。
 - S2 停止普通攻击，范围内每个目标分别维护触发计时；离开范围后该计时清除，进范围重新开始。依据同一技能备注及 `slow3_s_2` 模板。
+- `skill_table.json` 的 S2 明示「攻击范围内」、`rangeId=null`；`[uc]skills.ab` 中 `slow3_s_2[aura]` 的 AuraAbility（`7778901382254833085`）同 GameObject 的 `AutoLoadBoxRange`（`4927071865482849725`）为 `_useBlackboardRangeId=0`、`_extendable=0`。持续脉冲读取宿主当前 Range，普通攻击停止不清空该几何范围。
 - 普通攻击弹道的单次命中和停止保底规则见[案例 02](../../../../research/cases/02-action-and-projectile-phases.md)，当前复用项目普通追踪弹。
 
 ## 取舍与未核实项

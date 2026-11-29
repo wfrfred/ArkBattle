@@ -69,6 +69,8 @@ test("Eyjafjalla launches at the aerial target on frame 20 and a bolt already in
 
 test("Volcano interrupts the normal attack, includes rear targets, caps distinct victims and restores the normal mode", () => {
     const source = caster({ skillIndex: 2 }, 3);
+    const config = resolve({ ...profile, skillIndex: 2 }, tables);
+    assert.deepEqual(source.ref.get(source.state).range.tiles, config.range);
     const front = enemy(source.state, [4, 1]);
     let state = until(front.state, current => source.ref.get(current).action.actions.get("normal-attack").execution !== null, 3);
     const victims = [front.ref];
@@ -81,6 +83,7 @@ test("Volcano interrupts the normal attack, includes rear targets, caps distinct
     const active = skills.activate(state, source.ref.get(state).skill.ref, null);
     assert.ok(active.value);
     state = active.state;
+    assert.deepEqual(source.ref.get(state).range.tiles, config.skill.range);
     assert.equal(source.ref.get(state).action.actions.get("normal-attack").execution, null);
     assert.equal(actions.resolveBaseInterval(source.ref.get(state)), 15);
     state = until(state, current => source.ref.get(current).action.actions.get("eyjafjalla/volcano").execution !== null, 3);
@@ -99,6 +102,7 @@ test("Volcano interrupts the normal attack, includes rear targets, caps distinct
     const damage = 10000 - front.ref.get(state).vitality.health.hp;
     assert.ok(Math.abs(damage - 717.36) < 1e-8);
     state = skills.finish(state, active.value);
+    assert.deepEqual(source.ref.get(state).range.tiles, config.range);
     assert.equal(actions.resolveBaseInterval(source.ref.get(state)), 48);
     assert.equal(source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution, null);
     state = until(state, current => projectiles.all(current).some(bolt => bolt.definition.id === "projectile_amgoat"), 26);

@@ -31,12 +31,13 @@ export function create(parameters: Parameters) {
     const skill = createSkill(s1);
     const talent =
         talentBonus === null ? null : createAttackBonus("melantha/attack-talent", talentBonus);
-    const attack = createAttack(attackParameters);
+    const attack = createAttack();
 
     const definition = {
         id: operatorId,
         baseDeploymentCost: attributes.cost,
         occupancy: { slot: "OCCUPANT" },
+        range: { tiles: attackParameters.range },
         facing: { restrictions: [] },
         targetable: commonCapabilities.targetable("DEFAULT", attributes.taunt),
         deployable: operatorCapabilities.deployable(),
@@ -69,7 +70,7 @@ export function create(parameters: Parameters) {
             select(battle, self) {
                 const current = self.action.actions.get(attack);
                 if (
-                    !hasTarget(battle, self, attackParameters.range) ||
+                    !hasTarget(battle, self) ||
                     !allows(battle, { self, definition: attack }, self.action.restrictions)
                 ) {
                     if (current?.execution === null && current.state.inSession) {

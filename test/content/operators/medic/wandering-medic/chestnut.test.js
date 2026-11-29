@@ -118,6 +118,8 @@ test("Chestnut S1 spends one charge per cast and prefers elemental injury even a
 
 test("Chestnut S2 narrows her range and boosts both kinds of healing only on consecutive shots at the same ally", () => {
     const {state: initial, medic, ground, high, side} = setup(1);
+    const config = resolve({...base, skillIndex: 1}, tables);
+    assert.deepEqual(medic.get(initial).range.tiles, config.range);
     let state = wound(initial, side, 9500);
     state = wound(state, ground, 4500);
     state = wound(state, high, 3000);
@@ -125,6 +127,7 @@ test("Chestnut S2 narrows her range and boosts both kinds of healing only on con
     state = injure(state, high, 2000);
     state = skills.modify(state, medic, 70, false).state;
     state = cast(state, medic);
+    assert.deepEqual(medic.get(state).range.tiles, config.skill.range);
     assert.equal(resolveSpeed(medic.get(state)), 230);
     const first = nextHeal(state, ground);
     close(first.hp, attack);
@@ -137,6 +140,7 @@ test("Chestnut S2 narrows her range and boosts both kinds of healing only on con
     close(third.hp, attack);
     close(third.ep, attack * ratio);
     state = skills.finish(third.state, skills.ref(medic.get(third.state).skill.activation));
+    assert.deepEqual(medic.get(state).range.tiles, config.range);
     assert.equal(resolveSpeed(medic.get(state)), 100);
     const ordinary = nextHeal(state, side);
     close(ordinary.hp, attack);

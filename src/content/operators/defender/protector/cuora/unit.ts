@@ -16,7 +16,7 @@ import { createSkill } from "./skill.js";
 export type Cuora = Operator & ActionCapability<Cuora> & SkillCapability<Cuora>;
 
 export function create(parameters: Parameters) {
-    const { attributes, range, blockedDefense, defenseSpecialization } = parameters;
+    const { attributes, blockedDefense, defenseSpecialization } = parameters;
     const normal = createMeleeAttack(
         {
             type: "ATTACK_SPEED",
@@ -26,7 +26,7 @@ export function create(parameters: Parameters) {
             minScale: 0.1,
             maxScale: 2,
         },
-        (battle, source) => selectNormalMeleeTargets(battle, source, range, 1),
+        (battle, source) => selectNormalMeleeTargets(battle, source, source.range.tiles, 1),
     );
     const specialization = [modifier({ multiplier: defenseSpecialization })];
     const blockedBonus = [modifier({ multiplier: blockedDefense })];

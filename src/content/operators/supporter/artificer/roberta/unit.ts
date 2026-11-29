@@ -119,7 +119,7 @@ function ability(parameters: Skill): skill.Definition<object, object, Roberta> {
 }
 
 export function create(parameters: Parameters) {
-    const { attributes, range, machine } = parameters;
+    const { attributes, machine } = parameters;
     const attack = createMeleeAttack(
         {
             type: "ATTACK_SPEED",
@@ -129,7 +129,7 @@ export function create(parameters: Parameters) {
             minScale: 0,
             maxScale: 1,
         },
-        (battle, source) => selectNormalMeleeTargets(battle, source, range, 1),
+        (battle, source) => selectNormalMeleeTargets(battle, source, source.range.tiles, 1),
     );
 
     return {

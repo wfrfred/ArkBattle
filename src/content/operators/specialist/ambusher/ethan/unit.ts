@@ -37,9 +37,9 @@ function createSkill(
     parameters: Parameters,
     normal: ReturnType<typeof createAttack>,
 ): Definition<object, object, Ethan> {
-    const { skill, dodgeChance, slowScale, range } = parameters;
+    const { skill, dodgeChance, slowScale } = parameters;
     const evade = dodge(dodgeChance, ["PHYSICAL", "ARTS"]);
-    const aura = slowScale === null ? null : createAura(range, slowScale);
+    const aura = slowScale === null ? null : createAura(slowScale);
     const base: Definition<object, object, Ethan> = {
         id: skill.id,
         sp: skill.type === "BIND" ? skill.sp : null,

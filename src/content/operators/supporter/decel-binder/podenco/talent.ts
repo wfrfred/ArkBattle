@@ -197,7 +197,7 @@ function recovery(
 
             const inRange = targeting.inRange(
                 owner.position,
-                fromTiles(parameters.range, owner.occupancy.direction),
+                fromTiles(parameters.recoveryRange, owner.occupancy.direction),
             );
             const present = units
                 .all(battle)

@@ -27,12 +27,12 @@ type Earthspirit = Operator &
     actions.ActionCapability<Earthspirit> &
     skills.SkillCapability<Earthspirit>;
 
-function candidates(battle: State, self: Earthspirit, range: Parameters["range"]) {
+function candidates(battle: State, self: Earthspirit) {
     const d = self.occupancy.direction;
 
     return rangeDamageCandidates(battle, self, {
         origin: self.position,
-        range: d === null ? [] : fromTiles(range, d),
+        range: d === null ? [] : fromTiles(self.range.tiles, d),
         layers: ["GROUND", "AIR"],
         categories: ["DEFAULT"],
     });
@@ -116,7 +116,7 @@ function skill(p: Parameters) {
         const current = new Map<Ref<Unit>, number>();
         const due: Ref<Unit>[] = [];
 
-        for (const unit of candidates(battle, self, p.range)) {
+        for (const unit of candidates(battle, self)) {
             const target = ref(unit);
             const next = active.state.next.get(target) ?? battle.tick;
             if (battle.tick >= next) {
@@ -182,9 +182,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
         select(battle, host) {
             return {
                 state: battle,
-                value: topK(candidates(battle, host.get(battle)!, p.range), 1, hatred(battle)).map(
-                    ref,
-                ),
+                value: topK(candidates(battle, host.get(battle)!), 1, hatred(battle)).map(ref),
             };
         },
         onStart: faceTarget,

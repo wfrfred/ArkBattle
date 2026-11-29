@@ -19,12 +19,8 @@ export const normalTiming: AttackSpeedTiming = {
     maxScale: 1,
 };
 
-export function selectNormalTargets(
-    battle: BattleState,
-    self: Eyjafjalla,
-    range: Parameters["range"],
-) {
-    return topK(candidates(battle, self, range), 1, hatred(battle)).map(ref);
+export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
+    return topK(candidates(battle, self, self.range.tiles), 1, hatred(battle)).map(ref);
 }
 
 export function create(parameters: Parameters) {
@@ -40,10 +36,7 @@ export function create(parameters: Parameters) {
 
             return {
                 state: battle,
-                value:
-                    source === undefined
-                        ? []
-                        : selectNormalTargets(battle, source, parameters.range),
+                value: source === undefined ? [] : selectNormalTargets(battle, source),
             };
         },
         output: (battle, host, self) =>

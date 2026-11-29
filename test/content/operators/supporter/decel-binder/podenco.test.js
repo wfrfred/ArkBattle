@@ -11,6 +11,7 @@ import { camouflage } from "../../../../../dist/core/effects/visibility.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { createChange } from "../../../../../dist/core/unit/change.js";
@@ -110,6 +111,22 @@ test("Gardener applies existing and new supporters, not other professions; modul
     assert.equal(resolveSpeed(later.ref.get(state)), 100);
 });
 
+test("S2 selects in the current attack range but DEC-X retains its configured fixed range", () => {
+    const host = podenco(battle(), { module: moduleX });
+    const target = enemy(host.state, [3, 1]);
+    let state = update(target.state, host.ref, setTiles([]));
+    state = skill.modify(state, host.ref, 100, false).state;
+    assert.equal(skill.canActivate(state, host.ref.get(state).skill.ref, null), false);
+    state = advance(state, 7);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+    assert.equal(host.ref.get(state).action.actions.get("normal-attack").execution, null);
+
+    state = update(state, host.ref, setTiles([[1, 0]]));
+    assert.equal(skill.canActivate(state, host.ref.get(state).skill.ref, null), true);
+    state = activate(state, host.ref);
+    assert.deepEqual(host.ref.get(state).action.actions.get("cast-spores").execution.state.targets, [target.ref]);
+});
+
 test("S1 substitutes healing for attack and prefers lowest HP ratio", () => {
     const host = podenco(battle(), { skillIndex: 0 });
     const first = ally(host.state, [3, 1]);
@@ -123,6 +140,19 @@ test("S1 substitutes healing for attack and prefers lowest HP ratio", () => {
     assert.equal(hp(state, first.ref), 8000);
     assert.ok(Math.abs(hp(state, second.ref) - (5500 + attack)) < 1e-5);
     assert.equal(hp(state, target.ref), 20000);
+});
+
+test("S1 healing follows the current footprint rather than the base range", () => {
+    const host = podenco(battle(), { skillIndex: 0 });
+    const original = ally(host.state, [3, 1]);
+    const expanded = ally(original.state, [5, 1]);
+    let state = damage(expanded.state, { source: null, target: original.ref, parameters: damageParameters(4000) }).state;
+    state = damage(state, { source: null, target: expanded.ref, parameters: damageParameters(2000) }).state;
+    state = update(state, host.ref, setTiles([[3, 0]]));
+    state = activate(state, host.ref);
+    assert.deepEqual(host.ref.get(state).action.actions.get("normal-heal").execution.state.targets, [expanded.ref]);
+    state = until(state, current => hp(current, expanded.ref) > 8000);
+    assert.equal(hp(state, original.ref), 6000);
 });
 
 test("S2 clouds target current area occupants, retain repeated hit clocks after withdrawal, and release control on exit or expiration", () => {

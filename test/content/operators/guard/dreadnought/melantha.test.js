@@ -12,6 +12,7 @@ import { add, update } from "../../../../../dist/core/unit/operations.js";
 import { activate, advance, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { fixtureBattlefieldState } from "../../../../helpers/battlefield.js";
 import { ref } from "../../../../../dist/core/unit/index.js";
 import { start, advance as advanceAction, ref as actionRef, cancel, forUnit } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -66,6 +67,26 @@ test("Melantha's ordinary attack still requires a visible target while blocking 
     assert.equal(relations(battle)[0].blocked, enemy.ref);
     const attack = actor.action.actions.get("normal-attack").definition;
     assert.equal(start(battle, actionRef(actor.action.actions.get(attack))).value, null);
+});
+
+test("Melantha's current range controls both attack selection and session eligibility", () => {
+    const actor = source();
+    const enemy = receiver([], 1, [3, 0]);
+    let battle = add(add(createBattleState(fixtureBattlefieldState([])), actor), enemy);
+    const host = ref(actor);
+
+    battle = advanceActions(battle);
+    assert.equal(host.get(battle).action.actions.get("normal-attack").execution, null);
+    battle = update(battle, host, setTiles([[3, 0]]));
+    battle = advanceActions(battle);
+    const execution = host.get(battle).action.actions.get("normal-attack").execution;
+    assert.deepEqual(execution.state.targets, [enemy.ref]);
+    battle = update(battle, host, setTiles([]));
+    for (let tick = 1; tick <= 45; tick++) battle = advanceActions({ ...battle, tick });
+    assert.ok(getUnit(battle, 1).vitality.health.hp < 10000, "the already locked attack can finish");
+    assert.equal(host.get(battle).action.actions.get("normal-attack").execution, null);
+    assert.equal(host.get(battle).action.actions.get("normal-attack").state.inSession, false);
+    assert.deepEqual(host.get(battle).range.tiles, []);
 });
 
 test("Melantha pays Begin on first entry, skips it for consecutive attacks, and restores it after a target gap or interruption", () => {

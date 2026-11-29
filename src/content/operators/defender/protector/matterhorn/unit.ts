@@ -19,7 +19,7 @@ import { createSkill } from "./skill.js";
 export type Matterhorn = Operator & ActionCapability<Matterhorn> & SkillCapability<Matterhorn>;
 
 export function create(parameters: Parameters) {
-    const { attributes, range, resistanceBonus } = parameters;
+    const { attributes, resistanceBonus } = parameters;
     const normal = createMeleeAttack(
         {
             type: "ATTACK_SPEED",
@@ -29,7 +29,7 @@ export function create(parameters: Parameters) {
             minScale: 0.1,
             maxScale: 2,
         },
-        (battle, source) => selectNormalMeleeTargets(battle, source, range, 1),
+        (battle, source) => selectNormalMeleeTargets(battle, source, source.range.tiles, 1),
     );
 
     return {

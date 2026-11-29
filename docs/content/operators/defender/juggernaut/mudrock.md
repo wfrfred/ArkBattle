@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 支持普攻、两项天赋、绝食特性、S2 岩崩锤与 X 模组 `uniequip_002_mudrok`；其余技能、Y 模组明确拒绝，不套用 X 的行为。
-- 各养成参数及模组阶段来自表；S2 技能范围独立于普攻范围。见[实现](../../../../../src/content/operators/defender/juggernaut/mudrock)及[测试](../../../../../test/content/operators/defender/juggernaut/mudrock.test.js)。
+- 各养成参数及模组阶段来自表；S2 技能范围独立于普攻范围，不覆盖宿主当前 Range，其发动资格和技能选敌均读取同一独立区域。见[实现](../../../../../src/content/operators/defender/juggernaut/mudrock)及[测试](../../../../../test/content/operators/defender/juggernaut/mudrock.test.js)。
 
 ## 关键机制与依据
 

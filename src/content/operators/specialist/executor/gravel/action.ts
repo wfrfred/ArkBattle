@@ -9,7 +9,6 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { selectNormalMeleeTargets } from "../../../targeting.js";
-import type { Parameters } from "./parameters.js";
 import type { Gravel } from "./unit.js";
 
 const attackTiming: AttackSpeedTiming = {
@@ -73,7 +72,7 @@ function hit(
     ).state;
 }
 
-export function create(parameters: Parameters) {
+export function create() {
     return createWithState<object, Hits, Gravel>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
@@ -90,7 +89,7 @@ export function create(parameters: Parameters) {
                 value:
                     unit === undefined
                         ? []
-                        : selectNormalMeleeTargets(battle, unit, parameters.range, 1),
+                        : selectNormalMeleeTargets(battle, unit, unit.range.tiles, 1),
             };
         },
         prepare: (battle) => ({ state: battle, value: { firstHit: true } }),

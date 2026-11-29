@@ -40,7 +40,7 @@ export function create(parameters: Parameters, counter: boolean): Attack<object,
                 state,
                 value:
                     unit && counter === focused
-                        ? selectNormalMeleeTargets(state, unit, parameters.range, 1)
+                        ? selectNormalMeleeTargets(state, unit, unit.range.tiles, 1)
                         : [],
             };
         },

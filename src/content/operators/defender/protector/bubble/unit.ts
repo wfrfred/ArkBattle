@@ -16,7 +16,7 @@ import { createSkill } from "./skill.js";
 export type Bubble = Operator & ActionCapability<Bubble> & SkillCapability<Bubble>;
 
 export function create(parameters: Parameters) {
-    const { attributes, range, blockedDefense } = parameters;
+    const { attributes, blockedDefense } = parameters;
     const normal = createMeleeAttack(
         {
             type: "ATTACK_SPEED",
@@ -26,7 +26,7 @@ export function create(parameters: Parameters) {
             minScale: 0.1,
             maxScale: 2,
         },
-        (battle, source) => selectNormalMeleeTargets(battle, source, range, 1),
+        (battle, source) => selectNormalMeleeTargets(battle, source, source.range.tiles, 1),
     );
     let hooks = talent(parameters.talent);
     if (blockedDefense !== 0) {

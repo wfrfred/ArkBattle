@@ -9,18 +9,14 @@ import type { Blocker } from "../../../../../core/unit/capability/blocking/index
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Offense } from "../../../../../core/unit/capability/offense/index.js";
-import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
+import type { Range } from "../../../../../core/unit/capability/range/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 
 export interface State {
     readonly inSession: boolean;
 }
 
-export interface AttackParameters {
-    readonly range: readonly TilePosition[];
-}
-
-type Host = Classification & Occupancy & Blocker & Offense;
+type Host = Classification & Occupancy & Blocker & Offense & Range;
 
 const timing: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
@@ -33,13 +29,12 @@ const timing: AttackSpeedTiming = {
 
 export function hasTarget(
     battle: BattleState,
-    self: Unit & Classification & Occupancy & Blocker,
-    range: readonly TilePosition[],
+    self: Unit & Classification & Occupancy & Blocker & Range,
 ): boolean {
-    return hasNormalMeleeTarget(battle, self, range);
+    return hasNormalMeleeTarget(battle, self, self.range.tiles);
 }
 
-export function create({ range }: AttackParameters): Attack<State, object, Host> {
+export function create(): Attack<State, object, Host> {
     return createWithState<State, object, Host>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
@@ -64,7 +59,7 @@ export function create({ range }: AttackParameters): Attack<State, object, Host>
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(battle, self, range, 1),
+                value: selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
             };
         },
         output: (battle, host, self) =>

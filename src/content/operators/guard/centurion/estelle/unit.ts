@@ -13,7 +13,7 @@ import { createHooks } from "./talent.js";
 export type Estelle = Operator & ActionCapability<Estelle> & SkillCapability<Estelle>;
 
 export function create(parameters: Parameters) {
-    const { attributes, range } = parameters;
+    const { attributes } = parameters;
     const normal = createMeleeAttack(
         {
             type: "ATTACK_SPEED",
@@ -27,7 +27,7 @@ export function create(parameters: Parameters) {
             selectNormalMeleeTargets(
                 battle,
                 source,
-                range,
+                source.range.tiles,
                 Math.max(1, resolveCapacity(source.definition.blocker, source.blocker)),
                 // The ALL range fallback uses creation order after the blocked prefix.
                 (left, right) => left.ref.id - right.ref.id,

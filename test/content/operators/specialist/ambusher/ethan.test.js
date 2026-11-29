@@ -13,6 +13,7 @@ import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetabl
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 import * as presence from "../../../../../dist/core/unit/capability/presence/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -141,5 +142,24 @@ test("AMB-X applies independent move-speed factors, drops the child when target 
     state = effects.advance({ ...state, tick: 3 });
     approximate(moveSpeed(state, target.ref), 0.8);
     state = remove(state, second.ref, { reason: "RETREAT" });
+    approximate(moveSpeed(state, target.ref), 1);
+});
+
+test("Ethan's ordinary attack and AMB-X aura follow the same current attack range", () => {
+    const { state: initial, ref: host } = setup({ module: moduleX });
+    const target = enemy(initial, [5, 1]);
+    let state = effects.advance(target.state);
+    state = advanceActions(state);
+    approximate(moveSpeed(state, target.ref), 1);
+    assert.equal(host.get(state).action.actions.get("normal-attack").execution, null);
+
+    state = update(state, host, setTiles([[3, 0]]));
+    state = effects.advance({ ...state, tick: 1 });
+    approximate(moveSpeed(state, target.ref), 0.8);
+    state = advanceActions(state);
+    assert.deepEqual(host.get(state).action.actions.get("normal-attack").execution.state.targets, [target.ref]);
+
+    state = update(state, host, setTiles([]));
+    state = effects.advance({ ...state, tick: 2 });
     approximate(moveSpeed(state, target.ref), 1);
 });

@@ -11,6 +11,7 @@ import {
     removeAttackContribution,
     setAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
+import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createWithState } from "../../../../common/actions/attack.js";
@@ -28,7 +29,7 @@ export function createAction(parameters: Parameters, skill: Volcano) {
         }
 
         const rng = createRng(battle.execution.rngState);
-        const targets = rng.sample(candidates(battle, unit, skill.range), skill.maxTargets);
+        const targets = rng.sample(candidates(battle, unit, unit.range.tiles), skill.maxTargets);
 
         return {
             state: replaceIn(battle, ["execution", "rngState"], rng.state()),
@@ -114,25 +115,39 @@ export function createSkill(
                             group: null,
                             value: [modifier.create({ multiplier: skill.attackBonus })],
                         }),
-                        actions.setIntervalContribution({
-                            id: key,
-                            group: null,
-                            value: [
-                                modifier.create({
-                                    addition: skill.baseAttackTimeDelta * TICKS_PER_SECOND,
-                                }),
-                            ],
-                        }),
+                        compose(
+                            actions.setIntervalContribution({
+                                id: key,
+                                group: null,
+                                value: [
+                                    modifier.create({
+                                        addition: skill.baseAttackTimeDelta * TICKS_PER_SECOND,
+                                    }),
+                                ],
+                            }),
+                            setTiles(skill.range),
+                        ),
                     ),
                 );
 
                 return switchMode(battle, host, normal.id, attack.id);
             },
             onEnd(battle, host) {
+                const unit = host.get(battle);
+                if (unit === undefined) {
+                    return battle;
+                }
+
                 battle = update(
                     battle,
                     host,
-                    compose(removeAttackContribution(key), actions.removeIntervalContribution(key)),
+                    compose(
+                        removeAttackContribution(key),
+                        compose(
+                            actions.removeIntervalContribution(key),
+                            setTiles(unit.definition.range.tiles),
+                        ),
+                    ),
                 );
 
                 return switchMode(battle, host, attack.id, normal.id);

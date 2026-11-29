@@ -8,6 +8,8 @@ import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { install, forHost } from "../../../../../dist/core/effect/index.js";
 import { bind } from "../../../../../dist/core/effects/control.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -19,6 +21,7 @@ test("Indigo's stored energy survives an interrupted windup and S1 releases all 
     const p = resolve({ ...profile, potential: 5, module: moduleX }, tables);
     assert.deepEqual([p.maxEnergy, p.talent.chance], [4, 0.27]);
     const source = caster(create(p), 1);
+    assert.deepEqual(source.ref.get(source.state).range.tiles, p.range);
     const charge = (state) => source.ref.get(state).action.actions.get("indigo/charge");
     let state = until(source.state, (s) => charge(s).state.energy === 4, 360);
     const victim = enemy(state, [3, 1]);
@@ -27,6 +30,7 @@ test("Indigo's stored energy survives an interrupted windup and S1 releases all 
         (s) => source.ref.get(s).action.actions.get("normal-attack").execution !== null,
     );
     const active = activate(state, source.ref);
+    assert.deepEqual(source.ref.get(active.state).range.tiles, p.skill.range);
     assert.equal(charge(active.state).state.energy, 4);
     assert.equal(actions.hasExecution(active.state, source.ref, null), false);
     assert.ok(Math.abs(actions.resolveBaseInterval(source.ref.get(active.state)) - 18) < 1e-8);
@@ -40,6 +44,8 @@ test("Indigo's stored energy survives an interrupted windup and S1 releases all 
     );
     // Seed 1's draws include successful and failed rolls across the five projectiles.
     assert.ok(forHost(state, victim.ref).some((e) => e.definition === bind));
+    state = skills.finish(state, active.value);
+    assert.deepEqual(source.ref.get(state).range.tiles, p.range);
     assert.throws(
         () => resolve({ ...profile, elite: 0, level: 1, skillIndex: 1, skillLevel: 1 }, tables),
         /locked/,
@@ -62,6 +68,7 @@ test("Labyrinth damages another source's bound targets on their own 0.5s timers,
         enabled: true,
     }).state;
     const active = activate(state, source.ref);
+    assert.deepEqual(source.ref.get(active.state).range.tiles, p.range);
     state = until(active.state, (s) => projectiles.all(s).some(() => true));
     assert.ok(
         projectiles
@@ -96,4 +103,24 @@ test("elite zero Indigo stores three charges and can still shoot a bound enemy b
     }).state;
     const hit = until(state, (state) => victim.ref.get(state).vitality.health.hp < 100000);
     assert.equal(100000 - victim.ref.get(hit).vitality.health.hp, recruit.attributes.attack);
+});
+
+test("Labyrinth reads the actual current attack range independently of ordinary target eligibility", () => {
+    const p = resolve({ ...profile, skillIndex: 1 }, tables);
+    const source = caster(create(p));
+    const target = enemy(source.state, [6, 1]);
+    let state = install(target.state, target.ref, bind, {
+        source: null,
+        scopes: [],
+        expiration: { type: "INFINITE" },
+        enabled: true,
+    }).state;
+    state = activate(state, source.ref).state;
+    for (let i = 0; i < 30; i++) state = step(state, []);
+    assert.equal(target.ref.get(state).vitality.health.hp, 100000);
+
+    state = update(state, source.ref, setTiles([[5, 0]]));
+    state = until(state, (s) => target.ref.get(s).vitality.health.hp < 100000);
+    assert.deepEqual(source.ref.get(state).definition.range.tiles, p.range);
+    assert.equal(source.ref.get(state).action.actions.get("normal-attack").execution, null);
 });

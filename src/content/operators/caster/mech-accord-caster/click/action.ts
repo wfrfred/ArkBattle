@@ -144,14 +144,9 @@ export function create(parameters: Parameters) {
                 return { state: battle, value: [] };
             }
 
-            const range =
-                unit.skill.activation !== null && skill.type === "SYNCHRONIZED_ATTACK"
-                    ? skill.range
-                    : parameters.range;
-
             return {
                 state: battle,
-                value: topK(candidates(battle, unit, range), 1, hatred(battle)).map(ref),
+                value: topK(candidates(battle, unit, unit.range.tiles), 1, hatred(battle)).map(ref),
             };
         },
         output(battle, host, self, action) {

@@ -65,6 +65,8 @@ test("S1 starts the passive liftoff and physical-only dodge; liftoff survives la
     let state = host.state;
     const live = () => host.ref.get(state);
     assert.equal(live().skill.activation.lifecycle, "ACTIVE");
+    assert.equal(live().skill.state.phase, "TAKEOFF");
+    assert.deepEqual(live().range.tiles, host.parameters.skill.range);
     assert.equal(live().blocker.rule.layers[0], "AIR");
     assert.equal(live().layer.type, "GROUND");
     assert.equal(resolveDefense(state, live()), host.parameters.attributes.defense);
@@ -79,12 +81,15 @@ test("S1 starts the passive liftoff and physical-only dodge; liftoff survives la
     assert.notEqual(state.execution.rngState, rng);
     state = advance(state, 31);
     assert.equal(live().skill.state.phase, "FLIGHT");
+    assert.deepEqual(live().range.tiles, host.parameters.skill.range);
 
     state = skill.finish(state, skill.ref(live().skill.activation));
     assert.ok(hasEffect(state, host.ref, liftoff));
     assert.equal(live().skill.state.phase, "LANDING");
+    assert.deepEqual(live().range.tiles, host.parameters.skill.range);
     assert.ok(!forHost(state, host.ref).some(effect => effect.definition.id === "protection/dodge"));
     state = until(state, current => !hasEffect(current, host.ref, liftoff));
+    assert.deepEqual(live().range.tiles, host.parameters.range);
     assert.equal(live().blocker.rule.layers[0], "GROUND");
     assert.ok(Math.abs(resolveDefense(state, live()) - host.parameters.attributes.defense * 1.12) < 1e-6);
 });
@@ -104,8 +109,10 @@ test("S2 attacks at most two ground targets and three total and slows only airbo
     const baseline = resolveAttack(state, host.ref.get(state));
     state = skill.modify(state, host.ref, 100, false).state;
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    assert.deepEqual(host.ref.get(state).range.tiles, host.parameters.skill.range);
     assert.equal(host.ref.get(state).blocker.rule.layers[0], "AIR");
     state = until(state, current => current.events.some(e => e.type === "DAMAGE"));
+    assert.deepEqual(host.ref.get(state).range.tiles, host.parameters.skill.range);
     const changed = refs => refs.filter(ref => ref.get(state).vitality.health.hp < 20000);
     assert.equal(changed(ground).length, 2);
     assert.equal(changed(airborne).length, 1);
@@ -124,14 +131,17 @@ test("Interruption of an active takeoff/landing invokes its mode completion with
     const stunned = install(state, host.ref, stun, options);
     state = stunned.state;
     assert.equal(host.ref.get(state).skill.state.phase, "FLIGHT");
+    assert.deepEqual(host.ref.get(state).range.tiles, host.parameters.skill.range);
     assert.ok(host.ref.get(state).skill.activation);
     assert.ok(hasEffect(state, host.ref, liftoff));
     state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
     assert.equal(host.ref.get(state).skill.state.phase, "LANDING");
+    assert.deepEqual(host.ref.get(state).range.tiles, host.parameters.skill.range);
     state = removeEffect(state, stunned.value);
     state = step(state, []);
     assert.ok(host.ref.get(state).action.actions.get("landing").execution);
     state = install(state, host.ref, stun, options).state;
     assert.equal(host.ref.get(state).skill.state.phase, "GROUND");
+    assert.deepEqual(host.ref.get(state).range.tiles, host.parameters.range);
     assert.ok(!hasEffect(state, host.ref, liftoff));
 });

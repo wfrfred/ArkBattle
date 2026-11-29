@@ -3,9 +3,10 @@ import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
+import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { update, type Unit } from "../../../../../core/unit/index.js";
+import { compose, update, type Unit } from "../../../../../core/unit/index.js";
 import { candidates } from "../../attack.js";
 import { artsDamage } from "../../damage.js";
 import { bound } from "./action.js";
@@ -25,14 +26,13 @@ function advanceAura(
     battle: BattleState,
     host: Ref<Indigo>,
     self: skills.Activation<Aura>,
-    parameters: Parameters,
     skill: Labyrinth,
 ) {
     const unit = host.get(battle)!;
     const exposed = new Map<Ref<Unit & Vitality>, Exposure>();
     const due: Ref<Unit & Vitality>[] = [];
 
-    for (const target of candidates(battle, unit, parameters.range)) {
+    for (const target of candidates(battle, unit, unit.range.tiles)) {
         const identity = ref(target);
         const previous = self.state.get(identity);
         let nextCheckTick = previous?.nextCheckTick ?? battle.tick + 6;
@@ -81,19 +81,21 @@ function switchMode(
     battle: BattleState,
     host: Ref<Indigo>,
     parameters: Parameters,
-    active: boolean,
+    activation: skills.ActivationRef | null,
 ) {
     const skill = parameters.skill;
     battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
 
-    if (host.get(battle) === undefined) {
+    const current = host.get(battle);
+    if (
+        current === undefined ||
+        (activation !== null && activation.get(battle)?.lifecycle !== "ACTIVE")
+    ) {
         return battle;
     }
 
-    battle = update(
-        battle,
-        host,
-        active
+    const interval =
+        activation !== null
             ? actions.setIntervalContribution({
                   id: skill.id,
                   group: null,
@@ -105,7 +107,16 @@ function switchMode(
                       ),
                   ],
               })
-            : actions.removeIntervalContribution(skill.id),
+            : actions.removeIntervalContribution(skill.id);
+    battle = update(
+        battle,
+        host,
+        skill.type === "LIGHTHOUSE"
+            ? compose(
+                  interval,
+                  setTiles(activation !== null ? skill.range : current.definition.range.tiles),
+              )
+            : interval,
     );
     const unit = host.get(battle);
     if (unit !== undefined) {
@@ -133,12 +144,10 @@ export function create(parameters: Parameters): skills.Definition<object, Aura, 
                 state: new Map(),
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart: (battle, host) => switchMode(battle, host, parameters, true),
+            onStart: (battle, host, self) => switchMode(battle, host, parameters, ref(self)),
             onTick: (battle, host, self) =>
-                skill.type === "LABYRINTH"
-                    ? advanceAura(battle, host, self, parameters, skill)
-                    : battle,
-            onEnd: (battle, host) => switchMode(battle, host, parameters, false),
+                skill.type === "LABYRINTH" ? advanceAura(battle, host, self, skill) : battle,
+            onEnd: (battle, host) => switchMode(battle, host, parameters, null),
         },
     };
 }
