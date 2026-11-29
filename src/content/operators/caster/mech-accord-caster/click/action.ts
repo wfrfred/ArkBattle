@@ -19,7 +19,7 @@ import type { Click } from "./unit.js";
 interface Drone {
     readonly lastTarget: Ref<Unit> | null;
     readonly stacks: number;
-    readonly remote: Ref<projectiles.Projectile> | null;
+    readonly remote: Ref<projectiles.Projectile<Lock>> | null;
 }
 
 interface Lock {
@@ -55,17 +55,26 @@ function advanceDrone(
     };
 }
 
+function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
+    const receiver = target.get(battle);
+
+    return receiver !== undefined &&
+        hasTargetable(receiver) &&
+        receiver.targetable.category === "DEFAULT" &&
+        damage(unit)(battle)(receiver)
+        ? receiver
+        : undefined;
+}
+
 function remoteDrone(parameters: Parameters, control: Control) {
     function attack(battle: BattleState, self: projectiles.Projectile<Lock>) {
         const { host, target, activation, action, nextAttackTick } = self.state;
         const unit = host.get(battle);
-        const receiver = target.get(battle);
+        const receiver = unit === undefined ? undefined : lockedTarget(battle, unit, target);
         if (
             unit?.lifecycle !== "ACTIVE" ||
             activation.get(battle)?.lifecycle !== "ACTIVE" ||
-            receiver === undefined ||
-            !hasTargetable(receiver) ||
-            !damage(unit)(battle)(receiver)
+            receiver === undefined
         ) {
             return projectiles.remove(battle, ref(self), "SOURCE_UNAVAILABLE");
         }
@@ -155,10 +164,16 @@ export function create(parameters: Parameters) {
             const active = unit.skill.activation;
             if (active !== null && remote !== null) {
                 battle = remoteBody(battle, unit, target, 1, control);
-                const current = action.get(battle);
-                if (current === undefined || current.state.remote?.get(battle) !== undefined) {
-                    return battle;
+                const previous = action.get(battle)?.state.remote?.get(battle);
+                if (previous !== undefined) {
+                    if (lockedTarget(battle, unit, previous.state.target) !== undefined) {
+                        return battle;
+                    }
+
+                    battle = projectiles.remove(battle, ref(previous), "EXPLICIT");
                 }
+
+                const current = action.get(battle)!;
 
                 const initialized = projectiles.initialize<Lock, object, typeof remote>(battle, {
                     definition: remote,
