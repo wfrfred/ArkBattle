@@ -366,6 +366,7 @@ export class OverlayRenderer {
                 positions[5] = -link.to[1];
                 const attr = entry.geometry.getAttribute("position") as THREE.BufferAttribute;
                 attr.needsUpdate = true;
+                entry.geometry.computeBoundingSphere();
             }
         }
 

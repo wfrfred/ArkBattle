@@ -242,8 +242,13 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
             },
         ],
     };
-    const zeroFloat = extractSceneEvents(zeroEventState).find((e) => e.type === "FLOATING_TEXT");
+    const zeroEvents = extractSceneEvents(zeroEventState);
+    const zeroFloat = zeroEvents.find((e) => e.type === "FLOATING_TEXT");
     assert.equal(zeroFloat?.text, "0");
+    assert.deepEqual(zeroEvents.find((e) => e.type === "UNIT_HIT"), {
+        type: "UNIT_HIT",
+        unitKey: `unit:${melantha.ref.id}`,
+    });
 
     // Tactical rendering does not consume attack-start or unknown Content cues yet.
     const attackingState = emitEvent(zeroEventState, attackStarted, {
@@ -431,7 +436,73 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     );
     assert.equal(visibleTorus, true, "shared shield with null charges must display shield ring");
 
+    // A replay fork may reuse a unit key for another profession without changing its visual kind.
+    const baseRing = operatorRoot.children.find(
+        (child) => child instanceof THREE.Mesh && child.geometry instanceof THREE.RingGeometry,
+    );
+    assert.ok(baseRing);
+    renderer.sync([platform, { ...operator, profession: "MEDIC" }], () => 0, 0.016);
+    assert.ok(renderer.group.children.includes(operatorRoot), "same visual kind need not recreate the model");
+    assert.equal(baseRing.material.color.getHex(), 0xa7f3d0, "base ring must use the current profession");
+    assert.equal(bodyGroup.children[0].material.color.getHex(), 0x10b981);
+    assert.equal(bodyGroup.children[1].material.color.getHex(), 0xa7f3d0);
+
     renderer.dispose();
+});
+
+test("HudLayer hides and restores the HP bar when a reused unit key changes Vitality", async () => {
+    const { HudLayer } = await server.ssrLoadModule("/src/stage/hud-layer.ts");
+    // Minimal DOM surface used by the imperative HUD; no browser or DOM dependency is needed.
+    class Element {
+        children = [];
+        style = {};
+        append(...children) {
+            this.children.push(...children);
+        }
+        remove() {}
+    }
+    const originalDocument = globalThis.document;
+    globalThis.document = { createElement: () => new Element() };
+    const host = new Element();
+    let hud;
+    try {
+        hud = new HudLayer(host);
+        const unit = {
+            key: "unit:1",
+            label: "Test",
+            side: "ALLY",
+            role: "OPERATOR",
+            layer: "GROUND",
+            position: [0, 0],
+            present: true,
+            hp: { current: 25, max: 100 },
+            sp: null,
+            ep: null,
+            block: null,
+            statuses: [],
+        };
+        const camera = { worldToScreen: () => ({ x: 0, y: 0, visible: true }) };
+        const sync = (value) => hud.sync([value], [], camera, () => 0, () => 0, 100, 100);
+        sync(unit);
+        const unitLayer = host.children[0].children[1];
+        const hpBar = unitLayer.children[0].children.find((node) => node.className === "ark-bar ark-bar-hp");
+        assert.ok(hpBar);
+        assert.equal(hpBar.style.display, "block");
+        assert.equal(hpBar.children[0].style.width, "25.0%");
+        sync({ ...unit, hp: null });
+        assert.equal(hpBar.style.display, "none");
+        sync({ ...unit, hp: { current: 75, max: 100 }, side: "ENEMY" });
+        assert.equal(hpBar.style.display, "block");
+        assert.equal(hpBar.children[0].style.width, "75.0%");
+        assert.equal(hpBar.children[0].style.background, "#f43f5e");
+    } finally {
+        hud?.dispose();
+        if (originalDocument === undefined) {
+            delete globalThis.document;
+        } else {
+            globalThis.document = originalDocument;
+        }
+    }
 });
 
 test("BoardPresentation snaps position on APPEAR without interpolating from disappeared coordinates", async () => {
@@ -584,6 +655,15 @@ test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas gho
     }
     assert.strictEqual(linksGroup.children[0], firstLink, "link mesh must be reused across frames");
     assert.strictEqual(projectilesGroup.children[0], firstProj, "projectile mesh must be reused across frames");
+
+    // A rendered link already has a cached bounding sphere; moving its endpoints must update that sphere.
+    firstLink.geometry.computeBoundingSphere();
+    const movedLinks = [{ ...links[0], from: [7, 4], to: [8, 4] }];
+    overlays.sync(overlay, [], projectiles, movedLinks, () => 0, () => 0, 0.016);
+    assert.strictEqual(linksGroup.children[0], firstLink);
+    const sphere = firstLink.geometry.boundingSphere;
+    assert.ok(sphere.center.distanceTo(new THREE.Vector3(7.5, 0.24, -4)) < 1e-6);
+    assert.ok(Math.abs(sphere.radius - 0.5) < 1e-6);
 
     overlays.dispose();
 });

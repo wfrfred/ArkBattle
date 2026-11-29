@@ -16,6 +16,7 @@ function formatStatusBadge(status: UnitStatus): string {
 interface UnitHudElements {
     readonly root: HTMLDivElement;
     readonly label: HTMLDivElement;
+    readonly hpBar: HTMLDivElement;
     readonly hpFill: HTMLDivElement;
     readonly spBar: HTMLDivElement;
     readonly spFill: HTMLDivElement;
@@ -171,6 +172,7 @@ export class HudLayer {
             nodes.label.textContent = `${unit.label}${blockSuffix}`;
 
             if (unit.hp !== null) {
+                nodes.hpBar.style.display = "block";
                 const pct = Math.max(0, Math.min(100, (unit.hp.current / Math.max(1, unit.hp.max)) * 100));
                 nodes.hpFill.style.width = `${pct.toFixed(1)}%`;
                 nodes.hpFill.style.background =
@@ -179,6 +181,8 @@ export class HudLayer {
                         : unit.role === "DEVICE"
                           ? "#f59e0b"
                           : "#38bdf8";
+            } else {
+                nodes.hpBar.style.display = "none";
             }
 
             if (unit.sp !== null && unit.sp.max > 0) {
@@ -303,6 +307,7 @@ export class HudLayer {
         return {
             root,
             label,
+            hpBar,
             hpFill,
             spBar,
             spFill,

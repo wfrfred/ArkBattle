@@ -206,8 +206,10 @@ export class TacticalUnitRenderer implements UnitRenderer {
 
             const bodyMat = visual.bodyMesh.material as THREE.MeshStandardMaterial;
             const headMat = visual.headMesh.material as THREE.MeshStandardMaterial;
+            const baseRingMat = visual.baseRing.material as THREE.MeshBasicMaterial;
             const palette = unitPalette(unit);
 
+            baseRingMat.color.setHex(palette.accent);
             bodyMat.color.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);
             bodyMat.emissive.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);
             bodyMat.emissiveIntensity =
