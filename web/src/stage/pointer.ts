@@ -7,7 +7,7 @@ import type {
 } from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
 import type { BoardSurface } from "./board-mesh.js";
-import { PICKER_ARM_OFFSET, PICKER_ARROW_Y } from "./overlay-mesh.js";
+import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET } from "./space.js";
 import type { UnitRenderer } from "./unit-renderer.js";
 
 const DRAG_THRESHOLD_PX = 6;
@@ -216,7 +216,7 @@ export class PointerController {
 
     private projectDirectionWheel(tile: TileCoord): ProjectedDirectionWheel {
         const rect = this.canvas.getBoundingClientRect();
-        const y = this.surface.tileTopHeight(tile) + PICKER_ARROW_Y;
+        const y = this.surface.tileTopHeight(tile) + PICKER_Y_OFFSET;
         const project = (world: WorldCoord) => {
             const p = this.camera.worldToScreen(world, y, rect.width, rect.height);
 
@@ -243,7 +243,7 @@ export class PointerController {
         if (world !== null) {
             this.handlers.onDragMove?.(tile, world, unitKey);
         } else {
-            this.handlers.onDragMove?.(null, [0, 0], null);
+            this.handlers.onDragMove?.(null, null, null);
         }
     }
 

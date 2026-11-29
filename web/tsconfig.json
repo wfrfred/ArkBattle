@@ -15,10 +15,7 @@
         "verbatimModuleSyntax": true,
         "isolatedModules": true,
         "noEmit": true,
-        "skipLibCheck": true,
-        "paths": {
-            "@arkbattle/*": ["../src/*"]
-        }
+        "skipLibCheck": true
     },
     "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

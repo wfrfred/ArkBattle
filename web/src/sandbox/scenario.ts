@@ -1,35 +1,27 @@
 import {
-    initialCard,
     initialEffect,
     initialUnit,
     initialize,
     type State as BattleState,
-} from "@arkbattle/core/battle/index.js";
-import { create as createMap, type Marker } from "@arkbattle/core/battlefield/map/map.js";
-import { create as createTile, type Elevation, type Placement } from "@arkbattle/core/battlefield/map/tile.js";
-import { Tiles } from "@arkbattle/core/battlefield/map/tiles.js";
-import type { Terrain } from "@arkbattle/core/battlefield/map/terrain.js";
-import { Tile, type TilePosition } from "@arkbattle/core/geometry/coordinate.js";
-import { Hooks } from "@arkbattle/core/hook.js";
-import { createRng } from "@arkbattle/core/common/rng.js";
-import { TICKS_PER_SECOND } from "@arkbattle/core/tick.js";
-import type { Spawn } from "@arkbattle/core/battle/schedule/index.js";
-import * as melantha from "@arkbattle/content/operators/guard/dreadnought/melantha/unit.js";
-import { createCard as createMelanthaCard } from "@arkbattle/content/operators/guard/dreadnought/melantha/card.js";
-import type { Parameters as MelanthaParameters } from "@arkbattle/content/operators/guard/dreadnought/melantha/parameters.js";
-import * as mudrock from "@arkbattle/content/operators/defender/juggernaut/mudrock/unit.js";
-import { createCard as createMudrockCard } from "@arkbattle/content/operators/defender/juggernaut/mudrock/card.js";
-import type { Parameters as MudrockParameters } from "@arkbattle/content/operators/defender/juggernaut/mudrock/parameters.js";
-import * as hound from "@arkbattle/content/enemies/hound/unit.js";
-import type { Parameters as HoundParameters } from "@arkbattle/content/enemies/hound/parameters.js";
-import * as crossbowman from "@arkbattle/content/enemies/crossbowman/unit.js";
-import type { Parameters as CrossbowmanParameters } from "@arkbattle/content/enemies/crossbowman/parameters.js";
-import * as crate from "@arkbattle/content/devices/crate.js";
-import * as shootingPlatform from "@arkbattle/content/devices/shooting-platform.js";
-import * as siteConditions from "@arkbattle/content/terrain/condition.js";
-import { createTerrainEffect } from "@arkbattle/content/terrain/controller.js";
-import { hole, infection, mire, normal, smog } from "@arkbattle/content/terrain/definition.js";
-import { createExtendedPool, type OperatorEntry } from "./operators.js";
+} from "arkbattle/core/battle/index.js";
+import { create as createMap, type Marker } from "arkbattle/core/battlefield/map/map.js";
+import { create as createTile, type Elevation, type Placement } from "arkbattle/core/battlefield/map/tile.js";
+import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
+import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
+import { createRng } from "arkbattle/core/common/rng.js";
+import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { Hooks } from "arkbattle/core/hook.js";
+import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
+import * as hound from "arkbattle/content/enemies/hound/unit.js";
+import * as crossbowman from "arkbattle/content/enemies/crossbowman/unit.js";
+import * as crate from "arkbattle/content/devices/crate.js";
+import * as shootingPlatform from "arkbattle/content/devices/shooting-platform.js";
+import * as siteConditions from "arkbattle/content/terrain/condition.js";
+import { createTerrainEffect } from "arkbattle/content/terrain/controller.js";
+import { hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
+import { sandboxEnemies } from "virtual:sandbox-data";
+import { createOperatorPool, type OperatorEntry } from "./operators.js";
 
 export const MAX_SQUAD_SIZE = 12;
 
@@ -47,165 +39,12 @@ export interface SandboxScenario {
     readonly skillRangesByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
 }
 
-const LABELS: Readonly<Record<string, string>> = {
-    char_208_melan: "玫兰莎",
-    char_311_mudrok: "泥岩",
+const NON_OPERATOR_LABELS: Readonly<Record<string, string>> = {
     enemy_1000_gopro: "源石虫·猎狗",
     enemy_1003_ncbow: "弩手",
     trap_1105_accrate: "整理箱",
     trap_1106_achplat: "射击台",
 };
-
-function createMelanthaParams(): MelanthaParameters {
-    return {
-        groupTags: ["rhodes"],
-        attributes: {
-            maxHp: 2745,
-            attack: 738,
-            defense: 155,
-            resistance: 0,
-            recoverySpeed: 0,
-            attackSpeed: 100,
-            taunt: 0,
-            baseAttackTime: 1.5,
-            blockCapacity: 1,
-            cost: 13,
-            redeployTime: 70,
-        },
-        attack: {
-            range: [
-                [0, 0],
-                [1, 0],
-            ],
-        },
-        s1: {
-            id: "skcom_atk_up[1]",
-            cost: 28,
-            durationTicks: 25 * TICKS_PER_SECOND,
-            sp: {
-                initial: 18,
-                capacity: 28,
-                recovery: { type: "TIME" },
-                recoverySpeed: { default: 1, min: 0, max: null },
-                recoveryMultiplier: { default: 1, min: 0, max: null },
-            },
-            trigger: "MANUAL",
-            attackBonus: 0.5,
-        },
-        talentBonus: 0.08,
-    };
-}
-
-function createMudrockParams(): MudrockParameters {
-    const surrounding: readonly TilePosition[] = [
-        [-1, 1],
-        [0, 1],
-        [1, 1],
-        [-1, 0],
-        [0, 0],
-        [1, 0],
-        [-1, -1],
-        [0, -1],
-        [1, -1],
-    ];
-
-    return {
-        groupTags: ["rhodes"],
-        attributes: {
-            maxHp: 4428,
-            attack: 882,
-            defense: 662,
-            resistance: 10,
-            recoverySpeed: 0,
-            attackSpeed: 100,
-            taunt: 0,
-            baseAttackTime: 1.6,
-            blockCapacity: 3,
-            cost: 34,
-            redeployTime: 70,
-        },
-        normalAttack: {
-            range: [
-                [0, 0],
-                [1, 0],
-            ],
-        },
-        s2Skill: {
-            id: "skchr_mudrok_2",
-            range: surrounding,
-            sp: {
-                initial: 0,
-                capacity: 4,
-                recovery: { type: "HIT", amount: 1 },
-                recoverySpeed: { default: 0, min: 0, max: null },
-                recoveryMultiplier: { default: 1, min: 0, max: null },
-            },
-            trigger: "AUTO",
-            cost: 4,
-        },
-        s2Action: {
-            range: surrounding,
-            attackScale: 2.7,
-            healRatio: 0.06,
-            stunChance: 0.3,
-            stunTicks: Math.round(1.2 * TICKS_PER_SECOND),
-        },
-        shield: {
-            interval: 9 * TICKS_PER_SECOND,
-            initialLayers: 1,
-            capacity: 3,
-            healRatio: 0.2,
-            extraSp: 1,
-            sarkazResistance: 0.3,
-            blockedDamageScale: 1,
-        },
-    };
-}
-
-function createHoundParams(): HoundParameters {
-    return {
-        maxHp: 1350,
-        attack: 230,
-        defense: 40,
-        resistance: 0,
-        elementResistance: 0,
-        damageResistance: 0,
-        recoverySpeed: 0,
-        attackSpeed: 100,
-        taunt: 0,
-        baseAttackTime: 1.4,
-        moveSpeedPerSecond: 1.45,
-        massLevel: 0,
-        filterTags: [],
-        rank: "NORMAL",
-        notCountInTotal: false,
-        lifePointLoss: 1,
-        delayToBornTicks: 0,
-    };
-}
-
-function createCrossbowmanParams(): CrossbowmanParameters {
-    return {
-        maxHp: 1850,
-        attack: 310,
-        defense: 110,
-        resistance: 0,
-        elementResistance: 0,
-        damageResistance: 0,
-        recoverySpeed: 0,
-        attackSpeed: 100,
-        taunt: 0,
-        baseAttackTime: 2.6,
-        moveSpeedPerSecond: 0.85,
-        massLevel: 1,
-        rangeRadius: 2.4,
-        filterTags: [],
-        rank: "NORMAL",
-        notCountInTotal: false,
-        lifePointLoss: 1,
-        delayToBornTicks: 0,
-    };
-}
 
 function makeTile(
     elevation: Elevation,
@@ -233,12 +72,12 @@ function makeTile(
 function buildSandboxMap() {
     // 10 columns (0..9) x 6 rows (0..5), row 0 at bottom, row 5 at top.
     const layout = [
-        "##RRRRRR##", // row 5 (top highland flank)
-        "E.M..O..GS", // row 4 (upper lane, infection at [5,4], smog at [8,4], red gate [9,4])
-        "#.RRRR..##", // row 3 (central highland island)
-        "E....M...R", // row 2 (mid lane, blue exit [0,2], mire at [5,2])
-        "#..H.RRRR#", // row 1 (hole at [3,1], highland at [5..8,1])
-        "##......GS", // row 0 (lower lane, red gate [9,0])
+        "##RRRRRR##",
+        "E.M..O..GS",
+        "#.RRRR..##",
+        "E....M...R",
+        "#..H.RRRR#",
+        "##......GS",
     ];
     const rows = layout.length;
     const columns = layout[0]!.length;
@@ -327,8 +166,7 @@ function selectSquad(
     }
 
     const remaining = pool.filter((entry) => !chosenIds.has(entry.id));
-    const seed =
-        options?.squadSeed ?? (Math.floor(Math.random() * 0x7ffffffe) + 1);
+    const seed = options?.squadSeed ?? Math.floor(Math.random() * 0x7ffffffe) + 1;
     const rng = createRng(seed);
 
     for (let i = remaining.length - 1; i > 0; i--) {
@@ -349,15 +187,8 @@ function selectSquad(
 }
 
 export function createSandboxScenario(options?: SandboxScenarioOptions): SandboxScenario {
-    const melanthaParams = createMelanthaParams();
-    const mudrockParams = createMudrockParams();
-    const houndParams = createHoundParams();
-    const crossbowmanParams = createCrossbowmanParams();
-
-    const melanthaDef = melantha.create(melanthaParams);
-    const mudrockDef = mudrock.create(mudrockParams);
-    const houndDef = hound.create(houndParams);
-    const crossbowmanDef = crossbowman.create(crossbowmanParams);
+    const houndDef = hound.create(sandboxEnemies.hound);
+    const crossbowmanDef = crossbowman.create(sandboxEnemies.crossbowman);
 
     const crateDef = crate.create({
         maxHp: 2500,
@@ -372,42 +203,15 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
         groupTags: [],
     });
 
-    const extended = createExtendedPool();
-    const operatorPool: readonly OperatorEntry[] = [
-        {
-            id: melanthaDef.id,
-            label: LABELS[melanthaDef.id]!,
-            card: initialCard({
-                definition: createMelanthaCard(melanthaParams),
-                unitDefinition: melanthaDef,
-            }),
-            effects: [],
-            attackRange: melanthaParams.attack.range,
-        },
-        {
-            id: mudrockDef.id,
-            label: LABELS[mudrockDef.id]!,
-            card: initialCard({
-                definition: createMudrockCard(mudrockParams),
-                unitDefinition: mudrockDef,
-            }),
-            effects: [],
-            attackRange: mudrockParams.normalAttack.range,
-            skillRange: mudrockParams.s2Skill.range,
-        },
-        ...extended.operators,
-    ];
-
+    const pool = createOperatorPool();
     const labels: Record<string, string> = {
-        ...LABELS,
-        ...extended.extraLabels,
+        ...NON_OPERATOR_LABELS,
+        ...pool.extraLabels,
     };
-    const attackRangesByUnitDefId = new Map<string, readonly TilePosition[]>(
-        extended.extraAttackRanges,
-    );
+    const attackRangesByUnitDefId = new Map<string, readonly TilePosition[]>(pool.extraAttackRanges);
     const skillRangesByUnitDefId = new Map<string, readonly TilePosition[]>();
 
-    for (const entry of operatorPool) {
+    for (const entry of pool.operators) {
         labels[entry.id] = entry.label;
         attackRangesByUnitDefId.set(entry.id, entry.attackRange);
         if (entry.skillRange !== undefined) {
@@ -451,7 +255,7 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
     });
 
     const createInitialState = (): BattleState => {
-        const squad = selectSquad(operatorPool, options);
+        const squad = selectSquad(pool.operators, options);
 
         return initialize({
             moveMultiplier: 1,

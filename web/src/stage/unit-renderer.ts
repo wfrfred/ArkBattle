@@ -1,6 +1,12 @@
 import * as THREE from "three";
-import type { FacingDirection, UnitView, WorldCoord } from "../scene/index.js";
-import { AIR_HOVER_Y } from "./space.js";
+import type {
+    FacingDirection,
+    OccupancySlot,
+    UnitView,
+    UnitVisualKind,
+    WorldCoord,
+} from "../scene/index.js";
+import { AIR_HOVER_Y, SUPPORT_LIFT_Y } from "./space.js";
 
 /**
  * Pluggable renderer boundary for battlefield units.
@@ -30,12 +36,15 @@ interface UnitVisual {
     readonly shieldRing: THREE.Mesh;
     readonly stunRing: THREE.Mesh;
     readonly hitProxy: THREE.Mesh;
-    role: UnitView["role"];
-    definitionId: string;
+    visualKind: UnitVisualKind;
+    occupancySlot: OccupancySlot | null;
     phase: number;
 }
 
-function directionAngleY(direction: FacingDirection | null, horizontal: "LEFT" | "RIGHT" | null): number {
+function directionAngleY(
+    direction: FacingDirection | null,
+    horizontal: "LEFT" | "RIGHT" | null,
+): number {
     if (direction === "RIGHT") {
         return 0;
     }
@@ -53,41 +62,73 @@ function directionAngleY(direction: FacingDirection | null, horizontal: "LEFT" |
 }
 
 function unitPalette(unit: UnitView): { readonly body: number; readonly accent: number } {
-    if (unit.role === "DEVICE") {
-        return unit.definitionId.includes("plat")
-            ? { body: 0x38bdf8, accent: 0xfacc15 }
-            : { body: 0xd97706, accent: 0xfde68a };
-    }
-    if (unit.side === "ENEMY") {
-        return unit.definitionId.includes("bow")
-            ? { body: 0xe11d48, accent: 0xfda4af }
-            : { body: 0xf97316, accent: 0xfed7aa };
-    }
-    if (unit.profession === "DEFENDER") {
-        return { body: 0x0ea5e9, accent: 0x7dd3fc };
-    }
-    if (unit.profession === "GUARD") {
-        return { body: 0x22d3ee, accent: 0xa5f3fc };
-    }
+    switch (unit.visualKind) {
+        case "PLATFORM":
+            return { body: 0x38bdf8, accent: 0xfacc15 };
 
-    return { body: 0x38bdf8, accent: 0xe0f2fe };
+        case "CRATE":
+            return { body: 0xd97706, accent: 0xfde68a };
+
+        case "DEVICE":
+            return { body: 0x94a3b8, accent: 0xe2e8f0 };
+
+        case "ENEMY":
+            return { body: 0xf97316, accent: 0xfed7aa };
+
+        case "SUMMON":
+            return { body: 0xa855f7, accent: 0xe9d5ff };
+
+        case "OPERATOR":
+            if (unit.profession === "DEFENDER") {
+                return { body: 0x0ea5e9, accent: 0x7dd3fc };
+            }
+            if (unit.profession === "GUARD") {
+                return { body: 0x22d3ee, accent: 0xa5f3fc };
+            }
+            if (unit.profession === "MEDIC") {
+                return { body: 0x10b981, accent: 0xa7f3d0 };
+            }
+            if (unit.profession === "CASTER" || unit.profession === "SUPPORTER") {
+                return { body: 0x6366f1, accent: 0xc7d2fe };
+            }
+            if (unit.profession === "SPECIALIST") {
+                return { body: 0xec4899, accent: 0xfbcfe8 };
+            }
+
+            return { body: 0x38bdf8, accent: 0xe0f2fe };
+
+        case "OTHER":
+            return { body: 0x64748b, accent: 0xcbd5e1 };
+    }
+}
+
+function tileKey(tile: readonly [number, number]): string {
+    return `${tile[0]},${tile[1]}`;
+}
+
+function isStaticDeviceKind(kind: UnitVisualKind): boolean {
+    return kind === "PLATFORM" || kind === "CRATE" || kind === "DEVICE";
 }
 
 export class TacticalUnitRenderer implements UnitRenderer {
     readonly group = new THREE.Group();
     private readonly visuals = new Map<string, UnitVisual>();
+    private readonly supportTiles = new Set<string>();
 
     private readonly ringGeom = new THREE.RingGeometry(0.24, 0.34, 24);
     private readonly auraGeom = new THREE.RingGeometry(0.36, 0.46, 28);
     private readonly shieldGeom = new THREE.TorusGeometry(0.38, 0.032, 10, 28);
     private readonly stunGeom = new THREE.TorusGeometry(0.24, 0.025, 8, 20);
     private readonly operatorBodyGeom = new THREE.CylinderGeometry(0.16, 0.24, 0.52, 8);
+    private readonly summonBodyGeom = new THREE.CylinderGeometry(0.18, 0.22, 0.44, 6);
     private readonly enemyBodyGeom = new THREE.ConeGeometry(0.24, 0.52, 6);
     private readonly crateGeom = new THREE.BoxGeometry(0.68, 0.56, 0.68);
-    private readonly platformGeom = new THREE.CylinderGeometry(0.42, 0.46, 0.24, 8);
+    private readonly platformGeom = new THREE.CylinderGeometry(0.42, 0.46, 0.22, 8);
     private readonly headGeom = new THREE.OctahedronGeometry(0.16, 1);
     private readonly chevronGeom = new THREE.ConeGeometry(0.1, 0.2, 3);
-    private readonly proxyGeom = new THREE.CylinderGeometry(0.4, 0.4, 1.0, 10);
+    private readonly figureProxyGeom = new THREE.CylinderGeometry(0.34, 0.36, 0.86, 10);
+    private readonly crateProxyGeom = new THREE.BoxGeometry(0.72, 0.62, 0.72);
+    private readonly platformProxyGeom = new THREE.CylinderGeometry(0.46, 0.48, 0.24, 10);
 
     constructor() {
         this.ringGeom.rotateX(-Math.PI / 2);
@@ -103,12 +144,19 @@ export class TacticalUnitRenderer implements UnitRenderer {
         dtSeconds: number,
     ): void {
         const activeKeys = new Set<string>();
+        this.supportTiles.clear();
+
+        for (const unit of units) {
+            if (unit.present && unit.occupancySlot === "SUPPORT" && unit.tile !== null) {
+                this.supportTiles.add(tileKey(unit.tile));
+            }
+        }
 
         for (const unit of units) {
             activeKeys.add(unit.key);
 
             let visual = this.visuals.get(unit.key);
-            if (visual === undefined || visual.role !== unit.role || visual.definitionId !== unit.definitionId) {
+            if (visual === undefined || visual.visualKind !== unit.visualKind) {
                 if (visual !== undefined) {
                     this.removeVisual(unit.key, visual);
                 }
@@ -118,9 +166,18 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 this.group.add(visual.root);
             }
 
+            visual.occupancySlot = unit.occupancySlot;
             visual.phase += dtSeconds * 3.2;
 
-            const baseY = surfaceHeightAt(unit.position) + (unit.layer === "AIR" ? AIR_HOVER_Y : 0);
+            const mountedOnSupport =
+                unit.occupancySlot === "OCCUPANT" &&
+                unit.tile !== null &&
+                this.supportTiles.has(tileKey(unit.tile));
+            const supportLift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
+            const baseY =
+                surfaceHeightAt(unit.position) +
+                supportLift +
+                (unit.layer === "AIR" ? AIR_HOVER_Y : 0);
             const facingAngle = directionAngleY(unit.deployDirection, unit.horizontalFacing);
             const lunge = unit.attackPulse > 0 ? Math.sin(unit.attackPulse * Math.PI) * 0.16 : 0;
 
@@ -130,10 +187,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 -unit.position[1] - Math.sin(facingAngle) * lunge,
             );
 
-            const bob =
-                unit.role === "DEVICE"
-                    ? 0
-                    : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
+            const bob = isStaticDeviceKind(unit.visualKind)
+                ? 0
+                : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
             visual.bodyGroup.position.y = bob;
             visual.chevron.rotation.y = facingAngle;
 
@@ -143,7 +199,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 continue;
             }
 
-            const isInvisible = unit.statuses.includes("INVISIBLE");
+            const isInvisible = unit.statuses.some(
+                (status) => status.kind === "INVISIBLE" || status.kind === "CAMOUFLAGE",
+            );
             const opacity = isInvisible ? 0.42 : 1;
 
             const bodyMat = visual.bodyMesh.material as THREE.MeshStandardMaterial;
@@ -180,19 +238,22 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 visual.skillAura.scale.set(pulse, 1, pulse);
             }
 
-            const hasShield = unit.statuses.some((status) => status.startsWith("SHIELD:"));
+            const hasShield = unit.statuses.some(
+                (status) => status.kind === "SHIELD" || status.kind === "BARRIER",
+            );
             visual.shieldRing.visible = hasShield;
             if (hasShield) {
                 visual.shieldRing.rotation.z = visual.phase * 0.8;
             }
 
-            const isStunned = unit.statuses.includes("STUN");
+            const isStunned = unit.statuses.some((status) => status.kind === "STUN");
             visual.stunRing.visible = isStunned;
             if (isStunned) {
                 visual.stunRing.rotation.z = -visual.phase * 1.8;
             }
 
             visual.hitProxy.userData.unitKey = unit.key;
+            visual.hitProxy.userData.occupancySlot = unit.occupancySlot;
         }
 
         for (const [key, visual] of this.visuals) {
@@ -212,20 +273,46 @@ export class TacticalUnitRenderer implements UnitRenderer {
         }
 
         const hits = raycaster.intersectObjects(proxies, false);
-        const first = hits[0];
-        if (first === undefined) {
+        if (hits.length === 0) {
             return null;
         }
 
-        return (first.object.userData.unitKey as string | undefined) ?? null;
+        const slotRank = (slot: OccupancySlot | null | undefined): number =>
+            slot === "SUPPORT" ? 1 : 0;
+
+        hits.sort((left, right) => {
+            const distDiff = left.distance - right.distance;
+            if (Math.abs(distDiff) > 0.02) {
+                return distDiff;
+            }
+
+            return (
+                slotRank(left.object.userData.occupancySlot as OccupancySlot | null | undefined) -
+                slotRank(right.object.userData.occupancySlot as OccupancySlot | null | undefined)
+            );
+        });
+
+        return (hits[0]!.object.userData.unitKey as string | undefined) ?? null;
     }
 
     headHeightOffset(unit: UnitView): number {
-        if (unit.role === "DEVICE") {
-            return unit.definitionId.includes("plat") ? 0.55 : 0.78;
+        const mountedOnSupport =
+            unit.occupancySlot === "OCCUPANT" &&
+            unit.tile !== null &&
+            this.supportTiles.has(tileKey(unit.tile));
+        const lift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
+
+        if (unit.visualKind === "PLATFORM") {
+            return 0.42;
+        }
+        if (unit.visualKind === "CRATE") {
+            return 0.78;
+        }
+        if (unit.visualKind === "DEVICE") {
+            return 0.74;
         }
 
-        return 0.98;
+        return 0.98 + lift;
     }
 
     dispose(): void {
@@ -238,12 +325,15 @@ export class TacticalUnitRenderer implements UnitRenderer {
         this.shieldGeom.dispose();
         this.stunGeom.dispose();
         this.operatorBodyGeom.dispose();
+        this.summonBodyGeom.dispose();
         this.enemyBodyGeom.dispose();
         this.crateGeom.dispose();
         this.platformGeom.dispose();
         this.headGeom.dispose();
         this.chevronGeom.dispose();
-        this.proxyGeom.dispose();
+        this.figureProxyGeom.dispose();
+        this.crateProxyGeom.dispose();
+        this.platformProxyGeom.dispose();
     }
 
     private createVisual(unit: UnitView): UnitVisual {
@@ -252,6 +342,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
         root.add(bodyGroup);
 
         const palette = unitPalette(unit);
+        const staticDevice = isStaticDeviceKind(unit.visualKind);
 
         const baseRing = new THREE.Mesh(
             this.ringGeom,
@@ -266,13 +357,15 @@ export class TacticalUnitRenderer implements UnitRenderer {
         root.add(baseRing);
 
         const bodyGeom =
-            unit.role === "DEVICE"
-                ? unit.definitionId.includes("plat")
-                    ? this.platformGeom
-                    : this.crateGeom
-                : unit.side === "ENEMY"
-                  ? this.enemyBodyGeom
-                  : this.operatorBodyGeom;
+            unit.visualKind === "PLATFORM"
+                ? this.platformGeom
+                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
+                  ? this.crateGeom
+                  : unit.visualKind === "ENEMY"
+                    ? this.enemyBodyGeom
+                    : unit.visualKind === "SUMMON"
+                      ? this.summonBodyGeom
+                      : this.operatorBodyGeom;
 
         const bodyMesh = new THREE.Mesh(
             bodyGeom,
@@ -285,7 +378,11 @@ export class TacticalUnitRenderer implements UnitRenderer {
         bodyMesh.castShadow = true;
         bodyMesh.receiveShadow = true;
         bodyMesh.position.y =
-            unit.role === "DEVICE" ? (unit.definitionId.includes("plat") ? 0.14 : 0.3) : 0.28;
+            unit.visualKind === "PLATFORM"
+                ? 0.11
+                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
+                  ? 0.28
+                  : 0.28;
         bodyGroup.add(bodyMesh);
 
         const headMesh = new THREE.Mesh(
@@ -298,7 +395,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
         );
         headMesh.castShadow = true;
         headMesh.position.y = 0.68;
-        headMesh.visible = unit.role !== "DEVICE";
+        headMesh.visible = !staticDevice;
         bodyGroup.add(headMesh);
 
         const chevron = new THREE.Mesh(
@@ -306,8 +403,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
             new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
         );
         chevron.position.y = 0.06;
-        chevron.visible = unit.role !== "DEVICE";
-        // Push the cone slightly forward along local +X by nesting inside a pivot.
+        chevron.visible = !staticDevice;
         const chevronPivot = new THREE.Group();
         chevron.position.x = 0.42;
         chevronPivot.add(chevron);
@@ -348,12 +444,24 @@ export class TacticalUnitRenderer implements UnitRenderer {
         stunRing.visible = false;
         bodyGroup.add(stunRing);
 
+        const proxyGeom =
+            unit.visualKind === "PLATFORM"
+                ? this.platformProxyGeom
+                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
+                  ? this.crateProxyGeom
+                  : this.figureProxyGeom;
         const hitProxy = new THREE.Mesh(
-            this.proxyGeom,
+            proxyGeom,
             new THREE.MeshBasicMaterial({ visible: false }),
         );
-        hitProxy.position.y = 0.48;
+        hitProxy.position.y =
+            unit.visualKind === "PLATFORM"
+                ? 0.12
+                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
+                  ? 0.31
+                  : 0.46;
         hitProxy.userData.unitKey = unit.key;
+        hitProxy.userData.occupancySlot = unit.occupancySlot;
         root.add(hitProxy);
 
         return {
@@ -367,8 +475,8 @@ export class TacticalUnitRenderer implements UnitRenderer {
             shieldRing,
             stunRing,
             hitProxy,
-            role: unit.role,
-            definitionId: unit.definitionId,
+            visualKind: unit.visualKind,
+            occupancySlot: unit.occupancySlot,
             phase: Math.random() * Math.PI * 2,
         };
     }

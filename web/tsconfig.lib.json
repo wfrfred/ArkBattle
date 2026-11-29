@@ -4,7 +4,15 @@
         "noEmit": false,
         "declaration": true,
         "emitDeclarationOnly": true,
+        "rootDir": "src",
         "outDir": "dist/lib"
     },
-    "include": ["src/index.ts", "src/scene/**/*.ts", "src/stage/**/*.ts", "src/projection/**/*.ts", "src/runtime/**/*.ts"]
+    "include": [
+        "src/index.ts",
+        "src/integration.ts",
+        "src/scene/**/*.ts",
+        "src/stage/**/*.ts",
+        "src/projection/**/*.ts",
+        "src/runtime/**/*.ts"
+    ]
 }

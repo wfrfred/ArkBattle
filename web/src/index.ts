@@ -1,9 +1,5 @@
-// Public reusable library entry for ArkBattle's 3D battlefield stage,
-// read-only battle projection, and deterministic runner.
-// Intentionally excludes Preact and the built-in sandbox application so
-// external Meta projects (Stronghold Protocol, IS, etc.) can consume it cleanly.
+// Public reusable stage library entry for ArkBattle's controlled 3D battlefield.
+// Zero dependency on ArkBattle Core or Preact: only depends on Three.js.
 
 export * from "./scene/index.js";
 export * from "./stage/index.js";
-export * from "./projection/index.js";
-export * from "./runtime/index.js";

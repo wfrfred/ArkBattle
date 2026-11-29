@@ -2,16 +2,20 @@
     "name": "arkbattle-web",
     "version": "0.1.0",
     "private": true,
-    "description": "Controlled 3D battlefield stage and sandbox UI for ArkBattle.",
+    "description": "Controlled 3D battlefield stage, ArkBattle integration layer, and sandbox UI.",
     "license": "GPL-3.0-or-later",
     "type": "module",
     "main": "./dist/lib/index.js",
     "module": "./dist/lib/index.js",
-    "types": "./dist/lib/web/src/index.d.ts",
+    "types": "./dist/lib/index.d.ts",
     "exports": {
         ".": {
-            "types": "./dist/lib/web/src/index.d.ts",
+            "types": "./dist/lib/index.d.ts",
             "import": "./dist/lib/index.js"
+        },
+        "./integration": {
+            "types": "./dist/lib/integration.d.ts",
+            "import": "./dist/lib/integration.js"
         }
     },
     "files": ["dist/lib"],
@@ -26,6 +30,15 @@
         "test": "node --test test/*.test.mjs",
         "check": "npm run lint && npm run typecheck && npm run build && npm run test"
     },
+    "peerDependencies": {
+        "arkbattle": "0.1.0",
+        "three": "^0.175.0"
+    },
+    "peerDependenciesMeta": {
+        "arkbattle": {
+            "optional": true
+        }
+    },
     "dependencies": {
         "preact": "^10.26.4",
         "three": "^0.175.0"
@@ -34,6 +47,7 @@
         "@eslint/js": "^10.0.1",
         "@preact/preset-vite": "^2.10.2",
         "@types/three": "^0.175.0",
+        "arkbattle": "file:..",
         "eslint": "^10.12.0",
         "typescript": "^5.8.2",
         "typescript-eslint": "^8.29.0",

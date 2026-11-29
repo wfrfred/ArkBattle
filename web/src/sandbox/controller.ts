@@ -1,0 +1,519 @@
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
+import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
+import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
+import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
+import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
+import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
+import {
+    BoardPresentation,
+    BoardStage,
+    type BoardInteractionHandlers,
+    type BoardOverlay,
+    type BoardSnapshot,
+    type DirectionPickerOverlay,
+    type DragGhostOverlay,
+    type FacingDirection,
+    type TileCoord,
+    type TileHighlight,
+    type WorldCoord,
+} from "../index.js";
+import {
+    BattleRunner,
+    buildPreviewRanges,
+    extractSceneEvents,
+    projectBattleSnapshot,
+    projectRangeTiles,
+    unitKeyForId,
+    type PlaybackSpeed,
+} from "../integration.js";
+import type { SandboxScenario } from "./scenario.js";
+import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
+
+interface DraggingCardState {
+    readonly key: string;
+    readonly cardRef: Ref<Card>;
+    readonly unitDefId: string;
+    readonly label: string;
+    readonly validTiles: readonly TileCoord[];
+    readonly hoveredTile: TileCoord | null;
+    readonly worldPosition: WorldCoord | null;
+}
+
+interface PendingDirectionState {
+    readonly cardRef: Ref<Card>;
+    readonly unitDefId: string;
+    readonly label: string;
+    readonly tile: TileCoord;
+    readonly direction: FacingDirection | null;
+    readonly previewRanges: Readonly<Record<FacingDirection, readonly TileCoord[]>>;
+}
+
+function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
+    if (left === right) {
+        return true;
+    }
+    if (left === null || right === null) {
+        return false;
+    }
+
+    return left[0] === right[0] && left[1] === right[1];
+}
+
+/**
+ * Sandbox application controller: owns UI interaction state (selection, card drag,
+ * facing picker, command orchestration) while leaving battle truth in BattleRunner
+ * and 3D rendering in BoardStage.
+ */
+export class SandboxController {
+    private readonly runner: BattleRunner;
+    private readonly presentation = new BoardPresentation();
+    private readonly scenario: SandboxScenario;
+    private readonly onUiChange: (snapshot: UiSnapshot) => void;
+
+    private stage: BoardStage | null = null;
+    private rafId = 0;
+    private lastRevision: number;
+    private snapshotCache: {
+        prevState: BattleState;
+        prevSnapshot: BoardSnapshot;
+        currState: BattleState;
+        currSnapshot: BoardSnapshot;
+    } | null = null;
+
+    private selectedUnitKey: string | null = null;
+    private hoveredTile: TileCoord | null = null;
+    private hoveredUnitKey: string | null = null;
+    private draggingCard: DraggingCardState | null = null;
+    private pendingDirection: PendingDirectionState | null = null;
+
+    constructor(scenario: SandboxScenario, onUiChange: (snapshot: UiSnapshot) => void) {
+        this.scenario = scenario;
+        this.onUiChange = onUiChange;
+        this.runner = new BattleRunner(scenario.createInitialState());
+        this.lastRevision = this.runner.timelineRevision();
+    }
+
+    currentState(): BattleState {
+        return this.runner.currentState();
+    }
+
+    readUiSnapshot(): UiSnapshot {
+        return selectUiSnapshot(
+            this.runner,
+            this.scenario,
+            this.selectedUnitKey,
+            this.draggingCard?.key ?? null,
+            this.pendingDirection?.label ?? null,
+        );
+    }
+
+    mount(container: HTMLElement): () => void {
+        const stage = new BoardStage({
+            container,
+            handlers: this.buildInteractionHandlers(),
+        });
+        this.stage = stage;
+
+        let lastTime = performance.now();
+        let lastUiSync = lastTime;
+
+        const frame = (now: number) => {
+            const dt = (now - lastTime) / 1000;
+            lastTime = now;
+
+            const { stepped, alpha } = this.runner.advanceRealTime(dt);
+            this.syncTimelineRevision();
+
+            for (const steppedState of stepped) {
+                this.presentation.ingestEvents(extractSceneEvents(steppedState));
+            }
+            if (!this.runner.isPaused()) {
+                this.presentation.advance(dt);
+            }
+
+            const prevState = this.runner.previousState();
+            const currState = this.runner.currentState();
+            const { prev, curr } = this.getSnapshots(prevState, currState);
+            const scene = this.presentation.composeScene(
+                prev,
+                curr,
+                alpha,
+                this.buildOverlay(currState),
+            );
+            stage.render(scene, dt);
+
+            if (stepped.length > 0 && now - lastUiSync >= 90) {
+                lastUiSync = now;
+                this.emitUi();
+            }
+
+            this.rafId = window.requestAnimationFrame(frame);
+        };
+
+        this.rafId = window.requestAnimationFrame(frame);
+
+        return () => {
+            window.cancelAnimationFrame(this.rafId);
+            stage.dispose();
+            this.stage = null;
+        };
+    }
+
+    beginCardDrag(card: DeckCardSummary, clientX: number, clientY: number, pointerId: number): void {
+        if (card.stock <= 0 || card.deployableCount === 0) {
+            return;
+        }
+
+        this.pendingDirection = null;
+        this.selectedUnitKey = null;
+
+        const battle = this.runner.currentState();
+        const validTiles = cards
+            .positions(battle, card.ref)
+            .map((pos): TileCoord => [pos[0], pos[1]]);
+
+        this.draggingCard = {
+            key: card.key,
+            cardRef: card.ref,
+            unitDefId: card.unitDefId,
+            label: card.label,
+            validTiles,
+            hoveredTile: null,
+            worldPosition: null,
+        };
+        this.runner.setTimeScale(0.2);
+        this.stage?.beginExternalDrag(clientX, clientY, pointerId);
+        this.emitUi();
+    }
+
+    selectUnit(unitKey: string | null): void {
+        this.selectedUnitKey = unitKey;
+        this.emitUi();
+    }
+
+    clearSelection(): void {
+        this.selectUnit(null);
+    }
+
+    togglePause(): void {
+        this.runner.togglePaused();
+        this.emitUi();
+    }
+
+    stepOnce(): void {
+        this.runner.setPaused(true);
+        const stepped = this.runner.stepOnce();
+        this.syncTimelineRevision();
+        this.presentation.ingestEvents(extractSceneEvents(stepped));
+        this.presentation.advance(1 / TICKS_PER_SECOND);
+        this.emitUi();
+    }
+
+    setSpeed(speed: PlaybackSpeed): void {
+        this.runner.setSpeed(speed);
+        this.emitUi();
+    }
+
+    seek(index: number): void {
+        this.selectedUnitKey = null;
+        this.draggingCard = null;
+        this.pendingDirection = null;
+        this.stage?.cancelInteraction();
+        this.runner.setTimeScale(1);
+        this.runner.seek(index);
+        this.presentation.reset();
+        this.lastRevision = this.runner.timelineRevision();
+        this.emitUi();
+    }
+
+    reset(): void {
+        this.selectedUnitKey = null;
+        this.draggingCard = null;
+        this.pendingDirection = null;
+        this.stage?.cancelInteraction();
+        this.runner.setTimeScale(1);
+        this.runner.reset(this.scenario.createInitialState());
+        this.runner.setPaused(false);
+        this.presentation.reset();
+        this.lastRevision = this.runner.timelineRevision();
+        this.snapshotCache = null;
+        this.emitUi();
+    }
+
+    retreatSelected(): void {
+        const selected = this.readUiSnapshot().selectedUnit;
+        if (selected === null || !hasDeployable(selected.unit) || !selected.canRetreatNow) {
+            return;
+        }
+        if (!canRetreat(this.runner.currentState(), unitRef(selected.unit))) {
+            return;
+        }
+
+        this.runner.enqueue({
+            type: "RETREAT_UNIT",
+            ref: unitRef(selected.unit),
+        });
+        this.selectedUnitKey = null;
+        if (this.runner.isPaused()) {
+            const stepped = this.runner.stepOnce();
+            this.syncTimelineRevision();
+            this.presentation.ingestEvents(extractSceneEvents(stepped));
+        }
+
+        this.emitUi();
+    }
+
+    operateSelectedSkill(operation: "ACTIVATE" | "STOP" | "RETRIGGER"): void {
+        const selected = this.readUiSnapshot().selectedUnit;
+        if (selected === null || !hasSkill(selected.unit)) {
+            return;
+        }
+
+        this.runner.enqueue({
+            type: "SKILL",
+            ref: unitRef(selected.unit),
+            operation,
+        });
+        if (this.runner.isPaused()) {
+            const stepped = this.runner.stepOnce();
+            this.syncTimelineRevision();
+            this.presentation.ingestEvents(extractSceneEvents(stepped));
+        }
+
+        this.emitUi();
+    }
+
+    private emitUi(): void {
+        this.onUiChange(this.readUiSnapshot());
+    }
+
+    private syncTimelineRevision(): void {
+        const revision = this.runner.timelineRevision();
+        if (revision !== this.lastRevision) {
+            this.lastRevision = revision;
+            this.presentation.reset();
+            // Clear stale selection whenever the timeline jumps or forks so reused IDs never bind wrongly.
+            this.selectedUnitKey = null;
+            this.snapshotCache = null;
+        }
+    }
+
+    private getSnapshots(
+        prevState: BattleState,
+        currState: BattleState,
+    ): { readonly prev: BoardSnapshot; readonly curr: BoardSnapshot } {
+        const cached = this.snapshotCache;
+        if (cached !== null && cached.prevState === prevState && cached.currState === currState) {
+            return { prev: cached.prevSnapshot, curr: cached.currSnapshot };
+        }
+
+        const prevSnapshot =
+            cached !== null && cached.currState === prevState
+                ? cached.currSnapshot
+                : projectBattleSnapshot(prevState, this.scenario.resolveLabel);
+        const currSnapshot =
+            prevState === currState
+                ? prevSnapshot
+                : projectBattleSnapshot(currState, this.scenario.resolveLabel);
+
+        this.snapshotCache = {
+            prevState,
+            prevSnapshot,
+            currState,
+            currSnapshot,
+        };
+
+        return { prev: prevSnapshot, curr: currSnapshot };
+    }
+
+    private buildOverlay(battle: BattleState): BoardOverlay {
+        const highlights: TileHighlight[] = [];
+        let dragGhost: DragGhostOverlay | null = null;
+        let directionPicker: DirectionPickerOverlay | null = null;
+
+        const dragging = this.draggingCard;
+        if (dragging !== null) {
+            for (const tile of dragging.validTiles) {
+                highlights.push({ position: tile, kind: "DEPLOY_VALID" });
+            }
+
+            const valid =
+                dragging.hoveredTile !== null &&
+                dragging.validTiles.some((t) => sameTile(t, dragging.hoveredTile));
+            dragGhost = {
+                label: dragging.label,
+                side: "ALLY",
+                tile: dragging.hoveredTile,
+                valid,
+                worldPosition: dragging.worldPosition,
+            };
+        }
+
+        const pending = this.pendingDirection;
+        if (pending !== null) {
+            directionPicker = {
+                tile: pending.tile,
+                direction: pending.direction,
+                previewRanges: pending.previewRanges,
+                label: pending.label,
+            };
+        }
+
+        const selectedKey = this.selectedUnitKey;
+        if (selectedKey !== null && dragging === null && pending === null) {
+            for (const unit of allUnits(battle)) {
+                if (unit.lifecycle !== "ACTIVE" || unitKeyForId(unit.ref.id) !== selectedKey) {
+                    continue;
+                }
+
+                if (hasOccupancy(unit) && unit.occupancy.direction !== null) {
+                    const attackRange = this.scenario.attackRangesByUnitDefId.get(
+                        unit.definition.id,
+                    );
+                    if (attackRange !== undefined) {
+                        for (const tile of projectRangeTiles(
+                            battle.battlefield.map,
+                            [unit.occupancy.tile[0], unit.occupancy.tile[1]],
+                            attackRange,
+                            unit.occupancy.direction,
+                        )) {
+                            highlights.push({ position: tile, kind: "RANGE" });
+                        }
+                    }
+
+                    const skillRange = this.scenario.skillRangesByUnitDefId.get(unit.definition.id);
+                    if (
+                        skillRange !== undefined &&
+                        hasSkill(unit) &&
+                        unit.skill.activation !== null
+                    ) {
+                        for (const tile of projectRangeTiles(
+                            battle.battlefield.map,
+                            [unit.occupancy.tile[0], unit.occupancy.tile[1]],
+                            skillRange,
+                            unit.occupancy.direction,
+                        )) {
+                            highlights.push({ position: tile, kind: "RANGE_SKILL" });
+                        }
+                    }
+                }
+
+                break;
+            }
+        }
+
+        return {
+            highlights,
+            selectedUnitKey: selectedKey,
+            hoveredTile: dragging === null && pending === null ? this.hoveredTile : null,
+            hoveredUnitKey: this.hoveredUnitKey,
+            dragGhost,
+            directionPicker,
+        };
+    }
+
+    private buildInteractionHandlers(): BoardInteractionHandlers {
+        return {
+            onHoverTile: (tile) => {
+                this.hoveredTile = tile;
+            },
+            onHoverUnit: (unitKey) => {
+                this.hoveredUnitKey = unitKey;
+            },
+            onSelectUnit: (unitKey) => {
+                this.selectUnit(unitKey);
+            },
+            onDragMove: (tile, world) => {
+                if (this.draggingCard === null) {
+                    return;
+                }
+
+                this.draggingCard = {
+                    ...this.draggingCard,
+                    hoveredTile: tile,
+                    worldPosition: world,
+                };
+            },
+            onDrop: (tile) => {
+                const current = this.draggingCard;
+                this.draggingCard = null;
+
+                if (current === null || tile === null) {
+                    this.runner.setTimeScale(1);
+                    this.emitUi();
+
+                    return;
+                }
+
+                const battle = this.runner.currentState();
+                const validNow = cards
+                    .positions(battle, current.cardRef)
+                    .some((pos) => sameTile([pos[0], pos[1]], tile));
+                if (!validNow) {
+                    this.runner.setTimeScale(1);
+                    this.emitUi();
+
+                    return;
+                }
+
+                const relativeRange = this.scenario.attackRangesByUnitDefId.get(
+                    current.unitDefId,
+                ) ?? [[0, 0]];
+                this.pendingDirection = {
+                    cardRef: current.cardRef,
+                    unitDefId: current.unitDefId,
+                    label: current.label,
+                    tile,
+                    direction: null,
+                    previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
+                };
+                this.emitUi();
+            },
+            onDragCancel: () => {
+                this.draggingCard = null;
+                this.runner.setTimeScale(1);
+                this.emitUi();
+            },
+            onDirectionHover: (direction) => {
+                if (this.pendingDirection === null) {
+                    return;
+                }
+
+                this.pendingDirection = { ...this.pendingDirection, direction };
+            },
+            onDirectionConfirm: (direction) => {
+                const pending = this.pendingDirection;
+                this.pendingDirection = null;
+                this.runner.setTimeScale(1);
+                if (pending === null) {
+                    this.emitUi();
+
+                    return;
+                }
+
+                this.runner.enqueue({
+                    type: "DEPLOY_UNIT",
+                    ref: pending.cardRef,
+                    tilePosition: [pending.tile[0], pending.tile[1]],
+                    direction,
+                });
+                if (this.runner.isPaused()) {
+                    const stepped = this.runner.stepOnce();
+                    this.syncTimelineRevision();
+                    this.presentation.ingestEvents(extractSceneEvents(stepped));
+                }
+
+                this.emitUi();
+            },
+            onDirectionCancel: () => {
+                this.draggingCard = null;
+                this.pendingDirection = null;
+                this.runner.setTimeScale(1);
+                this.emitUi();
+            },
+        };
+    }
+}

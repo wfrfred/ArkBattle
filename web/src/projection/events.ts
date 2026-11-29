@@ -1,5 +1,5 @@
-import type { Event as BattleEvent, State as BattleState } from "@arkbattle/core/battle/index.js";
-import { all as allUnits } from "@arkbattle/core/unit/index.js";
+import type { Event as BattleEvent, State as BattleState } from "arkbattle/core/battle/index.js";
+import { all as allUnits } from "arkbattle/core/unit/index.js";
 import type { SceneEvent, WorldCoord } from "../scene/index.js";
 import { unitKeyForId } from "./battle.js";
 
@@ -48,7 +48,8 @@ function appendEvent(
                 output.push({
                     type: "FLOATING_TEXT",
                     position,
-                    text: amount === 0 ? "BLOCKED" : `-${amount}`,
+                    // Event.DAMAGE only carries actual HP loss, not cancel reason (MISS vs BLOCKED).
+                    text: amount === 0 ? "0" : `-${amount}`,
                     tone: event.damageType,
                 });
             }

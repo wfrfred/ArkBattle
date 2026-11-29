@@ -1,6 +1,17 @@
-import type { FloatingEventView, UnitView, WorldCoord } from "../scene/index.js";
+import type { FloatingEventView, UnitStatus, UnitView, WorldCoord } from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
 import { AIR_HOVER_Y } from "./space.js";
+
+function formatStatusBadge(status: UnitStatus): string {
+    if (status.kind === "SHIELD") {
+        return status.charges === null ? "SHIELD" : `SHIELD:${status.charges}`;
+    }
+    if (status.kind === "BARRIER") {
+        return `BARRIER:${status.amount}`;
+    }
+
+    return status.kind;
+}
 
 interface UnitHudElements {
     readonly root: HTMLDivElement;
@@ -198,14 +209,15 @@ export class HudLayer {
                 nodes.epBar.style.display = "none";
             }
 
-            const badgeSig = unit.statuses.join("|");
+            const labels = unit.statuses.map(formatStatusBadge);
+            const badgeSig = labels.join("|");
             if (nodes.lastBadgeSignature !== badgeSig) {
                 nodes.lastBadgeSignature = badgeSig;
                 nodes.badges.innerHTML = "";
-                for (const status of unit.statuses) {
+                for (const label of labels) {
                     const chip = document.createElement("span");
                     chip.className = "ark-unit-badge";
-                    chip.textContent = status;
+                    chip.textContent = label;
                     nodes.badges.append(chip);
                 }
             }

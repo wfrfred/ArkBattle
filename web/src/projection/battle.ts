@@ -1,25 +1,25 @@
-import type { State as BattleState } from "@arkbattle/core/battle/index.js";
-import { get as getTile, type Map as BattlefieldMap } from "@arkbattle/core/battlefield/map/map.js";
-import type { Terrain } from "@arkbattle/core/battlefield/map/terrain.js";
-import { all as allUnits, ref as unitRef, type Unit } from "@arkbattle/core/unit/index.js";
-import { hasClassification } from "@arkbattle/core/unit/capability/classification/index.js";
-import { hasVitality, resolveMaxHp } from "@arkbattle/core/unit/capability/vitality/index.js";
-import { hasSkill } from "@arkbattle/core/unit/capability/skill/index.js";
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
+import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
+import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
+import { hasClassification } from "arkbattle/core/unit/capability/classification/index.js";
+import { hasVitality, resolveMaxHp } from "arkbattle/core/unit/capability/vitality/index.js";
+import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import {
     currentType as currentElementType,
     damageRatio as elementalDamageRatio,
     getCurrentBurst,
     hasElemental,
     resolveMaxEp,
-} from "@arkbattle/core/unit/capability/elemental/index.js";
-import { usedCapacity } from "@arkbattle/core/battle/blocking/index.js";
-import { blocker } from "@arkbattle/core/unit/capability/blocking/index.js";
-import { hasOccupancy } from "@arkbattle/core/unit/capability/occupancy/index.js";
-import { hasFacing } from "@arkbattle/core/unit/capability/facing/index.js";
-import { hasLayer } from "@arkbattle/core/unit/capability/layer/index.js";
-import { isPresent } from "@arkbattle/core/unit/capability/presence/index.js";
-import { hasHitbox } from "@arkbattle/core/unit/capability/hitbox/capability.js";
-import { forHost } from "@arkbattle/core/effect/index.js";
+} from "arkbattle/core/unit/capability/elemental/index.js";
+import { usedCapacity } from "arkbattle/core/battle/blocking/index.js";
+import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
+import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
+import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
+import { hasLayer } from "arkbattle/core/unit/capability/layer/index.js";
+import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
+import { hasHitbox } from "arkbattle/core/unit/capability/hitbox/capability.js";
+import { forHost } from "arkbattle/core/effect/index.js";
 import {
     bind,
     cold,
@@ -28,22 +28,25 @@ import {
     silence,
     sluggish,
     stun,
-} from "@arkbattle/core/effects/control.js";
-import { liftoff } from "@arkbattle/core/effects/liftoff.js";
-import { healFree, invincible } from "@arkbattle/core/effects/protection.js";
-import { camouflage, invisible } from "@arkbattle/core/effects/visibility.js";
-import { all as allProjectiles } from "@arkbattle/core/projectile/index.js";
-import { deepsea, hole, infection, mire, normal, smog } from "@arkbattle/content/terrain/definition.js";
+} from "arkbattle/core/effects/control.js";
+import { liftoff } from "arkbattle/core/effects/liftoff.js";
+import { healFree, invincible } from "arkbattle/core/effects/protection.js";
+import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
+import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
+import { deepsea, hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
 import type {
     BlockLinkView,
     BoardMapView,
     BoardSnapshot,
+    OccupancySlot,
     ProjectileSnapshot,
     TerrainKind,
     TileView,
     UnitRole,
     UnitSide,
     UnitSnapshot,
+    UnitStatus,
+    UnitVisualKind,
     WorldCoord,
 } from "../scene/index.js";
 
@@ -67,6 +70,28 @@ function terrainKind(terrain: Terrain): TerrainKind {
     }
     if (terrain.definition === smog) {
         return "SMOG";
+    }
+
+    return "OTHER";
+}
+
+const DEVICE_VISUAL_KINDS: Readonly<Record<string, UnitVisualKind>> = {
+    trap_1105_accrate: "CRATE",
+    trap_1106_achplat: "PLATFORM",
+};
+
+function resolveVisualKind(unit: Unit, role: UnitRole): UnitVisualKind {
+    if (role === "OPERATOR") {
+        return "OPERATOR";
+    }
+    if (role === "ENEMY") {
+        return "ENEMY";
+    }
+    if (role === "SUMMON") {
+        return "SUMMON";
+    }
+    if (role === "DEVICE") {
+        return DEVICE_VISUAL_KINDS[unit.definition.id] ?? "DEVICE";
     }
 
     return "OTHER";
@@ -117,8 +142,12 @@ function unitRadius(unit: Unit): number {
     return Math.max(0.24, Math.min(shape.halfExtents[0], shape.halfExtents[1]));
 }
 
-function collectStatuses(battle: BattleState, unit: Unit): readonly string[] {
-    const statuses = new Set<string>();
+type FlagStatusKind = Exclude<UnitStatus["kind"], "SHIELD" | "BARRIER">;
+
+function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[] {
+    const flags = new Set<FlagStatusKind>();
+    const shields: { readonly kind: "SHIELD"; readonly charges: number | null }[] = [];
+    let hasUnknownShield = false;
     let barrierTotal = 0;
 
     for (const effect of forHost(battle, unitRef(unit))) {
@@ -126,37 +155,44 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly string[] {
             continue;
         }
         if (effect.definition === stun) {
-            statuses.add("STUN");
+            flags.add("STUN");
         } else if (effect.definition === bind) {
-            statuses.add("BIND");
+            flags.add("BIND");
         } else if (effect.definition === sluggish) {
-            statuses.add("SLUGGISH");
+            flags.add("SLUGGISH");
         } else if (effect.definition === cold.PAIR || effect.definition === cold.REFRESH) {
-            statuses.add("COLD");
+            flags.add("COLD");
         } else if (effect.definition === frozen.PAIR || effect.definition === frozen.REFRESH) {
-            statuses.add("FROZEN");
+            flags.add("FROZEN");
         } else if (effect.definition === silence) {
-            statuses.add("SILENCE");
+            flags.add("SILENCE");
         } else if (effect.definition === disarm) {
-            statuses.add("DISARM");
+            flags.add("DISARM");
         } else if (effect.definition === liftoff) {
-            statuses.add("LIFTOFF");
+            flags.add("LIFTOFF");
         } else if (effect.definition === invincible) {
-            statuses.add("INVINCIBLE");
+            flags.add("INVINCIBLE");
         } else if (effect.definition === invisible) {
-            statuses.add("INVISIBLE");
+            flags.add("INVISIBLE");
         } else if (effect.definition === camouflage) {
-            statuses.add("CAMOUFLAGE");
+            flags.add("CAMOUFLAGE");
         } else if (effect.definition === healFree) {
-            statuses.add("HEAL_FREE");
+            flags.add("HEAL_FREE");
         } else if (effect.definition.id === "mudrock/shield") {
             const layers = (effect.state as { readonly layers?: number }).layers;
             if (typeof layers === "number" && layers > 0) {
-                statuses.add(`SHIELD:${layers}`);
+                shields.push({ kind: "SHIELD", charges: layers });
             }
         } else if (effect.definition.id === "protection/shield") {
             const charges = (effect.state as { readonly charges?: number }).charges;
-            statuses.add(typeof charges === "number" && charges > 0 ? `SHIELD:${charges}` : "SHIELD");
+            if (typeof charges === "number") {
+                if (charges > 0) {
+                    shields.push({ kind: "SHIELD", charges });
+                }
+            } else {
+                // External-provider shields (e.g. Roberta's Makeup Machine) do not own the charge counter.
+                hasUnknownShield = true;
+            }
         } else if (effect.definition.id === "protection/barrier") {
             const amount = (effect.state as { readonly amount?: number }).amount;
             if (typeof amount === "number" && amount > 0) {
@@ -165,11 +201,18 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly string[] {
         }
     }
 
+    const statuses: UnitStatus[] = [...flags].map((kind) => ({ kind }));
+    for (const entry of shields) {
+        statuses.push(entry);
+    }
+    if (hasUnknownShield) {
+        statuses.push({ kind: "SHIELD", charges: null });
+    }
     if (barrierTotal > 0) {
-        statuses.add(`BARRIER:${Math.round(barrierTotal)}`);
+        statuses.push({ kind: "BARRIER", amount: Math.round(barrierTotal) });
     }
 
-    return [...statuses];
+    return statuses;
 }
 
 export function unitKeyForId(id: number): string {
@@ -207,6 +250,10 @@ export function projectBattleSnapshot(
                 profession = cls.profession;
             }
         }
+
+        const occupancySlot: OccupancySlot | null = hasOccupancy(unit)
+            ? unit.definition.occupancy.slot
+            : null;
 
         const hp = hasVitality(unit)
             ? {
@@ -259,6 +306,8 @@ export function projectBattleSnapshot(
             label: resolveLabel(unit.definition.id),
             side,
             role,
+            visualKind: resolveVisualKind(unit, role),
+            occupancySlot,
             profession,
             layer: hasLayer(unit) ? unit.layer.type : "GROUND",
             position: unit.position,

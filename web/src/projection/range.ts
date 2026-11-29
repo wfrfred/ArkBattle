@@ -1,6 +1,6 @@
-import { Tile, type TilePosition } from "@arkbattle/core/geometry/coordinate.js";
-import { DIRECTIONS } from "@arkbattle/core/geometry/direction.js";
-import { contains, type Map as BattlefieldMap } from "@arkbattle/core/battlefield/map/map.js";
+import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { DIRECTIONS } from "arkbattle/core/geometry/direction.js";
+import { contains, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
 import type { FacingDirection, TileCoord } from "../scene/index.js";
 
 /**

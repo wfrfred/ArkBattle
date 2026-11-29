@@ -3,7 +3,7 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 const engineImport = {
-    regex: "(?:^|/)@arkbattle(?:/|$)|(?:^|/)\\.\\./src(?:/|$)",
+    regex: "(?:^|/)@?arkbattle(?:/|$)|(?:^|/)\\.\\./(?:src|dist)(?:/|$)",
     message: "This UI layer must not depend on ArkBattle engine modules.",
 };
 
@@ -117,10 +117,29 @@ export default defineConfig(
                 "error",
                 {
                     patterns: [
-                        { regex: "^preact(?:/|$)", message: "Public library entry must not depend on Preact." },
+                        engineImport,
+                        { regex: "^preact(?:/|$)", message: "Public stage entry must not depend on Preact." },
                         {
-                            regex: "(?:^|/)sandbox(?:/|$)",
-                            message: "Public library entry must not re-export sandbox application code.",
+                            regex: "(?:^|/)(?:projection|runtime|sandbox)(?:/|$)",
+                            message: "Public stage entry must only expose scene and stage.",
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
+        files: ["src/integration.ts"],
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        { regex: "^three(?:/|$)", message: "Integration entry must not depend on Three.js." },
+                        { regex: "^preact(?:/|$)", message: "Integration entry must not depend on Preact." },
+                        {
+                            regex: "(?:^|/)(?:stage|sandbox)(?:/|$)",
+                            message: "Integration entry must only expose projection and runtime.",
                         },
                     ],
                 },

@@ -7,9 +7,11 @@ import type {
     ProjectileView,
     TileCoord,
     TileHighlightKind,
+    UnitSide,
     UnitView,
     WorldCoord,
 } from "../scene/index.js";
+import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET } from "./space.js";
 
 const HIGHLIGHT_STYLES: Readonly<
     Record<TileHighlightKind, { readonly color: number; readonly opacity: number; readonly lift: number }>
@@ -21,9 +23,6 @@ const HIGHLIGHT_STYLES: Readonly<
     HOVER: { color: 0xf8fafc, opacity: 0.25, lift: 0.035 },
 };
 
-export const PICKER_ARM_OFFSET = 0.78;
-export const PICKER_ARROW_Y = 0.08;
-
 const CARDINAL_OFFSETS: Readonly<Record<FacingDirection, readonly [number, number, number]>> = {
     UP: [0, -PICKER_ARM_OFFSET, Math.PI / 2],
     RIGHT: [PICKER_ARM_OFFSET, 0, 0],
@@ -34,6 +33,17 @@ const CARDINAL_OFFSETS: Readonly<Record<FacingDirection, readonly [number, numbe
 interface HighlightEntry {
     readonly pad: THREE.Mesh;
     readonly border: THREE.LineSegments;
+}
+
+interface LinkEntry {
+    readonly line: THREE.Line;
+    readonly geometry: THREE.BufferGeometry;
+    readonly positions: Float32Array;
+}
+
+interface ProjectileEntry {
+    readonly mesh: THREE.Mesh;
+    readonly side: UnitSide;
 }
 
 /**
@@ -56,6 +66,14 @@ export class OverlayRenderer {
     private readonly ghostRingGeom = new THREE.RingGeometry(0.32, 0.42, 24);
     private readonly arrowGeom = new THREE.ConeGeometry(0.16, 0.34, 4);
 
+    private readonly linkMaterial = new THREE.LineBasicMaterial({
+        color: 0xfb923c,
+        transparent: true,
+        opacity: 0.9,
+    });
+    private readonly allyBoltMaterial = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    private readonly enemyBoltMaterial = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+
     private readonly ghostBody: THREE.Mesh;
     private readonly ghostRing: THREE.Mesh;
     private readonly pickerArms = new Map<FacingDirection, THREE.Mesh>();
@@ -63,6 +81,8 @@ export class OverlayRenderer {
     private readonly highlightPadMaterials = new Map<TileHighlightKind, THREE.MeshBasicMaterial>();
     private readonly highlightBorderMaterials = new Map<TileHighlightKind, THREE.LineBasicMaterial>();
     private readonly highlightEntries = new Map<string, HighlightEntry>();
+    private readonly linkEntries = new Map<string, LinkEntry>();
+    private readonly projectileEntries = new Map<string, ProjectileEntry>();
     private elapsed = 0;
 
     constructor() {
@@ -117,8 +137,11 @@ export class OverlayRenderer {
                 transparent: true,
                 opacity: 0.85,
                 side: THREE.DoubleSide,
+                depthTest: false,
+                depthWrite: false,
             }),
         );
+        this.pickerCenterRing.renderOrder = 20;
         this.pickerGroup.add(this.pickerCenterRing);
 
         for (const direction of ["UP", "RIGHT", "DOWN", "LEFT"] as const) {
@@ -129,10 +152,13 @@ export class OverlayRenderer {
                     color: 0x94a3b8,
                     transparent: true,
                     opacity: 0.72,
+                    depthTest: false,
+                    depthWrite: false,
                 }),
             );
-            arm.position.set(ox, 0.08, oz);
+            arm.position.set(ox, 0, oz);
             arm.rotation.y = rotY;
+            arm.renderOrder = 20;
             this.pickerArms.set(direction, arm);
             this.pickerGroup.add(arm);
         }
@@ -156,16 +182,16 @@ export class OverlayRenderer {
                 new THREE.LineBasicMaterial({
                     color: style.color,
                     transparent: true,
-                    opacity: Math.min(1, style.opacity + 0.48),
+                    opacity: Math.min(1, style.opacity + 0.4),
                 }),
             );
         }
 
         this.group.add(
             this.highlightsGroup,
+            this.selectionRing,
             this.linksGroup,
             this.projectilesGroup,
-            this.selectionRing,
             this.ghostGroup,
             this.pickerGroup,
         );
@@ -174,8 +200,8 @@ export class OverlayRenderer {
     sync(
         overlay: BoardOverlay,
         units: readonly UnitView[],
-        links: readonly BlockLinkView[],
         projectiles: readonly ProjectileView[],
+        links: readonly BlockLinkView[],
         tileTopHeight: (tile: TileCoord) => number,
         surfaceHeightAt: (world: WorldCoord) => number,
         dtSeconds: number,
@@ -201,9 +227,19 @@ export class OverlayRenderer {
         for (const mat of this.highlightBorderMaterials.values()) {
             mat.dispose();
         }
-        this.clearChildren(this.linksGroup);
-        this.clearChildren(this.projectilesGroup);
+        for (const entry of this.linkEntries.values()) {
+            this.linksGroup.remove(entry.line);
+            entry.geometry.dispose();
+        }
+        this.linkEntries.clear();
+        for (const entry of this.projectileEntries.values()) {
+            this.projectilesGroup.remove(entry.mesh);
+        }
+        this.projectileEntries.clear();
 
+        this.linkMaterial.dispose();
+        this.allyBoltMaterial.dispose();
+        this.enemyBoltMaterial.dispose();
         this.selectionRing.geometry.dispose();
         (this.selectionRing.material as THREE.Material).dispose();
         this.pickerCenterRing.geometry.dispose();
@@ -296,24 +332,49 @@ export class OverlayRenderer {
         links: readonly BlockLinkView[],
         surfaceHeightAt: (world: WorldCoord) => number,
     ): void {
-        this.clearChildren(this.linksGroup);
+        const activeKeys = new Set<string>();
 
         for (const link of links) {
+            activeKeys.add(link.key);
+            let entry = this.linkEntries.get(link.key);
+            if (entry === undefined) {
+                const positions = new Float32Array(6);
+                const geometry = new THREE.BufferGeometry();
+                geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+                const line = new THREE.Line(geometry, this.linkMaterial);
+                entry = { line, geometry, positions };
+                this.linkEntries.set(link.key, entry);
+                this.linksGroup.add(line);
+            }
+
             const fromY = surfaceHeightAt(link.from) + 0.24;
             const toY = surfaceHeightAt(link.to) + 0.24;
-            const geom = new THREE.BufferGeometry().setFromPoints([
-                new THREE.Vector3(link.from[0], fromY, -link.from[1]),
-                new THREE.Vector3(link.to[0], toY, -link.to[1]),
-            ]);
-            const line = new THREE.Line(
-                geom,
-                new THREE.LineBasicMaterial({
-                    color: 0xfb923c,
-                    transparent: true,
-                    opacity: 0.9,
-                }),
-            );
-            this.linksGroup.add(line);
+            const { positions } = entry;
+            if (
+                positions[0] !== link.from[0] ||
+                positions[1] !== fromY ||
+                positions[2] !== -link.from[1] ||
+                positions[3] !== link.to[0] ||
+                positions[4] !== toY ||
+                positions[5] !== -link.to[1]
+            ) {
+                positions[0] = link.from[0];
+                positions[1] = fromY;
+                positions[2] = -link.from[1];
+                positions[3] = link.to[0];
+                positions[4] = toY;
+                positions[5] = -link.to[1];
+                const attr = entry.geometry.getAttribute("position") as THREE.BufferAttribute;
+                attr.needsUpdate = true;
+            }
+        }
+
+        for (const [key, entry] of this.linkEntries) {
+            if (!activeKeys.has(key)) {
+                this.linksGroup.remove(entry.line);
+                entry.geometry.dispose();
+                this.linkEntries.delete(key);
+            }
         }
     }
 
@@ -321,22 +382,37 @@ export class OverlayRenderer {
         projectiles: readonly ProjectileView[],
         surfaceHeightAt: (world: WorldCoord) => number,
     ): void {
-        this.clearChildren(this.projectilesGroup);
+        const activeKeys = new Set<string>();
 
         for (const proj of projectiles) {
-            const color = proj.side === "ENEMY" ? 0xfb7185 : 0x38bdf8;
+            activeKeys.add(proj.key);
+            let entry = this.projectileEntries.get(proj.key);
+            if (entry === undefined || entry.side !== proj.side) {
+                if (entry !== undefined) {
+                    this.projectilesGroup.remove(entry.mesh);
+                }
+                const material =
+                    proj.side === "ENEMY" ? this.enemyBoltMaterial : this.allyBoltMaterial;
+                const mesh = new THREE.Mesh(this.boltGeom, material);
+                entry = { mesh, side: proj.side };
+                this.projectileEntries.set(proj.key, entry);
+                this.projectilesGroup.add(mesh);
+            }
+
             const y = surfaceHeightAt(proj.position) + 0.56;
             const dx = proj.position[0] - proj.previousPosition[0];
             const dy = proj.position[1] - proj.previousPosition[1];
             const angle = Math.abs(dx) + Math.abs(dy) > 1e-4 ? Math.atan2(dy, dx) : 0;
 
-            const bolt = new THREE.Mesh(
-                this.boltGeom,
-                new THREE.MeshBasicMaterial({ color }),
-            );
-            bolt.position.set(proj.position[0], y, -proj.position[1]);
-            bolt.rotation.y = angle;
-            this.projectilesGroup.add(bolt);
+            entry.mesh.position.set(proj.position[0], y, -proj.position[1]);
+            entry.mesh.rotation.y = angle;
+        }
+
+        for (const [key, entry] of this.projectileEntries) {
+            if (!activeKeys.has(key)) {
+                this.projectilesGroup.remove(entry.mesh);
+                this.projectileEntries.delete(key);
+            }
         }
     }
 
@@ -346,15 +422,18 @@ export class OverlayRenderer {
         surfaceHeightAt: (world: WorldCoord) => number,
     ): void {
         const ghost = overlay.dragGhost;
-        if (ghost === null) {
+        if (ghost === null || (ghost.tile === null && ghost.worldPosition === null)) {
             this.ghostGroup.visible = false;
 
             return;
         }
 
         this.ghostGroup.visible = true;
-        const pos = ghost.tile ?? ghost.worldPosition;
-        const y = ghost.tile !== null ? tileTopHeight(ghost.tile) : surfaceHeightAt(ghost.worldPosition);
+        const pos = ghost.tile ?? ghost.worldPosition!;
+        const y =
+            ghost.tile !== null
+                ? tileTopHeight(ghost.tile)
+                : surfaceHeightAt(ghost.worldPosition!);
         this.ghostGroup.position.set(pos[0], y + 0.02, -pos[1]);
 
         const ringColor = ghost.valid ? 0x22c55e : 0xf43f5e;
@@ -376,7 +455,7 @@ export class OverlayRenderer {
         }
 
         this.pickerGroup.visible = true;
-        const y = tileTopHeight(picker.tile) + 0.08;
+        const y = tileTopHeight(picker.tile) + PICKER_Y_OFFSET;
         this.pickerGroup.position.set(picker.tile[0], y, -picker.tile[1]);
 
         for (const [direction, arm] of this.pickerArms) {
@@ -386,36 +465,6 @@ export class OverlayRenderer {
             mat.opacity = active ? 1 : 0.6;
             const scale = active ? 1.35 : 0.92;
             arm.scale.set(scale, scale, scale);
-        }
-    }
-
-    private clearChildren(group: THREE.Group): void {
-        for (const child of [...group.children]) {
-            if (
-                child instanceof THREE.Mesh ||
-                child instanceof THREE.Line ||
-                child instanceof THREE.LineSegments
-            ) {
-                const geometry = child.geometry as THREE.BufferGeometry;
-                if (
-                    geometry !== this.padGeom &&
-                    geometry !== this.padBorderGeom &&
-                    geometry !== this.boltGeom
-                ) {
-                    geometry.dispose();
-                }
-
-                const materials = child.material as THREE.Material | THREE.Material[];
-                if (Array.isArray(materials)) {
-                    for (const mat of materials) {
-                        mat.dispose();
-                    }
-                } else {
-                    materials.dispose();
-                }
-            }
-
-            group.remove(child);
         }
     }
 }

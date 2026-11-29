@@ -18,7 +18,7 @@ export interface DragGhostOverlay {
     readonly side: UnitSide;
     readonly tile: TileCoord | null;
     readonly valid: boolean;
-    readonly worldPosition: WorldCoord;
+    readonly worldPosition: WorldCoord | null;
 }
 
 export interface DirectionPickerOverlay {

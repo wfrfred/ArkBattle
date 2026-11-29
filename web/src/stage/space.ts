@@ -5,6 +5,9 @@ export const LOWLAND_Y = 0;
 export const HIGHLAND_Y = 0.44;
 export const HOLE_Y = -0.34;
 export const AIR_HOVER_Y = 0.92;
+export const SUPPORT_LIFT_Y = 0.22;
+export const PICKER_Y_OFFSET = 0.14;
+export const PICKER_ARM_OFFSET = 0.72;
 
 export function elevationTopY(elevation: TileElevation, terrain: TerrainKind): number {
     if (terrain === "HOLE") {

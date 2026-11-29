@@ -6,6 +6,33 @@ export type UnitRole = "OPERATOR" | "ENEMY" | "DEVICE" | "SUMMON" | "OTHER";
 
 export type UnitLayer = "GROUND" | "AIR";
 
+export type OccupancySlot = "OCCUPANT" | "SUPPORT";
+
+export type UnitVisualKind =
+    | "OPERATOR"
+    | "ENEMY"
+    | "SUMMON"
+    | "PLATFORM"
+    | "CRATE"
+    | "DEVICE"
+    | "OTHER";
+
+export type UnitStatus =
+    | { readonly kind: "STUN" }
+    | { readonly kind: "BIND" }
+    | { readonly kind: "SLUGGISH" }
+    | { readonly kind: "COLD" }
+    | { readonly kind: "FROZEN" }
+    | { readonly kind: "SILENCE" }
+    | { readonly kind: "DISARM" }
+    | { readonly kind: "LIFTOFF" }
+    | { readonly kind: "INVINCIBLE" }
+    | { readonly kind: "INVISIBLE" }
+    | { readonly kind: "CAMOUFLAGE" }
+    | { readonly kind: "HEAL_FREE" }
+    | { readonly kind: "SHIELD"; readonly charges: number | null }
+    | { readonly kind: "BARRIER"; readonly amount: number };
+
 export interface HpView {
     readonly current: number;
     readonly max: number;
@@ -41,6 +68,8 @@ export interface UnitSnapshot {
     readonly label: string;
     readonly side: UnitSide;
     readonly role: UnitRole;
+    readonly visualKind: UnitVisualKind;
+    readonly occupancySlot: OccupancySlot | null;
     readonly profession: string | null;
     readonly layer: UnitLayer;
     readonly position: WorldCoord;
@@ -53,7 +82,7 @@ export interface UnitSnapshot {
     readonly sp: SpView | null;
     readonly ep: EpView | null;
     readonly block: BlockView | null;
-    readonly statuses: readonly string[];
+    readonly statuses: readonly UnitStatus[];
     readonly draggable: boolean;
 }
 

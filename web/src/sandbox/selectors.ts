@@ -1,0 +1,194 @@
+import * as deployment from "arkbattle/core/battle/deployment/index.js";
+import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
+import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
+import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
+import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
+import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
+import {
+    hasVitality,
+    resolveDefense,
+    resolveMaxHp,
+    resolveResistance,
+} from "arkbattle/core/unit/capability/vitality/index.js";
+import { hasOffense, resolveAttack } from "arkbattle/core/unit/capability/offense/index.js";
+import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
+import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
+import { usedCapacity } from "arkbattle/core/battle/blocking/index.js";
+import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
+import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
+import type { FacingDirection, TileCoord } from "../index.js";
+import { unitKeyForId, type BattleRunner, type PlaybackSpeed } from "../integration.js";
+import type { SandboxScenario } from "./scenario.js";
+
+export interface DeckCardSummary {
+    readonly key: string;
+    readonly ref: Ref<Card>;
+    readonly unitDefId: string;
+    readonly label: string;
+    readonly cost: number;
+    readonly stock: number;
+    readonly cooldownSeconds: number;
+    readonly affordable: boolean;
+    readonly deployableCount: number;
+}
+
+export interface SelectedUnitSummary {
+    readonly key: string;
+    readonly unit: Unit;
+    readonly label: string;
+    readonly hp: number | null;
+    readonly maxHp: number | null;
+    readonly atk: number | null;
+    readonly def: number | null;
+    readonly res: number | null;
+    readonly blockCurrent: number | null;
+    readonly blockCapacity: number | null;
+    readonly tile: TileCoord | null;
+    readonly deployDirection: FacingDirection | null;
+    readonly horizontalFacing: "LEFT" | "RIGHT" | null;
+    readonly canRetreatNow: boolean;
+    readonly skill: {
+        readonly trigger: "MANUAL" | "AUTO" | "PASSIVE" | null;
+        readonly currentSp: number;
+        readonly cost: number;
+        readonly active: boolean;
+        readonly hasStop: boolean;
+        readonly hasRetrigger: boolean;
+    } | null;
+}
+
+export interface UiSnapshot {
+    readonly tick: number;
+    readonly historyLength: number;
+    readonly cursorIndex: number;
+    readonly paused: boolean;
+    readonly speed: PlaybackSpeed;
+    readonly dp: number;
+    readonly dpMax: number;
+    readonly slotsRemaining: number | null;
+    readonly slotsLimit: number | null;
+    readonly lpBalance: number;
+    readonly lpTemporary: number;
+    readonly killed: number;
+    readonly finished: number;
+    readonly total: number;
+    readonly deck: readonly DeckCardSummary[];
+    readonly selectedUnit: SelectedUnitSummary | null;
+    readonly draggingCardKey: string | null;
+    readonly pendingPickerLabel: string | null;
+}
+
+export function formatTime(tick: number): string {
+    const seconds = tick / TICKS_PER_SECOND;
+    const mins = Math.floor(seconds / 60);
+    const secs = (seconds % 60).toFixed(1).padStart(4, "0");
+
+    return `${String(mins).padStart(2, "0")}:${secs}`;
+}
+
+export function selectUiSnapshot(
+    runner: BattleRunner,
+    scenario: SandboxScenario,
+    selectedUnitKey: string | null,
+    draggingCardKey: string | null,
+    pendingPickerLabel: string | null,
+): UiSnapshot {
+    const battle = runner.currentState();
+    const dpMax = deployment.dp.resolveMax(battle.deployment.dp);
+    const slotsLimit = deployment.slot.resolveLimit(battle);
+    const slotsRemaining = deployment.slot.remaining(battle);
+
+    const deck: DeckCardSummary[] = [];
+    let index = 0;
+
+    for (const card of cards.all(battle)) {
+        const cardRef = cards.ref(card);
+        const cost = cards.dp.resolveCost(battle, card);
+        const validPositions = cards.positions(battle, cardRef);
+        deck.push({
+            key: `${card.unitDefinition.id}-${index++}`,
+            ref: cardRef,
+            unitDefId: card.unitDefinition.id,
+            label: scenario.resolveLabel(card.unitDefinition.id),
+            cost,
+            stock: card.supply.stock,
+            cooldownSeconds: card.supply.cooldown / TICKS_PER_SECOND,
+            affordable: battle.deployment.dp.balance >= cost,
+            deployableCount: validPositions.length,
+        });
+    }
+
+    let selectedUnit: SelectedUnitSummary | null = null;
+    if (selectedUnitKey !== null) {
+        for (const unit of allUnits(battle)) {
+            if (
+                unit.lifecycle === "ACTIVE" &&
+                isPresent(unit) &&
+                unitKeyForId(unit.ref.id) === selectedUnitKey
+            ) {
+                const skill = hasSkill(unit)
+                    ? {
+                          trigger: unit.skill.definition.activation?.trigger ?? null,
+                          currentSp: unit.skill.sp?.value ?? 0,
+                          cost: unit.skill.definition.activation?.requirement ?? 0,
+                          active: unit.skill.activation !== null,
+                          hasStop: Boolean(unit.skill.definition.activation?.operations?.STOP),
+                          hasRetrigger: Boolean(
+                              unit.skill.definition.activation?.operations?.RETRIGGER,
+                          ),
+                      }
+                    : null;
+
+                selectedUnit = {
+                    key: selectedUnitKey,
+                    unit,
+                    label: scenario.resolveLabel(unit.definition.id),
+                    hp: hasVitality(unit) ? unit.vitality.health.hp : null,
+                    maxHp: hasVitality(unit)
+                        ? resolveMaxHp(unit.definition.vitality, unit.vitality)
+                        : null,
+                    atk: hasOffense(unit) ? resolveAttack(battle, unit) : null,
+                    def: hasVitality(unit) ? resolveDefense(battle, unit) : null,
+                    res: hasVitality(unit) ? resolveResistance(battle, unit) : null,
+                    blockCurrent: blocker.hasBlocker(unit)
+                        ? usedCapacity(battle, unitRef(unit))
+                        : null,
+                    blockCapacity: blocker.hasBlocker(unit)
+                        ? blocker.resolveCapacity(unit.definition.blocker, unit.blocker)
+                        : null,
+                    tile: hasOccupancy(unit)
+                        ? [unit.occupancy.tile[0], unit.occupancy.tile[1]]
+                        : null,
+                    deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,
+                    horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
+                    canRetreatNow: hasDeployable(unit) && canRetreat(battle, unitRef(unit)),
+                    skill,
+                };
+                break;
+            }
+        }
+    }
+
+    return {
+        tick: battle.tick,
+        historyLength: runner.historyLength(),
+        cursorIndex: runner.cursorIndex(),
+        paused: runner.isPaused(),
+        speed: runner.playbackSpeed(),
+        dp: battle.deployment.dp.balance,
+        dpMax,
+        slotsRemaining,
+        slotsLimit,
+        lpBalance: battle.lifePoints.balance,
+        lpTemporary: battle.lifePoints.temporary,
+        killed: battle.statistics.killed,
+        finished: battle.statistics.finished,
+        total: battle.statistics.total,
+        deck,
+        selectedUnit,
+        draggingCardKey,
+        pendingPickerLabel,
+    };
+}

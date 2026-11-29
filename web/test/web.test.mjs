@@ -1,16 +1,25 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import * as THREE from "three";
 import { createServer } from "vite";
+import { sandboxDataPlugin } from "../sandbox-data-plugin.mjs";
 
 const webRoot = path.resolve(new URL("..", import.meta.url).pathname);
+const repoRoot = path.resolve(webRoot, "..");
 let server;
 
 before(async () => {
     server = await createServer({
         root: webRoot,
-        configFile: path.join(webRoot, "vite.lib.config.ts"),
+        configFile: false,
+        plugins: [sandboxDataPlugin(repoRoot)],
+        ssr: {
+            external: ["arkbattle", "three"],
+        },
         server: { middlewareMode: true },
         appType: "custom",
         logLevel: "error",
@@ -21,9 +30,10 @@ after(async () => {
     await server?.close();
 });
 
-test("BattleRunner captures every stepped tick at 2x speed, bumps revision on seek, and preserves history on invalid deploy", async () => {
-    const cards = await server.ssrLoadModule("/../src/core/battle/deployment/deck/card/index.ts");
-    const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
+test("BattleRunner preserves history on ineffective deploy/skill commands, forks when tick-boundary SP enables activation, and avoids pause-resume jump", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const units = await import("arkbattle/core/unit/index.js");
+    const { BattleRunner } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
     const scenario = createSandboxScenario({
@@ -37,15 +47,12 @@ test("BattleRunner captures every stepped tick at 2x speed, bumps revision on se
         (c) => c.unitDefinition.id === "char_208_melan",
     );
     assert.ok(melanthaCard !== undefined);
-    assert.equal(
-        runner.enqueue({
-            type: "DEPLOY_UNIT",
-            ref: cards.ref(melanthaCard),
-            tilePosition: [6, 4],
-            direction: "LEFT",
-        }),
-        true,
-    );
+    runner.enqueue({
+        type: "DEPLOY_UNIT",
+        ref: cards.ref(melanthaCard),
+        tilePosition: [6, 4],
+        direction: "LEFT",
+    });
     runner.setSpeed(2);
 
     // 0.09s at 2x speed = 0.18s simulated = 5 full ticks at 30 Hz.
@@ -57,6 +64,23 @@ test("BattleRunner captures every stepped tick at 2x speed, bumps revision on se
     );
     assert.equal(runner.currentState().tick, 5);
 
+    // Pause and resume must not jump alpha backward.
+    // Remaining accumulator is 0.18 - 5/30 = 0.01333s; +0.005s at 2x adds 0.01s -> 0.02333s (alpha ~0.7).
+    const midTick = runner.advanceRealTime(0.005);
+    assert.equal(midTick.stepped.length, 0);
+    assert.ok(midTick.alpha > 0.5 && midTick.alpha < 1);
+    runner.setPaused(true);
+    const pausedBatch = runner.advanceRealTime(0.05);
+    assert.equal(pausedBatch.alpha, midTick.alpha);
+    runner.setPaused(false);
+    const resumedBatch = runner.advanceRealTime(0.002);
+    assert.equal(resumedBatch.stepped.length, 0);
+    assert.ok(resumedBatch.alpha > midTick.alpha, "resuming from pause must not jump backward");
+
+    // Advance enough ticks to accumulate history while Melantha still lacks SP (initial 0/30 or 18/28).
+    for (let i = 0; i < 60; i++) {
+        runner.stepOnce();
+    }
     const historyBeforeSeek = runner.historyLength();
     const revBeforeSeek = runner.timelineRevision();
     runner.seek(2);
@@ -64,29 +88,82 @@ test("BattleRunner captures every stepped tick at 2x speed, bumps revision on se
     assert.equal(runner.isPaused(), true);
     assert.equal(runner.timelineRevision(), revBeforeSeek + 1);
 
-    // Mudrock costs 36 DP, while T2 only has ~23 DP after Melantha; invalid deploy must not truncate history.
+    // Mudrock costs 36 DP while T2 only has ~23 DP; ineffective deploy must not truncate history.
     const mudrockCard = [...cards.all(runner.currentState())].find(
         (c) => c.unitDefinition.id === "char_311_mudrok",
     );
     assert.ok(mudrockCard !== undefined);
-    const accepted = runner.enqueue({
+    runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(mudrockCard),
         tilePosition: [4, 2],
         direction: "RIGHT",
     });
-    assert.equal(accepted, false);
+    runner.stepOnce();
     assert.equal(runner.historyLength(), historyBeforeSeek);
+
+    // Enqueuing SKILL(ACTIVATE) while Melantha lacks SP must also preserve recorded future history.
+    const melanthaUnit = [...units.all(runner.currentState())].find(
+        (u) => u.definition.id === "char_208_melan",
+    );
+    assert.ok(melanthaUnit !== undefined);
+    runner.enqueue({
+        type: "SKILL",
+        ref: units.ref(melanthaUnit),
+        operation: "ACTIVATE",
+    });
+    runner.stepOnce();
+    assert.equal(runner.historyLength(), historyBeforeSeek);
+
+    // Advance until Melantha is 1 tick away from full SP (integer SP = req - 1, timer remainingTicks = 1),
+    // record extra future ticks, scrub back to that boundary tick, enqueue SKILL(ACTIVATE), and confirm
+    // tick-boundary SP recovery activates the skill and forks history.
+    while (runner.cursorIndex() < runner.historyLength() - 1) {
+        runner.stepOnce();
+    }
+    let foundBoundary = false;
+    for (let guard = 0; guard < 2000; guard++) {
+        const m = [...units.all(runner.currentState())].find(
+            (u) => u.definition.id === "char_208_melan",
+        );
+        const req = m.skill.definition.activation.requirement;
+        if (m.skill.sp.value === req - 1 && m.skill.sp.recovery?.remainingTicks === 1) {
+            foundBoundary = true;
+            break;
+        }
+        runner.stepOnce();
+    }
+    assert.ok(foundBoundary, "expected to reach 1 tick before Melantha SP reaches requirement");
+    const boundaryCursor = runner.cursorIndex();
+    for (let i = 0; i < 10; i++) {
+        runner.stepOnce();
+    }
+    const beforeForkLength = runner.historyLength();
+    runner.seek(boundaryCursor);
+    const revAtBoundary = runner.timelineRevision();
+    const boundaryMelantha = [...units.all(runner.currentState())].find(
+        (u) => u.definition.id === "char_208_melan",
+    );
+    assert.ok(boundaryMelantha.skill.sp.value < boundaryMelantha.skill.definition.activation.requirement);
+    runner.enqueue({
+        type: "SKILL",
+        ref: units.ref(boundaryMelantha),
+        operation: "ACTIVATE",
+    });
+    const forked = runner.stepOnce();
+    const afterMelantha = [...units.all(forked)].find((u) => u.definition.id === "char_208_melan");
+    assert.ok(afterMelantha.skill.activation !== null, "tick-boundary SP recovery must allow skill activation");
+    assert.equal(runner.historyLength(), boundaryCursor + 2);
+    assert.ok(runner.historyLength() < beforeForkLength);
+    assert.equal(runner.timelineRevision(), revAtBoundary + 1);
 });
 
-test("projection preserves deployDirection/horizontalFacing, emits fatal damage floating text, and handles real combat", async () => {
-    const cards = await server.ssrLoadModule("/../src/core/battle/deployment/deck/card/index.ts");
-    const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
-    const { projectBattleSnapshot, extractSceneEvents } = await server.ssrLoadModule(
-        "/src/projection/index.ts",
+test("projection preserves deployDirection/horizontalFacing, emits neutral '0' for zero damage, and handles real combat", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { BattleRunner, projectBattleSnapshot, extractSceneEvents } = await import(
+        "arkbattle-web/integration"
     );
-    const { BoardPresentation } = await server.ssrLoadModule("/src/stage/presentation.ts");
-    const { EMPTY_OVERLAY } = await server.ssrLoadModule("/src/scene/index.ts");
+    const { BoardPresentation, EMPTY_OVERLAY } = await import("arkbattle-web");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
     const scenario = createSandboxScenario({
@@ -98,18 +175,12 @@ test("projection preserves deployDirection/horizontalFacing, emits fatal damage 
 
     const initial = runner.currentState();
     const [melanthaCard] = [...cards.all(initial)];
-    const cardRef = cards.ref(melanthaCard);
-    const targetTile = [6, 4];
-
-    assert.equal(
-        runner.enqueue({
-            type: "DEPLOY_UNIT",
-            ref: cardRef,
-            tilePosition: targetTile,
-            direction: "LEFT",
-        }),
-        true,
-    );
+    runner.enqueue({
+        type: "DEPLOY_UNIT",
+        ref: cards.ref(melanthaCard),
+        tilePosition: [6, 4],
+        direction: "LEFT",
+    });
 
     let fatalDamageFloats = 0;
     for (let i = 0; i < 240; i++) {
@@ -132,11 +203,33 @@ test("projection preserves deployDirection/horizontalFacing, emits fatal damage 
 
     assert.ok(fatalDamageFloats > 0, "expected at least one lethal hit with floating text");
 
+    // Zero damage (e.g. MISS or BLOCKED) must emit neutral "0", never assuming "BLOCKED".
+    const curr = runner.currentState();
+    const melantha = [...(await import("arkbattle/core/unit/index.js")).all(curr)].find(
+        (u) => u.definition.id === "char_208_melan",
+    );
+    const zeroEventState = {
+        ...curr,
+        events: [
+            {
+                type: "DAMAGE",
+                targetUnitId: melantha.ref.id,
+                damageType: "PHYSICAL",
+                amount: 0,
+                tick: curr.tick,
+            },
+        ],
+    };
+    const zeroFloat = extractSceneEvents(zeroEventState).find((e) => e.type === "FLOATING_TEXT");
+    assert.equal(zeroFloat?.text, "0");
+
     const prevSnap = projectBattleSnapshot(runner.previousState(), scenario.resolveLabel);
     const currSnap = projectBattleSnapshot(runner.currentState(), scenario.resolveLabel);
     const melanthaView = currSnap.units.find((u) => u.definitionId === "char_208_melan");
     assert.ok(melanthaView !== undefined);
     assert.equal(melanthaView.deployDirection, "LEFT");
+    assert.equal(melanthaView.visualKind, "OPERATOR");
+    assert.equal(melanthaView.occupancySlot, "OCCUPANT");
     assert.ok(melanthaView.horizontalFacing === "LEFT" || melanthaView.horizontalFacing === "RIGHT");
 
     const scene = presentation.composeScene(prevSnap, currSnap, 0.5, EMPTY_OVERLAY);
@@ -149,19 +242,14 @@ test("projection preserves deployDirection/horizontalFacing, emits fatal damage 
 });
 
 test("projection reflects dynamic block volume modifiers and reports actual burst element type", async () => {
-    const blocking = await server.ssrLoadModule("/../src/core/battle/blocking/index.ts");
-    const blockable = await server.ssrLoadModule(
-        "/../src/core/unit/capability/blocking/blockable/index.ts",
-    );
-    const cards = await server.ssrLoadModule("/../src/core/battle/deployment/deck/card/index.ts");
-    const epDamage = await server.ssrLoadModule(
-        "/../src/core/battle/resource/ep/damage/index.ts",
-    );
-    const presence = await server.ssrLoadModule("/../src/core/unit/capability/presence/index.ts");
-    const units = await server.ssrLoadModule("/../src/core/unit/index.ts");
-    const { projectBattleSnapshot } = await server.ssrLoadModule("/src/projection/index.ts");
+    const blocking = await import("arkbattle/core/battle/blocking/index.js");
+    const blockable = await import("arkbattle/core/unit/capability/blocking/blockable/index.js");
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const epDamage = await import("arkbattle/core/battle/resource/ep/damage/index.js");
+    const presence = await import("arkbattle/core/unit/capability/presence/index.js");
+    const units = await import("arkbattle/core/unit/index.js");
+    const { BattleRunner, projectBattleSnapshot } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
 
     const scenario = createSandboxScenario({
         squadSeed: 20261129,
@@ -169,7 +257,6 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
     });
     const runner = new BattleRunner(scenario.createInitialState());
 
-    // Advance until Mudrock is affordable and a hound spawns, then deploy Melantha + Mudrock.
     for (let i = 0; i < 420; i++) {
         runner.stepOnce();
     }
@@ -199,7 +286,6 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
     const houndUnit = [...units.all(state)].find((u) => u.definition.id === "enemy_1000_gopro");
     assert.ok(melanthaUnit && mudrockUnit && houndUnit);
 
-    // Trigger a BURN burst (1000 EP damage) on Melantha and verify snapshot type is BURN (not NEURAL).
     const epReq = {
         source: null,
         target: units.ref(melanthaUnit),
@@ -211,7 +297,6 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
     const epCalc = epDamage.calculateDamage(state, epReq, null);
     state = epDamage.applyDamage(epReq, epCalc, null).state;
 
-    // Position hound onto Mudrock, acquire block, and add +1 volume modifier -> used block must be 2, not 1.
     state = units.update(state, units.ref(houndUnit), presence.appear([4, 2]));
     state = blocking.acquire(state, units.ref(mudrockUnit), units.ref(houndUnit));
     state = units.update(
@@ -233,9 +318,94 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
     assert.equal(mudrockSnap?.block?.current, 2);
 });
 
+test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders unknown-charge shields", async () => {
+    const { TacticalUnitRenderer } = await server.ssrLoadModule("/src/stage/unit-renderer.ts");
+    const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
+
+    const renderer = new TacticalUnitRenderer();
+    const camera = new BoardCamera();
+    camera.fitMap(6, 10, 1280, 720);
+
+    const baseUnit = {
+        id: 1,
+        profession: null,
+        layer: "GROUND",
+        position: [3, 2],
+        tile: [3, 2],
+        deployDirection: null,
+        horizontalFacing: null,
+        present: true,
+        radius: 0.25,
+        hp: { current: 2500, max: 2500 },
+        sp: null,
+        ep: null,
+        block: null,
+        statuses: [],
+        draggable: false,
+        attackPulse: 0,
+        hitFlash: 0,
+    };
+    const platform = {
+        ...baseUnit,
+        key: "unit:platform",
+        definitionId: "trap_1106_achplat",
+        label: "射击台",
+        side: "ALLY",
+        role: "DEVICE",
+        visualKind: "PLATFORM",
+        occupancySlot: "SUPPORT",
+    };
+    const operator = {
+        ...baseUnit,
+        key: "unit:operator",
+        id: 2,
+        definitionId: "char_208_melan",
+        label: "玫兰莎",
+        side: "ALLY",
+        role: "OPERATOR",
+        visualKind: "OPERATOR",
+        occupancySlot: "OCCUPANT",
+        deployDirection: "RIGHT",
+        horizontalFacing: "RIGHT",
+        statuses: [{ kind: "SHIELD", charges: null }],
+    };
+
+    // Platform created first (worst-case insertion order), operator mounted on the same tile.
+    renderer.sync([platform, operator], () => 0, 0.016);
+    renderer.group.updateMatrixWorld(true);
+
+    // Ray aiming at operator body/head must select the operator, never the shooting platform.
+    const camPos = camera.camera.position.clone();
+    for (const targetY of [0.55, 0.85]) {
+        const dir = new THREE.Vector3(3, targetY, -2).sub(camPos).normalize();
+        const ray = new THREE.Raycaster(camPos, dir);
+        assert.equal(renderer.pickUnit(ray), "unit:operator");
+    }
+
+    // Ray aiming at the exposed rim of the shooting platform selects the platform independently.
+    const rimDir = new THREE.Vector3(3.42, 0.1, -2).sub(camPos).normalize();
+    const rimRay = new THREE.Raycaster(camPos, rimDir);
+    assert.equal(renderer.pickUnit(rimRay), "unit:platform");
+
+    // Verify unknown-charge shield (Roberta Makeup Machine) activates the shield ring visual.
+    let operatorRoot;
+    for (const child of renderer.group.children) {
+        if (child.position.y > 0.2) {
+            operatorRoot = child;
+        }
+    }
+    assert.ok(operatorRoot !== undefined);
+    const bodyGroup = operatorRoot.children[0];
+    const visibleTorus = bodyGroup.children.some(
+        (mesh) => mesh instanceof THREE.Mesh && mesh.geometry instanceof THREE.TorusGeometry && mesh.visible,
+    );
+    assert.equal(visibleTorus, true, "shared shield with null charges must display shield ring");
+
+    renderer.dispose();
+});
+
 test("BoardPresentation snaps position on APPEAR without interpolating from disappeared coordinates", async () => {
-    const { BoardPresentation } = await server.ssrLoadModule("/src/stage/presentation.ts");
-    const { EMPTY_OVERLAY } = await server.ssrLoadModule("/src/scene/index.ts");
+    const { BoardPresentation, EMPTY_OVERLAY } = await import("arkbattle-web");
 
     const map = { rows: 3, columns: 3, tiles: [], markers: [] };
     const unitBase = {
@@ -245,6 +415,8 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
         label: "Test",
         side: "ENEMY",
         role: "ENEMY",
+        visualKind: "ENEMY",
+        occupancySlot: null,
         profession: null,
         layer: "GROUND",
         tile: null,
@@ -279,8 +451,10 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
 });
 
 test("ProceduralBoardSurface uses banker's rounding for half-tile elevation and places foundation below hole tiles", async () => {
-    const { ProceduralBoardSurface, HOLE_Y, HIGHLAND_Y, LOWLAND_Y, roundToEven } =
-        await server.ssrLoadModule("/src/stage/index.ts");
+    const { ProceduralBoardSurface } = await server.ssrLoadModule("/src/stage/board-mesh.ts");
+    const { HOLE_Y, HIGHLAND_Y, LOWLAND_Y, roundToEven } = await server.ssrLoadModule(
+        "/src/stage/space.ts",
+    );
 
     assert.equal(roundToEven(2.5), 2);
     assert.equal(roundToEven(1.5), 2);
@@ -297,12 +471,10 @@ test("ProceduralBoardSurface uses banker's rounding for half-tile elevation and 
         markers: [],
     });
 
-    // Core World.toTile([2.5, 1]) resolves to [2, 1] (LOWLAND), not [3, 1] (HIGHLAND).
     assert.equal(surface.surfaceHeightAt([2.5, 1]), LOWLAND_Y);
     assert.equal(surface.surfaceHeightAt([3, 1]), HIGHLAND_Y);
     assert.equal(surface.surfaceHeightAt([1, 1]), HOLE_Y);
 
-    // Verify the foundation slab top stays strictly below the hole tile surface.
     const slabGroup = surface.group.children[0];
     const slab = slabGroup.children[0];
     slab.geometry.computeBoundingBox();
@@ -318,10 +490,10 @@ test("resolveDirectionFromProjection hits all four visible arrows even on narrow
     const narrowWheel = {
         center: { x: 195, y: 100 },
         arrows: {
-            UP: { x: 195, y: 84 }, // 16px
-            RIGHT: { x: 214, y: 100 }, // 19px
-            DOWN: { x: 195, y: 116 }, // 16px
-            LEFT: { x: 176, y: 100 }, // 19px
+            UP: { x: 195, y: 84 },
+            RIGHT: { x: 214, y: 100 },
+            DOWN: { x: 195, y: 116 },
+            LEFT: { x: 176, y: 100 },
         },
     };
 
@@ -329,44 +501,68 @@ test("resolveDirectionFromProjection hits all four visible arrows even on narrow
     assert.equal(resolveDirectionFromProjection(214, 100, narrowWheel).direction, "RIGHT");
     assert.equal(resolveDirectionFromProjection(195, 116, narrowWheel).direction, "DOWN");
     assert.equal(resolveDirectionFromProjection(176, 100, narrowWheel).direction, "LEFT");
-    // Dead-center click remains a cancel zone.
     assert.equal(resolveDirectionFromProjection(195, 100, narrowWheel).direction, null);
-    // Swiping far out to the right confirms RIGHT cleanly.
     assert.equal(resolveDirectionFromProjection(320, 100, narrowWheel).direction, "RIGHT");
 });
 
-test("OverlayRenderer reuses highlight meshes and materials across frames without recreating them", async () => {
+test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
-    const { EMPTY_OVERLAY } = await server.ssrLoadModule("/src/scene/index.ts");
+    const { PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");
+    const { EMPTY_OVERLAY } = await import("arkbattle-web");
 
     const overlays = new OverlayRenderer();
-    const highlights = Array.from({ length: 27 }, (_, i) => ({
-        position: [i % 9, Math.floor(i / 9)],
+    const highlights = Array.from({ length: 12 }, (_, i) => ({
+        position: [i % 6, Math.floor(i / 6)],
         kind: "DEPLOY_VALID",
     }));
-    const overlay = { ...EMPTY_OVERLAY, highlights };
+    const links = [{ key: "unit:1->unit:2", from: [2, 2], to: [2.5, 2] }];
+    const projectiles = [{ key: "proj:1", position: [3, 2], previousPosition: [2.5, 2], side: "ALLY", kind: "bolt" }];
+    const overlay = {
+        ...EMPTY_OVERLAY,
+        highlights,
+        dragGhost: { label: "Melantha", side: "ALLY", tile: null, valid: false, worldPosition: null },
+        directionPicker: {
+            tile: [4, 2],
+            direction: "RIGHT",
+            previewRanges: { UP: [], RIGHT: [], DOWN: [], LEFT: [] },
+            label: "Melantha",
+        },
+    };
 
-    overlays.sync(overlay, [], [], [], () => 0, () => 0, 0.016);
+    overlays.sync(overlay, [], projectiles, links, () => 0, () => 0, 0.016);
     const highlightsGroup = overlays.group.children[0];
-    const firstChildren = [...highlightsGroup.children];
-    assert.equal(firstChildren.length, 54);
+    const linksGroup = overlays.group.children[2];
+    const projectilesGroup = overlays.group.children[3];
+    const ghostGroup = overlays.group.children[4];
+    const pickerGroup = overlays.group.children[5];
 
-    overlays.sync(overlay, [], [], [], () => 0, () => 0, 0.016);
-    assert.equal(highlightsGroup.children.length, 54);
-    for (let i = 0; i < firstChildren.length; i++) {
-        assert.strictEqual(highlightsGroup.children[i], firstChildren[i]);
+    assert.equal(ghostGroup.visible, false, "off-canvas drag ghost must be hidden");
+    assert.equal(pickerGroup.position.y, PICKER_Y_OFFSET);
+    for (const child of pickerGroup.children) {
+        assert.equal(child.material.depthTest, false);
+        assert.ok(child.renderOrder > 0);
+        assert.equal(child.position.y, 0);
     }
+
+    const firstHighlightChildren = [...highlightsGroup.children];
+    const firstLink = linksGroup.children[0];
+    const firstProj = projectilesGroup.children[0];
+
+    overlays.sync(overlay, [], projectiles, links, () => 0, () => 0, 0.016);
+    for (let i = 0; i < firstHighlightChildren.length; i++) {
+        assert.strictEqual(highlightsGroup.children[i], firstHighlightChildren[i]);
+    }
+    assert.strictEqual(linksGroup.children[0], firstLink, "link mesh must be reused across frames");
+    assert.strictEqual(projectilesGroup.children[0], firstProj, "projectile mesh must be reused across frames");
 
     overlays.dispose();
 });
 
 test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map bounds", async () => {
-    const { projectRangeTiles, buildPreviewRanges } = await server.ssrLoadModule(
-        "/src/projection/range.ts",
-    );
+    const { projectRangeTiles, buildPreviewRanges } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
-    const battle = createSandboxScenario().createInitialState();
+    const battle = createSandboxScenario({ squadSeed: 1 }).createInitialState();
     const map = battle.battlefield.map;
     const relative = [
         [0, 0],
@@ -390,28 +586,150 @@ test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map b
     ]);
 });
 
-test("built public library entry resolves cleanly via package name 'arkbattle-web' with types", async () => {
-    const libPath = path.join(webRoot, "dist/lib/index.js");
-    const typesPath = path.join(webRoot, "dist/lib/web/src/index.d.ts");
-    assert.equal(existsSync(libPath), true, "expected dist/lib/index.js to be built");
-    assert.equal(existsSync(typesPath), true, "expected dist/lib/web/src/index.d.ts to be emitted");
+test("built dual entries share runtime Core identity with external callers and pass external TypeScript compilation", async () => {
+    assert.equal(existsSync(path.join(webRoot, "dist/lib/index.js")), true);
+    assert.equal(existsSync(path.join(webRoot, "dist/lib/index.d.ts")), true);
+    assert.equal(existsSync(path.join(webRoot, "dist/lib/integration.js")), true);
+    assert.equal(existsSync(path.join(webRoot, "dist/lib/integration.d.ts")), true);
 
-    // Node package self-reference resolves package.json "exports" for "arkbattle-web".
-    const lib = await import("arkbattle-web");
-    assert.equal(typeof lib.BoardStage, "function");
-    assert.equal(typeof lib.BoardPresentation, "function");
-    assert.equal(typeof lib.BattleRunner, "function");
-    assert.equal(typeof lib.projectBattleSnapshot, "function");
-    assert.equal(typeof lib.extractSceneEvents, "function");
-    assert.equal(typeof lib.resolveDirectionFromProjection, "function");
-    assert.equal(typeof lib.roundToEven, "function");
-    assert.equal("App" in lib, false, "public library entry must not expose sandbox App");
+    const stageLib = await import("arkbattle-web");
+    const integrationLib = await import("arkbattle-web/integration");
+
+    // Stage entry exposes only stable facade + Scene types, zero Core/Runner/Sandbox.
+    assert.equal(typeof stageLib.BoardStage, "function");
+    assert.equal(typeof stageLib.BoardPresentation, "function");
+    assert.equal("BattleRunner" in stageLib, false);
+    assert.equal("BoardCamera" in stageLib, false);
+    assert.equal("App" in stageLib, false);
+
+    // Integration entry shares the exact same Core module instance as external callers:
+    // external normal terrain must project as NORMAL (not OTHER), and external tick hooks must execute!
+    const { initialize, initialUnit } = await import("arkbattle/core/battle/index.js");
+    const { create: createMap } = await import("arkbattle/core/battlefield/map/map.js");
+    const { create: createTile } = await import("arkbattle/core/battlefield/map/tile.js");
+    const { Tiles } = await import("arkbattle/core/battlefield/map/tiles.js");
+    const { Hooks } = await import("arkbattle/core/hook.js");
+    const { tick: unitTickHook } = await import("arkbattle/core/unit/hook.js");
+    const { normal } = await import("arkbattle/content/terrain/definition.js");
+    const siteConditions = await import("arkbattle/content/terrain/condition.js");
+
+    let hookCalls = 0;
+    const map = createMap(
+        1,
+        1,
+        Tiles.empty().add(
+            createTile({
+                terrain: normal.create({}),
+                initial: {
+                    elevation: "LOWLAND",
+                    allowsBlocking: true,
+                    placement: "MELEE",
+                    passability: "ALL",
+                    collision: null,
+                    siteCondition: siteConditions.normal,
+                    walkCost: 1,
+                },
+            }),
+        ),
+        [],
+        [],
+    );
+    const externalState = initialize({
+        moveMultiplier: 1,
+        pushMultiplier: 1,
+        rngState: 1,
+        map,
+        deployment: {
+            costCeiling: 99,
+            dp: { initial: 10, min: 0, max: 99, recoveryInterval: 30 },
+            slot: { limit: 1 },
+        },
+        lifePoints: { balance: 1, temporary: 0 },
+        initialCards: [],
+        initialEffects: [],
+        initialUnits: [
+            initialUnit({
+                definition: {
+                    id: "external-probe",
+                    hooks: Hooks.empty().set(unitTickHook, {
+                        id: "external/tick-probe",
+                        priority: 0,
+                        invoke: (state) => {
+                            hookCalls += 1;
+
+                            return { state, value: undefined };
+                        },
+                    }),
+                },
+                position: [0, 0],
+                hooks: Hooks.empty(),
+                initial: {},
+            }),
+        ],
+        schedule: { waves: [], branches: {} },
+    });
+
+    const mapView = integrationLib.projectMap(externalState.battlefield.map);
+    assert.equal(mapView.tiles[0].terrain, "NORMAL", "built projection must share Terrain definition identity");
+
+    const runner = new integrationLib.BattleRunner(externalState);
+    runner.stepOnce();
+    assert.equal(hookCalls, 1, "built BattleRunner must share Hook Key identity with external Core");
+
+    // External TypeScript consumer check: verify zero TS2307 or declaration errors.
+    const tmpDir = mkdtempSync(path.join(os.tmpdir(), "arkbattle-web-consumer-"));
+    try {
+        writeFileSync(
+            path.join(tmpDir, "tsconfig.json"),
+            JSON.stringify({
+                compilerOptions: {
+                    target: "ES2022",
+                    module: "NodeNext",
+                    moduleResolution: "NodeNext",
+                    strict: true,
+                    noEmit: true,
+                    skipLibCheck: true,
+                    paths: {
+                        arkbattle: [path.join(repoRoot, "package.json")],
+                        "arkbattle/*": [path.join(repoRoot, "dist/*")],
+                        "arkbattle-web": [path.join(webRoot, "dist/lib/index.d.ts")],
+                        "arkbattle-web/integration": [path.join(webRoot, "dist/lib/integration.d.ts")],
+                    },
+                },
+                include: ["consumer.ts"],
+            }),
+        );
+        writeFileSync(
+            path.join(tmpDir, "consumer.ts"),
+            [
+                `import { BoardStage, BoardPresentation, type BoardScene } from "arkbattle-web";`,
+                `import { BattleRunner, projectBattleSnapshot, extractSceneEvents } from "arkbattle-web/integration";`,
+                `import type { State as BattleState } from "arkbattle/core/battle/index.js";`,
+                `export function check(state: BattleState, host: HTMLElement): BoardScene {`,
+                `    const stage = new BoardStage({ container: host, handlers: {} });`,
+                `    const runner = new BattleRunner(state);`,
+                `    const presentation = new BoardPresentation();`,
+                `    const snap = projectBattleSnapshot(runner.currentState(), (id) => id);`,
+                `    presentation.ingestEvents(extractSceneEvents(runner.currentState()));`,
+                `    const scene = presentation.composeScene(snap, snap, 1, { highlights: [], selectedUnitKey: null, hoveredTile: null, hoveredUnitKey: null, dragGhost: null, directionPicker: null });`,
+                `    stage.dispose();`,
+                `    return scene;`,
+                `}`,
+            ].join("\n"),
+        );
+        execFileSync(
+            path.join(webRoot, "node_modules/.bin/tsc"),
+            ["-p", path.join(tmpDir, "tsconfig.json")],
+            { stdio: "pipe" },
+        );
+    } finally {
+        rmSync(tmpDir, { recursive: true, force: true });
+    }
 });
 
-test("sandbox scenario draws 12 random operators from the 20-operator pool, spawns Roberta makeup machines, and projects new statuses", async () => {
-    const cards = await server.ssrLoadModule("/../src/core/battle/deployment/deck/card/index.ts");
-    const { BattleRunner } = await server.ssrLoadModule("/src/runtime/runner.ts");
-    const { projectBattleSnapshot } = await server.ssrLoadModule("/src/projection/index.ts");
+test("sandbox scenario resolves all 20 operators from pinned game tables, draws 12 random operators, spawns Roberta makeup machines, and projects structured statuses", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { BattleRunner, projectBattleSnapshot } = await import("arkbattle-web/integration");
     const { createSandboxScenario, MAX_SQUAD_SIZE } = await server.ssrLoadModule(
         "/src/sandbox/scenario.ts",
     );
@@ -462,30 +780,23 @@ test("sandbox scenario draws 12 random operators from the 20-operator pool, spaw
         assert.ok(scenario.attackRangesByUnitDefId.has(id));
     }
 
-    // Deploy Gravel (S2 passive barrier) and Roberta (spawns Makeup Machine card).
     const gravelCard = initialCards.find((card) => card.unitDefinition.id === "char_237_gravel");
     const robertaCard = initialCards.find((card) => card.unitDefinition.id === "char_484_robrta");
     assert.ok(gravelCard && robertaCard);
 
-    assert.equal(
-        runner.enqueue({
-            type: "DEPLOY_UNIT",
-            ref: cards.ref(gravelCard),
-            tilePosition: [6, 4],
-            direction: "LEFT",
-        }),
-        true,
-    );
+    runner.enqueue({
+        type: "DEPLOY_UNIT",
+        ref: cards.ref(gravelCard),
+        tilePosition: [6, 4],
+        direction: "LEFT",
+    });
     runner.stepOnce();
-    assert.equal(
-        runner.enqueue({
-            type: "DEPLOY_UNIT",
-            ref: cards.ref(robertaCard),
-            tilePosition: [4, 2],
-            direction: "RIGHT",
-        }),
-        true,
-    );
+    runner.enqueue({
+        type: "DEPLOY_UNIT",
+        ref: cards.ref(robertaCard),
+        tilePosition: [4, 2],
+        direction: "RIGHT",
+    });
     runner.stepOnce();
 
     const state = runner.currentState();
@@ -499,7 +810,70 @@ test("sandbox scenario draws 12 random operators from the 20-operator pool, spaw
     const gravelSnap = snapshot.units.find((unit) => unit.definitionId === "char_237_gravel");
     assert.ok(gravelSnap !== undefined);
     assert.ok(
-        gravelSnap.statuses.some((status) => status.startsWith("BARRIER:")),
-        `expected Gravel barrier status, got ${gravelSnap.statuses.join(",")}`,
+        gravelSnap.statuses.some((status) => status.kind === "BARRIER" && status.amount > 0),
+        "expected structured BARRIER status on Gravel",
     );
+});
+
+test("SandboxController clears stale unit selection on seek/fork and sandboxDataPlugin fails loudly when pinned tables are missing", async () => {
+    const units = await import("arkbattle/core/unit/index.js");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { unitKeyForId } = await import("arkbattle-web/integration");
+
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: ["char_208_melan", "char_237_gravel"],
+    });
+    const controller = new SandboxController(scenario, () => {});
+    const initialUi = controller.readUiSnapshot();
+    const melanthaCard = initialUi.deck.find((card) => card.unitDefId === "char_208_melan");
+    const gravelCard = initialUi.deck.find((card) => card.unitDefId === "char_237_gravel");
+    assert.ok(melanthaCard && gravelCard);
+
+    // Branch A: deploy Melantha via controller interaction handlers and select her.
+    controller.togglePause();
+    const handlers = controller.buildInteractionHandlers();
+    controller.beginCardDrag(melanthaCard, 0, 0, 1);
+    handlers.onDrop([6, 4]);
+    handlers.onDirectionConfirm("LEFT");
+
+    const melanthaUnit = [...units.all(controller.currentState())].find(
+        (unit) => unit.definition.id === "char_208_melan",
+    );
+    assert.ok(melanthaUnit !== undefined);
+    const reusedNumericId = melanthaUnit.ref.id;
+    controller.selectUnit(unitKeyForId(reusedNumericId));
+    assert.equal(controller.readUiSnapshot().selectedUnit?.unit.definition.id, "char_208_melan");
+
+    // Seek back to T0 and deploy Gravel instead (which reuses the exact numeric unit ID).
+    controller.seek(0);
+    assert.equal(controller.readUiSnapshot().selectedUnit, null);
+
+    controller.beginCardDrag(gravelCard, 0, 0, 2);
+    handlers.onDrop([6, 4]);
+    handlers.onDirectionConfirm("LEFT");
+
+    const gravelUnit = [...units.all(controller.currentState())].find(
+        (unit) => unit.definition.id === "char_237_gravel",
+    );
+    assert.ok(gravelUnit !== undefined);
+    assert.equal(gravelUnit.ref.id, reusedNumericId);
+    assert.equal(
+        controller.readUiSnapshot().selectedUnit,
+        null,
+        "selection must not re-attach to a different unit reusing the same numeric ID on a forked branch",
+    );
+
+    // Missing pinned game-data submodule must fail explicitly without falling back to another worktree.
+    const emptyRepo = mkdtempSync(path.join(os.tmpdir(), "arkbattle-no-tables-"));
+    try {
+        const plugin = sandboxDataPlugin(emptyRepo);
+        await assert.rejects(
+            () => plugin.load("\0virtual:sandbox-data"),
+            /submodule update --init/i,
+        );
+    } finally {
+        rmSync(emptyRepo, { recursive: true, force: true });
+    }
 });

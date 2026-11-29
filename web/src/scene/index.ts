@@ -18,6 +18,7 @@ export type {
     FloatingEventTone,
     FloatingEventView,
     HpView,
+    OccupancySlot,
     ProjectileSnapshot,
     ProjectileView,
     SceneEvent,
@@ -26,7 +27,9 @@ export type {
     UnitRole,
     UnitSide,
     UnitSnapshot,
+    UnitStatus,
     UnitView,
+    UnitVisualKind,
 } from "./entity.js";
 
 export {
