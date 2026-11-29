@@ -1,0 +1,178 @@
+import * as THREE from "three";
+import type { BoardInteractionHandlers, BoardScene, WorldCoord } from "../scene/index.js";
+import { BoardCamera } from "./camera.js";
+import { ProceduralBoardSurface, type BoardSurface } from "./board-mesh.js";
+import { HudLayer } from "./hud-layer.js";
+import { OverlayRenderer } from "./overlay-mesh.js";
+import { PointerController } from "./pointer.js";
+import { TacticalUnitRenderer, type UnitRenderer } from "./unit-renderer.js";
+
+export interface BoardStageOptions {
+    readonly container: HTMLElement;
+    readonly handlers?: BoardInteractionHandlers;
+    readonly surface?: BoardSurface;
+    readonly unitRenderer?: UnitRenderer;
+}
+
+/**
+ * Controlled, reusable 3D battlefield stage.
+ * Owns Three.js rendering, camera framing, pluggable board/unit renderers,
+ * projected HUD bars/floats, and pure geometric pointer gestures.
+ * Holds zero battle rules, zero mode state, and zero ArkBattle engine imports.
+ */
+export class BoardStage {
+    private readonly container: HTMLElement;
+    private readonly renderer: THREE.WebGLRenderer;
+    private readonly threeScene: THREE.Scene;
+    private readonly camera: BoardCamera;
+    private readonly surface: BoardSurface;
+    private readonly unitRenderer: UnitRenderer;
+    private readonly overlays: OverlayRenderer;
+    private readonly hudLayer: HudLayer;
+    private readonly pointer: PointerController;
+    private readonly resizeObserver: ResizeObserver;
+
+    private width = 1;
+    private height = 1;
+    private lastMapRows = 0;
+    private lastMapCols = 0;
+
+    constructor(options: BoardStageOptions) {
+        this.container = options.container;
+        this.container.style.position = "relative";
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.12;
+        this.renderer.domElement.style.display = "block";
+        this.renderer.domElement.style.width = "100%";
+        this.renderer.domElement.style.height = "100%";
+        this.container.append(this.renderer.domElement);
+
+        this.threeScene = new THREE.Scene();
+        this.threeScene.background = new THREE.Color(0x0b1019);
+        this.threeScene.fog = new THREE.FogExp2(0x0b1019, 0.018);
+
+        this.camera = new BoardCamera();
+        this.surface = options.surface ?? new ProceduralBoardSurface();
+        this.unitRenderer = options.unitRenderer ?? new TacticalUnitRenderer();
+        this.overlays = new OverlayRenderer();
+        this.threeScene.add(this.surface.group, this.unitRenderer.group, this.overlays.group);
+
+        this.setupLighting();
+
+        this.hudLayer = new HudLayer(this.container);
+        this.pointer = new PointerController(
+            this.renderer.domElement,
+            this.camera,
+            this.surface,
+            this.unitRenderer,
+            options.handlers ?? {},
+        );
+
+        this.resizeObserver = new ResizeObserver(() => {
+            this.updateViewport();
+        });
+        this.resizeObserver.observe(this.container);
+        this.updateViewport();
+    }
+
+    setHandlers(handlers: BoardInteractionHandlers): void {
+        this.pointer.setHandlers(handlers);
+    }
+
+    beginExternalDrag(clientX: number, clientY: number): void {
+        this.pointer.beginExternalDrag(clientX, clientY);
+    }
+
+    projectWorldToScreen(world: WorldCoord, yOffset = 0.6): { readonly x: number; readonly y: number; readonly visible: boolean } {
+        const y = this.surface.surfaceHeightAt(world) + yOffset;
+
+        return this.camera.worldToScreen(world, y, this.width, this.height);
+    }
+
+    render(scene: BoardScene, dtSeconds: number): void {
+        this.pointer.setScene(scene);
+
+        if (scene.map.rows !== this.lastMapRows || scene.map.columns !== this.lastMapCols) {
+            this.lastMapRows = scene.map.rows;
+            this.lastMapCols = scene.map.columns;
+            this.camera.fitMap(scene.map.rows, scene.map.columns, this.width, this.height);
+        }
+
+        this.surface.sync(scene.map);
+        this.unitRenderer.sync(
+            scene.units,
+            (world) => this.surface.surfaceHeightAt(world),
+            dtSeconds,
+        );
+        this.overlays.sync(
+            scene.overlay,
+            scene.units,
+            scene.links,
+            scene.projectiles,
+            (tile) => this.surface.tileTopHeight(tile),
+            (world) => this.surface.surfaceHeightAt(world),
+            dtSeconds,
+        );
+
+        this.renderer.render(this.threeScene, this.camera.camera);
+
+        this.hudLayer.sync(
+            scene.units,
+            scene.floatingEvents,
+            this.camera,
+            (world) => this.surface.surfaceHeightAt(world),
+            (unit) => this.unitRenderer.headHeightOffset(unit),
+            this.width,
+            this.height,
+        );
+    }
+
+    dispose(): void {
+        this.resizeObserver.disconnect();
+        this.pointer.dispose();
+        this.hudLayer.dispose();
+        this.overlays.dispose();
+        this.unitRenderer.dispose();
+        this.surface.dispose();
+        this.renderer.dispose();
+        this.renderer.domElement.remove();
+    }
+
+    private setupLighting(): void {
+        const hemi = new THREE.HemisphereLight(0xbcd4f5, 0x161c28, 0.9);
+        this.threeScene.add(hemi);
+
+        const key = new THREE.DirectionalLight(0xfff4e6, 1.35);
+        key.position.set(8, 16, 10);
+        key.castShadow = true;
+        key.shadow.mapSize.set(2048, 2048);
+        key.shadow.camera.near = 1;
+        key.shadow.camera.far = 45;
+        key.shadow.camera.left = -14;
+        key.shadow.camera.right = 14;
+        key.shadow.camera.top = 14;
+        key.shadow.camera.bottom = -14;
+        key.shadow.bias = -0.0005;
+        this.threeScene.add(key);
+
+        const rim = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        rim.position.set(-10, 8, -8);
+        this.threeScene.add(rim);
+    }
+
+    private updateViewport(): void {
+        const rect = this.container.getBoundingClientRect();
+        this.width = Math.max(1, Math.floor(rect.width));
+        this.height = Math.max(1, Math.floor(rect.height));
+        this.renderer.setSize(this.width, this.height, false);
+
+        if (this.lastMapRows > 0 && this.lastMapCols > 0) {
+            this.camera.fitMap(this.lastMapRows, this.lastMapCols, this.width, this.height);
+        }
+    }
+}

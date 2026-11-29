@@ -1,0 +1,375 @@
+import * as THREE from "three";
+import type {
+    BlockLinkView,
+    BoardOverlay,
+    DirectionPickerOverlay,
+    FacingDirection,
+    ProjectileView,
+    TileCoord,
+    TileHighlightKind,
+    UnitView,
+    WorldCoord,
+} from "../scene/index.js";
+
+const HIGHLIGHT_STYLES: Readonly<
+    Record<TileHighlightKind, { readonly color: number; readonly opacity: number; readonly lift: number }>
+> = {
+    DEPLOY_VALID: { color: 0x22c55e, opacity: 0.36, lift: 0.022 },
+    SWAP_TARGET: { color: 0x38bdf8, opacity: 0.34, lift: 0.024 },
+    RANGE: { color: 0xf97316, opacity: 0.3, lift: 0.028 },
+    RANGE_SKILL: { color: 0xfacc15, opacity: 0.34, lift: 0.03 },
+    HOVER: { color: 0xf8fafc, opacity: 0.25, lift: 0.035 },
+};
+
+const CARDINAL_OFFSETS: Readonly<Record<FacingDirection, readonly [number, number, number]>> = {
+    UP: [0, -0.78, Math.PI / 2],
+    RIGHT: [0.78, 0, 0],
+    DOWN: [0, 0.78, -Math.PI / 2],
+    LEFT: [-0.78, 0, Math.PI],
+};
+
+/**
+ * Renders 3D board overlays: deployable/range tile highlights, selected unit
+ * reticle, blocker-to-enemy links, projectiles, drag ghost, and 4-way facing wheel.
+ */
+export class OverlayRenderer {
+    readonly group = new THREE.Group();
+    private readonly highlightsGroup = new THREE.Group();
+    private readonly linksGroup = new THREE.Group();
+    private readonly projectilesGroup = new THREE.Group();
+    private readonly pickerGroup = new THREE.Group();
+    private readonly ghostGroup = new THREE.Group();
+    private readonly selectionRing: THREE.Mesh;
+
+    private readonly padGeom = new THREE.PlaneGeometry(0.9, 0.9);
+    private readonly padBorderGeom = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.01, 0.9));
+    private readonly boltGeom = new THREE.ConeGeometry(0.08, 0.32, 6);
+    private readonly ghostBodyGeom = new THREE.CylinderGeometry(0.18, 0.25, 0.56, 8);
+    private readonly ghostRingGeom = new THREE.RingGeometry(0.32, 0.42, 24);
+    private readonly arrowGeom = new THREE.ConeGeometry(0.16, 0.34, 4);
+
+    private readonly ghostBody: THREE.Mesh;
+    private readonly ghostRing: THREE.Mesh;
+    private readonly pickerArms = new Map<FacingDirection, THREE.Mesh>();
+    private readonly pickerCenterRing: THREE.Mesh;
+    private elapsed = 0;
+
+    constructor() {
+        this.padGeom.rotateX(-Math.PI / 2);
+        this.boltGeom.rotateZ(-Math.PI / 2);
+        this.ghostRingGeom.rotateX(-Math.PI / 2);
+        this.arrowGeom.rotateZ(-Math.PI / 2);
+
+        const selGeom = new THREE.RingGeometry(0.42, 0.5, 32);
+        selGeom.rotateX(-Math.PI / 2);
+        this.selectionRing = new THREE.Mesh(
+            selGeom,
+            new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.92,
+                side: THREE.DoubleSide,
+            }),
+        );
+        this.selectionRing.visible = false;
+
+        this.ghostBody = new THREE.Mesh(
+            this.ghostBodyGeom,
+            new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0ea5e9,
+                emissiveIntensity: 0.55,
+                transparent: true,
+                opacity: 0.65,
+            }),
+        );
+        this.ghostBody.position.y = 0.32;
+        this.ghostRing = new THREE.Mesh(
+            this.ghostRingGeom,
+            new THREE.MeshBasicMaterial({
+                color: 0x22c55e,
+                transparent: true,
+                opacity: 0.9,
+                side: THREE.DoubleSide,
+            }),
+        );
+        this.ghostRing.position.y = 0.03;
+        this.ghostGroup.add(this.ghostBody, this.ghostRing);
+        this.ghostGroup.visible = false;
+
+        const centerGeom = new THREE.RingGeometry(0.46, 0.54, 32);
+        centerGeom.rotateX(-Math.PI / 2);
+        this.pickerCenterRing = new THREE.Mesh(
+            centerGeom,
+            new THREE.MeshBasicMaterial({
+                color: 0xf8fafc,
+                transparent: true,
+                opacity: 0.85,
+                side: THREE.DoubleSide,
+            }),
+        );
+        this.pickerGroup.add(this.pickerCenterRing);
+
+        for (const direction of ["UP", "RIGHT", "DOWN", "LEFT"] as const) {
+            const [ox, oz, rotY] = CARDINAL_OFFSETS[direction];
+            const arm = new THREE.Mesh(
+                this.arrowGeom,
+                new THREE.MeshBasicMaterial({
+                    color: 0x94a3b8,
+                    transparent: true,
+                    opacity: 0.72,
+                }),
+            );
+            arm.position.set(ox, 0.08, oz);
+            arm.rotation.y = rotY;
+            this.pickerArms.set(direction, arm);
+            this.pickerGroup.add(arm);
+        }
+
+        this.pickerGroup.visible = false;
+
+        this.group.add(
+            this.highlightsGroup,
+            this.linksGroup,
+            this.projectilesGroup,
+            this.selectionRing,
+            this.ghostGroup,
+            this.pickerGroup,
+        );
+    }
+
+    sync(
+        overlay: BoardOverlay,
+        units: readonly UnitView[],
+        links: readonly BlockLinkView[],
+        projectiles: readonly ProjectileView[],
+        tileTopHeight: (tile: TileCoord) => number,
+        surfaceHeightAt: (world: WorldCoord) => number,
+        dtSeconds: number,
+    ): void {
+        this.elapsed += dtSeconds;
+
+        this.syncHighlights(overlay, tileTopHeight);
+        this.syncSelection(overlay.selectedUnitKey, units, surfaceHeightAt);
+        this.syncLinks(links, surfaceHeightAt);
+        this.syncProjectiles(projectiles, surfaceHeightAt);
+        this.syncDragGhost(overlay, tileTopHeight, surfaceHeightAt);
+        this.syncDirectionPicker(overlay.directionPicker, tileTopHeight);
+    }
+
+    dispose(): void {
+        this.clearChildren(this.highlightsGroup);
+        this.clearChildren(this.linksGroup);
+        this.clearChildren(this.projectilesGroup);
+
+        this.selectionRing.geometry.dispose();
+        (this.selectionRing.material as THREE.Material).dispose();
+        this.pickerCenterRing.geometry.dispose();
+        (this.pickerCenterRing.material as THREE.Material).dispose();
+        for (const arm of this.pickerArms.values()) {
+            (arm.material as THREE.Material).dispose();
+        }
+        (this.ghostBody.material as THREE.Material).dispose();
+        (this.ghostRing.material as THREE.Material).dispose();
+
+        this.padGeom.dispose();
+        this.padBorderGeom.dispose();
+        this.boltGeom.dispose();
+        this.ghostBodyGeom.dispose();
+        this.ghostRingGeom.dispose();
+        this.arrowGeom.dispose();
+    }
+
+    private syncHighlights(
+        overlay: BoardOverlay,
+        tileTopHeight: (tile: TileCoord) => number,
+    ): void {
+        this.clearChildren(this.highlightsGroup);
+
+        const items = [...overlay.highlights];
+        if (overlay.directionPicker?.direction != null) {
+            const preview = overlay.directionPicker.previewRanges[overlay.directionPicker.direction];
+            for (const tile of preview) {
+                items.push({ position: tile, kind: "RANGE" });
+            }
+        }
+        if (overlay.hoveredTile !== null) {
+            items.push({ position: overlay.hoveredTile, kind: "HOVER" });
+        }
+
+        for (const item of items) {
+            const style = HIGHLIGHT_STYLES[item.kind];
+            const y = tileTopHeight(item.position) + style.lift;
+
+            const pad = new THREE.Mesh(
+                this.padGeom,
+                new THREE.MeshBasicMaterial({
+                    color: style.color,
+                    transparent: true,
+                    opacity: style.opacity,
+                    side: THREE.DoubleSide,
+                    depthWrite: false,
+                }),
+            );
+            pad.position.set(item.position[0], y, -item.position[1]);
+            this.highlightsGroup.add(pad);
+
+            const border = new THREE.LineSegments(
+                this.padBorderGeom,
+                new THREE.LineBasicMaterial({
+                    color: style.color,
+                    transparent: true,
+                    opacity: Math.min(1, style.opacity + 0.48),
+                }),
+            );
+            border.position.set(item.position[0], y + 0.005, -item.position[1]);
+            this.highlightsGroup.add(border);
+        }
+    }
+
+    private syncSelection(
+        selectedKey: string | null,
+        units: readonly UnitView[],
+        surfaceHeightAt: (world: WorldCoord) => number,
+    ): void {
+        const selected = selectedKey === null ? undefined : units.find((u) => u.key === selectedKey);
+        if (selected === undefined) {
+            this.selectionRing.visible = false;
+
+            return;
+        }
+
+        this.selectionRing.visible = true;
+        const y = surfaceHeightAt(selected.position) + 0.04;
+        this.selectionRing.position.set(selected.position[0], y, -selected.position[1]);
+        const pulse = 1 + Math.sin(this.elapsed * 5) * 0.06;
+        this.selectionRing.scale.set(pulse, 1, pulse);
+    }
+
+    private syncLinks(
+        links: readonly BlockLinkView[],
+        surfaceHeightAt: (world: WorldCoord) => number,
+    ): void {
+        this.clearChildren(this.linksGroup);
+
+        for (const link of links) {
+            const fromY = surfaceHeightAt(link.from) + 0.24;
+            const toY = surfaceHeightAt(link.to) + 0.24;
+            const geom = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(link.from[0], fromY, -link.from[1]),
+                new THREE.Vector3(link.to[0], toY, -link.to[1]),
+            ]);
+            const line = new THREE.Line(
+                geom,
+                new THREE.LineBasicMaterial({
+                    color: 0xfb923c,
+                    transparent: true,
+                    opacity: 0.9,
+                }),
+            );
+            this.linksGroup.add(line);
+        }
+    }
+
+    private syncProjectiles(
+        projectiles: readonly ProjectileView[],
+        surfaceHeightAt: (world: WorldCoord) => number,
+    ): void {
+        this.clearChildren(this.projectilesGroup);
+
+        for (const proj of projectiles) {
+            const color = proj.side === "ENEMY" ? 0xfb7185 : 0x38bdf8;
+            const y = surfaceHeightAt(proj.position) + 0.56;
+            const dx = proj.position[0] - proj.previousPosition[0];
+            const dy = proj.position[1] - proj.previousPosition[1];
+            const angle = Math.abs(dx) + Math.abs(dy) > 1e-4 ? Math.atan2(dy, dx) : 0;
+
+            const bolt = new THREE.Mesh(
+                this.boltGeom,
+                new THREE.MeshBasicMaterial({ color }),
+            );
+            bolt.position.set(proj.position[0], y, -proj.position[1]);
+            bolt.rotation.y = angle;
+            this.projectilesGroup.add(bolt);
+        }
+    }
+
+    private syncDragGhost(
+        overlay: BoardOverlay,
+        tileTopHeight: (tile: TileCoord) => number,
+        surfaceHeightAt: (world: WorldCoord) => number,
+    ): void {
+        const ghost = overlay.dragGhost;
+        if (ghost === null) {
+            this.ghostGroup.visible = false;
+
+            return;
+        }
+
+        this.ghostGroup.visible = true;
+        const pos = ghost.tile ?? ghost.worldPosition;
+        const y = ghost.tile !== null ? tileTopHeight(ghost.tile) : surfaceHeightAt(ghost.worldPosition);
+        this.ghostGroup.position.set(pos[0], y + 0.02, -pos[1]);
+
+        const ringColor = ghost.valid ? 0x22c55e : 0xf43f5e;
+        const bodyColor = ghost.valid ? 0x38bdf8 : 0xf43f5e;
+        (this.ghostRing.material as THREE.MeshBasicMaterial).color.setHex(ringColor);
+        const bodyMat = this.ghostBody.material as THREE.MeshStandardMaterial;
+        bodyMat.color.setHex(bodyColor);
+        bodyMat.emissive.setHex(bodyColor);
+    }
+
+    private syncDirectionPicker(
+        picker: DirectionPickerOverlay | null,
+        tileTopHeight: (tile: TileCoord) => number,
+    ): void {
+        if (picker === null) {
+            this.pickerGroup.visible = false;
+
+            return;
+        }
+
+        this.pickerGroup.visible = true;
+        const y = tileTopHeight(picker.tile) + 0.08;
+        this.pickerGroup.position.set(picker.tile[0], y, -picker.tile[1]);
+
+        for (const [direction, arm] of this.pickerArms) {
+            const active = picker.direction === direction;
+            const mat = arm.material as THREE.MeshBasicMaterial;
+            mat.color.setHex(active ? 0xf97316 : 0xcbd5e1);
+            mat.opacity = active ? 1 : 0.6;
+            const scale = active ? 1.35 : 0.92;
+            arm.scale.set(scale, scale, scale);
+        }
+    }
+
+    private clearChildren(group: THREE.Group): void {
+        for (const child of [...group.children]) {
+            if (
+                child instanceof THREE.Mesh ||
+                child instanceof THREE.Line ||
+                child instanceof THREE.LineSegments
+            ) {
+                const geometry = child.geometry as THREE.BufferGeometry;
+                if (
+                    geometry !== this.padGeom &&
+                    geometry !== this.padBorderGeom &&
+                    geometry !== this.boltGeom
+                ) {
+                    geometry.dispose();
+                }
+
+                const materials = child.material as THREE.Material | THREE.Material[];
+                if (Array.isArray(materials)) {
+                    for (const mat of materials) {
+                        mat.dispose();
+                    }
+                } else {
+                    materials.dispose();
+                }
+            }
+
+            group.remove(child);
+        }
+    }
+}

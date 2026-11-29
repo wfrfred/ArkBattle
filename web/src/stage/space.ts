@@ -1,0 +1,32 @@
+import * as THREE from "three";
+import type { TerrainKind, TileCoord, TileElevation, WorldCoord } from "../scene/index.js";
+
+export const LOWLAND_Y = 0;
+export const HIGHLAND_Y = 0.44;
+export const HOLE_Y = -0.34;
+export const AIR_HOVER_Y = 0.92;
+
+export function elevationTopY(elevation: TileElevation, terrain: TerrainKind): number {
+    if (terrain === "HOLE") {
+        return HOLE_Y;
+    }
+
+    return elevation === "HIGHLAND" ? HIGHLAND_Y : LOWLAND_Y;
+}
+
+/**
+ * Single authoritative space conversion between ArkBattle world space
+ * ([x, y], where tile [col, row] is centered at [col, row] with +x right and +y up)
+ * and Three.js world space (+X right, +Y up, -Z north/+row).
+ */
+export function worldToThree(world: WorldCoord, y = 0): THREE.Vector3 {
+    return new THREE.Vector3(world[0], y, -world[1]);
+}
+
+export function tileToThree(tile: TileCoord, y = 0): THREE.Vector3 {
+    return new THREE.Vector3(tile[0], y, -tile[1]);
+}
+
+export function threeToWorld(vector: THREE.Vector3): WorldCoord {
+    return [vector.x, -vector.z];
+}
