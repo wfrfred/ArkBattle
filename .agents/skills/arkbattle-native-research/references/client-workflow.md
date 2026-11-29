@@ -1,6 +1,6 @@
 # 客户端实现调查
 
-用于核实配置的消费方式、条件、公式与时序。配置来源和资源绑定见[配置调查](configuration-workflow.md)；已有证据足够时无需重新反编译。
+仅在满足[反编译准入与停止条件](../SKILL.md#反编译准入与停止条件)后使用本页。先确定哪条分支能区分待核实的战术结果，再选择下面的命令。
 
 ## 输入与定位
 
@@ -32,15 +32,15 @@ uv run --locked "$skill/scripts/native.py" --game "$game" --out "$work/constant.
 ```
 
 - `disasm` 支持批量索引；批量分析可复用 `Native` 实例，避免反复解析客户端。
-- `fullyDecoded` 只表示选定代码区间解码完整。尾跳转、funclet 和 `targetOutsideRange` 指向的分支仍需展开；截断结果不能证明完整行为。
-- `xrefs` 只给 E8/E9 直接调用候选；确认指令边界和实参。虚调用、delegate 和间接调用需结合类型、slot 与实际分派核实。
-- 公式核对常量、取整和限幅；时序核对真实调用者及前后状态。客户端时间、逻辑帧和项目 Tick 分别记录。
+- `fullyDecoded` 只表示选定代码区间解码完整。仅当尾跳转、funclet 或 `targetOutsideRange` 可能改变待判定的结果时才展开。截断片段能支持的结论限于已看到的分支。
+- `xrefs` 只给 E8/E9 直接调用候选；确认指令边界和实参。只有结论依赖虚调用、delegate 或间接调用的实际分派时，才核对其类型与 slot。
+- 公式核对常量、取整和限幅；时序只核对决定战术结果的先后关系，例如先减抗还是先结算伤害。
 
-涉及具体内容时回查选中的配置及资源引用；默认值、覆盖来源和触发者不能只凭字段名推断。静态分支注明 XLua／特化入口的未核实范围。仍有影响结论的歧义时再做最小实验或指令模拟，记录输入、stub 和未执行部分。
+涉及具体内容时回查选中的配置及资源引用；默认值、覆盖来源和触发者不能只凭字段名推断。静态分支注明 XLua／特化入口的未核实范围。只有剩余歧义会改变战术建模时，才做能区分两种结果的最小实验，记录输入与未执行部分。
 
 ## 归档与复查
 
-保留实际方法全名、index／VA、字段布局、关键分支和输入指纹；结论区分指令直接证明与调用链推断。辅助解析格式可参考 [Il2CppDumper](https://github.com/Perfare/Il2CppDumper/tree/master/Il2CppDumper/Il2Cpp)，实际布局以本次文件为准。
+按[归档条件](../SKILL.md#何时归档)保存本次结论用到的方法名、index／VA、字段或分支及输入指纹。辅助解析格式可参考 [Il2CppDumper](https://github.com/Perfare/Il2CppDumper/tree/master/Il2CppDumper/Il2Cpp)，实际布局以本次文件为准。
 
 ```sh
 uv run "$skill/scripts/archive.py" --batch docs/research/evidence/example-YYYYMMDD
