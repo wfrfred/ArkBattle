@@ -40,6 +40,8 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 
 inRange 检查目标 Hitbox 与显式原点的 Range 相交，无 Hitbox 为 false，不隐含其他资格。来源位置、搜索原点与排序参考可不同；朝向范围使用当前实例方向和几何转换。
 
+具备 [Range Capability](capability.md#range) 的单位提供当前有效的 RIGHT 相对格集合；普通攻击或明确读取攻击范围的内容可以从该状态取值，并按 Occupancy.direction 通过 `geometry/range.fromTiles` 形成查询几何。这个单位事实与显式 Shape 数组的几何 Range 不同。以地格为对象的机制可将相对格按摆放方向转换到 Occupancy.tile 再检查地格；地格归属判定与身体 Hitbox 相交不互相代替。独立范围作用仍可直接传入其他几何，无需伪造宿主的攻击范围或改变其当前 Range。
+
 普通比较器提供距离平方、有效 HP 比例、有效嘲讽、普通仇恨及来源实际阻挡顺序，内容选择适用比较政策，distance 不等于普通仇恨。路线优先政策使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override。
 
 普通仇恨按目标 Classification 的实体类别而非当前 side 计算。设 t 为有效嘲讽，项目采用以下公式：

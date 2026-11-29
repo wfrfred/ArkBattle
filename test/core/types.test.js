@@ -19,6 +19,7 @@ import { initialize, ref, all as allUnits, compose, optional, setHook, type Unit
 import { update, remove } from ${module("unit/operations")};
 import * as actions from ${module("unit/capability/action/index")};
 import * as skills from ${module("unit/capability/skill/index")};
+import * as ranges from ${module("unit/capability/range/index")};
 import * as effects from ${module("effect/index")};
 import * as vitality from ${module("unit/capability/vitality/index")};
 import * as elemental from ${module("unit/capability/elemental/index")};
@@ -36,6 +37,7 @@ import { createWithState as attack, type StatefulDefinition } from ${module("../
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
+import type { TilePosition } from ${module("geometry/coordinate")};
 
 declare const battle: State;
 const effectInitial: effects.Initial = { source: null, scopes: [], expiration: { type: 'INFINITE' }, enabled: true };
@@ -120,6 +122,31 @@ const ordinary: (unit: Unit) => boolean = unit => unit.ref.id > 0;
 allUnits(battle).filter(ordinary).find(() => true)!.action;
 // @ts-expect-error local queries require their declared capability.
 vitality.isAlive(bare);
+const rangedDefinition = { ...bare.definition, range: { tiles: [[0, 0], [1, 0]] } } as const;
+const ranged = initialize(battle, { definition: rangedDefinition, position: [0, 0], hooks: Hooks.empty(), initial: {} }).value;
+ranged satisfies Unit & ranges.Range;
+ranged.range.tiles satisfies readonly TilePosition[];
+ranged.definition.range.tiles satisfies readonly TilePosition[];
+// @ts-expect-error a Range-less Unit has no current range fact.
+bare.range.tiles;
+// @ts-expect-error current range initialization is derived from Definition, not Initial.
+initialize(battle, { definition: rangedDefinition, position: [0, 0], hooks: Hooks.empty(), initial: { range: { tiles: [] } } });
+const changeRange = ranges.setTiles([[0, 0], [-1, 2]]);
+changeRange(ranged).next satisfies typeof ranged;
+update(battle, ref(ranged), changeRange);
+// @ts-expect-error setting Range requires the host capability.
+update(battle, ref(bare), changeRange);
+// @ts-expect-error a range tile is a two-coordinate pair.
+ranges.setTiles([[1, 2, 3]]);
+declare const previewDefinition: cards.UnitDefinition & { readonly marker: 'retained' };
+if (ranges.hasRangeDefinition(previewDefinition)) {
+    previewDefinition.marker satisfies 'retained';
+    previewDefinition.range.tiles satisfies readonly TilePosition[];
+    previewDefinition satisfies cards.UnitDefinition;
+}
+for (const candidate of allUnits(battle).filter(actions.hasAction).filter(ranges.hasRange)) {
+    candidate satisfies Unit & ranges.Range & actions.ActionCapability;
+}
 declare const targetingSource: Unit & classification.Classification;
 const candidates = allUnits(battle).filter(actions.hasAction).filter(hasTargetable);
 for (const patient of candidates.filter(targeting.healing(targetingSource)(battle))) {

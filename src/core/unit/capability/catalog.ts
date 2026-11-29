@@ -11,6 +11,7 @@ import * as locomotion from "./locomotion/capability.js";
 import * as occupancy from "./occupancy/capability.js";
 import * as offense from "./offense/capability.js";
 import * as presence from "./presence/capability.js";
+import * as range from "./range/capability.js";
 import * as route from "./route/capability.js";
 import * as shiftable from "./shifting/shiftable.js";
 import * as shifter from "./shifting/shifter.js";
@@ -23,6 +24,7 @@ export const initializers = {
     deployable: deployable.initialize,
     vitality: vitality.initialize,
     offense: offense.initialize,
+    range: range.initialize,
     facing: facing.initialize,
     action: action.initialize,
     skill: skill.initialize,

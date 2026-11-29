@@ -34,6 +34,7 @@
 | [Geometry · 坐标语义与转换](geometry.md#坐标语义与转换) | [正负半整数均取最近偶数，为坐标与需要该规则的消费者集中验证舍入](../../test/common/math.test.js#L6)<br>[格心换轴、连续位置中点取偶、四向偏移旋转保持各自几何语义](../../test/core/geometry/coordinate.test.js#L6) |
 | [接口约定 · 5. 数值输入、查询与字段写回](api-conventions.md#5-数值输入查询与字段写回) | [字段改写建立新版本并共享未修改的兄弟引用，相同值保留旧引用](../../test/core/common/object.test.js#L6) |
 | [Geometry · Shape 与 Range](geometry.md#shape-与-range) | [轴对齐胶囊按中线与圆帽判断，点和其他形状与边界相切均可命中](../../test/core/geometry/range.test.js#L21)<br>[离散格形状按指定方向映射到连续世界原点，多个分离格形成范围并集](../../test/core/geometry/range.test.js#L38)<br>[零半长和零半径分别使胶囊退化为圆、线段及点，仍按实际边界扫掠](../../test/core/geometry/sweep.test.js#L46) |
+| [Capability · Range](capability.md#range) | [默认与当前相对范围独立，修改一个单位不影响其他单位及历史状态，四向旋转只在查询时进行，显式恢复和空范围成立；输入必须是整数坐标对](../../test/core/range.test.js) · [Definition 与已装配能力的精确类型](../../test/core/types.test.js) |
 | [Geometry · 几何计算](geometry.md#几何计算) | [圆与矩形相切命中，矩形角外点按实际圆距排除](../../test/core/geometry/range.test.js#L7)<br>[同类圆或盒返回首次接触比例，相切与略微分离分别得到接触与无接触](../../test/core/geometry/sweep.test.js#L16)<br>[圆对盒扫掠使用圆角而非扩大的直角盒，并应用双方自己的局部偏移](../../test/core/geometry/sweep.test.js#L23)<br>[静止分离无接触，起点相切为零，终点才接触为一](../../test/core/geometry/sweep.test.js#L29)<br>[胶囊相对圆和垂直轴胶囊按实形与偏移得到不同方向的首次接触比例](../../test/core/geometry/sweep.test.js#L36)<br>[胶囊扫掠盒角使用圆角首次接触，物理分支提供斜向与相切法线](../../test/core/geometry/sweep.test.js#L55)<br>[盒撞物理地块时公开首接触时间及向外盒面法线](../../test/core/geometry/sweep.test.js#L79) |
 
 ## Unit、Change、Hook 与 Lifetime

@@ -80,6 +80,8 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 [普通攻击模板](../../src/content/common/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。首次 onTick 先发布开始进度，再通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 输出来源和主目标，随后调用可选 onStart。通用 Action 不声明该有目标攻击表现事件。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
+单位自身持续的格状攻击范围由 [Range Capability](capability.md#range) 保存，具体程序可以在模式切换时写入，并在普通选择中读取；单次行动的特殊选取或作用范围仍由内容单独提供。当前范围并非所有 Action 范围的并集，不随执行占位、攻击许可或技能槽位自动生灭，Action 不拥有该单位事实。
+
 时序程序归 Content，只消费静态业务参数，不把 Animator、Spine 或渲染状态引入 Core。FIXED 使用明确的前摇与恢复 Tick；ATTACK_SPEED 使用起手段、主段长度、主段内释放位置与缩放范围，作者帧换算归 [timing.ts](../../src/content/common/actions/timing.ts)。
 
 设宿主有效普通攻击周期为 T、起手段长为 B、主段长为 L，缩放量为 `a = clamp(T / (B + L), minScale, maxScale)`，无上限时只限制下限。T独立读取宿主属性，不以本 Action 的 FIXED 冷却代替。开始时缓存动作预算 `(B + L) × a`；起手段的等待进入后固定，进入后续主段时可以用最新周期重新求释放时间。已经进入的等待与释放截止时间不随后来的改速重新缩放，冷却仍按自身契约更新。

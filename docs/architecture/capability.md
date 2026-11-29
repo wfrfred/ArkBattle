@@ -84,6 +84,14 @@ Hitbox Definition 保存单个静态 Shape，State 为空，不复制几何或�
 
 四向摆放方向归 [Occupancy](occupancy.md)，可为空；几何 Direction 不反向依赖 Unit。左右面向另见下节。
 
+## Range
+
+[Range](../../src/core/unit/capability/range/index.ts) 表示单位自身持续的格状攻击范围。Definition.tiles 为本次配置的默认范围，State.tiles 为当前有效范围，两者均为朝 RIGHT 的相对格坐标序列。初始化取 Definition 的值，无独立 Initial。每个单位独立保存当前值；没有此 Capability 的单位没有这一范围事实，空数组是显式的空范围。初始化和写入均校验格坐标为安全整数对。
+
+`setTiles` 返回普通 Change，替换当前范围，不修改 Definition。恢复默认范围由具体程序显式以 `unit.definition.range.tiles` 写回；不依据技能开启、Action 的启动／取消、冷却或控制状态自动改变范围，不保存覆盖历史，也不派发 UI Event。已确认的持续模式切换由 Content 在实际切换时发布，单次施法、溅射或弹道范围则由相应程序直接提供，不占用单位 Range。`hasRangeDefinition` 可在尚未构造单位时收窄实际 Definition，`hasRange` 收窄已装配的单位。
+
+旋转和世界空间查询属于 [Geometry](geometry.md) 与 [Targeting](targeting.md)，不保存第二份绝对格或连续 Shape。需要格状区域时，调用者使用相对格、Occupancy 的当前格和四向摆放方向；实际 Hitbox 相交继续使用调用方明确的世界原点。没有四向摆放方向时不产生方向性普通攻击几何。该能力不取代敌人的圆形选择器或其他特殊几何。范围与选敌资格彼此独立，即使单位停止攻击，仍可被其他机制读取其当前范围。
+
 ## Facing
 
 Facing 保存 LEFT／RIGHT 有效面向，与摆放朝向、自主移动独立；既可静止转向，也可移动不转向。声明时必须提供 initial.facing。符号由方向派生，不另存；向量 X 为正／负映射右／左，X 为零保留原值，不由动画或摄像机决定。
