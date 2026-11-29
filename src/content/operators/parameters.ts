@@ -553,9 +553,12 @@ export function selectTrait(
     source?: unknown,
 ): Blackboard {
     const entries = new Map<string, Blackboard[number]>();
+
     function merge(bundle: JsonObject) {
         const candidate = selectCandidate(bundle.candidates, configuration);
-        if (candidate === undefined) return;
+        if (candidate === undefined) {
+            return;
+        }
         for (const entry of parseBlackboard(candidate.blackboard, "trait blackboard", {
             allowEmptyKeys: false,
             allowMissingValueStr: false,
@@ -564,10 +567,15 @@ export function selectTrait(
         }
     }
 
-    if (source != null) merge(record(source, "operator trait"));
+    if (source != null) {
+        merge(record(source, "operator trait"));
+    }
     for (const value of module?.parts ?? []) {
         const part = ordinaryPart(value, "TRAIT");
-        if (part !== undefined) merge(record(part.overrideTraitDataBundle, "module trait bundle"));
+        if (part !== undefined) {
+            merge(record(part.overrideTraitDataBundle, "module trait bundle"));
+        }
     }
+
     return [...entries.values()];
 }

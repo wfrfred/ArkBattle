@@ -28,6 +28,7 @@ export function resolveStandard(
     const progression = growth(character, tables.ranges, configuration);
     const trust = resolveTrust(tables.favor, configuration.trust);
     const module = selectModule(operatorId, tables, configuration, trust);
+
     return {
         attributes: resolveAttributes(progression, configuration, module, trust),
         groupTags: parseGroupTags(character),
@@ -44,6 +45,7 @@ export function value(blackboard: Blackboard, key: string): number {
     if (entry?.valueStr !== null) {
         throw new TypeError(`expected numeric blackboard value for ${key}`);
     }
+
     return entry.value;
 }
 
@@ -53,6 +55,7 @@ export function baseUnit(
     parameters: { readonly attributes: Attributes; readonly groupTags: readonly string[] },
 ) {
     const { attributes, groupTags } = parameters;
+
     return {
         id,
         classification: {

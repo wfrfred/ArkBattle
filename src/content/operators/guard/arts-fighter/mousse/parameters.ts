@@ -1,0 +1,58 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
+import type { Tables } from "../../../../../data/tables.js";
+import type { Configuration, SkillSelection } from "../../../configuration.js";
+import { resolveStandard, value } from "../../../standard.js";
+
+export const operatorId = "char_185_frncat";
+
+function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
+    const { sp, cost, trigger, duration, blackboard } = level;
+
+    switch (id) {
+        case "skchr_frncat_1":
+            return {
+                type: "SCRATCH" as const,
+                id,
+                sp,
+                cost,
+                attack: value(blackboard, "atk"),
+                reduction: value(blackboard, "frncat_s_1[debuff].atk"),
+                debuffTicks: secondsToTicks(value(blackboard, "frncat_s_1[debuff].duration")),
+            };
+
+        case "skchr_frncat_2":
+            return {
+                type: "FERAL" as const,
+                id,
+                sp,
+                cost,
+                trigger,
+                durationTicks: secondsToTicks(duration),
+                attack: value(blackboard, "atk"),
+                defense: value(blackboard, "def"),
+            };
+
+        default:
+            throw new TypeError(`unknown Mousse skill ${id}`);
+    }
+}
+
+export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
+    const { attributes, groupTags, range, skill, talents, trait } = resolveStandard(
+        operatorId,
+        configuration,
+        tables,
+    );
+    const talent = talents.find((talent) => talent.key === "1");
+
+    return {
+        attributes,
+        groupTags,
+        range,
+        skill: resolveSkill(skill),
+        doubleChance: talent === undefined ? 0 : value(talent.blackboard, "prob"),
+        freeAttackSpeed: configuration.module === null ? 0 : value(trait, "attack_speed"),
+    };
+}
+
+export type Parameters = ReturnType<typeof resolve>;

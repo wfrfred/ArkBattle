@@ -1,0 +1,75 @@
+// Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadTables } from "../../../../../dist/data/load.js";
+import { resolve } from "../../../../../dist/content/operators/guard/fighter/jackie/parameters.js";
+import { create } from "../../../../../dist/content/operators/guard/fighter/jackie/unit.js";
+import { advanceActions } from "../../../../../dist/core/battle/step.js";
+import * as effects from "../../../../../dist/core/effect/index.js";
+import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
+import { resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { add } from "../../../../../dist/core/unit/index.js";
+import { damage, parameters } from "../../../../helpers/vitality.js";
+import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
+import { unit } from "../../../../helpers/action-fixture.js";
+
+const tables = await loadTables();
+const profile = {elite: 2, level: 70, potential: 5, trust: 100, module: {id: "uniequip_002_jaksel", level: 3}, skillIndex: 0, skillLevel: 10};
+function setup(skillIndex, seed = 0) {
+    let state = fixtureBattle();
+    state = {...state, execution: {...state.execution, rngState: seed}};
+    const actor = spawn(state, create(resolve({...profile, skillIndex}, tables)), [0,0], {
+        occupancy: {tile: [0,0], direction: "RIGHT"}, facing: {direction: "RIGHT"},
+    });
+    const enemy = unit(1, {hp: 10000});
+    return {state: add(actor.state, enemy), host: actor.ref, enemy: enemy.ref};
+}
+
+test("Jackie resolves separate module and talent evasion and legal skill boundaries", () => {
+    const build = overrides => resolve({...profile, ...overrides}, tables);
+    assert.equal(build({}).moduleEvadeChance, 0.15);
+    assert.equal(build({}).talent.evadeChance, 0.4);
+    assert.equal(build({potential: 1, module: {...profile.module, level: 2}}).talent.evadeChance, 0.35);
+    assert.equal(build({module: null, elite: 0, level: 1, skillLevel: 1}).talent, null);
+    assert.throws(() => build({module: null, elite: 1, level: 60, skillLevel: 8}));
+    assert.throws(() => build({level: 39}));
+});
+
+test("Jackie's charged jab activates on her next attack and does not recharge itself", () => {
+    const {state: initial, host} = setup(0);
+    let state = skills.modify(initial, host, 3, false).state;
+    assert.equal(skills.activate(state, skills.ref(host.get(state).skill), null).value, null);
+    for (let tick = 0; tick <= 30; tick++) state = advanceActions({...state, tick});
+    const damage = state.events.filter(e => e.type === "DAMAGE");
+    assert.deepEqual(damage.map(hit => [hit.damageType, hit.amount]), [["PHYSICAL", (529 + 60 + 21 + 30) * 2.5]]);
+    assert.equal(host.get(state).skill.sp.value, 0);
+    assert.equal(host.get(state).skill.activation, null);
+    assert.ok(state.events.some(e => e.type === "SKILL_ACTIVATED"));
+});
+
+test("Jackie dodges a physical blow after talent and module miss, gains speed, and counterattacks once per interval", () => {
+    const {state: initial, host, enemy} = setup(1, 21); // .432, .447 and .283 against 40%, 15% and 70%.
+    let state = skills.modify(initial, host, 30, false).state;
+    state = skills.activate(state, skills.ref(host.get(state).skill), null).state;
+    const atk = 529 + 60 + 21 + 30;
+    const hit = (at, type) => damage({...state, tick: at}, {source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, type)});
+    let incoming = hit(0, "ARTS");
+    assert.equal(incoming.value.type, "APPLIED");
+    state = incoming.state;
+    assert.equal(resolveSpeed(host.get(state)), 100);
+    incoming = hit(0, "PHYSICAL");
+    assert.equal(incoming.value.received.reason, "MISS");
+    state = incoming.state;
+    assert.equal(resolveSpeed(host.get(state)), 112);
+    const period = resolveAttackPeriod(host.get(state));
+    assert.ok(Math.abs(period - 0.78 * 30 * 0.5 / 1.12) < 1e-6);
+    state = hit(1, "PHYSICAL").state;
+    for (let tick = 1; tick <= 25; tick++) state = advanceActions({...state, tick});
+    assert.deepEqual(state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id).map(e => e.amount), [atk * 1.6]);
+    state = effects.advance({...state, tick: 151});
+    assert.equal(resolveSpeed(host.get(state)), 100);
+    state = skills.advance({...state, tick: 540}, host);
+    assert.ok(Math.abs(resolveAttackPeriod(host.get(state)) - 0.78 * 30) < 1e-6);
+    for (let tick = 540; tick < 570; tick++) state = advanceActions({...state, tick});
+    assert.equal(state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id).at(-1).amount, atk);
+});
