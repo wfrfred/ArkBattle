@@ -30,7 +30,7 @@ after(async () => {
     await server?.close();
 });
 
-test("BattleRunner preserves history on ineffective deploy/skill commands, forks when tick-boundary SP enables activation, and avoids pause-resume jump", async () => {
+test("BattleRunner replays uncommanded history, forks on every new command, accepts tick-boundary SP, and avoids pause-resume jump", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const units = await import("arkbattle/core/unit/index.js");
     const { BattleRunner } = await import("arkbattle-web/integration");
@@ -88,32 +88,52 @@ test("BattleRunner preserves history on ineffective deploy/skill commands, forks
     assert.equal(runner.isPaused(), true);
     assert.equal(runner.timelineRevision(), revBeforeSeek + 1);
 
-    // Mudrock costs 36 DP while T2 only has ~23 DP; ineffective deploy must not truncate history.
+    // Replay the stored objects without re-simulating or changing history.
+    const revAfterSeek = runner.timelineRevision();
+    assert.equal(runner.stepOnce(), batch.stepped[2]);
+    assert.equal(runner.historyLength(), historyBeforeSeek);
+    assert.equal(runner.timelineRevision(), revAfterSeek);
+    assert.equal(runner.seek(2), batch.stepped[1]);
+
+    // Mudrock costs 36 DP while T2 only has ~23 DP. The new intent forks even though Core rejects it.
     const mudrockCard = [...cards.all(runner.currentState())].find(
         (c) => c.unitDefinition.id === "char_311_mudrok",
     );
     assert.ok(mudrockCard !== undefined);
+    const revBeforeDeploy = runner.timelineRevision();
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(mudrockCard),
         tilePosition: [4, 2],
         direction: "RIGHT",
     });
-    runner.stepOnce();
-    assert.equal(runner.historyLength(), historyBeforeSeek);
+    const rejectedDeploy = runner.stepOnce();
+    assert.notEqual(rejectedDeploy, batch.stepped[2]);
+    assert.equal(rejectedDeploy.tick, 3);
+    assert.equal([...units.all(rejectedDeploy)].some((u) => u.definition.id === "char_311_mudrok"), false);
+    assert.equal(runner.historyLength(), 4);
+    assert.equal(runner.timelineRevision(), revBeforeDeploy + 1);
 
-    // Enqueuing SKILL(ACTIVATE) while Melantha lacks SP must also preserve recorded future history.
+    // Record a new future; insufficient-SP skill activation also forks when we return to this tick.
+    const oldAfterDeploy = runner.stepOnce();
+    runner.stepOnce();
+    assert.equal(runner.seek(3), rejectedDeploy);
     const melanthaUnit = [...units.all(runner.currentState())].find(
         (u) => u.definition.id === "char_208_melan",
     );
     assert.ok(melanthaUnit !== undefined);
+    const revBeforeSkill = runner.timelineRevision();
     runner.enqueue({
         type: "SKILL",
         ref: units.ref(melanthaUnit),
         operation: "ACTIVATE",
     });
-    runner.stepOnce();
-    assert.equal(runner.historyLength(), historyBeforeSeek);
+    const rejectedSkill = runner.stepOnce();
+    assert.notEqual(rejectedSkill, oldAfterDeploy);
+    assert.equal(rejectedSkill.tick, 4);
+    assert.equal(melanthaUnit.ref.get(rejectedSkill).skill.activation, null);
+    assert.equal(runner.historyLength(), 5);
+    assert.equal(runner.timelineRevision(), revBeforeSkill + 1);
 
     // Advance until Melantha is 1 tick away from full SP (integer SP = req - 1, timer remainingTicks = 1),
     // record extra future ticks, scrub back to that boundary tick, enqueue SKILL(ACTIVATE), and confirm
@@ -620,6 +640,7 @@ test("built dual entries share runtime Core identity with external callers and p
     const { Tiles } = await import("arkbattle/core/battlefield/map/tiles.js");
     const { Hooks } = await import("arkbattle/core/hook.js");
     const { tick: unitTickHook } = await import("arkbattle/core/unit/hook.js");
+    const { all: allUnits, ref: unitRef } = await import("arkbattle/core/unit/index.js");
     const { normal } = await import("arkbattle/content/terrain/definition.js");
     const siteConditions = await import("arkbattle/content/terrain/condition.js");
 
@@ -661,6 +682,14 @@ test("built dual entries share runtime Core identity with external callers and p
             initialUnit({
                 definition: {
                     id: "external-probe",
+                    skill: {
+                        definition: {
+                            id: "external-probe/skill",
+                            initialize: (state) => ({ state, value: {} }),
+                            sp: null,
+                            activation: null,
+                        },
+                    },
                     hooks: Hooks.empty().set(unitTickHook, {
                         id: "external/tick-probe",
                         priority: 0,
@@ -683,8 +712,20 @@ test("built dual entries share runtime Core identity with external callers and p
     assert.equal(mapView.tiles[0].terrain, "NORMAL", "built projection must share Terrain definition identity");
 
     const runner = new integrationLib.BattleRunner(externalState);
-    runner.stepOnce();
+    const recorded = runner.stepOnce();
     assert.equal(hookCalls, 1, "built BattleRunner must share Hook Key identity with external Core");
+    runner.stepOnce();
+    runner.seek(0);
+    assert.equal(runner.stepOnce(), recorded);
+    assert.equal(hookCalls, 2, "historical playback must not invoke Core again");
+    runner.seek(0);
+    const revision = runner.timelineRevision();
+    runner.enqueue({ type: "SKILL", ref: unitRef([...allUnits(externalState)][0]), operation: "ACTIVATE" });
+    const forked = runner.stepOnce();
+    assert.notEqual(forked, recorded);
+    assert.equal(hookCalls, 3, "commanded historical playback must invoke Core exactly once");
+    assert.equal(runner.historyLength(), 2);
+    assert.equal(runner.timelineRevision(), revision + 1);
 
     // External TypeScript consumer check: verify zero TS2307 or declaration errors.
     const tmpDir = mkdtempSync(path.join(os.tmpdir(), "arkbattle-web-consumer-"));
