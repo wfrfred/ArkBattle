@@ -8,8 +8,6 @@ export const AIR_HOVER_Y = 0.92;
 export const SUPPORT_LIFT_Y = 0.22;
 export const PICKER_Y_OFFSET = 0.14;
 export const PICKER_ARM_OFFSET = 0.72;
-/** Shared oblique camera pitch; upright Spine cards compensate its foreshortening. */
-export const BOARD_CAMERA_PITCH = THREE.MathUtils.degToRad(58);
 
 export function elevationTopY(elevation: TileElevation, terrain: TerrainKind): number {
     if (terrain === "HOLE") {

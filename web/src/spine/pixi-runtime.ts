@@ -1,10 +1,9 @@
 import * as THREE from "three";
-import { BOARD_CAMERA_PITCH } from "../stage/space.js";
 import type { SpineResource } from "./resources.js";
 
 export interface SpineActor {
     readonly object: THREE.Object3D;
-    /** Stable idle-pose top in world Y, measured from the model's feet. */
+    /** Stable idle-pose top in camera-facing world units, measured from the feet. */
     readonly headHeight: number;
     animationDuration(name: string): number | undefined;
     play(name: string, loop: boolean, timeScale?: number, startAtSeconds?: number): boolean;
@@ -417,7 +416,39 @@ const PADDING = 2;
 // Preserve the supplied models' relative authored dimensions rather than
 // stretching every operator, enemy and device to the same idle height.
 const SPINE_UNIT_SCALE = 1 / 320;
-const UPRIGHT_Y_SCALE = 1 / Math.cos(BOARD_CAMERA_PITCH);
+
+/** Project the artwork at foot depth, but test occlusion on the upright plane at the feet. */
+function projectGroundedBillboard(material: THREE.MeshBasicMaterial): void {
+    material.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader.replace(
+            "#include <project_vertex>",
+            /* glsl */ `
+            // The camera-facing image has a constant perspective W: preserve the artwork's
+            // proportions and its foot anchor on every board row. Unit shell transforms
+            // are translations, with a possible X mirror on this mesh.
+            vec3 anchor = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+            vec3 image = anchor + vec3(transformed.x * modelMatrix[0].x, transformed.y, 0.0);
+            vec4 mvPosition = vec4(image, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+
+            // For perspective depth, intersect the same image ray with world Z = foot Z.
+            // This upright plane cannot lean through the tile behind the unit. Replace
+            // only NDC depth: changing W would distort the atlas UV interpolation.
+            vec3 planeNormal = mat3(viewMatrix) * vec3(0.0, 0.0, 1.0);
+            float denom = dot(planeNormal, image);
+            if (abs(denom) > 0.000001) {
+                float t = dot(planeNormal, anchor) / denom;
+                vec4 depthPosition = vec4(image * t, 1.0);
+                vec4 depthClip = projectionMatrix * depthPosition;
+                if (t > 0.0 && depthClip.w > 0.000001) {
+                    gl_Position.z = depthClip.z / depthClip.w * gl_Position.w;
+                    mvPosition = depthPosition;
+                }
+            }
+            `,
+        );
+    };
+}
 
 interface AssetEntry {
     references: number;
@@ -487,7 +518,7 @@ class AtlasActor implements SpineActor {
                 : resource.bounds === undefined
                   ? 380
                   : resource.bounds.y + resource.bounds.height;
-            this.headHeight = Math.max(0, idleTop) * SPINE_UNIT_SCALE * UPRIGHT_Y_SCALE;
+            this.headHeight = Math.max(0, idleTop) * SPINE_UNIT_SCALE;
 
             this.geometry.setAttribute("position", this.positions);
             this.geometry.setAttribute("uv", this.uvs);
@@ -500,11 +531,8 @@ class AtlasActor implements SpineActor {
                 side: THREE.DoubleSide,
                 toneMapped: false,
             });
+            projectGroundedBillboard(this.material);
             this.mesh = new THREE.Mesh(this.geometry, this.material);
-            // An inclined camera-facing plane leans into the tile behind it.
-            // Keep the card upright, compensating the camera's vertical
-            // foreshortening without disabling actual terrain occlusion.
-            this.mesh.scale.y = UPRIGHT_Y_SCALE;
             this.mesh.frustumCulled = false;
             this.mesh.visible = false;
             this.object.add(this.mesh);

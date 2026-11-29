@@ -22,6 +22,8 @@ export interface UnitRenderer {
     ): void;
     pickUnit(raycaster: THREE.Raycaster): string | null;
     headHeightOffset(unit: UnitView): number;
+    /** Optional camera-aware HUD anchor for screen-facing visual bodies. */
+    headAnchor?(unit: UnitView, camera: THREE.Camera): THREE.Vector3 | null;
     dispose(): void;
 }
 
@@ -312,16 +314,12 @@ export class TacticalUnitRenderer implements UnitRenderer {
         return (hits[0]!.object.userData.unitKey as string | undefined) ?? null;
     }
 
-    headHeightOffset(unit: UnitView, alternateHeadHeight?: number): number {
+    headHeightOffset(unit: UnitView): number {
         const mountedOnSupport =
             unit.occupancySlot === "OCCUPANT" &&
             unit.tile !== null &&
             this.supportTiles.has(tileKey(unit.tile));
         const lift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
-
-        if (alternateHeadHeight !== undefined) {
-            return alternateHeadHeight + lift;
-        }
 
         if (unit.visualKind === "PLATFORM") {
             return 0.42;

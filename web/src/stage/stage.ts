@@ -141,6 +141,7 @@ export class BoardStage {
             (unit) => this.unitRenderer.headHeightOffset(unit),
             this.width,
             this.height,
+            (unit) => this.unitRenderer.headAnchor?.(unit, this.camera.camera) ?? null,
         );
     }
 

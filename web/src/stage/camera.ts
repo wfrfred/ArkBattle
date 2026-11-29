@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { WorldCoord } from "../scene/index.js";
-import { BOARD_CAMERA_PITCH, threeToWorld, worldToThree } from "./space.js";
+import { threeToWorld, worldToThree } from "./space.js";
 
 /**
  * Oblique tactical camera: owns frustum framing, screen ray construction,
@@ -29,7 +29,7 @@ export class BoardCamera {
         const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
 
         // Oblique tactical pitch (~58 deg above horizontal).
-        const pitchRad = BOARD_CAMERA_PITCH;
+        const pitchRad = THREE.MathUtils.degToRad(58);
         const spanX = columns + 1.5;
         const spanZ = rows + 2.6;
 
@@ -70,7 +70,15 @@ export class BoardCamera {
         viewportWidth: number,
         viewportHeight: number,
     ): { readonly x: number; readonly y: number; readonly visible: boolean } {
-        const projected = worldToThree(world, y).project(this.camera);
+        return this.projectWorldPoint(worldToThree(world, y), viewportWidth, viewportHeight);
+    }
+
+    projectWorldPoint(
+        point: THREE.Vector3,
+        viewportWidth: number,
+        viewportHeight: number,
+    ): { readonly x: number; readonly y: number; readonly visible: boolean } {
+        const projected = point.clone().project(this.camera);
         const visible = projected.z >= -1 && projected.z <= 1;
 
         return {

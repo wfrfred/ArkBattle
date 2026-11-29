@@ -1,5 +1,6 @@
 import type { FloatingEventView, UnitStatus, UnitView, WorldCoord } from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
+import type { Vector3 } from "three";
 import { AIR_HOVER_Y } from "./space.js";
 
 function formatStatusBadge(status: UnitStatus): string {
@@ -136,6 +137,7 @@ export class HudLayer {
         headHeightOffset: (unit: UnitView) => number,
         width: number,
         height: number,
+        headAnchor?: (unit: UnitView) => Vector3 | null,
     ): void {
         const activeUnitKeys = new Set<string>();
 
@@ -156,7 +158,11 @@ export class HudLayer {
                 surfaceHeightAt(unit.position) +
                 (unit.layer === "AIR" ? AIR_HOVER_Y : 0) +
                 headHeightOffset(unit);
-            const screen = camera.worldToScreen(unit.position, worldY, width, height);
+            const anchor = headAnchor?.(unit) ?? null;
+            const screen =
+                anchor === null
+                    ? camera.worldToScreen(unit.position, worldY, width, height)
+                    : camera.projectWorldPoint(anchor, width, height);
             if (!screen.visible) {
                 nodes.root.style.display = "none";
                 continue;
@@ -173,7 +179,10 @@ export class HudLayer {
 
             if (unit.hp !== null) {
                 nodes.hpBar.style.display = "block";
-                const pct = Math.max(0, Math.min(100, (unit.hp.current / Math.max(1, unit.hp.max)) * 100));
+                const pct = Math.max(
+                    0,
+                    Math.min(100, (unit.hp.current / Math.max(1, unit.hp.max)) * 100),
+                );
                 nodes.hpFill.style.width = `${pct.toFixed(1)}%`;
                 nodes.hpFill.style.background =
                     unit.side === "ENEMY"
@@ -189,7 +198,13 @@ export class HudLayer {
                 nodes.spBar.style.display = "block";
                 const pct = unit.sp.active
                     ? 100
-                    : Math.max(0, Math.min(100, (unit.sp.current / Math.max(1, unit.sp.cost || unit.sp.max)) * 100));
+                    : Math.max(
+                          0,
+                          Math.min(
+                              100,
+                              (unit.sp.current / Math.max(1, unit.sp.cost || unit.sp.max)) * 100,
+                          ),
+                      );
                 nodes.spFill.style.width = `${pct.toFixed(1)}%`;
                 const charged =
                     !unit.sp.active &&

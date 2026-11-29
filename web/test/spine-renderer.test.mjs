@@ -181,9 +181,25 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     frame(renderer, units, 0);
     const actor = runtime.actors[0];
     assert.ok(actor.object.parent);
+    const camera = new THREE.PerspectiveCamera(34, 1.5, 0.1, 100);
+    camera.position.set(4, 10, 5);
+    camera.lookAt(4, 0, -3);
+    camera.updateMatrixWorld(true);
+    const foot = actor.object.getWorldPosition(new THREE.Vector3());
+    const head = renderer.headAnchor(units[0], camera);
+    assert.ok(head);
     assert.ok(
-        Math.abs(renderer.headHeightOffset(units[0]) - 1.68) < 1e-6,
-        "HUD follows the stable Spine head height",
+        Math.abs(head.distanceTo(foot) - 1.68) < 1e-6,
+        "HUD follows the stable Spine model height in camera space",
+    );
+    const footNdc = foot.clone().project(camera);
+    const headNdc = head.clone().project(camera);
+    assert.ok(Math.abs(footNdc.x - headNdc.x) < 1e-6, "the HUD does not drift sideways");
+    assert.ok(Math.abs(footNdc.z - headNdc.z) < 1e-6, "the HUD uses the foot's perspective scale");
+    assert.equal(
+        renderer.headAnchor(units[1], camera),
+        null,
+        "fallback retains its world-height HUD",
     );
     const root = actor.object.parent.parent;
     const baseRing = root.children.find((child) => child.geometry?.type === "RingGeometry");
@@ -224,7 +240,13 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     frame(renderer, [unit("u:1", "other")], 0.3, [], 3);
     const replacement = runtime.actors[1];
     assert.ok(replacement.object.parent);
-    assert.ok(Math.abs(renderer.headHeightOffset(unit("u:1", "other")) - 0.78) < 1e-6);
+    assert.ok(
+        Math.abs(
+            renderer
+                .headAnchor(unit("u:1", "other"), camera)
+                .distanceTo(replacement.object.getWorldPosition(new THREE.Vector3())) - 0.78,
+        ) < 1e-6,
+    );
     frame(renderer, [], 0.4, [{ type: "REMOVED", death: true }], 3);
     assert.equal(replacement.log.at(-1)[0], "die");
     assert.ok(

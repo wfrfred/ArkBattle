@@ -196,8 +196,19 @@ export class SpineUnitRenderer implements UnitRenderer {
     }
 
     headHeightOffset(unit: UnitView): number {
-        const height = this.actors.get(unit.key)?.actor?.headHeight;
-        return this.shell.headHeightOffset(unit, height === undefined ? undefined : height + 0.08);
+        return this.shell.headHeightOffset(unit);
+    }
+
+    headAnchor(unit: UnitView, camera: THREE.Camera): THREE.Vector3 | null {
+        const actor = this.actors.get(unit.key)?.actor;
+        if (actor === undefined || actor === null || actor.object.parent === null) {
+            return null;
+        }
+        const foot = actor.object.getWorldPosition(new THREE.Vector3());
+        const up = new THREE.Vector3(0, 1, 0).transformDirection(camera.matrixWorld);
+        // Same foot-depth projection as the artwork; no perspective enlargement
+        // or sideways drift from projecting an artificial vertical world height.
+        return foot.addScaledVector(up, actor.headHeight + 0.08);
     }
 
     dispose(): void {

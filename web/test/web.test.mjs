@@ -504,6 +504,13 @@ test("HudLayer hides and restores the HP bar when a reused unit key changes Vita
         assert.equal(hpBar.style.display, "block");
         assert.equal(hpBar.children[0].style.width, "75.0%");
         assert.equal(hpBar.children[0].style.background, "#f43f5e");
+        const anchor = new THREE.Vector3(3, 2, 1);
+        camera.projectWorldPoint = (point) => {
+            assert.equal(point, anchor);
+            return { x: 20, y: 30, visible: true };
+        };
+        hud.sync([unit], [], camera, () => 0, () => 0, 100, 100, () => anchor);
+        assert.equal(unitLayer.children[0].style.transform, "translate(20.0px, 30.0px) translate(-50%, -100%)");
     } finally {
         hud?.dispose();
         if (originalDocument === undefined) {
