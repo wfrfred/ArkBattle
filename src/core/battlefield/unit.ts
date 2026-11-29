@@ -48,13 +48,13 @@ function applyChanges(state: State, changes: readonly Change[]): State {
         return state;
     }
 
-    const units = new Map(state.units);
+    let units = state.units;
 
     for (const change of changes) {
         if (change.type === "REMOVE") {
-            units.delete(ref(change.previous));
+            units = units.delete(ref(change.previous));
         } else {
-            units.set(ref(change.next), change.next);
+            units = units.set(ref(change.next), change.next);
         }
     }
 

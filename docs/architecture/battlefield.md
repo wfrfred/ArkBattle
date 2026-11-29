@@ -7,7 +7,7 @@ Battlefield 保存战场的空间事实，提供纯状态写回和只读查询�
 | 状态 | 含义 |
 | --- | --- |
 | map | 地块布局、标记、阻隔边，以及各 Tile 的当前状态 |
-| units | 当前已登记的 Unit |
+| units | 当前已登记的 Unit（Small-array 持久化集合） |
 | projectiles | 当前已登记的 Projectile |
 | occupancy | 由 Unit 占格事实维护的同格双槽结构索引 |
 | navigation | 地块投影得到的基础通行图与当前 Overlay |

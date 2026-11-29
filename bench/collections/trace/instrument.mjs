@@ -15,7 +15,7 @@ function requireRecording() {
     if (active?.recorder.paused) throw new Error("collection write during paused trace recording");
 }
 
-// Only the selected baseline maps are subclasses. Native storage, insertion
+// Only the selected native maps are subclasses. Native storage, insertion
 // order and mutation behavior are unchanged; no global Map patch is involved.
 class TracedMap extends Map {
     get size() {
@@ -122,7 +122,116 @@ function traceMapIterator(map, iterationKind, iterator) {
         : iterator;
 }
 
-// These helpers are imported by precisely the compiled baseline callsites
+// Unit and Lifetime now return immutable roots from every write. The wrapper
+// follows that contract, including identity for unchanged writes and lazy
+// readers of old roots; unlike the native drafts it never edits version metadata
+// in place on a changed write.
+class TracedPersistentMap {
+    #root;
+
+    constructor(root) {
+        this.#root = root;
+    }
+
+    get size() {
+        const size = this.#root.size;
+        const meta = active?.versions.get(this);
+        if (meta && !active.recorder.paused) active.recorder.size(meta.kind, meta.version, size);
+        return size;
+    }
+
+    get(key) {
+        const result = this.#root.get(key);
+        const meta = active?.versions.get(this);
+        if (meta && !active.recorder.paused)
+            active.recorder.get(meta.kind, meta.version, key, result);
+        return result;
+    }
+
+    has(key) {
+        const result = this.#root.has(key);
+        const meta = active?.versions.get(this);
+        if (meta && !active.recorder.paused)
+            active.recorder.has(meta.kind, meta.version, key, result);
+        return result;
+    }
+
+    set(key, value) {
+        requireRecording();
+        const root = this.#root.set(key, value);
+        const changed = root !== this.#root;
+        const next = changed ? new TracedPersistentMap(root) : this;
+        const meta = active?.versions.get(this);
+        if (meta) {
+            const version = active.recorder.set(
+                meta.kind,
+                meta.version,
+                key,
+                value,
+                changed,
+                root.size,
+                "store",
+            );
+            active.versions.set(next, { kind: meta.kind, version });
+        }
+        return next;
+    }
+
+    delete(key) {
+        requireRecording();
+        const root = this.#root.delete(key);
+        const changed = root !== this.#root;
+        const next = changed ? new TracedPersistentMap(root) : this;
+        const meta = active?.versions.get(this);
+        if (meta) {
+            const version = active.recorder.delete(
+                meta.kind,
+                meta.version,
+                key,
+                changed,
+                root.size,
+                "store",
+            );
+            active.versions.set(next, { kind: meta.kind, version });
+        }
+        return next;
+    }
+
+    #iterate(kind) {
+        const iterator = this.#root[kind]();
+        const meta = active?.versions.get(this);
+        return meta && !active.recorder.paused
+            ? active.recorder.iterator(meta.kind, meta.version, kind, this.#root.size, iterator)
+            : iterator;
+    }
+
+    keys() {
+        return this.#iterate("keys");
+    }
+    values() {
+        return this.#iterate("values");
+    }
+    entries() {
+        return this.#iterate("entries");
+    }
+    [Symbol.iterator]() {
+        return this.entries();
+    }
+
+    forEach(callback, thisArg) {
+        for (const [key, value] of this.entries()) callback.call(thisArg, value, key, this);
+    }
+}
+
+export function newTrackedPersistentMap(kind, root) {
+    if (!active) return root;
+    requireRecording();
+    const map = new TracedPersistentMap(root);
+    active.versions.set(map, { kind, version: active.recorder.create(kind, root.size) });
+    return map;
+}
+
+// These helpers are imported by precisely the compiled native-map callsites
 // listed below. The copy itself is implementation work, not a caller scan.
 export function newTrackedMap(kind) {
     if (!active) return new Map();
@@ -154,17 +263,25 @@ const transforms = new Map(
         [
             "battlefield/state.js",
             [
-                ["units: new Map()", 'units: newTrackedMap("Unit")', 1],
+                [
+                    "units: smallArrayMap()",
+                    'units: newTrackedPersistentMap("Unit", smallArrayMap())',
+                    1,
+                ],
                 ["occupancy: new Map()", 'occupancy: newTrackedMap("Occupancy")', 1],
-                ["projectiles: Store.empty()", 'projectiles: Store.empty("Projectile")', 1],
+                [
+                    "projectiles: Store.empty(smallArrayMap)",
+                    'projectiles: Store.empty("Projectile", smallArrayMap)',
+                    1,
+                ],
             ],
         ],
         [
             "effect/effects.js",
             [
                 [
-                    "new Effects(Store.empty(), new Map())",
-                    'new Effects(Store.empty("Effect"), newTrackedMap("EffectHost"))',
+                    "new Effects(Store.empty(radixMap), new Map())",
+                    'new Effects(Store.empty("Effect", radixMap), newTrackedMap("EffectHost"))',
                     1,
                 ],
                 ["new Map(this.#hosts)", "cloneTrackedMap(this.#hosts)", 2],
@@ -175,20 +292,13 @@ const transforms = new Map(
             [["cards: Store.empty()", 'cards: Store.empty("Card")', 1]],
         ],
         ["unit/capability/action/actions.js", [["Store.empty()", 'Store.empty("Action")', 1]]],
-        ["lifetime/lifetime.js", [["nodes: new Map()", 'nodes: newTrackedMap("Lifetime")', 1]]],
         [
-            "battlefield/unit.js",
-            [
-                ["new Map(state.units)", "cloneTrackedMap(state.units)", 1],
-                ["new Map(state.occupancy)", "cloneTrackedMap(state.occupancy)", 1],
-            ],
+            "lifetime/lifetime.js",
+            [["nodes: radixMap()", 'nodes: newTrackedPersistentMap("Lifetime", radixMap())', 1]],
         ],
         [
-            "lifetime/operations.js",
-            [
-                ["new Map(nodes)", "cloneTrackedMap(nodes)", 3],
-                ["new Map(battle.lifetime.nodes)", "cloneTrackedMap(battle.lifetime.nodes)", 2],
-            ],
+            "battlefield/unit.js",
+            [["new Map(state.occupancy)", "cloneTrackedMap(state.occupancy)", 1]],
         ],
     ].map(([path, replacements]) => [new URL(path, core).href, replacements]),
 );
@@ -203,8 +313,8 @@ function transformedSource(url, source, replacements) {
         }
         source = source.replaceAll(before, after);
     }
-    if (replacements.some(([, after]) => /(?:new|clone)TrackedMap/.test(after))) {
-        source = `import { newTrackedMap, cloneTrackedMap } from ${JSON.stringify(import.meta.url)};\n${source}`;
+    if (replacements.some(([, after]) => /(?:new|clone)Tracked(?:Persistent)?Map/.test(after))) {
+        source = `import { newTrackedMap, cloneTrackedMap, newTrackedPersistentMap } from ${JSON.stringify(import.meta.url)};\n${source}`;
     }
     return source;
 }
@@ -216,10 +326,11 @@ function patchStore(Store, query, context) {
     const empty = Store.empty;
     const size = methods.size.get;
 
-    Store.empty = function (kind) {
-        if (kind === undefined) throw new Error("unlabelled Store.empty in instrumented baseline");
+    Store.empty = function (kind, ...args) {
+        if (typeof kind !== "string")
+            throw new Error("unlabelled Store.empty in instrumented Core");
         requireRecording();
-        const store = empty.call(this);
+        const store = empty.call(this, ...args);
         versions.set(store, { kind, version: recorder.create(kind, 0) });
         return store;
     };
@@ -300,7 +411,7 @@ function patchStore(Store, query, context) {
 
 /** Install in a fresh Node process before importing the battle/scenario graph. */
 export async function installInstrumentation(recorder) {
-    if (installed) throw new Error("baseline instrumentation requires a fresh process");
+    if (installed) throw new Error("trace instrumentation requires a fresh process");
     installed = true;
     const [{ Store }, query] = await Promise.all([
         import(new URL("common/collection/store.js", core).href),

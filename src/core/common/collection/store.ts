@@ -1,14 +1,15 @@
 import * as query from "../query.js";
+import { nativeMap, type PersistentMap } from "./persistent-map.js";
 
 export class Store<K, V> {
-    readonly #entries: ReadonlyMap<K, V>;
+    readonly #entries: PersistentMap<K, V>;
 
-    private constructor(entries: ReadonlyMap<K, V>) {
+    private constructor(entries: PersistentMap<K, V>) {
         this.#entries = entries;
     }
 
-    static empty<K, V>(): Store<K, V> {
-        return new Store(new Map<K, V>());
+    static empty<K, V>(create: () => PersistentMap<K, V> = nativeMap): Store<K, V> {
+        return new Store(create());
     }
 
     get size(): number {
@@ -32,24 +33,17 @@ export class Store<K, V> {
             throw new RangeError("duplicate store key");
         }
 
-        const entries = new Map(this.#entries);
-        entries.set(key, value);
-
-        return new Store(entries);
+        return new Store(this.#entries.set(key, value));
     }
 
     replace(key: K, value: V): Store<K, V> {
         if (!this.#entries.has(key)) {
             throw new RangeError("unknown store key");
         }
-        if (Object.is(this.#entries.get(key), value)) {
-            return this;
-        }
 
-        const entries = new Map(this.#entries);
-        entries.set(key, value);
+        const entries = this.#entries.set(key, value);
 
-        return new Store(entries);
+        return entries === this.#entries ? this : new Store(entries);
     }
 
     remove(key: K): Store<K, V> {
@@ -57,9 +51,6 @@ export class Store<K, V> {
             throw new RangeError("unknown store key");
         }
 
-        const entries = new Map(this.#entries);
-        entries.delete(key);
-
-        return new Store(entries);
+        return new Store(this.#entries.delete(key));
     }
 }

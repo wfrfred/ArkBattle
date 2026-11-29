@@ -24,7 +24,7 @@ Unit 以 `End` 请求结束。Lifetime 固定 `initial` 与 `End`，Unit 据此�
 
 ## 状态归属与关系权威
 
-`BattleState.lifetime` 保存一张由 `nodes` 表示的 DAG、按接受顺序排列的待结束 Ref 列表 `endings`、延后队列 `deferred` 和队列执行状态 `flushing`。节点保存直接依赖 `dependencies`、按节点登记顺序排列的直接依赖者 `dependents`，以及必填的 `ending` 字段（尚未结束时为 null）。`nodes` 的遍历顺序始终是节点登记顺序；请求结束不重排节点。`endings` 恰好包含已接受请求、尚未完成 Finalize 的节点。实例身份由 Map 的键表达，配置与实例数据仍存放在所属领域。Prepare 和 Finalize 都使用首次请求时的 `initial.config`。
+`BattleState.lifetime` 保存一张由 `nodes` 表示的 DAG、按接受顺序排列的待结束 Ref 列表 `endings`、延后队列 `deferred` 和队列执行状态 `flushing`。节点保存直接依赖 `dependencies`、按节点登记顺序排列的直接依赖者 `dependents`，以及必填的 `ending` 字段（尚未结束时为 null）。`nodes` 使用 Radix-32 持久化集合，遍历顺序始终是节点登记顺序；请求结束不重排节点。`endings` 恰好包含已接受请求、尚未完成 Finalize 的节点。实例身份由 Map 的键表达，配置与实例数据仍存放在所属领域。Prepare 和 Finalize 都使用首次请求时的 `initial.config`。
 
 领域在实例写入存储后、执行入场业务前通过 `register(battle, reference, scopes)` 登记节点，即使该节点没有依赖。登记新节点、动态绑定和解绑同时更新边的两端；新登记的节点追加到对应依赖目标的 `dependents`，动态 `bind` 按 `nodes` 的登记顺序确定位置。Lifetime 在节点的整个 Finalize 返回后同时移除节点、其 `endings` 登记及关联反向边。领域存储已注销、通知仍在执行时，图中的节点依旧有效地约束上游的收尾顺序。
 

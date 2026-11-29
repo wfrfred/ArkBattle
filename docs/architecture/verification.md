@@ -26,7 +26,8 @@
 
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
-| [接口约定 · 查询与候选](api-conventions.md#查询与候选) | [排序和 TopK 同分保留候选原序，TopK 扫描全体，输入顺序不变](../../test/common/order.test.js#L6)<br>[惰性筛选保持源顺序，重复遍历及并行迭代各自持有游标](../../test/common/query.test.js#L6)<br>[展开遵守内外层顺序，有限消费提前停止并关闭源迭代器](../../test/common/query.test.js#L26)<br>[替换不改登记位置，删除保持其余顺序，历史候选固定在原版本](../../test/common/store.test.js#L6) |
+| [接口约定 · 查询与候选](api-conventions.md#查询与候选) | [排序和 TopK 同分保留候选原序，TopK 扫描全体，输入顺序不变](../../test/common/order.test.js#L6)<br>[惰性筛选保持源顺序，重复遍历及并行迭代各自持有游标](../../test/common/query.test.js#L6)<br>[展开遵守内外层顺序，有限消费提前停止并关闭源迭代器](../../test/common/query.test.js#L26)<br>[替换不改登记位置，删除保持其余顺序，历史候选固定在原版本](../../test/common/store.test.js#L9) |
+| [接口约定 · 持久化集合](api-conventions.md#持久化集合) | [原生和平行数组的对象身份、空值、顺序和旧版本](../../test/common/persistent-map.test.js#L10)<br>[Radix 的键值边界、随机历史分叉与长期槽位更替](../../test/common/radix.test.js#L16)<br>[三个 Store 后端共用键校验、无变化身份与惰性查询契约](../../test/common/store.test.js#L26) |
 | [Attribute](attribute.md) | [四项修正依公式组合，乘区下限为零，结果保留小数](../../test/common/modifier.test.js#L6) |
 | [Capability · 属性与贡献](capability.md#属性与贡献) | [独立来源叠加，同组只采用最高优先级，同级由明确的登记 ID 决胜](../../test/common/contribution.test.js#L6) |
 | [函数式内核 · 查询与局部计算](functional-core.md#查询与局部计算) | [同种子重放结果与推进状态一致，有效抽样不放回，空抽样不消耗随机数](../../test/common/rng.test.js#L6) |

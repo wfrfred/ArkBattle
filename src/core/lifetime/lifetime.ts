@@ -1,5 +1,7 @@
 import type { State as BattleState } from "../battle/state.js";
 import type { Identified, Ref } from "../common/ref.js";
+import type { PersistentMap } from "../common/collection/persistent-map.js";
+import { radixMap } from "../common/collection/radix.js";
 
 export interface Lifetime<I extends object = object> extends Identified<I> {
     readonly config: object;
@@ -27,14 +29,14 @@ export interface Node {
 export type Settlement = (battle: BattleState) => BattleState;
 
 export interface State {
-    readonly nodes: ReadonlyMap<Ref<Lifetime>, Node>;
+    readonly nodes: PersistentMap<Ref<Lifetime>, Node>;
     readonly endings: readonly Ref<Lifetime>[];
     readonly deferred: readonly Settlement[];
     readonly flushing: boolean;
 }
 
 export function initialize(): State {
-    return { nodes: new Map(), endings: [], deferred: [], flushing: false };
+    return { nodes: radixMap(), endings: [], deferred: [], flushing: false };
 }
 
 export function available(battle: BattleState, target: Ref<Lifetime>): boolean {

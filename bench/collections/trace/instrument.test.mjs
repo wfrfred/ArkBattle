@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { installInstrumentation, newTrackedMap, cloneTrackedMap } from "./instrument.mjs";
+import {
+    installInstrumentation,
+    newTrackedMap,
+    cloneTrackedMap,
+    newTrackedPersistentMap,
+} from "./instrument.mjs";
 
 function spyRecorder() {
     let sequence = 0;
@@ -58,11 +63,14 @@ function spyRecorder() {
     };
 }
 
-test("baseline wrapper keeps query versions, consumed iteration and raw clones faithful", async () => {
+test("collection wrappers keep query versions, persistent writes, consumed iteration and raw clones faithful", async () => {
     const recorder = spyRecorder();
     const instrument = await installInstrumentation(recorder);
     try {
         const { Store } = await import("../../../dist/core/common/collection/store.js");
+        const { smallArrayMap } =
+            await import("../../../dist/core/common/collection/small-array.js");
+        const { radixMap } = await import("../../../dist/core/common/collection/radix.js");
         const { battleScenarios } = await import("../../scenarios/battle.mjs");
         const { step } = await import("../../../dist/core/battle/index.js");
         const effects = await import("../../../dist/core/effect/index.js");
@@ -95,7 +103,7 @@ test("baseline wrapper keeps query versions, consumed iteration and raw clones f
         assert.equal(next.get(a), 9);
         assert.equal(first.get(a), 1);
 
-        const initial = newTrackedMap("Unit");
+        const initial = newTrackedMap("Occupancy");
         initial.set(a, 1).set(b, 2);
         const before = recorder.events.length;
         const draft = cloneTrackedMap(initial);
@@ -113,6 +121,53 @@ test("baseline wrapper keeps query versions, consumed iteration and raw clones f
                 [a, 3],
             ],
         );
+
+        for (const [kind, factory] of [
+            ["Unit", smallArrayMap],
+            ["Lifetime", radixMap],
+        ]) {
+            const root = newTrackedPersistentMap(kind, factory()).set(a, 1).set(b, 2);
+            const version = instrument.versionOf(root).version;
+            const start = recorder.events.length;
+            const iterator = root.values();
+            assert.equal(iterator.next().value, 1);
+            const replaced = root.set(a, 9);
+            const reinserted = replaced.delete(a).set(a, 4);
+            assert.equal(reinserted.set(a, 4), reinserted);
+            assert.equal(reinserted.delete({ id: 1 }), reinserted);
+            assert.equal(instrument.versionOf(root).version, version);
+            assert.notEqual(instrument.versionOf(replaced).version, version);
+            assert.equal(iterator.next().value, 2);
+            assert.ok(iterator.next().done);
+            assert.deepEqual(
+                [...root],
+                [
+                    [a, 1],
+                    [b, 2],
+                ],
+            );
+            assert.deepEqual(
+                [...replaced],
+                [
+                    [a, 9],
+                    [b, 2],
+                ],
+            );
+            assert.deepEqual([...reinserted.keys()], [b, a]);
+            const rows = recorder.events.slice(start);
+            assert.ok(!rows.some(([type]) => type === "CLONE"));
+            const writes = rows.filter(([type]) => type === "SET" || type === "DELETE");
+            assert.equal(writes.length, 5);
+            assert.ok(writes.every((row) => row.at(-1) === "store"));
+            assert.equal(writes[0][2], version);
+            assert.equal(writes[0][3], instrument.versionOf(replaced).version);
+            assert.equal(writes[3][2], writes[3][3]);
+            assert.equal(writes[4][2], writes[4][3]);
+            recorder.paused = true;
+            assert.throws(() => root.set(a, 5), /paused/);
+            assert.deepEqual([...root.values()], [1, 2]);
+            recorder.paused = false;
+        }
 
         recorder.paused = true;
         const count = recorder.events.length;
@@ -148,6 +203,11 @@ test("baseline wrapper keeps query versions, consumed iteration and raw clones f
                 kind,
             );
         }
+        assert.ok(
+            !recorder.events.some(
+                ([type, kind]) => type === "CLONE" && (kind === "Unit" || kind === "Lifetime"),
+            ),
+        );
 
         const definition = { id: "trace-effect", group: null, initialize: () => ({}) };
         const parent = effects.install(state, null, definition, effectInitial);

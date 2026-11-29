@@ -122,7 +122,7 @@ Unit、Projectile 固定使用平行数组，比较 Effect 与 Lifetime 的组�
 
 验收：混合 Radix 与四集合平行数组分别通过完整 Core／Content 424 项测试；集合候选、实验适配器、轨迹和基准工具合计 79 项测试全部通过。所有十个完整战斗及压力场景的验证数据与原生一致，历史模式亦一致。本轮未修改 `src/` 中的生产实现。
 
-复测示例（先构建 Core，均在独立进程进行）：
+接入前实验的精确复测使用 `c6eb7ff0` 对应的 Core 与加载器（先构建 Core，均在独立进程进行）。生产接入后，当前加载器默认使用已选结构，显式 `copy-map` 对 Unit／Lifetime 是逐写持久化回退，不再代表原先的批量原生 Map 草稿基线：
 
 ```sh
 ARKBATTLE_COLLECTIONS='Unit:small-array,Effect:radix-32,Projectile:small-array,Lifetime:radix-32' \
@@ -134,3 +134,43 @@ ARKBATTLE_COLLECTIONS='Unit:small-array,Effect:radix-32,Projectile:small-array,L
 ```
 
 全部完整 Core 原始数据位于 `.cache/perf-traces/selection-core/`。其中 `combo-radix*` 对应推荐组合，`combo-all-array*` 对应四集合平行数组，`native-*` 为不同阶段的原生基线。
+
+## 7. 生产接入
+
+`src/core/common/collection/` 正式提供泛型 `PersistentMap<K,V>`、原生 Map 复制后端、Small-array 及 Radix-32 后端。`Store.empty(factory?)` 保持统一的 Store 操作和 Query 契约；Unit、Lifetime 直接累积不可变根后发布，Effect、Projectile 通过各自初始化时选定的 Store 后端接入。Action、Card 的 Store 默认原生后端，Occupancy、EffectHost 仍保留原生 Map。没有运行时切换阈值或 Content／Web 对后端的依赖。
+
+生产重录与选型使用的 `*-blocking.jsonl` 比较，除 Unit、Lifetime 原有显式 `CLONE` 消失外，六类非空集合及 Card 的 GET／HAS／SET／DELETE、遍历开始次数和消费分布全部一致；两场完整战斗的逐 Tick 可观察摘要及最终摘要仍一致。
+
+| 场景 | Unit CLONE | Lifetime CLONE | 总记录版本数（含初始化） |
+| --- | ---: | ---: | ---: |
+| normal-9 | 16,738 → 0 | 983 → 0 | 40,742 → 22,987 |
+| extreme-18 | 69,525 → 0 | 36,579 → 0 | 369,540 → 263,307 |
+
+Effect 与 Projectile 的 Store 替换也不再全量复制 Map；其历史轨迹中的 SET 本来就表达 Store 的逻辑写入，因此不能通过 CLONE 列判断其内部复制成本。最新轨迹 `.cache/perf-traces/{normal-9,extreme-18}-production.jsonl` 保留真实持久化版本边界，旧轨迹仍可重放。
+
+生产版本不使用实验加载器，各场景独立于先前会话预热一轮、计时三轮，历史容量为 0。完整 Core 平均耗时（ms/Tick）：
+
+| 场景 | 接入前原生 | 混合方案实验 | 正式接入 |
+| --- | ---: | ---: | ---: |
+| normal-9 | 0.111 | 0.111 | 0.108 |
+| normal-18 | 0.255 | 0.240 | 0.206 |
+| extreme-9 | 0.654 | 0.508 | 0.484 |
+| extreme-18 | 1.775 | 1.158 | 1.141 |
+| move-30 | 0.100 | 0.070 | 0.067 |
+| move-100 | 0.515 | 0.201 | 0.200 |
+| move-300 | 3.842 | 0.676 | 0.672 |
+| effects-30 | 0.202 | 0.087 | 0.082 |
+| effects-100 | 1.746 | 0.296 | 0.279 |
+| effects-300 | 17.150 | 0.934 | 0.922 |
+
+历史容量 3600，实际保留 2101 份状态：
+
+| extreme-18 | 平均 ms/Tick | P95 | 保留堆增量 (MiB) |
+| --- | ---: | ---: | ---: |
+| 接入前原生 | 1.898 | 4.625 | 126.54 |
+| 混合方案实验 | 1.176 | 2.301 | 77.88 |
+| 正式接入 | 1.148 | 2.197 | 77.96 |
+
+正式版本与实验结果相符。极限 18 人不保留历史平均耗时相对接入前下降约 35.7%，保留历史的堆增量下降约 38.4%。独立会话测量中的小幅差异不作为额外优化收益宣称。所有十个场景及历史运行的验证数据和战斗摘要与原生一致。
+
+正式接入通过 Core／Content 434 项、Web 27 项、集合与基准工具 79 项测试。生产极限战的四类迁移集合轨迹用原生复制、平行数组和 Radix 重放，读取、版本和顺序校验全部通过。原始计时结果位于 `.cache/perf-traces/production-bench-{latest,history}.json`，重放结果位于 `production-replay.json`。

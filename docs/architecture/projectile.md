@@ -40,7 +40,7 @@ export interface Definition<S extends object = object, T extends object = object
 
 ## 3. 异构集合与类型恢复
 
-`Store` 以 Ref 为键保存完整异构实例。`all` 按登记顺序提供具有 `Projectile` 公共字段的实例，`ref` 保留传入实例的具体类型，由 `reference.get(battle)` 恢复。
+`Store` 以 Ref 为键保存完整异构实例，使用 Small-array 持久化后端。`all` 按登记顺序提供具有 `Projectile` 公共字段的实例，`ref` 保留传入实例的具体类型，由 `reference.get(battle)` 恢复。
 
 创建操作分配稳定 Ref，并使用 BattleState 中的数字编号分配进度提供表现 ID。替换保留登记位置。容器只处理存储，不负责业务资格；Query 绑定不可变输入版本。诊断或表现投影不替代运行实例。
 

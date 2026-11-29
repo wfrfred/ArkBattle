@@ -1,5 +1,3 @@
-import { create } from "../../../dist/core/common/query.js";
-
 // A cloned Map is a private mutable draft until its publication in Core.
 // Each write swaps an immutable root; cloning and iterator acquisition pin
 // the old root without eagerly copying or consuming entries.
@@ -59,9 +57,10 @@ export class DraftMap {
     }
 }
 
-// The existing Store contract with a persistent backend. Native/unselected
-// stores are never redirected here, so their measured code path is unchanged.
-export class CandidateStore {
+// Experimental candidates already have persistent writes but lack the full
+// ReadonlyMap surface. The production Store consumes this same root contract;
+// no separate experimental Store is needed.
+export class CandidateMap {
     #entries;
 
     constructor(entries) {
@@ -76,33 +75,38 @@ export class CandidateStore {
         return this.#entries.get(key);
     }
 
+    has(key) {
+        return this.#entries.has(key);
+    }
+
     keys() {
-        return create(() => this.#entries.keys());
+        return this.#entries.keys();
     }
 
     values() {
-        return create(() => this.#entries.values());
+        return this.#entries.values();
     }
 
-    add(key, value) {
-        if (this.#entries.has(key)) {
-            throw new RangeError("duplicate store key");
-        }
-        return new CandidateStore(this.#entries.set(key, value));
+    entries() {
+        return this.#entries.entries();
     }
 
-    replace(key, value) {
-        if (!this.#entries.has(key)) {
-            throw new RangeError("unknown store key");
-        }
+    set(key, value) {
         const next = this.#entries.set(key, value);
-        return next === this.#entries ? this : new CandidateStore(next);
+        return next === this.#entries ? this : new CandidateMap(next);
     }
 
-    remove(key) {
-        if (!this.#entries.has(key)) {
-            throw new RangeError("unknown store key");
-        }
-        return new CandidateStore(this.#entries.delete(key));
+    delete(key) {
+        const next = this.#entries.delete(key);
+        return next === this.#entries ? this : new CandidateMap(next);
+    }
+
+    forEach(callback, thisArg) {
+        for (const [key, value] of this.#entries.entries())
+            callback.call(thisArg, value, key, this);
+    }
+
+    [Symbol.iterator]() {
+        return this.entries();
     }
 }

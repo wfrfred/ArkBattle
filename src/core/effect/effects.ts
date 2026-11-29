@@ -1,4 +1,5 @@
 import { Store } from "../common/collection/store.js";
+import { radixMap } from "../common/collection/radix.js";
 import { create, type Query } from "../common/query.js";
 import type { Ref } from "../common/ref.js";
 import { ref, type Effect, type HostRef } from "./effect.js";
@@ -16,7 +17,7 @@ export class Effects {
     }
 
     static empty(): Effects {
-        return new Effects(Store.empty(), new Map());
+        return new Effects(Store.empty<Ref<Effect>, Effect>(radixMap), new Map());
     }
 
     get size(): number {

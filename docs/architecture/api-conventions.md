@@ -84,6 +84,14 @@ Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的�
 
 `Battle.Input` 使用非泛型的 `InitialCard`、`InitialEffect`、`InitialUnit` 只读数组。在开场集合中储存尚未构造的异构输入前，调用者分别用 `Battle.initialCard`、`Battle.initialEffect`、`Battle.initialUnit` 传入具备准确配对的创建参数。这三个入口只在类型层面标记已校验的擦除输入，不构造实例、不运行 Definition 程序也不改写输入；Battle 初始化在内部恢复必要类型并按数组次序调用领域构造与登记入口。不要求 Content 使用断言或以泛型元组描述整个集合。
 
+### 持久化集合
+
+`common/collection` 的泛型 `PersistentMap<K, V>` 保留 `ReadonlyMap` 的读、登记顺序遍历和对象键身份语义；`set`／`delete` 返回新版本，不修改原集合。同键替换保留登记位置，删除后重插入追加到末尾；键比较遵循 SameValueZero，无变化的值替换以 Object.is 判断，删除缺失键或无变化替换返回原版本。旧集合及其迭代器、Query 均继续读取该版本。
+
+`Store<K, V>` 接收空集合工厂作为后端，未指定时使用原生 Map 的复制实现。Store 负责重复／缺失身份校验、返回不可变 Store 及惰性查询，不认识具体领域或动态切换后端。Unit、Projectile 使用平行键值数组；Effect、Lifetime 使用有序 Radix-32；其余集合继续使用原生 Map。平行数组替换既有键时共享键数组；Radix 将键身份索引与按登记槽位保存的实例分离，更新只复制相关路径。用于查找的内部身份 token 不代替 Ref、数字 ID 或登记顺序，不因历史或分叉的访问顺序改变业务结果。Radix 的对象键 token 使用弱引用映射，原始值键 token 则由共享的键空间保留；当前两个 Radix 领域使用 Ref 对象键。
+
+领域仍以完整操作一次发布相关状态，不因局部集合创建中间版本而提前派发或延迟同步结算。具体实现选型依据见[实战选型](../../bench/collections/selection.md)。
+
 ### 查询与候选
 
 Query 是绑定输入版本的可重复惰性遍历，每次迭代有独立游标。all 返回完整实体，按登记顺序，不隐式筛选能力、生命、Presence 或阵营。Ref 读取指定版本，ENDING 在物理移除前仍可读。

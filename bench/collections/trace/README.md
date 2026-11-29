@@ -6,12 +6,13 @@
 
 ## 范围
 
-- Unit、Occupancy、Lifetime、EffectHost：现有原生 Map 的业务访问及显式复制边界。EffectHost 是 Effect 领域的宿主索引，索引值（有序 Ref 数组）作为不透明值记录；数组内部访问不在 Map 重放范围内，按索引取得实例的读取记录在 Effect Store 中。
+- Unit、Lifetime：现有持久化 Map 的业务访问和不可变写入边界。
+- Occupancy、EffectHost：原生 Map 的业务访问及显式复制边界。EffectHost 是 Effect 领域的宿主索引，索引值（有序 Ref 数组）作为不透明值记录；数组内部访问不在 Map 重放范围内，按索引取得实例的读取记录在 Effect Store 中。
 - Effect、Projectile、Action、Card：现有 Store 的公共操作。Card 顺带记录，不与 Action 等小集合合并统计。
 - 记录初始构造，以便完整重建初始版本；`START` 之后才是战斗计时段。外部命令选择、状态摘要等基准驱动查询不计入 Core 轨迹。
 - 对象键与值记录不透明身份 token。相同公开 ID 的不同 Ref 仍是不同键。Occupancy 的数字坐标键、EffectHost 的 null 无宿主键在重放时保持原始类型。
 
-Core 的 `new Map(old)` 复制存储是实现开销而非业务迭代。录制单独保存 `CLONE`，原生 Map 重放按每次真实复制执行，后续同一草稿上的写入直接修改副本；持久化候选可以直接共享旧版本，并逐项产生新版本。这样不会把 baseline 的底层复制再作为候选必须执行的全量扫描。
+Core 的 `new Map(old)` 复制存储是实现开销而非业务迭代。录制单独保存 `CLONE`，原生 Map 重放按每次真实复制执行，后续同一草稿上的写入直接修改副本；持久化候选可以直接共享旧版本，并逐项产生新版本。这样不会把历史 baseline 的底层复制再作为候选必须执行的全量扫描。生产持久化 Unit、Lifetime 的轨迹不再记录旧的复制边界，逐项返回新根的写入沿用 `store` 模式；重放该新轨迹中的原生 Map 候选时按每次不可变写复制，而不是复原历史 baseline 的原生草稿批量复制流程。完整旧 baseline 已有轨迹仍兼容。
 
 ## 轨迹格式
 

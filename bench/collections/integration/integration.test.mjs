@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { candidates } from "../ordered.mjs";
 import { smallArrayCandidate } from "../small-array.mjs";
-import { DraftMap, CandidateStore } from "./adapters.mjs";
+import { Store } from "../../../dist/core/common/collection/store.js";
+import { DraftMap, CandidateMap } from "./adapters.mjs";
 import { parseSelection, prepareSources } from "./loader.mjs";
 
 for (const candidate of [...candidates, smallArrayCandidate].filter(
@@ -76,7 +77,34 @@ for (const candidate of [...candidates, smallArrayCandidate].filter(
         const a = { id: 1 };
         const b = { id: 1 };
         const absent = { id: 1 };
-        const initial = new CandidateStore(candidate.create());
+        const root = new CandidateMap(candidate.create()).set(a, undefined).set(b, 2);
+        assert.equal(root.set(a, undefined), root);
+        assert.equal(root.delete(absent), root);
+        const iterator = root.values();
+        const changedRoot = root.delete(a).set(a, 3);
+        assert.deepEqual([...iterator], [undefined, 2]);
+        assert.deepEqual(
+            [...root],
+            [
+                [a, undefined],
+                [b, 2],
+            ],
+        );
+        assert.deepEqual(
+            [...changedRoot],
+            [
+                [b, 2],
+                [a, 3],
+            ],
+        );
+        const context = [];
+        changedRoot.forEach(function (value, key, map) {
+            assert.equal(map, changedRoot);
+            this.push([key, value]);
+        }, context);
+        assert.deepEqual(context, [...changedRoot]);
+
+        const initial = Store.empty(() => new CandidateMap(candidate.create()));
         const one = initial.add(a, undefined);
         const two = one.add(b, 2);
         assert.equal(initial.size, 0);
@@ -107,32 +135,37 @@ for (const candidate of [...candidates, smallArrayCandidate].filter(
     });
 }
 
-test("native selections do not transform source; configured families are independent", () => {
-    const unexpectedRead = () => assert.fail("native source should not be transformed");
+test("production selections do not transform source; configured families are independent", () => {
+    const unexpectedRead = () => assert.fail("production source should not be transformed");
     assert.equal(prepareSources(parseSelection(), unexpectedRead).size, 0);
     assert.equal(
-        prepareSources(parseSelection("Unit:copy-map,Effect:copy-map"), unexpectedRead).size,
+        prepareSources(
+            parseSelection("Unit:small-array,Effect:radix-32,Action:copy-map"),
+            unexpectedRead,
+        ).size,
         0,
     );
-    const sources = prepareSources(parseSelection("Unit:small-array,Effect:radix-32"));
-    assert.equal(sources.size, 3);
+    const sources = prepareSources(parseSelection("Unit:copy-map,Effect:small-array"));
+    assert.equal(sources.size, 2);
     const byPath = (suffix) => [...sources].find(([url]) => url.endsWith(suffix))[1];
     const battlefield = byPath("battlefield/state.js");
-    assert.match(battlefield, /units: draftMap\("Unit"\)/);
+    assert.match(battlefield, /units: candidateMap\("Unit"\)/);
     assert.match(battlefield, /occupancy: new Map\(\)/);
-    assert.match(battlefield, /projectiles: Store\.empty\(\)/);
-    assert.match(byPath("battlefield/unit.js"), /cloneDraftMap\(state\.units\)/);
-    assert.match(byPath("battlefield/unit.js"), /new Map\(state\.occupancy\)/);
+    assert.match(battlefield, /projectiles: Store\.empty\(smallArrayMap\)/);
+    assert.ok(![...sources.keys()].some((url) => url.endsWith("battlefield/unit.js")));
     const effects = byPath("effect/effects.js");
-    assert.match(effects, /new Effects\(candidateStore\("Effect"\), new Map\(\)\)/);
+    assert.match(
+        effects,
+        /new Effects\(Store\.empty\(\(\) => candidateMap\("Effect"\)\), new Map\(\)\)/,
+    );
     assert.match(effects, /new Map\(this\.#hosts\)/);
     assert.equal(
         prepareSources(
             parseSelection(
-                "Unit:small-array,Occupancy:small-array,Effect:small-array,EffectHost:small-array,Projectile:small-array,Lifetime:small-array,Action:small-array,Card:small-array",
+                "Unit:radix-32,Occupancy:small-array,Effect:small-array,EffectHost:small-array,Projectile:radix-32,Lifetime:small-array,Action:small-array,Card:small-array",
             ),
         ).size,
-        7,
+        6,
     );
 });
 
@@ -145,6 +178,6 @@ test("unknown selections, duplicate families and stale transform counts fail exp
     );
     assert.throws(
         () => prepareSources(parseSelection("Lifetime:small-array"), () => ""),
-        /expected 1 occurrences of nodes: new Map\(\)/,
+        /expected 1 occurrences of nodes: radixMap\(\)/,
     );
 });

@@ -35,7 +35,7 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 ### 存储与查询
 
-`BattleState.effects` 使用领域集合 `Effects`，内部的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引按 `HostRef → readonly Ref<Effect>[]` 保存同宿主的登记顺序，包含 `null` 无宿主空间。索引只记录身份，不复制实例，也不是 Unit 的能力状态。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
+`BattleState.effects` 使用领域集合 `Effects`，内部以 Radix-32 为后端的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引仍使用原生 Map，按 `HostRef → readonly Ref<Effect>[]` 保存同宿主的登记顺序，包含 `null` 无宿主空间。索引只记录身份，不复制实例，也不是 Unit 的能力状态。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
 
 `all(battle)` 按登记顺序枚举，`forHost(battle, host)` 读取指定宿主的实例，`host = null` 读取无宿主实例。已知精确 Ref 时直接调用 `reference.get(battle)`；已知 Definition 时使用 `effects.get(battle, reference, definition)` 按 Definition 对象身份恢复对应的 `Effect<S, H>` 或 `StackEffect<S, H>`，不额外恢复任意 Self 子类型。重新生效或修改 state 沿用同一个 Ref。
 

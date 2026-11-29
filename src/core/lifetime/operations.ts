@@ -21,12 +21,11 @@ export function register(
         throw new TypeError("lifetime dependencies must be available");
     }
 
-    const next = new Map(nodes);
-    next.set(ref, { dependencies, dependents: [], ending: null });
+    let next = nodes.set(ref, { dependencies, dependents: [], ending: null });
 
     for (const dependency of dependencies) {
         const parent = next.get(dependency)!;
-        next.set(dependency, { ...parent, dependents: [...parent.dependents, ref] });
+        next = next.set(dependency, { ...parent, dependents: [...parent.dependents, ref] });
     }
 
     return replaceIn(battle, ["lifetime", "nodes"], next);
@@ -58,12 +57,12 @@ export function bind(
     const parent = nodes.get(dependency)!;
     const members = new Set([...parent.dependents, ref]);
     const dependents = [...nodes.keys()].filter((entry) => members.has(entry));
-    const next = new Map(nodes);
-    next.set(ref, {
-        ...node,
-        dependencies: [...node.dependencies, dependency],
-    });
-    next.set(dependency, { ...parent, dependents });
+    const next = nodes
+        .set(ref, {
+            ...node,
+            dependencies: [...node.dependencies, dependency],
+        })
+        .set(dependency, { ...parent, dependents });
 
     return { state: replaceIn(battle, ["lifetime", "nodes"], next), value: true };
 }
@@ -86,9 +85,7 @@ export function unbind(
     }
 
     const parent = nodes.get(dependency)!;
-    const next = new Map(nodes);
-    next.set(ref, { ...node, dependencies });
-    next.set(dependency, {
+    const next = nodes.set(ref, { ...node, dependencies }).set(dependency, {
         ...parent,
         dependents: parent.dependents.filter((entry) => entry !== ref),
     });
@@ -144,8 +141,7 @@ function request(battle: BattleState, reference: Ref<Lifetime>, end: unknown): B
     }
 
     const initial = reference.get(battle)!;
-    const nodes = new Map(battle.lifetime.nodes);
-    nodes.set(reference, { ...node, ending: { initial, end } });
+    const nodes = battle.lifetime.nodes.set(reference, { ...node, ending: { initial, end } });
     battle = replaceIn(battle, ["lifetime"], {
         ...battle.lifetime,
         nodes,
@@ -176,18 +172,18 @@ function drain(battle: BattleState): BattleState {
 
         const { initial, end } = battle.lifetime.nodes.get(ready)!.ending!;
         battle = configOf(initial).end.finalize(battle, ready, initial, end);
-        const next = new Map(battle.lifetime.nodes);
+        let next = battle.lifetime.nodes;
         const node = next.get(ready)!;
 
         for (const dependency of node.dependencies) {
             const parent = next.get(dependency)!;
-            next.set(dependency, {
+            next = next.set(dependency, {
                 ...parent,
                 dependents: parent.dependents.filter((entry) => entry !== ready),
             });
         }
 
-        next.delete(ready);
+        next = next.delete(ready);
         battle = replaceIn(battle, ["lifetime"], {
             ...battle.lifetime,
             nodes: next,

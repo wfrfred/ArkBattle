@@ -2,10 +2,28 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { candidates } from "../ordered.mjs";
 import { smallArrayCandidate } from "../small-array.mjs";
-import { DraftMap, CandidateStore } from "./adapters.mjs";
+import { nativeMap } from "../../../dist/core/common/collection/persistent-map.js";
+import { smallArrayMap } from "../../../dist/core/common/collection/small-array.js";
+import { radixMap } from "../../../dist/core/common/collection/radix.js";
+import { DraftMap, CandidateMap } from "./adapters.mjs";
 
 const core = new URL("../../../dist/core/", import.meta.url);
 const backends = new Map([...candidates, smallArrayCandidate].map((entry) => [entry.id, entry]));
+const production = new Map([
+    ["Unit", "small-array"],
+    ["Occupancy", "copy-map"],
+    ["Effect", "radix-32"],
+    ["EffectHost", "copy-map"],
+    ["Projectile", "small-array"],
+    ["Lifetime", "radix-32"],
+    ["Action", "copy-map"],
+    ["Card", "copy-map"],
+]);
+const productionFactories = new Map([
+    ["copy-map", nativeMap],
+    ["small-array", smallArrayMap],
+    ["radix-32", radixMap],
+]);
 
 // Only the selected family allocation/clone sites are transformed. Validate
 // every expected occurrence before registering the loader, even when a given
@@ -13,10 +31,7 @@ const backends = new Map([...candidates, smallArrayCandidate].map((entry) => [en
 const manifest = new Map([
     [
         "Unit",
-        [
-            ["battlefield/state.js", "units: new Map()", 'units: draftMap("Unit")', 1],
-            ["battlefield/unit.js", "new Map(state.units)", "cloneDraftMap(state.units)", 1],
-        ],
+        [["battlefield/state.js", "units: smallArrayMap()", 'units: candidateMap("Unit")', 1]],
     ],
     [
         "Occupancy",
@@ -30,7 +45,17 @@ const manifest = new Map([
             ],
         ],
     ],
-    ["Effect", [["effect/effects.js", "Store.empty()", 'candidateStore("Effect")', 1]]],
+    [
+        "Effect",
+        [
+            [
+                "effect/effects.js",
+                "Store.empty(radixMap)",
+                'Store.empty(() => candidateMap("Effect"))',
+                1,
+            ],
+        ],
+    ],
     [
         "EffectHost",
         [
@@ -43,28 +68,26 @@ const manifest = new Map([
         [
             [
                 "battlefield/state.js",
-                "projectiles: Store.empty()",
-                'projectiles: candidateStore("Projectile")',
+                "projectiles: Store.empty(smallArrayMap)",
+                'projectiles: Store.empty(() => candidateMap("Projectile"))',
                 1,
             ],
         ],
     ],
     [
         "Lifetime",
-        [
-            ["lifetime/lifetime.js", "nodes: new Map()", 'nodes: draftMap("Lifetime")', 1],
-            ["lifetime/operations.js", "new Map(nodes)", "cloneDraftMap(nodes)", 3],
-            [
-                "lifetime/operations.js",
-                "new Map(battle.lifetime.nodes)",
-                "cloneDraftMap(battle.lifetime.nodes)",
-                2,
-            ],
-        ],
+        [["lifetime/lifetime.js", "nodes: radixMap()", 'nodes: candidateMap("Lifetime")', 1]],
     ],
     [
         "Action",
-        [["unit/capability/action/actions.js", "Store.empty()", 'candidateStore("Action")', 1]],
+        [
+            [
+                "unit/capability/action/actions.js",
+                "Store.empty()",
+                'Store.empty(() => candidateMap("Action"))',
+                1,
+            ],
+        ],
     ],
     [
         "Card",
@@ -72,7 +95,7 @@ const manifest = new Map([
             [
                 "battle/deployment/deck/deck.js",
                 "cards: Store.empty()",
-                'cards: candidateStore("Card")',
+                'cards: Store.empty(() => candidateMap("Card"))',
                 1,
             ],
         ],
@@ -96,7 +119,7 @@ export function parseSelection(input = "") {
 export function prepareSources(selection, read = (url) => readFileSync(url, "utf8")) {
     const sources = new Map();
     for (const [family, backend] of selection) {
-        if (backend.id === "copy-map") continue;
+        if (backend.id === production.get(family)) continue;
         for (const [path, before, after, expected] of manifest.get(family)) {
             const url = new URL(path, core);
             const source = sources.get(url.href) ?? read(url);
@@ -112,7 +135,7 @@ export function prepareSources(selection, read = (url) => readFileSync(url, "utf
     for (const [url, source] of sources) {
         sources.set(
             url,
-            `import { draftMap, cloneDraftMap, candidateStore } from ${JSON.stringify(import.meta.url)};\n${source}`,
+            `import { draftMap, cloneDraftMap, candidateMap } from ${JSON.stringify(import.meta.url)};\n${source}`,
         );
     }
     return sources;
@@ -120,22 +143,19 @@ export function prepareSources(selection, read = (url) => readFileSync(url, "utf
 
 const selection = parseSelection(process.env.ARKBATTLE_COLLECTIONS);
 
-function createRoot(family) {
+export function candidateMap(family) {
     const backend = selection.get(family);
-    if (!backend || backend.id === "copy-map") throw new Error(`unselected collection: ${family}`);
-    return backend.create();
+    if (!backend) throw new Error(`unselected collection: ${family}`);
+    const factory = productionFactories.get(backend.id);
+    return factory === undefined ? new CandidateMap(backend.create()) : factory();
 }
 
 export function draftMap(family) {
-    return new DraftMap(createRoot(family));
+    return new DraftMap(candidateMap(family));
 }
 
 export function cloneDraftMap(source) {
     return source.clone();
-}
-
-export function candidateStore(family) {
-    return new CandidateStore(createRoot(family));
 }
 
 const sources = prepareSources(selection);
