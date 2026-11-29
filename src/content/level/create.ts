@@ -29,6 +29,20 @@ import * as eyjafjallaParameters from "../operators/caster/core-caster/eyjafjall
 import * as eyjafjalla from "../operators/caster/core-caster/eyjafjalla/unit.js";
 import { createCard as eyjafjallaCard } from "../operators/caster/core-caster/eyjafjalla/card.js";
 import { flameBreath } from "../operators/caster/core-caster/eyjafjalla/talent.js";
+import type { UnitDefinition } from "../../core/battle/deployment/deck/card/index.js";
+import { create as createOperatorCard, type Placement } from "../operators/card.js";
+import * as estelle from "../operators/guard/centurion/estelle/parameters.js";
+import { create as createEstelle } from "../operators/guard/centurion/estelle/unit.js";
+import * as mousse from "../operators/guard/arts-fighter/mousse/parameters.js";
+import { create as createMousse } from "../operators/guard/arts-fighter/mousse/unit.js";
+import * as matterhorn from "../operators/defender/protector/matterhorn/parameters.js";
+import { create as createMatterhorn } from "../operators/defender/protector/matterhorn/unit.js";
+import * as click from "../operators/caster/mech-accord-caster/click/parameters.js";
+import { create as createClick } from "../operators/caster/mech-accord-caster/click/unit.js";
+import * as jackie from "../operators/guard/fighter/jackie/parameters.js";
+import { create as createJackie } from "../operators/guard/fighter/jackie/unit.js";
+import * as chestnut from "../operators/medic/wandering-medic/chestnut/parameters.js";
+import { create as createChestnut } from "../operators/medic/wandering-medic/chestnut/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -112,7 +126,45 @@ function createRoster(
 } {
     const initialEffects: InitialEffect[] = [];
     const initialCards = roster.map(({ id, configuration }) => {
+        function card<
+            P extends {
+                readonly attributes: { readonly cost: number; readonly redeployTime: number };
+            },
+        >(
+            resolve: (configuration: OperatorConfiguration & SkillSelection, tables: Tables) => P,
+            create: (p: P) => UnitDefinition,
+            placement: Placement,
+        ) {
+            const p = resolve(configuration, tables);
+
+            return initialCard({
+                definition: createOperatorCard({
+                    cost: p.attributes.cost,
+                    redeployTime: p.attributes.redeployTime,
+                    placement,
+                }),
+                unitDefinition: create(p),
+            });
+        }
         switch (id) {
+            case estelle.operatorId:
+                return card(estelle.resolve, createEstelle, "MELEE");
+
+            case mousse.operatorId:
+                return card(mousse.resolve, createMousse, "MELEE");
+
+            case matterhorn.operatorId:
+                return card(matterhorn.resolve, createMatterhorn, "MELEE");
+
+            case click.operatorId:
+                return card(click.resolve, createClick, "RANGED");
+
+            case jackie.operatorId:
+                return card(jackie.resolve, createJackie, "MELEE");
+
+            case chestnut.operatorId:
+                return card(chestnut.resolve, createChestnut, "RANGED");
+
             case melanthaParameters.operatorId: {
                 const parameters = melanthaParameters.resolve(configuration, tables);
 

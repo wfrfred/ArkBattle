@@ -1,0 +1,115 @@
+// Contract: docs/architecture/content.md
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadTables } from "../../../dist/data/load.js";
+import { createLevel } from "../../../dist/content/level/create.js";
+import { initialize } from "../../../dist/core/battle/index.js";
+import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
+
+const tables = await loadTables();
+const sources = { tables, enemyDatabase: new Map(), tileDeploymentPrefabs: [] };
+const level = {
+    options: {
+        initialCost: 99,
+        maxCost: 99,
+        costIncreaseTime: 1,
+        characterLimit: 9,
+        maxLifePoint: 3,
+        moveMultiplier: 0.5,
+        steeringEnabled: true,
+        functionDisableMask: "NONE",
+    },
+    mapData: {
+        tiles: [
+            {
+                tileKey: "tile_floor",
+                heightType: "LOWLAND",
+                buildableType: "MELEE",
+                passableMask: "ALL",
+                blackboard: null,
+            },
+            {
+                tileKey: "tile_floor",
+                heightType: "HIGHLAND",
+                buildableType: "RANGED",
+                passableMask: "FLY_ONLY",
+                blackboard: null,
+            },
+        ],
+        map: [[0, 1]],
+    },
+    waves: [],
+    branches: null,
+    enemyDbRefs: [],
+    predefines: null,
+};
+const roster = [
+    ["char_127_estell", 0],
+    ["char_185_frncat", 0],
+    ["char_199_yak", 0],
+    ["char_328_cammou", 1],
+    ["char_347_jaksel", 0],
+    ["char_4041_chnut", 1],
+];
+const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
+function assemble(configuration) {
+    return createLevel(level, sources, {
+        roster: configuration,
+        schedule: { actions: [], branches: [] },
+        rngState: 11,
+    });
+}
+
+test("standard operators deploy with both skills and each normal module stage", () => {
+    for (const skillIndex of [0, 1]) {
+        for (const stage of [0, 1, 2, 3]) {
+            const entries = roster.map(([id]) => {
+                const module = stage
+                    ? { id: "uniequip_002_" + id.split("_")[2], level: stage }
+                    : null;
+                return { id, configuration: { ...base, skillIndex, module } };
+            });
+            const state = initialize(assemble(entries));
+            const hand = [...cards.all(state)];
+            assert.equal(hand.length, roster.length);
+            for (const [index, card] of hand.entries()) {
+                const [id, column] = roster[index];
+                assert.equal(card.unitDefinition.id, id);
+                assert.deepEqual(cards.positions(state, card.ref), [[column, 0]]);
+                const result = cards.deploy(state, {
+                    card: card.ref,
+                    tilePosition: [column, 0],
+                    direction: "RIGHT",
+                    quote: null,
+                    restrictions: [],
+                });
+                const deployed = result.value?.get(result.state);
+                assert.equal(deployed?.definition.id, id);
+                assert.equal(
+                    deployed.skill.definition.id,
+                    tables.characters[id].skills[skillIndex].skillId,
+                );
+            }
+        }
+    }
+});
+
+test("four-star roster enforces promotion, mastery, potential and module unlocks", () => {
+    for (const [id] of roster) {
+        const configure = (overrides) =>
+            assemble([
+                { id, configuration: { ...base, skillIndex: 0, module: null, ...overrides } },
+            ]);
+        assert.doesNotThrow(() =>
+            configure({ elite: 0, level: 1, potential: 1, trust: 0, skillLevel: 1 }),
+        );
+        for (const overrides of [
+            { elite: 0, level: 45, skillIndex: 1, skillLevel: 1 },
+            { elite: 1, level: 60, skillLevel: 8 },
+            { level: 71 },
+            { potential: 7 },
+            { level: 39, module: { id: "uniequip_002_" + id.split("_")[2], level: 1 } },
+        ])
+            assert.throws(() => configure(overrides));
+    }
+});
