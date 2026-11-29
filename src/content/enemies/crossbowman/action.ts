@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../core/effects/control.js";
 import { selectBlocker } from "../targeting.js";
 import { hatred, rangeDamageCandidates } from "../../common/targeting.js";
 import * as output from "../../common/output.js";
@@ -24,6 +25,7 @@ export type Attack = BaseAttack<object, object, Host>;
 export function createMelee(): Attack {
     return createAttack<Host>({
         id: "melee",
+        tags: [ATTACK_BEHAVIOR],
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
@@ -46,6 +48,7 @@ export function createRanged(rangeRadius: number): Attack {
 
     return createAttack<Host>({
         id: "ranged",
+        tags: [ATTACK_BEHAVIOR],
         applyWay: arrowApplyWay,
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },

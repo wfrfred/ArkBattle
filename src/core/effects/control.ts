@@ -5,8 +5,17 @@ import { assertNonnegativeSafeInteger } from "../common/assert.js";
 import * as modifier from "../common/modifier.js";
 import type { Ref } from "../common/ref.js";
 
-import type { Definition } from "../effect/definition.js";
-import { forHost, install, ref as effectRef, remove, setExpiration } from "../effect/index.js";
+import type { Definition, StackDefinition } from "../effect/definition.js";
+import {
+    forHost,
+    install,
+    reconcile,
+    ref as effectRef,
+    remove,
+    setExpiration,
+    type Effect,
+    type StackEffect,
+} from "../effect/index.js";
 import { remainingTime, refreshTime, type Expiration } from "../effect/expiration.js";
 import * as action from "../unit/capability/action/capability.js";
 import {
@@ -28,6 +37,7 @@ import { cancelForUnit } from "../unit/capability/action/operations.js";
 import { compose, optional, type Change } from "../unit/change.js";
 import type { Unit } from "../unit/unit.js";
 import * as units from "../unit/query.js";
+import { isInvincible } from "./protection.js";
 
 export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -35,9 +45,29 @@ export const bindRestriction: Restriction<unknown> = { allows: () => false };
 
 export const frozenRestriction: Restriction<unknown> = { allows: () => false };
 
-export const silenceRestriction: ActivationRestriction = { allows: () => false };
+export const silenceRestriction: ActivationRestriction = {
+    allows: (battle, { self }) => !isSilenced(battle, units.ref(self)),
+};
+
+export const blockSkillActivationRestriction: ActivationRestriction = { allows: () => false };
 
 export const spRecoveryRestriction: RecoveryRestriction = { allows: () => false };
+
+export const ATTACK_BEHAVIOR = Symbol("attack-behavior");
+
+export const SILENCEABLE = Symbol("silenceable");
+
+export const INTERRUPT_ON_SILENCE = Symbol("interrupt-on-silence");
+
+export const disarmRestriction: action.Restriction = {
+    allows: (battle, { self, definition }) =>
+        !definition.tags.includes(ATTACK_BEHAVIOR) || !isDisarmed(battle, units.ref(self)),
+};
+
+const silenceActionRestriction: action.Restriction = {
+    allows: (battle, { self, definition }) =>
+        !definition.tags.includes(SILENCEABLE) || !isSilenced(battle, units.ref(self)),
+};
 
 export const stun: Definition<object, Unit> = {
     id: "control/stun",
@@ -54,6 +84,43 @@ export const stun: Definition<object, Unit> = {
 
         return updateUnit(state, self.ref.host, restrictions(id, false));
     },
+};
+
+export const disarm: Definition<object, Unit> = {
+    id: "control/disarm",
+    group: null,
+    initialize: () => ({}),
+    canEnable: (battle, self) => !isInvincible(battle, self.ref.host),
+    onEnable(state, self) {
+        const host = self.ref.host;
+        state = updateUnit(
+            state,
+            host,
+            optional(
+                action.hasAction,
+                action.setRestriction({
+                    id: `@effect/${self.id}/disarm`,
+                    value: disarmRestriction,
+                    group: null,
+                }),
+            ),
+        );
+
+        return interrupt(
+            state,
+            host,
+            (battle, { self: current, definition }) =>
+                current.lifecycle === "ACTIVE" &&
+                isDisarmed(battle, host) &&
+                definition.tags.includes(ATTACK_BEHAVIOR),
+        );
+    },
+    onDisable: (state, self) =>
+        updateUnit(
+            state,
+            self.ref.host,
+            optional(action.hasAction, action.removeRestriction(`@effect/${self.id}/disarm`)),
+        ),
 };
 
 export const bind: Definition<object, Unit> = {
@@ -245,8 +312,105 @@ export function applyCold(
     }).state;
 }
 
+function hasActiveEffect(
+    battle: BattleState,
+    host: Ref<Unit>,
+    definition: Effect["definition"],
+): boolean {
+    return forHost(battle, host).some(
+        (effect) => effect.lifecycle === "ACTIVE" && effect.definition === definition,
+    );
+}
+
+export function isSilenced(battle: BattleState, host: Ref<Unit>): boolean {
+    return (
+        hasActiveEffect(battle, host, silence) && !hasActiveEffect(battle, host, silenceImmunity)
+    );
+}
+
+function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasActiveEffect(battle, host, disarm) && !isInvincible(battle, host);
+}
+
+export function silenceable<S extends object, H extends Unit, Self extends StackEffect<S, H>>(
+    definition: StackDefinition<S, H, Self>,
+): StackDefinition<S, H, Self>;
+export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
+    definition: Definition<S, H, Self>,
+): Definition<S, H, Self>;
+export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
+    definition: Definition<S, H, Self>,
+): Definition<S, H, Self> {
+    return {
+        ...definition,
+        canEnable: (battle, self) =>
+            !isSilenced(battle, self.ref.host) && (definition.canEnable?.(battle, self) ?? true),
+    };
+}
+
+export const silenceImmunity: Definition<object, Unit> = {
+    id: "control/silence-immunity",
+    group: null,
+    initialize: () => ({}),
+    onEnable: (state, self) => reconcile(state, self.ref.host),
+    onDisable: (state, self) => reconcile(state, self.ref.host),
+};
+
 export const silence: Definition<object, Unit> = {
     id: "control/silence",
+    group: null,
+    initialize: () => ({}),
+    canEnable: (battle, self) => !hasActiveEffect(battle, self.ref.host, silenceImmunity),
+    onEnable(state, self) {
+        const host = self.ref.host;
+        const id = `@effect/${self.id}/silence`;
+        state = updateUnit(
+            state,
+            host,
+            compose(
+                optional(
+                    action.hasAction,
+                    action.setRestriction({ id, value: silenceActionRestriction, group: null }),
+                ),
+                optional(
+                    skill.hasSkill,
+                    skill.setRestriction("activationRestrictions", {
+                        id,
+                        value: silenceRestriction,
+                        group: null,
+                    }),
+                ),
+            ),
+        );
+        state = reconcile(state, host);
+
+        return interrupt(
+            state,
+            host,
+            (battle, { self: current, definition }) =>
+                current.lifecycle === "ACTIVE" &&
+                isSilenced(battle, host) &&
+                definition.tags.includes(INTERRUPT_ON_SILENCE),
+        );
+    },
+    onDisable(state, self) {
+        const host = self.ref.host;
+        const id = `@effect/${self.id}/silence`;
+        state = updateUnit(
+            state,
+            host,
+            compose(
+                optional(action.hasAction, action.removeRestriction(id)),
+                optional(skill.hasSkill, skill.removeRestriction("activationRestrictions", id)),
+            ),
+        );
+
+        return reconcile(state, host);
+    },
+};
+
+export const blockSkillActivation: Definition<object, Unit> = {
+    id: "control/block-skill-activation",
     group: null,
     initialize: () => ({}),
     onEnable(state, self) {
@@ -256,8 +420,8 @@ export const silence: Definition<object, Unit> = {
             optional(
                 skill.hasSkill,
                 skill.setRestriction("activationRestrictions", {
-                    id: `@effect/${self.id}/silence`,
-                    value: silenceRestriction,
+                    id: `@effect/${self.id}/block-skill-activation`,
+                    value: blockSkillActivationRestriction,
                     group: null,
                 }),
             ),
@@ -269,7 +433,10 @@ export const silence: Definition<object, Unit> = {
             self.ref.host,
             optional(
                 skill.hasSkill,
-                skill.removeRestriction("activationRestrictions", `@effect/${self.id}/silence`),
+                skill.removeRestriction(
+                    "activationRestrictions",
+                    `@effect/${self.id}/block-skill-activation`,
+                ),
             ),
         );
     },
@@ -305,11 +472,15 @@ export const blockSpRecovery: Definition<object, Unit> = {
     },
 };
 
-function interrupt(state: BattleState, host: Ref<Unit>): BattleState {
+function interrupt(
+    state: BattleState,
+    host: Ref<Unit>,
+    filter?: (battle: BattleState, context: action.RestrictionContext) => boolean,
+): BattleState {
     const unit = host.get(state);
 
     return unit !== undefined && action.hasAction(unit)
-        ? cancelForUnit(state, units.ref(unit), "INTERRUPTED")
+        ? cancelForUnit(state, units.ref(unit), "INTERRUPTED", filter)
         : state;
 }
 

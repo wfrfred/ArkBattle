@@ -3,7 +3,7 @@ import { topK } from "../../../../../core/common/collection/order.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
-import { sluggish } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, sluggish } from "../../../../../core/effects/control.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -168,6 +168,7 @@ function skill(p: Parameters) {
 export function create(p: Parameters) {
     const normal = attack<Earthspirit>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: {

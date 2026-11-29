@@ -32,6 +32,7 @@ export interface Definition<
     H extends object = object,
 > {
     readonly id: string;
+    readonly tags: ActionDefinition["tags"];
     readonly period: Period;
     readonly applyWay: ApplyWay;
     readonly timing: Timing | ActionCallback<P, State<E>, H, Timing>;
@@ -116,6 +117,7 @@ export function createWithState<P extends object, E extends object, H extends ob
 
     const attack: Attack<P, E, H> = {
         id: definition.id,
+        tags: definition.tags,
         applyWay: definition.applyWay,
         period: definition.period,
         initialize: definition.initialize,

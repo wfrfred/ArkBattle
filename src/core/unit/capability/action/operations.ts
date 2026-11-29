@@ -4,7 +4,7 @@ import { appendEvents, type State as BattleState, type Result } from "../../../b
 import { end } from "../../../lifetime/index.js";
 import { register } from "../../../lifetime/operations.js";
 import type { Unit } from "../../unit.js";
-import type { Action as ActionCapability } from "./capability.js";
+import type { Action as ActionCapability, RestrictionContext } from "./capability.js";
 import { hasVitality } from "../vitality/capability.js";
 import { isAlive } from "../vitality/query.js";
 import { resolvePeriod } from "./timing.js";
@@ -58,11 +58,7 @@ export function start<P extends object, E extends object>(
             return null;
         }
         if (
-            !allows(
-                battle,
-                { self: unit, definitionId: action.definition.id },
-                unit.action.restrictions,
-            )
+            !allows(battle, { self: unit, definition: action.definition }, unit.action.restrictions)
         ) {
             return null;
         }
@@ -208,6 +204,7 @@ export function cancelForUnit(
     battle: BattleState,
     source: Ref<Unit & ActionCapability>,
     reason: string,
+    filter?: (battle: BattleState, context: RestrictionContext) => boolean,
 ): BattleState {
     const unit = source.get(battle);
     if (unit === undefined) {
@@ -215,6 +212,16 @@ export function cancelForUnit(
     }
 
     for (const reference of executionRefs(unit)) {
+        const current = source.get(battle);
+        const action = current?.action.actions.getByExecution(reference);
+        if (
+            current === undefined ||
+            action?.execution.lifecycle !== "ACTIVE" ||
+            filter?.(battle, { self: current, definition: action.definition }) === false
+        ) {
+            continue;
+        }
+
         battle = cancel(battle, reference, reason);
     }
 

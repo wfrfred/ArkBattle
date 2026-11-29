@@ -21,7 +21,7 @@ import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import { elementValues, setContribution } from "../../../dist/core/unit/capability/elemental/index.js";
 import { allyBursts, enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { stun } from "../../../dist/core/effects/control.js";
+import { stun, ATTACK_BEHAVIOR, silenceable, isSilenced } from "../../../dist/core/effects/control.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as hpDecrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
@@ -37,7 +37,7 @@ function output(work, source, self) {
   return damage(work, { source, target: self.state.targets[0], applyWay: 'MELEE', parameters: parameters(1, 'TRUE') }).state;
 }
 function action(interval = 1) {
-  return createAttack({ id: 'normal-attack', applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', windupTicks: 0, recoveryTicks: 0 }, select, output });
+  return createAttack({ id: 'normal-attack', tags: [ATTACK_BEHAVIOR], applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', windupTicks: 0, recoveryTicks: 0 }, select, output });
 }
 function definition(preset = 'ALLY', overrides = {}) {
   return { hooks: Hooks.empty(), id: `element-${preset}`,
@@ -89,7 +89,12 @@ test('elemental execution: ally necrosis settles fifteen magical pulses, drains 
     activation: { trigger: 'MANUAL', ignoreRestrictions: [], requirement: 1, cost: 1, initialize: () => ({ state: {}, duration: { type: 'TIME', durationTicks: 30 } }) },
   });
   let work = receiverBattle('ALLY', { skill: { definition: skill } });
+  const host = unitRef(getUnit(work, 0));
+  const talent = effects.install(work, host, silenceable({ id: "talent", group: null, initialize: () => ({}) }), effectInitial);
+  work = talent.state;
   work = element(work, 'NECROSIS').state;
+  assert.equal(isSilenced(work, host), false);
+  assert.equal(talent.value.get(work).lifecycle, "ACTIVE");
   assert.equal(getUnit(work, 0).vitality.health.hp, 100000);
   assert.equal(activateSkill(work, skillRef(getUnit(work, 0)), null).value, null);
   work = recover(work, unitRef(getUnit(work, 0)), 'TIME', 3).state;
@@ -141,7 +146,7 @@ test('elemental execution: necrosis shares its recovery budget with periodic dam
 
 function battle(preset, type) {
   const casterAttack = createAttack({
-    id: 'normal-attack', applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
+    id: 'normal-attack', tags: [ATTACK_BEHAVIOR], applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
     timing: { type: 'FIXED', windupTicks: 0, recoveryTicks: 0 }, select,
     output(work, source, self) {
       const request = { source, target: self.state.targets[0], attackType: 'ADDITION', applyWay: 'MELEE', nature: 'DAMAGE', parameters: { type, power: 1000 } };
@@ -189,7 +194,7 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
 
 test('mania counts each released action once and each skill activation, caps self-damage and keeps its independent ally-preset program after recovery cancellation', () => {
   const attack = createAttack({
-    id: 'mania-attack', applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', windupTicks: 0, recoveryTicks: 0 },
+    id: 'mania-attack', tags: [ATTACK_BEHAVIOR], applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', windupTicks: 0, recoveryTicks: 0 },
     select, output,
     afterOutput: (work, source, self) => dispatchReleased(work, actions.ref(self)),
   });

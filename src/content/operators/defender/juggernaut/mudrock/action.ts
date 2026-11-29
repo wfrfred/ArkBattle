@@ -33,7 +33,7 @@ import { sort } from "../../../../../core/common/collection/order.js";
 
 import { createRng } from "../../../../../core/common/rng.js";
 import { replaceIn } from "../../../../../core/common/object.js";
-import { stun } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/control.js";
 import { install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
 
@@ -69,6 +69,7 @@ export function createNormal({
 }: NormalAttackParameters): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         timing,
         onStart: faceTarget,
@@ -98,6 +99,7 @@ export function createSkill({
 }: SkillActionParameters): Attack<object, SkillAttackState, AttackHost & SkillCapability> {
     return createWithState<object, SkillAttackState, AttackHost & SkillCapability>({
         id: "mudrock/s2",
+        tags: [ATTACK_BEHAVIOR],
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host) {
             const activation = host.get(battle)?.skill.activation;

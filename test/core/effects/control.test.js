@@ -16,12 +16,13 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, blockSpRecovery, bind, sluggish, cold, frozen, applyCold } from "../../../dist/core/effects/control.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, cold, frozen, applyCold, disarm, ATTACK_BEHAVIOR, SILENCEABLE, INTERRUPT_ON_SILENCE } from "../../../dist/core/effects/control.js";
+import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import { effectInitial } from "../../helpers/effect.js";
 
 function actor(ignoreRestrictions, onEnd = state => state) {
     const action = {
-        id: "held", applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "held", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,
@@ -68,6 +69,7 @@ function controlBattle(content, side = "ENEMY") {
         ...content.definition,
         classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
         vitality: defineVitality(100, { resistance: defineAttribute(50, 0, 100) }),
+        targetable: { category: "DEFAULT", taunt: defineAttribute(0), restrictions: [] },
     };
     return battle([
         { hooks: Hooks.empty(), definition, position: [1, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } },
@@ -79,6 +81,322 @@ function moveSpeed(state, reference) {
     const self = reference.get(state);
     return resolveAttribute(self.definition.locomotion.speed, self.locomotion.speed, state, self);
 }
+
+function withActions(content, definitions) {
+    return {
+        ...content,
+        definition: { ...content.definition, action: { ...content.definition.action, definitions } },
+    };
+}
+
+function actionRef(state, host, definition) {
+    return actions.ref(host.get(state).action.actions.get(definition));
+}
+
+test("disarm interrupts only attack behavior and overlapping sources withdraw independently", () => {
+    const content = actor([]);
+    const attack = { ...content.action, id: "attack", tags: [ATTACK_BEHAVIOR] };
+    const other = { ...content.action, id: "other" };
+    let state = controlBattle(withActions(content, [attack, other]));
+    const host = units.ref(get(state, 0));
+    const enemy = units.ref(get(state, 1));
+    state = blocking.search(state, host);
+    const attacking = actions.start(state, actionRef(state, host, attack));
+    const independent = actions.start(attacking.state, actionRef(attacking.state, host, other));
+    const first = effects.install(independent.state, host, disarm, timed(2));
+    const second = effects.install(first.state, host, disarm, timed(4));
+    state = second.state;
+    assert.equal(attacking.value.get(state), undefined);
+    assert.equal(independent.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(actions.start(state, actionRef(state, host, attack)).value, null);
+    assert.equal(canMove(state, host), true);
+    assert.equal(blocking.blockerOf(state, enemy), host);
+    assert.notEqual(skills.activate(state, skills.ref(host.get(state).skill), null).value, null);
+
+    state = advance(state, 2);
+    assert.equal(first.value.get(state), undefined);
+    assert.equal(actions.start(state, actionRef(state, host, attack)).value, null);
+    state = effects.remove(state, second.value);
+    assert.notEqual(actions.start(state, actionRef(state, host, attack)).value, null);
+});
+
+test("invincibility temporarily suppresses disarm without removing it or its clock", () => {
+    const content = actor([]);
+    const attack = { ...content.action, tags: [ATTACK_BEHAVIOR] };
+    let state = controlBattle(withActions(content, [attack]));
+    const host = units.ref(get(state, 0));
+    const first = effects.install(state, host, invincible, effectInitial);
+    const second = effects.install(first.state, host, invincible, effectInitial);
+    const attacking = actions.start(second.state, actionRef(second.state, host, attack));
+    const disabled = effects.install(attacking.state, host, disarm, timed(3));
+    state = disabled.state;
+    assert.equal(disabled.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(disabled.value.get(state).enabled, true);
+    assert.equal(attacking.value.get(state).lifecycle, "ACTIVE");
+
+    state = effects.remove(state, first.value);
+    assert.equal(attacking.value.get(state).lifecycle, "ACTIVE");
+    state = effects.remove(state, second.value);
+    assert.equal(disabled.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(attacking.value.get(state), undefined);
+    const protectedAgain = effects.install(state, host, invincible, effectInitial);
+    assert.equal(disabled.value.get(protectedAgain.state).lifecycle, "INACTIVE");
+    const resumed = actions.start(protectedAgain.state, actionRef(protectedAgain.state, host, attack));
+    assert.notEqual(resumed.value, null);
+    state = advance(resumed.state, 3);
+    assert.equal(disabled.value.get(state), undefined);
+    state = effects.remove(state, protectedAgain.value);
+    assert.equal(resumed.value.get(state).lifecycle, "ACTIVE");
+});
+
+test("disarm stops cancelling later executions after an interruption grants invincibility", () => {
+    const content = actor([]);
+    const first = {
+        ...content.action,
+        id: "first",
+        tags: [ATTACK_BEHAVIOR],
+        onEnd: (state, host) => effects.install(state, host, invincible, effectInitial).state,
+    };
+    const second = { ...content.action, id: "second", tags: [ATTACK_BEHAVIOR] };
+    let state = controlBattle(withActions(content, [first, second]));
+    const host = units.ref(get(state, 0));
+    const a = actions.start(state, actionRef(state, host, first));
+    const b = actions.start(a.state, actionRef(a.state, host, second));
+    const controlled = effects.install(b.state, host, disarm, effectInitial);
+    state = controlled.state;
+    assert.equal(controlled.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(a.value.get(state), undefined);
+    assert.equal(b.value.get(state).lifecycle, "ACTIVE");
+    state = effects.remove(state, effects.ref(active(state, host, invincible)[0]));
+    assert.equal(controlled.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(b.value.get(state), undefined);
+});
+
+test("published invincibility allows attack starts before overlapping disarm effects finish disabling", () => {
+    const content = actor([]);
+    const attack = { ...content.action, tags: [ATTACK_BEHAVIOR] };
+    let state = controlBattle(withActions(content, [attack]));
+    const host = units.ref(get(state, 0));
+    const observer = {
+        id: "invincibility-observer",
+        group: null,
+        initialize: () => ({}),
+        canEnable: (state, self) => !isInvincible(state, self.ref.host),
+        onDisable(state, self) {
+            assert.equal(active(state, self.ref.host, disarm).length, 2);
+            const started = actions.start(state, actionRef(state, host, attack));
+            assert.notEqual(started.value, null);
+            return started.state;
+        },
+    };
+    state = effects.install(state, host, observer, effectInitial).state;
+    state = effects.install(state, host, disarm, effectInitial).state;
+    state = effects.install(state, host, disarm, effectInitial).state;
+    assert.equal(actions.start(state, actionRef(state, host, attack)).value, null);
+    state = effects.install(state, host, invincible, effectInitial).state;
+    assert.equal(active(state, host, disarm).length, 0);
+    assert.equal(actions.hasExecution(state, host, attack.id), true);
+});
+
+test("silence applies the independent start and interruption action tags only", () => {
+    const content = actor([]);
+    const startOnly = { ...content.action, id: "start-only", tags: [SILENCEABLE] };
+    const interruptOnly = { ...content.action, id: "interrupt-only", tags: [INTERRUPT_ON_SILENCE] };
+    const both = { ...content.action, id: "both", tags: [SILENCEABLE, INTERRUPT_ON_SILENCE] };
+    const other = { ...content.action, id: "other", tags: [ATTACK_BEHAVIOR] };
+    let state = controlBattle(withActions(content, [startOnly, interruptOnly, both, other]));
+    const host = units.ref(get(state, 0));
+    const a = actions.start(state, actionRef(state, host, startOnly));
+    const b = actions.start(a.state, actionRef(a.state, host, interruptOnly));
+    const c = actions.start(b.state, actionRef(b.state, host, both));
+    const d = actions.start(c.state, actionRef(c.state, host, other));
+    const silenced = effects.install(d.state, host, silence, effectInitial);
+    state = silenced.state;
+    assert.equal(isSilenced(state, host), true);
+    assert.equal(a.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(b.value.get(state), undefined);
+    assert.equal(c.value.get(state), undefined);
+    assert.equal(d.value.get(state).lifecycle, "ACTIVE");
+    state = actions.finish(state, a.value);
+    assert.equal(actions.start(state, actionRef(state, host, startOnly)).value, null);
+    assert.notEqual(actions.start(state, actionRef(state, host, interruptOnly)).value, null);
+    assert.equal(actions.start(state, actionRef(state, host, both)).value, null);
+    state = effects.remove(state, silenced.value);
+    assert.notEqual(actions.start(state, actionRef(state, host, both)).value, null);
+});
+
+test("silence and silence immunity independently retain their sources, with no loss of effect intent", () => {
+    let state = controlBattle(actor([]));
+    const host = units.ref(get(state, 0));
+    const changes = [];
+    const talent = silenceable({
+        id: "silenceable-talent",
+        group: null,
+        initialize: () => ({ ticks: 0 }),
+        onInstall(state) { changes.push("install"); return state; },
+        onEnable(state) { changes.push("enable"); return state; },
+        onDisable(state) { changes.push("disable"); return state; },
+        onTick: (state, self) => effects.setState(state, effects.ref(self), { ticks: self.state.ticks + 1 }),
+    });
+    const firstTalent = effects.install(state, host, talent, timed(12));
+    const first = effects.install(firstTalent.state, host, silence, timed(4));
+    const second = effects.install(first.state, host, silence, timed(6));
+    state = advance(second.state, 1);
+    assert.equal(firstTalent.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(firstTalent.value.get(state).expiration.remaining, 11);
+    assert.equal(firstTalent.value.get(state).state.ticks, 0);
+    const newTalent = effects.install(state, host, talent, { ...effectInitial, enabled: false });
+    state = effects.setEnabled(newTalent.state, newTalent.value, true);
+    assert.equal(newTalent.value.get(state).lifecycle, "INACTIVE");
+    const immune1 = effects.install(state, host, silenceImmunity, effectInitial);
+    const immune2 = effects.install(immune1.state, host, silenceImmunity, effectInitial);
+    state = immune2.state;
+    assert.equal(isSilenced(state, host), false);
+    assert.equal(first.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(second.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(firstTalent.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(newTalent.value.get(state).lifecycle, "ACTIVE");
+    state = effects.setEnabled(state, newTalent.value, false);
+    state = effects.remove(state, immune1.value);
+    assert.equal(isSilenced(state, host), false);
+    state = advance(state, 2);
+    assert.equal(firstTalent.value.get(state).state.ticks, 1);
+    state = effects.remove(state, immune2.value);
+    assert.equal(isSilenced(state, host), true);
+    assert.equal(firstTalent.value.get(state).lifecycle, "INACTIVE");
+    state = advance(state, 4);
+    assert.equal(first.value.get(state), undefined);
+    assert.equal(isSilenced(state, host), true);
+    state = advance(state, 6);
+    assert.equal(second.value.get(state), undefined);
+    assert.equal(isSilenced(state, host), false);
+    assert.equal(firstTalent.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(newTalent.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(newTalent.value.get(state).enabled, false);
+    assert.deepEqual(changes, [
+        "install", "enable", "disable", "install", "enable", "enable",
+        "disable", "disable", "enable",
+    ]);
+});
+
+test("published silence immunity permits starts before overlapping silence instances finish disabling", () => {
+    const content = actor([]);
+    const action = { ...content.action, tags: [SILENCEABLE] };
+    let state = controlBattle(withActions(content, [action]));
+    const host = units.ref(get(state, 0));
+    const observer = {
+        id: "immunity-observer",
+        group: null,
+        initialize: () => ({}),
+        canEnable: (state, self) => active(state, self.ref.host, silenceImmunity).length === 0,
+        onDisable(state, self) {
+            assert.equal(active(state, self.ref.host, silence).length, 2);
+            assert.equal(isSilenced(state, host), false);
+            const started = actions.start(state, actionRef(state, host, action));
+            assert.notEqual(started.value, null);
+            const skill = skills.activate(started.state, skills.ref(host.get(started.state).skill), null);
+            assert.notEqual(skill.value, null);
+            return skill.state;
+        },
+    };
+    state = effects.install(state, host, observer, effectInitial).state;
+    state = effects.install(state, host, silence, effectInitial).state;
+    state = effects.install(state, host, silence, effectInitial).state;
+    assert.equal(actions.start(state, actionRef(state, host, action)).value, null);
+    assert.equal(skills.activate(state, skills.ref(host.get(state).skill), null).value, null);
+    state = effects.install(state, host, silenceImmunity, effectInitial).state;
+    assert.equal(active(state, host, silence).length, 0);
+    assert.equal(actions.hasExecution(state, host, action.id), true);
+    assert.equal(host.get(state).skill.activation?.lifecycle, "ACTIVE");
+});
+
+test("silence does not continue cancelling after a tagged execution grants silence immunity", () => {
+    const content = actor([]);
+    const first = {
+        ...content.action,
+        id: "first",
+        tags: [INTERRUPT_ON_SILENCE],
+        onEnd: (state, host) => effects.install(state, host, silenceImmunity, effectInitial).state,
+    };
+    const second = { ...content.action, id: "second", tags: [INTERRUPT_ON_SILENCE] };
+    let state = controlBattle(withActions(content, [first, second]));
+    const host = units.ref(get(state, 0));
+    const a = actions.start(state, actionRef(state, host, first));
+    const b = actions.start(a.state, actionRef(a.state, host, second));
+    const controlled = effects.install(b.state, host, silence, effectInitial);
+    state = controlled.state;
+    assert.equal(isSilenced(state, host), false);
+    assert.equal(controlled.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(a.value.get(state), undefined);
+    assert.equal(b.value.get(state).lifecycle, "ACTIVE");
+});
+
+test("a suppressed effect granting silence immunity during onDisable resumes before interruption", () => {
+    const content = actor([]);
+    const action = { ...content.action, tags: [INTERRUPT_ON_SILENCE] };
+    let state = controlBattle(withActions(content, [action]));
+    const host = units.ref(get(state, 0));
+    const talent = silenceable({
+        id: "talent",
+        group: null,
+        initialize: () => ({}),
+        onDisable: (state, self) => effects.install(state, self.ref.host, silenceImmunity, effectInitial).state,
+    });
+    const installed = effects.install(state, host, talent, effectInitial);
+    const started = actions.start(installed.state, actionRef(installed.state, host, action));
+    const applied = effects.install(started.state, host, silence, effectInitial);
+    state = applied.state;
+    assert.equal(applied.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(isSilenced(state, host), false);
+    assert.equal(installed.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(started.value.get(state).lifecycle, "ACTIVE");
+});
+
+test("silenceable retains an existing enable condition and does not restore on host departure", () => {
+    let state = controlBattle(actor([]));
+    const host = units.ref(get(state, 0));
+    let enabled = 0;
+    const talent = silenceable({
+        id: "talent",
+        group: null,
+        initialize: () => ({}),
+        canEnable: state => state.tick > 0,
+        onEnable(state) { enabled++; return state; },
+    });
+    const suppressed = effects.install(state, host, silence, effectInitial);
+    const installed = effects.install(suppressed.state, host, talent, effectInitial);
+    state = effects.remove(installed.state, suppressed.value);
+    assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
+    state = effects.reconcile(advance(state, 1), host);
+    assert.equal(installed.value.get(state).lifecycle, "ACTIVE");
+    state = effects.install(state, host, silence, effectInitial).state;
+    assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
+    state = units.remove(state, host, { reason: "SCRIPT" });
+    assert.equal(installed.value.get(state), undefined);
+    assert.equal(enabled, 1);
+});
+
+test("true silence and static skill activation prevention keep separate restriction identities", () => {
+    let state = controlBattle(actor([silenceRestriction]));
+    const host = units.ref(get(state, 0));
+    const skill = skills.ref(host.get(state).skill);
+    const talent = silenceable({ id: "talent", group: null, initialize: () => ({}) });
+    const installed = effects.install(state, host, talent, effectInitial);
+    const staticBlock = effects.install(installed.state, host, blockSkillActivation, effectInitial);
+    state = staticBlock.state;
+    assert.equal(isSilenced(state, host), false);
+    assert.equal(installed.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(skills.activate(state, skill, null).value, null);
+    state = effects.remove(state, staticBlock.value);
+    const silenced = effects.install(state, host, silence, effectInitial);
+    state = silenced.state;
+    assert.equal(isSilenced(state, host), true);
+    assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
+    const activated = skills.activate(state, skill, null);
+    assert.notEqual(activated.value, null);
+    state = effects.install(activated.state, host, blockSkillActivation, effectInitial).state;
+    assert.equal(activated.value.get(state).lifecycle, "ACTIVE");
+});
 
 test("stun interrupts the current action, suppresses its affected capabilities, and withdraws only its own restrictions", () => {
     const endings = [];
@@ -124,15 +442,16 @@ test("stun interrupts the current action, suppresses its affected capabilities, 
     assert.equal(blocking.blockerOf(state, target).id, source.id);
 });
 
-test("silence blocks activation while SP prevention independently blocks recovery", () => {
+test("skill activation prevention and SP recovery prevention are independent, without silence", () => {
     const content = actor([]);
     let state = battle([{ hooks: Hooks.empty(), definition: content.definition, position: [1, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } }]);
     const source = units.ref(get(state, 0));
     const skill = skills.ref(source.get(state).skill);
     const parent = effects.install(state, source, { id: "combined-control", group: null, initialize: () => ({}) }, effectInitial);
     const scopes = [parent.value];
-    const silenced = effects.install(parent.state, source, silence, { ...effectInitial, scopes });
+    const silenced = effects.install(parent.state, source, blockSkillActivation, { ...effectInitial, scopes });
     state = silenced.state;
+    assert.equal(isSilenced(state, source), false);
     assert.equal(skills.activate(state, skill, null).value, null);
     assert.notEqual(actions.start(state, actions.ref(source.get(state).action.actions.get(content.action))).value, null);
     assert.equal(canMove(state, source), true);
@@ -151,7 +470,7 @@ test("silence blocks activation while SP prevention independently blocks recover
     assert.notEqual(skills.activate(state, skill, null).value, null);
 });
 
-test("a skill can ignore every stun source for activation while silence, SP and other stun constraints remain", () => {
+test("a skill can ignore every stun source for activation while static skill prevention, SP and other stun constraints remain", () => {
     const content = actor([stunRestriction]);
     let state = battle([
         { hooks: Hooks.empty(), definition: content.definition, position: [1, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } },
@@ -162,7 +481,7 @@ test("a skill can ignore every stun source for activation while silence, SP and 
     const reference = skills.ref(source.get(state).skill);
     const first = effects.install(state, source, stun, effectInitial);
     const second = effects.install(first.state, source, stun, effectInitial);
-    const silenced = effects.install(second.state, source, silence, effectInitial);
+    const silenced = effects.install(second.state, source, blockSkillActivation, effectInitial);
     state = silenced.state;
     const rejected = skills.activate(state, reference, null);
     assert.equal(rejected.value, null);

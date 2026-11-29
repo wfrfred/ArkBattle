@@ -1,4 +1,6 @@
 // Contract: [action](../../docs/architecture/action.md).
+import { ATTACK_BEHAVIOR } from "../../dist/core/effects/control.js";
+import { defer } from "../../dist/core/lifetime/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -28,6 +30,7 @@ test("capabilities initialize declared programs in order and carry their battle 
     };
     const first = {
         id: "first",
+        tags: [],
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         initialize,
@@ -55,6 +58,7 @@ test("capabilities initialize declared programs in order and carry their battle 
 test("prepare can reject without allocating a round; ending preserves the latest persistent state", () => {
     const program = {
         id: "two-tick-action",
+        tags: [],
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: { attempts: 0, ended: [] } }),
@@ -127,9 +131,107 @@ test("prepare can reject without allocating a round; ending preserves the latest
     });
 });
 
+test("filtered cancellation uses the original execution order and current definitions and host facts", () => {
+    const marker = Symbol("selective cancellation");
+    const createProgram = (id, tags) => ({
+        id, tags, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        initialize: state => ({ state, value: { eligible: false } }),
+        prepare: state => ({ state, value: {} }),
+        onTick: state => state,
+    });
+    const later = createProgram("later", [marker]);
+    const other = createProgram("other", []);
+    const replaced = createProgram("replaced", [marker]);
+    const fresh = createProgram("fresh", [marker]);
+    let restarted;
+    let added;
+    const first = {
+        ...createProgram("first", [marker]),
+        onEnd(state, source) {
+            state = actions.cancelForUnit(state, source, "REPLACED", (_state, context) => {
+                assert.notEqual(context.definition, first, "an ending round is not a candidate");
+                return context.definition === replaced;
+            });
+            return defer(state, current => {
+                const startCurrent = (state, definition) =>
+                    actions.start(state, actions.ref(source.get(state).action.actions.get(definition)));
+                const replacement = startCurrent(current, replaced);
+                restarted = replacement.value;
+                const started = startCurrent(replacement.state, fresh);
+                added = started.value;
+                return actions.setState(started.state, actions.ref(source.get(started.state).action.actions.get(later)), {
+                    eligible: true,
+                });
+            });
+        },
+    };
+    const definition = {
+        id: "actor", hooks: Hooks.empty(), action: actionCapability(later, other, replaced, fresh, first),
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const host = units.ref(get(state, 0));
+    const started = [];
+    for (const program of [first, replaced, other, later]) {
+        const round = actions.start(state, actions.ref(host.get(state).action.actions.get(program)));
+        state = round.state;
+        assert.ok(round.value);
+        started.push(round.value);
+    }
+    const inspected = [];
+    state = actions.cancelForUnit(state, host, "FILTERED", (current, context) => {
+        assert.equal(context.self, host.get(current));
+        inspected.push(context.definition);
+        return context.definition.tags.includes(marker) &&
+            (context.definition === first || context.self.action.actions.get(context.definition).state.eligible);
+    });
+    assert.deepEqual(inspected, [first, other, later]);
+    assert.equal(started[0].get(state), undefined);
+    assert.equal(started[1].get(state), undefined);
+    assert.equal(started[2].get(state).lifecycle, "ACTIVE");
+    assert.equal(started[3].get(state), undefined);
+    assert.equal(restarted.get(state).lifecycle, "ACTIVE");
+    assert.equal(added.get(state).lifecycle, "ACTIVE");
+});
+
+test("action restriction observes the declared Definition before startup and after preparation", () => {
+    const marker = Symbol("restricted");
+    const program = {
+        id: "classified", tags: [marker], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        initialize: state => ({ state, value: { prepared: false } }),
+        prepare(state, _source, self) {
+            return { state: actions.setState(state, actions.ref(self), { prepared: true }), value: {} };
+        },
+        onTick: state => state,
+    };
+    const definition = {
+        id: "actor", hooks: Hooks.empty(), action: actionCapability(program),
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const host = units.ref(get(state, 0));
+    const reference = actions.ref(host.get(state).action.actions.get(program));
+    const observations = [];
+    state = update(state, host, actions.setRestriction({
+        id: "metadata-gate", group: null,
+        value: {
+            allows(current, context) {
+                assert.equal(context.self, host.get(current));
+                assert.equal(context.definition, program);
+                assert.ok(context.definition.tags.includes(marker));
+                const prepared = context.self.action.actions.get(context.definition).state.prepared;
+                observations.push(prepared);
+                return !prepared;
+            },
+        },
+    }));
+    const result = actions.start(state, reference);
+    assert.deepEqual(observations, [false, true]);
+    assert.equal(result.value, null);
+    assert.equal(reference.get(result.state).state.prepared, true);
+});
+
 test("attribute changes preserve independent attack cooldown progress and leave fixed cooldowns untouched", () => {
     const first = {
-        id: "first", applyWay: "NONE", period: { type: "ATTACK_SPEED" },
+        id: "first", tags: [], applyWay: "NONE", period: { type: "ATTACK_SPEED" },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: (state, source, self) => actions.finish(state, actions.ref(self)),
@@ -176,6 +278,7 @@ test("attribute changes preserve independent attack cooldown progress and leave 
 test("interrupted attack, successful release, and damage output are separate business stages", () => {
     const program = attack({
         id: "attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "FIXED", ticks: 10 },
         timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
         applyWay: "MELEE",
@@ -258,6 +361,7 @@ test("Combat advances an instantaneous action once per Tick and skips selection 
     let selections = 0;
     const program = {
         id: "instant",
+        tags: [],
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: { completed: 0 } }),

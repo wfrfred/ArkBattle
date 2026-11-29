@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
@@ -29,6 +30,7 @@ function action(parameters: Parameters) {
 
     return createWithState<Sequence, object, Chestnut>({
         id: "normal-heal",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         initialize: (state) => ({ state, value: { last: null, activation: null } }),

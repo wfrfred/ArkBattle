@@ -2,7 +2,7 @@ import { appendEvents, type State as BattleState } from "../../../../../core/bat
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { forHost } from "../../../../../core/effect/index.js";
-import { bind } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/control.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
@@ -56,6 +56,7 @@ interface Charging {
 function chargeAction(parameters: Parameters): actions.Definition<Charge, Charging, Indigo> {
     return {
         id: "indigo/charge",
+        tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({ state: battle, value: { energy: 0 } }),
@@ -149,6 +150,7 @@ export function create(parameters: Parameters) {
     const charge = chargeAction(parameters);
     const attack = createAttack<Indigo>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: (battle, host) => attackTiming(host.get(battle)?.skill.activation != null, false),

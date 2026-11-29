@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -17,6 +18,7 @@ export function create(parameters: Parameters, counter: boolean): Attack<object,
 
     return createWithState<object, Punch, Jackie>({
         id: counter ? "strike-back" : "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

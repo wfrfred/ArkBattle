@@ -1,5 +1,5 @@
-import { attribute, vitality as vitalityDefinition } from "../helpers/attribute.js";
 // Contract: [terrain](../../docs/architecture/terrain.md).
+import { attribute, vitality as vitalityDefinition } from "../helpers/attribute.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { calculateOffset } from "../../dist/core/battle/blocking/index.js";
@@ -43,7 +43,7 @@ const combat = {
     vitality: vitalityDefinition(1000),
     offense: { attack: attribute(100) },
     action: { ...actionCapability({
-        id: "primary", applyWay: "NONE", period: { type: "ATTACK_SPEED" },
+        id: "primary", tags: [], applyWay: "NONE", period: { type: "ATTACK_SPEED" },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: null }),
         onTick: (state, source, self) => finish(state, executionRef(self)),

@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -16,6 +17,7 @@ export function createIgnition(parameters: Parameters, ignition: Ignition) {
     const projectile = createProjectile(ignition, parameters.penetration);
     const action: Attack<object, Shot, Eyjafjalla> = createWithState<object, Shot, Eyjafjalla>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: normalTiming,

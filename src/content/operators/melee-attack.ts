@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../core/effects/control.js";
 import { ref } from "../../core/unit/capability/action/index.js";
 import type { State as BattleState } from "../../core/battle/index.js";
 import type { Ref } from "../../core/common/ref.js";
@@ -13,6 +14,7 @@ export function createMeleeAttack(
 ) {
     return createAttack<Operator>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing,

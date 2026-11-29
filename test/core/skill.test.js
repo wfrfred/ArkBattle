@@ -1,4 +1,5 @@
 // Contract: [skill](../../docs/architecture/skill.md).
+import { ATTACK_BEHAVIOR } from "../../dist/core/effects/control.js";
 import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -412,7 +413,7 @@ test("AMMO samples its charged base before payment and applies capacity, consump
         },
     };
     const attack = createSkillAttack({
-        id: "last-shot", ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
+        id: "last-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
         select: (state, source) => ({ state, value: [source] }),
@@ -521,7 +522,7 @@ test("release consumption precedes notification and output, and exhaustion settl
         const observed = [];
         let execution;
         const attack = createSkillAttack({
-            id: "last-shot", ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
+            id: "last-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
             period: { type: "FIXED", ticks: 1 },
             timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
             select: (state, source) => ({ state, value: [source] }),

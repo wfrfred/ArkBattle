@@ -69,7 +69,7 @@ export function create(parameters: Parameters) {
                 const current = self.action.actions.get(attack);
                 if (
                     !hasTarget(battle, self, attackParameters.range) ||
-                    !allows(battle, { self, definitionId: attack.id }, self.action.restrictions)
+                    !allows(battle, { self, definition: attack }, self.action.restrictions)
                 ) {
                     if (current?.execution === null && current.state.inSession) {
                         battle = setActionState(battle, actionRef(current), { inSession: false });

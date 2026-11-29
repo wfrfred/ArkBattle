@@ -48,7 +48,7 @@ const bare = initialize(battle, {
 type Armed = Unit & Offense & Occupancy & Layer & Facing &
     actions.ActionCapability<Armed> & skills.SkillCapability<Armed>;
 const strike: actions.Definition<{ uses: number }, { hits: number }, Armed> = {
-    id: 'strike', applyWay: 'NONE', period: { type: 'FIXED', ticks: 10 },
+    id: 'strike', tags: [], applyWay: 'NONE', period: { type: 'FIXED', ticks: 10 },
     initialize: state => ({ state, value: { uses: 0 } }),
     prepare: (state, _source, self) => ({ state, value: { hits: self.state.uses + 1 } }),
     onTick(state, source, self, action) {
@@ -198,7 +198,7 @@ skills.activate(battle, skillRef, { requirement: 0 });
 
 // Definition shape controls policies that span multiple fields.
 const attackInput = {
-    id: 'timed', period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    id: 'timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     initialize: (state: State) => ({ state, value: { uses: 0 } }),
     prepare: (state: State) => ({ state, value: { hits: 0 } }),
     timing(_state, _source, self) {
@@ -214,6 +214,11 @@ const { applyWay: attackWay, output: attackOutput, ...attackBase } = attackInput
 attack({ ...attackBase, output: attackOutput });
 // @ts-expect-error attack definition requires an explicit output callback.
 attack({ ...attackBase, applyWay: attackWay });
+const { tags: _tags, ...untaggedAttack } = attackInput;
+// @ts-expect-error attack factories require an explicit behavior classification, even if empty.
+attack(untaggedAttack);
+// @ts-expect-error action tags are symbol identities, not names.
+attack({ ...attackInput, tags: ['ATTACK_BEHAVIOR'] });
 // @ts-expect-error a synchronous cooldown Change accepts static contribution values.
 actions.setSpeedContribution({ id: 'dynamic-speed', group: null, value: () => [] });
 declare const recoveryOnly: skills.RecoveryRestriction;

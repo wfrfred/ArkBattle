@@ -239,6 +239,7 @@ test("an ending ancestor freezes dependency edges before its active Action execu
     let businessCalls = 0;
     const program = {
         id: "channel",
+        tags: [],
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         initialize: (state) => ({ state, value: {} }),

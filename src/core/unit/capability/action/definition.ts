@@ -33,6 +33,7 @@ export interface Definition<
     H extends object = object,
 > {
     readonly id: Id;
+    readonly tags: readonly symbol[];
     readonly applyWay: ApplyWay;
     readonly period: Period;
     readonly initialize: (battle: BattleState) => Result<P>;

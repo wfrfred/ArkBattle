@@ -1,6 +1,7 @@
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";
 import type { Definition as ActionDefinition, Id as DefinitionId } from "./definition.js";
+import type { Action as ActionInstance } from "./action.js";
 import { Actions } from "./actions.js";
 import { initialize as initializeAction } from "./initialize.js";
 import type * as contribution from "../../../common/contribution.js";
@@ -21,7 +22,7 @@ export interface Definition<H extends object = never> {
 
 export interface RestrictionContext {
     readonly self: Unit & Action;
-    readonly definitionId: DefinitionId;
+    readonly definition: ActionInstance["definition"];
 }
 
 export type Restriction = BaseRestriction<RestrictionContext>;

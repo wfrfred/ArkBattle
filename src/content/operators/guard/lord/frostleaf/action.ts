@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { replaceIn } from "../../../../../core/common/object.js";
@@ -92,6 +93,7 @@ export function createAttack(parameters: Parameters) {
 
     return createWithState<object, Swing, Frostleaf>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "ALL",
         timing: ranged,

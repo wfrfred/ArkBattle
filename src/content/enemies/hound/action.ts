@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../core/effects/control.js";
 import { selectBlocker } from "../targeting.js";
 import * as output from "../../common/output.js";
 import {
@@ -16,6 +17,7 @@ export type Attack = BaseAttack<object, object, Host>;
 export function create(): Attack {
     return createAttack<Host>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {

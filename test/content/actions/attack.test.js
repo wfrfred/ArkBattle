@@ -1,5 +1,6 @@
-import { attribute, vitality } from "../../helpers/attribute.js";
 // Contract: [action](../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动).
+import { attribute, vitality } from "../../helpers/attribute.js";
+import { ATTACK_BEHAVIOR } from "../../../dist/core/effects/control.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
@@ -44,7 +45,7 @@ function output(state, source, self) {
 
 test("an attack turns once at its started program, before output, without turning again on release", () => {
     const program = create({
-        id: "facing-attack", period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 2, recoveryTicks: 1 },
+        id: "facing-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 2, recoveryTicks: 1 },
         applyWay: "MELEE", onStart: faceTarget, output,
         select: state => ({ state, value: [units.ref(get(state, 1))] }),
     });
@@ -82,7 +83,7 @@ test("attack selection state reaches prepare and the selected targets receive ou
     let observed;
     const selectTwo = (state, source) => select(state, source, 2);
     const action = createWithState({
-        id: "random-attack", period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },
+        id: "random-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },
         applyWay: "MELEE", select: selectTwo, output,
         initialize: state => ({ state, value: {} }),
         prepare(state) {
@@ -108,7 +109,7 @@ test("attack selection state reaches prepare and the selected targets receive ou
 
 test("an empty selection rejects the attack without losing selection state", () => {
     const action = createWithState({
-        id: "empty-attack", period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },
+        id: "empty-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },
         applyWay: "MELEE", output,
         select(state, source) {
             return { state: select(state, source).state, value: [] };
@@ -138,7 +139,7 @@ test("bound healing keeps its receivers when a later selection restriction would
     });
     let selected;
     const program = createWithState({
-        id: "bound-healing", period: { type: "FIXED", ticks: 1 }, timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 }, applyWay: "NONE", select: recipients,
+        id: "bound-healing", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 1 }, timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 }, applyWay: "NONE", select: recipients,
         initialize: state => ({ state, value: {} }),
         prepare(state) {
             return { state: effects.install(state, selected, healFree, effectInitial).state, value: {} };
@@ -183,7 +184,7 @@ test("bound healing keeps its receivers when a later selection restriction would
 
 function timedProgram(timing) {
     return create({
-        id: "timed-attack", period: { type: "ATTACK_SPEED" }, timing,
+        id: "timed-attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" }, timing,
         applyWay: "MELEE", select, output,
     });
 }

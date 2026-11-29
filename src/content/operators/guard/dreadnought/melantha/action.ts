@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../targeting.js";
 import * as output from "../../../../common/output.js";
 import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
@@ -41,6 +42,7 @@ export function hasTarget(
 export function create({ range }: AttackParameters): Attack<State, object, Host> {
     return createWithState<State, object, Host>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         initialize: (battle) => ({ state: battle, value: { inSession: false } }),
         prepare: (battle) => ({ state: battle, value: {} }),
         timing: (_battle, _host, self) =>

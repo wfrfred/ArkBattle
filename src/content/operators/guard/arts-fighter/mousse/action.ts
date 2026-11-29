@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import { createRng } from "../../../../../core/common/rng.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { ref } from "../../../../../core/common/ref.js";
@@ -38,6 +39,7 @@ export function create({ skill, range, doubleChance }: Parameters) {
 
     return createWithState<object, Swing, Mousse>({
         id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: normalTiming,

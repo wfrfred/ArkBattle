@@ -1,3 +1,4 @@
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -37,6 +38,7 @@ export function createAction(parameters: Parameters, skill: Volcano) {
 
     return createWithState<object, { readonly volley: readonly Ref<Unit>[] }, Eyjafjalla>({
         id: "eyjafjalla/volcano",
+        tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         initialize: (state) => ({ state, value: {} }),

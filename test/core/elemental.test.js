@@ -14,7 +14,7 @@ import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as locomotion from "../../dist/core/unit/capability/locomotion/index.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
-import { silence, blockSpRecovery } from "../../dist/core/effects/control.js";
+import { blockSkillActivation, blockSpRecovery, isSilenced } from "../../dist/core/effects/control.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { elementHealing } from "../../dist/core/battle/targeting/index.js";
 import { hasTargetable } from "../../dist/core/unit/capability/targetable/capability.js";
@@ -101,7 +101,8 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
     const hp = get(state, 0).vitality.health.hp;
     const damageEvents = state.events.filter(event => event.type === "DAMAGE");
     assert.equal(damageEvents.length, 1);
-    assert.equal(effects.forHost(state, units.ref(get(state, 0))).some(effect => effect.definition === silence), true);
+    assert.equal(effects.forHost(state, target).some(effect => effect.definition === blockSkillActivation), true);
+    assert.equal(isSilenced(state, target), false);
     state = update(state, target, elemental.setContribution("maxEp", {
         id: "capacity", group: null, value: [modifier({ addition: 1000 })],
     }));
@@ -117,7 +118,7 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
     assert.equal(elemental.getCurrentBurst(state, burst), undefined);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(2000));
     assert.equal(effects.forHost(state, units.ref(get(state, 0))).some(effect =>
-        effect.definition === silence || effect.definition === blockSpRecovery), false);
+        effect.definition === blockSkillActivation || effect.definition === blockSpRecovery), false);
     assert.equal(get(state, 0).vitality.health.hp, hp);
     assert.deepEqual(state.events.filter(event => event.type === "DAMAGE"), damageEvents);
     assert.equal(healed, 0);
