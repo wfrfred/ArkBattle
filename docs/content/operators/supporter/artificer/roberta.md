@@ -1,0 +1,19 @@
+# 罗比菈塔（Roberta）
+
+## 支持范围
+
+- `char_484_robrta`：工匠普攻、技能1和技能2、天赋及 CRA-X（`uniequip_002_robrta` 三阶段）；合法精英、等级、潜能、信赖和技能等级由原表校验。
+- 专属召唤物 `token_10018_robrta_mach`：独立部署卡、造型仪的在场状态及离场清理。
+
+## 关键机制与依据
+
+- 原表 `skchr_robrta_1` 提供攻击、防御的直接乘算；`skchr_robrta_2` 期间停攻、防御提升、阻挡数增加，正常结束补充一台造型仪。[PRTS](https://prts.wiki/w/罗比菈塔)。
+- 默认模型近战 Prefab（`charpack/char_484_robrta.ab`，MeleeAttack 36698549477150633）播放 Attack；`chararts/char_484_robrta.ab` DefaultSkin Attack 46 帧、OnAttack 15 帧、最大缩放 1。
+- 部署罗比菈塔时设置造型仪库存，撤退或死亡后清理全部关联造型仪；装置部署不占部署人数、费用固定、DEFAULT 卡政策，从部署开始冷却。模组增加持有上限、减少费用两点，不增加初始库存或场上上限；二、三级替换原表标记 `isToken` 的召唤物天赋。[原表](../../../../architecture/data.md#干员静态资料) · [PRTS 造型仪](https://prts.wiki/w/全自动造型仪)。
+- `btl_pfb_tokens_0.ab` Token 1757915464240851100 的部署配置为全部位、普通占用、需指定朝向；目标判定器 TargetRootTileValidator 要求目标根格可近战部署、同阵营、默认受选类别；PRTS 天赋备注限定友方干员或召唤物。造型仪按原表 TOKEN 声明为 SUMMON，独立的受选类别是 DEVICE；使用无敌和禁疗目标规则。
+- [在场召唤物证据](../../../../research/evidence/stronghold-opening-summon-effects-20261122/README.md)：`robrta_mach_t` 抵挡伤害后消耗来源层数，`robrta_mach_t[def]` 为独立防御效果；护盾高优先级，不因目标变化刷新次数。各造型仪独立计数，防御按同组竞争不叠加。
+
+## 取舍与未核实项
+
+- 造型仪使用现有 Effect 作用域和标准共享护盾；同一持有者卡的装置卡在持有者离场时清空并禁止部署，再入场恢复初始库存。暂不模拟 UI 中装置卡隐藏，预置持有者按 Unit Ref 区分。
+- 目标接触以部署格、朝向和每 Tick 重检表达；不模拟不同皮肤的表现、选择器视觉范围及亚帧碰撞，未指定朝向沿用默认右向。S2 的失去视野落实为停止其唯一攻击行动；按原生 `switch_mode_restart_fsm` 取消旧攻击并重置间隔，补充库存来自 `BuffAfterSkill → trigger_charge_token`。

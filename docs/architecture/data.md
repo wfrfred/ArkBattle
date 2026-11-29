@@ -54,6 +54,8 @@ Content 的 `common/actions/timing.ts` 中 `fromFrames` 接收明确的作者帧
 
 常规养成按配置读取所选精英阶段、已获得的潜能、信赖、所选技能等级及模组阶段。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
 
+常规天赋选择默认只应用非召唤物模组部件；解析专属召唤物的天赋时，调用方可以显式选择 `isToken` 部件，以持有者精英阶段、等级和潜能选候选，不将干员本体的属性或模组属性直接赋给召唤物。罗比菈塔造型仪即分别读取本体和召唤物的成长与天赋。
+
 ## 敌人静态资料
 
 具体敌人的 `resolve(configuration, raw)` 接收按关卡 ID 找到的敌人数据库条目。`data/enemy-database.ts` 提供 `selectEnemyLayers` 与 `mergeDefinedFields`：标有 `m_defined` 的字段和属性按等级 0、指定等级、关卡覆写的顺序合并；选择结果的 `layers` 保留完整原始层，包括 `skills`、`talentBlackboard` 和 `spData`，由需要这些数据的内容读取。内容解析器复用[普通战斗属性和出生事实的读取](../../src/content/enemies/parameters.ts)，分别提供其 `create(parameters)` 所需参数和出生配置所需的 `notCountInTotal`、`lifePointLoss`、`delayToBornTicks`。[原始敌人资料](../../src/data/enemy-database.ts) · [猎狗参数](../../src/content/enemies/hound/parameters.ts) · [弩手参数](../../src/content/enemies/crossbowman/parameters.ts)

@@ -490,10 +490,14 @@ function readTalent(candidate: JsonObject): Talent {
     };
 }
 
-function ordinaryPart(value: unknown, target: "TRAIT" | "TALENT"): JsonObject | undefined {
+function ordinaryPart(
+    value: unknown,
+    target: "TRAIT" | "TALENT",
+    token = false,
+): JsonObject | undefined {
     const part = record(value, "module part");
 
-    return part.isToken === true ||
+    return (part.isToken === true) !== token ||
         part.validInGameTag != null ||
         part.validInMapTag != null ||
         (part.target !== target && part.target !== `${target}_DATA_ONLY`)
@@ -505,6 +509,7 @@ export function selectTalents(
     character: JsonObject,
     configuration: Configuration,
     module: ModuleStage | null,
+    token = false,
 ): readonly Talent[] {
     const slots =
         character.talents === null ? [] : denseArray(character.talents, "operator talents");
@@ -513,7 +518,7 @@ export function selectTalents(
     );
 
     for (const value of module?.parts ?? []) {
-        const part = ordinaryPart(value, "TALENT");
+        const part = ordinaryPart(value, "TALENT", token);
         if (part === undefined) {
             continue;
         }
