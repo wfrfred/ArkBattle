@@ -47,9 +47,12 @@ const roster = [
     ["char_127_estell", 0],
     ["char_185_frncat", 0],
     ["char_199_yak", 0],
+    ["char_469_indigo", 1],
     ["char_328_cammou", 1],
     ["char_347_jaksel", 0],
+    ["char_193_frostl", 0],
     ["char_4041_chnut", 1],
+    ["char_183_skgoat", 1],
 ];
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
 function assemble(configuration) {
@@ -60,7 +63,7 @@ function assemble(configuration) {
     });
 }
 
-test("standard operators deploy with both skills and each normal module stage", () => {
+test("nine standard operators deploy with both skills and each normal module stage", () => {
     for (const skillIndex of [0, 1]) {
         for (const stage of [0, 1, 2, 3]) {
             const entries = roster.map(([id]) => {

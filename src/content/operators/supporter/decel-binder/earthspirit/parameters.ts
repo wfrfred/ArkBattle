@@ -1,0 +1,50 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
+import type { Tables } from "../../../../../data/tables.js";
+import type { Configuration, SkillSelection } from "../../../configuration.js";
+import { resolveStandard, value } from "../../../standard.js";
+
+export const operatorId = "char_183_skgoat";
+
+export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
+    const { attributes, groupTags, range, talents, trait, skill } = resolveStandard(
+        operatorId,
+        configuration,
+        tables,
+        ["uniequip_002_skgoat"],
+    );
+    const extension = talents[0] ? value(talents[0].blackboard, "sluggish") : 0;
+    const slow = value(trait, "sluggish");
+    const base = { attributes, groupTags, range, slowTicks: secondsToTicks(slow + extension) };
+    const { id, level } = skill;
+    const common = {
+        id,
+        sp: level.sp,
+        cost: level.cost,
+        trigger: level.trigger,
+        durationTicks: secondsToTicks(level.duration),
+    };
+    if (id === "skcom_atk_up[2]") {
+        return {
+            ...base,
+            skill: {
+                ...common,
+                type: "ATTACK_UP" as const,
+                attackBonus: value(level.blackboard, "atk"),
+            },
+        };
+    }
+    if (id !== "skchr_skgoat_2") {
+        throw new TypeError("unknown Earthspirit skill");
+    }
+
+    return {
+        ...base,
+        skill: {
+            ...common,
+            type: "QUICKSAND" as const,
+            interval: secondsToTicks(value(level.blackboard, "interval")),
+        },
+    };
+}
+
+export type Parameters = ReturnType<typeof resolve>;

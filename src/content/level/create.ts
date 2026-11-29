@@ -37,12 +37,18 @@ import * as mousse from "../operators/guard/arts-fighter/mousse/parameters.js";
 import { create as createMousse } from "../operators/guard/arts-fighter/mousse/unit.js";
 import * as matterhorn from "../operators/defender/protector/matterhorn/parameters.js";
 import { create as createMatterhorn } from "../operators/defender/protector/matterhorn/unit.js";
+import * as indigo from "../operators/caster/mystic-caster/indigo/parameters.js";
+import { create as createIndigo } from "../operators/caster/mystic-caster/indigo/unit.js";
 import * as click from "../operators/caster/mech-accord-caster/click/parameters.js";
 import { create as createClick } from "../operators/caster/mech-accord-caster/click/unit.js";
 import * as jackie from "../operators/guard/fighter/jackie/parameters.js";
 import { create as createJackie } from "../operators/guard/fighter/jackie/unit.js";
+import * as frostleaf from "../operators/guard/lord/frostleaf/parameters.js";
+import { create as createFrostleaf } from "../operators/guard/lord/frostleaf/unit.js";
 import * as chestnut from "../operators/medic/wandering-medic/chestnut/parameters.js";
 import { create as createChestnut } from "../operators/medic/wandering-medic/chestnut/unit.js";
+import * as earthspirit from "../operators/supporter/decel-binder/earthspirit/parameters.js";
+import { create as createEarthspirit } from "../operators/supporter/decel-binder/earthspirit/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -156,14 +162,23 @@ function createRoster(
             case matterhorn.operatorId:
                 return card(matterhorn.resolve, createMatterhorn, "MELEE");
 
+            case indigo.operatorId:
+                return card(indigo.resolve, createIndigo, "RANGED");
+
             case click.operatorId:
                 return card(click.resolve, createClick, "RANGED");
 
             case jackie.operatorId:
                 return card(jackie.resolve, createJackie, "MELEE");
 
+            case frostleaf.operatorId:
+                return card(frostleaf.resolve, createFrostleaf, "MELEE");
+
             case chestnut.operatorId:
                 return card(chestnut.resolve, createChestnut, "RANGED");
+
+            case earthspirit.operatorId:
+                return card(earthspirit.resolve, createEarthspirit, "RANGED");
 
             case melanthaParameters.operatorId: {
                 const parameters = melanthaParameters.resolve(configuration, tables);
