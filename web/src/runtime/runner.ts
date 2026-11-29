@@ -1,4 +1,6 @@
 import { step, type Command, type State as BattleState } from "@arkbattle/core/battle/index.js";
+import { canDeploy } from "@arkbattle/core/battle/deployment/deck/card/index.js";
+import { canRetreat } from "@arkbattle/core/unit/capability/deployable/index.js";
 import { TICKS_PER_SECOND } from "@arkbattle/core/tick.js";
 
 export type PlaybackSpeed = 0.5 | 1 | 2;
@@ -26,6 +28,7 @@ export class BattleRunner {
     private accumulatorSeconds = 0;
     private paused = false;
     private speed: PlaybackSpeed = 1;
+    private timeScale = 1;
     private revision = 0;
 
     constructor(initialState: BattleState) {
@@ -86,12 +89,31 @@ export class BattleRunner {
         this.speed = speed;
     }
 
-    enqueue(command: Command): void {
-        if (this.cursor < this.history.length - 1) {
-            this.history = this.history.slice(0, this.cursor + 1);
+    setTimeScale(scale: number): void {
+        this.timeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+    }
+
+    enqueue(command: Command): boolean {
+        const current = this.currentState();
+        if (
+            command.type === "DEPLOY_UNIT" &&
+            !canDeploy(current, {
+                card: command.ref,
+                tilePosition: command.tilePosition,
+                direction: command.direction,
+                quote: null,
+                restrictions: [],
+            })
+        ) {
+            return false;
+        }
+        if (command.type === "RETREAT_UNIT" && !canRetreat(current, command.ref)) {
+            return false;
         }
 
         this.pendingCommands.push(command);
+
+        return true;
     }
 
     stepOnce(): BattleState {
@@ -121,7 +143,7 @@ export class BattleRunner {
         }
 
         const clampedDelta = Math.min(0.1, Math.max(0, deltaSeconds));
-        this.accumulatorSeconds += clampedDelta * this.speed;
+        this.accumulatorSeconds += clampedDelta * this.speed * this.timeScale;
 
         const stepped: BattleState[] = [];
 

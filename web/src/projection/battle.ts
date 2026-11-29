@@ -8,9 +8,11 @@ import { hasSkill } from "@arkbattle/core/unit/capability/skill/index.js";
 import {
     currentType as currentElementType,
     damageRatio as elementalDamageRatio,
+    getCurrentBurst,
     hasElemental,
     resolveMaxEp,
 } from "@arkbattle/core/unit/capability/elemental/index.js";
+import { usedCapacity } from "@arkbattle/core/battle/blocking/index.js";
 import { blocker } from "@arkbattle/core/unit/capability/blocking/index.js";
 import { hasOccupancy } from "@arkbattle/core/unit/capability/occupancy/index.js";
 import { hasFacing } from "@arkbattle/core/unit/capability/facing/index.js";
@@ -192,8 +194,12 @@ export function projectBattleSnapshot(
         if (hasElemental(unit)) {
             const maxEp = resolveMaxEp(battle, unit);
             const ratio = elementalDamageRatio(unit, maxEp);
-            const type = currentElementType(unit, maxEp) ?? null;
-            const bursting = unit.elemental.burst !== null;
+            const burst =
+                unit.elemental.burst === null
+                    ? undefined
+                    : getCurrentBurst(battle, unit.elemental.burst);
+            const bursting = burst !== undefined;
+            const type = bursting ? burst.state.type : (currentElementType(unit, maxEp) ?? null);
             if (ratio > 0 || bursting) {
                 ep = { ratio, type, bursting };
             }
@@ -201,10 +207,7 @@ export function projectBattleSnapshot(
 
         const block = blocker.hasBlocker(unit)
             ? {
-                  current: unit.blocker.relations.reduce(
-                      (sum, rel) => sum + (rel.blocked.get(battle)?.definition.blockable.volume ?? 0),
-                      0,
-                  ),
+                  current: usedCapacity(battle, unitRef(unit)),
                   capacity: blocker.resolveCapacity(unit.definition.blocker, unit.blocker),
               }
             : null;

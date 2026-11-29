@@ -19,6 +19,12 @@ export function extractSceneEvents(battle: BattleState): readonly SceneEvent[] {
         positions.set(unit.ref.id, unit.position);
     }
 
+    for (const event of battle.events) {
+        if (event.type === "UNIT_REMOVED" && !positions.has(event.unitId)) {
+            positions.set(event.unitId, event.unit.position);
+        }
+    }
+
     const result: SceneEvent[] = [];
 
     for (const event of battle.events) {
