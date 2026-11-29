@@ -52,6 +52,7 @@
 | [Hook · 派发与生命周期](hook.md#派发与生命周期) | [本轮固定候选及优先级，删除跳过、替换读最新、平级稳定，嵌套独立采样](../../test/core/hook.test.js#L26)<br>[全局 entered 在单位登记后施加规则，本地 entered 读到实际已落地的外部效果](../../test/core/hook.test.js#L83)<br>[全局 entered 同步结束宿主时，剩余全局及本地入场程序都停止](../../test/core/hook.test.js#L125)<br>[removing 已发布 ENDING 并先于依赖收尾，removed 使用注销前最新登记和原历史载荷，本地结束后全局才通知](../../test/core/hook.test.js#L151)<br>[Skill 和 Burst 的结束通知仍能在宿主 ENDING 时读取已清空的激活和爆发](../../test/core/lifetime.test.js#L19) |
 | [Lifetime · 请求与 Prepare](lifetime.md#请求与-prepare) | [上游宿主 ENDING 时冻结间接依赖边，即使中间 Action Execution 仍是 ACTIVE](../../test/core/lifetime.test.js#L220) |
 | [Lifetime · Finalize 与完成边界](lifetime.md#finalize-与完成边界) | [反向绑定拒绝闭环，依赖者以自身结束输入先完成，重复请求保留首次输入，提前解绑让 Effect 继续随宿主存活](../../test/core/lifetime.test.js#L64) |
+| [Lifetime · 状态归属与关系权威](lifetime.md#状态归属与关系权威)、[Finalize 与完成边界](lifetime.md#finalize-与完成边界) | [动态绑定仍按登记序深度传播；收尾按请求接受序选择当前可完成节点](../../test/core/lifetime.test.js#L346)<br>[Prepare 重入保留首次请求顺序与原因](../../test/core/lifetime.test.js#L375)<br>[Finalize 重入在回调返回前保留节点和边，返回后重新选择最早可收尾请求](../../test/core/lifetime.test.js#L403) |
 | [Lifetime · 析构后执行操作](lifetime.md#析构后执行操作) | [结算之外延后操作立即产生其业务结果](../../test/core/lifetime.test.js#L139)<br>[析构队列按登记顺序读取最新状态，嵌套析构完成而新增任务不能抢先](../../test/core/lifetime.test.js#L148) |
 
 ## Action、Skill 与 Effect

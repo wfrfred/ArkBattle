@@ -6,6 +6,8 @@
 
 第一项算法优化见[Effect 宿主索引对照](effect-host-index.md)。
 
+Lifetime 的双向依赖与结束顺序优化见[Lifetime 索引对照](lifetime-index.md)。
+
 底层集合的独立选型实验见[持久化集合](collections/README.md)。
 
 ```sh

@@ -24,13 +24,13 @@ Unit 以 `End` 请求结束。Lifetime 固定 `initial` 与 `End`，Unit 据此�
 
 ## 状态归属与关系权威
 
-`BattleState.lifetime` 保存一张由 `nodes` 表示的 DAG、延后队列 `deferred` 和队列执行状态 `flushing`。节点保存直接依赖的 Ref，以及必填的 `ending` 字段（尚未结束时为 null）。实例身份由 Map 的键表达，配置与实例数据仍存放在所属领域。Prepare 和 Finalize 都使用首次请求时的 `initial.config`。
+`BattleState.lifetime` 保存一张由 `nodes` 表示的 DAG、按接受顺序排列的待结束 Ref 列表 `endings`、延后队列 `deferred` 和队列执行状态 `flushing`。节点保存直接依赖 `dependencies`、按节点登记顺序排列的直接依赖者 `dependents`，以及必填的 `ending` 字段（尚未结束时为 null）。`nodes` 的遍历顺序始终是节点登记顺序；请求结束不重排节点。`endings` 恰好包含已接受请求、尚未完成 Finalize 的节点。实例身份由 Map 的键表达，配置与实例数据仍存放在所属领域。Prepare 和 Finalize 都使用首次请求时的 `initial.config`。
 
-领域在实例写入存储后、执行入场业务前通过 `register(battle, reference, scopes)` 登记节点，即使该节点没有依赖。Lifetime 在节点的整个 Finalize 返回后移除节点及其依赖边。领域存储已注销、通知仍在执行时，图中的节点依旧有效地约束上游的收尾顺序。
+领域在实例写入存储后、执行入场业务前通过 `register(battle, reference, scopes)` 登记节点，即使该节点没有依赖。登记新节点、动态绑定和解绑同时更新边的两端；新登记的节点追加到对应依赖目标的 `dependents`，动态 `bind` 按 `nodes` 的登记顺序确定位置。Lifetime 在节点的整个 Finalize 返回后同时移除节点、其 `endings` 登记及关联反向边。领域存储已注销、通知仍在执行时，图中的节点依旧有效地约束上游的收尾顺序。
 
 ## 请求与 Prepare
 
-首次有效请求将 `initial` 和 `end` 固定到节点，调用其 Prepare 发布领域的 `ENDING` 并执行前置清理。Prepare 返回后，Lifetime 依次请求尚未开始结束的直接依赖者，顺序采用节点的登记顺序。Prepare 可以主动请求另一实例结束，重复请求沿用已经接受的快照与结束输入。
+首次有效请求将 `initial` 和 `end` 固定到节点，并同时将 Ref 追加到 `endings`，随后调用其 Prepare 发布领域的 `ENDING` 并执行前置清理。Prepare 返回后，从最新节点固定 `dependents` 候选，按节点登记顺序依次对尚未开始结束的直接依赖者同步递归请求。Prepare 可以主动请求另一实例结束，重复请求沿用已经接受的快照与结束输入。
 
 Unit 在 Prepare 阶段派发 `removing`，早于自动请求依赖者结束。Effect 在 Prepare 撤销持续输出，DEFAULT 组另按宿主资格协调候补。副作用或通知需要看到的领域结束状态在对应 Prepare 的开始发布。 [Hook 顺序](hook.md)
 
@@ -38,7 +38,7 @@ Unit 在 Prepare 阶段派发 `removing`，早于自动请求依赖者结束。E
 
 最外层结束请求同步完成 Prepare、递归请求及拓扑收尾。已有结算时，嵌套结束只执行请求部分。首次嵌套请求返回时自身 Prepare 已完成，实例仍可能可查询、占格或占槽。
 
-Finalize 以最新 DAG 为准。直接依赖者全部完成后，节点才可收尾。同一时点有多个节点可收尾时，优先处理先接受结束请求的节点。节点及依赖边保留到其 Finalize 完整返回，领域注销或事件写入仍处在这一边界内。若仍有结束请求但找不到可收尾的节点，结算报错。异常按[不可变状态规则](functional-core.md)传播。
+Finalize 从最新 `endings` 开头选择首个 `dependents` 为空的节点。同一时点有多个节点可收尾时，优先处理先接受结束请求的节点。节点、结束登记及依赖边保留到其 Finalize 完整返回，领域注销或事件写入仍处在这一边界内。每次完成后根据回调返回的最新 State 注销关系，再从最新 `endings` 开头重新选择。若仍有结束请求但找不到可收尾的节点，结算报错。异常按[不可变状态规则](functional-core.md)传播。
 
 ## 可观察顺序与领域责任
 

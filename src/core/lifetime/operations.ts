@@ -1,7 +1,7 @@
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "../common/object.js";
 import type { State as BattleState, Result } from "../battle/state.js";
-import { isAvailable, type Config, type Lifetime, type Node } from "./lifetime.js";
+import { isAvailable, type Config, type Lifetime, type Node, type Settlement } from "./lifetime.js";
 
 export function register(
     battle: BattleState,
@@ -21,11 +21,15 @@ export function register(
         throw new TypeError("lifetime dependencies must be available");
     }
 
-    return replaceIn(
-        battle,
-        ["lifetime", "nodes"],
-        new Map(nodes).set(ref, { dependencies, ending: null }),
-    );
+    const next = new Map(nodes);
+    next.set(ref, { dependencies, dependents: [], ending: null });
+
+    for (const dependency of dependencies) {
+        const parent = next.get(dependency)!;
+        next.set(dependency, { ...parent, dependents: [...parent.dependents, ref] });
+    }
+
+    return replaceIn(battle, ["lifetime", "nodes"], next);
 }
 
 export function bind(
@@ -51,10 +55,15 @@ export function bind(
         throw new TypeError("lifetime dependencies cannot form a cycle");
     }
 
-    const next = new Map(nodes).set(ref, {
+    const parent = nodes.get(dependency)!;
+    const members = new Set([...parent.dependents, ref]);
+    const dependents = [...nodes.keys()].filter((entry) => members.has(entry));
+    const next = new Map(nodes);
+    next.set(ref, {
         ...node,
         dependencies: [...node.dependencies, dependency],
     });
+    next.set(dependency, { ...parent, dependents });
 
     return { state: replaceIn(battle, ["lifetime", "nodes"], next), value: true };
 }
@@ -72,13 +81,19 @@ export function unbind(
     const node = nodes.get(ref)!;
     const dependencies = node.dependencies.filter((entry) => entry !== dependency);
 
-    return dependencies.length === node.dependencies.length
-        ? battle
-        : replaceIn(
-              battle,
-              ["lifetime", "nodes"],
-              new Map(nodes).set(ref, { ...node, dependencies }),
-          );
+    if (dependencies.length === node.dependencies.length) {
+        return battle;
+    }
+
+    const parent = nodes.get(dependency)!;
+    const next = new Map(nodes);
+    next.set(ref, { ...node, dependencies });
+    next.set(dependency, {
+        ...parent,
+        dependents: parent.dependents.filter((entry) => entry !== ref),
+    });
+
+    return replaceIn(battle, ["lifetime", "nodes"], next);
 }
 
 function wouldCycle(
@@ -104,7 +119,7 @@ function wouldCycle(
 }
 
 function settling(battle: BattleState): boolean {
-    return [...battle.lifetime.nodes.values()].some((node) => node.ending !== null);
+    return battle.lifetime.endings.length > 0;
 }
 
 export function end<T extends Lifetime, E>(
@@ -130,13 +145,18 @@ function request(battle: BattleState, reference: Ref<Lifetime>, end: unknown): B
 
     const initial = reference.get(battle)!;
     const nodes = new Map(battle.lifetime.nodes);
-    nodes.delete(reference);
     nodes.set(reference, { ...node, ending: { initial, end } });
-    battle = replaceIn(battle, ["lifetime", "nodes"], nodes);
+    battle = replaceIn(battle, ["lifetime"], {
+        ...battle.lifetime,
+        nodes,
+        endings: [...battle.lifetime.endings, reference],
+    });
     battle = configOf(initial).end.prepare(battle, reference, initial, end);
 
-    for (const [childKey, child] of battle.lifetime.nodes) {
-        if (child.ending === null && child.dependencies.includes(reference)) {
+    const dependents = battle.lifetime.nodes.get(reference)!.dependents;
+
+    for (const childKey of dependents) {
+        if (battle.lifetime.nodes.get(childKey)?.ending === null) {
             const dependent = childKey.get(battle)!;
             battle = request(battle, childKey, configOf(dependent).end.dependencyEnd);
         }
@@ -146,32 +166,39 @@ function request(battle: BattleState, reference: Ref<Lifetime>, end: unknown): B
 }
 
 function drain(battle: BattleState): BattleState {
-    while (true) {
-        const nodes = [...battle.lifetime.nodes];
-        const ending = nodes.filter(([, node]) => node.ending !== null);
-        if (ending.length === 0) {
-            return battle;
-        }
-
-        const waiting = new Set(nodes.flatMap(([, node]) => node.dependencies));
-        const ready = ending.find(([identity]) => !waiting.has(identity));
+    while (battle.lifetime.endings.length > 0) {
+        const ready = battle.lifetime.endings.find(
+            (identity) => battle.lifetime.nodes.get(identity)!.dependents.length === 0,
+        );
         if (ready === undefined) {
             throw new Error("lifetime endings have no ready node");
         }
 
-        const [identity, node] = ready;
-        const { initial, end } = node.ending!;
-        battle = configOf(initial).end.finalize(battle, identity, initial, end);
+        const { initial, end } = battle.lifetime.nodes.get(ready)!.ending!;
+        battle = configOf(initial).end.finalize(battle, ready, initial, end);
         const next = new Map(battle.lifetime.nodes);
-        next.delete(identity);
-        battle = replaceIn(battle, ["lifetime", "nodes"], next);
+        const node = next.get(ready)!;
+
+        for (const dependency of node.dependencies) {
+            const parent = next.get(dependency)!;
+            next.set(dependency, {
+                ...parent,
+                dependents: parent.dependents.filter((entry) => entry !== ready),
+            });
+        }
+
+        next.delete(ready);
+        battle = replaceIn(battle, ["lifetime"], {
+            ...battle.lifetime,
+            nodes: next,
+            endings: battle.lifetime.endings.filter((entry) => entry !== ready),
+        });
     }
+
+    return battle;
 }
 
-export function defer(
-    battle: BattleState,
-    operation: (battle: BattleState) => BattleState,
-): BattleState {
+export function defer(battle: BattleState, operation: Settlement): BattleState {
     if (settling(battle) || battle.lifetime.flushing) {
         return replaceIn(
             battle,

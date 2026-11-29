@@ -316,3 +316,124 @@ test("an ending ancestor freezes dependency edges before its active Action execu
     );
     assert.equal(execution.get(after), undefined);
 });
+
+function trackedLifetime(state, id, calls, scopes = [], callbacks = {}) {
+    return effects.install(state, null, {
+        id,
+        group: null,
+        initialize: () => ({}),
+        onDisable(current, self) {
+            const ref = effects.ref(self);
+            assert.ok(current.lifetime.nodes.get(ref).ending);
+            assert.ok(current.lifetime.endings.includes(ref));
+            calls.push(`prepare ${id}`);
+            return callbacks.prepare?.(current, self) ?? current;
+        },
+        onEnd(current, self, reason) {
+            const ref = effects.ref(self);
+            const node = current.lifetime.nodes.get(ref);
+            assert.ok(node.ending);
+            assert.ok(current.lifetime.endings.includes(ref));
+            for (const dependency of node.dependencies) {
+                assert.ok(current.lifetime.nodes.get(dependency).dependents.includes(ref));
+            }
+            calls.push(`finalize ${id}`);
+            return callbacks.finalize?.(current, self, reason) ?? current;
+        },
+    }, { ...effectInitial, scopes });
+}
+
+test("dynamic bind preserves registration order for depth-first requests and topology-aware finalization", () => {
+    const calls = [];
+    const a = trackedLifetime(battle(), "A", calls);
+    const b = trackedLifetime(a.state, "B", calls);
+    const c = trackedLifetime(b.state, "C", calls, [a.value]);
+    const d = trackedLifetime(c.state, "D", calls, [b.value]);
+    const before = d.state;
+    const bound = lifetimes.bind(before, b.value, a.value);
+    assert.equal(bound.value, true);
+    assert.equal(lifetimes.bind(bound.state, b.value, a.value).state, bound.state);
+    const detached = lifetimes.unbind(bound.state, b.value, a.value);
+    assert.deepEqual(detached.lifetime.nodes.get(a.value).dependents, [c.value]);
+    const rebound = lifetimes.bind(detached, b.value, a.value);
+    assert.equal(rebound.value, true);
+    assert.deepEqual(rebound.state.lifetime.nodes.get(a.value).dependents, [b.value, c.value]);
+    assert.deepEqual(rebound.state.lifetime.nodes.get(b.value).dependencies, [a.value]);
+    assert.deepEqual([...rebound.state.lifetime.nodes.keys()], [a.value, b.value, c.value, d.value]);
+    assert.deepEqual(before.lifetime.nodes.get(a.value).dependents, [c.value]);
+    assert.deepEqual(before.lifetime.nodes.get(b.value).dependencies, []);
+
+    const after = effects.remove(rebound.state, a.value);
+    assert.deepEqual(calls, [
+        "prepare A", "prepare B", "prepare D", "prepare C",
+        "finalize D", "finalize B", "finalize C", "finalize A",
+    ]);
+    assert.equal(after.lifetime.nodes.size, 0);
+    assert.deepEqual(after.lifetime.endings, []);
+});
+
+test("Prepare reentry preserves the first accepted request order and reason", () => {
+    const calls = [];
+    const a = trackedLifetime(battle(), "A", calls, [], {
+        prepare(current) {
+            assert.deepEqual(current.lifetime.endings, [a.value]);
+            const next = effects.remove(current, c.value, "REQUESTED");
+            assert.deepEqual(next.lifetime.endings, [a.value, c.value]);
+            return next;
+        },
+    });
+    const b = trackedLifetime(a.state, "B", calls, [a.value]);
+    const c = trackedLifetime(b.state, "C", calls, [a.value], {
+        finalize(current, _self, reason) {
+            assert.equal(reason, "REQUESTED");
+            return current;
+        },
+    });
+    const d = trackedLifetime(c.state, "D", calls, [b.value]);
+
+    const after = effects.remove(d.state, a.value);
+    assert.deepEqual(calls, [
+        "prepare A", "prepare C", "prepare B", "prepare D",
+        "finalize C", "finalize D", "finalize B", "finalize A",
+    ]);
+    assert.equal(after.lifetime.nodes.size, 0);
+    assert.deepEqual(after.lifetime.endings, []);
+});
+
+test("Finalize reentry retains dependency edges until return and then picks the earliest ready request", () => {
+    const calls = [];
+    const a = trackedLifetime(battle(), "A", calls, [], {
+        prepare(current) {
+            assert.deepEqual(current.lifetime.endings, [b.value, a.value]);
+            assert.deepEqual(current.lifetime.nodes.get(a.value).dependents, [b.value]);
+            return effects.remove(current, c.value);
+        },
+        finalize(current) {
+            assert.equal(current.lifetime.nodes.has(b.value), false);
+            assert.deepEqual(current.lifetime.endings, [a.value, c.value, d.value]);
+            assert.deepEqual(current.lifetime.nodes.get(a.value).dependents, []);
+            return current;
+        },
+    });
+    const b = trackedLifetime(a.state, "B", calls, [a.value], {
+        finalize(current) {
+            current = effects.remove(current, a.value);
+            current = effects.remove(current, d.value);
+            assert.deepEqual(current.lifetime.endings, [b.value, a.value, c.value, d.value]);
+            assert.ok(current.lifetime.nodes.get(b.value).ending);
+            assert.deepEqual(current.lifetime.nodes.get(a.value).dependents, [b.value]);
+            assert.equal(a.value.get(current).lifecycle, "ENDING");
+            return current;
+        },
+    });
+    const c = trackedLifetime(b.state, "C", calls);
+    const d = trackedLifetime(c.state, "D", calls);
+
+    const after = effects.remove(d.state, b.value);
+    assert.deepEqual(calls, [
+        "prepare B", "finalize B", "prepare A", "prepare C", "prepare D",
+        "finalize A", "finalize C", "finalize D",
+    ]);
+    assert.equal(after.lifetime.nodes.size, 0);
+    assert.deepEqual(after.lifetime.endings, []);
+});

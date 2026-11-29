@@ -13,22 +13,28 @@ export interface Config<T extends Lifetime, E> {
     };
 }
 
+export interface Ending {
+    readonly initial: Lifetime;
+    readonly end: unknown;
+}
+
 export interface Node {
     readonly dependencies: readonly Ref<Lifetime>[];
-    readonly ending: {
-        readonly initial: Lifetime;
-        readonly end: unknown;
-    } | null;
+    readonly dependents: readonly Ref<Lifetime>[];
+    readonly ending: Ending | null;
 }
+
+export type Settlement = (battle: BattleState) => BattleState;
 
 export interface State {
     readonly nodes: ReadonlyMap<Ref<Lifetime>, Node>;
-    readonly deferred: readonly ((battle: BattleState) => BattleState)[];
+    readonly endings: readonly Ref<Lifetime>[];
+    readonly deferred: readonly Settlement[];
     readonly flushing: boolean;
 }
 
 export function initialize(): State {
-    return { nodes: new Map(), deferred: [], flushing: false };
+    return { nodes: new Map(), endings: [], deferred: [], flushing: false };
 }
 
 export function available(battle: BattleState, target: Ref<Lifetime>): boolean {
