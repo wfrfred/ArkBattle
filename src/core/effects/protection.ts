@@ -1,13 +1,27 @@
 import { compose, optional, type Change } from "../unit/change.js";
 import { update as updateUnit } from "../unit/operations.js";
 
-import type { Definition } from "../effect/index.js";
+import type { State as BattleState } from "../battle/state.js";
+import type { Ref } from "../common/ref.js";
+import { forHost, reconcile, type Definition } from "../effect/index.js";
 import * as vitality from "../unit/capability/vitality/index.js";
 import * as elemental from "../unit/capability/elemental/index.js";
 import * as shiftable from "../unit/capability/shifting/shiftable.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 import type { Unit } from "../unit/index.js";
 import { untargetableRestriction } from "./visibility.js";
+
+export {
+    dodge,
+    shield,
+    countShield,
+    barrier,
+    setBarrierAmount,
+    shelter,
+    type ShieldProvider,
+    type CountShieldState,
+    type BarrierState,
+} from "./protection/damage.js";
 
 export const invincibleRestriction: targetable.Restriction = {
     allows: untargetableRestriction.allows,
@@ -54,7 +68,7 @@ export const invincible: Definition<object, Unit & targetable.Targetable> = {
     onEnable(state, self) {
         const id = `@effect/${self.id}/invincible`;
 
-        return updateUnit(
+        state = updateUnit(
             state,
             self.ref.host,
             compose(
@@ -62,17 +76,27 @@ export const invincible: Definition<object, Unit & targetable.Targetable> = {
                 receptionRestrictions(id, true),
             ),
         );
+
+        return reconcile(state, self.ref.host);
     },
     onDisable(state, self) {
         const id = `@effect/${self.id}/invincible`;
 
-        return updateUnit(
+        state = updateUnit(
             state,
             self.ref.host,
             compose(targetable.removeRestriction(id), receptionRestrictions(id, false)),
         );
+
+        return reconcile(state, self.ref.host);
     },
 };
+
+export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
+    return forHost(battle, host).some(
+        (effect) => effect.definition === invincible && effect.lifecycle === "ACTIVE",
+    );
+}
 
 export const healFree: Definition<object, Unit> = {
     id: "protection/heal-free",
