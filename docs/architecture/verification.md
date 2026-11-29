@@ -29,7 +29,7 @@
 | [接口约定 · 查询与候选](api-conventions.md#查询与候选) | [排序和 TopK 同分保留候选原序，TopK 扫描全体，输入顺序不变](../../test/common/order.test.js#L6)<br>[惰性筛选保持源顺序，重复遍历及并行迭代各自持有游标](../../test/common/query.test.js#L6)<br>[展开遵守内外层顺序，有限消费提前停止并关闭源迭代器](../../test/common/query.test.js#L26)<br>[替换不改登记位置，删除保持其余顺序，历史候选固定在原版本](../../test/common/store.test.js#L9) |
 | [接口约定 · 持久化集合](api-conventions.md#持久化集合) | [原生和平行数组的对象身份、空值、顺序和旧版本](../../test/common/persistent-map.test.js#L10)<br>[Radix 的键值边界、随机历史分叉与长期槽位更替](../../test/common/radix.test.js#L16)<br>[三个 Store 后端共用键校验、无变化身份与惰性查询契约](../../test/common/store.test.js#L26) |
 | [Attribute](attribute.md) | [四项修正依公式组合，乘区下限为零，结果保留小数](../../test/common/modifier.test.js#L6) |
-| [Capability · 属性与贡献](capability.md#属性与贡献) | [独立来源叠加，同组只采用最高优先级，同级由明确的登记 ID 决胜](../../test/common/contribution.test.js#L6) |
+| [Capability · 属性与贡献](capability.md#属性与贡献) | [独立来源叠加，同组只采用最高优先级，同级由明确的登记 ID 决胜](../../test/common/contribution.test.js#L6)<br>[零项／单项直接保留原登记数组，仍不执行动态载荷](../../test/common/contribution.test.js#L15) |
 | [函数式内核 · 查询与局部计算](functional-core.md#查询与局部计算) | [同种子重放结果与推进状态一致，有效抽样不放回，空抽样不消耗随机数](../../test/common/rng.test.js#L6) |
 | [Geometry · 通用二维向量](geometry.md#通用二维向量) | [欧氏限长保留位移方向，已有长度未超限时维持原位移](../../test/common/vector.test.js#L6) |
 | [Geometry · 坐标语义与转换](geometry.md#坐标语义与转换) | [正负半整数均取最近偶数，为坐标与需要该规则的消费者集中验证舍入](../../test/common/math.test.js#L6)<br>[格心换轴、连续位置中点取偶、四向偏移旋转保持各自几何语义](../../test/core/geometry/coordinate.test.js#L6) |

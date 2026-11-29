@@ -11,3 +11,17 @@ test("contributions keep independent sources and select a group's highest priori
     assert.deepEqual(resolveEntries([tied, independent, first, winner]), [independent, winner]);
     assert.deepEqual(resolve([tied, independent, first]), ["first", "independent"]);
 });
+
+test("empty and single-entry contributions need no competition or copy", () => {
+    const empty = Object.freeze([]);
+    assert.equal(resolveEntries(empty), empty);
+    assert.deepEqual(resolve(empty), []);
+
+    const value = () => assert.fail("a resolver must not evaluate the value");
+    for (const group of [null, { id: "bonus", priority: 2 }]) {
+        const entry = { id: "only", value, group };
+        const entries = Object.freeze([entry]);
+        assert.equal(resolveEntries(entries), entries);
+        assert.deepEqual(resolve(entries), [value]);
+    }
+});

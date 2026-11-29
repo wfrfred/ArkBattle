@@ -10,6 +10,10 @@ export interface Contribution<V> {
 }
 
 export function resolveEntries<V>(entries: readonly Contribution<V>[]): readonly Contribution<V>[] {
+    if (entries.length <= 1) {
+        return entries;
+    }
+
     const ordered = [...entries].sort((a, b) => {
         if (a.id === b.id) {
             return 0;

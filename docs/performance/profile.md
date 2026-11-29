@@ -62,3 +62,30 @@ npm run bench -- --scenario extreme-18 --history 3600 --profile .cache/perf-trac
 - 若继续 Perf，应优先查看公共候选筛选、几何计算及 Contribution 的重复解析，使用实际调用分布验证，不按个别干员逐一优化，也不只因占比增加引入新的空间索引。
 
 原始五份 CPU profile 保存在 `.cache/perf-traces/profiles/`（Git 不追踪）；初始两个文件来自先前采集的 `/tmp/arkbattle-{extreme-18,effects-300}.cpuprofile`，现已复制留存。
+
+## 后续：Contribution 最小短路
+
+在上述 profile 后，单独统计两场 2100 Tick 战斗中 `resolveEntries` 的实际调用。极限战 4,273,413 次（同样数量的 `resolve` 调用）中，96.4% 的登记数组长度不超过 1。
+
+| 数组长度 | normal-9 | extreme-18 |
+| --- | ---: | ---: |
+| 0 | 264,066 | 3,417,412 |
+| 1 | 29,548 | 702,503 |
+| >1 | 3,832 | 153,498 |
+
+`resolveEntries` 只增加 `entries.length <= 1` 时返回原不可变登记数组的短路。多项排序、分组、同级顺序和动态载荷求值契约不变，没有 WeakMap 或其他缓存。另用临时模块加载器对照 `resolve` 空输入直接返回共享空值数组的变体，不修改正式源码。
+
+先在编译后的原版本测一次，再构建短路版本；随后 A（仅短路）、B（短路 + 共享空值数组）、A 的顺序独立进程测量，每轮均预热一次、计时三次。均保留当前状态，单位 ms/Tick，所有负载验证数据及摘要一致。
+
+| 实现 | normal-9 | extreme-18 | extreme-18 自然 GC 次数（均值） |
+| --- | ---: | ---: | ---: |
+| 原版本 | 0.109 | 1.153 | 119.0 |
+| 仅短路 A1 | 0.100 | 1.045 | 94.7 |
+| + 共享空值数组 B | 0.095 | 1.034 | 91.3 |
+| 仅短路 A2 | 0.102 | 1.024 | 95.0 |
+
+仅短路极限战两轮平均约 1.034 ms/Tick（比原版本下降约 10.2%）。共享空值数组减少了部分分配，GC 次数略少，但整局耗时落在两轮仅短路的测量波动内，暂不引入额外分支或共享结果；`resolve` 继续返回 `.map()` 生成的值数组。原始数据为 `.cache/perf-traces/contribution-{before,short-a,empty,short-b}.json`，对照加载器为 `contribution-empty-loader.mjs`。
+
+正式短路版本在历史容量 3600 的极限战中为 1.037 ms/Tick、P95 2.040 ms；与此前生产基准 1.148／2.197 相比有下降，保留堆增量 77.95 MiB 与此前 77.96 MiB 基本相同，战斗摘要一致。原始数据为 `contribution-history.json`。
+
+重新采集无历史极限战 CPU profile（2060 样本、2252 ms）后，Contribution 模块自身采样由 121.5 ms／4.8% 降至 58.1 ms／2.6%，其中 `resolveEntries` 由 98.7 ms／3.93% 降至 36.6 ms／1.63%。Query.filter（12.17%）和 Targeting.inRange（9.32%）仍是主要热点。原始 profile 为 `.cache/perf-traces/profiles/contribution-extreme-18.cpuprofile`。全量 Core／Content 435 项及 Web 27 项测试通过。
