@@ -163,7 +163,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 复合效果可由父 Effect 管理持续时间和重应用，子 Effect 各自执行标准眩晕、降攻等行为。已用现有接口验证，单独停用或恢复标准 `stun` 时降攻持续生效，父项到期会通过依赖关系清理两个子项。需要跟随父项启停时，由组合的启停回调显式控制子项。要求拒绝整份效果的反制在调用 `install` 前判断，提前解除整份效果时结束父项。
 
-标准眩晕的共享免疫规则及具体反制、抵抗留到对应效果接入时处理。父子组合使用现有 Effect 接口。
+标准控制效果的共享免疫规则及具体反制、抵抗留到对应需求接入时处理。父子组合使用现有 Effect 接口。
 
 ### 目录与职责
 
@@ -177,6 +177,12 @@ Elemental 拥有 EP 与当前 Burst 引用；标准元素 Effect 通过 `burst.c
 
 stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限制并取消当前 Action；停用只撤销自身登记。Facing 强制转向只绕过转向限制，不恢复其他能力。
 
-control 公开共享的 stunRestriction、silenceRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
+bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的每个实例独立计时，以同组速度 Contribution 提供 0.2 的最终乘区；同组只有一个有效贡献，与其他速度修正正常结算。
+
+cold 与 frozen 通过显式 `ColdMode` 按类别保持独立的实例身份。寒冷通过共享攻速 Contribution 降低 30 攻速；冻结使用独立 Restriction 定义登记与 stun 相同范围的限制并中断 Action。敌方含 Vitality 的宿主另获同组法抗 -15 的固定加值。
+
+`applyCold(battle, target, source, durationTicks, mode)` 负责有限期限的状态转换。只查 ACTIVE 实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有余量与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。以上为当前的项目控制规则，免疫、反制、抵抗尚未接入。
+
+control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、silenceRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
 healFree 按标准 Definition 身份及 ACTIVE 状态限制普通 HP 治疗选择，不登记通用受选贡献，也不禁止明确目标的 HP／EP 治疗接收。资源阶段、伤判和死亡通知统一见 [Resource](resource.md)。具体尚未闭合的机制集中列于 [Tactical 语义](tactical-semantics.md)。
