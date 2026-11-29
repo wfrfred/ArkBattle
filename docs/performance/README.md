@@ -14,3 +14,4 @@
 5. [Lifetime 依赖与结束索引](lifetime-index.md)：双向关系与待结束节点索引。
 6. [局部执行路径优化](local-perf.md)：Skill／Action 短路、Projectile 写入合并、满阻挡短路。
 7. [持久化集合实战选型与生产接入](collections-selection.md)：新轨迹、完整 Core A/B、历史内存及正式接入验收。
+8. [生产接入后的 CPU profile](profile.md)：与初始热点对照，定位剩余公共路径开销。
