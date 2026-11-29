@@ -22,7 +22,6 @@ import * as vitality from "../../../../../core/unit/capability/vitality/index.js
 import { entered, ref, remove, update, type Unit } from "../../../../../core/unit/index.js";
 import * as capabilities from "../../../../common/capabilities.js";
 import { normal as normalSite } from "../../../../terrain/condition.js";
-import { deployable } from "../../../capabilities.js";
 import { tokenId, type MachineParameters } from "./parameters.js";
 
 type Owner =
@@ -319,7 +318,7 @@ function machine(owner: Owner, parameters: MachineParameters) {
         layer: { type: "GROUND" } as const,
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } } as const,
         occupancy: { slot: "OCCUPANT" } as const,
-        deployable: deployable(),
+        deployable: { retreatRestrictions: [], refund: null },
         hooks: Hooks.empty().set(entered, {
             id: "roberta/machine-entered",
             priority: -1,

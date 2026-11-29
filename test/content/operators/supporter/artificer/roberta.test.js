@@ -5,6 +5,7 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
 import { create as operatorCard } from "../../../../../dist/content/operators/card.js";
+import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { advance as advanceDeck } from "../../../../../dist/core/battle/deployment/deck/operations.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
@@ -85,6 +86,27 @@ test("machine deploys without consuming an operator slot, grants independent def
     assert.equal(machine.get(state), undefined);
     assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense);
     assert.equal(machineCard.get(state).units.length, 0);
+});
+
+test("manually retreating a machine never refunds DP and removes its remaining shield and defense", () => {
+    for (const selectedModule of [null, module]) {
+        const { p, state: initial, owner, machineCard } = setup({ module: selectedModule });
+        const { state: deployed, value: machine } = deploy(initial, machineCard, [0, 0]);
+        assert.equal(initial.deployment.dp.balance - deployed.deployment.dp.balance, p.machine.attributes.cost);
+        assert.equal(vitality.resolveDefense(deployed, owner.get(deployed)), p.attributes.defense * (1 + p.machine.defense));
+
+        const hit = damage(deployed, { source: null, target: owner, parameters: parameters(100, "TRUE") });
+        assert.equal(hit.value.received.reason, "BLOCKED");
+        const before = hit.state;
+        const state = retreat(before, machine);
+
+        assert.equal(state.deployment.dp.balance, before.deployment.dp.balance);
+        assert.equal(machine.get(state), undefined);
+        assert.equal(machineCard.get(state).supply.stock, machineCard.get(before).supply.stock);
+        assert.equal(machineCard.get(state).units.length, 0);
+        assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense);
+        assert.equal(damage(state, { source: null, target: owner, parameters: parameters(100, "TRUE") }).value.application.hpLoss, 100);
+    }
 });
 
 test("two machines grant separate shields, do not multiply defense, and disappear together when owner leaves", () => {

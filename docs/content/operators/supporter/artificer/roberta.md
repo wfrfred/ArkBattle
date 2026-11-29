@@ -9,7 +9,7 @@
 
 - 原表 `skchr_robrta_1` 提供攻击、防御的直接乘算；`skchr_robrta_2` 期间停攻、防御提升、阻挡数增加，正常结束补充一台造型仪。[PRTS](https://prts.wiki/w/罗比菈塔)。
 - 默认模型近战 Prefab（`charpack/char_484_robrta.ab`，MeleeAttack 36698549477150633）播放 Attack；`chararts/char_484_robrta.ab` DefaultSkin Attack 46 帧、OnAttack 15 帧、最大缩放 1。
-- 部署罗比菈塔时设置造型仪库存，撤退或死亡后清理全部关联造型仪；装置部署不占部署人数、费用固定、DEFAULT 卡政策，从部署开始冷却。模组增加持有上限、减少费用两点，不增加初始库存或场上上限；二、三级替换原表标记 `isToken` 的召唤物天赋。[原表](../../../../architecture/data.md#干员静态资料) · [PRTS 造型仪](https://prts.wiki/w/全自动造型仪)。
+- 部署罗比菈塔时设置造型仪库存，撤退或死亡后清理全部关联造型仪；装置部署不占部署人数、费用固定、DEFAULT 卡政策，从部署开始冷却。主动撤退造型仪不返费：其脚本为 Token，`allowWithdrawGainCost` 默认恒为 false，因此即使 Prefab 带 0.5 返费倍率也不进入返费计算。[Case 24](../../../../research/cases/24-deployment-cost-and-supply.md#二返费与在场费用)。模组增加持有上限、减少费用两点，不增加初始库存或场上上限；二、三级替换原表标记 `isToken` 的召唤物天赋。[原表](../../../../architecture/data.md#干员静态资料) · [PRTS 造型仪](https://prts.wiki/w/全自动造型仪)。
 - `btl_pfb_tokens_0.ab` Token 1757915464240851100 的部署配置为全部位、普通占用、需指定朝向；目标判定器 TargetRootTileValidator 要求目标根格可近战部署、同阵营、默认受选类别；PRTS 天赋备注限定友方干员或召唤物。造型仪按原表 TOKEN 声明为 SUMMON，独立的受选类别是 DEVICE；使用无敌和禁疗目标规则。
 - [在场召唤物证据](../../../../research/evidence/stronghold-opening-summon-effects-20261122/README.md)：`robrta_mach_t` 抵挡伤害后消耗来源层数，`robrta_mach_t[def]` 为独立防御效果；护盾高优先级，不因目标变化刷新次数。各造型仪独立计数，防御按同组竞争不叠加。
 
