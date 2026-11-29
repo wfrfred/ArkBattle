@@ -1,0 +1,21 @@
+# 褐果
+
+## 支持范围
+
+- `char_4041_chnut`：普通治疗、S1、S2、地面单位元素损伤回复天赋及 `uniequip_002_chnut` 模组。基础回复比例、天赋、充能及连续治疗倍率来自原表黑板。
+
+## 关键机制与依据
+
+- 目标集合是合格的 HP 治疗或 EP 回复候选的并集，EP 分支也排除禁疗目标。满 HP 但缺 EP 仍可选中；缺 HP 而处于元素爆发恢复的目标仍可因 HP 需求入选。
+- S1 优先比较有效 EP 的绝对剩余量，再比较 HP 比例；既有褐果 `skchr_chnut_1/SkillTrigger` 的 `AdvancedSelector`（PathID `5150379605545327938`，早期提取记录 `_postFilter=38`）与 [Case 33 §5.3](../../../../research/cases/33-targeting-and-targetable-pipeline.md#53-混合-hpep-治疗) 的筛选机制一致。
+- 当前普攻及 S2 采用反向主次：先比较 HP 比例，再比较有效 EP 的绝对剩余量。有效 EP 取各类型当前 EP 中最小者，爆发恢复时按 maxEP，非 Elemental 单位按无穷大；同值使用 Ref ID 稳定排序。
+- S1 消耗一层充能后取消普攻，立即开始独立 Action，在释放点直接进行两项回复；Action 结束或被中断时联动结束／取消技能，其他充能保留。见 `restore.ts`。
+- S2 改变攻击范围及攻速；只有同一次 Activation 中连续向同一目标发射，才增加后续弹道的 HP 与 EP 回复倍率。换目标或重新开启技能不延续上一次倍率。见 `unit.ts`。
+- HP、EP 分别计算及提交，不以实际 HP 回复量为 EP 回复的输入。EP 使用攻击力 × 分支比例 × 本轮倍率，并由来源 Output Hook 对位于 LOWLAND 地块的目标及 S1 技能期间分别追加乘区。见 `healing.ts` 与 [Case 29 §4](../../../../research/cases/29-hp-and-ep-healing-settlement.md#4-普通医师与行医的真实配置)。
+- 上轮读取普通治疗、S1 与 S2 的 Heal 系列组件均配置 `_applyEPHeal=true`，沿用同一案例记载的内置 HP 后追加 EP 分支。
+
+## 取舍与未核实项
+
+- 普攻、S2 的原生筛选及连续治疗附件未保留与 S1 等量的直接配置证据；当前 HP 优先及发射时采样连续倍率是实现选择，不由其他行医的配置直接推出。
+- 两次结算独立；治疗弹道来源失效时回退到缓存攻击力，来源 EP Output Hook 随来源消失。
+- [褐果测试](../../../../../test/content/operators/medic/wandering-medic/chestnut.test.js) 覆盖不同 maxEP 的绝对量排序、满血回复 EP、S1 充能及受控取消、S2 缩小范围和同目标连续倍率。
