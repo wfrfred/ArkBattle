@@ -1,0 +1,46 @@
+export type {
+    BoardMapView,
+    FacingDirection,
+    MarkerKind,
+    MarkerView,
+    TerrainKind,
+    TileCoord,
+    TileElevation,
+    TilePlacement,
+    TileView,
+    WorldCoord,
+} from "./board.js";
+
+export type {
+    BlockLinkView,
+    BlockView,
+    EpView,
+    FloatingEventTone,
+    FloatingEventView,
+    HpView,
+    ProjectileSnapshot,
+    ProjectileView,
+    SceneEvent,
+    SpView,
+    UnitLayer,
+    UnitRole,
+    UnitSide,
+    UnitSnapshot,
+    UnitView,
+} from "./entity.js";
+
+export {
+    EMPTY_OVERLAY,
+    type BoardOverlay,
+    type DirectionPickerOverlay,
+    type DragGhostOverlay,
+    type TileHighlight,
+    type TileHighlightKind,
+} from "./overlay.js";
+
+export type {
+    BoardInteractionHandlers,
+    BoardScene,
+    BoardSnapshot,
+    ExternalDragSpec,
+} from "./interaction.js";
