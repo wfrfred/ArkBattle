@@ -44,19 +44,21 @@ export function createArrow(): tracking.Definition<ArrowState> {
         onTick(battle, self) {
             const reference = projectiles.ref(self);
             const elapsedTicks = self.state.elapsedTicks + 1;
-            battle = projectiles.update(battle, reference, {
-                state: { ...self.state, elapsedTicks },
-            });
-
             if (elapsedTicks >= lifetimeTicks) {
+                battle = projectiles.update(battle, reference, {
+                    state: { ...self.state, elapsedTicks },
+                });
+
                 return projectiles.remove(battle, reference, "EXPIRED");
             }
 
-            const current = reference.get(battle)!;
-            const moved = tracking.move(battle, current, current.state.speedPerTick, 1);
-            battle = moved.state;
+            const moved = tracking.move(battle, self, self.state.speedPerTick, 1);
+            battle = projectiles.update(battle, reference, {
+                position: moved.position,
+                state: { ...self.state, elapsedTicks, destination: moved.destination },
+            });
 
-            if (!moved.value) {
+            if (!moved.reached) {
                 return battle;
             }
 

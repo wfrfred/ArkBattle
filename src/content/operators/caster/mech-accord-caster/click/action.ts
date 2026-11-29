@@ -79,13 +79,12 @@ function remoteDrone(parameters: Parameters, control: Control) {
             return projectiles.remove(battle, ref(self), "SOURCE_UNAVAILABLE");
         }
 
-        battle = projectiles.update(battle, ref(self), { position: receiver.position });
-
         if (battle.tick < nextAttackTick) {
-            return battle;
+            return projectiles.update(battle, ref(self), { position: receiver.position });
         }
 
         battle = projectiles.update(battle, ref(self), {
+            position: receiver.position,
             state: {
                 ...self.state,
                 nextAttackTick: nextAttackTick + actions.resolveAttackPeriod(unit),

@@ -199,15 +199,20 @@ export function spores(skill: Skill) {
                 perSecondToPerTick(10),
                 projectiles.resolveMoveScale(self),
             );
-            battle = moved.state;
-            const current = identity.get(battle)!;
-            if (!moved.value && battle.tick < self.state.launchedAtTick + secondsToTicks(10)) {
-                return battle;
+            if (!moved.reached && battle.tick < self.state.launchedAtTick + secondsToTicks(10)) {
+                return projectiles.update(battle, identity, {
+                    position: moved.position,
+                    state: { ...self.state, destination: moved.destination },
+                });
             }
 
             battle = projectiles.update(battle, identity, {
-                position: current.state.destination,
-                state: { ...current.state, expires: battle.tick + skill.durationTicks },
+                position: moved.destination,
+                state: {
+                    ...self.state,
+                    destination: moved.destination,
+                    expires: battle.tick + skill.durationTicks,
+                },
             });
 
             return affect(battle, identity.get(battle)!);

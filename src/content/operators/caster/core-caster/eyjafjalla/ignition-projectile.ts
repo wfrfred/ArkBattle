@@ -172,18 +172,21 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
         onTick(battle, self) {
             const delta = projectiles.resolveMoveScale(self);
             const elapsedTicks = self.state.elapsedTicks + delta;
-            battle = projectiles.update(battle, ref(self), {
-                state: { ...self.state, elapsedTicks },
-            });
-
             if (elapsedTicks >= secondsToTicks(10)) {
+                battle = projectiles.update(battle, ref(self), {
+                    state: { ...self.state, elapsedTicks },
+                });
+
                 return projectiles.remove(battle, ref(self), "EXPIRED");
             }
 
-            const moved = move(battle, ref(self).get(battle)!, perSecondToPerTick(10), delta);
-            battle = moved.state;
+            const moved = move(battle, self, perSecondToPerTick(10), delta);
+            battle = projectiles.update(battle, ref(self), {
+                position: moved.position,
+                state: { ...self.state, elapsedTicks, destination: moved.destination },
+            });
 
-            if (!moved.value) {
+            if (!moved.reached) {
                 return battle;
             }
 

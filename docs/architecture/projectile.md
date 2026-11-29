@@ -70,7 +70,7 @@ Runtime 在整个 Tick 开始时固定弹道 Ref 候选，到 Projectile 阶段�
 
 `onTick` 决定本步如何运动。正常一个 Tick 的时间增量为 `1`，接入 `move` 后按有效倍率缩放。飞行和随飞行缩放的寿命消耗使用同一份 `deltaTicks`，累积时保留小数。抵达后的等待和周期业务按各自的计时规则推进。 [计时入口](../research/cases/17-projectile-stop-and-termination.md#22-逻各斯的敌方弹道选择减速与消除)
 
-Content 以纯函数计算运动结果。具体 `onTick` 通过运动原语读取目标位置、提交状态，再自行处理碰撞与业务后继。`towards` 接收位置、目标、速度和 `deltaTicks`，返回下一位置及本步是否几何抵达。线性步进可直接组合 `Vec2.add` 和 `Vec2.scale`。`tracking.move` 使用目标的实时位置或最后记忆位置，提交位置和目的地，返回本步是否几何抵达，不负责命中、停止或寿命。`tracking.project` 提供追踪弹道的表现投影，保留来源、原目标 ID、位置、目的地和发射 Tick。抛物线和绕行函数的签名随实际轨迹确定。 [运动案例](../research/cases/16-projectile-motion-and-hit-boundaries.md) · [当前追踪](../../src/content/common/projectiles/tracking.ts)
+Content 以纯函数计算运动结果。具体 `onTick` 通过运动原语读取目标位置，将本次运动与寿命等连续纯状态变化一次提交，再自行处理碰撞与业务后继。`towards` 接收位置、目标、速度和 `deltaTicks`，返回下一位置及本步是否几何抵达。线性步进可直接组合 `Vec2.add` 和 `Vec2.scale`。`tracking.move` 使用目标的实时位置或最后记忆位置，返回下一位置、目的地与本步是否几何抵达，不修改战斗状态，也不负责命中、停止或寿命。`tracking.project` 提供追踪弹道的表现投影，保留来源、原目标 ID、位置、目的地和发射 Tick。抛物线和绕行函数的签名随实际轨迹确定。 [运动案例](../research/cases/16-projectile-motion-and-hit-boundaries.md) · [当前追踪](../../src/content/common/projectiles/tracking.ts)
 
 ## 6. 终止请求与 Finalize
 

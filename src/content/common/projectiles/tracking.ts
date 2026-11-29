@@ -1,6 +1,5 @@
 import type { Ref } from "../../../core/common/ref.js";
-import type { Result, State as BattleState } from "../../../core/battle/index.js";
-import * as projectiles from "../../../core/projectile/index.js";
+import type { State as BattleState } from "../../../core/battle/index.js";
 import type {
     Definition as ProjectileDefinition,
     Projectile,
@@ -60,16 +59,14 @@ export function move<S extends State>(
     self: Projectile<S>,
     speedPerTick: number,
     deltaTicks: number,
-): Result<boolean> {
+): {
+    readonly position: WorldPosition;
+    readonly destination: WorldPosition;
+    readonly reached: boolean;
+} {
     const target = self.state.target.get(battle);
     const destination = target?.position ?? self.state.destination;
     const { position, reached } = towards(self.position, destination, speedPerTick, deltaTicks);
 
-    return {
-        state: projectiles.update(battle, projectiles.ref(self), {
-            position,
-            state: { ...self.state, destination },
-        }),
-        value: reached,
-    };
+    return { position, destination, reached };
 }

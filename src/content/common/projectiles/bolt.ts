@@ -27,13 +27,11 @@ export function move<S extends tracking.State>(
     deltaTicks: number,
 ) {
     const moved = tracking.move(battle, self, speedPerTick, deltaTicks);
-    const current = projectiles.ref(self).get(moved.state)!;
 
     return {
-        state: moved.state,
-        value:
-            moved.value ||
-            Vec2.distanceSquared(current.position, current.state.destination) <= 0.1 ** 2,
+        ...moved,
+        reached:
+            moved.reached || Vec2.distanceSquared(moved.position, moved.destination) <= 0.1 ** 2,
     };
 }
 
@@ -61,17 +59,21 @@ export function createBolt<H extends Unit & Classification, S extends object>(
             const identity = ref(self);
             const delta = projectiles.resolveMoveScale(self);
             const elapsedTicks = self.state.elapsedTicks + delta;
-            battle = projectiles.update(battle, identity, {
-                state: { ...self.state, elapsedTicks },
-            });
-
             if (elapsedTicks >= lifetime) {
+                battle = projectiles.update(battle, identity, {
+                    state: { ...self.state, elapsedTicks },
+                });
+
                 return projectiles.remove(battle, identity, "EXPIRED");
             }
 
-            const moved = move(battle, identity.get(battle)!, speedPerTick, delta);
+            const moved = move(battle, self, speedPerTick, delta);
+            battle = projectiles.update(battle, identity, {
+                position: moved.position,
+                state: { ...self.state, elapsedTicks, destination: moved.destination },
+            });
 
-            return moved.value ? projectiles.remove(moved.state, identity, "ARRIVED") : moved.state;
+            return moved.reached ? projectiles.remove(battle, identity, "ARRIVED") : battle;
         },
         onEnd(battle, self, reason) {
             if (reason === "ELIMINATED") {
