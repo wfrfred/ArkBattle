@@ -70,7 +70,7 @@ ammoReplenished 仅通知普通补弹的正实际增量，保存 requested、实
 
 启动、主动操作和回复分别持有精确限制。启动要求宿主 ACTIVE、正生命及 activationRestrictions；[Presence](presence.md)通过限制禁止消失期间的新激活。operate 检查宿主和当前 Activation 均为 ACTIVE，再检查 operationRestrictions，不额外要求空间存在或 HP；内部到期、完成及宿主离场不受主动操作限制否决。
 
-Activation Definition 必须显式提供 `ignoreRestrictions: readonly ActivationRestriction[]`：普通技能为 `[]`，允许眩晕中发动的技能可填写共享的 `control.stunRestriction`。先解析有效贡献，再按定义对象身份豁免；同一定义的多个来源一起忽略，不按登记 ID 判断，也不恢复被竞争压制的项。该豁免只作用于本次 Skill 启动，不删除登记、解除 Effect 或恢复其他领域的能力；只忽略 stun 仍受 silence、Presence 等其余限制。宿主生命周期、已有 Activation、accepts 及本次 SP 前提仍须满足。
+Activation Definition 必须显式提供 `ignoreRestrictions: readonly ActivationRestriction[]`：普通技能为 `[]`，允许眩晕中发动的技能可填写共享的 `control.stunRestriction`。先解析有效贡献，再按定义对象身份豁免；同一定义的多个来源一起忽略，不按登记 ID 判断，也不恢复被竞争压制的项。该豁免只作用于本次 Skill 启动，不删除登记、解除 Effect 或恢复其他领域的能力；只忽略 stun 仍受 silence、静默和 Presence 等其余限制。真实沉默与静默分别使用 `silenceRestriction`、`blockSkillActivationRestriction`，豁免其中一者不豁免另一者。普通发动受沉默限制，既有 Activation 是否中断及其持续输出是否失效由具体行为决定（[原生证据](../research/evidence/skill-silence-activation-20261129/README.md)）。宿主生命周期、已有 Activation、accepts 及本次 SP 前提仍须满足。
 
 entered Hook 先登记回复监听，再执行 onEnter，最后重新取得仍为 ACTIVE 的宿主尝试 PASSIVE 发动。持久 onTick 要求宿主 ACTIVE，本轮 onTick 还要求当前 Activation 为 ACTIVE；它们不机械继承自然 SP 回复的暂停条件。
 

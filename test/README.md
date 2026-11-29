@@ -39,7 +39,7 @@ test/
 | [Resource](../docs/architecture/resource.md) | [Calculate](core/resource/calculation.test.js)、[Apply](core/resource/application.test.js) |
 | [Vitality](../docs/architecture/vitality.md)、[Elemental](../docs/architecture/elemental.md) | [vitality](core/vitality.test.js)、[elemental](core/elemental.test.js) |
 | [Action](../docs/architecture/action.md)、[Skill](../docs/architecture/skill.md) | [action](core/action.test.js)、[skill](core/skill.test.js) |
-| [Effect 与标准效果](../docs/architecture/effect.md) | [引擎](core/effect.test.js)、[控制](core/effects/control.test.js)、[元素爆发](core/effects/elemental.test.js) |
+| [Effect 与标准效果](../docs/architecture/effect.md) | [引擎](core/effect.test.js)、[控制](core/effects/control.test.js)、[伤判保护](core/effects/protection.test.js)、[起飞](core/effects/liftoff.test.js)、[坚忍](core/effects/berserk.test.js)、[元素爆发](core/effects/elemental.test.js) |
 | [Capability](../docs/architecture/capability.md) | [contribution](common/contribution.test.js)、[classification](core/classification.test.js)、[facing](core/facing.test.js) |
 | [Battlefield](../docs/architecture/battlefield.md) | [battlefield](core/battlefield.test.js) |
 | [Geometry](../docs/architecture/geometry.md) | [vector](common/vector.test.js)、[coordinate](core/geometry/coordinate.test.js)、[range](core/geometry/range.test.js)、[sweep](core/geometry/sweep.test.js) |

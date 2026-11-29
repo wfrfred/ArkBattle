@@ -14,7 +14,7 @@ Action 管理行动程序的启动、冷却、执行进度与终止；Content �
 
 Unit 的 Action Capability 保存宿主的攻速／基础攻击间隔 Attribute、行动容器、宿主内执行启动顺序计数和启动限制。Action 保存 Definition、持久 state、Cooldown 和当前的可空 Execution 槽位。Execution 持有本轮身份、开始时刻、启动序号、生命周期与执行状态。
 
-Definition 提供基础时序、持久初始化、prepare、onTick 和可选 onEnd。宿主 Ref 由内容回调参数传入，聚合不重复保存 host。Runtime 负责调度；Action 不拥有全场执行集合。
+Definition 提供身份标记 tags、基础时序、持久初始化、prepare、onTick 和可选 onEnd。宿主 Ref 由内容回调参数传入，聚合不重复保存 host。Runtime 负责调度；Action 不拥有全场执行集合。
 
 ## 2. 模块与导入
 
@@ -22,7 +22,7 @@ Definition 提供基础时序、持久初始化、prepare、onTick 和可选 onE
 
 ## 3. Definition、Action 与 Execution
 
-Content 在 Action Capability 的 `definitions` 中按顺序声明行动。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
+Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `tags: readonly symbol[]`，不参与标记的行为空数组；Action 不解释具体标记。普通攻击行为（含普攻相关储能与普通治疗）由标准控制标记 ATTACK_BEHAVIOR 声明；独立施法按具体配置另行声明 SILENCEABLE、INTERRUPT_ON_SILENCE，不由攻击方式或周期推断。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
 
 `Definition<P, E, H>` 声明持久状态 `P`、执行状态 `E` 和额外宿主要求 `H`。`prepare`、`onTick` 和 `onEnd` 的 `host` 类型是 `Ref<Unit & ActionCapability & H>`。`prepare` 接收 `Action<P, E>`。`onTick` 和 `onEnd` 接收本轮 `Execution<E>`，随后接收精确的 `Ref<Action<P, E>>`。结束结果是 `onEnd` 的最后一个参数。只依赖 Action Capability 的程序可使用默认的 `H`。
 
@@ -68,7 +68,7 @@ start 先检查宿主资格、Action Ref 身份、执行占位、限制与冷却
 
 `finish` 请求 FINISHED，`cancel` 请求 CANCELLED。终止发布 ENDING，等待依赖者结束后将结果传给 onEnd，再只清空同一轮 execution，保留最新持久状态／冷却并输出结束事实。Lifetime 保护宿主到整个 Finalize 返回；它不保护任意普通 onTick 调用栈。嵌套结束请求返回时本轮可能仍占位，同一结算中立即重启可能被拒绝。
 
-cancelForUnit 从当前状态取得执行 Ref 候选并逐项取消。Unit 离场时，依赖它的 Execution 以 `SOURCE_ABSENT` 取消。依赖本轮 Execution 的实例按各自的结束输入收尾。
+`cancelForUnit(battle, source, reason, filter?)` 固定入口处按启动顺序取得的 Execution Ref 候选，逐项重读宿主及原执行，只有仍 ACTIVE 且通过可选纯过滤器才取消。过滤器与启动 Restriction 共用 `RestrictionContext { self, definition }`，definition 为实际 Action 保存的擦除回调类型，ID 直接读取 definition.id。每笔接续最新状态，不取消回调中新建的执行；无过滤器保留全体取消语义。Unit 离场时，依赖它的 Execution 以 `SOURCE_ABSENT` 取消。依赖本轮 Execution 的实例按各自的结束输入收尾。
 
 ## 7. 调度
 

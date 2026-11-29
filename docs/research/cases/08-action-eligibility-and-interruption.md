@@ -40,7 +40,7 @@
 | --- | --- |
 | 缴械 | 禁止普攻，并中断正在执行的普攻；仍有无敌例外 |
 | 战栗 | 限制 Combat 下启动普通攻击；现有攻击的打断由相关 Buff 另行负责 |
-| 沉默 | 作用于可以被沉默的技能／能力，不是对所有执行程序的统一停止 |
+| 沉默 | 禁止普通干员技能发动；敌人技能、已在执行的能力和持续效果需分别检查其可沉默性，不是对所有执行程序的统一停止 |
 
 [PRTS 特殊机制](https://prts.wiki/w/特殊机制) 还区分了强制抢占当前动作、空闲时才触发，以及还需要满足普通资格的触发方式。这里的“不打断”不是与现有主动作同时发动，而是当前主动作尚在执行时不触发。
 
@@ -52,6 +52,8 @@
 - `Character.AttackState.OnExit` 与 `Enemy.InterruptLastAbilityIfNot`（76417，`0x180a6e9b0`）明确调用中断流程。
 
 **对草案的约束：**不能定义为任意 `canAct` Rule 返回 false 就自动取消当前 Action。启动 Rule 负责准入；确实需要中断的控制／技能／阶段切换业务调用取消操作。共享内容模板可以封装常见中断规则，但不用一个 Unit 级布尔结果替代所有内容的中断政策。
+
+**2026-11-29 补核：** 普通干员的 BasicSkill.get_ownerCanUseSkill（73789）先通过 ownerNotInAbnormalState 查询 Entity.inAbnormalState；该 getter 明确读取有效 SILENCED（flag 12）。不满足普通资格时，即使异常强启入口允许，也必须非沉默。此启动路径不读取 `_canSilenced` 字段。已在生效的技能则由 BasicSkill.OnTick 按 `_canSilenced` 中断对应 Ability，是否停止持续效果另由 `_stopAffectOnInterrupt` 决定。敌人 EnemySkill 的 `_ignoreSilence` 仅直接证明启动资格，不自动推出取消已有执行。见[普通发动补核](../evidence/skill-silence-activation-20261129/README.md)、[技能推进](../evidence/skill-start-presence-20261106/README.md)及[敌人技能](../evidence/enemy-skill-semantics-20261110/README.md)。
 
 ## 3. 外部取消需要承接内容结束业务
 

@@ -8,7 +8,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 - 安装、存在与实际生效分开。零时长仍执行安装业务，随后结束，不短暂启用。
 - 重复施加先决定新建、合并或拒绝；只有新建初始化私有状态、登记身份和 Lifetime 并运行 onInstall，候补也不例外。
-- DEFAULT 整体覆写先选赢家再检查 enabled；禁用赢家不让弱者补位，赢家结束后候补才可能生效。其他组不参与优先级竞争。
+- DEFAULT 整体覆写先选赢家再检查 enabled 与额外生效条件；禁用或不满足条件的赢家不让弱者补位，赢家结束后候补才可能生效。其他组不参与优先级竞争。
 - source 记录来源，不自动建立依赖；宿主所有权与显式依赖决定随谁结束。
 - DURATION 在 ACTIVE／INACTIVE 都扣时，只有 ACTIVE 执行业务；最后一次业务先于到期，回调续期按最新状态生效。
 - 层数变化先发布再通知；结束先撤销输出、等待依赖，再收尾移除。
@@ -51,9 +51,11 @@ Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，
 
 INSTALLING 已登记但尚未运行生效／推进；ACTIVE 执行输出；INACTIVE 保留实例与私有进度但不执行业务；ENDING 不再正常参与，等待收尾移除。enabled 表达外部许可，与竞争决定的 lifecycle 不同。
 
-仅 DEFAULT 组拥有 priority。同宿主同完整 DEFAULT 组先在未结束实例中选最高优先级，平局取先安装者。`wins` 只判断竞争结果，不检查 enabled 或 Lifetime 可用性；实际启用操作同时检查这些条件。禁用最强者仍占组位置；它结束后才协调候补。UNIQUE、EXTEND、EXTEND_TIME 和 STACK 通过拒绝重复或合并来保留唯一实例，不参与生效竞争。重新生效调用 onEnable，不重跑 onInstall，也不默认重置状态或样本。
+仅 DEFAULT 组拥有 priority。同宿主同完整 DEFAULT 组先在未结束实例中选最高优先级，平局取先安装者。`wins` 只判断竞争结果，不检查 enabled 或 Lifetime 可用性；实际启用操作同时检查这些条件及可选的纯只读 `Definition.canEnable(battle, self)`。该条件不改变外部 enabled 意图，也不参与 wins。禁用或条件不满足的最强者仍占组位置；它结束后才协调候补。UNIQUE、EXTEND、EXTEND_TIME 和 STACK 通过拒绝重复或合并来保留唯一实例，不参与生效竞争。重新生效调用 onEnable，不重跑 onInstall，也不默认重置状态或样本。
 
 Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺序和本次业务资格各有自己的职责，不能互相替代。
+
+`reconcile(battle, host)` 在已登记且可用的宿主（或 null 无宿主空间）上固定声明了 canEnable 的 Effect Ref 候选，先协调仍 ACTIVE 的实例，再协调仍 INACTIVE 的实例；每项重读最新状态。状态提供者在自身启停回调已发布事实后显式调用此入口，嵌套协调沿用同一流程。新装实例自行通过生效条件，不加入旧候选。该操作不重跑安装、改变计时或设置 enabled，不提供隐式依赖图，也不是整宿主的原子输出切换；调用方须在相关事实改变时显式协调。
 
 ### 重复施加与叠层
 
@@ -103,7 +105,7 @@ onInstall 返回后重读实例与时间：仍 INSTALLING 才先结算到期，�
 
 具体声明见[公共入口](../../src/core/effect/index.ts)。`install(battle, host, definition, initial)` 的四个参数均必填；新建或合并成功返回所保留实例的 Ref，拒绝返回 null。回调结束该实例不撤销创建／合并事实。普通与叠层安装各有一个签名，返回 Ref 一律擦除私有状态类型，保留宿主类型及实际可证明的实例类型。具体私有类型由 `effects.get(battle, reference, definition)` 按原 Definition 身份恢复。
 
-setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层的 DEADLINE。
+setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停；reconcile 只重新求值既有的额外生效资格。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层的 DEADLINE。
 
 ### 结束流程
 
@@ -163,17 +165,17 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 复合效果可由父 Effect 管理持续时间和重应用，子 Effect 各自执行标准眩晕、降攻等行为。已用现有接口验证，单独停用或恢复标准 `stun` 时降攻持续生效，父项到期会通过依赖关系清理两个子项。需要跟随父项启停时，由组合的启停回调显式控制子项。要求拒绝整份效果的反制在调用 `install` 前判断，提前解除整份效果时结束父项。
 
-标准控制效果的共享免疫规则及具体反制、抵抗留到对应需求接入时处理。父子组合使用现有 Effect 接口。
+标准沉默免疫和缴械的无敌例外已由生效条件与协调表达；其他异常的免疫、反制、抵抗仍按实际需求接入。父子组合使用现有 Effect 接口。
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)：control、protection、visibility 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../src/core/effects)：control、protection、visibility、liftoff、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 Elemental 拥有 EP 与当前 Burst 引用；标准元素 Effect 通过 `burst.create` 装配根 Definition，实现伤害、控制、修正和周期业务，登记、恢复与结束由 [Elemental](elemental.md) 统一保障。
 
 ### 支持范围
 
-当前标准元素库实现五型十套效果。狂躁使用具体 Effect 的私有 State、Action／Skill Hook 与独立周期；根与子程序的计时及清理关系见 [Elemental](elemental.md#狂躁的行动与时间累加)，不改变通用 Effect 到期协议。control.silence 仅限制 Skill 发动，不代表完整沉默／静默。原生可沉默天赋的暂停与恢复尚需接入；已证需求可利用 Effect 身份、启停及作用域，不要求额外 Effect 或 Lifetime 契约。[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md#子类状态不能抹掉也不能推广到全部天赋)
+当前标准元素库实现五型十套效果。狂躁使用具体 Effect 的私有 State、Action／Skill Hook 与独立周期；根与子程序的计时及清理关系见 [Elemental](elemental.md#狂躁的行动与时间累加)，不改变通用 Effect 到期协议。凋亡的静默使用独立的 blockSkillActivation，而不是 SILENCED 沉默。
 
 stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限制并取消当前 Action；停用只撤销自身登记。Facing 强制转向只绕过转向限制，不恢复其他能力。
 
@@ -181,8 +183,27 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 cold 与 frozen 通过显式 `ColdMode` 按类别保持独立的实例身份。寒冷通过共享攻速 Contribution 降低 30 攻速；冻结使用独立 Restriction 定义登记与 stun 相同范围的限制并中断 Action。敌方含 Vitality 的宿主另获同组法抗 -15 的固定加值。
 
-`applyCold(battle, target, source, durationTicks, mode)` 负责有限期限的状态转换。只查 ACTIVE 实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有余量与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。以上为当前的项目控制规则，免疫、反制、抵抗尚未接入。
+`applyCold(battle, target, source, durationTicks, mode)` 负责有限期限的状态转换。只查 ACTIVE 实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有余量与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。以上为当前的项目控制规则，寒冷／冻结的免疫、反制、抵抗尚未接入。
 
-control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、silenceRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
+control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
+
+`disarm` 限制及中断带有 ATTACK_BEHAVIOR 标记的行动（包括普通攻击相关的储能、普通治疗及替代普攻），不禁用独立行动、阻挡或移动。无敌生效时暂停普通缴械，失去最后一项无敌时剩余缴械重新生效。无敌不是隐匿或普通受选限制。
+
+`silence` 阻止普通干员 Skill 发动、按 SILENCEABLE 限制 Action 启动，按独立的 INTERRUPT_ON_SILENCE 标记中断已有执行。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`silenceable(definition)` 保留既有生效条件，增加不处于沉默的条件；应在 Content 构造时包装一次，在输出启停回调中管理实际贡献和子项。沉默存续期间被抑制的实例保持身份、私有状态和时间，周期暂停，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
+
+### 标准伤判效果
+
+[protection](../../src/core/effects/protection.ts) 提供下列成品。它们使用 HP decrease 的 receiving Hook，不响应 Adjustment、LOSS、非正或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
+
+- `dodge(chance, damageTypes, priority)` 对符合类型的伤害独立抽样并尝试 MISS 取消，不合并多来源的概率。
+- `countShield(charges, onBlocked?, priority)` 以 Effect 私有计次额度提供 BLOCKED；`shield(provider, onBlocked?, priority)` 接受类型配对的来源 Ref、存量判断及消费程序，目标附着不复制来源的盾数。成功抵挡且先提交消耗才调用本盾后继，独立观察者使用 HP damage Completed。
+- `barrier(amount, endWhenDepleted?, priority)` 保存剩余额度，`setBarrierAmount` 允许明确更新及按耗尽政策结束；衰减、补充等具体业务归内容。禁止 BLOCKED 时不耗盾；完整吸收取消伤害，部分吸收减少 NORMAL 工作值。FIXED 即使不允许改值，额度不足时仍会按吸收量消费。依据[抵挡及屏障研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
+- `shelter(ratio, priority)` 仅对 NORMAL 物理／法术伤害减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
+
+### 起飞与坚忍
+
+`liftoff` 组合空中阻挡规则和独立的 motionTargetFreeRestriction，一次提交变更再结算解除关系，自身 Layer 不变。对异阵营来源，普通单层阻挡规则比较其目标层与来源 Layer；缺少来源层不满足该规则，同阵营不受影响，选择器可以按 Restriction 身份豁免。多个独立起飞实例中只有最后一个 ACTIVE 实例结束／停用才恢复默认阻挡规则。外部地块独立覆盖 BlockMode 与混合阻挡规则的完整组合仍按真实内容接入。依据[空中阻挡研究](../research/cases/21-tippi-air-blocking.md)。
+
+`berserk(attribute, parameters)` 在同属性 DEFAULT 等优先级组内先到先得（零加成仍占组）。提供攻速、法抗与 SP 自然回复速度的类型化加值绑定（其他属性由实际配置声明求值乘区），参数显式声明 HOST 或 SOURCE 生命采样。以有效 HP 比例在线性区间计算加值并限于最大增益；首次等待 0.25 秒，之后按 7.5 Tick 周期保留余量。停用撤销贡献、恢复保留抽样进度与已有样本，不追补停用时间；采样对象不可用时撤销样本而非视为零生命，确需随来源结束的内容应显式绑定 scopes。原表 `limit_bonus[...]` 支持上述标准周期与竞争政策；宴专属首次触发、原生候补恢复相位不另作断言。攻击、防御的坚忍模板使用乘算，攻击模板另有 ON_ABILITY_SPELL_ON 采样，不将现有周期加算工厂的绑定直接冒充这些专属变体。
 
 healFree 按标准 Definition 身份及 ACTIVE 状态限制普通 HP 治疗选择，不登记通用受选贡献，也不禁止明确目标的 HP／EP 治疗接收。资源阶段、伤判和死亡通知统一见 [Resource](resource.md)。具体尚未闭合的机制集中列于 [Tactical 语义](tactical-semantics.md)。

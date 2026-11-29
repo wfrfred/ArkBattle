@@ -42,6 +42,7 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 
 | 批次 | 调查主题 |
 | --- | --- |
+| [skill-silence-activation-20261129](skill-silence-activation-20261129/README.md) | 干员普通技能发动、异常强启与沉默的独立资格 |
 | [deployable-motion-20261127](deployable-motion-20261127/README.md) | Card 部署体、连续自主运动与推拉失衡的配置及原生证据 |
 | [nearl-deployment-combo-20261122](nearl-deployment-combo-20261122/README.md) | 耀骑士临光与耀阳的牌组接力状态、出牌过滤与出生采样 |
 | [stronghold-opening-deploy-20261122](stronghold-opening-deploy-20261122/README.md) | 卫戍开场与战中补位的原生实参、接力判定的证据边界 |

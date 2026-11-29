@@ -92,7 +92,7 @@ HP Damage／Healing 保留各自的 beforeReceive；准入后的目标 receiving
 
 固定和取消均不结束整轮派发，后续 Hook 可执行独立业务。前置已取消且准入通过，仍进入 Receiving；准入失败则跳过 Receiving、保留 CANCELLED，未取消者返回 REJECTED。最终取消不执行 BeforeCommit、提交或 Applied，先前消耗、治疗和反伤不回滚。接收量归零与取消不同。
 
-fix 固定 NORMAL，其他状态保留。`cancel(current, reason, forbidden)` 必须显式传本域权限集合；已有取消原样返回，原因被禁止时保留原对象与状态，其余情况产生 CANCELLED。调用者检查结果是否真的取消后，才执行盾消耗、自疗等成功后继。泛型 Next 保证状态和原因单向接续；固定数值由内容契约保证，不增加运行时纠正。
+fix 固定 NORMAL，其他状态保留。`cancel(current, reason, forbidden)` 必须显式传本域权限集合；已有取消原样返回，原因被禁止时保留原对象与状态，其余情况产生 CANCELLED。调用者检查结果是否真的取消后，才执行盾消耗、自疗等成功后继。泛型 Next 保证状态和原因单向接续；固定数值由内容契约保证，不增加运行时纠正。 [标准伤判效果](effect.md#标准伤判效果)复用上述协议：禁止 BLOCKED 的屏障不消费额度；FIXED 工作值不足以完全抵挡时仍消费额度，但不改变 amount。
 
 | 业务 | 取消原因 |
 | --- | --- |
