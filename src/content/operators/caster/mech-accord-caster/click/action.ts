@@ -173,12 +173,23 @@ export function create(parameters: Parameters) {
                     battle = projectiles.remove(battle, ref(previous), "EXPLICIT");
                 }
 
-                const current = action.get(battle)!;
+                const current = action.get(battle);
+                const source = host.get(battle);
+                const targetUnit =
+                    source === undefined ? undefined : lockedTarget(battle, source, target);
+                if (
+                    current === undefined ||
+                    source?.lifecycle !== "ACTIVE" ||
+                    ref(active).get(battle)?.lifecycle !== "ACTIVE" ||
+                    targetUnit === undefined
+                ) {
+                    return battle;
+                }
 
                 const initialized = projectiles.initialize<Lock, object, typeof remote>(battle, {
                     definition: remote,
-                    side: unit.definition.classification.side,
-                    position: receiver.position,
+                    side: source.definition.classification.side,
+                    position: targetUnit.position,
                     state: {
                         host,
                         target,

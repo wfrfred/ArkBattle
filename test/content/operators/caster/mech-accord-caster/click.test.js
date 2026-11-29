@@ -5,7 +5,7 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/unit.js";
 import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
-import { update } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -79,4 +79,49 @@ test("Click's released drone keeps attacking outside range while its caster is s
     const after = first.ref.get(state).vitality.health.hp;
     for (let i = 0; i < 80; i++) state = step(state, []);
     assert.equal(first.ref.get(state).vitality.health.hp, after);
+});
+
+test("releasing a previous projectile can end the activation before a replacement is published", () => {
+    const source = caster(create(resolve({ ...profile, skillIndex: 1 }, tables)));
+    const first = enemy(source.state, [3, 1]);
+    const active = activate(first.state, source.ref);
+    const lock = (s) =>
+        projectiles.all(s).find((p) => p.definition.id === "projectile_chr_cammou_funnel_s2");
+    let state = until(active.state, (s) => lock(s) !== undefined);
+    const second = enemy(state, [2, 1], 2);
+    const execution = (s) => source.ref.get(s).action.actions.get("normal-attack").execution;
+    state = until(second.state, (s) => {
+        const shot = execution(s);
+        return (
+            shot !== null &&
+            shot.state.targets[0] === second.ref &&
+            !shot.state.released &&
+            shot.state.timing.releaseAtTick !== null &&
+            s.tick >= shot.state.timing.releaseAtTick
+        );
+    });
+    const drone = lock(state);
+    state = install(
+        state,
+        null,
+        {
+            id: "finish-activation-on-projectile-end",
+            group: null,
+            initialize: () => ({}),
+            onEnd: (s) => skills.finish(s, active.value),
+        },
+        {
+            source: null,
+            scopes: [drone.ref],
+            enabled: true,
+            expiration: { type: "INFINITE" },
+        },
+    ).state;
+    state = remove(state, first.ref, { reason: "SCRIPT" });
+    const nextProjectileId = state.execution.nextProjectileId;
+    state = step(state, []);
+    assert.equal(active.value.get(state), undefined);
+    assert.equal(lock(state), undefined);
+    assert.equal(drone.ref.get(state), undefined);
+    assert.equal(state.execution.nextProjectileId, nextProjectileId + 1);
 });
