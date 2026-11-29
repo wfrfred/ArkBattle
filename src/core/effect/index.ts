@@ -16,6 +16,7 @@ export {
     setExpiration,
     decreaseStack,
     setEnabled,
+    reconcile,
     remove,
     advance,
 } from "./operations.js";

@@ -15,7 +15,7 @@ import {
     ref as effectRef,
 } from "./effect.js";
 import { elapse, expired, extendTime, fullDuration, refreshTime } from "./expiration.js";
-import { all, forGroup, hasStack, wins } from "./query.js";
+import { all, forGroup, forHost, hasStack, wins } from "./query.js";
 
 export function install<S extends object, H extends Lifetime | null>(
     battle: BattleState,
@@ -181,6 +181,17 @@ export function setEnabled(
     return updateLifecycle(battle, reference);
 }
 
+export function reconcile(battle: BattleState, host: HostRef): BattleState {
+    if (host !== null && !available(battle, host)) {
+        return battle;
+    }
+
+    return reconcileActivity(
+        battle,
+        forHost(battle, host).filter((effect) => effect.definition.canEnable !== undefined),
+    );
+}
+
 const config: Effect["config"] = {
     end: {
         prepare(battle, _reference, initial) {
@@ -290,7 +301,12 @@ function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleSta
         return battle;
     }
 
-    const active = instance.enabled && available(battle, reference) && wins(battle, instance);
+    const definition = instance.definition as Definition;
+    const active =
+        instance.enabled &&
+        available(battle, reference) &&
+        wins(battle, instance) &&
+        (definition.canEnable?.(battle, instance) ?? true);
     if (active === (instance.lifecycle === "ACTIVE")) {
         return battle;
     }
@@ -307,23 +323,27 @@ function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleSta
 
     const next: Effect = { ...instance, lifecycle: active ? "ACTIVE" : "INACTIVE" };
     battle = replaceEffect(battle, next);
-    const definition = next.definition as Definition;
     const callback = active ? definition.onEnable : definition.onDisable;
 
     return callback?.(battle, next) ?? battle;
 }
 
 function reconcileGroupActivity(battle: BattleState, self: Effect): BattleState {
-    const candidates = forGroup(battle, self.ref.host, self.definition.group!.id, self.partition);
+    return reconcileActivity(
+        battle,
+        forGroup(battle, self.ref.host, self.definition.group!.id, self.partition),
+    );
+}
 
-    for (const candidate of candidates) {
-        const reference = effectRef(candidate);
+function reconcileActivity(battle: BattleState, candidates: Iterable<Effect>): BattleState {
+    const references = Array.from(candidates, effectRef);
+
+    for (const reference of references) {
         if (reference.get(battle)?.lifecycle === "ACTIVE") {
             battle = updateLifecycle(battle, reference);
         }
     }
-    for (const candidate of candidates) {
-        const reference = effectRef(candidate);
+    for (const reference of references) {
         if (reference.get(battle)?.lifecycle === "INACTIVE") {
             battle = updateLifecycle(battle, reference);
         }

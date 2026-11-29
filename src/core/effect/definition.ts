@@ -14,6 +14,7 @@ export interface Definition<
     readonly id: string;
     readonly initialize: (battle: BattleState) => S;
     readonly group: Group | null;
+    readonly canEnable?: (battle: BattleState, self: Self) => boolean;
     readonly onInstall?: Callback<Self>;
     readonly onEnable?: Callback<Self>;
     readonly onDisable?: Callback<Self>;

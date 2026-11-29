@@ -17,6 +17,64 @@ import { battleEffectInitial, effectInitial } from "../helpers/effect.js";
 
 const operator = { id: "operator", hooks: Hooks.empty(), offense: { attack: defineAttribute(100) } };
 
+test("canEnable gates actual participation while preserving intent, time and DEFAULT competition", () => {
+    const trace = [];
+    let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
+    const owner = units.ref(get(state, 0));
+    const inhibition = {
+        id: "inhibit",
+        group: null,
+        initialize: () => ({}),
+        onEnable: (state, self) => effects.reconcile(state, self.ref.host),
+        onDisable: (state, self) => effects.reconcile(state, self.ref.host),
+    };
+    const low = {
+        id: "low",
+        group: { id: "competing", type: "DEFAULT", priority: 0 },
+        initialize: () => ({}),
+    };
+    const high = {
+        id: "high",
+        group: { id: "competing", type: "DEFAULT", priority: 1 },
+        initialize: () => ({ count: 0 }),
+        canEnable: (state, self) => !effects.forHost(state, self.ref.host).some(effect =>
+            effect.definition === inhibition && effect.lifecycle === "ACTIVE",
+        ),
+        onInstall(state) { trace.push("install"); return state; },
+        onEnable(state) { trace.push("enable"); return state; },
+        onDisable(state) { trace.push("disable"); return state; },
+        onTick: (state, self) => effects.setState(state, effects.ref(self), { count: self.state.count + 1 }),
+    };
+    const weak = effects.install(state, owner, low, effectInitial);
+    const inhibitor = effects.install(weak.state, owner, inhibition, effectInitial);
+    const strong = effects.install(inhibitor.state, owner, high, {
+        ...effectInitial,
+        expiration: { type: "DURATION", duration: 10, remaining: 10, rate: 1 },
+    });
+    state = step(strong.state, []);
+    assert.deepEqual(trace, ["install"]);
+    assert.equal(strong.value.get(state).expiration.remaining, 9);
+    assert.equal(strong.value.get(state).state.count, 0);
+    assert.equal(strong.value.get(state).enabled, true);
+    assert.equal(strong.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(weak.value.get(state).lifecycle, "INACTIVE");
+    state = effects.remove(state, inhibitor.value);
+    assert.equal(strong.value.get(state).lifecycle, "ACTIVE");
+    state = step(state, []);
+    assert.equal(strong.value.get(state).state.count, 1);
+    const inhibitor2 = effects.install(state, owner, inhibition, effectInitial);
+    state = effects.setEnabled(inhibitor2.state, strong.value, false);
+    state = effects.remove(state, inhibitor2.value);
+    assert.equal(strong.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(weak.value.get(state).lifecycle, "INACTIVE");
+    state = effects.setEnabled(state, strong.value, true);
+    assert.equal(strong.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(strong.value.get(state).state.count, 1);
+    assert.deepEqual(trace, ["install", "enable", "disable", "enable"]);
+    state = effects.remove(state, strong.value);
+    assert.equal(weak.value.get(state).lifecycle, "ACTIVE");
+});
+
 test("unhosted and Card effects share the lifecycle and keep host groups independent", () => {
     const trace = [];
     const group = { id: "global-rule", type: "UNIQUE" };
