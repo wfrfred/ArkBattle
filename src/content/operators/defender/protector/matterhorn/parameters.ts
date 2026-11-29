@@ -10,6 +10,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         operatorId,
         configuration,
         tables,
+        ["uniequip_002_yak"],
     );
     const { id, level } = skill;
     const { blackboard, trigger, sp, cost, duration } = level;

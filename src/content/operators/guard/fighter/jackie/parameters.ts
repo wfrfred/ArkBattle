@@ -42,6 +42,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         operatorId,
         configuration,
         tables,
+        ["uniequip_002_jaksel"],
     );
     const talent = talents.find((talent) => talent.key === "1");
 

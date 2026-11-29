@@ -113,3 +113,47 @@ test("four-star roster enforces promotion, mastery, potential and module unlocks
             assert.throws(() => configure(overrides));
     }
 });
+
+test("operators reject unimplemented modules even when the tables contain valid equipment", () => {
+    for (const [id] of roster) {
+        const supported = "uniequip_002_" + id.split("_")[2];
+        const unsupported = "fixture_future_" + id;
+        const equipDict = tables.equipment.equipDict;
+        const futureTables = {
+            ...tables,
+            equipment: {
+                ...tables.equipment,
+                equipDict: {
+                    ...equipDict,
+                    [unsupported]: { ...equipDict[supported], uniEquipId: unsupported },
+                },
+            },
+            battleEquipment: {
+                ...tables.battleEquipment,
+                [unsupported]: tables.battleEquipment[supported],
+            },
+        };
+        assert.throws(
+            () =>
+                createLevel(
+                    level,
+                    { ...sources, tables: futureTables },
+                    {
+                        roster: [
+                            {
+                                id,
+                                configuration: {
+                                    ...base,
+                                    skillIndex: 0,
+                                    module: { id: unsupported, level: 1 },
+                                },
+                            },
+                        ],
+                        schedule: { actions: [], branches: [] },
+                        rngState: 11,
+                    },
+                ),
+            /unsupported module/,
+        );
+    }
+});

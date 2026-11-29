@@ -6,10 +6,6 @@ import { resolveStandard, value } from "../../../standard.js";
 export const operatorId = "char_328_cammou";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    if (configuration.module !== null && configuration.module.id !== "uniequip_002_cammou") {
-        throw new RangeError("unsupported Click module");
-    }
-
     const {
         attributes,
         groupTags,
@@ -17,7 +13,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         trait,
         talents,
         skill: { id, level },
-    } = resolveStandard(operatorId, configuration, tables);
+    } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_cammou"]);
     const { cost, sp, trigger, duration, blackboard } = level;
     const talent = talents.find((talent) => talent.key === "1");
     const base = {
