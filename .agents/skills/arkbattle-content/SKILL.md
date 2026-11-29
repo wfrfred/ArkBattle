@@ -8,9 +8,9 @@ description: 新增或修改 ArkBattle 干员及其专属召唤物时使用，�
 干员及专属召唤物：读 [references/operator.md](references/operator.md)。
 
 1. **确定支持范围**：明确需要实现的单位、技能、模组及配置组合。范围不明确且影响实现时，先与用户确认；不得自行缩减支持范围。
-2. **先核实，再实现**：先查 `docs/research/cases/00-INDEX.md`。核实影响战斗结果的机制，包括触发条件、资格、采样、结算顺序、起手、主段、释放帧、缩放边界、弹速、停止延迟、超时、技能打断、冷却重置及扣弹时点。缺少适用的原生证据时，先使用 [arkbattle-native-research](../arkbattle-native-research/SKILL.md) 调查。未核实的机制不编码，不凭印象填值、不复制其他单位的参数；证据仍不足时不得擅自近似。
+2. **按玩法影响取证**：先查 `docs/research/cases/00-INDEX.md` 和原表。先问两种实现会让玩家在什么场景看到什么区别。技能期间能稳定多打一轮、主目标承受几段伤害、每段是否回技力，都值得核实。若差别只在刻意卡同一帧时出现，或仅影响弹道早晚一帧，默认沿用现有调度和坐标。只有用户要求精确复现，或具体场景表明差异会影响玩法，才进一步追帧。现有证据足以区分实现方案时就停止；仍有关键机制不明，再用 [arkbattle-native-research](../arkbattle-native-research/SKILL.md) 定向调查。
 3. **判断现有机制是否足够**：查看所需 API 的实现及 `docs/architecture/tactical-semantics.md` 中的相关缺口，确认共享工厂确实满足所需语义，不要仅凭接口名称或单位相似就直接套用。已有项目取舍明确适用于本次机制时，可直接复用。眩晕等标准效果必须复用 Core 标准实现；已确认的共性按适用范围共享，专属行为留在具体内容。
-4. **编码前确认**：发现需要新增或补充 `src/core/effects/` 的标准效果、改变 Core 契约、扩展共享解析器、修改会影响已有内容的共享行为，或引入新的项目近似，先停止相关实现，向用户说明依据、拟修改范围和方案，取得明确同意后再继续。重大领域变更先使用 [arkbattle-architecture-review](../arkbattle-architecture-review/SKILL.md)。不能用 Content 局部实现绕过这些缺口。
+4. **编码前确认**：发现需要新增或补充 `src/core/effects/` 的标准效果、改变 Core 契约、扩展共享解析器、修改会影响已有内容的共享行为，或需要对有实质玩法影响的机制作新的近似，先停止相关实现，向用户说明依据、拟修改范围和方案，取得明确同意后再继续。重大领域变更先使用 [arkbattle-architecture-review](../arkbattle-architecture-review/SKILL.md)。不能用 Content 局部实现绕过这些缺口。
 5. **实现**：向用户说明修改范围后编码，通过具体类别的构造入口装配内容。按真实机制组合公开接口，不为迁就已有实现而改变业务语义。
 6. **完成验收**：按 `test/README.md` 用实际配置和合法构造验证关键配置边界及新增的独立业务结果，包括必要的交互、失效和清理。不重复测试共享协议、Getter 或实现细节。只有领域语义、共享机制、标准效果或项目取舍发生变化时，才同步更新对应架构文档和 `docs/architecture/verification.md`；常规干员的专属测试留在所属测试目录。内容实现完成后，使用 [arkbattle-review](../arkbattle-review/SKILL.md) 复审，并执行 `npm run check` 和 `npm test`。
 
