@@ -1,0 +1,227 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as THREE from "three";
+import { SpineUnitRenderer } from "arkbattle-web/spine";
+
+const resource = {
+    skeleton: "model.skel",
+    atlas: "model.atlas",
+    textures: ["model.png"],
+    premultipliedAlpha: true,
+    animations: {
+        idle: "idle",
+        attack: "attack",
+        deploy: "deploy",
+        die: "die",
+        move: "move",
+        stun: "stun",
+        skills: { 0: { loop: "skill" } },
+    },
+};
+const otherResource = { ...resource, skeleton: "other.skel" };
+const fakeRuntime = () => {
+    const actors = [];
+    let disposed = false;
+    return {
+        actors,
+        get disposed() {
+            return disposed;
+        },
+        async create(model) {
+            if (model.skeleton === "bad.skel") {
+                throw new Error("missing model");
+            }
+            const actor = {
+                model,
+                object: new THREE.Group(),
+                log: [],
+                elapsed: 0,
+                disposed: false,
+                animationDuration: (name) =>
+                    ["idle", "attack", "deploy", "die", "move", "stun", "skill"].includes(name)
+                        ? 0.5
+                        : undefined,
+                play(name, loop, scale) {
+                    this.log.push([name, loop, scale]);
+                    return true;
+                },
+                advance(seconds) {
+                    this.elapsed += seconds;
+                },
+                setFacing(mirror) {
+                    this.mirror = mirror;
+                },
+                setOpacity(opacity) {
+                    this.opacity = opacity;
+                },
+                setVisible(visible) {
+                    this.object.visible = visible;
+                },
+                dispose() {
+                    this.disposed = true;
+                    this.object.removeFromParent();
+                },
+            };
+            actors.push(actor);
+            return actor;
+        },
+        render() {},
+        dispose() {
+            disposed = true;
+        },
+    };
+};
+
+function unit(key = "u:1", definitionId = "model", overrides = {}) {
+    return {
+        key,
+        id: 1,
+        definitionId,
+        label: definitionId,
+        side: "ALLY",
+        role: "OPERATOR",
+        visualKind: "OPERATOR",
+        occupancySlot: "OCCUPANT",
+        profession: "GUARD",
+        layer: "GROUND",
+        position: [0, 0],
+        tile: [0, 0],
+        deployDirection: "LEFT",
+        horizontalFacing: "LEFT",
+        present: true,
+        radius: 0.3,
+        hp: null,
+        sp: null,
+        ep: null,
+        block: null,
+        statuses: [],
+        draggable: false,
+        attackPulse: 0,
+        hitFlash: 0,
+        ...overrides,
+    };
+}
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+const surface = () => 0;
+function frame(renderer, units, timeSeconds, cues = [], revision = 1) {
+    renderer.setFrame({
+        timeSeconds,
+        revision,
+        units: units.map((u) => ({
+            unitKey: u.key,
+            attackIntervalSeconds: 0.25,
+            skillSlot: 0,
+            moving: false,
+        })),
+        cues: cues.map((cue) => ({ unitKey: "u:1", timeSeconds, ...cue })),
+    });
+    renderer.sync(units, surface, 1 / 60);
+    renderer.group.updateMatrixWorld(true);
+}
+function ray(x = 0) {
+    return new THREE.Raycaster(new THREE.Vector3(x, 3, 0), new THREE.Vector3(0, -1, 0));
+}
+
+test("optional Spine renderer retains tactical picking with missing runtime or missing unit art", async () => {
+    let runtimeCalls = 0;
+    const fallback = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({ resolve: () => undefined }),
+        loadRuntime: async () => {
+            runtimeCalls++;
+            return fakeRuntime();
+        },
+    });
+    await flush();
+    frame(fallback, [unit()], 0);
+    assert.equal(runtimeCalls, 0);
+    assert.equal(fallback.pickUnit(ray()), "u:1");
+    fallback.dispose();
+
+    const runtime = fakeRuntime();
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({
+            runtime: { pixi: "p", spine: "s" },
+            resolve: (id) =>
+                id === "bad" ? { front: { ...resource, skeleton: "bad.skel" } } : undefined,
+        }),
+        loadRuntime: async () => runtime,
+    });
+    await flush();
+    frame(renderer, [unit("u:1", "bad")], 0);
+    await flush();
+    frame(renderer, [unit("u:1", "bad")], 1);
+    assert.equal(renderer.pickUnit(ray()), "u:1");
+    assert.equal(runtime.actors.length, 0);
+    renderer.dispose();
+    assert.equal(runtime.disposed, true);
+});
+
+test("Spine uses ordered cues, simulation time, fallback shell and timeline reset", async () => {
+    const runtime = fakeRuntime();
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({
+            runtime: { pixi: "p", spine: "s" },
+            resolve: (id) =>
+                id === "model"
+                    ? { front: resource }
+                    : id === "other"
+                      ? { front: otherResource }
+                      : undefined,
+        }),
+        loadRuntime: async () => runtime,
+    });
+    await flush();
+    const units = [unit(), unit("u:2", "missing", { position: [1, 0], tile: [1, 0] })];
+    frame(renderer, units, 0, [{ type: "DEPLOYED" }]);
+    await flush();
+    frame(renderer, units, 0);
+    const actor = runtime.actors[0];
+    assert.ok(actor.object.parent);
+    assert.equal(actor.mirror, true);
+    frame(renderer, [unit("u:1", "model", { horizontalFacing: "RIGHT" }), units[1]], 0);
+    assert.equal(
+        actor.mirror,
+        false,
+        "actual faceTarget overrides the deployment's horizontal direction",
+    );
+    assert.equal(renderer.pickUnit(ray()), "u:1");
+    assert.equal(renderer.pickUnit(ray(1)), "u:2");
+    assert.deepEqual(
+        actor.log.at(-1),
+        ["deploy", false, 1],
+        "async model creation retains the deployment cue",
+    );
+
+    frame(renderer, units, 0.1, [{ type: "ATTACK_STARTED" }]);
+    assert.equal(actor.log.filter(([name]) => name === "attack").length, 1);
+    assert.deepEqual(actor.log.at(-1), ["attack", false, 2]);
+    const elapsed = actor.elapsed;
+    frame(renderer, units, 0.1);
+    assert.equal(actor.elapsed, elapsed, "paused time may not advance the animation");
+    frame(renderer, units, 0.36);
+    assert.equal(actor.log.at(-1)[0], "idle");
+    frame(renderer, units, 0.4, [{ type: "SKILL_ACTIVATED" }, { type: "SKILL_ENDED" }]);
+    assert.equal(actor.log.at(-1)[0], "skill", "instant skill remains visible");
+    frame(renderer, units, 0.2, [], 2);
+    assert.equal(actor.log.at(-1)[0], "idle", "seek clears transient animation");
+
+    frame(renderer, [unit("u:1", "other")], 0.3, [], 3);
+    assert.equal(actor.disposed, true, "reused unit IDs must not retain wrong art");
+    await flush();
+    frame(renderer, [unit("u:1", "other")], 0.3, [], 3);
+    const replacement = runtime.actors[1];
+    assert.ok(replacement.object.parent);
+    frame(renderer, [], 0.4, [{ type: "REMOVED", death: true }], 3);
+    assert.equal(replacement.log.at(-1)[0], "die");
+    assert.ok(
+        replacement.object.parent,
+        "death ghost remains rendered after removing the tactical shell",
+    );
+    assert.equal(renderer.pickUnit(ray()), null, "death ghost cannot be picked");
+    frame(renderer, [], 1, [], 3);
+    assert.equal(replacement.disposed, true);
+    renderer.dispose();
+});

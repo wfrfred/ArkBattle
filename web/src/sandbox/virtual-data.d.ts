@@ -49,4 +49,9 @@ declare module "virtual:sandbox-data" {
         readonly hound: HoundParameters;
         readonly crossbowman: CrossbowmanParameters;
     };
+
+    export const sandboxSkillSlots: Readonly<Record<string, {
+        readonly skillId: string;
+        readonly slot: number;
+    }>>;
 }

@@ -36,6 +36,7 @@ interface UnitVisual {
     readonly shieldRing: THREE.Mesh;
     readonly stunRing: THREE.Mesh;
     readonly hitProxy: THREE.Mesh;
+    alternate: THREE.Object3D | null;
     visualKind: UnitVisualKind;
     occupancySlot: OccupancySlot | null;
     phase: number;
@@ -130,7 +131,8 @@ export class TacticalUnitRenderer implements UnitRenderer {
     private readonly crateProxyGeom = new THREE.BoxGeometry(0.72, 0.62, 0.72);
     private readonly platformProxyGeom = new THREE.CylinderGeometry(0.46, 0.48, 0.24, 10);
 
-    constructor() {
+    /** An optional body is externally owned; the tactical shell and picking stay shared. */
+    constructor(private readonly resolveBody?: (unit: UnitView) => THREE.Object3D | null) {
         this.ringGeom.rotateX(-Math.PI / 2);
         this.auraGeom.rotateX(-Math.PI / 2);
         this.shieldGeom.rotateX(Math.PI / 2);
@@ -168,6 +170,18 @@ export class TacticalUnitRenderer implements UnitRenderer {
 
             visual.occupancySlot = unit.occupancySlot;
             visual.phase += dtSeconds * 3.2;
+            const alternate = this.resolveBody?.(unit) ?? null;
+            if (visual.alternate !== alternate) {
+                if (visual.alternate?.parent === visual.bodyGroup) {
+                    visual.bodyGroup.remove(visual.alternate);
+                }
+                visual.alternate = alternate;
+                if (alternate !== null) {
+                    visual.bodyGroup.add(alternate);
+                }
+                visual.bodyMesh.visible = alternate === null;
+                visual.headMesh.visible = alternate === null && !isStaticDeviceKind(unit.visualKind);
+            }
 
             const mountedOnSupport =
                 unit.occupancySlot === "OCCUPANT" &&
@@ -179,7 +193,8 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 supportLift +
                 (unit.layer === "AIR" ? AIR_HOVER_Y : 0);
             const facingAngle = directionAngleY(unit.deployDirection, unit.horizontalFacing);
-            const lunge = unit.attackPulse > 0 ? Math.sin(unit.attackPulse * Math.PI) * 0.16 : 0;
+            const lunge = alternate === null && unit.attackPulse > 0
+                ? Math.sin(unit.attackPulse * Math.PI) * 0.16 : 0;
 
             visual.root.position.set(
                 unit.position[0] + Math.cos(facingAngle) * lunge,
@@ -187,7 +202,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 -unit.position[1] - Math.sin(facingAngle) * lunge,
             );
 
-            const bob = isStaticDeviceKind(unit.visualKind)
+            const bob = alternate !== null || isStaticDeviceKind(unit.visualKind)
                 ? 0
                 : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
             visual.bodyGroup.position.y = bob;
@@ -477,6 +492,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
             shieldRing,
             stunRing,
             hitProxy,
+            alternate: null,
             visualKind: unit.visualKind,
             occupancySlot: unit.occupancySlot,
             phase: Math.random() * Math.PI * 2,
@@ -484,6 +500,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
     }
 
     private removeVisual(key: string, visual: UnitVisual): void {
+        if (visual.alternate?.parent === visual.bodyGroup) {
+            visual.bodyGroup.remove(visual.alternate);
+        }
         visual.root.traverse((obj) => {
             if (obj instanceof THREE.Mesh) {
                 const materials = obj.material as THREE.Material | THREE.Material[];

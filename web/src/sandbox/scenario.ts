@@ -20,7 +20,8 @@ import * as shootingPlatform from "arkbattle/content/devices/shooting-platform.j
 import * as siteConditions from "arkbattle/content/terrain/condition.js";
 import { createTerrainEffect } from "arkbattle/content/terrain/controller.js";
 import { hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
-import { sandboxEnemies } from "virtual:sandbox-data";
+import { sandboxEnemies, sandboxSkillSlots } from "virtual:sandbox-data";
+import type { SpineSkillSlotResolver } from "../projection/spine.js";
 import { createOperatorPool, type OperatorEntry } from "./operators.js";
 
 export const MAX_SQUAD_SIZE = 12;
@@ -35,6 +36,7 @@ export interface SandboxScenario {
     readonly subtitle: string;
     readonly createInitialState: () => BattleState;
     readonly resolveLabel: (definitionId: string) => string;
+    readonly resolveSpineSkillSlot?: SpineSkillSlotResolver;
     readonly skillPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
     readonly effectPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
 }
@@ -343,6 +345,10 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
         subtitle: "3D 受控棋盘舞台 · 真实 30 Hz 引擎驱动",
         createInitialState,
         resolveLabel: (id) => labels[id] ?? id,
+        resolveSpineSkillSlot: (definitionId, skillId) => {
+            const selection = sandboxSkillSlots[definitionId];
+            return selection?.skillId === skillId ? selection.slot : null;
+        },
         skillPreviewsByUnitDefId,
         effectPreviewsByUnitDefId: pool.effectPreviews,
     };

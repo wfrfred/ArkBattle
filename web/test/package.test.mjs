@@ -121,6 +121,7 @@ test("standalone and integrated consumers resolve actual public package exports 
         typecheck(consumer, `
             import { Group } from "three";
             import { BoardStage, type BoardSurface, type UnitRenderer } from "arkbattle-web";
+            import { SpineUnitRenderer } from "arkbattle-web/spine";
             export function createStage(container: HTMLElement): BoardStage {
                 const surface: BoardSurface = {
                     group: new Group(), sync() {}, surfaceHeightAt: () => 0,
@@ -132,14 +133,21 @@ test("standalone and integrated consumers resolve actual public package exports 
                 };
                 return new BoardStage({ container, surface, unitRenderer });
             }
+            export function createSpineStage(container: HTMLElement): BoardStage {
+                const unitRenderer: UnitRenderer = new SpineUnitRenderer({ resourceBaseUrl: "/user-assets/" });
+                return new BoardStage({ container, unitRenderer });
+            }
         `);
         run(consumer, `
             import assert from "node:assert/strict";
             import * as stage from "arkbattle-web";
+            import * as spine from "arkbattle-web/spine";
             assert.equal(typeof stage.BoardStage, "function");
             assert.equal(typeof stage.BoardPresentation, "function");
             assert.equal("BattleRunner" in stage, false);
             assert.equal("App" in stage, false);
+            assert.equal("SpineUnitRenderer" in stage, false);
+            assert.equal(typeof spine.SpineUnitRenderer, "function");
         `);
 
         // Only Integration consumers need Core, installed once by the caller.

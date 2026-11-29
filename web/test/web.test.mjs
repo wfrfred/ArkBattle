@@ -19,7 +19,8 @@ before(async () => {
         ssr: {
             external: ["arkbattle", "three"],
         },
-        server: { middlewareMode: true },
+        optimizeDeps: { noDiscovery: true },
+        server: { middlewareMode: true, hmr: false, ws: false },
         appType: "custom",
         logLevel: "error",
     });

@@ -16,6 +16,10 @@
         "./integration": {
             "types": "./dist/lib/integration.d.ts",
             "import": "./dist/lib/integration.js"
+        },
+        "./spine": {
+            "types": "./dist/lib/spine.d.ts",
+            "import": "./dist/lib/spine.js"
         }
     },
     "files": ["dist/lib"],

@@ -129,6 +129,21 @@ export default defineConfig(
         },
     },
     {
+        files: ["src/spine.ts", "src/spine/**/*.ts"],
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        engineImport,
+                        { regex: "^preact(?:/|$)", message: "Spine compatibility must remain UI-framework-agnostic." },
+                        { regex: "(?:^|/)(?:projection|runtime|sandbox)(?:/|$)", message: "Spine consumes presentation contracts, not the simulation." },
+                    ],
+                },
+            ],
+        },
+    },
+    {
         files: ["src/integration.ts"],
         rules: {
             "no-restricted-imports": [

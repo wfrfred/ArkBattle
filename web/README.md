@@ -4,6 +4,7 @@
 
 - `arkbattle-web`：受控 `BoardStage`、Scene 类型、表现与拾取接口；不依赖 ArkBattle。
 - `arkbattle-web/integration`：从 ArkBattle State 和 Event 投影 Scene，并提供历史记录 Runner。使用此入口的调用者同时安装 ArkBattle。
+- `arkbattle-web/spine`：可选的 Spine 3.8 资源兼容层，依赖调用者提供的资源和浏览器运行时，复用原有棋盘、拾取和状态标记。此入口也不依赖 ArkBattle。
 - `src/sandbox/`：项目内的演示调用者，不属于库的公共入口。游戏数据子模块只用于演示应用的构建。
 
 Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer 共享同一个 Three.js 实例。`@types/three` 随库声明提供；Preact 仅用于 Sandbox。
@@ -23,6 +24,39 @@ npm run dev
 
 完整 Sandbox 构建需要已初始化的 `assets/arknights-game-data` 子模块。仅构建公共库时，在 Core 已构建后运行 `npm run build:lib`。
 
+## 可选 Spine 3.8 显示
+
+本项目**不提供或分发任何游戏美术资源或 Spine 运行时**。没有资源、模型缺失、不兼容或加载失败时，仍使用默认战术示意模型。
+
+Sandbox 的开发和预览服务器支持以下本地目录布局（文件或符号链接均可）：
+
+```text
+assets/spine/                  # 被 Git 忽略
+  manifest.json               # 外部资源清单（兼容 Stronghold-Protocol v0.4.0 data/assets.json）
+  local-assets.json           # 可选的外部本地模型索引
+  assets/                     # 外部 public/assets
+  runtime/
+    pixi.min.js               # 调用者提供的 Pixi 7 运行时
+    pixi-spine.js             # 调用者提供的 Pixi-Spine，须支持 Spine 3.8
+```
+
+只读取清单登记且存在的文件，服务器将清单转换为规范化的资源索引；不走 Vite 的静态资源复制流程。模型按 `definitionId` 精确匹配。正式部署时，调用者自行托管规范化清单、资源及兼容运行时，无须修改 Core 或渲染棋盘。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`，`runtime` 为 `{ pixi, spine }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。
+
+外部调用示例：
+
+```ts
+import { BoardStage } from "arkbattle-web";
+import { SpineUnitRenderer } from "arkbattle-web/spine";
+
+const renderer = new SpineUnitRenderer({ resourceBaseUrl: "/user-assets/" });
+const stage = new BoardStage({ container, unitRenderer: renderer });
+// 在每次 stage.render 前调用 renderer.setFrame(frame)，提供可选动画语义帧。
+```
+
+使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致；弹道和特效仍走原有战术表现层。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
+
+Spine 资源和运行时由使用者自行准备。兼容渲染通过一个共享 Pixi 离屏图集接入 Three.js，以避免给每个单位创建 WebGL 上下文；图集容量有限，超过容量的单位使用战术示意模型。
+
 ## 打包
 
-在 Core 构建后运行 `npm run build:lib`，再从 `web/` 执行 `npm pack`。Web 包仅包含公共库构建产物，不包含 Sandbox 应用、游戏数据或动画资源。Core 自身可独立打包和使用。
+在 Core 构建后运行 `npm run build:lib`，再从 `web/` 执行 `npm pack`。Web 包仅包含公共库构建产物，不包含 Sandbox 应用、游戏数据、动画资源或调用者提供的运行时。Core 自身可独立打包和使用。

@@ -27,9 +27,11 @@ import {
     extractSceneEvents,
     projectBattleSnapshot,
     projectRangeTiles,
+    SpineProjection,
     unitKeyForId,
     type PlaybackSpeed,
 } from "../integration.js";
+import { SpineUnitRenderer } from "../spine/unit-renderer.js";
 import type { SandboxScenario } from "./scenario.js";
 import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
 
@@ -69,6 +71,7 @@ function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
 export class SandboxController {
     private readonly runner: BattleRunner;
     private readonly presentation = new BoardPresentation();
+    private readonly spineProjection: SpineProjection;
     private readonly scenario: SandboxScenario;
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
 
@@ -92,6 +95,7 @@ export class SandboxController {
         this.scenario = scenario;
         this.onUiChange = onUiChange;
         this.runner = new BattleRunner(scenario.createInitialState());
+        this.spineProjection = new SpineProjection(this.runner.currentState(), scenario.resolveSpineSkillSlot);
         this.lastRevision = this.runner.timelineRevision();
     }
 
@@ -110,9 +114,12 @@ export class SandboxController {
     }
 
     mount(container: HTMLElement): () => void {
+        const spineRenderer = new SpineUnitRenderer({ resourceBaseUrl: "/__arkbattle-spine/" });
+        this.spineProjection.reset(this.runner.currentState());
         const stage = new BoardStage({
             container,
             handlers: this.buildInteractionHandlers(),
+            unitRenderer: spineRenderer,
         });
         this.stage = stage;
 
@@ -123,12 +130,9 @@ export class SandboxController {
             const dt = (now - lastTime) / 1000;
             lastTime = now;
 
+            const anchor = this.runner.currentState();
             const { stepped, alpha } = this.runner.advanceRealTime(dt);
-            this.syncTimelineRevision();
-
-            for (const steppedState of stepped) {
-                this.presentation.ingestEvents(extractSceneEvents(steppedState));
-            }
+            this.ingestStepped(anchor, stepped);
             if (!this.runner.isPaused()) {
                 this.presentation.advance(dt);
             }
@@ -142,6 +146,7 @@ export class SandboxController {
                 alpha,
                 this.buildOverlay(currState),
             );
+            spineRenderer.setFrame(this.spineProjection.frame(prevState, alpha));
             stage.render(scene, dt);
 
             if (stepped.length > 0 && now - lastUiSync >= 90) {
@@ -203,9 +208,7 @@ export class SandboxController {
 
     stepOnce(): void {
         this.runner.setPaused(true);
-        const stepped = this.runner.stepOnce();
-        this.syncTimelineRevision();
-        this.presentation.ingestEvents(extractSceneEvents(stepped));
+        this.stepRunnerOnce();
         this.presentation.advance(1 / TICKS_PER_SECOND);
         this.emitUi();
     }
@@ -223,6 +226,7 @@ export class SandboxController {
         this.runner.setTimeScale(1);
         this.runner.seek(index);
         this.presentation.reset();
+        this.spineProjection.reset(this.runner.currentState());
         this.lastRevision = this.runner.timelineRevision();
         this.emitUi();
     }
@@ -236,6 +240,7 @@ export class SandboxController {
         this.runner.reset(this.scenario.createInitialState());
         this.runner.setPaused(false);
         this.presentation.reset();
+        this.spineProjection.reset(this.runner.currentState());
         this.lastRevision = this.runner.timelineRevision();
         this.snapshotCache = null;
         this.emitUi();
@@ -256,9 +261,7 @@ export class SandboxController {
         });
         this.selectedUnitKey = null;
         if (this.runner.isPaused()) {
-            const stepped = this.runner.stepOnce();
-            this.syncTimelineRevision();
-            this.presentation.ingestEvents(extractSceneEvents(stepped));
+            this.stepRunnerOnce();
         }
 
         this.emitUi();
@@ -276,9 +279,7 @@ export class SandboxController {
             operation,
         });
         if (this.runner.isPaused()) {
-            const stepped = this.runner.stepOnce();
-            this.syncTimelineRevision();
-            this.presentation.ingestEvents(extractSceneEvents(stepped));
+            this.stepRunnerOnce();
         }
 
         this.emitUi();
@@ -288,14 +289,27 @@ export class SandboxController {
         this.onUiChange(this.readUiSnapshot());
     }
 
-    private syncTimelineRevision(): void {
+    private stepRunnerOnce(): void {
+        const anchor = this.runner.currentState();
+        this.ingestStepped(anchor, [this.runner.stepOnce()]);
+    }
+
+    private ingestStepped(anchor: BattleState, stepped: readonly BattleState[]): void {
         const revision = this.runner.timelineRevision();
         if (revision !== this.lastRevision) {
             this.lastRevision = revision;
             this.presentation.reset();
+            // Reset at the pre-step anchor, not at the newly produced state:
+            // the first tick on the new branch still has real animation cues.
+            this.spineProjection.reset(anchor);
             // Clear stale selection whenever the timeline jumps or forks so reused IDs never bind wrongly.
             this.selectedUnitKey = null;
             this.snapshotCache = null;
+        }
+
+        for (const state of stepped) {
+            this.presentation.ingestEvents(extractSceneEvents(state));
+            this.spineProjection.ingest(state);
         }
     }
 
@@ -504,9 +518,7 @@ export class SandboxController {
                     direction,
                 });
                 if (this.runner.isPaused()) {
-                    const stepped = this.runner.stepOnce();
-                    this.syncTimelineRevision();
-                    this.presentation.ingestEvents(extractSceneEvents(stepped));
+                    this.stepRunnerOnce();
                 }
 
                 this.emitUi();

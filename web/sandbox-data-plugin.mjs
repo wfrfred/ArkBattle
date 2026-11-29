@@ -124,9 +124,14 @@ async function resolveSandboxData(repoRoot) {
     const [tables, enemyDb] = await Promise.all([loadTables(excelUrl), loadEnemyDatabase(enemyDbUrl)]);
 
     const operators = {};
+    const skillSlots = {};
     for (const item of OPERATOR_CONFIGS) {
         const mod = await import(item.specifier);
         operators[item.key] = mod.resolve(item.config, tables);
+        const skillId = tables.characters[mod.operatorId]?.skills?.[item.config.skillIndex]?.skillId;
+        if (typeof skillId === "string") {
+            skillSlots[mod.operatorId] = { skillId, slot: item.config.skillIndex };
+        }
     }
 
     const [houndParams, crossbowmanParams] = await Promise.all([
@@ -142,7 +147,7 @@ async function resolveSandboxData(repoRoot) {
         ),
     };
 
-    return { operators, enemies };
+    return { operators, enemies, skillSlots };
 }
 
 export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "..")) {
@@ -161,7 +166,8 @@ export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "
                 const resolved = await resolveSandboxData(repoRoot);
                 cachedCode =
                     `export const sandboxOperators = ${JSON.stringify(resolved.operators)};\n` +
-                    `export const sandboxEnemies = ${JSON.stringify(resolved.enemies)};\n`;
+                    `export const sandboxEnemies = ${JSON.stringify(resolved.enemies)};\n` +
+                    `export const sandboxSkillSlots = ${JSON.stringify(resolved.skillSlots)};\n`;
             }
 
             return cachedCode;

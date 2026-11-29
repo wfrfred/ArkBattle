@@ -1,0 +1,319 @@
+import * as THREE from "three";
+import type { UnitView, WorldCoord } from "../scene/index.js";
+import { TacticalUnitRenderer, type UnitRenderer } from "../stage/unit-renderer.js";
+import { ActorAnimation } from "./animation.js";
+import type { SpineCue, SpineFrame, SpineUnitFrame } from "./frame.js";
+import { loadPixiSpineRuntime, type SpineActor, type SpineRuntime } from "./pixi-runtime.js";
+import { loadSpineResources, type SpineResource, type SpineResources } from "./resources.js";
+
+export interface SpineRendererOptions {
+    /** Caller-hosted normalized manifest and assets; nothing is bundled by ArkBattle. */
+    readonly resourceBaseUrl: string;
+    /** Optional injection for hosts with their own compatible runtime. */
+    readonly loadRuntime?: typeof loadPixiSpineRuntime;
+    readonly loadResources?: typeof loadSpineResources;
+}
+
+interface ActorEntry {
+    readonly resource: SpineResource;
+    readonly pending: SpineCue[];
+    loading: boolean;
+    actor: SpineActor | null;
+    animation: ActorAnimation | null;
+}
+
+interface DepartingActor {
+    readonly actor: SpineActor;
+    readonly animation: ActorAnimation;
+}
+
+/** Optional body renderer. Tactical shell, positioning, selection and fallback remain shared. */
+export class SpineUnitRenderer implements UnitRenderer {
+    readonly group = new THREE.Group();
+    private readonly shell = new TacticalUnitRenderer(
+        (unit) => this.actors.get(unit.key)?.actor?.object ?? null,
+    );
+    private readonly departing = new THREE.Group();
+    private readonly actors = new Map<string, ActorEntry>();
+    private readonly ghosts: DepartingActor[] = [];
+    private resources: SpineResources | null = null;
+    private runtime: SpineRuntime | null = null;
+    private frame: SpineFrame | null = null;
+    private revision: number | null = null;
+    private lastTime: number | null = null;
+    private disposed = false;
+
+    constructor(options: SpineRendererOptions) {
+        this.group.add(this.shell.group, this.departing);
+        void this.initialize(options);
+    }
+
+    /** The composition root supplies one frame immediately before stage.render(). */
+    setFrame(frame: SpineFrame): void {
+        this.frame = frame;
+    }
+
+    sync(
+        units: readonly UnitView[],
+        surfaceHeightAt: (world: WorldCoord) => number,
+        dtSeconds: number,
+    ): void {
+        if (this.runtime === null || this.resources === null) {
+            this.frame = null;
+            this.shell.sync(units, surfaceHeightAt, dtSeconds);
+            return;
+        }
+        try {
+            this.syncSpine(units, surfaceHeightAt, dtSeconds);
+        } catch {
+            // A failed optional GPU backend must never take the board down with it.
+            this.clearActors();
+            this.runtime.dispose();
+            this.runtime = null;
+            this.frame = null;
+            this.shell.sync(units, surfaceHeightAt, dtSeconds);
+        }
+    }
+
+    private syncSpine(
+        units: readonly UnitView[],
+        surfaceHeightAt: (world: WorldCoord) => number,
+        dtSeconds: number,
+    ): void {
+        const frame = this.frame;
+        this.frame = null;
+        const time = frame?.timeSeconds ?? (this.lastTime ?? 0) + Math.max(0, dtSeconds);
+        const reset = frame !== null && frame.revision !== this.revision;
+        if (reset) {
+            this.clearGhosts();
+            for (const entry of this.actors.values()) {
+                entry.pending.length = 0;
+            }
+            this.lastTime = Math.min(time, frame.cues[0]?.timeSeconds ?? time);
+            this.revision = frame.revision;
+        }
+        const present = new Map(
+            units.filter((unit) => unit.present).map((unit) => [unit.key, unit]),
+        );
+        if (reset) {
+            for (const [key, entry] of this.actors) {
+                if (!present.has(key)) {
+                    this.remove(key, entry, false);
+                }
+            }
+        }
+        const metadata = new Map<string, SpineUnitFrame>(
+            frame?.units.map((unit) => [unit.unitKey, unit]),
+        );
+        for (const unit of present.values()) {
+            const variants = this.resources!.resolve(unit.definitionId);
+            const resource =
+                unit.deployDirection === "UP"
+                    ? (variants?.back ?? variants?.front)
+                    : variants?.front;
+            let entry = this.actors.get(unit.key);
+            if (entry !== undefined && entry.resource !== resource) {
+                this.remove(unit.key, entry, false);
+                entry = undefined;
+            }
+            if (entry === undefined && resource !== undefined) {
+                entry = this.create(unit.key, resource);
+            }
+            if (entry?.actor !== null && entry?.actor !== undefined) {
+                entry.actor.setFacing((unit.horizontalFacing ?? unit.deployDirection) === "LEFT");
+                entry.actor.setOpacity(
+                    unit.statuses.some((s) => s.kind === "INVISIBLE" || s.kind === "CAMOUFLAGE")
+                        ? 0.42
+                        : 1,
+                );
+                entry.animation?.configure(unit, metadata.get(unit.key));
+                if (reset) {
+                    // Infer the start mode from the first transition in the new
+                    // generation, never from an abandoned future's visual state.
+                    const firstSkillCue = frame.cues.find(
+                        (cue) =>
+                            cue.unitKey === unit.key &&
+                            (cue.type === "SKILL_ACTIVATED" || cue.type === "SKILL_ENDED"),
+                    );
+                    entry.animation?.reset(
+                        firstSkillCue === undefined
+                            ? unit.sp?.active === true
+                            : firstSkillCue.type === "SKILL_ENDED",
+                    );
+                }
+                if (entry.animation !== null && entry.pending.length > 0) {
+                    let at = entry.pending[0]!.timeSeconds;
+                    for (const cue of entry.pending) {
+                        entry.animation.advance(Math.max(0, cue.timeSeconds - at));
+                        entry.animation.cue(cue);
+                        at = cue.timeSeconds;
+                    }
+                    entry.animation.advance(Math.max(0, (this.lastTime ?? time) - at));
+                    entry.pending.length = 0;
+                }
+            }
+        }
+        let cursor = this.lastTime ?? time;
+        for (const cue of frame?.cues ?? []) {
+            const at = Math.max(cursor, Math.min(time, cue.timeSeconds));
+            this.advance(at - cursor);
+            cursor = at;
+            const entry = this.actors.get(cue.unitKey);
+            if (entry === undefined) {
+                continue;
+            }
+            if (cue.type === "REMOVED") {
+                this.remove(cue.unitKey, entry, cue.death === true);
+            } else if (entry.loading) {
+                // Loading is asynchronous even for a cached model. Preserve
+                // recent visual facts so deployment/instant-skill cues survive.
+                entry.pending.push(cue);
+                if (entry.pending.length > 64) {
+                    entry.pending.shift();
+                }
+            } else {
+                entry.animation?.cue(cue);
+            }
+        }
+        this.advance(Math.max(0, time - cursor));
+        this.lastTime = time;
+        for (const unit of present.values()) {
+            // Discrete cues are replayed against the previous visual mode. The
+            // final snapshot reconciles sustained state only after that replay.
+            this.actors.get(unit.key)?.animation?.settle(unit, metadata.get(unit.key));
+        }
+        for (const [key, entry] of this.actors) {
+            if (!present.has(key)) {
+                this.remove(key, entry, false);
+            }
+        }
+        this.shell.sync(units, surfaceHeightAt, dtSeconds);
+        this.runtime!.render();
+    }
+
+    pickUnit(raycaster: THREE.Raycaster): string | null {
+        return this.shell.pickUnit(raycaster);
+    }
+
+    headHeightOffset(unit: UnitView): number {
+        return this.shell.headHeightOffset(unit);
+    }
+
+    dispose(): void {
+        this.disposed = true;
+        this.clearActors();
+        this.shell.dispose();
+        this.runtime?.dispose();
+        this.runtime = null;
+    }
+
+    private async initialize(options: SpineRendererOptions): Promise<void> {
+        try {
+            const resources = await (options.loadResources ?? loadSpineResources)(
+                options.resourceBaseUrl,
+            );
+            if (this.isDisposed() || resources.runtime === undefined) {
+                return;
+            }
+            const runtime = await (options.loadRuntime ?? loadPixiSpineRuntime)(resources.runtime);
+            if (this.isDisposed()) {
+                runtime.dispose();
+                return;
+            }
+            this.resources = resources;
+            this.runtime = runtime;
+        } catch {
+            // The tactical renderer is available even without local assets or WebGL support.
+        }
+    }
+
+    private isDisposed(): boolean {
+        return this.disposed;
+    }
+
+    private create(key: string, resource: SpineResource): ActorEntry {
+        const entry: ActorEntry = {
+            resource,
+            actor: null,
+            animation: null,
+            loading: true,
+            pending: [],
+        };
+        this.actors.set(key, entry);
+        void this.runtime!.create(resource)
+            .then((actor) => {
+                entry.loading = false;
+                if (this.disposed || this.actors.get(key) !== entry) {
+                    actor.dispose();
+                    return;
+                }
+                try {
+                    const idle =
+                        typeof resource.animations.idle === "string"
+                            ? resource.animations.idle
+                            : resource.animations.idle?.loop;
+                    if (idle === undefined || actor.animationDuration(idle) === undefined) {
+                        actor.dispose();
+                        entry.pending.length = 0;
+                        return;
+                    }
+                    entry.actor = actor;
+                    entry.animation = new ActorAnimation(actor, resource.animations);
+                } catch {
+                    actor.dispose();
+                    entry.pending.length = 0;
+                }
+            })
+            .catch(() => {
+                // Remember the attempted resource while the unit remains present.
+                entry.loading = false;
+                entry.pending.length = 0;
+            });
+        return entry;
+    }
+
+    private advance(seconds: number): void {
+        for (const entry of this.actors.values()) {
+            entry.animation?.advance(seconds);
+        }
+        for (let index = this.ghosts.length - 1; index >= 0; index--) {
+            const ghost = this.ghosts[index]!;
+            ghost.animation.advance(seconds);
+            if (ghost.animation.deathFinished()) {
+                ghost.actor.object.removeFromParent();
+                ghost.actor.dispose();
+                this.ghosts.splice(index, 1);
+            }
+        }
+    }
+
+    private remove(key: string, entry: ActorEntry, death: boolean): void {
+        this.actors.delete(key);
+        if (entry.actor === null) {
+            return;
+        }
+        if (death && entry.animation?.die() === true && entry.actor.object.parent !== null) {
+            // Detach with the previous world transform: no hit proxy or HUD follows this ghost.
+            this.departing.attach(entry.actor.object);
+            this.ghosts.push({ actor: entry.actor, animation: entry.animation });
+        } else {
+            entry.actor.object.removeFromParent();
+            entry.actor.dispose();
+        }
+    }
+
+    private clearGhosts(): void {
+        for (const ghost of this.ghosts) {
+            ghost.actor.object.removeFromParent();
+            ghost.actor.dispose();
+        }
+        this.ghosts.length = 0;
+    }
+
+    private clearActors(): void {
+        for (const [key, entry] of this.actors) {
+            this.remove(key, entry, false);
+        }
+        this.clearGhosts();
+    }
+}

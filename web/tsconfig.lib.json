@@ -10,6 +10,8 @@
     "include": [
         "src/index.ts",
         "src/integration.ts",
+        "src/spine.ts",
+        "src/spine/**/*.ts",
         "src/scene/**/*.ts",
         "src/stage/**/*.ts",
         "src/projection/**/*.ts",
