@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { createServer } from "vite";
+import { assertSpineVisualGeometry } from "./spine-visual-assertions.mjs";
 
 const webRoot = path.resolve(import.meta.dirname, "..");
 
@@ -99,6 +100,9 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
             this.lastDelta = delta;
         }
         getLocalBounds() {
+            if (this.data.small) {
+                return { x: -60, y: -165, width: 125, height: 165 };
+            }
             return this.animation?.name === "attack"
                 ? { x: -750, y: -500, width: 1500, height: 500 }
                 : { x: -100, y: -500, width: 200, height: 500 };
@@ -152,6 +156,7 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
                             return {
                                 spineData: {
                                     version: "3.8.99",
+                                    small: request.src.endsWith("small.json"),
                                     animations: [
                                         { name: "idle", duration: 1 },
                                         { name: "attack", duration: 0.5 },
@@ -225,6 +230,8 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
         assert.equal(calls.pages.length, 1);
         assert.equal(calls.pages[0].options.alphaMode, 2);
         assert.equal(calls.renderer.length, 1);
+        assert.equal(calls.renderer[0].options.width, 2048);
+        assert.equal(calls.renderer[0].options.height, 2048);
         runtime.render();
         const firstMesh = first.object.children[0];
         const secondMesh = second.object.children[0];
@@ -232,6 +239,13 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
         assert.notDeepEqual(
             firstMesh.geometry.attributes.uv.array,
             secondMesh.geometry.attributes.uv.array,
+        );
+        const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
+        assertSpineVisualGeometry(firstMesh, BoardCamera);
+        const firstUV = firstMesh.geometry.attributes.uv;
+        assert.ok(
+            (firstUV.getY(2) - firstUV.getY(0)) * 2048 >= 250,
+            "tall idle pose uses the higher-resolution cell",
         );
         runtime.render();
         assert.equal(calls.renderer[0].frames, 1, "unchanged poses do not upload the atlas again");
@@ -248,7 +262,8 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
         runtime.render();
         const positions = firstMesh.geometry.attributes.position;
         assert.ok(positions.getX(1) - positions.getX(0) > 3, "wide poses retain their world scale");
-        assert.ok(Math.abs(positions.getY(0) - positions.getY(2) - 1.05) < 1e-5);
+        assert.ok(Math.abs(positions.getY(0) - positions.getY(2) - 500 / 320) < 1e-5);
+        assertSpineVisualGeometry(firstMesh, BoardCamera);
         first.setFacing(true);
         first.setOpacity(0.42);
         assert.equal(firstMesh.scale.x, -1);
@@ -259,12 +274,20 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
         assert.equal(calls.pages[0].destroyed, 1);
         assert.equal(calls.regionsDestroyed, 1);
 
+        const small = await runtime.create({ ...model, skeleton: root + "small.json" });
+        runtime.render();
+        assert.ok(
+            Math.abs(small.headHeight / first.headHeight - 165 / 500) < 1e-5,
+            "authored small devices are not enlarged to operator height",
+        );
+        small.dispose();
+
         await assert.rejects(runtime.create({ ...model, skeleton: root + "wrong.json" }), /3\.8/);
         await assert.rejects(
             runtime.create({ ...model, atlas: root + "missing.atlas" }),
             /Missing page/,
         );
-        assert.equal(calls.pages[1].destroyed, 1, "failed atlas load frees its page");
+        assert.equal(calls.pages.at(-1).destroyed, 1, "failed atlas load frees its page");
         const binary = { ...model, skeleton: root + "model.skel" };
         const many = await Promise.all(Array.from({ length: 64 }, () => runtime.create(binary)));
         await assert.rejects(runtime.create(binary), /atlas is full/);

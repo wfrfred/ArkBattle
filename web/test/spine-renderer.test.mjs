@@ -34,6 +34,7 @@ const fakeRuntime = () => {
             const actor = {
                 model,
                 object: new THREE.Group(),
+                headHeight: model.skeleton === "other.skel" ? 0.7 : 1.6,
                 log: [],
                 elapsed: 0,
                 disposed: false,
@@ -180,6 +181,15 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     frame(renderer, units, 0);
     const actor = runtime.actors[0];
     assert.ok(actor.object.parent);
+    assert.ok(
+        Math.abs(renderer.headHeightOffset(units[0]) - 1.68) < 1e-6,
+        "HUD follows the stable Spine head height",
+    );
+    const root = actor.object.parent.parent;
+    const baseRing = root.children.find((child) => child.geometry?.type === "RingGeometry");
+    assert.ok(baseRing);
+    assert.equal(baseRing.material.depthWrite, false);
+    assert.ok(baseRing.renderOrder < 0, "ground marker renders before the Spine body");
     assert.equal(actor.mirror, true);
     frame(renderer, [unit("u:1", "model", { horizontalFacing: "RIGHT" }), units[1]], 0);
     assert.equal(
@@ -214,6 +224,7 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     frame(renderer, [unit("u:1", "other")], 0.3, [], 3);
     const replacement = runtime.actors[1];
     assert.ok(replacement.object.parent);
+    assert.ok(Math.abs(renderer.headHeightOffset(unit("u:1", "other")) - 0.78) < 1e-6);
     frame(renderer, [], 0.4, [{ type: "REMOVED", death: true }], 3);
     assert.equal(replacement.log.at(-1)[0], "die");
     assert.ok(

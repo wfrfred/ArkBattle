@@ -98,10 +98,12 @@ export class OverlayRenderer {
             new THREE.MeshBasicMaterial({
                 color: 0x38bdf8,
                 transparent: true,
+                depthWrite: false,
                 opacity: 0.92,
                 side: THREE.DoubleSide,
             }),
         );
+        this.selectionRing.renderOrder = -1;
         this.selectionRing.visible = false;
 
         this.ghostBody = new THREE.Mesh(
@@ -120,11 +122,13 @@ export class OverlayRenderer {
             new THREE.MeshBasicMaterial({
                 color: 0x22c55e,
                 transparent: true,
+                depthWrite: false,
                 opacity: 0.9,
                 side: THREE.DoubleSide,
             }),
         );
         this.ghostRing.position.y = 0.03;
+        this.ghostRing.renderOrder = -1;
         this.ghostGroup.add(this.ghostBody, this.ghostRing);
         this.ghostGroup.visible = false;
 
@@ -182,6 +186,7 @@ export class OverlayRenderer {
                 new THREE.LineBasicMaterial({
                     color: style.color,
                     transparent: true,
+                    depthWrite: false,
                     opacity: Math.min(1, style.opacity + 0.4),
                 }),
             );
@@ -292,6 +297,10 @@ export class OverlayRenderer {
                     this.padBorderGeom,
                     this.highlightBorderMaterials.get(item.kind),
                 );
+                // Ground paint must precede transparent actor bodies, even
+                // when the marker's center is nearer than the actor's feet.
+                pad.renderOrder = -2;
+                border.renderOrder = -2;
                 entry = { pad, border };
                 this.highlightEntries.set(key, entry);
                 this.highlightsGroup.add(pad, border);

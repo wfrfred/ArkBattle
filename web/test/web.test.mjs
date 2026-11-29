@@ -694,6 +694,10 @@ test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas gho
     }
 
     const firstHighlightChildren = [...highlightsGroup.children];
+    for (const child of firstHighlightChildren) {
+        assert.ok(child.renderOrder < 0, "tile highlighting is drawn below transparent actors");
+        assert.equal(child.material.depthWrite, false);
+    }
     const firstLink = linksGroup.children[0];
     const firstProj = projectilesGroup.children[0];
 

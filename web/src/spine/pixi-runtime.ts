@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { BOARD_CAMERA_PITCH } from "../stage/space.js";
 import type { SpineResource } from "./resources.js";
 
 export interface SpineActor {
     readonly object: THREE.Object3D;
+    /** Stable idle-pose top in world Y, measured from the model's feet. */
+    readonly headHeight: number;
     animationDuration(name: string): number | undefined;
     play(name: string, loop: boolean, timeScale?: number, startAtSeconds?: number): boolean;
     advance(deltaSeconds: number): void;
@@ -406,13 +409,15 @@ async function loadModel(
     }
 }
 
-const ATLAS_SIZE = 1024;
-const CELL_SIZE = 128;
+const ATLAS_SIZE = 2048;
+const CELL_SIZE = 256;
 const COLUMNS = ATLAS_SIZE / CELL_SIZE;
 const CAPACITY = COLUMNS * COLUMNS;
 const PADDING = 2;
-const MODEL_HEIGHT = 1.05;
-const BOARD_PITCH = (58 * Math.PI) / 180;
+// Preserve the supplied models' relative authored dimensions rather than
+// stretching every operator, enemy and device to the same idle height.
+const SPINE_UNIT_SCALE = 1 / 320;
+const UPRIGHT_Y_SCALE = 1 / Math.cos(BOARD_CAMERA_PITCH);
 
 interface AssetEntry {
     references: number;
@@ -443,6 +448,7 @@ function finiteBounds(bounds: Bounds): boolean {
 
 class AtlasActor implements SpineActor {
     readonly object = new THREE.Group();
+    readonly headHeight: number;
     readonly spine: PixiSpine;
     private readonly durations = new Map<string, number>();
     private readonly geometry = new THREE.BufferGeometry();
@@ -450,7 +456,6 @@ class AtlasActor implements SpineActor {
     private readonly uvs = new THREE.BufferAttribute(new Float32Array(8), 2);
     private readonly material: THREE.MeshBasicMaterial;
     private readonly mesh: THREE.Mesh;
-    private readonly worldScale: number;
     private visible = true;
     private disposed = false;
 
@@ -477,8 +482,12 @@ class AtlasActor implements SpineActor {
             }
             this.spine.update(0);
             const bounds = this.spine.getLocalBounds();
-            const height = finiteBounds(bounds) ? bounds.height : resource.bounds?.height;
-            this.worldScale = MODEL_HEIGHT / Math.max(1, height ?? 380);
+            const idleTop = finiteBounds(bounds)
+                ? -bounds.y
+                : resource.bounds === undefined
+                  ? 380
+                  : resource.bounds.y + resource.bounds.height;
+            this.headHeight = Math.max(0, idleTop) * SPINE_UNIT_SCALE * UPRIGHT_Y_SCALE;
 
             this.geometry.setAttribute("position", this.positions);
             this.geometry.setAttribute("uv", this.uvs);
@@ -492,7 +501,10 @@ class AtlasActor implements SpineActor {
                 toneMapped: false,
             });
             this.mesh = new THREE.Mesh(this.geometry, this.material);
-            this.mesh.rotation.x = -BOARD_PITCH;
+            // An inclined camera-facing plane leans into the tile behind it.
+            // Keep the card upright, compensating the camera's vertical
+            // foreshortening without disabling actual terrain occlusion.
+            this.mesh.scale.y = UPRIGHT_Y_SCALE;
             this.mesh.frustumCulled = false;
             this.mesh.visible = false;
             this.object.add(this.mesh);
@@ -574,15 +586,23 @@ class AtlasActor implements SpineActor {
         this.spine.scale.set(pixelScale);
         this.spine.position.set(x - box.x * pixelScale, y - box.y * pixelScale);
 
-        const left = box.x * this.worldScale;
-        const right = (box.x + box.width) * this.worldScale;
-        const top = -box.y * this.worldScale;
-        const bottom = -(box.y + box.height) * this.worldScale;
+        const left = box.x * SPINE_UNIT_SCALE;
+        const right = (box.x + box.width) * SPINE_UNIT_SCALE;
+        const top = -box.y * SPINE_UNIT_SCALE;
+        const bottom = -(box.y + box.height) * SPINE_UNIT_SCALE;
         this.positions.setXYZ(0, left, top, 0);
         this.positions.setXYZ(1, right, top, 0);
         this.positions.setXYZ(2, right, bottom, 0);
         this.positions.setXYZ(3, left, bottom, 0);
         this.positions.needsUpdate = true;
+        // Three sorts transparent objects by the transformed bounding-sphere
+        // center. Use a valid foot-centered bound so a wide attack pose cannot
+        // suddenly reorder this actor relative to neighboring actors.
+        this.geometry.boundingSphere ??= new THREE.Sphere();
+        this.geometry.boundingSphere.radius = Math.hypot(
+            Math.max(Math.abs(left), Math.abs(right)),
+            Math.max(Math.abs(top), Math.abs(bottom)),
+        );
 
         const u0 = x / ATLAS_SIZE;
         const u1 = (x + box.width * pixelScale) / ATLAS_SIZE;

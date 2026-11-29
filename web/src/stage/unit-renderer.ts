@@ -312,12 +312,16 @@ export class TacticalUnitRenderer implements UnitRenderer {
         return (hits[0]!.object.userData.unitKey as string | undefined) ?? null;
     }
 
-    headHeightOffset(unit: UnitView): number {
+    headHeightOffset(unit: UnitView, alternateHeadHeight?: number): number {
         const mountedOnSupport =
             unit.occupancySlot === "OCCUPANT" &&
             unit.tile !== null &&
             this.supportTiles.has(tileKey(unit.tile));
         const lift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
+
+        if (alternateHeadHeight !== undefined) {
+            return alternateHeadHeight + lift;
+        }
 
         if (unit.visualKind === "PLATFORM") {
             return 0.42;
@@ -366,11 +370,13 @@ export class TacticalUnitRenderer implements UnitRenderer {
             new THREE.MeshBasicMaterial({
                 color: palette.accent,
                 transparent: true,
+                depthWrite: false,
                 opacity: 0.85,
                 side: THREE.DoubleSide,
             }),
         );
         baseRing.position.y = 0.015;
+        baseRing.renderOrder = -1;
         root.add(baseRing);
 
         const bodyGeom =
@@ -417,9 +423,10 @@ export class TacticalUnitRenderer implements UnitRenderer {
 
         const chevron = new THREE.Mesh(
             this.chevronGeom,
-            new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, depthWrite: false }),
         );
         chevron.position.y = 0.06;
+        chevron.renderOrder = -1;
         chevron.visible = !staticDevice;
         const chevronPivot = new THREE.Group();
         chevron.position.x = 0.42;
@@ -431,11 +438,13 @@ export class TacticalUnitRenderer implements UnitRenderer {
             new THREE.MeshBasicMaterial({
                 color: 0xfacc15,
                 transparent: true,
+                depthWrite: false,
                 opacity: 0.78,
                 side: THREE.DoubleSide,
             }),
         );
         skillAura.position.y = 0.02;
+        skillAura.renderOrder = -1;
         skillAura.visible = false;
         root.add(skillAura);
 

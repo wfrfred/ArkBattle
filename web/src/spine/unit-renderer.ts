@@ -196,7 +196,8 @@ export class SpineUnitRenderer implements UnitRenderer {
     }
 
     headHeightOffset(unit: UnitView): number {
-        return this.shell.headHeightOffset(unit);
+        const height = this.actors.get(unit.key)?.actor?.headHeight;
+        return this.shell.headHeightOffset(unit, height === undefined ? undefined : height + 0.08);
     }
 
     dispose(): void {
