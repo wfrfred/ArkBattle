@@ -1,0 +1,50 @@
+import type { Tables } from "../../../../../data/tables.js";
+import type { Configuration, SkillSelection } from "../../../configuration.js";
+import { resolveStandard, value } from "../../../standard.js";
+
+export const operatorId = "char_4041_chnut";
+
+export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
+    const { attributes, groupTags, range, talents, trait, skill } = resolveStandard(
+        operatorId,
+        configuration,
+        tables,
+    );
+    const base = {
+        attributes,
+        groupTags,
+        range,
+        ratio: value(trait, "ep_heal_ratio"),
+        groundScale: talents[0] ? value(talents[0].blackboard, "ep_heal_scale") : 1,
+    };
+    const { id, level } = skill;
+    const common = { id, sp: level.sp, cost: level.cost, trigger: level.trigger };
+    if (id === "skchr_chnut_1") {
+        return {
+            ...base,
+            skill: {
+                ...common,
+                type: "RESTORE" as const,
+                epScale: value(level.blackboard, "trait_scale"),
+            },
+        };
+    }
+
+    if (id !== "skchr_chnut_2" || level.range === null) {
+        throw new TypeError("unknown Chestnut skill");
+    }
+
+    return {
+        ...base,
+        skill: {
+            ...common,
+            type: "FOCUS" as const,
+            duration: level.duration,
+            range: level.range,
+            speed: value(level.blackboard, "attack_speed"),
+            repeatScale: value(level.blackboard, "attack@heal_continuously_scale"),
+        },
+    };
+}
+
+export type Parameters = ReturnType<typeof resolve>;

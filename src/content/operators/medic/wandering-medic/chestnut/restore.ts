@@ -1,0 +1,91 @@
+import { ref } from "../../../../../core/common/ref.js";
+import * as actions from "../../../../../core/unit/capability/action/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import * as healing from "./healing.js";
+import type { Parameters } from "./parameters.js";
+import type { Chestnut } from "./unit.js";
+
+export function create(
+    parameters: Parameters,
+    restore: Extract<Parameters["skill"], { type: "RESTORE" }>,
+) {
+    const action = createAttack<Chestnut>({
+        id: "restore",
+        period: { type: "FIXED", ticks: 0 },
+        applyWay: "NONE",
+        timing: { type: "FIXED", windupTicks: 14, recoveryTicks: 14 },
+        select(battle, host) {
+            const self = host.get(battle);
+
+            return {
+                state: battle,
+                value:
+                    self?.skill.activation?.lifecycle === "ACTIVE"
+                        ? healing.targets(battle, self, parameters.range, true)
+                        : [],
+            };
+        },
+        onStart: faceTarget,
+        output(battle, host, cast) {
+            const target = cast.state.targets[0].get(battle);
+            const source = host.get(battle);
+
+            return source && target?.lifecycle === "ACTIVE" && hasVitality(target)
+                ? healing.receive(battle, host, ref(target), {
+                      attack: resolveAttack(battle, source),
+                      ratio: parameters.ratio,
+                      scale: 1,
+                  })
+                : battle;
+        },
+        onEnd(battle, host, _cast, _action, end) {
+            const active = host.get(battle)?.skill.activation;
+            if (active?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
+            return end.type === "FINISHED"
+                ? skills.finish(battle, ref(active))
+                : skills.cancel(battle, ref(active), end.reason);
+        },
+    });
+    const skill: skills.Definition<object, object, Chestnut> = {
+        id: restore.id,
+        sp: restore.sp,
+        initialize: (state) => ({ state, value: {} }),
+        activation: {
+            trigger: restore.trigger,
+            cost: restore.cost,
+            requirement: restore.cost,
+            ignoreRestrictions: [],
+            accepts: (battle, host) =>
+                healing.targets(battle, host.get(battle)!, parameters.range, true).length > 0,
+            initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
+            onStart(battle, host, self) {
+                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+                const unit = host.get(battle);
+                if (unit?.lifecycle !== "ACTIVE" || ref(self).get(battle)?.lifecycle !== "ACTIVE") {
+                    return battle;
+                }
+
+                const started = actions.start(battle, ref(unit.action.actions.get(action)!));
+
+                return started.value === null
+                    ? skills.cancel(started.state, ref(self), "INTERRUPTED")
+                    : started.state;
+            },
+            onEnd(battle, host) {
+                const current = host.get(battle)?.action.actions.get(action)?.execution;
+
+                return current?.lifecycle === "ACTIVE"
+                    ? actions.cancel(battle, ref(current), "INTERRUPTED")
+                    : battle;
+            },
+        },
+    };
+
+    return { action, skill };
+}
