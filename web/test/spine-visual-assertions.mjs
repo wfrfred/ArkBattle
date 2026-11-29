@@ -31,7 +31,7 @@ export function assertSpineVisualGeometry(mesh, BoardCamera) {
     for (const row of [0, 4, 8]) {
         // Off-center actors at the near and far edges still use the *foot's*
         // pixel-per-tile scale, unlike the old physical upright plane.
-        const foot = new THREE.Vector3(2, 0.44, -row);
+        const foot = new THREE.Vector3(2, 0.42, -row);
         const pixelScale =
             (1200 / 2) *
             (foot.clone().add(right).project(camera).x - foot.clone().project(camera).x);
@@ -44,10 +44,10 @@ export function assertSpineVisualGeometry(mesh, BoardCamera) {
 
     const foot = new THREE.Vector3(4, 0.02, -4);
     const rearTile = new THREE.Mesh(
-        new THREE.BoxGeometry(0.96, 0.8, 0.96),
+        new THREE.BoxGeometry(1, 0.8, 1),
         new THREE.MeshBasicMaterial(),
     );
-    rearTile.position.set(foot.x, 0.44 - 0.4, foot.z - 1);
+    rearTile.position.set(foot.x, 0.42 - 0.4, foot.z - 1);
     rearTile.updateMatrixWorld();
     const raycaster = new THREE.Raycaster();
     const imagePoint = foot.clone().addScaledVector(up, 0.7);

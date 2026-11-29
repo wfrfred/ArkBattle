@@ -365,10 +365,14 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
 test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders unknown-charge shields", async () => {
     const { TacticalUnitRenderer } = await server.ssrLoadModule("/src/stage/unit-renderer.ts");
     const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
+    const { SUPPORT_LIFT_Y, HIGHLAND_Y, AIR_HOVER_Y } = await server.ssrLoadModule("/src/stage/space.ts");
 
     const renderer = new TacticalUnitRenderer();
     const camera = new BoardCamera();
     camera.fitMap(6, 10, 1280, 720);
+    assert.equal(camera.camera.fov, 40);
+    const pitch = Math.asin(Math.abs(camera.camera.getWorldDirection(new THREE.Vector3()).y));
+    assert.ok(Math.abs(THREE.MathUtils.radToDeg(pitch) - 60) < 1e-6);
 
     const baseUnit = {
         id: 1,
@@ -417,17 +421,31 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     // Platform created first (worst-case insertion order), operator mounted on the same tile.
     renderer.sync([platform, operator], () => 0, 0.016);
     renderer.group.updateMatrixWorld(true);
+    const [platformRoot, mountedOperatorRoot] = renderer.group.children;
+    const platformBody = platformRoot.children[0].children[0];
+    const platformBox = new THREE.Box3().setFromObject(platformBody);
+    const platformSize = platformBox.getSize(new THREE.Vector3());
+    assert.equal(SUPPORT_LIFT_Y, 0.465);
+    assert.ok(Math.abs(platformSize.y - SUPPORT_LIFT_Y) < 1e-6);
+    assert.ok(Math.abs(platformSize.x - 0.94) < 1e-6);
+    assert.ok(Math.abs(platformBox.max.y - mountedOperatorRoot.position.y) < 1e-6, "occupant feet must coincide with the platform's real top");
+    const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
+    const { EMPTY_OVERLAY } = await import("arkbattle-web");
+    const overlays = new OverlayRenderer();
+    overlays.sync({ ...EMPTY_OVERLAY, selectedUnitKey: operator.key }, [platform, operator], [], [], () => 0, () => 0, 0);
+    assert.ok(Math.abs(overlays.group.children[1].position.y - (SUPPORT_LIFT_Y + 0.04)) < 1e-6);
+    overlays.dispose();
 
     // Ray aiming at operator body/head must select the operator, never the shooting platform.
     const camPos = camera.camera.position.clone();
-    for (const targetY of [0.55, 0.85]) {
+    for (const targetY of [SUPPORT_LIFT_Y + 0.3, SUPPORT_LIFT_Y + 0.65]) {
         const dir = new THREE.Vector3(3, targetY, -2).sub(camPos).normalize();
         const ray = new THREE.Raycaster(camPos, dir);
         assert.equal(renderer.pickUnit(ray), "unit:operator");
     }
 
     // Ray aiming at the exposed rim of the shooting platform selects the platform independently.
-    const rimDir = new THREE.Vector3(3.42, 0.1, -2).sub(camPos).normalize();
+    const rimDir = new THREE.Vector3(3.44, SUPPORT_LIFT_Y / 2, -2).sub(camPos).normalize();
     const rimRay = new THREE.Raycaster(camPos, rimDir);
     assert.equal(renderer.pickUnit(rimRay), "unit:platform");
 
@@ -455,6 +473,21 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     assert.equal(baseRing.material.color.getHex(), 0xa7f3d0, "base ring must use the current profession");
     assert.equal(bodyGroup.children[0].material.color.getHex(), 0x10b981);
     assert.equal(bodyGroup.children[1].material.color.getHex(), 0xa7f3d0);
+
+    const flyer = { ...operator, key: "unit:flyer", role: "ENEMY", side: "ENEMY", visualKind: "ENEMY", layer: "AIR", occupancySlot: null, tile: null };
+    const flyingSummon = { ...operator, key: "unit:summon", role: "SUMMON", visualKind: "SUMMON", layer: "AIR", occupancySlot: null, tile: null };
+    const crate = { ...platform, key: "unit:crate", visualKind: "CRATE", occupancySlot: "OCCUPANT" };
+    renderer.sync([flyer, flyingSummon, crate], () => HIGHLAND_Y, 0);
+    renderer.group.updateMatrixWorld(true);
+    const [flyerRoot, summonRoot, crateRoot] = renderer.group.children;
+    assert.equal(AIR_HOVER_Y, 1.3);
+    assert.ok(Math.abs(flyerRoot.position.y - (AIR_HOVER_Y + 0.02)) < 1e-6, "enemy flight is relative to the road, not raised terrain");
+    assert.ok(Math.abs(summonRoot.position.y - (HIGHLAND_Y + AIR_HOVER_Y + 0.02)) < 1e-6);
+    const crateBodySize = new THREE.Box3().setFromObject(crateRoot.children[0].children[0]).getSize(new THREE.Vector3());
+    assert.ok(Math.abs(crateBodySize.x - 0.84) < 1e-6 && Math.abs(crateBodySize.y - 0.74) < 1e-6);
+    renderer.sync([flyer, flyingSummon, crate], () => 0, 0);
+    assert.ok(Math.abs(flyerRoot.position.y - (AIR_HOVER_Y + 0.02)) < 1e-6);
+    assert.ok(Math.abs(summonRoot.position.y - (AIR_HOVER_Y + 0.02)) < 1e-6);
 
     renderer.dispose();
 });
@@ -511,6 +544,16 @@ test("HudLayer hides and restores the HP bar when a reused unit key changes Vita
         };
         hud.sync([unit], [], camera, () => 0, () => 0, 100, 100, () => anchor);
         assert.equal(unitLayer.children[0].style.transform, "translate(20.0px, 30.0px) translate(-50%, -100%)");
+
+        let projectedHeight = 0;
+        camera.worldToScreen = (_world, height) => {
+            projectedHeight = height;
+            return { x: 0, y: 0, visible: true };
+        };
+        hud.sync([{ ...unit, role: "ENEMY", side: "ENEMY", layer: "AIR" }], [], camera, () => 0.42, () => 0.98, 100, 100);
+        assert.ok(Math.abs(projectedHeight - (1.3 + 0.98)) < 1e-6, "enemy flight HUD uses the same road-plane base as its body");
+        hud.sync([{ ...unit, layer: "AIR" }], [], camera, () => 0.42, () => 0.98, 100, 100);
+        assert.ok(Math.abs(projectedHeight - (0.42 + 1.3 + 0.98)) < 1e-6);
     } finally {
         hud?.dispose();
         if (originalDocument === undefined) {
@@ -589,8 +632,15 @@ test("ProceduralBoardSurface uses banker's rounding for half-tile elevation and 
     });
 
     assert.equal(surface.surfaceHeightAt([2.5, 1]), LOWLAND_Y);
+    assert.equal(HIGHLAND_Y, 0.42);
     assert.equal(surface.surfaceHeightAt([3, 1]), HIGHLAND_Y);
     assert.equal(surface.surfaceHeightAt([1, 1]), HOLE_Y);
+    for (const tileGroup of surface.group.children[1].children) {
+        for (const mesh of tileGroup.children.slice(0, 2)) {
+            assert.equal(mesh.geometry.parameters.width, 1, "tile body and cap span the entire logical cell");
+            assert.equal(mesh.geometry.parameters.depth, 1);
+        }
+    }
 
     const slabGroup = surface.group.children[0];
     const slab = slabGroup.children[0];

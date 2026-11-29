@@ -21,8 +21,8 @@ interface TileVisual {
     topY: number;
 }
 
-const TILE_SIZE = 0.96;
-const CAP_SIZE = 0.88;
+// The complete top surface spans the logical grid cell.
+const TILE_SIZE = 1;
 const HOLE_THICKNESS = 0.14;
 const FOUNDATION_TOP_Y = HOLE_Y - HOLE_THICKNESS;
 const LOWLAND_THICKNESS = LOWLAND_Y - FOUNDATION_TOP_Y;
@@ -131,7 +131,7 @@ export class ProceduralBoardSurface implements BoardSurface {
     private readonly baseGroup = new THREE.Group();
 
     private readonly unitBox = new THREE.BoxGeometry(TILE_SIZE, 1, TILE_SIZE);
-    private readonly capPlane = new THREE.BoxGeometry(CAP_SIZE, 0.025, CAP_SIZE);
+    private readonly capPlane = new THREE.BoxGeometry(TILE_SIZE, 0.025, TILE_SIZE);
     private readonly trimEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE_SIZE, 0.02, TILE_SIZE));
 
     private tiles = new Map<string, TileVisual>();

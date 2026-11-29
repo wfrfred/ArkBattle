@@ -11,10 +11,13 @@ import type {
     UnitView,
     WorldCoord,
 } from "../scene/index.js";
-import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET } from "./space.js";
+import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET, SUPPORT_LIFT_Y } from "./space.js";
 
 const HIGHLIGHT_STYLES: Readonly<
-    Record<TileHighlightKind, { readonly color: number; readonly opacity: number; readonly lift: number }>
+    Record<
+        TileHighlightKind,
+        { readonly color: number; readonly opacity: number; readonly lift: number }
+    >
 > = {
     DEPLOY_VALID: { color: 0x22c55e, opacity: 0.36, lift: 0.022 },
     SWAP_TARGET: { color: 0x38bdf8, opacity: 0.34, lift: 0.024 },
@@ -79,7 +82,10 @@ export class OverlayRenderer {
     private readonly pickerArms = new Map<FacingDirection, THREE.Mesh>();
     private readonly pickerCenterRing: THREE.Mesh;
     private readonly highlightPadMaterials = new Map<TileHighlightKind, THREE.MeshBasicMaterial>();
-    private readonly highlightBorderMaterials = new Map<TileHighlightKind, THREE.LineBasicMaterial>();
+    private readonly highlightBorderMaterials = new Map<
+        TileHighlightKind,
+        THREE.LineBasicMaterial
+    >();
     private readonly highlightEntries = new Map<string, HighlightEntry>();
     private readonly linkEntries = new Map<string, LinkEntry>();
     private readonly projectileEntries = new Map<string, ProjectileEntry>();
@@ -269,7 +275,8 @@ export class OverlayRenderer {
     ): void {
         const items = [...overlay.highlights];
         if (overlay.directionPicker?.direction != null) {
-            const preview = overlay.directionPicker.previewRanges[overlay.directionPicker.direction];
+            const preview =
+                overlay.directionPicker.previewRanges[overlay.directionPicker.direction];
             for (const tile of preview) {
                 items.push({ position: tile, kind: "RANGE" });
             }
@@ -323,7 +330,8 @@ export class OverlayRenderer {
         units: readonly UnitView[],
         surfaceHeightAt: (world: WorldCoord) => number,
     ): void {
-        const selected = selectedKey === null ? undefined : units.find((u) => u.key === selectedKey);
+        const selected =
+            selectedKey === null ? undefined : units.find((u) => u.key === selectedKey);
         if (selected === undefined || !selected.present) {
             this.selectionRing.visible = false;
 
@@ -331,7 +339,20 @@ export class OverlayRenderer {
         }
 
         this.selectionRing.visible = true;
-        const y = surfaceHeightAt(selected.position) + 0.04;
+        const tile = selected.tile;
+        const mountedOnSupport =
+            selected.occupancySlot === "OCCUPANT" &&
+            tile !== null &&
+            units.some(
+                (unit) =>
+                    unit.present &&
+                    unit.occupancySlot === "SUPPORT" &&
+                    unit.tile !== null &&
+                    unit.tile[0] === tile[0] &&
+                    unit.tile[1] === tile[1],
+            );
+        const y =
+            surfaceHeightAt(selected.position) + (mountedOnSupport ? SUPPORT_LIFT_Y : 0) + 0.04;
         this.selectionRing.position.set(selected.position[0], y, -selected.position[1]);
         const pulse = 1 + Math.sin(this.elapsed * 5) * 0.06;
         this.selectionRing.scale.set(pulse, 1, pulse);
@@ -441,9 +462,7 @@ export class OverlayRenderer {
         this.ghostGroup.visible = true;
         const pos = ghost.tile ?? ghost.worldPosition!;
         const y =
-            ghost.tile !== null
-                ? tileTopHeight(ghost.tile)
-                : surfaceHeightAt(ghost.worldPosition!);
+            ghost.tile !== null ? tileTopHeight(ghost.tile) : surfaceHeightAt(ghost.worldPosition!);
         this.ghostGroup.position.set(pos[0], y + 0.02, -pos[1]);
 
         const ringColor = ghost.valid ? 0x22c55e : 0xf43f5e;

@@ -12,7 +12,7 @@ export class BoardCamera {
     private readonly raycaster = new THREE.Raycaster();
 
     constructor() {
-        this.camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 120);
+        this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 120);
     }
 
     fitMap(rows: number, columns: number, viewportWidth: number, viewportHeight: number): void {
@@ -28,8 +28,8 @@ export class BoardCamera {
         const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
         const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
 
-        // Oblique tactical pitch (~58 deg above horizontal).
-        const pitchRad = THREE.MathUtils.degToRad(58);
+        // Stronghold's battle optics: 30° from vertical, or 60° above horizontal.
+        const pitchRad = THREE.MathUtils.degToRad(60);
         const spanX = columns + 1.5;
         const spanZ = rows + 2.6;
 

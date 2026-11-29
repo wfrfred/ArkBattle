@@ -6,7 +6,7 @@ import type {
     UnitVisualKind,
     WorldCoord,
 } from "../scene/index.js";
-import { AIR_HOVER_Y, SUPPORT_LIFT_Y } from "./space.js";
+import { SUPPORT_LIFT_Y, unitVisualBaseY } from "./space.js";
 
 /**
  * Pluggable renderer boundary for battlefield units.
@@ -113,6 +113,11 @@ function isStaticDeviceKind(kind: UnitVisualKind): boolean {
     return kind === "PLATFORM" || kind === "CRATE" || kind === "DEVICE";
 }
 
+// Device geometry follows the supplied Stronghold visual dimensions.
+const CRATE_SIZE = 0.84;
+const CRATE_HEIGHT = 0.74;
+const PLATFORM_SIZE = 0.94;
+
 export class TacticalUnitRenderer implements UnitRenderer {
     readonly group = new THREE.Group();
     private readonly visuals = new Map<string, UnitVisual>();
@@ -125,13 +130,23 @@ export class TacticalUnitRenderer implements UnitRenderer {
     private readonly operatorBodyGeom = new THREE.CylinderGeometry(0.16, 0.24, 0.52, 8);
     private readonly summonBodyGeom = new THREE.CylinderGeometry(0.18, 0.22, 0.44, 6);
     private readonly enemyBodyGeom = new THREE.ConeGeometry(0.24, 0.52, 6);
-    private readonly crateGeom = new THREE.BoxGeometry(0.68, 0.56, 0.68);
-    private readonly platformGeom = new THREE.CylinderGeometry(0.42, 0.46, 0.22, 8);
+    private readonly crateGeom = new THREE.BoxGeometry(CRATE_SIZE, CRATE_HEIGHT, CRATE_SIZE);
+    private readonly deviceGeom = new THREE.BoxGeometry(0.68, 0.56, 0.68);
+    private readonly platformGeom = new THREE.BoxGeometry(
+        PLATFORM_SIZE,
+        SUPPORT_LIFT_Y,
+        PLATFORM_SIZE,
+    );
     private readonly headGeom = new THREE.OctahedronGeometry(0.16, 1);
     private readonly chevronGeom = new THREE.ConeGeometry(0.1, 0.2, 3);
     private readonly figureProxyGeom = new THREE.CylinderGeometry(0.34, 0.36, 0.86, 10);
-    private readonly crateProxyGeom = new THREE.BoxGeometry(0.72, 0.62, 0.72);
-    private readonly platformProxyGeom = new THREE.CylinderGeometry(0.46, 0.48, 0.24, 10);
+    private readonly crateProxyGeom = new THREE.BoxGeometry(CRATE_SIZE, CRATE_HEIGHT, CRATE_SIZE);
+    private readonly deviceProxyGeom = new THREE.BoxGeometry(0.72, 0.62, 0.72);
+    private readonly platformProxyGeom = new THREE.BoxGeometry(
+        PLATFORM_SIZE,
+        SUPPORT_LIFT_Y,
+        PLATFORM_SIZE,
+    );
 
     /** An optional body is externally owned; the tactical shell and picking stay shared. */
     constructor(private readonly resolveBody?: (unit: UnitView) => THREE.Object3D | null) {
@@ -182,7 +197,8 @@ export class TacticalUnitRenderer implements UnitRenderer {
                     visual.bodyGroup.add(alternate);
                 }
                 visual.bodyMesh.visible = alternate === null;
-                visual.headMesh.visible = alternate === null && !isStaticDeviceKind(unit.visualKind);
+                visual.headMesh.visible =
+                    alternate === null && !isStaticDeviceKind(unit.visualKind);
             }
 
             const mountedOnSupport =
@@ -190,13 +206,12 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 unit.tile !== null &&
                 this.supportTiles.has(tileKey(unit.tile));
             const supportLift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
-            const baseY =
-                surfaceHeightAt(unit.position) +
-                supportLift +
-                (unit.layer === "AIR" ? AIR_HOVER_Y : 0);
+            const baseY = unitVisualBaseY(unit, surfaceHeightAt(unit.position)) + supportLift;
             const facingAngle = directionAngleY(unit.deployDirection, unit.horizontalFacing);
-            const lunge = alternate === null && unit.attackPulse > 0
-                ? Math.sin(unit.attackPulse * Math.PI) * 0.16 : 0;
+            const lunge =
+                alternate === null && unit.attackPulse > 0
+                    ? Math.sin(unit.attackPulse * Math.PI) * 0.16
+                    : 0;
 
             visual.root.position.set(
                 unit.position[0] + Math.cos(facingAngle) * lunge,
@@ -204,9 +219,10 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 -unit.position[1] - Math.sin(facingAngle) * lunge,
             );
 
-            const bob = alternate !== null || isStaticDeviceKind(unit.visualKind)
-                ? 0
-                : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
+            const bob =
+                alternate !== null || isStaticDeviceKind(unit.visualKind)
+                    ? 0
+                    : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
             visual.bodyGroup.position.y = bob;
             visual.chevron.rotation.y = facingAngle;
 
@@ -229,8 +245,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
             baseRingMat.color.setHex(palette.accent);
             bodyMat.color.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);
             bodyMat.emissive.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);
-            bodyMat.emissiveIntensity =
-                unit.hitFlash > 0.05 ? 0.9 : unit.sp?.active ? 0.55 : 0.2;
+            bodyMat.emissiveIntensity = unit.hitFlash > 0.05 ? 0.9 : unit.sp?.active ? 0.55 : 0.2;
             bodyMat.transparent = opacity < 1;
             bodyMat.opacity = opacity;
 
@@ -322,10 +337,10 @@ export class TacticalUnitRenderer implements UnitRenderer {
         const lift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
 
         if (unit.visualKind === "PLATFORM") {
-            return 0.42;
+            return SUPPORT_LIFT_Y + 0.2;
         }
         if (unit.visualKind === "CRATE") {
-            return 0.78;
+            return CRATE_HEIGHT + 0.22;
         }
         if (unit.visualKind === "DEVICE") {
             return 0.74;
@@ -347,11 +362,13 @@ export class TacticalUnitRenderer implements UnitRenderer {
         this.summonBodyGeom.dispose();
         this.enemyBodyGeom.dispose();
         this.crateGeom.dispose();
+        this.deviceGeom.dispose();
         this.platformGeom.dispose();
         this.headGeom.dispose();
         this.chevronGeom.dispose();
         this.figureProxyGeom.dispose();
         this.crateProxyGeom.dispose();
+        this.deviceProxyGeom.dispose();
         this.platformProxyGeom.dispose();
     }
 
@@ -380,13 +397,15 @@ export class TacticalUnitRenderer implements UnitRenderer {
         const bodyGeom =
             unit.visualKind === "PLATFORM"
                 ? this.platformGeom
-                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
+                : unit.visualKind === "CRATE"
                   ? this.crateGeom
-                  : unit.visualKind === "ENEMY"
-                    ? this.enemyBodyGeom
-                    : unit.visualKind === "SUMMON"
-                      ? this.summonBodyGeom
-                      : this.operatorBodyGeom;
+                  : unit.visualKind === "DEVICE"
+                    ? this.deviceGeom
+                    : unit.visualKind === "ENEMY"
+                      ? this.enemyBodyGeom
+                      : unit.visualKind === "SUMMON"
+                        ? this.summonBodyGeom
+                        : this.operatorBodyGeom;
 
         const bodyMesh = new THREE.Mesh(
             bodyGeom,
@@ -400,9 +419,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
         bodyMesh.receiveShadow = true;
         bodyMesh.position.y =
             unit.visualKind === "PLATFORM"
-                ? 0.11
-                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
-                  ? 0.28
+                ? SUPPORT_LIFT_Y / 2
+                : unit.visualKind === "CRATE"
+                  ? CRATE_HEIGHT / 2
                   : 0.28;
         bodyGroup.add(bodyMesh);
 
@@ -471,19 +490,20 @@ export class TacticalUnitRenderer implements UnitRenderer {
         const proxyGeom =
             unit.visualKind === "PLATFORM"
                 ? this.platformProxyGeom
-                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
+                : unit.visualKind === "CRATE"
                   ? this.crateProxyGeom
-                  : this.figureProxyGeom;
-        const hitProxy = new THREE.Mesh(
-            proxyGeom,
-            new THREE.MeshBasicMaterial({ visible: false }),
-        );
+                  : unit.visualKind === "DEVICE"
+                    ? this.deviceProxyGeom
+                    : this.figureProxyGeom;
+        const hitProxy = new THREE.Mesh(proxyGeom, new THREE.MeshBasicMaterial({ visible: false }));
         hitProxy.position.y =
             unit.visualKind === "PLATFORM"
-                ? 0.12
-                : unit.visualKind === "CRATE" || unit.visualKind === "DEVICE"
-                  ? 0.31
-                  : 0.46;
+                ? SUPPORT_LIFT_Y / 2
+                : unit.visualKind === "CRATE"
+                  ? CRATE_HEIGHT / 2
+                  : unit.visualKind === "DEVICE"
+                    ? 0.31
+                    : 0.46;
         hitProxy.userData.unitKey = unit.key;
         hitProxy.userData.occupancySlot = unit.occupancySlot;
         root.add(hitProxy);

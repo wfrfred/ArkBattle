@@ -165,6 +165,16 @@ test("local Spine normalization and serving only include complete manifest-liste
                 },
             }),
         );
+        put(
+            root,
+            "enemies.json",
+            JSON.stringify({
+                "enemy-fixture": { modelScale: 0.7, modelScaleY: 1.26, stats: { maxHp: 1234 } },
+                "enemy-fixture-other": { modelScale: 2 },
+                "char-fixture": { modelScale: 9 },
+                "token-fixture": { modelScale: 8 },
+            }),
+        );
         const source = createLocalSpineAssets(root);
         assert.deepEqual(Object.keys(source.manifest.units), [
             "char-fixture",
@@ -188,10 +198,14 @@ test("local Spine normalization and serving only include complete manifest-liste
             bounds: { x: -4, y: 0, width: 80, height: 100 },
         });
         assert.equal(char.back.skeleton, "spine/op/char-fixture/back/skeleton.skel");
+        assert.equal(source.manifest.units["enemy-fixture"].front.modelScale, 0.7);
+        assert.equal(source.manifest.units["enemy-fixture"].front.modelScaleY, 1.26);
+        assert.equal(source.manifest.units["enemy-fixture"].front.stats, undefined);
         assert.equal(
             source.manifest.units["token-fixture"].front.skeleton,
             "local/spine/token/token-fixture/skeleton.skel",
         );
+        assert.equal(source.manifest.units["token-fixture"].front.modelScale, undefined);
         assert.deepEqual(source.manifest.runtime, {
             pixi: "runtime/pixi.min.js",
             spine: "runtime/pixi-spine.js",
@@ -219,6 +233,7 @@ test("local Spine normalization and serving only include complete manifest-liste
             "../outside.skel",
             "%2e%2e/outside.skel",
             "local-assets.json",
+            "enemies.json",
         ]) {
             assert.equal((await request(middleware, SPINE_ASSET_PREFIX + relative)).status, 404);
         }
@@ -227,6 +242,37 @@ test("local Spine normalization and serving only include complete manifest-liste
             405,
         );
         assert.deepEqual(await request(middleware, "/not-spine"), { next: true });
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test("local Spine scaling uses exact enemy IDs and ignores missing or malformed authored factors", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "ark-spine-fixture-"));
+    try {
+        const enemy = model(root, "spine/enemy/enemy-fixture");
+        put(
+            root,
+            "manifest.json",
+            JSON.stringify({ enemies: { "enemy-fixture": { spine: enemy } } }),
+        );
+        assert.equal(
+            createLocalSpineAssets(root).manifest.units["enemy-fixture"].front.modelScale,
+            undefined,
+        );
+        put(root, "enemies.json", JSON.stringify({ "enemy-fixture-other": { modelScale: 2 } }));
+        assert.equal(
+            createLocalSpineAssets(root).manifest.units["enemy-fixture"].front.modelScale,
+            undefined,
+        );
+        put(
+            root,
+            "enemies.json",
+            JSON.stringify({ "enemy-fixture": { modelScale: -2, modelScaleY: "1.2" } }),
+        );
+        const front = createLocalSpineAssets(root).manifest.units["enemy-fixture"].front;
+        assert.equal(front.modelScale, undefined);
+        assert.equal(front.modelScaleY, undefined);
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
@@ -259,6 +305,8 @@ test("external Spine manifest loader resolves complete exact-ID resources relati
         return Response.json({
             units: {
                 fixture: { front: model },
+                scaled: { front: { ...model, modelScale: 0.7, modelScaleY: 1.26 } },
+                invalidScale: { front: { ...model, modelScale: 0, modelScaleY: "1.26" } },
                 incomplete: { front: { ...model, textures: [] } },
                 escaped: { front: { ...model, skeleton: "../a.skel" } },
                 unsafe: { front: { ...model, atlas: "https://other.test/a.atlas" } },
@@ -266,6 +314,10 @@ test("external Spine manifest loader resolves complete exact-ID resources relati
             runtime: { pixi: "runtime/pixi.min.js", spine: "runtime/pixi-spine.js" },
         });
     });
+    assert.equal(resources.resolve("scaled").front.modelScale, 0.7);
+    assert.equal(resources.resolve("scaled").front.modelScaleY, 1.26);
+    assert.equal(resources.resolve("invalidScale").front.modelScale, undefined);
+    assert.equal(resources.resolve("invalidScale").front.modelScaleY, undefined);
     assert.deepEqual(resources.resolve("fixture"), {
         front: {
             ...model,

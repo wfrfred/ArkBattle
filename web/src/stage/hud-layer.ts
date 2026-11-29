@@ -1,7 +1,7 @@
 import type { FloatingEventView, UnitStatus, UnitView, WorldCoord } from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
 import type { Vector3 } from "three";
-import { AIR_HOVER_Y } from "./space.js";
+import { unitVisualBaseY } from "./space.js";
 
 function formatStatusBadge(status: UnitStatus): string {
     if (status.kind === "SHIELD") {
@@ -155,9 +155,7 @@ export class HudLayer {
             }
 
             const worldY =
-                surfaceHeightAt(unit.position) +
-                (unit.layer === "AIR" ? AIR_HOVER_Y : 0) +
-                headHeightOffset(unit);
+                unitVisualBaseY(unit, surfaceHeightAt(unit.position)) + headHeightOffset(unit);
             const anchor = headAnchor?.(unit) ?? null;
             const screen =
                 anchor === null

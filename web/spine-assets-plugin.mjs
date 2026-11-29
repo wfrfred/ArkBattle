@@ -114,6 +114,19 @@ function bounds(value) {
         : undefined;
 }
 
+function enemyScale(value) {
+    const { modelScale, modelScaleY } = record(value);
+    // The authored model factors have the same usable ranges as Stronghold.
+    return {
+        ...(Number.isFinite(modelScale) && modelScale > 0.05 && modelScale < 20
+            ? { modelScale }
+            : {}),
+        ...(Number.isFinite(modelScaleY) && modelScaleY > 0.2 && modelScaleY < 5
+            ? { modelScaleY }
+            : {}),
+    };
+}
+
 function model(root, value, files) {
     const source = record(value);
     const skeleton = asset(root, source.skel, ".skel");
@@ -172,7 +185,7 @@ function runtimeFiles(spineRoot, files) {
 }
 
 /**
- * Normalize only skeleton, atlas, texture and animation metadata from the
+ * Normalize only skeleton, atlas, texture, animation and model-scale metadata from the
  * supplied local manifests. No resource is copied and unrelated data is excluded.
  */
 export function createLocalSpineAssets(spineRoot) {
@@ -182,6 +195,7 @@ export function createLocalSpineAssets(spineRoot) {
         return undefined;
     }
     const localGroups = record(readJson(path.join(spineRoot, "local-assets.json"))?.groups);
+    const enemyDefinitions = record(readJson(path.join(spineRoot, "enemies.json")));
     const files = new Map();
     const units = new Map();
     for (const [id, value] of Object.entries(record(source.chars))) {
@@ -193,14 +207,19 @@ export function createLocalSpineAssets(spineRoot) {
         const back = model(root, variants.back, files);
         units.set(id, { front, ...(back ? { back } : {}) });
     }
-    for (const category of [source.enemies, source.tokens]) {
+    for (const [category, isEnemy] of [
+        [source.enemies, true],
+        [source.tokens, false],
+    ]) {
         for (const [id, value] of Object.entries(record(category))) {
             const entry = record(value);
             const front =
                 model(root, entry.spine, files) ??
                 localModel(root, entry.spineLocal, localGroups, files);
             if (front) {
-                units.set(id, { front });
+                units.set(id, {
+                    front: isEnemy ? { ...front, ...enemyScale(enemyDefinitions[id]) } : front,
+                });
             }
         }
     }

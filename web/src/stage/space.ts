@@ -1,11 +1,19 @@
 import * as THREE from "three";
-import type { TerrainKind, TileCoord, TileElevation, WorldCoord } from "../scene/index.js";
+import type {
+    TerrainKind,
+    TileCoord,
+    TileElevation,
+    UnitView,
+    WorldCoord,
+} from "../scene/index.js";
 
 export const LOWLAND_Y = 0;
-export const HIGHLAND_Y = 0.44;
+// Stronghold v0.4.0 TILE_H.wall / TILE_H.platform and FLY_HOVER.
+export const HIGHLAND_Y = 0.42;
+// ArkBattle's procedural pit; the reference has no matching recessed-hole class.
 export const HOLE_Y = -0.34;
-export const AIR_HOVER_Y = 0.92;
-export const SUPPORT_LIFT_Y = 0.22;
+export const AIR_HOVER_Y = 1.3;
+export const SUPPORT_LIFT_Y = 0.465;
 export const PICKER_Y_OFFSET = 0.14;
 export const PICKER_ARM_OFFSET = 0.72;
 
@@ -15,6 +23,15 @@ export function elevationTopY(elevation: TileElevation, terrain: TerrainKind): n
     }
 
     return elevation === "HIGHLAND" ? HIGHLAND_Y : LOWLAND_Y;
+}
+
+/** Flying enemies retain their road-plane height when crossing raised tiles. */
+export function unitVisualBaseY(unit: Pick<UnitView, "layer" | "role">, surfaceY: number): number {
+    if (unit.layer !== "AIR") {
+        return surfaceY;
+    }
+
+    return (unit.role === "ENEMY" ? LOWLAND_Y : surfaceY) + AIR_HOVER_Y;
 }
 
 /**

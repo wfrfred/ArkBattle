@@ -282,6 +282,23 @@ test("optional Pixi runtime shares a bounded atlas, owns model resources, and re
         );
         small.dispose();
 
+        const scaled = await runtime.create({ ...model, modelScale: 0.5, modelScaleY: 1.25 });
+        runtime.render();
+        const scaledPositions = scaled.object.children[0].geometry.attributes.position;
+        assert.ok(
+            Math.abs(scaledPositions.getX(1) - scaledPositions.getX(0) - (200 / 320) * 0.5) < 1e-5,
+        );
+        assert.ok(
+            Math.abs(scaledPositions.getY(0) - scaledPositions.getY(2) - (500 / 320) * 0.5 * 1.25) <
+                1e-5,
+        );
+        assert.ok(Math.abs(scaled.headHeight - (500 / 320) * 0.5 * 1.25) < 1e-5);
+        scaled.dispose();
+        const invalidScale = await runtime.create({ ...model, modelScale: NaN, modelScaleY: 0 });
+        runtime.render();
+        assert.ok(Math.abs(invalidScale.headHeight - 500 / 320) < 1e-5);
+        invalidScale.dispose();
+
         await assert.rejects(runtime.create({ ...model, skeleton: root + "wrong.json" }), /3\.8/);
         await assert.rejects(
             runtime.create({ ...model, atlas: root + "missing.atlas" }),

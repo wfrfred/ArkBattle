@@ -34,6 +34,10 @@ export interface SpineResource {
     readonly premultipliedAlpha: boolean;
     readonly animations: SpineAnimations;
     readonly bounds?: SpineBounds;
+    /** Authored overall model scale relative to the standard Spine tile scale. */
+    readonly modelScale?: number;
+    /** Authored vertical-to-horizontal model scale ratio. */
+    readonly modelScaleY?: number;
 }
 
 export interface SpineUnitResources {
@@ -137,6 +141,14 @@ function bounds(value: unknown): SpineBounds | undefined {
         : undefined;
 }
 
+/** Keep authored scale factors within Stronghold's documented usable ranges. */
+export function normalizeSpineScale(value: unknown, axis: "base" | "vertical"): number | undefined {
+    const [minimum, maximum] = axis === "base" ? [0.05, 20] : [0.2, 5];
+    return typeof value === "number" && Number.isFinite(value) && value > minimum && value < maximum
+        ? value
+        : undefined;
+}
+
 function resource(base: URL, value: unknown): SpineResource | undefined {
     const source = record(value);
     if (source === undefined) {
@@ -159,6 +171,8 @@ function resource(base: URL, value: unknown): SpineResource | undefined {
         return undefined;
     }
     const size = bounds(source.bounds);
+    const modelScale = normalizeSpineScale(source.modelScale, "base");
+    const modelScaleY = normalizeSpineScale(source.modelScaleY, "vertical");
     return {
         skeleton,
         atlas,
@@ -166,6 +180,8 @@ function resource(base: URL, value: unknown): SpineResource | undefined {
         premultipliedAlpha: source.premultipliedAlpha === true,
         animations: animations(source.animations),
         ...(size === undefined ? {} : { bounds: size }),
+        ...(modelScale === undefined ? {} : { modelScale }),
+        ...(modelScaleY === undefined ? {} : { modelScaleY }),
     };
 }
 

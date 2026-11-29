@@ -34,13 +34,14 @@ Sandbox 的开发和预览服务器支持以下本地目录布局（文件或符
 assets/spine/                  # 被 Git 忽略
   manifest.json               # 外部资源清单（兼容 Stronghold-Protocol v0.4.0 data/assets.json）
   local-assets.json           # 可选的外部本地模型索引
+  enemies.json                # 可选的外部敌人模型比例索引（仅读取 modelScale / modelScaleY）
   assets/                     # 外部 public/assets
   runtime/
     pixi.min.js               # 调用者提供的 Pixi 7 运行时
     pixi-spine.js             # 调用者提供的 Pixi-Spine，须支持 Spine 3.8
 ```
 
-只读取清单登记且存在的文件，服务器将清单转换为规范化的资源索引；不走 Vite 的静态资源复制流程。模型按 `definitionId` 精确匹配。正式部署时，调用者自行托管规范化清单、资源及兼容运行时，无须修改 Core 或渲染棋盘。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`，`runtime` 为 `{ pixi, spine }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。
+只读取清单登记且存在的文件，服务器将清单转换为规范化的资源索引；不走 Vite 的静态资源复制流程。模型按 `definitionId` 精确匹配。正式部署时，调用者自行托管规范化清单、资源及兼容运行时，无须修改 Core 或渲染棋盘。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`，`runtime` 为 `{ pixi, spine }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。可选 `modelScale` 和 `modelScaleY` 分别表示整体尺寸因子和纵横比例，缺失时为 1；Sandbox 只从本地敌人索引中抽取这两个视觉字段，不提供敌人原始索引或战斗数据。
 
 外部调用示例：
 
@@ -56,6 +57,22 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致；弹道和特效仍走原有战术表现层。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
 Spine 资源和运行时由使用者自行准备。兼容渲染通过一个共享 Pixi 离屏图集接入 Three.js，以避免给每个单位创建 WebGL 上下文。当前图集为 2048 × 2048，每个实例有 256 × 256 的绘制区域，最多 64 个实例；超过容量的单位使用战术示意模型。参照 Stronghold 的脚点投影方式，以脚点的透视缩放等比例显示角色，保留素材原始相对大小，HUD 使用相同的投影基准。仅深度测试使用脚点处的垂直平面，避免后方高地遮切角色，同时不拉伸其二维图像。
+
+## 视觉参数基准
+
+默认几何和相机光学参照 Stronghold-Protocol v0.4.0 的表现约定（外部参考，非 Core 战斗规则）：
+
+| 参数 | 默认值（以格为单位） | 参考源码 |
+| --- | --- | --- |
+| 格子及顶部宽度 | 1 | `render/board3d/layout.js` 单格范围 |
+| 摄像机俯角 / 垂直 FOV | 60° / 40° | `render/projection.js` 的 `OFFICIAL` |
+| 普通高地高度 | 0.42 | `render/style.js` 的 `TILE_H.wall` |
+| 射击台宽度 / 高度 | 0.94 / 0.465 | `render/tiles.js` 的 `DEVICE_BOX` |
+| 箱子宽度 / 高度 | 0.84 / 0.74 | `render/tiles.js` 的 `DEVICE_BOX` |
+| 飞行悬浮高度 | 1.3 | `render/units.js` 的 `FLY_HOVER`（参考项目的视觉校准值） |
+| Spine 模型坐标比例 | 1/320 | `render/style.js` 的 `UNIT.modelScale` |
+
+通用棋盘自动取景、Sandbox 地图布局及默认示意体的风格仍由 ArkBattle 决定。Stronghold 的禁止格、分隔墙、备战格属于不同的视觉分类，不能用 ArkBattle 的动态部署许可推断高度；凹陷式地洞没有对应参考参数，保留现有示意。飞行敌人以道路平面为悬浮基准，其他飞行单位以所在地面为基准；这只影响显示，不改变战斗层高度、移动或阻挡规则。射击台保持独立装置，其网格、拾取代理及乘员脚点使用同一高度。
 
 ## 打包
 

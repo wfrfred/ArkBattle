@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { SpineResource } from "./resources.js";
+import { normalizeSpineScale, type SpineResource } from "./resources.js";
 
 export interface SpineActor {
     readonly object: THREE.Object3D;
@@ -487,6 +487,8 @@ class AtlasActor implements SpineActor {
     private readonly uvs = new THREE.BufferAttribute(new Float32Array(8), 2);
     private readonly material: THREE.MeshBasicMaterial;
     private readonly mesh: THREE.Mesh;
+    private readonly scaleX: number;
+    private readonly scaleY: number;
     private visible = true;
     private disposed = false;
 
@@ -497,6 +499,8 @@ class AtlasActor implements SpineActor {
         data: PixiSkeletonData,
         private readonly release: () => void,
     ) {
+        this.scaleX = SPINE_UNIT_SCALE * (normalizeSpineScale(resource.modelScale, "base") ?? 1);
+        this.scaleY = this.scaleX * (normalizeSpineScale(resource.modelScaleY, "vertical") ?? 1);
         this.spine = new owner.pixi.spine.Spine(data);
         try {
             this.spine.autoUpdate = false;
@@ -518,7 +522,7 @@ class AtlasActor implements SpineActor {
                 : resource.bounds === undefined
                   ? 380
                   : resource.bounds.y + resource.bounds.height;
-            this.headHeight = Math.max(0, idleTop) * SPINE_UNIT_SCALE;
+            this.headHeight = Math.max(0, idleTop) * this.scaleY;
 
             this.geometry.setAttribute("position", this.positions);
             this.geometry.setAttribute("uv", this.uvs);
@@ -614,10 +618,10 @@ class AtlasActor implements SpineActor {
         this.spine.scale.set(pixelScale);
         this.spine.position.set(x - box.x * pixelScale, y - box.y * pixelScale);
 
-        const left = box.x * SPINE_UNIT_SCALE;
-        const right = (box.x + box.width) * SPINE_UNIT_SCALE;
-        const top = -box.y * SPINE_UNIT_SCALE;
-        const bottom = -(box.y + box.height) * SPINE_UNIT_SCALE;
+        const left = box.x * this.scaleX;
+        const right = (box.x + box.width) * this.scaleX;
+        const top = -box.y * this.scaleY;
+        const bottom = -(box.y + box.height) * this.scaleY;
         this.positions.setXYZ(0, left, top, 0);
         this.positions.setXYZ(1, right, top, 0);
         this.positions.setXYZ(2, right, bottom, 0);
