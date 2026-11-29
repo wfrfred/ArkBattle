@@ -53,6 +53,14 @@ const roster = [
     ["char_193_frostl", 0],
     ["char_4041_chnut", 1],
     ["char_183_skgoat", 1],
+    ["char_381_bubble", 0],
+    ["char_150_snakek", 0],
+    ["char_237_gravel", 0],
+    ["char_4165_ctrail", 0],
+    ["char_258_podego", 1],
+    ["char_337_utage", 0],
+    ["char_355_ethan", 0],
+    ["char_484_robrta", 0],
 ];
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
 function assemble(configuration) {
@@ -63,11 +71,11 @@ function assemble(configuration) {
     });
 }
 
-test("nine standard operators deploy with both skills and each normal module stage", () => {
+test("standard operators deploy with both skills and each available normal module stage", () => {
     for (const skillIndex of [0, 1]) {
         for (const stage of [0, 1, 2, 3]) {
             const entries = roster.map(([id]) => {
-                const module = stage
+                const module = stage && id !== "char_4165_ctrail"
                     ? { id: "uniequip_002_" + id.split("_")[2], level: stage }
                     : null;
                 return { id, configuration: { ...base, skillIndex, module } };
@@ -119,7 +127,7 @@ test("four-star roster enforces promotion, mastery, potential and module unlocks
 
 test("operators reject unimplemented modules even when the tables contain valid equipment", () => {
     for (const [id] of roster) {
-        const supported = "uniequip_002_" + id.split("_")[2];
+        const supported = id === "char_4165_ctrail" ? "uniequip_002_utage" : "uniequip_002_" + id.split("_")[2];
         const unsupported = "fixture_future_" + id;
         const equipDict = tables.equipment.equipDict;
         const futureTables = {

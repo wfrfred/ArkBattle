@@ -49,6 +49,22 @@ import * as chestnut from "../operators/medic/wandering-medic/chestnut/parameter
 import { create as createChestnut } from "../operators/medic/wandering-medic/chestnut/unit.js";
 import * as earthspirit from "../operators/supporter/decel-binder/earthspirit/parameters.js";
 import { create as createEarthspirit } from "../operators/supporter/decel-binder/earthspirit/unit.js";
+import * as bubble from "../operators/defender/protector/bubble/parameters.js";
+import { create as createBubble } from "../operators/defender/protector/bubble/unit.js";
+import * as cuora from "../operators/defender/protector/cuora/parameters.js";
+import { create as createCuora } from "../operators/defender/protector/cuora/unit.js";
+import * as gravel from "../operators/specialist/executor/gravel/parameters.js";
+import { create as createGravel } from "../operators/specialist/executor/gravel/unit.js";
+import * as cloudtrail from "../operators/specialist/skyranger/cloudtrail/parameters.js";
+import { create as createCloudtrail } from "../operators/specialist/skyranger/cloudtrail/unit.js";
+import * as podenco from "../operators/supporter/decel-binder/podenco/parameters.js";
+import { create as createPodenco } from "../operators/supporter/decel-binder/podenco/unit.js";
+import * as utage from "../operators/guard/soloblade/utage/parameters.js";
+import { create as createUtage } from "../operators/guard/soloblade/utage/unit.js";
+import * as ethan from "../operators/specialist/ambusher/ethan/parameters.js";
+import { create as createEthan } from "../operators/specialist/ambusher/ethan/unit.js";
+import * as roberta from "../operators/supporter/artificer/roberta/parameters.js";
+import { create as createRoberta } from "../operators/supporter/artificer/roberta/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -179,6 +195,30 @@ function createRoster(
 
             case earthspirit.operatorId:
                 return card(earthspirit.resolve, createEarthspirit, "RANGED");
+
+            case bubble.operatorId:
+                return card(bubble.resolve, createBubble, "MELEE");
+
+            case cuora.operatorId:
+                return card(cuora.resolve, createCuora, "MELEE");
+
+            case gravel.operatorId:
+                return card(gravel.resolve, createGravel, "MELEE");
+
+            case cloudtrail.operatorId:
+                return card(cloudtrail.resolve, createCloudtrail, "MELEE");
+
+            case podenco.operatorId:
+                return card(podenco.resolve, createPodenco, "RANGED");
+
+            case utage.operatorId:
+                return card(utage.resolve, createUtage, "MELEE");
+
+            case ethan.operatorId:
+                return card(ethan.resolve, createEthan, "MELEE");
+
+            case roberta.operatorId:
+                return card(roberta.resolve, createRoberta, "MELEE");
 
             case melanthaParameters.operatorId: {
                 const parameters = melanthaParameters.resolve(configuration, tables);
