@@ -9,3 +9,7 @@ export type { Command, SkillCommand } from "./step.js";
 export type { State, Result, Definition, Event } from "./state.js";
 
 export { appendEvents } from "./state.js";
+
+export type { ContentEventKey, ContentEvent, TypedContentEvent } from "./event.js";
+
+export { defineEvent, emitEvent, isContentEvent } from "./event.js";

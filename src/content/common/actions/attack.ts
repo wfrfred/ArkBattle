@@ -2,6 +2,7 @@ import type { Ref } from "../../../core/common/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import {
     appendEvents,
+    emitEvent,
     type State as BattleState,
     type Result,
 } from "../../../core/battle/index.js";
@@ -23,6 +24,7 @@ import {
 import * as actions from "../../../core/unit/capability/action/index.js";
 import * as timing from "./timing.js";
 import type { Timing, Sample as TimingSample } from "./timing.js";
+import { attackStarted } from "./event.js";
 import type { ApplyWay } from "../../../core/battle/resource/damage.js";
 import { hasFacing, fromVector, turn } from "../../../core/unit/capability/facing/index.js";
 
@@ -178,14 +180,10 @@ export function createWithState<P extends object, E extends object, H extends ob
                     cooldownAdjusted: true,
                 });
                 self = identity.get(battle)!;
-                battle = appendEvents(battle, [
-                    {
-                        type: "ATTACK_STARTED",
-                        sourceUnitId: host.id,
-                        targetUnitId: self.state.targets[0].id,
-                        tick: battle.tick,
-                    },
-                ]);
+                battle = emitEvent(battle, attackStarted, {
+                    sourceUnitId: host.id,
+                    targetUnitId: self.state.targets[0].id,
+                });
                 battle = definition.onStart?.(battle, host, self, action) ?? battle;
 
                 const current = identity.get(battle);

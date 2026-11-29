@@ -186,6 +186,7 @@
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
 | [Event · 类型归属与收集](event.md#类型归属与收集) | [四种成功结算输出实际变化，HP 取消输出零而 EP 损伤取消无输出，下一 Tick 清空而旧状态仍可读](../../test/core/event.test.js#L20) |
+| [Event · Content Event](event.md#content-event) | [普通对象字面量不能伪装成已声明的 Key 或 Content Event，载荷类型随 Key 校验和恢复](../../test/core/types.test.js)<br>[同名不同 Key 不匹配；Content Event 与 Core Event 按发生顺序追加，使用当前 Tick 并遵守相同清空与历史保留语义](../../test/core/event.test.js)<br>[攻击开始由 Content 的 attackStarted Key 输出来源与主目标，释放及结束仍使用 Action Event](../../test/content/actions/attack.test.js) |
 | [Event · 输出时点与业务独立](event.md#输出时点与业务独立) | [爆发保留发生时位置，Tick 内后续移动和死亡不会改写历史 Event](../../test/core/event.test.js#L80) |
 
 ## 静态资料、关卡与单位内容

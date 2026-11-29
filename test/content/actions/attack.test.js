@@ -7,6 +7,8 @@ import { Hooks } from "../../../dist/core/hook.js";
 import { createRng } from "../../../dist/core/common/rng.js";
 import { topK } from "../../../dist/core/common/collection/order.js";
 import { create, createWithState, faceTarget } from "../../../dist/content/common/actions/attack.js";
+import { attackStarted } from "../../../dist/content/common/actions/event.js";
+import { isContentEvent } from "../../../dist/core/battle/index.js";
 import * as targeting from "../../../dist/core/battle/targeting/index.js";
 import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
 import * as units from "../../../dist/core/unit/query.js";
@@ -100,7 +102,10 @@ test("attack selection state reaches prepare and the selected targets receive ou
     assert.equal(started.state.execution.rngState, selected.state.execution.rngState);
     assert.equal(observed, selected.state.execution.rngState);
     let state = actions.advance(started.state, started.value);
-    assert.equal(state.events.find(event => event.type === "ATTACK_STARTED").targetUnitId, selected.value[0].id);
+    assert.deepEqual(state.events.find(event => isContentEvent(event, attackStarted)).payload, {
+        sourceUnitId: units.ref(source).id,
+        targetUnitId: selected.value[0].id,
+    });
     state = actions.advance({ ...state, tick: 3 }, started.value);
     const receivers = selected.value.map(reference => reference.id);
     assert.deepEqual([1, 2, 3].map(id => get(state, id).vitality.health.hp),

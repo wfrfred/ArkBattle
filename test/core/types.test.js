@@ -428,6 +428,63 @@ const startup: runtime.Input = {
     initialEffects,
 };
 runtime.initialize(startup);
+
+// Content events use explicit typed keys, while Battle stores a heterogeneous erased event list.
+type CuePayload = { readonly unitId: number; readonly charges: number };
+const cueKey = runtime.defineEvent<CuePayload>('test/cue');
+const textKey = runtime.defineEvent<{ readonly text: string }>('test/cue');
+cueKey satisfies runtime.ContentEventKey<CuePayload>;
+const cueState = runtime.emitEvent(battle, cueKey, { unitId: 0, charges: 2 });
+runtime.emitEvent(cueState, textKey, { text: 'second key' });
+// @ts-expect-error the key alone determines the payload type.
+runtime.emitEvent(battle, cueKey, { unitId: 0, charges: 'wrong' });
+// @ts-expect-error all fields declared in the payload are required.
+runtime.emitEvent(battle, cueKey, { unitId: 0 });
+// @ts-expect-error differently typed keys cannot be interchanged.
+runtime.emitEvent(battle, textKey, { unitId: 0, charges: 2 });
+// @ts-expect-error widening the payload parameter would let emission bypass its actual contract.
+const erasedKey: runtime.ContentEventKey<object> = cueKey;
+// @ts-expect-error primitive payloads are not Content Event objects.
+runtime.defineEvent<number>('not-an-object');
+// @ts-expect-error a diagnostic name is not a typed key identity.
+runtime.emitEvent(battle, { id: 'test/cue' }, { unitId: 0, charges: 2 });
+// @ts-expect-error custom output cannot be constructed through a bare Event literal.
+runtime.appendEvents(battle, [{ type: 'CONTENT', key: cueKey, tick: battle.tick, payload: { unitId: 0, charges: 2 } }]);
+// @ts-expect-error an unvalidated payload cannot be smuggled into the erased Event list.
+runtime.appendEvents(battle, [{ type: 'CONTENT', key: cueKey, tick: battle.tick, payload: { text: 'wrong' } }]);
+// @ts-expect-error a Content id does not extend the standard event discriminants.
+runtime.appendEvents(battle, [{ type: 'test/cue', tick: battle.tick }]);
+runtime.appendEvents(battle, [{ type: 'DAMAGE', targetUnitId: 0, tick: battle.tick, amount: 1, damageType: 'TRUE' }]);
+
+for (const event of cueState.events) {
+    if (runtime.isContentEvent(event, cueKey)) {
+        event satisfies runtime.TypedContentEvent<CuePayload>;
+        event.payload.charges satisfies number;
+        event.key satisfies runtime.ContentEventKey<CuePayload>;
+        // @ts-expect-error the matching key cannot expose another key's payload fields.
+        event.payload.text;
+    } else if (runtime.isContentEvent(event, textKey)) {
+        event.payload.text satisfies string;
+    }
+    // Standard event discrimination continues to work alongside erased Content events.
+    switch (event.type) {
+        case 'DAMAGE':
+            event.targetUnitId satisfies number;
+            event.amount satisfies number;
+            // @ts-expect-error standard damage has no custom payload.
+            event.payload;
+            break;
+        case 'CONTENT':
+            event satisfies runtime.ContentEvent;
+            event.payload satisfies unknown;
+            event.key.id satisfies string;
+            // @ts-expect-error the discriminator alone does not recover the payload.
+            event.payload.charges;
+            // @ts-expect-error the erased key alone cannot emit a typed event.
+            runtime.emitEvent(battle, event.key, event.payload);
+            break;
+    }
+}
 `;
     const options = {
         noEmit: true,

@@ -33,6 +33,7 @@ import type { Event as HpDamageEvent } from "./resource/hp/damage/contract.js";
 import type { Event as EpDamageEvent } from "./resource/ep/damage/contract.js";
 import type { Event as HpHealingEvent } from "./resource/hp/healing/contract.js";
 import type { Event as EpHealingEvent } from "./resource/ep/healing/contract.js";
+import type { ContentEvent } from "./event.js";
 
 export interface BattleExecutionState {
     readonly rngState: Seed;
@@ -68,7 +69,8 @@ export type Event =
     | HpDamageEvent
     | EpDamageEvent
     | HpHealingEvent
-    | EpHealingEvent;
+    | EpHealingEvent
+    | ContentEvent;
 
 export interface State {
     readonly definition: Definition;

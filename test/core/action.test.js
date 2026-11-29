@@ -13,8 +13,9 @@ import { createRng } from "../../dist/core/common/rng.js";
 import { attribute, vitality } from "../helpers/attribute.js";
 import { actionCapability } from "../helpers/actions.js";
 import { update } from "../../dist/core/unit/operations.js";
-import { step } from "../../dist/core/battle/index.js";
+import { step, isContentEvent } from "../../dist/core/battle/index.js";
 import { create as attack } from "../../dist/content/common/actions/attack.js";
+import { attackStarted } from "../../dist/content/common/actions/event.js";
 import { damage, parameters } from "../helpers/vitality.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
 
@@ -354,7 +355,8 @@ test("interrupted attack, successful release, and damage output are separate bus
     state = step(started.state, []);
     assert.equal(get(state, 0).skill.sp.value, 2);
     assert.equal(get(state, 1).vitality.health.hp, 93);
-    assert.deepEqual(state.events.map(event => event.type), ["ATTACK_STARTED", "ACTION_RELEASED", "DAMAGE", "ACTION_FINISHED"]);
+    assert.ok(isContentEvent(state.events[0], attackStarted));
+    assert.deepEqual(state.events.map(event => event.type), ["CONTENT", "ACTION_RELEASED", "DAMAGE", "ACTION_FINISHED"]);
 });
 
 test("Combat advances an instantaneous action once per Tick and skips selection while absent", () => {

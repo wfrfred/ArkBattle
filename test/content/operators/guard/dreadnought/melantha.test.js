@@ -20,6 +20,8 @@ import { invisible, invisibleRestriction } from "../../../../../dist/core/effect
 
 import { install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
+import { isContentEvent } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
 import { setCategory } from "../../../../../dist/core/unit/capability/targetable/capability.js";
@@ -89,7 +91,7 @@ test("Melantha pays Begin on first entry, skips it for consecutive attacks, and 
     const hidden = install(battle, ref(getUnit(battle, 1)), invisible, effectInitial);
     battle = hidden.state;
     through(90);
-    assert.deepEqual(battle.events.filter(event => event.type === "ATTACK_STARTED").map(event => event.tick), [0, 45]);
+    assert.deepEqual(battle.events.filter(event => isContentEvent(event, attackStarted)).map(event => event.tick), [0, 45]);
     battle = removeEffect(battle, hidden.value);
     through(119);
     assert.deepEqual(releases(), [29, 66]);
