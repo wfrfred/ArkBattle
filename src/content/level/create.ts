@@ -25,6 +25,10 @@ import { createCard as melanthaCard } from "../operators/guard/dreadnought/melan
 import * as mudrockParameters from "../operators/defender/juggernaut/mudrock/parameters.js";
 import * as mudrock from "../operators/defender/juggernaut/mudrock/unit.js";
 import { createCard as mudrockCard } from "../operators/defender/juggernaut/mudrock/card.js";
+import * as eyjafjallaParameters from "../operators/caster/core-caster/eyjafjalla/parameters.js";
+import * as eyjafjalla from "../operators/caster/core-caster/eyjafjalla/unit.js";
+import { createCard as eyjafjallaCard } from "../operators/caster/core-caster/eyjafjalla/card.js";
+import { flameBreath } from "../operators/caster/core-caster/eyjafjalla/talent.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -106,6 +110,7 @@ function createRoster(
     readonly initialCards: readonly InitialCard[];
     readonly initialEffects: readonly InitialEffect[];
 } {
+    const initialEffects: InitialEffect[] = [];
     const initialCards = roster.map(({ id, configuration }) => {
         switch (id) {
             case melanthaParameters.operatorId: {
@@ -126,12 +131,30 @@ function createRoster(
                 });
             }
 
+            case eyjafjallaParameters.operatorId: {
+                const parameters = eyjafjallaParameters.resolve(configuration, tables);
+                if (parameters.flameBreath?.roster) {
+                    initialEffects.push(
+                        initialEffect({
+                            definition: flameBreath(parameters.flameBreath.attackBonus),
+                            expiration: { type: "INFINITE" },
+                            enabled: true,
+                        }),
+                    );
+                }
+
+                return initialCard({
+                    definition: eyjafjallaCard(parameters),
+                    unitDefinition: eyjafjalla.create(parameters),
+                });
+            }
+
             default:
                 throw new RangeError(`unsupported operator content ${id}`);
         }
     });
 
-    return { initialCards, initialEffects: [] };
+    return { initialCards, initialEffects };
 }
 
 export function createLevel(

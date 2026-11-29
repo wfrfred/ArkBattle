@@ -56,6 +56,7 @@
 
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
+| [Tactical · 时序差异的适用范围](tactical-semantics.md#范围与依据) | [火山开启时中断尚未出手的普攻，以独立范围和目标上限发弹，结束后恢复普攻](../../test/content/operators/caster/core-caster/eyjafjalla-actions.test.js#L70)。开技沿用 Skill 先于 Action 的顺序，弹道沿用二维单位坐标。[客户端边界](../research/cases/40-eyjafjalla.md) |
 | [Action · 3. Definition、Action 与 Execution](action.md#3-definitionaction-与-execution) | [两个 Action 和 Skill 依装配顺序初始化，各自私有结果接续前一程序已提交的 BattleState](../../test/core/action.test.js#L18) |
 | [Action · 5. Capability 与冷却](action.md#5-capability-与冷却) | [刷新攻速与间隔时各自按比例维持进度，FIXED 不动，公式限幅和属性范围分开](../../test/core/action.test.js#L128) |
 | [Action · 6. 完整启动、写回与终止](action.md#6-完整启动写回与终止) | [拒绝保留准备期已完成的写入，结束期间仍可写该轮并保留持久状态，旧轮取消不影响新轮](../../test/core/action.test.js#L54) |

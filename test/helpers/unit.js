@@ -1,7 +1,7 @@
 import { Hooks } from "../../dist/core/hook.js";
 import { tiles as tileEntries } from './tiles.js';
 import { normal } from '../../dist/content/terrain/definition.js';
-import { initialize as initializeUnit } from "../../dist/core/unit/index.js";
+import { add, initialize as initializeUnit, ref } from "../../dist/core/unit/index.js";
 import { createBattleState } from "./battle.js";
 import { create } from "../../dist/core/battlefield/state.js";
 import { create as createMap } from "../../dist/core/battlefield/map/map.js";
@@ -26,6 +26,11 @@ export function initialize({ id = 0, tick = 0, ...input }) {
     const fixture = { ...battle, execution: { ...battle.execution, nextUnitId: id } };
 
     return initializeUnit(fixture, { hooks: Hooks.empty(), initial: {}, ...input }).value;
+}
+
+export function spawn(state, definition, position, initial = {}) {
+    const created = initializeUnit(state, { definition, position, initial, hooks: Hooks.empty() });
+    return { state: add(created.state, created.value), ref: ref(created.value) };
 }
 
 export function getUnit(battle, id) {
