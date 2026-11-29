@@ -26,7 +26,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 | [predefined.ts](../../src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
 | [create.ts](../../src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input，而不是运行 Battle。 |
 
-`createLevel` 的 Sources 包含 tables、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 roster（角色 id 及养成、技能配置）、schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。标准组合按已接入角色身份直接派发，不要求注册表或通用 Profile。它为编队组装手牌，选择非隐藏预置，绑定地形效果，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。手牌、预置 Unit 与开场无宿主 Effect 在仍持有具体类型时通过 Battle.initialCard／initialUnit／initialEffect 配对，再汇入 Battle.Input 的异构数组；开场 Unit 不携带统计或扣血字段。未选中的隐藏预置、出怪及未使用地块 Prefab 不解释。未选择的 optionalRunes／hardPredefines 和纯展示资料同样不进入标准组合。非空的当前 runes、globalBuffs、预置卡牌、地块定位限制和干员排除名单明确拒绝，其他已知不支持的战斗选项按入口校验拒绝。maxPlayTime 不是 Core 自动停止条件，由外部调用者负责终局裁决。
+`createLevel` 的 Sources 包含 tables、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 roster（角色 id 及养成、技能配置）、schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。标准组合按已接入角色身份直接派发，不要求注册表或通用 Profile。`createRoster` 组装编队的初始 Card 和由编队产生的初始 Effect；`createLevel` 将编队效果与预置、地形等初始效果合并，选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。手牌、预置 Unit 与开场无宿主 Effect 在仍持有具体类型时通过 Battle.initialCard／initialUnit／initialEffect 配对，再汇入 Battle.Input 的异构数组；开场 Unit 不携带统计或扣血字段。未选中的隐藏预置、出怪及未使用地块 Prefab 不解释。未选择的 optionalRunes／hardPredefines 和纯展示资料同样不进入标准组合。非空的当前 runes、globalBuffs、预置卡牌、地块定位限制和干员排除名单明确拒绝，其他已知不支持的战斗选项按入口校验拒绝。maxPlayTime 不是 Core 自动停止条件，由外部调用者负责终局裁决。
 
 ### 单位内容的归属
 

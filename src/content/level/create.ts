@@ -99,8 +99,14 @@ function options(
     };
 }
 
-function createRoster(tables: Tables, roster: Configuration["roster"]): readonly InitialCard[] {
-    return roster.map(({ id, configuration }) => {
+function createRoster(
+    tables: Tables,
+    roster: Configuration["roster"],
+): {
+    readonly initialCards: readonly InitialCard[];
+    readonly initialEffects: readonly InitialEffect[];
+} {
+    const initialCards = roster.map(({ id, configuration }) => {
         switch (id) {
             case melanthaParameters.operatorId: {
                 const parameters = melanthaParameters.resolve(configuration, tables);
@@ -124,6 +130,8 @@ function createRoster(tables: Tables, roster: Configuration["roster"]): readonly
                 throw new RangeError(`unsupported operator content ${id}`);
         }
     });
+
+    return { initialCards, initialEffects: [] };
 }
 
 export function createLevel(
@@ -137,9 +145,12 @@ export function createLevel(
     requireEmpty(level.excludeCharIdList, "level operator exclusions");
 
     const rules = options(level.options);
-    const initialCards = createRoster(sources.tables, configuration.roster);
+    const { initialCards, initialEffects: rosterEffects } = createRoster(
+        sources.tables,
+        configuration.roster,
+    );
     const initialUnits: InitialUnit[] = [];
-    const initialEffects: InitialEffect[] = [];
+    const initialEffects = [...rosterEffects];
     let mire: MapOptions["mire"] = null;
     let deepsea: MapOptions["deepsea"] = null;
 
