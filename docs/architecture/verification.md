@@ -94,6 +94,7 @@
 | [Navigation · Overlay 登记](navigation.md#overlay-登记) | [独立覆盖可以按身份撤销，有向出口和地块代价改变导航的实际路径，旧覆盖引用无法误删新限制，更新失效引用报告错误](../../test/core/battlefield.test.js#L84) |
 | [Spatial · 数据归属与查询入口](spatial.md#数据归属与查询入口) | [身体原点与偏移命中体分开选中，扫掠按接触比例排列且排除消失和仍登记的 ENDING 对象](../../test/core/battlefield.test.js#L143) |
 | [Blocking · 关系资格与 Restriction](blocking.md#关系资格与-restriction) | [双方有效限制、阵营、当前规则的目标层集合、目标占量及地块根格共同决定能否取得或维持阻挡，可同时保持地面和空中关系](../../test/core/blocking.test.js#L94) |
+| [Blocking · 职责与调度政策](blocking.md#职责与调度政策) | [已满有效容量时跳过候选资格查询，仍维护既有关系；关系解除释放容量后恢复搜索](../../test/core/blocking.test.js#L473) |
 | [Blocking · 阻挡规则与有效半径](blocking.md#阻挡规则与有效半径) | [半径贡献扩大接敌范围；撤销贡献仍保持既有远距关系，但已解除的远距目标无法重新取得](../../test/core/blocking.test.js#L178) |
 | [Blocking · 已确定的操作接口](blocking.md#已确定的操作接口)、[两侧通知顺序](blocking.md#两侧通知顺序) | [同值自身切层仍清理，整批双端先释放再通知，旧关系不能解除同双方后来重建的关系；普通离场程序看到已解除的实时关系及离场入口快照](../../test/core/blocking.test.js#L293) |
 | [Blocking · 主动解除阻挡的空间操作](blocking.md#主动解除阻挡的空间操作) | [后执行的自身切层或阻挡规则切换结算解除较早结算期间取得的当前关系](../../test/core/blocking.test.js#L250) |

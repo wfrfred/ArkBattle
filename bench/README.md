@@ -8,7 +8,7 @@
 
 Lifetime 的双向依赖与结束顺序优化见[Lifetime 索引对照](lifetime-index.md)。
 
-Skill、Action 资格检查与 Projectile 连续写入优化见[局部优化对照](local-perf.md)。
+Skill、Action 资格检查、Projectile 连续写入与满阻挡短路优化见[局部优化对照](local-perf.md)。
 
 底层集合的独立选型实验见[持久化集合](collections/README.md)。
 

@@ -203,6 +203,11 @@ export function search(battle: BattleState, reference: Ref<Unit & Blocker>): Bat
         return battle;
     }
 
+    const capacity = resolveCapacity(blocker.definition.blocker, blocker.blocker);
+    if (usedCapacity(battle, reference) >= capacity) {
+        return battle;
+    }
+
     const radius = resolveRadius(blocker.blocker);
     const radiusSquared = radius * radius;
     const candidates = [
