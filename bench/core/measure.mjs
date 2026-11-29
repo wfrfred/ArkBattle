@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { Session } from "node:inspector/promises";
 import { performance, PerformanceObserver } from "node:perf_hooks";
 import { setImmediate } from "node:timers/promises";
-import { step } from "../dist/core/battle/index.js";
+import { step } from "../../dist/core/battle/index.js";
 
 function integer(value, name, minimum) {
     if (!Number.isSafeInteger(value) || value < minimum) {

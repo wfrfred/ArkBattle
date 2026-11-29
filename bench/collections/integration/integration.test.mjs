@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { candidates } from "../ordered.mjs";
-import { smallArrayCandidate } from "../small-array.mjs";
+import { candidates } from "../candidates/ordered.mjs";
+import { smallArrayCandidate } from "../candidates/small-array.mjs";
 import { Store } from "../../../dist/core/common/collection/store.js";
 import { DraftMap, CandidateMap } from "./adapters.mjs";
 import { parseSelection, prepareSources } from "./loader.mjs";

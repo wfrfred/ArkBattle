@@ -1,8 +1,8 @@
 import { cpus } from "node:os";
 import { performance } from "node:perf_hooks";
 import { parseArgs } from "node:util";
-import { candidates as orderedCandidates } from "./ordered.mjs";
-import { smallArrayCandidate } from "./small-array.mjs";
+import { candidates as orderedCandidates } from "./candidates/ordered.mjs";
+import { smallArrayCandidate } from "./candidates/small-array.mjs";
 
 const candidates = [...orderedCandidates, smallArrayCandidate];
 

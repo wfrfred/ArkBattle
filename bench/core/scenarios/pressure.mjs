@@ -1,14 +1,14 @@
-import { TICKS_PER_SECOND } from "../../dist/core/tick.js";
-import { Hooks } from "../../dist/core/hook.js";
-import { entered, tick } from "../../dist/core/unit/hook.js";
-import { ref, update } from "../../dist/core/unit/index.js";
-import { setTarget } from "../../dist/core/unit/capability/locomotion/index.js";
-import { install } from "../../dist/core/effect/index.js";
-import { shelter } from "../../dist/core/effects/protection.js";
-import { hurt } from "../../dist/core/effects/elemental/damage.js";
-import { attribute, vitality } from "../../test/helpers/attribute.js";
-import { battle } from "../../test/helpers/battle.js";
-import { effectInitial } from "../../test/helpers/effect.js";
+import { TICKS_PER_SECOND } from "../../../dist/core/tick.js";
+import { Hooks } from "../../../dist/core/hook.js";
+import { entered, tick } from "../../../dist/core/unit/hook.js";
+import { ref, update } from "../../../dist/core/unit/index.js";
+import { setTarget } from "../../../dist/core/unit/capability/locomotion/index.js";
+import { install } from "../../../dist/core/effect/index.js";
+import { shelter } from "../../../dist/core/effects/protection.js";
+import { hurt } from "../../../dist/core/effects/elemental/damage.js";
+import { attribute, vitality } from "../../../test/helpers/attribute.js";
+import { battle } from "../../../test/helpers/battle.js";
+import { effectInitial } from "../../../test/helpers/effect.js";
 
 const noCommands = () => [];
 const emptyHooks = Hooks.empty();

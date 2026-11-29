@@ -5,8 +5,8 @@ import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { createGunzip } from "node:zlib";
-import { candidates } from "../ordered.mjs";
-import { smallArrayCandidate } from "../small-array.mjs";
+import { candidates } from "../candidates/ordered.mjs";
+import { smallArrayCandidate } from "../candidates/small-array.mjs";
 
 const replayCandidates = [...candidates, smallArrayCandidate];
 

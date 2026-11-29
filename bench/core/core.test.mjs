@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { step } from "../dist/core/battle/index.js";
+import { step } from "../../dist/core/battle/index.js";
 import {
     hasAction,
     period,
     resolveAttackPeriod,
     resolveBaseInterval,
-} from "../dist/core/unit/capability/action/index.js";
+} from "../../dist/core/unit/capability/action/index.js";
 import { measureScenario } from "./measure.mjs";
 import { battleScenarios } from "./scenarios/battle.mjs";
 import { pressureScenarios } from "./scenarios/pressure.mjs";

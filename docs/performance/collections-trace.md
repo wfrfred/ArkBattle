@@ -1,6 +1,6 @@
 # Baseline 实战集合操作分布（2026-11-30）
 
-Core 版本 `a23a070c`，Node.js v24.18.0，Intel Core i9-12900F。沿用 [Core 基准](../../baseline.md) 的预布阵 `normal-9` 及 `extreme-18`，分别运行完整 2100 Tick。未计入基准驱动的指令查询和摘要扫描，保留真实 Core 中所有已选集合的操作顺序、版本依赖、迭代进度及写入边界。
+Core 版本 `a23a070c`，Node.js v24.18.0，Intel Core i9-12900F。沿用 [Core 基准](baseline.md) 的预布阵 `normal-9` 及 `extreme-18`，分别运行完整 2100 Tick。未计入基准驱动的指令查询和摘要扫描，保留真实 Core 中所有已选集合的操作顺序、版本依赖、迭代进度及写入边界。
 
 | 场景 | JSONL 记录行 | 集合版本 | 文件 | 可观察战斗摘要 |
 | --- | ---: | ---: | ---: | --- |
@@ -85,7 +85,7 @@ node --expose-gc bench/collections/trace/replay.mjs --trace .cache/perf-traces/e
 
 ### 平行数组的扩展性复核
 
-将 `small-array` 放回[同一套合成集合微基准](../README.md)，单独进程复测，避免仅凭实际战斗的有限规模认定它是全局最优。每合成 Tick 密集替换所有值，无历史，单位 ms；Radix 的对照值来自第一轮独立进程报告。
+将 `small-array` 放回[同一套合成集合微基准](../../bench/collections/README.md)，单独进程复测，避免仅凭实际战斗的有限规模认定它是全局最优。每合成 Tick 密集替换所有值，无历史，单位 ms；Radix 的对照值来自第一轮独立进程报告。
 
 | 项数 | small-array | radix-32 |
 | ---: | ---: | ---: |

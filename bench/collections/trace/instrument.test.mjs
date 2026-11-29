@@ -71,7 +71,7 @@ test("collection wrappers keep query versions, persistent writes, consumed itera
         const { smallArrayMap } =
             await import("../../../dist/core/common/collection/small-array.js");
         const { radixMap } = await import("../../../dist/core/common/collection/radix.js");
-        const { battleScenarios } = await import("../../scenarios/battle.mjs");
+        const { battleScenarios } = await import("../../core/scenarios/battle.mjs");
         const { step } = await import("../../../dist/core/battle/index.js");
         const effects = await import("../../../dist/core/effect/index.js");
         const { effectInitial } = await import("../../../test/helpers/effect.js");

@@ -1,6 +1,6 @@
 # Effect 宿主索引对照
 
-只修改 Effect 的实例集合与宿主成员关系，未替换底层 Store，也未改变 Lifecycle、Lifetime 或其他领域算法。索引设计见[Effect 架构](../docs/architecture/effect.md#存储与查询)。原始对照为 [Core 基线](baseline.md) 与 [baseline 轨迹](collections/trace/results.md)。
+只修改 Effect 的实例集合与宿主成员关系，未替换底层 Store，也未改变 Lifecycle、Lifetime 或其他领域算法。索引设计见[Effect 架构](../architecture/effect.md#存储与查询)。原始对照为 [Core 基线](baseline.md) 与 [baseline 轨迹](collections-trace.md)。
 
 ## 实际操作变化
 

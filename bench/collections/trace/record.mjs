@@ -47,9 +47,9 @@ async function main() {
         // empty Stores and module initialization escape the trace.
         instrumentation = await installInstrumentation(recorder);
         const { step } = await import("../../../dist/core/battle/index.js");
-        const { observation, observeCommand } = await import("../../measure.mjs");
-        const { battleScenarios } = await import("../../scenarios/battle.mjs");
-        const { pressureScenarios } = await import("../../scenarios/pressure.mjs");
+        const { observation, observeCommand } = await import("../../core/measure.mjs");
+        const { battleScenarios } = await import("../../core/scenarios/battle.mjs");
+        const { pressureScenarios } = await import("../../core/scenarios/pressure.mjs");
         instrumentation.assertCoverage();
         const scenarioId = values.scenario ?? "extreme-18";
         const scenario = [...battleScenarios, ...pressureScenarios].find(

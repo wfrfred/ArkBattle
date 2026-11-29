@@ -3,8 +3,8 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { candidates } from "../ordered.mjs";
-import { smallArrayCandidate } from "../small-array.mjs";
+import { candidates } from "../candidates/ordered.mjs";
+import { smallArrayCandidate } from "../candidates/small-array.mjs";
 import { readTrace, replayTape } from "./replay.mjs";
 
 const hash = (...values) => values.reduce((h, token) => (Math.imul(h, 31) + token) >>> 0, 0);

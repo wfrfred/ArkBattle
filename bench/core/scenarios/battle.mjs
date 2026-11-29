@@ -1,46 +1,46 @@
 // Fixed-seed, gameplay-shaped scenarios built from pinned game data, without Web.
-import fixture from "../../test/fixtures/arknights/main-mode-units.json" with { type: "json" };
-import { initialize, initialEffect, initialUnit } from "../../dist/core/battle/index.js";
-import * as battlefieldHooks from "../../dist/core/battle/unit-hook.js";
-import { create as createMap } from "../../dist/core/battlefield/map/map.js";
-import { create as createTile } from "../../dist/core/battlefield/map/tile.js";
-import { Tiles } from "../../dist/core/battlefield/map/tiles.js";
-import { create as modifier } from "../../dist/core/common/modifier.js";
-import { Hooks } from "../../dist/core/hook.js";
-import { TICKS_PER_SECOND } from "../../dist/core/tick.js";
-import * as units from "../../dist/core/unit/index.js";
-import * as action from "../../dist/core/unit/capability/action/index.js";
-import * as skill from "../../dist/core/unit/capability/skill/index.js";
-import { normal } from "../../dist/content/terrain/definition.js";
-import { loadTables } from "../../dist/data/load.js";
-import { create as createHound } from "../../dist/content/enemies/hound/unit.js";
+import fixture from "../../../test/fixtures/arknights/main-mode-units.json" with { type: "json" };
+import { initialize, initialEffect, initialUnit } from "../../../dist/core/battle/index.js";
+import * as battlefieldHooks from "../../../dist/core/battle/unit-hook.js";
+import { create as createMap } from "../../../dist/core/battlefield/map/map.js";
+import { create as createTile } from "../../../dist/core/battlefield/map/tile.js";
+import { Tiles } from "../../../dist/core/battlefield/map/tiles.js";
+import { create as modifier } from "../../../dist/core/common/modifier.js";
+import { Hooks } from "../../../dist/core/hook.js";
+import { TICKS_PER_SECOND } from "../../../dist/core/tick.js";
+import * as units from "../../../dist/core/unit/index.js";
+import * as action from "../../../dist/core/unit/capability/action/index.js";
+import * as skill from "../../../dist/core/unit/capability/skill/index.js";
+import { normal } from "../../../dist/content/terrain/definition.js";
+import { loadTables } from "../../../dist/data/load.js";
+import { create as createHound } from "../../../dist/content/enemies/hound/unit.js";
 import {
     resolve as resolveHound,
     enemyId as houndId,
-} from "../../dist/content/enemies/hound/parameters.js";
-import { create as createCrossbowman } from "../../dist/content/enemies/crossbowman/unit.js";
+} from "../../../dist/content/enemies/hound/parameters.js";
+import { create as createCrossbowman } from "../../../dist/content/enemies/crossbowman/unit.js";
 import {
     resolve as resolveCrossbowman,
     enemyId as crossbowmanId,
-} from "../../dist/content/enemies/crossbowman/parameters.js";
-import { create as createMudrock } from "../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
-import { resolve as resolveMudrock } from "../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
-import { create as createBubble } from "../../dist/content/operators/defender/protector/bubble/unit.js";
-import { resolve as resolveBubble } from "../../dist/content/operators/defender/protector/bubble/parameters.js";
-import { create as createEstelle } from "../../dist/content/operators/guard/centurion/estelle/unit.js";
-import { resolve as resolveEstelle } from "../../dist/content/operators/guard/centurion/estelle/parameters.js";
-import { create as createEthan } from "../../dist/content/operators/specialist/ambusher/ethan/unit.js";
-import { resolve as resolveEthan } from "../../dist/content/operators/specialist/ambusher/ethan/parameters.js";
-import { create as createEyjafjalla } from "../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
-import { resolve as resolveEyjafjalla } from "../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
-import { create as createIndigo } from "../../dist/content/operators/caster/mystic-caster/indigo/unit.js";
-import { resolve as resolveIndigo } from "../../dist/content/operators/caster/mystic-caster/indigo/parameters.js";
-import { create as createClick } from "../../dist/content/operators/caster/mech-accord-caster/click/unit.js";
-import { resolve as resolveClick } from "../../dist/content/operators/caster/mech-accord-caster/click/parameters.js";
-import { create as createPodenco } from "../../dist/content/operators/supporter/decel-binder/podenco/unit.js";
-import { resolve as resolvePodenco } from "../../dist/content/operators/supporter/decel-binder/podenco/parameters.js";
-import { create as createChestnut } from "../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
-import { resolve as resolveChestnut } from "../../dist/content/operators/medic/wandering-medic/chestnut/parameters.js";
+} from "../../../dist/content/enemies/crossbowman/parameters.js";
+import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
+import { create as createBubble } from "../../../dist/content/operators/defender/protector/bubble/unit.js";
+import { resolve as resolveBubble } from "../../../dist/content/operators/defender/protector/bubble/parameters.js";
+import { create as createEstelle } from "../../../dist/content/operators/guard/centurion/estelle/unit.js";
+import { resolve as resolveEstelle } from "../../../dist/content/operators/guard/centurion/estelle/parameters.js";
+import { create as createEthan } from "../../../dist/content/operators/specialist/ambusher/ethan/unit.js";
+import { resolve as resolveEthan } from "../../../dist/content/operators/specialist/ambusher/ethan/parameters.js";
+import { create as createEyjafjalla } from "../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
+import { resolve as resolveEyjafjalla } from "../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
+import { create as createIndigo } from "../../../dist/content/operators/caster/mystic-caster/indigo/unit.js";
+import { resolve as resolveIndigo } from "../../../dist/content/operators/caster/mystic-caster/indigo/parameters.js";
+import { create as createClick } from "../../../dist/content/operators/caster/mech-accord-caster/click/unit.js";
+import { resolve as resolveClick } from "../../../dist/content/operators/caster/mech-accord-caster/click/parameters.js";
+import { create as createPodenco } from "../../../dist/content/operators/supporter/decel-binder/podenco/unit.js";
+import { resolve as resolvePodenco } from "../../../dist/content/operators/supporter/decel-binder/podenco/parameters.js";
+import { create as createChestnut } from "../../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
+import { resolve as resolveChestnut } from "../../../dist/content/operators/medic/wandering-medic/chestnut/parameters.js";
 
 const build4 = {
     elite: 2,

@@ -1,6 +1,6 @@
 # 持久化集合实战选型
 
-Core 基线 `3c45da77`（已完成 Effect 宿主索引、Lifetime 关系索引、资格短路、Projectile 写入合并和满阻挡短路），Node.js v24.18.0，Intel Core i9-12900F。使用最新 [局部优化](../local-perf.md) 后的完整 `normal-9` 与 `extreme-18` 2100 Tick 轨迹。本轮只做候选实验，不修改 Core 的生产数据结构。
+Core 基线 `3c45da77`（已完成 Effect 宿主索引、Lifetime 关系索引、资格短路、Projectile 写入合并和满阻挡短路），Node.js v24.18.0，Intel Core i9-12900F。使用最新 [局部优化](local-perf.md) 后的完整 `normal-9` 与 `extreme-18` 2100 Tick 轨迹。本轮只做候选实验，不修改 Core 的生产数据结构。
 
 选型原则：语义等价是必要条件；在普通战无明显性能退化的前提下优先极限战；测量波动范围内优先简单实现；仅在历史保留内存显著增长时重新考虑取舍。
 
@@ -44,7 +44,7 @@ Unit、Projectile 的平行数组在极限战明显领先，Lifetime（已无热
 
 ## 2. 完整 Core：单集合筛选
 
-使用[实验加载器](integration/README.md)在编译后模块的明确构造／复制点接入候选；未选择的集合和原生基线继续使用原代码。在独立 Node 进程中各预热一轮、计时两轮，穿插三轮原生基线。只保留当前 State；每项只更换一个集合族。下表为完整 Core 的平均 ms/Tick（括号内为 P95）。各项可观察摘要、最终摘要及负载验证数据完全一致。
+使用[实验加载器](../../bench/collections/integration/README.md)在编译后模块的明确构造／复制点接入候选；未选择的集合和原生基线继续使用原代码。在独立 Node 进程中各预热一轮、计时两轮，穿插三轮原生基线。只保留当前 State；每项只更换一个集合族。下表为完整 Core 的平均 ms/Tick（括号内为 P95）。各项可观察摘要、最终摘要及负载验证数据完全一致。
 
 | 集合与实现 | normal-9 | extreme-18 |
 | --- | ---: | ---: |
@@ -122,7 +122,7 @@ Unit、Projectile 固定使用平行数组，比较 Effect 与 Lifetime 的组�
 
 验收：混合 Radix 与四集合平行数组分别通过完整 Core／Content 424 项测试；集合候选、实验适配器、轨迹和基准工具合计 79 项测试全部通过。所有十个完整战斗及压力场景的验证数据与原生一致，历史模式亦一致。本轮未修改 `src/` 中的生产实现。
 
-接入前实验的精确复测使用 `c6eb7ff0` 对应的 Core 与加载器（先构建 Core，均在独立进程进行）。生产接入后，当前加载器默认使用已选结构，显式 `copy-map` 对 Unit／Lifetime 是逐写持久化回退，不再代表原先的批量原生 Map 草稿基线：
+接入前实验的精确复测使用 `c6eb7ff0` 对应的 Core 与加载器（先构建 Core，均在独立进程进行）。生产接入后，当前加载器默认使用已选结构，显式 `copy-map` 对 Unit／Lifetime 是逐写持久化回退，不再代表原先的批量原生 Map 草稿基线。以下保留历史版本的命令和旧入口路径，当前入口见[实验加载器](../../bench/collections/integration/README.md)：
 
 ```sh
 ARKBATTLE_COLLECTIONS='Unit:small-array,Effect:radix-32,Projectile:small-array,Lifetime:radix-32' \

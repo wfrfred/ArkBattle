@@ -1,6 +1,6 @@
 # Lifetime 依赖与结束索引对照
 
-在 [Effect 宿主索引](effect-host-index.md) 的基础上，Lifetime 节点记录直接依赖者，状态另存按首次接受请求顺序排列的 `endings`。登记、绑定、解绑和收尾同步维护边的两端；动态 `bind` 直接查询节点登记顺序，不维护额外排序索引。`request` 仅访问直接依赖者，`settling` 直接检查 `endings`，`drain` 从待结束节点中选择首个没有未完成依赖者的节点。完整的同步重入约定见 [Lifetime 架构](../docs/architecture/lifetime.md)。
+在 [Effect 宿主索引](effect-host-index.md) 的基础上，Lifetime 节点记录直接依赖者，状态另存按首次接受请求顺序排列的 `endings`。登记、绑定、解绑和收尾同步维护边的两端；动态 `bind` 直接查询节点登记顺序，不维护额外排序索引。`request` 仅访问直接依赖者，`settling` 直接检查 `endings`，`drain` 从待结束节点中选择首个没有未完成依赖者的节点。完整的同步重入约定见 [Lifetime 架构](../architecture/lifetime.md)。
 
 ## 实际操作变化
 

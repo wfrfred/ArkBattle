@@ -2,6 +2,8 @@
 
 Core 版本 `a23a070c`；Node.js `v24.18.0`，Linux x64，Intel Core i9-12900F。同一环境依次执行两种历史模式，各场景预热一轮、计时三轮，使用其默认 Tick 数。以下是本机测量值，不是 CI 门槛。
 
+以下是记录时的命令与历史文件路径；当前整局基准入口见 [Core 性能基准](../../bench/core/README.md)。
+
 ```sh
 npm run build
 node --expose-gc bench/run.mjs --scenario all --repeats 3 --warmup 1 --history 0 --json

@@ -1,15 +1,15 @@
 # 第一轮持久化集合对比（2026-11-30）
 
-Node.js v24.18.0、Intel Core i9-12900F，与 [Core 基线](../baseline.md) 为同一环境。本报告比较有序对象键适配之后的实现，不是裸数值键算法的排行榜。
+Node.js v24.18.0、Intel Core i9-12900F，与 [Core 基线](baseline.md) 为同一环境。本报告比较有序对象键适配之后的实现，不是裸数值键算法的排行榜。
 
 最终测量将各候选放在独立 Node 进程中，减少不同类型共用 V8 调用点的影响。读取／遍历先预热；写入负载额外预热 12 轮，取三次测量均值的中位数。普通轮次为 60 Tick，长更替为 300 Tick。历史容量 120，普通轮次实际保留 61 份，长更替填满 120 份。遍历使用各后端直接投影值的迭代器，不通过额外的 `[key,value]` 对构造。
 
 复跑示例（每种候选独立进程，逐个运行）：
 
 ```sh
-for candidate in $(node bench/collections/run.mjs --list); do
-    node --expose-gc bench/collections/run.mjs --candidates "$candidate"
-    node --expose-gc bench/collections/run.mjs --candidates "$candidate" --sizes 100,600 --ticks 300 --workloads churn
+for candidate in $(node bench/collections/micro.mjs --list); do
+    node --expose-gc bench/collections/micro.mjs --candidates "$candidate"
+    node --expose-gc bench/collections/micro.mjs --candidates "$candidate" --sizes 100,600 --ticks 300 --workloads churn
 done
 ```
 

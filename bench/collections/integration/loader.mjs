@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { candidates } from "../ordered.mjs";
-import { smallArrayCandidate } from "../small-array.mjs";
+import { candidates } from "../candidates/ordered.mjs";
+import { smallArrayCandidate } from "../candidates/small-array.mjs";
 import { nativeMap } from "../../../dist/core/common/collection/persistent-map.js";
 import { smallArrayMap } from "../../../dist/core/common/collection/small-array.js";
 import { radixMap } from "../../../dist/core/common/collection/radix.js";
