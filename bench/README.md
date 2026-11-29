@@ -12,6 +12,8 @@ Skill、Action 资格检查、Projectile 连续写入与满阻挡短路优化见
 
 底层集合的独立选型实验见[持久化集合](collections/README.md)。
 
+最新候选重放与完整 Core 选型见[实战选型报告](collections/selection.md)。
+
 ```sh
 git submodule update --init assets/arknights-game-data
 npm run bench -- --list

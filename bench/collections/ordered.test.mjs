@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { candidates } from "./ordered.mjs";
+import { smallArrayCandidate } from "./small-array.mjs";
 
 for (const candidate of candidates) {
     test(`${candidate.id}: ordered identity, history and branch isolation`, () => {
@@ -90,5 +91,47 @@ for (const candidate of candidates) {
         }
         for (const [state, reference] of history)
             assert.deepEqual([...state.entries()], [...reference]);
+    });
+}
+
+for (const candidate of [...candidates, smallArrayCandidate]) {
+    test(`${candidate.id}: SameValueZero keys, undefined entries and Object.is replacements`, () => {
+        const empty = candidate.create();
+        const initial = empty.set(null, undefined).set(NaN, NaN).set(-0, -0).set(undefined, "u");
+        assert.equal(empty.has(null), false);
+        assert.equal(initial.has(null), true);
+        assert.equal(initial.get(null), undefined);
+        assert.equal(initial.has(undefined), true);
+        assert.equal(initial.get(undefined), "u");
+        assert.equal(initial.size, 4);
+        assert.equal(initial.set(null, undefined), initial);
+        assert.equal(initial.set(NaN, NaN), initial);
+        assert.equal(initial.set(+0, -0), initial);
+        assert.equal(initial.delete("missing"), initial);
+        assert.ok(Object.is(initial.get(+0), -0));
+        assert.deepEqual([...initial.keys()], [null, NaN, +0, undefined]);
+        assert.deepEqual([...initial.values()], [undefined, NaN, -0, "u"]);
+
+        const changed = initial.set(-0, +0);
+        assert.notEqual(changed, initial);
+        assert.ok(Object.is(changed.get(-0), +0));
+        const removed = changed.delete(null);
+        assert.equal(removed.has(null), false);
+        assert.equal(removed.get(null), undefined);
+        const reinserted = removed.set(null, undefined);
+        assert.notEqual(reinserted, removed);
+        assert.deepEqual([...reinserted.entries()], [
+            [NaN, NaN],
+            [+0, +0],
+            [undefined, "u"],
+            [null, undefined],
+        ]);
+        assert.deepEqual([...initial.entries()], [
+            [null, undefined],
+            [NaN, NaN],
+            [+0, -0],
+            [undefined, "u"],
+        ]);
+        assert.equal(empty.size, 0);
     });
 }

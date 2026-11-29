@@ -21,7 +21,7 @@ class CopyMap {
     }
 
     set(key, value) {
-        if (Object.is(this.map.get(key), value)) return this;
+        if (Object.is(this.map.get(key), value) && this.map.has(key)) return this;
         return new CopyMap(new Map(this.map).set(key, value));
     }
 

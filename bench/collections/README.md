@@ -6,6 +6,8 @@
 
 下一步按实际战斗操作分布比较候选，见[真实集合操作轨迹](trace/README.md)。
 
+最新真实轨迹、完整 Core A/B 及历史保留内存结果见[实战选型报告](selection.md)，实验接入方式见[完整 Core 集合候选接入](integration/README.md)。
+
 ## 候选
 
 | 候选 | 结构 |
