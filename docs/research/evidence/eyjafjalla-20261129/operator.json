@@ -1,0 +1,58 @@
+{
+  "bundle": {
+    "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_180_amgoat.ab",
+    "bytes": 23679,
+    "sha256": "28cf2c8e64eabc2eaef08b561cc29300e8cd1b24056470343933a45ad2a2aefc"
+  },
+  "objects": [
+    {
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "-9088785073334467613",
+      "classId": 114,
+      "gameObject": "4757003855357789155",
+      "sha256": "f37cd5d0283dd15bb0ff81002a435f90a27ad11abc5d1e278ebe19ed4559def0",
+      "fields": {
+        "_motionMode": 0,
+        "_blockMode": 0,
+        "_ignoreBlockMode": 0,
+        "_clearProjectileWhenDead": 0,
+        "_occupiedRemainingCharacterCnt": 1,
+        "_withdrawCostRecoverRatio": 0.5,
+        "_maxWithdrawCostRatioOfRawCost": 1.0,
+        "_buildCondition": {
+          "buildableType": 2,
+          "advancedBuildableMask": 1,
+          "needSpecifyDirection": 1
+        }
+      }
+    },
+    {
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "-1092176730563427357",
+      "classId": 4,
+      "gameObject": "4757003855357789155",
+      "sha256": "d8eb464c886e338a0a58d24cba83385143ebb869ce4dff692e9339db796360f0",
+      "fields": {
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    },
+    {
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "2614804307676939235",
+      "classId": 58,
+      "gameObject": "4757003855357789155",
+      "sha256": "6970bd2ea082aaadd285c330245d1b4d8a30cca0036b29fb29cf743785b70e3c",
+      "fields": {
+        "m_Radius": 0.25,
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      }
+    }
+  ]
+}

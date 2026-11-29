@@ -1,0 +1,514 @@
+{
+  "provenance": {
+    "client": {
+      "dll": {
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/GameAssembly.dll",
+        "bytes": 223112680,
+        "sha256": "cf7956bf88a61986859ef55c026d231713e2d12cf69ffd9a19779ab491cf76ff"
+      },
+      "metadata": {
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 46669332,
+        "sha256": "e58fb854ae519bc22f7d8bc7ac83502425a51b896a907a3374f5215202f9caa5"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.14.8 (main, Oct  1 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "scope": "Selected native fallback instructions. Index is null for a branch reproduced by its VA."
+  },
+  "result": {
+    "Torappu.Battle.Abilities.GlobalAuraAbility.DoSetData": {
+      "index": 94179,
+      "instructions": [
+        {
+          "va": "0x180fa9857",
+          "insn": "cmp byte ptr [rdi + 0x148], 0"
+        },
+        {
+          "va": "0x180fa9865",
+          "insn": "jne 0x180fa9892"
+        },
+        {
+          "va": "0x180fa9875",
+          "insn": "call 0x181e4aca0",
+          "target": "Torappu.PeriodicTimer.MarkInvalid"
+        },
+        {
+          "va": "0x180fa989e",
+          "insn": "movss xmm6, dword ptr [rdi + 0x14c]"
+        },
+        {
+          "va": "0x180fa98d4",
+          "insn": "call 0x181e4afc0",
+          "target": "Torappu.PeriodicTimer.Reset"
+        }
+      ]
+    },
+    "Torappu.Battle.Abilities.GlobalAuraAbility.DoAttach": {
+      "index": 94180,
+      "instructions": [
+        {
+          "va": "0x180fa8fae",
+          "insn": "call 0x180673050",
+          "target": "Torappu.Battle.BattleController.get_unitManager"
+        },
+        {
+          "va": "0x180fa8fd0",
+          "insn": "cmp eax, dword ptr [rsi + 0x20]"
+        },
+        {
+          "va": "0x180fa8fe1",
+          "insn": "call 0x181ac6d60",
+          "target": "Torappu.AttributesCalculator/AttributeRawDelta.get_Item"
+        },
+        {
+          "va": "0x180fa9011",
+          "insn": "call r9"
+        },
+        {
+          "va": "0x180fa9018",
+          "insn": "jmp 0x180fa8fd0"
+        },
+        {
+          "va": "0x180fa9034",
+          "insn": "call 0x1806701b0",
+          "target": "Torappu.Battle.BattleController.get_eventPool"
+        },
+        {
+          "va": "0x180fa92ba",
+          "insn": "cmp byte ptr [rbx + 0x150], 0"
+        },
+        {
+          "va": "0x180fa92c1",
+          "insn": "je 0x180fa931e"
+        },
+        {
+          "va": "0x180fa9311",
+          "insn": "mov edx, 0x17"
+        }
+      ]
+    },
+    "Torappu.Battle.Abilities.GlobalAuraAbility.DealTarget": {
+      "index": 94187,
+      "instructions": [
+        {
+          "va": "0x180fa8b7a",
+          "insn": "call 0x1859c8f00"
+        },
+        {
+          "va": "0x180fa8b81",
+          "insn": "jne 0x180fa8cfb"
+        },
+        {
+          "va": "0x180fa8b90",
+          "insn": "call 0x180faa100",
+          "target": "Torappu.Battle.Abilities.GlobalAuraAbility.VerityTarget"
+        },
+        {
+          "va": "0x180fa8b97",
+          "insn": "je 0x180fa8cfb"
+        },
+        {
+          "va": "0x180fa8b9d",
+          "insn": "cmp dword ptr [rbp + 0x130], 2"
+        },
+        {
+          "va": "0x180fa8c16",
+          "insn": "call 0x180605810",
+          "target": "Torappu.Battle.Ability.get_owner"
+        },
+        {
+          "va": "0x180fa8c23",
+          "insn": "call 0x180604d90",
+          "target": "Torappu.Battle.Ability.get_blackboard"
+        }
+      ]
+    },
+    "Torappu.Battle.Abilities.GlobalAuraAbility.OnTick": {
+      "index": 94195,
+      "instructions": [
+        {
+          "va": "0x180fa9d53",
+          "insn": "call 0x1806712e0",
+          "target": "Torappu.Battle.BattleController.get_isOnline"
+        },
+        {
+          "va": "0x180fa9d5a",
+          "insn": "je 0x180fa9da6"
+        },
+        {
+          "va": "0x180fa9d61",
+          "insn": "call 0x1806052a0",
+          "target": "Torappu.Battle.Ability.get_isAttached"
+        },
+        {
+          "va": "0x180fa9d7c",
+          "insn": "call 0x181e4ac40",
+          "target": "Torappu.PeriodicTicker.Tick"
+        },
+        {
+          "va": "0x180fa9da1",
+          "insn": "call 0x180fab820",
+          "target": "Torappu.Battle.Abilities.GlobalAuraAbility._UpdateTargetMap"
+        },
+        {
+          "va": "0x180fa9db8",
+          "insn": "call 0x181e4b5b0",
+          "target": "Torappu.PeriodicTimer.get_isValid"
+        },
+        {
+          "va": "0x180fa9dbf",
+          "insn": "je 0x180fa9e3c"
+        },
+        {
+          "va": "0x180fa9e37",
+          "insn": "call 0x180fabbd0",
+          "target": "Torappu.Battle.Abilities.GlobalAuraAbility._UpdateTargets"
+        }
+      ]
+    },
+    "Torappu.Battle.Abilities.GlobalAuraAbility..ctor": {
+      "index": 94197,
+      "instructions": [
+        {
+          "va": "0x180fac154",
+          "insn": "mov edx, 0x1e"
+        },
+        {
+          "va": "0x180fac15c",
+          "insn": "call 0x181e4ac60",
+          "target": "Torappu.PeriodicTicker..ctor"
+        }
+      ]
+    },
+    "Torappu.Battle.Action.Nodes/RandomSetter.Execute": {
+      "index": 100433,
+      "instructions": [
+        {
+          "va": "0x18118e135",
+          "insn": "call 0x1823795f0",
+          "target": "Torappu.Blackboard.TryGetFP"
+        },
+        {
+          "va": "0x18118e1d2",
+          "insn": "call 0x1823795f0",
+          "target": "Torappu.Blackboard.TryGetFP"
+        },
+        {
+          "va": "0x18118e1f5",
+          "insn": "call 0x1806722d0",
+          "target": "Torappu.Battle.BattleController.get_randomImp"
+        },
+        {
+          "va": "0x18118e2f5",
+          "insn": "call 0x180904410",
+          "target": "Torappu.Battle.BattleRandomWrapper.Range"
+        },
+        {
+          "va": "0x18118e2fa",
+          "insn": "cmp byte ptr [rbp + 0x18], 0"
+        },
+        {
+          "va": "0x18118e307",
+          "insn": "jne 0x18118e31c"
+        },
+        {
+          "va": "0x18118e315",
+          "insn": "call 0x1823776c0",
+          "target": "Torappu.Blackboard.Assign"
+        },
+        {
+          "va": "0x18118e338",
+          "insn": "call 0x18695b530",
+          "target": "Torappu.FP.AsInt"
+        },
+        {
+          "va": "0x18118e34d",
+          "insn": "call 0x182377ce0",
+          "target": "Torappu.Blackboard.Assign"
+        }
+      ]
+    },
+    "Torappu.Battle.Action.Nodes/ModifySp.Execute": {
+      "index": 98846,
+      "instructions": [
+        {
+          "va": "0x1810ed760",
+          "insn": "call 0x18107acb0",
+          "target": "Torappu.Battle.Action.Nodes.GetActionTarget"
+        },
+        {
+          "va": "0x1810ed806",
+          "insn": "call 0x182378c90",
+          "target": "Torappu.Blackboard.GetIntOrDefault"
+        },
+        {
+          "va": "0x1810ed926",
+          "insn": "call 0x18695e170",
+          "target": "Torappu.FP.op_Implicit"
+        },
+        {
+          "va": "0x1810ed955",
+          "insn": "call 0x18090b6d0",
+          "target": "Torappu.Battle.Modifier.NewSp"
+        },
+        {
+          "va": "0x1810eda63",
+          "insn": "call 0x1807211a0",
+          "target": "Torappu.Battle.Entity.ApplyModifier"
+        }
+      ]
+    },
+    "Torappu.Battle.DeckSelector.Verify": {
+      "index": 67162,
+      "instructions": [
+        {
+          "va": "0x18070d8af",
+          "insn": "call 0x1806f2450",
+          "target": "Torappu.Battle.Deck/Card.get_data"
+        },
+        {
+          "va": "0x18070d8c8",
+          "insn": "call 0x180b40670",
+          "target": "Torappu.Battle.BattleUtil.CheckProfessionMask"
+        }
+      ]
+    },
+    "Torappu.Blackboard.TryGetInt": {
+      "index": 31477,
+      "instructions": [
+        {
+          "va": "0x1823797e8",
+          "insn": "call 0x182379d90",
+          "target": "Torappu.Blackboard._TryGetNumber"
+        },
+        {
+          "va": "0x182379843",
+          "insn": "cvtps2pd xmm0, xmm6"
+        },
+        {
+          "va": "0x182379846",
+          "insn": "call 0x1804e2b40"
+        },
+        {
+          "va": "0x182379850",
+          "insn": "cvttsd2si eax, xmm0"
+        }
+      ]
+    },
+    "Torappu.Battle.LitePhysicsUtil.FindTargetsInBox_DISPOSE": {
+      "index": 75377,
+      "instructions": [
+        {
+          "va": "0x180a00f98",
+          "insn": "call 0x18214ccd0",
+          "target": "Torappu.GridPosition.RotateVector"
+        },
+        {
+          "va": "0x180a00fd2",
+          "insn": "call 0x18214d310",
+          "target": "Torappu.GridPosition.op_Addition"
+        },
+        {
+          "va": "0x180a01075",
+          "insn": "call 0x180b10e30",
+          "target": "Torappu.Battle.UnitManager.GetUnitsBySingleSide"
+        },
+        {
+          "va": "0x180a010d6",
+          "insn": "call 0x1809ff560",
+          "target": "Torappu.Battle.LitePhysicsUtil.CheckContainsPosition"
+        },
+        {
+          "va": "0x180a010eb",
+          "insn": "call 0x180a409c0",
+          "target": "Torappu.Battle.TargetOptions.VerifyTargetWithoutCheckingTargetSide"
+        },
+        {
+          "va": "0x180a01108",
+          "insn": "call rax"
+        }
+      ]
+    },
+    "Torappu.Battle.LitePhysicsUtil.CheckContainsPosition": {
+      "index": 75393,
+      "instructions": [
+        {
+          "va": "0x1809ff5d4",
+          "insn": "call 0x180b22ec0",
+          "target": "Torappu.Battle.VisualObject.get_gridPosition"
+        },
+        {
+          "va": "0x1809ff5ef",
+          "insn": "call 0x184b51cf0"
+        },
+        {
+          "va": "0x1809ff5f6",
+          "insn": "jne 0x1809ff724"
+        },
+        {
+          "va": "0x1809ff6b5",
+          "insn": "call 0x180ace6f0",
+          "target": "Torappu.Battle.Enemy.get_rootSubTiles"
+        },
+        {
+          "va": "0x1809ff6c9",
+          "insn": "call 0x180ace6f0",
+          "target": "Torappu.Battle.Enemy.get_rootSubTiles"
+        },
+        {
+          "va": "0x1809ff6ee",
+          "insn": "call 0x180b22ec0",
+          "target": "Torappu.Battle.VisualObject.get_gridPosition"
+        },
+        {
+          "va": "0x1809ff700",
+          "insn": "call 0x184b51cf0"
+        }
+      ]
+    },
+    "Torappu.Battle.Action.Nodes/CheckEnemyLevelMaskInRange.Execute": {
+      "index": 101696,
+      "instructions": [
+        {
+          "va": "0x1811e19e7",
+          "insn": "call 0x180b1fdb0",
+          "target": "Torappu.Battle.Unit.get_currentModeIndex"
+        },
+        {
+          "va": "0x1811e19f4",
+          "insn": "call 0x180b17560",
+          "target": "Torappu.Battle.Unit.GetRangeIdByModeIndex"
+        },
+        {
+          "va": "0x1811e1a33",
+          "insn": "call 0x1823799c0",
+          "target": "Torappu.Blackboard.TryGetString"
+        },
+        {
+          "va": "0x1811e1a60",
+          "insn": "call 0x180a407c0",
+          "target": "Torappu.Battle.TargetOptions.Init"
+        },
+        {
+          "va": "0x1811e1a74",
+          "insn": "call 0x180b22ec0",
+          "target": "Torappu.Battle.VisualObject.get_gridPosition"
+        },
+        {
+          "va": "0x1811e1a8b",
+          "insn": "call 0x180734910",
+          "target": "Torappu.Battle.Entity.get_direction"
+        },
+        {
+          "va": "0x1811e1bb3",
+          "insn": "call 0x180a00d60",
+          "target": "Torappu.Battle.LitePhysicsUtil.FindTargetsInBox_DISPOSE"
+        },
+        {
+          "va": "0x1811e1ccd",
+          "insn": "mov ecx, 0x28"
+        },
+        {
+          "va": "0x1811e1cd5",
+          "insn": "call 0x180005610"
+        },
+        {
+          "va": "0x1811e1ceb",
+          "insn": "call 0x180acac10",
+          "target": "Torappu.Battle.Enemy.get_data"
+        },
+        {
+          "va": "0x1811e1cf9",
+          "insn": "mov ecx, dword ptr [rax + 0x60]"
+        },
+        {
+          "va": "0x1811e1cfc",
+          "insn": "sar r14d, cl"
+        }
+      ]
+    },
+    "Torappu.Battle.Action.Nodes/CheckEnemyLevelMaskInRange/<>c__DisplayClass6_0.<Execute>b__0": {
+      "index": 101699,
+      "instructions": [
+        {
+          "va": "0x1811f16d8",
+          "insn": "call 0x180738760",
+          "target": "Torappu.Battle.Entity.get_mapLayer"
+        },
+        {
+          "va": "0x1811f16e9",
+          "insn": "call 0x180738760",
+          "target": "Torappu.Battle.Entity.get_mapLayer"
+        },
+        {
+          "va": "0x1811f16f3",
+          "insn": "cmp ebx, eax"
+        },
+        {
+          "va": "0x1811f16fa",
+          "insn": "sete al"
+        }
+      ]
+    },
+    "BattleController.get_isOnline": {
+      "index": 65410,
+      "instructions": [
+        {
+          "va": "0x180671340",
+          "insn": "call 0x180670490"
+        },
+        {
+          "va": "0x180671395",
+          "insn": "jmp rdx"
+        },
+        {
+          "va": "0x1806713a1",
+          "insn": "jmp 0x180c9f9d0"
+        }
+      ]
+    },
+    "DefaultGameMode.get_isOnline": {
+      "index": null,
+      "instructions": [
+        {
+          "va": "0x180c9fa07",
+          "insn": "test rcx, rcx"
+        },
+        {
+          "va": "0x180c9fa0a",
+          "insn": "jne 0x180c9fa14"
+        },
+        {
+          "va": "0x180c9fa0c",
+          "insn": "xor al, al"
+        },
+        {
+          "va": "0x180c9fa13",
+          "insn": "ret"
+        }
+      ]
+    },
+    "floor SSE4.1 path": {
+      "index": null,
+      "instructions": [
+        {
+          "va": "0x1804ff2c0",
+          "insn": "roundsd xmm0, xmm0, 9"
+        },
+        {
+          "va": "0x1804ff2c6",
+          "insn": "ret"
+        }
+      ]
+    }
+  }
+}

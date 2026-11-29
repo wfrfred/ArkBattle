@@ -1,0 +1,1060 @@
+{
+  "spineRuntimeSha256": "f1e0a31b9906e4d4daf2733857d21381ddbbe75adec7f4d83e1cc9b2b070dfc1",
+  "sources": [
+    {
+      "bundle": "charpack/char_180_amgoat.ab",
+      "sha256": "28cf2c8e64eabc2eaef08b561cc29300e8cd1b24056470343933a45ad2a2aefc",
+      "components": [
+        {
+          "path": "char_180_amgoat/Modes/S3",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "-7468632011799215133",
+          "script": "UnitMode",
+          "scriptId": "5390319429299248724",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "659bfd38530f8ef44be65860adeed035970876ec4b352846ed51852fcdec4f80",
+          "values": {
+            "_attack": {
+              "m_FileID": 0,
+              "m_PathID": -4554450963658849309
+            },
+            "_attackTrigger": {
+              "m_FileID": 0,
+              "m_PathID": 9185881623338009571
+            },
+            "_animatorHooker": {
+              "m_FileID": 0,
+              "m_PathID": -1821829896917826589
+            }
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/S3/Body/Attack",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "-4554450963658849309",
+          "script": "RangedAttack",
+          "scriptId": "4156651312234227407",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "0d7ca0e2f66de35649d9e784f510428e6fae87324f3e9676d8fd82a2b56b2812",
+          "values": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 4599614501290558435
+            },
+            "_selectTargetSource": 1,
+            "_selectTargetTiming": 0,
+            "_alwaysIncludeTarget": 1,
+            "_interuptIfTargetDead": 0,
+            "_animKey": "",
+            "_timeMode": 0,
+            "_preDelay": 0.0,
+            "_maxAnimScale": 1.0,
+            "_faceToTarget": 0,
+            "_waitForAttackEvent": 1,
+            "_attackType": 1,
+            "_damageType": 2,
+            "_resetCdStrategy": 1,
+            "_projectileKey": "projectile_amgoat_s3",
+            "_mountPointType": 2,
+            "_useMountGroup": 0,
+            "_projectileDestination": 0,
+            "_useCachedAtkOnly": 0,
+            "_useDynamicAttackType": 0
+          }
+        },
+        {
+          "path": "char_180_amgoat/Graphic",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "-1821829896917826589",
+          "script": "SimpleUnitAnimatorHooker",
+          "scriptId": "-2632969505105631840",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "207b815a819423cc95c36e5067c8e44456ef53972812312abb00110a10ee3301",
+          "values": {
+            "_excludeAnimKeys": {
+              "Array": [
+                "Idle",
+                "Attack",
+                "Born"
+              ]
+            },
+            "_replaceAnimPairs": {
+              "Array": []
+            },
+            "_disableSwitchSettings": {
+              "Array": []
+            }
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/Default/Body/Attack/Trigger",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "-1778254305869839389",
+          "script": "AdvancedSelector",
+          "scriptId": "7080728813803358465",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "25d02b751780a063f02a6e1e47fac99c6f59b9536731950ba86da70739e2d007",
+          "values": {
+            "_targetSide": 2,
+            "_targetMotion": 3,
+            "_targetCategory": 1,
+            "_postFilter": 4,
+            "_maxNum": 1,
+            "_sortByTauntAtLast": 0
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/Default/Body/Attack/Trigger",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "4126519535187444707",
+          "script": "SelectorTrigger",
+          "scriptId": "8607874384982393801",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "1233a02797acf67de7e75e3733ef102758307f957c97dfdaa60e7fc94e659bd0",
+          "values": {
+            "_keepTarget": 0,
+            "_minTargetNum": 1,
+            "_overrideSearchTargetTick": -1
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/S3/Body/Attack/Selector",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "4599614501290558435",
+          "script": "RandomSelector",
+          "scriptId": "-847086478303344652",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "88e496ff5c2a9022887217ba926a45382a9e64383cd0f223a27322183d4ae61a",
+          "values": {
+            "_targetSide": 2,
+            "_targetMotion": 3,
+            "_targetCategory": 1,
+            "_selectNum": 1,
+            "_excludeSelf": 0,
+            "_alwaysAppendSelf": 0
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/Default",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "7913478717181707235",
+          "script": "UnitMode",
+          "scriptId": "5390319429299248724",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "8cb989842ebba4571ae42597e98626736686298ca45476dc1188b531097c5500",
+          "values": {
+            "_attack": {
+              "m_FileID": 0,
+              "m_PathID": 8315418237007152099
+            },
+            "_attackTrigger": {
+              "m_FileID": 0,
+              "m_PathID": 4126519535187444707
+            },
+            "_animatorHooker": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            }
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/Default/Body/Attack",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "8315418237007152099",
+          "script": "RangedAttack",
+          "scriptId": "4156651312234227407",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "4152bd8dd33219027c9c7c0118b8bcc8095afaf8fe3cd0153597645b4851d8e6",
+          "values": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_selectTargetSource": 2,
+            "_selectTargetTiming": 0,
+            "_alwaysIncludeTarget": 1,
+            "_interuptIfTargetDead": 0,
+            "_animKey": "Attack",
+            "_timeMode": 0,
+            "_preDelay": 0.0,
+            "_maxAnimScale": 1.0,
+            "_faceToTarget": 1,
+            "_waitForAttackEvent": 1,
+            "_attackType": 1,
+            "_damageType": 2,
+            "_resetCdStrategy": 1,
+            "_projectileKey": "projectile_amgoat",
+            "_mountPointType": 2,
+            "_useMountGroup": 0,
+            "_projectileDestination": 0,
+            "_useCachedAtkOnly": 0,
+            "_useDynamicAttackType": 0
+          }
+        },
+        {
+          "path": "char_180_amgoat/Modes/S3/Body/Attack/Selector",
+          "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+          "pathId": "9185881623338009571",
+          "script": "SelectorTrigger",
+          "scriptId": "8607874384982393801",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "43e1f89f7adf000deb41788d8e58f158741053d7cb864f242b768d418ca94f16",
+          "values": {
+            "_keepTarget": 0,
+            "_minTargetNum": 1,
+            "_overrideSearchTargetTick": -1
+          }
+        }
+      ],
+      "animations": [],
+      "defaultSkinScripts": []
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.ab",
+      "sha256": "0d0b4c0f9252c14a69a20d4bea09527403dd3eddfc2f7bcd757c3c30cf37ffc3",
+      "components": [
+        {
+          "path": "skchr_amgoat_3",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-3250868624220646149",
+          "script": "ThreePartChannelingAnimation",
+          "scriptId": "680305599797508032",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "3300b5ae1869a777e6b21ebfcd87c7e0e42e13521655cf9743aa2787dece5a12",
+          "values": {
+            "_default": {
+              "beginAnim": "Skill_Begin",
+              "loopAnim": "Skill_Loop",
+              "endAnim": "Skill_End"
+            },
+            "_fireAttackFinishEvent": 1,
+            "_fireAnimEndEvent": 0,
+            "_waitForAttachFinishEvent": 0
+          }
+        },
+        {
+          "path": "skchr_amgoat_1",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-29495300520511030",
+          "script": "PassiveOneOfBuffAbility",
+          "scriptId": "-1011372423455689230",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "256b1e212b11b5ef4b45695958de48dc54da2261218012e557f90f235a4ed78d",
+          "values": {
+            "_selectMethod": 2,
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 7,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "amgoat_s_1[a]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "common_ignite_attack",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 1,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 7,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        },
+                        {
+                          "attributeType": 1,
+                          "formulaItem": 1,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "amgoat_s_1[b]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "common_ignite_attack",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 1,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "skchr_amgoat_3",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "1440918129551971579",
+          "script": "ActiveBuffAbility",
+          "scriptId": "-4234909118878081699",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "f68f2f523c3d4fda98a2f17f5d8e2149e45e3e89896ea47c010c73b49419b9f5",
+          "values": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 1,
+                          "formulaItem": 1,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        },
+                        {
+                          "attributeType": 8,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "amgoat_s_3",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "switch_mode_restart_fsm",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": [
+                      {
+                        "key": "mode",
+                        "value": 1.0,
+                        "valueStr": ""
+                      }
+                    ]
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_waitForAttackEvent": 0,
+            "_waitForCasting": 1,
+            "_interuptIfTargetDead": 0,
+            "_resetCdStrategy": 1,
+            "_preDelay": 0.0,
+            "_escapeTime": 0.0
+          }
+        },
+        {
+          "path": "skchr_amgoat_3",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "5643925426478290171",
+          "script": "CastSkill",
+          "scriptId": "6851783972288338031",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "931c44a75e965b129accf15f419c7d311c9a5d5eb1b13084c51adda18af535ef",
+          "values": {
+            "_attackBlackboardModeIndex": 1,
+            "_rangeIdModeIndex": 1,
+            "_allowNoTarget": 1,
+            "_checkHasTargetBeforeDoCast": 0,
+            "_resetAbilityCooldownWhenCastEnd": 0
+          }
+        },
+        {
+          "path": "skchr_amgoat_1",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "6650489502786222538",
+          "script": "AttachOrDetachSkill",
+          "scriptId": "3308604825214022655",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "3bd3b91c42941a9d0420d8f69dbbe122b4afe77868e7609c9bb9a23cd7c44c4a",
+          "values": {
+            "_defaultModeIndex": -1,
+            "_rangeIdModeIndex": -1,
+            "_attackBlackboardModeIndex": -1,
+            "_switchToState": 0,
+            "_limitGlobalTriggerTime": 0
+          }
+        }
+      ],
+      "animations": [],
+      "defaultSkinScripts": []
+    },
+    {
+      "bundle": "chararts/char_180_amgoat.ab",
+      "sha256": "b0c323a1e0abcd98e28a26caf413ff18d641b9154c857f226773c12f9243aac6",
+      "components": [
+        {
+          "path": "DefaultSkin",
+          "file": "CAB-61c390bb7022bd245d0f4047db0658f6",
+          "pathId": "-8106434140355931823",
+          "script": "CharacterAnimator",
+          "scriptId": "7647785617504526080",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "ecf5449a4d073c8cd44a0b8043b70e7baef20c8b1127b0a441968ea569fff2bb",
+          "values": {
+            "_animations": {
+              "Array": [
+                {
+                  "animKey": "Idle",
+                  "animName": "Idle",
+                  "loop": 1,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Attack",
+                  "animName": "Attack",
+                  "loop": 0,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Die",
+                  "animName": "Die",
+                  "loop": 0,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Born",
+                  "animName": "Start",
+                  "loop": 0,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Default",
+                  "animName": "Default",
+                  "loop": 0,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Skill_Begin",
+                  "animName": "Skill_Start",
+                  "loop": 0,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Skill_Loop",
+                  "animName": "Skill_Loop",
+                  "loop": 1,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                },
+                {
+                  "animKey": "Skill_End",
+                  "animName": "Skill_End",
+                  "loop": 0,
+                  "speed": 1.0,
+                  "ignoreMissing": 0
+                }
+              ]
+            },
+            "_front": {
+              "skeleton": {
+                "m_FileID": 0,
+                "m_PathID": 3591263057848324433
+              },
+              "muzzlaTransform": {
+                "m_FileID": 0,
+                "m_PathID": -896799492078284463
+              },
+              "hitTransform": {
+                "m_FileID": 0,
+                "m_PathID": 5518264976980726097
+              }
+            },
+            "_back": {
+              "skeleton": {
+                "m_FileID": 0,
+                "m_PathID": -701199348915482287
+              },
+              "muzzlaTransform": {
+                "m_FileID": 0,
+                "m_PathID": -1684492739555405487
+              },
+              "hitTransform": {
+                "m_FileID": 0,
+                "m_PathID": 5346935598880674129
+              }
+            }
+          }
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Front/MuzzlePoint",
+          "file": "CAB-61c390bb7022bd245d0f4047db0658f6",
+          "pathId": "-5222478130812399279",
+          "script": "BoneFollower",
+          "scriptId": "8665825331570267470",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "45544cd14cdea04bf372324c86c4d2cc6578c78cd5e38ad9056fd21926f54080",
+          "values": {
+            "skeletonRenderer": {
+              "m_FileID": 0,
+              "m_PathID": 3591263057848324433
+            },
+            "boneName": "F_Muzzle",
+            "followXYPosition": 1,
+            "followZPosition": 1
+          }
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Back/MuzzlePoint",
+          "file": "CAB-61c390bb7022bd245d0f4047db0658f6",
+          "pathId": "7272004112627945809",
+          "script": "BoneFollower",
+          "scriptId": "8665825331570267470",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "0277b76571d162115af880657bbba7ba108cb0c1932be1f77e7a3023578e12ca",
+          "values": {
+            "skeletonRenderer": {
+              "m_FileID": 0,
+              "m_PathID": -701199348915482287
+            },
+            "boneName": "B_Muzzle",
+            "followXYPosition": 1,
+            "followZPosition": 1
+          }
+        }
+      ],
+      "animations": [
+        {
+          "path": "DefaultSkin/FaceSwitcher/Back",
+          "skeletonId": "231340420141132517",
+          "textId": "-8540567421745847932",
+          "name": "char_180_amgoat.skel",
+          "sha256": "089b5a1cb5667a1fe3ff108f623815e2b4be6a0ff723c0894de21a8830b9995f",
+          "data": {
+            "version": "3.8.99",
+            "fps": 30,
+            "animations": [
+              {
+                "name": "Attack",
+                "duration": 1.2000000476837158,
+                "events": [
+                  {
+                    "name": "OnAttack",
+                    "time": 0.6666666865348816,
+                    "intValue": 0,
+                    "floatValue": 0,
+                    "stringValue": ""
+                  }
+                ]
+              },
+              {
+                "name": "Default",
+                "duration": 0,
+                "events": []
+              },
+              {
+                "name": "Idle",
+                "duration": 1,
+                "events": []
+              },
+              {
+                "name": "Start",
+                "duration": 1.2000000476837158,
+                "events": []
+              }
+            ]
+          }
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Front",
+          "skeletonId": "7299717860180115151",
+          "textId": "-8109166050584514722",
+          "name": "char_180_amgoat.skel",
+          "sha256": "1d073e4dd525f03df49733977521ae7ad6a9298e59d2de96fbef1863de3b048e",
+          "data": {
+            "version": "3.8.99",
+            "fps": 30,
+            "animations": [
+              {
+                "name": "Attack",
+                "duration": 1.2000000476837158,
+                "events": [
+                  {
+                    "name": "OnAttack",
+                    "time": 0.6666666865348816,
+                    "intValue": 0,
+                    "floatValue": 0,
+                    "stringValue": ""
+                  }
+                ]
+              },
+              {
+                "name": "Default",
+                "duration": 0,
+                "events": []
+              },
+              {
+                "name": "Die",
+                "duration": 1.2000000476837158,
+                "events": []
+              },
+              {
+                "name": "Idle",
+                "duration": 3,
+                "events": []
+              },
+              {
+                "name": "Skill_End",
+                "duration": 2,
+                "events": []
+              },
+              {
+                "name": "Skill_Loop",
+                "duration": 1.2000000476837158,
+                "events": []
+              },
+              {
+                "name": "Skill_Start",
+                "duration": 1.600000023841858,
+                "events": []
+              },
+              {
+                "name": "Start",
+                "duration": 1.2000000476837158,
+                "events": [
+                  {
+                    "name": "OnStart",
+                    "time": 0.8333333134651184,
+                    "intValue": 0,
+                    "floatValue": 0,
+                    "stringValue": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "defaultSkinScripts": [
+        {
+          "path": "DefaultSkin",
+          "pathId": "-8106434140355931823",
+          "script": "CharacterAnimator"
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Front/MuzzlePoint",
+          "pathId": "-5222478130812399279",
+          "script": "BoneFollower"
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Back",
+          "pathId": "-701199348915482287",
+          "script": "SkeletonAnimation"
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher",
+          "pathId": "2769266995698684241",
+          "script": "FaceSwitcher"
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Front",
+          "pathId": "3591263057848324433",
+          "script": "SkeletonAnimation"
+        },
+        {
+          "path": "DefaultSkin/FaceSwitcher/Back/MuzzlePoint",
+          "pathId": "7272004112627945809",
+          "script": "BoneFollower"
+        }
+      ]
+    },
+    {
+      "bundle": "battle/prefabs/[uc]projectiles.ab",
+      "sha256": "cc3f21b73b10fbc619a1ff8b099f31e678c883ddacb7bb6775fea960ffecb0e1",
+      "components": [
+        {
+          "path": "projectile_amgoat",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-6157784580918345756",
+          "script": "SimpleProjectile",
+          "scriptId": "-8797129986015012478",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "78711e8889f3a9844100c9f65be4e9812249ac241e1794d90547f5f6e41f4196",
+          "values": {
+            "_lifeTime": 10.0,
+            "_hitNumType": 1,
+            "_maxHitNum": 1,
+            "_stopWhenSourceInvalid": 0,
+            "_alwaysHitTraceTargetInTheEnd": 1,
+            "_alwaysHitTraceTargetWhenReached": 0,
+            "_mainEffect": "amgoat_attack_01_trail",
+            "_movementAdjustableStatus": 0,
+            "_eliminatableStatus": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_s3_graphic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-6125679523861621837",
+          "script": "SimpleProjectile",
+          "scriptId": "-8797129986015012478",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "6cb42cc1c2622bd6366c871dfd7ec350fc4e3db5bf95176e972f6b45687cfaff",
+          "values": {
+            "_lifeTime": 10.0,
+            "_hitNumType": 1,
+            "_maxHitNum": 1,
+            "_stopWhenSourceInvalid": 0,
+            "_alwaysHitTraceTargetInTheEnd": 1,
+            "_alwaysHitTraceTargetWhenReached": 0,
+            "_mainEffect": "amgoat_skill_03_trail",
+            "_movementAdjustableStatus": 0,
+            "_eliminatableStatus": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_graphic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-6097443797800526373",
+          "script": "SimpleProjectile",
+          "scriptId": "-8797129986015012478",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "2dad260afbaf9ca997c821b7890687910cd5e9b381629a07a4e8b4181c8f434f",
+          "values": {
+            "_lifeTime": 10.0,
+            "_hitNumType": 1,
+            "_maxHitNum": 1,
+            "_stopWhenSourceInvalid": 0,
+            "_alwaysHitTraceTargetInTheEnd": 1,
+            "_alwaysHitTraceTargetWhenReached": 0,
+            "_mainEffect": "amgoat_attack_01_trail",
+            "_movementAdjustableStatus": 0,
+            "_eliminatableStatus": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-4998646376717352988",
+          "script": "AdvancedMovement",
+          "scriptId": "-1429203677512073985",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "0294da4533bc7be52e14e03cce3bb7e9e0ea45d206e4b70e55fad996631c3508",
+          "values": {
+            "_moveType": 1,
+            "_speed": 10.0,
+            "_delayToStart": 0.0,
+            "_delayAfterReached": 0.0,
+            "_speedKey": "",
+            "_fixProjectileHasReached": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_s3",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-3997847375607482370",
+          "script": "ParacurveMovement",
+          "scriptId": "5247176549481151122",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "f0d03ac97e245018a08ab61e713e4858435e22f741d58f2e51948c45400917af",
+          "values": {
+            "_speed": 6.0,
+            "_raiseHeight": 0.15000000596046448,
+            "_noRaiseHeightThreshold": 1.2999999523162842,
+            "_delayAfterReached": 0,
+            "_delayTime": 0.0,
+            "_comeBack": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_s3_logic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-3310561262428287168",
+          "script": "ParacurveMovement",
+          "scriptId": "5247176549481151122",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "81f2c59c3cac832844bfa06235367df9a297f8d0d8f03c511d4e751f6e9b89f2",
+          "values": {
+            "_speed": 6.0,
+            "_raiseHeight": 0.15000000596046448,
+            "_noRaiseHeightThreshold": 1.2999999523162842,
+            "_delayAfterReached": 0,
+            "_delayTime": 0.0,
+            "_comeBack": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_logic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "752421847690913729",
+          "script": "SimpleProjectile",
+          "scriptId": "-8797129986015012478",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "e83b69284db4a79d6b073a017dba30c77f759f5565fa52378f36c577ee44145a",
+          "values": {
+            "_lifeTime": 10.0,
+            "_hitNumType": 1,
+            "_maxHitNum": 1,
+            "_stopWhenSourceInvalid": 0,
+            "_alwaysHitTraceTargetInTheEnd": 1,
+            "_alwaysHitTraceTargetWhenReached": 0,
+            "_mainEffect": "",
+            "_movementAdjustableStatus": 0,
+            "_eliminatableStatus": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_s3_graphic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "3132411465544176563",
+          "script": "ParacurveMovement",
+          "scriptId": "5247176549481151122",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "7c562e655a53dfffd34b7e60b9b6f2af26c6f331673d48b4e7dc84f78f99cab6",
+          "values": {
+            "_speed": 6.0,
+            "_raiseHeight": 0.15000000596046448,
+            "_noRaiseHeightThreshold": 1.2999999523162842,
+            "_delayAfterReached": 0,
+            "_delayTime": 0.0,
+            "_comeBack": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_s3_logic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "4450274706545577792",
+          "script": "SimpleProjectile",
+          "scriptId": "-8797129986015012478",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "11d590739be7e5a990b5cce2155a12fefd044b7d49b73dd234e00ec6280c7f68",
+          "values": {
+            "_lifeTime": 10.0,
+            "_hitNumType": 1,
+            "_maxHitNum": 1,
+            "_stopWhenSourceInvalid": 0,
+            "_alwaysHitTraceTargetInTheEnd": 1,
+            "_alwaysHitTraceTargetWhenReached": 0,
+            "_mainEffect": "",
+            "_movementAdjustableStatus": 0,
+            "_eliminatableStatus": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_logic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "7777214029039478721",
+          "script": "AdvancedMovement",
+          "scriptId": "-1429203677512073985",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "4a268a5e256708efdb18129fd1fba7190b4e93ee5b55b58f79f57daf57a20fd4",
+          "values": {
+            "_moveType": 1,
+            "_speed": 10.0,
+            "_delayToStart": 0.0,
+            "_delayAfterReached": 0.0,
+            "_speedKey": "",
+            "_fixProjectileHasReached": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_s3",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "8183958927812605950",
+          "script": "SimpleProjectile",
+          "scriptId": "-8797129986015012478",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "10c57b8b6f477ef83cebaf5ec07d38a3a30787d95015db5c64cce391c1b8be1d",
+          "values": {
+            "_lifeTime": 10.0,
+            "_hitNumType": 1,
+            "_maxHitNum": 1,
+            "_stopWhenSourceInvalid": 0,
+            "_alwaysHitTraceTargetInTheEnd": 1,
+            "_alwaysHitTraceTargetWhenReached": 0,
+            "_mainEffect": "amgoat_skill_03_trail",
+            "_movementAdjustableStatus": 0,
+            "_eliminatableStatus": 0
+          }
+        },
+        {
+          "path": "projectile_amgoat_graphic",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "8955008988156386779",
+          "script": "AdvancedMovement",
+          "scriptId": "-1429203677512073985",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "sha256": "b18837cd48e8f413e4e4f75219146c086b65d77afb1c53f95e8cc8ca195c4cb2",
+          "values": {
+            "_moveType": 1,
+            "_speed": 10.0,
+            "_delayToStart": 0.0,
+            "_delayAfterReached": 0.0,
+            "_speedKey": "",
+            "_fixProjectileHasReached": 0
+          }
+        }
+      ],
+      "animations": [],
+      "defaultSkinScripts": []
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "provenance": {
+    "collectedAt": "2026-11-29T06:36:50.658781+00:00",
+    "scope": "Selected local JSON documents only. Value matches locate potential references; they do not resolve or validate bindings.",
+    "tool": {
+      "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/config.py",
+      "sha256": "67c2a913386059a57f9316f25e532c9dd20cdc4adb91d820065d09fd9dec76e4"
+    },
+    "python": "3.14.8 (main, Oct  1 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+    "argv": [
+      "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "--out",
+      "docs/research/evidence/eyjafjalla-20261129/ignition/extra-damage.json",
+      "select",
+      "/amgoat_s_2"
+    ],
+    "sourceUrl": null,
+    "revision": null,
+    "inputs": [
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 28623543,
+        "sha256": "6786d60fa1f081346f7885a0a9782e201c942017588b09830afb011e16c6df3c",
+        "status": "ok",
+        "matched": 1
+      }
+    ]
+  },
+  "result": {
+    "matched": 1,
+    "matches": [
+      {
+        "source": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "pointer": "/amgoat_s_2",
+        "value": {
+          "templateKey": "amgoat_s_2",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_BUFF_START": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage, Assembly-CSharp",
+                "_sourceType": "SOURCE",
+                "_targetType": "TARGET",
+                "_damageType": "MAGICAL",
+                "_atkScaleVar": "atk_scale_2",
+                "_defaultAtkScale": 1.0,
+                "_applyWay": "RANGED",
+                "_baseOnHostAtk": false,
+                "_emitSourceOnCalculateDamage": false,
+                "_attackType": "NORMAL",
+                "_forceUseProjectileCachedAtk": false,
+                "_ignoreForSp": false,
+                "_ignoreMissFlag": "NONE",
+                "_ignoreCancelReasonMask": "NONE",
+                "_modifierKey": "",
+                "_assignRealDamageToBB": false,
+                "_assignFinalDamageToBB": false,
+                "_skipModifierEvent": false,
+                "_noSource": false,
+                "_onlyUseSourceOnCalculateDamage": false,
+                "_getCachedAtkFromBlackboard": false,
+                "_cachedAtkKey": "atk",
+                "_useSourceWhenUseCachedAtk": false,
+                "_setSharedFlag": false,
+                "_sharedFlagIndex": "IS_CONTINUOUS"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "complete": true,
+    "scanned": 1,
+    "succeeded": 1,
+    "errors": []
+  }
+}

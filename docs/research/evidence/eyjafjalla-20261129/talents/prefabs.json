@@ -1,0 +1,535 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/StreamingAssets/AB/Windows/anon/bac85f8fe65f27a2b7ea13fff6de62e8.bin",
+        "bytes": 477255,
+        "sha256": "10fca9cc0cc0fde445e5133c004ef08f776640fb99440e3cb8949fa7d9541c99"
+      },
+      {
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_180_amgoat.ab",
+        "bytes": 23679,
+        "sha256": "28cf2c8e64eabc2eaef08b561cc29300e8cd1b24056470343933a45ad2a2aefc"
+      },
+      {
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]equips.ab",
+        "bytes": 750180,
+        "sha256": "2f91622056c90655e7977db7466950302e17bb0c4a8268c33ee62672bc9be4fb"
+      }
+    ],
+    "selection": "Selected fields from all MonoBehaviours under char_180_amgoat/Talents and amgoat_equip* in the persistent equipment bundle. CAB script references resolved from the installed anon bundle."
+  },
+  "result": [
+    {
+      "hierarchy": "char_180_amgoat/Talents/2",
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "-9053521863144061981",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "e88ca8ed7c90c3709a8c5bfca99394ed3acd7453ec16b21be28033c546bd29c0",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_t_2",
+            "templateKey": "amgoat_t_2",
+            "disableOverride": 1,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": []
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "char_180_amgoat/Talents/1",
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "1190157984365659107",
+      "monoScript": "TargetValidator",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-3637692038217913187",
+      "sha256": "01417a437bf28856b5f74ddc553ffadbbcd8da85c114756e32ef5e6395b189c3",
+      "fields": {
+        "_targetOptions": {
+          "targetSide": 1,
+          "targetMotion": 3,
+          "targetCategory": 1,
+          "enableAdvancedOptions": 1,
+          "ignoreTargetFree": 1,
+          "ignoreAllyTargetFree": 0,
+          "ignoreHealFree": 1,
+          "ignoreMotionMode": 0,
+          "ignoreTargetSide": 0,
+          "excludeSomeAbnormalFlags": 0,
+          "containSomeAbnormalFlags": 0,
+          "excludeAbnormalFlag": 0,
+          "containAbnormalFlag": 0,
+          "purposeMask": 0,
+          "professionMask": 32,
+          "checkUnitType": 0,
+          "unitTypeMask": 0,
+          "onlyIgnoreSomeOfTargetFreeCase": 0,
+          "abnormalFlag": 0,
+          "abnormalCombo": 0
+        }
+      }
+    },
+    {
+      "hierarchy": "char_180_amgoat/Talents/1",
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "6563514018596242403",
+      "monoScript": "GlobalAuraAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-5793748974791823428",
+      "sha256": "ce19838feb578c735277845e3eb0e29d8f173861b91410e8cd991852ce156b98",
+      "fields": {
+        "_selfOption": 0,
+        "_targetValidator": {
+          "m_FileID": 0,
+          "m_PathID": 1190157984365659107
+        },
+        "_forceTick": 0,
+        "_interval": 0.0,
+        "_clearBuffsWhenDisappear": 0,
+        "_onlyDetactTargetWhenStarted": 0,
+        "_removeBuffWhenAbilityDetached": 1,
+        "buffs": [
+          {
+            "buffKey": "amgoat_t_1",
+            "templateKey": "empty",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": [
+                "atk"
+              ]
+            },
+            "attributeModifiers": [
+              {
+                "attributeType": 1,
+                "formulaItem": 1,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "char_180_amgoat/Talents/2",
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "8073585591933387747",
+      "monoScript": "Talent",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-2726233351382997147",
+      "sha256": "7e8431565a3d79b3321a504a7d7bafab3b9f177dbbc3c0faaba1288a7aa26a43",
+      "fields": {
+        "_overwriteTalentKey": "",
+        "_attachInDummy": 0
+      }
+    },
+    {
+      "hierarchy": "char_180_amgoat/Talents/1",
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "8326712009358820323",
+      "monoScript": "Talent",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-2726233351382997147",
+      "sha256": "d2f54d77d487b414bba8ec0900411e855b0e699f290f334265437cc642fd91a7",
+      "fields": {
+        "_overwriteTalentKey": "",
+        "_attachInDummy": 0
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_2_2_p1",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-8907336477960021345",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "9bf3bf42faf4875f16289eb9fdb87ed3670668d706ba6c91063e6fa1ff6f834e",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_003[sp]",
+            "templateKey": "v035_common_addsp",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": []
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_2_2_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-8711888934431138012",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "0646bc454b80bca48be8f33a28882dda5755253ad514212c8fe5cdfa25b9a0b9",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_e_t_2",
+            "templateKey": "amgoat_e_t_2",
+            "disableOverride": 1,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": []
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_2_p1",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-8364454807135536841",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "07c75dcb927bf1bd39c7a47d548669382635b9bfa549c36b643b54b6f955e099",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_002[penetrate]",
+            "templateKey": "empty",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": [
+              {
+                "attributeType": 27,
+                "formulaItem": 0,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_3_p1",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-8029418140267985700",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "f6811f81be4a1332ab32831ee62d118ea332d0e7c1e303b7f3e39a34048d1924",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_002[penetrate]",
+            "templateKey": "empty",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": [
+              {
+                "attributeType": 27,
+                "formulaItem": 0,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_3_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-6822732700288322091",
+      "monoScript": "DeckBuffTalent",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-278880736274685586",
+      "sha256": "93a575c05f17ca6986ce189a1d4c5102609166c03517218e8d7264e9d7bfec1e",
+      "fields": {
+        "_overwriteTalentKey": "1_override",
+        "_options": {
+          "selector": {
+            "categoryMask": 32,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          },
+          "minCntToTrig": 1,
+          "useOtherSelectorWhenGetBuff": 0,
+          "selectorWhenGetBuff": {
+            "categoryMask": 0,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          }
+        },
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_002[atk]",
+            "templateKey": "empty",
+            "disableOverride": 0,
+            "overrideKey": "amgoat_t_1",
+            "priorityBBKeys": {
+              "Array": [
+                "atk"
+              ]
+            },
+            "attributeModifiers": [
+              {
+                "attributeType": 1,
+                "formulaItem": 1,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_2_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-4265988263196033337",
+      "monoScript": "DeckBuffTalent",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-278880736274685586",
+      "sha256": "8cfdbfd82c148078f67e76c6b14faa89cc4e4da375e360e76723a7e2f2a4bdee",
+      "fields": {
+        "_overwriteTalentKey": "1_override",
+        "_options": {
+          "selector": {
+            "categoryMask": 32,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          },
+          "minCntToTrig": 1,
+          "useOtherSelectorWhenGetBuff": 0,
+          "selectorWhenGetBuff": {
+            "categoryMask": 0,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          }
+        },
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_002[atk]",
+            "templateKey": "empty",
+            "disableOverride": 0,
+            "overrideKey": "amgoat_t_1",
+            "priorityBBKeys": {
+              "Array": [
+                "atk"
+              ]
+            },
+            "attributeModifiers": [
+              {
+                "attributeType": 1,
+                "formulaItem": 1,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_2_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-3996454394509263161",
+      "monoScript": "EmptyAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "4865767822664548221",
+      "sha256": "0b4ce985af7580b6353c96bed41046b74fdc52312e6c92ea59b563a67f37bbe5",
+      "fields": {}
+    },
+    {
+      "hierarchy": "amgoat_equip_2_2_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "405479709652180772",
+      "monoScript": "Talent",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-2726233351382997147",
+      "sha256": "a7376cb862f899fe3f0b38af703bef915f9f72648803952dd9b449fc558c9aae",
+      "fields": {
+        "_overwriteTalentKey": "2_override",
+        "_attachInDummy": 0
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_2_3_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "506081555880273382",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "99592eba3ff14a0e33ef90aaefece3bcbbb3f4417433cb4700a8d1ad671b3d90",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_e_t_2",
+            "templateKey": "amgoat_e_t_2",
+            "disableOverride": 1,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": []
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_2_3_p1",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "2684709084235077767",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "7ec8a35aaa3aed2bf9eaff17edb6dec01b6d9e02ffd4aa6b8342abc7d64d9180",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_003[sp]",
+            "templateKey": "v035_common_addsp",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": []
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_1_p1",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "5589709555163145754",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "84f6d9d19dd2a82c4c7a286c04e064aecc82cdc7c1a85a972975371caabcf873",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_002[penetrate]",
+            "templateKey": "empty",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": [
+              {
+                "attributeType": 27,
+                "formulaItem": 0,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_2_3_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "6149230268783060454",
+      "monoScript": "Talent",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "-2726233351382997147",
+      "sha256": "1a604d159fd20ec93f1eb1848f3102f8d6dad89e160b24b4b2878a9ca0cb7b72",
+      "fields": {
+        "_overwriteTalentKey": "2_override",
+        "_attachInDummy": 0
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_2_1_p1",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "7556729403777375755",
+      "monoScript": "PassiveBuffAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "3800760148018415462",
+      "sha256": "6773f590f9d1eed06f4970ce9668f0236398419390a8adcea6ee58f924ac19b9",
+      "fields": {
+        "buffs": [
+          {
+            "buffKey": "amgoat_equip_003[sp]",
+            "templateKey": "v035_common_addsp",
+            "disableOverride": 0,
+            "overrideKey": "",
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "attributeModifiers": []
+          }
+        ]
+      }
+    },
+    {
+      "hierarchy": "amgoat_equip_1_3_p2",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "8984930370948789717",
+      "monoScript": "EmptyAbility",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPathId": "4865767822664548221",
+      "sha256": "3383cd8920023e7f52c6bac1f47c7765e38099a82200b4d3bd0fede6246ffa2d",
+      "fields": {}
+    }
+  ]
+}

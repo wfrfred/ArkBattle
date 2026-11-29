@@ -1,0 +1,496 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-11-29"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-11-29",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "cf7956bf88a61986859ef55c026d231713e2d12cf69ffd9a19779ab491cf76ff",
+        "records": [
+          "actions/native.json#/provenance/client/dll",
+          "talents/native.json#/provenance/client/dll"
+        ],
+        "bytes": 223112680
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "e58fb854ae519bc22f7d8bc7ac83502425a51b896a907a3374f5215202f9caa5",
+        "records": [
+          "actions/native.json#/provenance/client/metadata",
+          "talents/native.json#/provenance/client/metadata"
+        ],
+        "bytes": 46669332
+      }
+    },
+    "sourceRecords": [
+      "actions/native.json",
+      "actions/result.json",
+      "ignition/extra-damage.json",
+      "ignition/prefabs.json",
+      "operator.json",
+      "talents/base-fire.json",
+      "talents/elite-hit.json",
+      "talents/native.json",
+      "talents/prefabs.json",
+      "talents/wild-fire.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.14.8 (main, Oct  1 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "actions/extract.py",
+        "kind": "historical-script",
+        "bytes": 7767,
+        "sha256": "e4873c0afc0dbd9ac211d6754444f83eeef0a45a00f45de2dce728ad0aba4bfa"
+      },
+      {
+        "path": "actions/manual-timing.md",
+        "kind": "historical-report",
+        "bytes": 5213,
+        "sha256": "452f2acfb6ad16fac1a465b336fce665bc8b9b0dcb39be6867a23a61b5e7515f"
+      },
+      {
+        "path": "actions/native.json",
+        "kind": "record",
+        "bytes": 35609,
+        "sha256": "25de54882d3a3838e42dd1b9ca25f0f8c93259d453e805e54ff56fcea1a16803"
+      },
+      {
+        "path": "actions/result.json",
+        "kind": "record",
+        "bytes": 37749,
+        "sha256": "492664fe2e27f170801e34763d37a5523e4ca38f63da1083800945368d33d541"
+      },
+      {
+        "path": "ignition/extra-damage.json",
+        "kind": "record",
+        "bytes": 2878,
+        "sha256": "d114cf7e9ad074573845670fec8b8f2bf5b00ad770e1919c7230abeb2884fb32"
+      },
+      {
+        "path": "ignition/prefabs.json",
+        "kind": "record",
+        "bytes": 11373,
+        "sha256": "7e7e9549d53f72c05aaaf885a2ffaa7534bb4013a640342e89202b7c56108d6f"
+      },
+      {
+        "path": "operator.json",
+        "kind": "record",
+        "bytes": 1721,
+        "sha256": "cf255c08ec3fb0d087f982b5a5e0023f2c509d5636a30f32aad3f491ca20eb9d"
+      },
+      {
+        "path": "talents/base-fire.json",
+        "kind": "record",
+        "bytes": 2794,
+        "sha256": "8a16e4d2425d048926a122dfdab58d40b16e1d836d4946632c8853bce81052f0"
+      },
+      {
+        "path": "talents/elite-hit.json",
+        "kind": "record",
+        "bytes": 2937,
+        "sha256": "328c311fcd08e028348a23d399be2669a784764a6913632e47db4568846eca57"
+      },
+      {
+        "path": "talents/native.json",
+        "kind": "record",
+        "bytes": 13939,
+        "sha256": "8aa21079d7fd93f07f96aec6d3959c586c52020524e6a1a47adeebc17beadab8"
+      },
+      {
+        "path": "talents/prefabs.json",
+        "kind": "record",
+        "bytes": 17364,
+        "sha256": "a25ce9e9ff7722c639a307c38b3ce41df2d61fa7b31f71cc10d826bfe3215587"
+      },
+      {
+        "path": "talents/wild-fire.json",
+        "kind": "record",
+        "bytes": 13519,
+        "sha256": "95357d547a3d1100eb530c0f4d76521e5e78fdd3ecf12a5c7d76322b90af33b7"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64797,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/20"
+          ],
+          "fullname": "Torappu.Battle.SpineAnimator.TryHookProjectile"
+        },
+        {
+          "index": 65025,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/21"
+          ],
+          "fullname": "Torappu.Battle.UnitAnimator.TryHookProjectile"
+        },
+        {
+          "index": 65684,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/18"
+          ],
+          "fullname": "Torappu.Battle.BattleController.CreateProjectile"
+        },
+        {
+          "index": 72397,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/32"
+          ],
+          "fullname": "Torappu.Battle.BasicMovement.DealReached"
+        },
+        {
+          "index": 72398,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/33"
+          ],
+          "fullname": "Torappu.Battle.BasicMovement.CheckReached"
+        },
+        {
+          "index": 72575,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/22"
+          ],
+          "fullname": "Torappu.Battle.Projectile._InitOuterAdjustableSettings"
+        },
+        {
+          "index": 76162,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.RandomSelector.SetData"
+        },
+        {
+          "index": 76163,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/2"
+          ],
+          "fullname": "Torappu.Battle.RandomSelector.OnPostFilter"
+        },
+        {
+          "index": 76753,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.SelectorTrigger.Search"
+        },
+        {
+          "index": 77309,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/19"
+          ],
+          "fullname": "Torappu.Battle.Character.TryHookProjectile"
+        },
+        {
+          "index": 88703,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/23"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.get_movementAdjustable"
+        },
+        {
+          "index": 88708,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/26"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.OnTick"
+        },
+        {
+          "index": 88709,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/28"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.DoCheckReached"
+        },
+        {
+          "index": 88715,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/25"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.OnInit"
+        },
+        {
+          "index": 88716,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/29"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.DoCheckReachedInternal"
+        },
+        {
+          "index": 88719,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/27"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement._TryCommitPosition"
+        },
+        {
+          "index": 89106,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/24"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ParacurveMovement.get_movementAdjustable"
+        },
+        {
+          "index": 89111,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/30"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ParacurveMovement.OnTick"
+        },
+        {
+          "index": 89112,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/31"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ParacurveMovement.DoCheckReached"
+        },
+        {
+          "index": 89115,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/16"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ParacurveMovement.DoCheckReachedInternal"
+        },
+        {
+          "index": 89116,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/15"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ParacurveMovement._CalculateNextPosition"
+        },
+        {
+          "index": 92831,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/34"
+          ],
+          "fullname": "Torappu.Battle.Abilities.RangedAttack.GetTargetLocatable"
+        },
+        {
+          "index": 92841,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/35"
+          ],
+          "fullname": "Torappu.Battle.Abilities.RangedAttack.CreateProjectile"
+        },
+        {
+          "index": 92984,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ActiveBuffAbility.OnSpellStart"
+        },
+        {
+          "index": 92986,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ActiveBuffAbility.DoOnSpellStart"
+        },
+        {
+          "index": 93006,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ActiveBuffAbility/<OnWaitForPreDelay>d__33.MoveNext"
+        },
+        {
+          "index": 93885,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.ApplyAttackTime"
+        },
+        {
+          "index": 93898,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.GetDuration"
+        },
+        {
+          "index": 93899,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.UpdatePlaybackSpeed"
+        },
+        {
+          "index": 93960,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility.get_postDelay"
+        },
+        {
+          "index": 93977,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/11"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility/<WaitForNextEvent>d__15.MoveNext"
+        },
+        {
+          "index": 93983,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility/<OnWaitForPreDelay>d__16.MoveNext"
+        },
+        {
+          "index": 93989,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility/<OnWaitForPostDelay>d__17.MoveNext"
+        },
+        {
+          "index": 94601,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Abilities.PassiveOneOfBuffAbility.GetPassiveBuffs"
+        },
+        {
+          "index": 96218,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ThreePartChannelingAnimation/<DoPlayAnimation>d__43.MoveNext"
+        },
+        {
+          "index": 226146,
+          "mode": "disasm",
+          "records": [
+            "actions/native.json#/methods/17"
+          ],
+          "fullname": "Torappu.MathUtil.CheckDistance"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "charpack/char_180_amgoat.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_180_amgoat.ab",
+          "sha256": "28cf2c8e64eabc2eaef08b561cc29300e8cd1b24056470343933a45ad2a2aefc",
+          "records": [
+            "actions/result.json#/sources/0",
+            "operator.json#/bundle",
+            "talents/prefabs.json#/provenance/sources/1"
+          ],
+          "bytes": 23679
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.ab",
+          "sha256": "0d0b4c0f9252c14a69a20d4bea09527403dd3eddfc2f7bcd757c3c30cf37ffc3",
+          "records": [
+            "actions/result.json#/sources/1",
+            "ignition/prefabs.json#/provenance/source/1"
+          ],
+          "bytes": 1367500
+        },
+        {
+          "kind": "bundle",
+          "path": "chararts/char_180_amgoat.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_180_amgoat.ab",
+          "sha256": "b0c323a1e0abcd98e28a26caf413ff18d641b9154c857f226773c12f9243aac6",
+          "records": [
+            "actions/result.json#/sources/2"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]projectiles.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.ab",
+          "sha256": "cc3f21b73b10fbc619a1ff8b099f31e678c883ddacb7bb6775fea960ffecb0e1",
+          "records": [
+            "actions/result.json#/sources/3",
+            "ignition/prefabs.json#/provenance/source/2"
+          ],
+          "bytes": 1905483
+        },
+        {
+          "kind": "bundle",
+          "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/StreamingAssets/AB/Windows/anon/bac85f8fe65f27a2b7ea13fff6de62e8.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/bac85f8fe65f27a2b7ea13fff6de62e8.bin",
+          "sha256": "10fca9cc0cc0fde445e5133c004ef08f776640fb99440e3cb8949fa7d9541c99",
+          "records": [
+            "ignition/prefabs.json#/provenance/source/0",
+            "talents/prefabs.json#/provenance/sources/0"
+          ],
+          "bytes": 477255
+        },
+        {
+          "kind": "bundle",
+          "path": "/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]equips.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/mnt/c/Program Files/Hypergryph Launcher/games/Arknights Game/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]equips.ab",
+          "sha256": "2f91622056c90655e7977db7466950302e17bb0c4a8268c33ee62672bc9be4fb",
+          "records": [
+            "talents/prefabs.json#/provenance/sources/2"
+          ],
+          "bytes": 750180
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
