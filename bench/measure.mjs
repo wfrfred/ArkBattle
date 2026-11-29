@@ -77,7 +77,7 @@ function observeEvent(event) {
     ];
 }
 
-function observeCommand(state, command) {
+export function observeCommand(state, command) {
     switch (command.type) {
         case "DEPLOY_UNIT":
             return [
@@ -95,7 +95,7 @@ function observeCommand(state, command) {
     }
 }
 
-function observation(state) {
+export function observation(state) {
     const { execution, statistics, lifePoints, battlefield, schedule } = state;
     return JSON.stringify([
         state.tick,

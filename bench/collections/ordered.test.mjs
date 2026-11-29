@@ -15,6 +15,8 @@ for (const candidate of candidates) {
         const reinserted = replaced.delete(a).set(a, 10);
         const branch = empty.set(c, 30).set(a, 100).set(b, 200);
         assert.equal(initial.get(a), zero);
+        assert.equal(initial.has(a), true);
+        assert.equal(initial.has({ id: 1 }), false);
         assert.equal(initial.get({ id: 1 }), undefined);
         assert.equal(initial.get(b), 2);
         assert.equal(initial.set(a, zero), initial);
@@ -44,6 +46,7 @@ for (const candidate of candidates) {
             ],
         );
         assert.deepEqual([...initial.values()], [zero, 2, 3]);
+        assert.deepEqual([...initial.keys()], [a, b, c]);
         assert.equal(empty.size, 0);
         assert.equal(initial.size, 3);
         // The key contract includes primitive SameValueZero as well as Refs.

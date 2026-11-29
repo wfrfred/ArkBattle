@@ -16,6 +16,10 @@ class CopyMap {
         return this.map.get(key);
     }
 
+    has(key) {
+        return this.map.has(key);
+    }
+
     set(key, value) {
         if (Object.is(this.map.get(key), value)) return this;
         return new CopyMap(new Map(this.map).set(key, value));
@@ -34,6 +38,10 @@ class CopyMap {
 
     values() {
         return this.map.values();
+    }
+
+    keys() {
+        return this.map.keys();
     }
 }
 
@@ -73,10 +81,12 @@ class KeySpace {
  * Deleted keys leave their old version intact; re-insertion gets a new slot.
  */
 const unwrap = (entry) => entry.value;
+const unwrapKey = (entry) => entry.key;
+const unwrapEntry = (entry) => [entry.key, entry.value];
 
 class OrderedMap {
     constructor(keys, index, ordered, nextSlot = 0) {
-        this.keys = keys;
+        this.keySpace = keys;
         this.index = index;
         this.ordered = ordered;
         this.nextSlot = nextSlot;
@@ -87,27 +97,32 @@ class OrderedMap {
     }
 
     get(key) {
-        const token = this.keys.get(key);
+        const token = this.keySpace.get(key);
         const slot = token === undefined ? undefined : this.index.get(token);
         return slot === undefined ? undefined : this.ordered.get(slot).value;
     }
 
+    has(key) {
+        const token = this.keySpace.get(key);
+        return token !== undefined && this.index.get(token) !== undefined;
+    }
+
     set(key, value) {
         if (key === 0) key = 0; // Map canonicalizes -0 to +0.
-        const token = this.keys.ensure(key);
+        const token = this.keySpace.ensure(key);
         const slot = this.index.get(token);
         if (slot !== undefined) {
             const previous = this.ordered.get(slot);
             if (Object.is(previous.value, value)) return this;
             return new OrderedMap(
-                this.keys,
+                this.keySpace,
                 this.index,
                 this.ordered.set(slot, { key: previous.key, value }),
                 this.nextSlot,
             );
         }
         return new OrderedMap(
-            this.keys,
+            this.keySpace,
             this.index.set(token, this.nextSlot),
             this.ordered.set(this.nextSlot, { key, value }),
             this.nextSlot + 1,
@@ -115,23 +130,27 @@ class OrderedMap {
     }
 
     delete(key) {
-        const token = this.keys.get(key);
+        const token = this.keySpace.get(key);
         const slot = token === undefined ? undefined : this.index.get(token);
         if (slot === undefined) return this;
         return new OrderedMap(
-            this.keys,
+            this.keySpace,
             this.index.delete(token),
             this.ordered.delete(slot),
             this.nextSlot,
         );
     }
 
-    *entries() {
-        for (const [, entry] of this.ordered.entries()) yield [entry.key, entry.value];
+    entries() {
+        return this.ordered.values(unwrapEntry);
     }
 
     values() {
         return this.ordered.values(unwrap);
+    }
+
+    keys() {
+        return this.ordered.values(unwrapKey);
     }
 }
 

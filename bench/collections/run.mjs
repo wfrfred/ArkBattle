@@ -1,7 +1,10 @@
 import { cpus } from "node:os";
 import { performance } from "node:perf_hooks";
 import { parseArgs } from "node:util";
-import { candidates } from "./ordered.mjs";
+import { candidates as orderedCandidates } from "./ordered.mjs";
+import { smallArrayCandidate } from "./small-array.mjs";
+
+const candidates = [...orderedCandidates, smallArrayCandidate];
 
 const workloads = ["dense", "sparse", "churn"];
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
