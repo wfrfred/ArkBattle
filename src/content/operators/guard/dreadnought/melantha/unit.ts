@@ -35,6 +35,7 @@ export function create(parameters: Parameters) {
 
     const definition = {
         id: operatorId,
+        baseDeploymentCost: attributes.cost,
         occupancy: { slot: "OCCUPANT" },
         facing: { restrictions: [] },
         targetable: commonCapabilities.targetable("DEFAULT", attributes.taunt),

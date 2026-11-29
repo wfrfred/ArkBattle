@@ -27,6 +27,7 @@ export function create(parameters: Parameters) {
     const skill = createSkill(parameters.s2Skill, normalAttack, action);
 
     const definition = {
+        baseDeploymentCost: attributes.cost,
         elemental: commonCapabilities.elemental({
             maxEp: 1000,
             elementResistance: 0,

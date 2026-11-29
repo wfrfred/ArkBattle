@@ -64,6 +64,7 @@ export function baseUnit(
 
     return {
         id,
+        baseDeploymentCost: attributes.cost,
         classification: {
             type: "OPERATOR",
             side: "ALLY",
