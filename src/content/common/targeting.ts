@@ -1,11 +1,73 @@
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as targeting from "../../core/battle/targeting/index.js";
+import type { Ref } from "../../core/common/ref.js";
 import type { WorldPosition } from "../../core/geometry/coordinate.js";
 import type { Range } from "../../core/geometry/range.js";
-import { all as allUnits, type Unit } from "../../core/unit/index.js";
+import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
 import type { Classification } from "../../core/unit/capability/classification/index.js";
 import { hasLayer, type Type as LayerType } from "../../core/unit/capability/layer/index.js";
-import { hasTargetable, type Category } from "../../core/unit/capability/targetable/capability.js";
+import {
+    hasTargetable,
+    resolveTaunt,
+    type Category,
+    type Targetable,
+} from "../../core/unit/capability/targetable/capability.js";
+import { hasRoute, remainingDistance } from "../../core/unit/capability/route/index.js";
+
+type Target = Unit & Targetable & Classification;
+
+const HATRED_GAP = Math.fround(0.1);
+const LARGE_WEIGHT = 1_000_000;
+
+function compareWeights(left: number, right: number): number {
+    const leftMagnitude = Math.abs(left);
+    const rightMagnitude = Math.abs(right);
+    if (leftMagnitude < LARGE_WEIGHT && rightMagnitude < LARGE_WEIGHT) {
+        return Math.floor(left / HATRED_GAP) - Math.floor(right / HATRED_GAP);
+    }
+    if (leftMagnitude > LARGE_WEIGHT && rightMagnitude > LARGE_WEIGHT) {
+        const leftInteger = Math.floor(left);
+        const rightInteger = Math.floor(right);
+
+        return (
+            leftInteger - rightInteger ||
+            Math.floor((left - leftInteger) / HATRED_GAP) -
+                Math.floor((right - rightInteger) / HATRED_GAP)
+        );
+    }
+
+    return left - right;
+}
+
+export function hatred(battle: BattleState): (left: Target, right: Target) => number {
+    const weights = new Map<Ref<Unit>, number>();
+
+    function weight(target: Target): number {
+        const reference = ref(target);
+        const cached = weights.get(reference);
+        if (cached !== undefined) {
+            return cached;
+        }
+
+        const taunt = resolveTaunt(battle, target);
+        let value: number;
+        if (target.definition.classification.type === "ENEMY") {
+            const distance = hasRoute(target) ? (remainingDistance(battle, target) ?? 0) : 0;
+            const distanceWeight = Math.max(-1e8, Math.min(1e8, -Math.fround(distance)));
+            value = -(Math.fround(1e8 * taunt) + distanceWeight);
+        } else {
+            // UID represents creation order without retaining a separate creation clock.
+            value = -(3e8 * taunt + Math.max(0, Math.min(3e8, target.ref.id)));
+        }
+
+        weights.set(reference, value);
+
+        return value;
+    }
+
+    return (left, right) =>
+        compareWeights(weight(left), weight(right)) || left.ref.id - right.ref.id;
+}
 
 export function rangeDamageCandidates(
     battle: BattleState,

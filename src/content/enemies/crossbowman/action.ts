@@ -1,5 +1,5 @@
 import { selectBlocker } from "../targeting.js";
-import { rangeDamageCandidates } from "../../common/targeting.js";
+import { hatred, rangeDamageCandidates } from "../../common/targeting.js";
 import * as output from "../../common/output.js";
 import {
     create as createAttack,
@@ -12,7 +12,6 @@ import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 
 import { hasVitality, isAlive } from "../../../core/unit/capability/vitality/index.js";
-import * as targeting from "../../../core/battle/targeting/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
 import type { Classification } from "../../../core/unit/capability/classification/index.js";
 import { topK } from "../../../core/common/collection/order.js";
@@ -73,7 +72,7 @@ export function createRanged(rangeRadius: number): Attack {
 
             return {
                 state: battle,
-                value: topK(candidates, 1, targeting.distance(self.position)).map(units.ref),
+                value: topK(candidates, 1, hatred(battle)).map(units.ref),
             };
         },
         output: (state, host, self) => {

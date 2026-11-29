@@ -23,7 +23,7 @@ import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
 import { setCategory } from "../../../../../dist/core/unit/capability/targetable/capability.js";
-import { selectNormalMeleeTarget } from "../../../../../dist/content/operators/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../../dist/content/operators/targeting.js";
 
 const configuration = { module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100 };
 const receiver = (restrictions = [], id = 1, position = [0.6, 0]) => initialize({
@@ -111,7 +111,7 @@ test("ordinary melee takes the actual blocked target first and fills remaining s
     let battle = advanceBlocking(add(add(add(createBattleState(fixtureBattlefieldState([])), actor), blocked), ranged));
     assert.deepEqual(relations(battle).map(relation => relation.blocked), [blocked.ref]);
 
-    const select = count => selectNormalMeleeTarget(battle, getUnit(battle, 0), range, count);
+    const select = count => selectNormalMeleeTargets(battle, getUnit(battle, 0), range, count);
     assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
     battle = update(battle, blocked.ref, setCategory("DEVICE"));
     assert.deepEqual(select(1), [blocked.ref]);

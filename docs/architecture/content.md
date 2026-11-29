@@ -57,6 +57,8 @@ Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常�
 
 `content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, taunt)` 要求显式指定受选类别和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。`content/operators/capabilities.ts` 保留干员类别内共享的 `blocker` 与 `deployable` 配置工厂。
 
+普通干员近战和敌人攻击使用 [Targeting](targeting.md#空间与优先级) 的普通仇恨比较政策处理范围候选，已有阻挡关系前缀／直选独立于该排序；范围候选仍显式指定 Layer 与受选类别。具体技能可选择不同的排序、限额与名单绑定政策，输出不机械重做普通索敌。
+
 攻击工厂负责时序、目标锁定与释放，显式提供 `select`、`output` 和 `applyWay`，不解释声明式输出列表。弹药行动工厂要求明确提供每次消耗的 `ammoPerAction` 和 `consumeAt`，正常输出后或已消费的行动结束时完成独立耗尽检查。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
 具体敌人的解析器只接受已实现的 Prefab、运动方式及能力配置；任意替换模型不能自动复用普通行为。共享敌人解析器读取原表眩晕免疫事实，由具体内容判断能否实现；现有普通敌人仍拒绝眩晕免疫。被阻挡体积由具体内容明确配置，不使用原表 `blockCnt`（阻挡容量）推导体积；现有近战及远程普通敌人体积为 1。固定转向、避让宽度、路点策略和出生延迟等不要求场景传入；特殊行动选择与独立冷却由具体内容组织。[敌人数据接入](data.md#敌人静态资料)

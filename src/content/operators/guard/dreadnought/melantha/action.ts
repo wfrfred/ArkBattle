@@ -1,4 +1,4 @@
-import { hasNormalMeleeTarget, selectNormalMeleeTarget } from "../../../targeting.js";
+import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../targeting.js";
 import * as output from "../../../../common/output.js";
 import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
@@ -62,7 +62,7 @@ export function create({ range }: AttackParameters): Attack<State, object, Host>
 
             return {
                 state: battle,
-                value: selectNormalMeleeTarget(battle, self, range, 1),
+                value: selectNormalMeleeTargets(battle, self, range, 1),
             };
         },
         output: (battle, host, self) =>

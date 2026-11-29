@@ -1,9 +1,4 @@
-import {
-    groundTarget,
-    inAttackRange,
-    inDefaultCategory,
-    selectNormalMeleeTarget,
-} from "../../../targeting.js";
+import { groundDefaultRangeCandidates, selectNormalMeleeTargets } from "../../../targeting.js";
 import * as output from "../../../../common/output.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {
@@ -13,8 +8,7 @@ import {
     type Attack,
 } from "../../../../common/actions/attack.js";
 import { ref as executionRef } from "../../../../../core/unit/capability/action/index.js";
-import { ref as unitRef, all as allUnits, type Unit } from "../../../../../core/unit/index.js";
-import { type Targetable } from "../../../../../core/unit/capability/targetable/capability.js";
+import { ref as unitRef } from "../../../../../core/unit/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 
@@ -25,20 +19,17 @@ import {
     type SkillCapability,
 } from "../../../../../core/unit/capability/skill/index.js";
 
-import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import {
     calculateDamage,
     applyDamage,
     type Request as DamageRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 
-import * as targeting from "../../../../../core/battle/targeting/index.js";
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import type { Layer } from "../../../../../core/unit/capability/layer/index.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { sort } from "../../../../../core/common/collection/order.js";
-import type { State as BattleState } from "../../../../../core/battle/index.js";
 
 import { createRng } from "../../../../../core/common/rng.js";
 import { replaceIn } from "../../../../../core/common/object.js";
@@ -73,28 +64,6 @@ const timing = {
     maxScale: 1,
 } satisfies AttackSpeedTiming;
 
-type Target = Unit & Targetable & Vitality & Classification & Layer;
-
-function skillTarget(
-    battle: BattleState,
-    self: Unit & Classification & Occupancy,
-    range: readonly TilePosition[],
-) {
-    const eligible = groundTarget(battle, self);
-    const withinRange = inAttackRange(self, range);
-
-    return (target: Unit): target is Target =>
-        eligible(target) && inDefaultCategory(target) && withinRange(target);
-}
-
-export function skillTargets(
-    battle: BattleState,
-    self: Unit & Classification & Occupancy,
-    range: readonly TilePosition[],
-) {
-    return allUnits(battle).filter(skillTarget(battle, self, range));
-}
-
 export function createNormal({
     range,
 }: NormalAttackParameters): Attack<object, object, AttackHost> {
@@ -112,7 +81,7 @@ export function createNormal({
 
             return {
                 state: battle,
-                value: selectNormalMeleeTarget(battle, self, range, 1),
+                value: selectNormalMeleeTargets(battle, self, range, 1),
             };
         },
         output: (battle, host, self) =>
@@ -146,11 +115,11 @@ export function createSkill({
                 return { state: battle, value: [] };
             }
 
-            const targets = skillTargets(battle, self, range);
+            const targets = groundDefaultRangeCandidates(battle, self, range);
 
             return {
                 state: battle,
-                value: sort(targets, targeting.distance(self.position)).map(unitRef),
+                value: sort(targets, (left, right) => left.ref.id - right.ref.id).map(unitRef),
             };
         },
         applyWay: "MELEE",
@@ -176,7 +145,7 @@ export function createSkill({
                     return state;
                 }
 
-                if (target === undefined || !skillTarget(state, currentSource, range)(target)) {
+                if (target?.lifecycle !== "ACTIVE" || !hasVitality(target) || !isAlive(target)) {
                     continue;
                 }
 

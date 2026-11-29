@@ -10,8 +10,8 @@ import type {
     SpDefinition,
     Trigger,
 } from "../../../../../core/unit/capability/skill/index.js";
+import { groundDefaultRangeCandidates } from "../../../targeting.js";
 import {
-    skillTargets,
     type AttackHost,
     type createNormal,
     type createSkill as createSkillAction,
@@ -43,7 +43,10 @@ export function create(
             accepts(battle, host) {
                 const unit = host.get(battle);
 
-                return unit !== undefined && skillTargets(battle, unit, range).some(() => true);
+                return (
+                    unit !== undefined &&
+                    groundDefaultRangeCandidates(battle, unit, range).some(() => true)
+                );
             },
             onStart(state, host) {
                 const unit = host.get(state);

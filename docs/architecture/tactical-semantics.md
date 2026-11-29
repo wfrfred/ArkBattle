@@ -23,7 +23,6 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | DMG-03 生命流失 | LOSS 共用完整管线，普通机制按性质响应，无敌／Presence 允许流失且不授予 HIT。 | 生命流失与特殊生命机制的交互仍须验证。 |
 | DMG-04 特殊生命 | Health／债务、联合提交干预与固定报告后的后继。 | 具体不死／免死、复活／替身／锁血、成功消耗和特殊死亡链未完整接入；Core 不新增 ES。 |
 | HEAL-02 自回与复原 | 自回、偿债、直接增血和真实 overflow 报告。 | 生命复原、屏障转换、复制／持续同步的交互。 |
-| TARGET-01 普通排序 | 嘲讽、UID、Route 剩余路程查询。 | 现有 distance 策略不等于完整普通仇恨，准确比较政策仍须核对。 |
 | TARGET-02 身份与受选类别 | Classification 的明确单位类别、独立阵营、按类别限定的筛选／组织标签、关联职业／子职业、召唤物子职业复用、额外职业及敌人级别查询；装置工厂指定初始受选类别，Targetable 支持战中切换，范围查询按允许类别筛选。 | 类筛选对应的真实选择集合、形态切换时的受选类别及额外组织标签的实际启用链仍需闭合。 |
 | TARGET-03 特殊选择 | Query、比较器及多组组合。 | 特殊候选组及选择例外的实际规则仍未全部闭合。 |
 | TARGET-04 混合治疗 | HP 或有效 EP 需求及基础比较。 | 混合治疗实际排序政策仍须闭合，不以 HP 谓词排除满血缺 EP 单位。 |
@@ -59,7 +58,9 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 
 ## 已确认的项目政策
 
-当前泥岩 S2 取代普攻时采用 FIXED(0) 周期并显式取消及清理旧行动冷却，专属执行时序未完整接入其根／子程序的原生时间链。其护盾只接受 DAMAGE 类型且 nature 非 LOSS 的生命减少，不响应 Adjustment，成功 BLOCKED 后才耗盾、自疗和额外回 SP；耗尽不移除充能机制。NORMAL 的萨卡兹／实际阻挡减伤与 FIXED 保值分别遵守接收协议。护盾满层仍推进充能、S2 对实际结算目标独立抽样及现有受击回复时点为明确项目政策。相关依据见[技能状态切换](../research/cases/08-action-eligibility-and-interruption.md)、[抵挡研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)、[同步结算](../research/cases/03-dispatch-and-nested-settlement.md)；公开玩法与原生运行证据不能互相冒充。
+普通仇恨的 UID 近似、缺失距离回退及数值精度取舍统一见 [Targeting](targeting.md#空间与优先级)。
+
+当前泥岩 S2 取代普攻时采用 FIXED(0) 周期并显式取消及清理旧行动冷却，专属执行时序未完整接入其根／子程序的原生时间链，零前摇等待恢复的实际逻辑帧仍未实机验证。范围全量名单按 UID 升序绑定，先自疗后按绑定名单逐项伤害；仅复验身份、ACTIVE 和正生命，不重跑范围、Layer 或隐匿等普通选择资格。其护盾只接受 DAMAGE 类型且 nature 非 LOSS 的生命减少，不响应 Adjustment，成功 BLOCKED 后才耗盾、自疗和额外回 SP；耗尽不移除充能机制。NORMAL 的萨卡兹／实际阻挡减伤与 FIXED 保值分别遵守接收协议。护盾满层仍推进充能、S2 对实际结算目标独立抽样及现有受击回复时点为明确项目政策。相关依据见[技能状态切换](../research/cases/08-action-eligibility-and-interruption.md)、[抵挡研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)、[同步结算](../research/cases/03-dispatch-and-nested-settlement.md)；公开玩法与原生运行证据不能互相冒充。
 
 已接入普通敌人的命中圆半径 0.2 是项目近似，不是从原生避让宽度推导；原生运动配置及弩箭的弹速与停止延迟依据见[路点策略](../research/cases/13-route-and-movement-timing.md)、[弩箭运动配置](../research/evidence/projectile-boundaries-20261021/examples/REPORT.md#1-actual-ordinary-crossbowman---locked-projectile)及[停止延迟](../research/evidence/projectile-stop-20261021/delay/REPORT.md#crossbow-control)。
 
@@ -83,7 +84,7 @@ Targeting 的查询抽象见[领域设计](targeting.md)，完整上下游依据
 
 ### 仇恨事实与普通排序
 
-Targetable 提供有效嘲讽，UID 表达入场先后，Route 提供剩余路程。内容选择比较政策，distance 不冒充普通仇恨，也不从阵营推导实体类别。
+普通攻击使用已确认的 [Targeting 比较政策](targeting.md#空间与优先级)。二次优先交换规则已有证据；其他特殊候选组、组合政策及实际选择例外仍按 TARGET-03 核对，不将普通仇恨推广为所有选择器的排序。
 
 ### 锁定后命中的阵营复验
 

@@ -187,7 +187,7 @@ test("S2 waits for an eligible target without spending its SP", () => {
     assert.equal(getUnit(result.state, 0).skill.sp.value, 5);
 });
 
-test("S2 replaces normal recovery, heals once and revalidates its bound targets without selecting replacements", () => {
+test("S2 replaces normal recovery, heals before damage and hits its bound targets in UID order", () => {
     const fixture = setup({}, [enemy(1, [1, 0]), enemy(2, [0.8, 0]),
         enemy(3, [1, 0], { layer: { type: "AIR" } })]);
     let battle = wound(fixture.battle);
@@ -214,11 +214,23 @@ test("S2 replaces normal recovery, heals once and revalidates its bound targets 
     assert.equal(getUnit(started.state, 1).vitality.health.hp, beforeFirst);
     battle = update(started.state, ref(getUnit(started.state, 2)), setType("AIR"));
     battle = update(battle, ref(getUnit(battle, 3)), setType("GROUND"));
+    const hits = [];
+    for (const id of [1, 2, 3]) {
+        battle = update(battle, ref(getUnit(battle, id)), setHook(hpDamage.beforeReceive, {
+            id: "record-hit", priority: 200,
+            invoke(state, _context, pending) {
+                hits.push(id);
+                approximate(getUnit(state, 0).vitality.health.hp, 1000 + baseMaxHp * 0.05);
+                return { state, value: pending };
+            },
+        }));
+    }
     battle = advanceAction(battle, started.value);
     assert.equal(getUnit(battle, 0).facing.direction, "LEFT");
     const amount = (baseAttack + 100) * 2.1;
+    assert.deepEqual(hits, [1, 2]);
     approximate(getUnit(battle, 1).vitality.health.hp, beforeFirst - amount);
-    assert.equal(getUnit(battle, 2).vitality.health.hp, beforeSecond);
+    approximate(getUnit(battle, 2).vitality.health.hp, beforeSecond - amount);
     assert.equal(getUnit(battle, 3).vitality.health.hp, 10000);
     approximate(getUnit(battle, 0).vitality.health.hp, 1000 + baseMaxHp * 0.05);
     assert.equal(getUnit(battle, 0).skill.sp.value, 0);

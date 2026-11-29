@@ -40,9 +40,20 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 
 inRange 检查目标 Hitbox 与显式原点的 Range 相交，无 Hitbox 为 false，不隐含其他资格。来源位置、搜索原点与排序参考可不同；朝向范围使用当前实例方向和几何转换。
 
-普通比较器提供距离平方、有效 HP 比例、有效嘲讽及来源实际阻挡顺序，内容按主次组合。入场先后使用 UID；路线优先政策应使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override；比较方向与组合仍由选敌程序决定。仇恨是比较公式，不保存入场时间、序号或仇恨缓存，也不按当前阵营猜实体的排序政策。
+普通比较器提供距离平方、有效 HP 比例、有效嘲讽、普通仇恨及来源实际阻挡顺序，内容选择适用比较政策，distance 不等于普通仇恨。路线优先政策使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override。
 
-Content 的 rangeDamageCandidates 显式提供搜索原点、范围、允许 Layer 和受选类别，使用 Core 的伤害候选资格。普通干员近战按阻挡关系顺序先取合格目标，名额不足时才从对地 DEFAULT 范围候选中排除已选身份并补足；关系前缀不套用范围、受选类别或运动层过滤，仍检查有效 Restriction。敌人对自身 blocker 的直选可按内容绕过受选限制，但仍判断在场、空间、生命与敌对；干员阻挡目标没有隐含豁免。弩手远程只选择对地范围目标，阻挡时由独立近战行动消费关系。
+普通仇恨按目标 Classification 的实体类别而非当前 side 计算。设 t 为有效嘲讽，项目采用以下公式：
+
+| 实体类别 | 仇恨 |
+| --- | --- |
+| 非 ENEMY | `3e8 * t + clamp(UID, 0, 3e8)` |
+| ENEMY | `fround(1e8 * t) + clamp(-fround(remainingDistance), -1e8, 1e8)`；无 Route 或当前 Route 查询返回 undefined 时，距离项为 0。 |
+
+混合候选直接比较仇恨取负后的权重 w（升序），不先比较嘲讽或按类别分组。设 g 为 float32 的 0.1：双方绝对权重严格小于 1e6 时比较 `floor(w / g)`；双方严格大于 1e6 时先比较 `floor(w)`，整数相同再比较 `floor((w - floor(w)) / g)`；跨区间或任一等于阈值时直接比较 w。仍相同则 UID 升序。分桶不等于绝对差小于 0.1 即平局。
+
+非 ENEMY 的 UID 项替代原生 Character 创建时间与同帧计数；ENEMY 无有效路线距离回退为 0 是明确项目政策。保留原生 Enemy 的 float32 转换，但用 JavaScript number 近似 FP 比较，不承诺 Q32.32 位精确复现，也不在战斗 State 中保存创建时间、序号或派生仇恨。依据见[原生普通仇恨公式与 FP 比较](../research/cases/33-targeting-and-targetable-pipeline.md#52-仇恨与路线来源)。
+
+Content 的 rangeDamageCandidates 显式提供搜索原点、范围、允许 Layer 和受选类别，使用 Core 的伤害候选资格。普通干员近战按阻挡关系顺序先取合格目标，名额不足时才从对地 DEFAULT 范围候选中排除已选身份并按普通仇恨补足；关系前缀不套用范围、受选类别或运动层过滤，仍检查有效 Restriction。敌人对自身 blocker 的直选可按内容绕过受选限制，但仍判断在场、空间、生命与敌对；干员阻挡目标没有隐含豁免。弩手远程只选择对地范围目标并按普通仇恨排序，阻挡时由独立近战行动消费关系。
 
 二次优先是在已完成主排序的候选中依次将匹配项交换到前缀，不保证未匹配项的原顺序。具体选择程序决定后续嘲讽排序与名额裁剪；这不是所有选敌的统一步骤。
 
@@ -62,10 +73,12 @@ healFree 使用标准 Effect 的 Definition 身份和 ACTIVE 状态，不重复�
 
 攻击的内容 `select` 接续 State 并保存本轮选定的目标；即使后来启动拒绝，已完成的 RNG 消费仍保留。启动存在性、实际选择和绑定复验可共享内容谓词，但复验不重新竞争名额或取随机，各时点是否同资格仍由内容决定。
 
+泥岩 S2 选择对地 DEFAULT 范围内的全部合格伤害目标，按 UID 升序保存名单，不按仇恨、距离或实际阻挡顺序裁剪。绑定后依名单顺序复验身份、ACTIVE 与正生命，不重新查询范围、运动层、隐匿或其他普通选择资格。该名单顺序是原生 ALL 创建时间排序的项目近似。
+
 锁定 Projectile 不自动重新索敌；延迟范围输出自己决定来源采样和搜索时点，Targeting 不管理其生命周期。真实例子见[来源退场后的群攻弹道](../research/cases/33-targeting-and-targetable-pipeline.md#46-来源离场后的真实群攻弹道)。
 
 ## 关键语义与验收
 
 标准资格／类型保留、有效 HP／EP 需求、独立空间原点、定义豁免、healFree、绑定后复验与多组 RNG 的最小代表见[语义验收](verification.md)。Query、稳定 TopK 和抽样算法集中保障，不逐谓词重复。
 
-原生完整流程见[Targeting 调查](../research/cases/33-targeting-and-targetable-pipeline.md)。其中启动条件、绑定与最终接收属于上下游证据，不能因原生 Selector／Ability 结构复杂而扩张本领域。普通仇恨及特殊内容的接入缺口集中见 [Tactical 语义](tactical-semantics.md)。
+原生完整流程见[Targeting 调查](../research/cases/33-targeting-and-targetable-pipeline.md)。其中启动条件、绑定与最终接收属于上下游证据，不能因原生 Selector／Ability 结构复杂而扩张本领域。特殊内容的剩余接入缺口集中见 [Tactical 语义](tactical-semantics.md)。
