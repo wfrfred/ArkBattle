@@ -21,12 +21,20 @@ const HIGHLIGHT_STYLES: Readonly<
     HOVER: { color: 0xf8fafc, opacity: 0.25, lift: 0.035 },
 };
 
+export const PICKER_ARM_OFFSET = 0.78;
+export const PICKER_ARROW_Y = 0.08;
+
 const CARDINAL_OFFSETS: Readonly<Record<FacingDirection, readonly [number, number, number]>> = {
-    UP: [0, -0.78, Math.PI / 2],
-    RIGHT: [0.78, 0, 0],
-    DOWN: [0, 0.78, -Math.PI / 2],
-    LEFT: [-0.78, 0, Math.PI],
+    UP: [0, -PICKER_ARM_OFFSET, Math.PI / 2],
+    RIGHT: [PICKER_ARM_OFFSET, 0, 0],
+    DOWN: [0, PICKER_ARM_OFFSET, -Math.PI / 2],
+    LEFT: [-PICKER_ARM_OFFSET, 0, Math.PI],
 };
+
+interface HighlightEntry {
+    readonly pad: THREE.Mesh;
+    readonly border: THREE.LineSegments;
+}
 
 /**
  * Renders 3D board overlays: deployable/range tile highlights, selected unit
@@ -52,6 +60,9 @@ export class OverlayRenderer {
     private readonly ghostRing: THREE.Mesh;
     private readonly pickerArms = new Map<FacingDirection, THREE.Mesh>();
     private readonly pickerCenterRing: THREE.Mesh;
+    private readonly highlightPadMaterials = new Map<TileHighlightKind, THREE.MeshBasicMaterial>();
+    private readonly highlightBorderMaterials = new Map<TileHighlightKind, THREE.LineBasicMaterial>();
+    private readonly highlightEntries = new Map<string, HighlightEntry>();
     private elapsed = 0;
 
     constructor() {
@@ -128,6 +139,28 @@ export class OverlayRenderer {
 
         this.pickerGroup.visible = false;
 
+        for (const kind of Object.keys(HIGHLIGHT_STYLES) as TileHighlightKind[]) {
+            const style = HIGHLIGHT_STYLES[kind];
+            this.highlightPadMaterials.set(
+                kind,
+                new THREE.MeshBasicMaterial({
+                    color: style.color,
+                    transparent: true,
+                    opacity: style.opacity,
+                    side: THREE.DoubleSide,
+                    depthWrite: false,
+                }),
+            );
+            this.highlightBorderMaterials.set(
+                kind,
+                new THREE.LineBasicMaterial({
+                    color: style.color,
+                    transparent: true,
+                    opacity: Math.min(1, style.opacity + 0.48),
+                }),
+            );
+        }
+
         this.group.add(
             this.highlightsGroup,
             this.linksGroup,
@@ -158,7 +191,16 @@ export class OverlayRenderer {
     }
 
     dispose(): void {
-        this.clearChildren(this.highlightsGroup);
+        for (const entry of this.highlightEntries.values()) {
+            this.highlightsGroup.remove(entry.pad, entry.border);
+        }
+        this.highlightEntries.clear();
+        for (const mat of this.highlightPadMaterials.values()) {
+            mat.dispose();
+        }
+        for (const mat of this.highlightBorderMaterials.values()) {
+            mat.dispose();
+        }
         this.clearChildren(this.linksGroup);
         this.clearChildren(this.projectilesGroup);
 
@@ -184,8 +226,6 @@ export class OverlayRenderer {
         overlay: BoardOverlay,
         tileTopHeight: (tile: TileCoord) => number,
     ): void {
-        this.clearChildren(this.highlightsGroup);
-
         const items = [...overlay.highlights];
         if (overlay.directionPicker?.direction != null) {
             const preview = overlay.directionPicker.previewRanges[overlay.directionPicker.direction];
@@ -197,33 +237,39 @@ export class OverlayRenderer {
             items.push({ position: overlay.hoveredTile, kind: "HOVER" });
         }
 
+        const activeKeys = new Set<string>();
+
         for (const item of items) {
+            const key = `${item.kind}:${item.position[0]},${item.position[1]}`;
+            if (activeKeys.has(key)) {
+                continue;
+            }
+            activeKeys.add(key);
+
             const style = HIGHLIGHT_STYLES[item.kind];
             const y = tileTopHeight(item.position) + style.lift;
 
-            const pad = new THREE.Mesh(
-                this.padGeom,
-                new THREE.MeshBasicMaterial({
-                    color: style.color,
-                    transparent: true,
-                    opacity: style.opacity,
-                    side: THREE.DoubleSide,
-                    depthWrite: false,
-                }),
-            );
-            pad.position.set(item.position[0], y, -item.position[1]);
-            this.highlightsGroup.add(pad);
+            let entry = this.highlightEntries.get(key);
+            if (entry === undefined) {
+                const pad = new THREE.Mesh(this.padGeom, this.highlightPadMaterials.get(item.kind));
+                const border = new THREE.LineSegments(
+                    this.padBorderGeom,
+                    this.highlightBorderMaterials.get(item.kind),
+                );
+                entry = { pad, border };
+                this.highlightEntries.set(key, entry);
+                this.highlightsGroup.add(pad, border);
+            }
 
-            const border = new THREE.LineSegments(
-                this.padBorderGeom,
-                new THREE.LineBasicMaterial({
-                    color: style.color,
-                    transparent: true,
-                    opacity: Math.min(1, style.opacity + 0.48),
-                }),
-            );
-            border.position.set(item.position[0], y + 0.005, -item.position[1]);
-            this.highlightsGroup.add(border);
+            entry.pad.position.set(item.position[0], y, -item.position[1]);
+            entry.border.position.set(item.position[0], y + 0.005, -item.position[1]);
+        }
+
+        for (const [key, entry] of this.highlightEntries) {
+            if (!activeKeys.has(key)) {
+                this.highlightsGroup.remove(entry.pad, entry.border);
+                this.highlightEntries.delete(key);
+            }
         }
     }
 
@@ -233,7 +279,7 @@ export class OverlayRenderer {
         surfaceHeightAt: (world: WorldCoord) => number,
     ): void {
         const selected = selectedKey === null ? undefined : units.find((u) => u.key === selectedKey);
-        if (selected === undefined) {
+        if (selected === undefined || !selected.present) {
             this.selectionRing.visible = false;
 
             return;

@@ -30,3 +30,19 @@ export function tileToThree(tile: TileCoord, y = 0): THREE.Vector3 {
 export function threeToWorld(vector: THREE.Vector3): WorldCoord {
     return [vector.x, -vector.z];
 }
+
+/**
+ * Banker's rounding (half-to-even), matching ArkBattle Core's World.toTile contract.
+ */
+export function roundToEven(value: number): number {
+    const floor = Math.floor(value);
+    const diff = value - floor;
+    if (diff < 0.5) {
+        return floor;
+    }
+    if (diff > 0.5) {
+        return floor + 1;
+    }
+
+    return floor % 2 === 0 ? floor : floor + 1;
+}

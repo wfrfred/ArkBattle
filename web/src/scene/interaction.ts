@@ -49,6 +49,7 @@ export interface BoardInteractionHandlers {
         hoveredUnitKey: string | null,
     ) => void;
     readonly onDrop?: (tile: TileCoord | null, hoveredUnitKey: string | null) => void;
+    readonly onDragCancel?: () => void;
     readonly onDirectionHover?: (direction: FacingDirection | null) => void;
     readonly onDirectionConfirm?: (direction: FacingDirection) => void;
     readonly onDirectionCancel?: () => void;

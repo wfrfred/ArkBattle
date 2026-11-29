@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { BoardMapView, MarkerView, TileCoord, TileView, WorldCoord } from "../scene/index.js";
-import { elevationTopY, HIGHLAND_Y, HOLE_Y, LOWLAND_Y } from "./space.js";
+import { elevationTopY, HIGHLAND_Y, HOLE_Y, LOWLAND_Y, roundToEven } from "./space.js";
 
 export interface BoardSurface {
     readonly group: THREE.Group;
@@ -23,9 +23,10 @@ interface TileVisual {
 
 const TILE_SIZE = 0.96;
 const CAP_SIZE = 0.88;
-const LOWLAND_THICKNESS = 0.24;
-const HIGHLAND_THICKNESS = 0.24 + (HIGHLAND_Y - LOWLAND_Y);
 const HOLE_THICKNESS = 0.14;
+const FOUNDATION_TOP_Y = HOLE_Y - HOLE_THICKNESS;
+const LOWLAND_THICKNESS = LOWLAND_Y - FOUNDATION_TOP_Y;
+const HIGHLAND_THICKNESS = HIGHLAND_Y - FOUNDATION_TOP_Y;
 
 function tileSignature(tile: TileView): string {
     return `${tile.elevation}|${tile.placement}|${tile.terrain}|${tile.allowsBlocking}|${tile.walkCost}`;
@@ -186,8 +187,8 @@ export class ProceduralBoardSurface implements BoardSurface {
     }
 
     surfaceHeightAt(world: WorldCoord): number {
-        const col = Math.round(world[0]);
-        const row = Math.round(world[1]);
+        const col = roundToEven(world[0]);
+        const row = roundToEven(world[1]);
 
         return this.tileTopHeight([col, row]);
     }
@@ -228,18 +229,21 @@ export class ProceduralBoardSurface implements BoardSurface {
         this.columns = columns;
         this.clearGroup(this.baseGroup);
 
-        const slabGeom = new THREE.BoxGeometry(columns + 0.9, 0.35, rows + 0.9);
+        const slabHeight = 0.32;
+        const slabGeom = new THREE.BoxGeometry(columns + 0.9, slabHeight, rows + 0.9);
         const slabMat = new THREE.MeshStandardMaterial({
             color: 0x0d1118,
             roughness: 0.85,
             metalness: 0.25,
         });
         const slab = new THREE.Mesh(slabGeom, slabMat);
-        slab.position.set((columns - 1) / 2, -0.42, -((rows - 1) / 2));
+        slab.position.set((columns - 1) / 2, FOUNDATION_TOP_Y - slabHeight / 2, -((rows - 1) / 2));
         slab.receiveShadow = true;
         this.baseGroup.add(slab);
 
-        const borderGeom = new THREE.EdgesGeometry(new THREE.BoxGeometry(columns + 0.92, 0.36, rows + 0.92));
+        const borderGeom = new THREE.EdgesGeometry(
+            new THREE.BoxGeometry(columns + 0.92, slabHeight + 0.01, rows + 0.92),
+        );
         const borderMat = new THREE.LineBasicMaterial({ color: 0x263245, transparent: true, opacity: 0.8 });
         const border = new THREE.LineSegments(borderGeom, borderMat);
         border.position.copy(slab.position);

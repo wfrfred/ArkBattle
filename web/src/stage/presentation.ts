@@ -108,10 +108,10 @@ export class BoardPresentation {
     ): BoardScene {
         const clampedAlpha = Math.max(0, Math.min(1, alpha));
 
-        const prevUnits = new Map<string, WorldCoord>();
+        const prevUnits = new Map<string, { readonly position: WorldCoord; readonly present: boolean }>();
 
         for (const unit of previous.units) {
-            prevUnits.set(unit.key, unit.position);
+            prevUnits.set(unit.key, { position: unit.position, present: unit.present });
         }
 
         const prevProjectiles = new Map<string, WorldCoord>();
@@ -122,8 +122,11 @@ export class BoardPresentation {
 
         const interpolatedUnitPositions = new Map<string, WorldCoord>();
         const units: UnitView[] = current.units.map((unit) => {
-            const prevPos = prevUnits.get(unit.key) ?? unit.position;
-            const position = lerpCoord(prevPos, unit.position, clampedAlpha);
+            const prev = prevUnits.get(unit.key);
+            const position =
+                prev !== undefined && prev.present && unit.present
+                    ? lerpCoord(prev.position, unit.position, clampedAlpha)
+                    : unit.position;
             interpolatedUnitPositions.set(unit.key, position);
 
             return {

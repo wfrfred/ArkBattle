@@ -137,7 +137,13 @@ export class TacticalUnitRenderer implements UnitRenderer {
             visual.bodyGroup.position.y = bob;
             visual.chevron.rotation.y = facingAngle;
 
-            const isInvisible = !unit.present || unit.statuses.includes("INVISIBLE");
+            visual.root.visible = unit.present;
+            visual.hitProxy.visible = unit.present;
+            if (!unit.present) {
+                continue;
+            }
+
+            const isInvisible = unit.statuses.includes("INVISIBLE");
             const opacity = isInvisible ? 0.42 : 1;
 
             const bodyMat = visual.bodyMesh.material as THREE.MeshStandardMaterial;
@@ -200,7 +206,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
         const proxies: THREE.Object3D[] = [];
 
         for (const visual of this.visuals.values()) {
-            proxies.push(visual.hitProxy);
+            if (visual.root.visible && visual.hitProxy.visible) {
+                proxies.push(visual.hitProxy);
+            }
         }
 
         const hits = raycaster.intersectObjects(proxies, false);

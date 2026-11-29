@@ -12,6 +12,8 @@ import { hasVitality, resolveDefense, resolveMaxHp, resolveResistance } from "@a
 import { hasOffense, resolveAttack } from "@arkbattle/core/unit/capability/offense/index.js";
 import { hasOccupancy } from "@arkbattle/core/unit/capability/occupancy/index.js";
 import { hasFacing } from "@arkbattle/core/unit/capability/facing/index.js";
+import { usedCapacity } from "@arkbattle/core/battle/blocking/index.js";
+import { isPresent } from "@arkbattle/core/unit/capability/presence/index.js";
 import { blocker } from "@arkbattle/core/unit/capability/blocking/index.js";
 import {
     BoardPresentation,
@@ -132,9 +134,13 @@ export function App() {
     const stageHostRef = useRef<HTMLDivElement | null>(null);
     const stageRef = useRef<BoardStage | null>(null);
 
-    const runnerRef = useRef<BattleRunner>(new BattleRunner(scenario.createInitialState()));
-    const presentationRef = useRef<BoardPresentation>(new BoardPresentation());
-    const lastRevisionRef = useRef<number>(runnerRef.current.timelineRevision());
+    const runner = useMemo(() => new BattleRunner(scenario.createInitialState()), [scenario]);
+    const presentation = useMemo(() => new BoardPresentation(), []);
+    const runnerRef = useRef<BattleRunner>(runner);
+    const presentationRef = useRef<BoardPresentation>(presentation);
+    runnerRef.current = runner;
+    presentationRef.current = presentation;
+    const lastRevisionRef = useRef<number>(runner.timelineRevision());
     const snapshotCacheRef = useRef<{
         prevState: BattleState;
         prevSnapshot: BoardSnapshot;
@@ -183,7 +189,11 @@ export function App() {
         const selectedKey = selectedUnitKeyRef.current;
         if (selectedKey !== null) {
             for (const unit of allUnits(battle)) {
-                if (unit.lifecycle === "ACTIVE" && unitKeyForId(unit.ref.id) === selectedKey) {
+                if (
+                    unit.lifecycle === "ACTIVE" &&
+                    isPresent(unit) &&
+                    unitKeyForId(unit.ref.id) === selectedKey
+                ) {
                     const skill = hasSkill(unit)
                         ? {
                               trigger: unit.skill.definition.activation?.trigger ?? null,
@@ -209,11 +219,7 @@ export function App() {
                         def: hasVitality(unit) ? resolveDefense(battle, unit) : null,
                         res: hasVitality(unit) ? resolveResistance(battle, unit) : null,
                         blockCurrent: blocker.hasBlocker(unit)
-                            ? unit.blocker.relations.reduce(
-                                  (sum, rel) =>
-                                      sum + (rel.blocked.get(battle)?.definition.blockable.volume ?? 0),
-                                  0,
-                              )
+                            ? usedCapacity(battle, unitRef(unit))
                             : null,
                         blockCapacity: blocker.hasBlocker(unit)
                             ? blocker.resolveCapacity(unit.definition.blocker, unit.blocker)
@@ -400,6 +406,8 @@ export function App() {
                     setDraggingCardId(null);
 
                     if (current === null || tile === null) {
+                        runnerRef.current.setTimeScale(1);
+
                         return;
                     }
 
@@ -408,6 +416,8 @@ export function App() {
                         .positions(battle, current.cardRef)
                         .some((pos) => sameTile([pos[0], pos[1]], tile));
                     if (!validNow) {
+                        runnerRef.current.setTimeScale(1);
+
                         return;
                     }
 
@@ -419,10 +429,15 @@ export function App() {
                         unitDefId: current.unitDefId,
                         label: current.label,
                         tile,
-                        direction: "RIGHT",
+                        direction: null,
                         previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
                     };
                     setPendingPickerLabel(current.label);
+                },
+                onDragCancel() {
+                    draggingCardRef.current = null;
+                    setDraggingCardId(null);
+                    runnerRef.current.setTimeScale(1);
                 },
                 onDirectionHover(direction) {
                     const pending = pendingDirectionRef.current;
@@ -436,17 +451,18 @@ export function App() {
                     const pending = pendingDirectionRef.current;
                     pendingDirectionRef.current = null;
                     setPendingPickerLabel(null);
+                    runnerRef.current.setTimeScale(1);
                     if (pending === null) {
                         return;
                     }
 
-                    runnerRef.current.enqueue({
+                    const accepted = runnerRef.current.enqueue({
                         type: "DEPLOY_UNIT",
                         ref: pending.cardRef,
                         tilePosition: [pending.tile[0], pending.tile[1]],
                         direction,
                     });
-                    if (runnerRef.current.isPaused()) {
+                    if (accepted && runnerRef.current.isPaused()) {
                         const stepped = runnerRef.current.stepOnce();
                         presentationRef.current.ingestEvents(extractSceneEvents(stepped));
                     }
@@ -458,6 +474,7 @@ export function App() {
                     pendingDirectionRef.current = null;
                     setDraggingCardId(null);
                     setPendingPickerLabel(null);
+                    runnerRef.current.setTimeScale(1);
                 },
             },
         });
@@ -537,7 +554,8 @@ export function App() {
             worldPosition: [0, 0],
         };
         setDraggingCardId(card.key);
-        stageRef.current?.beginExternalDrag(event.clientX, event.clientY);
+        runnerRef.current.setTimeScale(0.2);
+        stageRef.current?.beginExternalDrag(event.clientX, event.clientY, event.pointerId);
         syncUi();
     };
 
@@ -560,6 +578,12 @@ export function App() {
     };
 
     const handleSeek = (index: number) => {
+        draggingCardRef.current = null;
+        pendingDirectionRef.current = null;
+        setDraggingCardId(null);
+        setPendingPickerLabel(null);
+        stageRef.current?.cancelInteraction();
+        runnerRef.current.setTimeScale(1);
         runnerRef.current.seek(index);
         presentationRef.current.reset();
         lastRevisionRef.current = runnerRef.current.timelineRevision();
@@ -572,6 +596,8 @@ export function App() {
         pendingDirectionRef.current = null;
         setDraggingCardId(null);
         setPendingPickerLabel(null);
+        stageRef.current?.cancelInteraction();
+        runnerRef.current.setTimeScale(1);
         runnerRef.current.reset(scenario.createInitialState());
         runnerRef.current.setPaused(false);
         presentationRef.current.reset();
@@ -586,10 +612,13 @@ export function App() {
             return;
         }
 
-        runnerRef.current.enqueue({
+        const accepted = runnerRef.current.enqueue({
             type: "RETREAT_UNIT",
             ref: unitRef(selected.unit),
         });
+        if (!accepted) {
+            return;
+        }
         selectedUnitKeyRef.current = null;
         if (runnerRef.current.isPaused()) {
             const stepped = runnerRef.current.stepOnce();
@@ -708,7 +737,7 @@ export function App() {
 
             {pendingPickerLabel !== null && (
                 <div class="ark-banner">
-                    正在为 <strong>{pendingPickerLabel}</strong> 选择部署朝向：向目标方向移动鼠标后左键确认，右键或 Esc 取消
+                    正在为 <strong>{pendingPickerLabel}</strong> 选择部署朝向：按住向目标方向滑动松手部署（或直接点击箭头），划回中心／点击空白／Esc 取消
                 </div>
             )}
 

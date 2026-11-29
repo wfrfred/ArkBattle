@@ -24,6 +24,74 @@ const TONE_COLORS: Readonly<Record<FloatingEventView["tone"], string>> = {
     BURST: "#f43f5e",
 };
 
+const SCOPED_HUD_STYLES = `
+.ark-hud-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    font-family: "Inter", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+}
+.ark-hud-layer .ark-unit-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    will-change: transform;
+}
+.ark-hud-layer .ark-unit-badges {
+    display: flex;
+    gap: 3px;
+}
+.ark-hud-layer .ark-unit-badge {
+    padding: 1px 4px;
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(250, 204, 21, 0.7);
+    color: #fef08a;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+.ark-hud-layer .ark-unit-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #f8fafc;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+}
+.ark-hud-layer .ark-bar {
+    width: 48px;
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(15, 23, 42, 0.95);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.ark-hud-layer .ark-bar-hp { height: 5px; }
+.ark-hud-layer .ark-bar-sp { height: 3px; }
+.ark-hud-layer .ark-bar-ep { height: 3px; }
+.ark-hud-layer .ark-bar-fill {
+    height: 100%;
+    transition: width 0.05s linear;
+}
+.ark-hud-layer .ark-float-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.95),
+        0 0 8px rgba(0, 0, 0, 0.75);
+    white-space: nowrap;
+    will-change: transform, opacity;
+}
+`;
+
 /**
  * Imperative 3D-to-2D projected DOM overlay layer updated in sync with the
  * WebGL render loop, keeping overhead tiny at any display refresh rate.
@@ -38,14 +106,13 @@ export class HudLayer {
     constructor(host: HTMLElement) {
         this.container = document.createElement("div");
         this.container.className = "ark-hud-layer";
-        this.container.style.position = "absolute";
-        this.container.style.inset = "0";
-        this.container.style.pointerEvents = "none";
-        this.container.style.overflow = "hidden";
+
+        const style = document.createElement("style");
+        style.textContent = SCOPED_HUD_STYLES;
 
         this.unitLayer = document.createElement("div");
         this.floatLayer = document.createElement("div");
-        this.container.append(this.unitLayer, this.floatLayer);
+        this.container.append(style, this.unitLayer, this.floatLayer);
         host.append(this.container);
     }
 
@@ -61,6 +128,10 @@ export class HudLayer {
         const activeUnitKeys = new Set<string>();
 
         for (const unit of units) {
+            if (!unit.present) {
+                continue;
+            }
+
             activeUnitKeys.add(unit.key);
             let nodes = this.unitNodes.get(unit.key);
             if (nodes === undefined) {

@@ -22,6 +22,7 @@ export interface BoardStageOptions {
  */
 export class BoardStage {
     private readonly container: HTMLElement;
+    private readonly root: HTMLDivElement;
     private readonly renderer: THREE.WebGLRenderer;
     private readonly threeScene: THREE.Scene;
     private readonly camera: BoardCamera;
@@ -39,7 +40,14 @@ export class BoardStage {
 
     constructor(options: BoardStageOptions) {
         this.container = options.container;
-        this.container.style.position = "relative";
+        this.root = document.createElement("div");
+        this.root.className = "ark-board-stage";
+        this.root.style.position = "relative";
+        this.root.style.width = "100%";
+        this.root.style.height = "100%";
+        this.root.style.overflow = "hidden";
+        this.root.style.touchAction = "none";
+        this.container.append(this.root);
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -50,7 +58,7 @@ export class BoardStage {
         this.renderer.domElement.style.display = "block";
         this.renderer.domElement.style.width = "100%";
         this.renderer.domElement.style.height = "100%";
-        this.container.append(this.renderer.domElement);
+        this.root.append(this.renderer.domElement);
 
         this.threeScene = new THREE.Scene();
         this.threeScene.background = new THREE.Color(0x0b1019);
@@ -64,7 +72,7 @@ export class BoardStage {
 
         this.setupLighting();
 
-        this.hudLayer = new HudLayer(this.container);
+        this.hudLayer = new HudLayer(this.root);
         this.pointer = new PointerController(
             this.renderer.domElement,
             this.camera,
@@ -76,7 +84,7 @@ export class BoardStage {
         this.resizeObserver = new ResizeObserver(() => {
             this.updateViewport();
         });
-        this.resizeObserver.observe(this.container);
+        this.resizeObserver.observe(this.root);
         this.updateViewport();
     }
 
@@ -84,8 +92,12 @@ export class BoardStage {
         this.pointer.setHandlers(handlers);
     }
 
-    beginExternalDrag(clientX: number, clientY: number): void {
-        this.pointer.beginExternalDrag(clientX, clientY);
+    beginExternalDrag(clientX: number, clientY: number, pointerId?: number): void {
+        this.pointer.beginExternalDrag(clientX, clientY, pointerId);
+    }
+
+    cancelInteraction(): void {
+        this.pointer.cancel();
     }
 
     projectWorldToScreen(world: WorldCoord, yOffset = 0.6): { readonly x: number; readonly y: number; readonly visible: boolean } {
@@ -141,6 +153,7 @@ export class BoardStage {
         this.surface.dispose();
         this.renderer.dispose();
         this.renderer.domElement.remove();
+        this.root.remove();
     }
 
     private setupLighting(): void {
@@ -166,7 +179,7 @@ export class BoardStage {
     }
 
     private updateViewport(): void {
-        const rect = this.container.getBoundingClientRect();
+        const rect = this.root.getBoundingClientRect();
         this.width = Math.max(1, Math.floor(rect.width));
         this.height = Math.max(1, Math.floor(rect.height));
         this.renderer.setSize(this.width, this.height, false);
