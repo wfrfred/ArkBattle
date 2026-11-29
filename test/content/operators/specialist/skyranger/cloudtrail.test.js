@@ -1,0 +1,137 @@
+// Contract: [operator content](../../../../../docs/architecture/content.md).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadTables } from "../../../../../dist/data/load.js";
+import { create } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/unit.js";
+import { resolve } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/parameters.js";
+import { step } from "../../../../../dist/core/battle/index.js";
+import { forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
+import { liftoff } from "../../../../../dist/core/effects/liftoff.js";
+import { sluggish, stun } from "../../../../../dist/core/effects/control.js";
+import { Hooks } from "../../../../../dist/core/hook.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
+import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
+import { battle } from "../../../../helpers/battle.js";
+import { spawn } from "../../../../helpers/unit.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
+import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
+
+const tables = await loadTables();
+const config = { elite: 2, level: 70, potential: 5, trust: 100, module: null, skillIndex: 1, skillLevel: 10 };
+function cloud(state = battle(), override = {}) {
+    const parameters = resolve({ ...config, ...override }, tables);
+    return { parameters, ...spawn(state, create(parameters), [2,1], {
+        occupancy: { tile: [2,1], direction: "RIGHT" }, facing: { direction: "RIGHT" },
+    }) };
+}
+function enemy(state, position, layer = "GROUND", taunt = 0) {
+    return spawn(state, {
+        id: "enemy", hooks: Hooks.empty(), classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
+        targetable: { category: "DEFAULT", taunt: attribute(taunt, -2, 2), restrictions: [] },
+        layer: { type: layer }, blockable: { volume: 1, restrictions: [] },
+        vitality: vitality(20000), hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
+    }, position);
+}
+function advance(state, ticks) {
+    for (let i=0; i<ticks; i++) state = step(state, []);
+    return state;
+}
+function until(state, predicate, max = 100) {
+    for (let i=0; i<max; i++) {
+        state = step(state, []);
+        if (predicate(state)) return state;
+    }
+    assert.fail("expected result within " + max + " ticks");
+}
+function hasEffect(state, unit, definition) {
+    return forHost(state, unit).some(effect => effect.lifecycle === "ACTIVE" && effect.definition === definition);
+}
+
+test("Cloudtrail resolves both skills and the ground/air talent upgrades", () => {
+    const base = resolve(config, tables);
+    assert.equal(base.airScale, 1.12);
+    assert.equal(base.groundDefense, 0.12);
+    assert.deepEqual([base.skill.groundLimit, base.skill.totalLimit, base.skill.sluggishTicks], [2,3,45]);
+    const one = resolve({ ...config, elite: 0, level: 45, skillIndex: 0, skillLevel: 4 }, tables);
+    assert.equal(one.airScale, 1);
+    assert.equal(one.groundDefense, 0);
+    assert.equal(one.skill.type, "S1");
+    assert.throws(() => resolve({ ...config, elite: 0, level: 45, skillLevel: 1 }, tables), /locked/);
+});
+
+test("S1 starts the passive liftoff and physical-only dodge; liftoff survives landing animation", () => {
+    const host = cloud(battle(), { skillIndex: 0 });
+    let state = host.state;
+    const live = () => host.ref.get(state);
+    assert.equal(live().skill.activation.lifecycle, "ACTIVE");
+    assert.equal(live().blocker.rule.layers[0], "AIR");
+    assert.equal(live().layer.type, "GROUND");
+    assert.equal(resolveDefense(state, live()), host.parameters.attributes.defense);
+    assert.ok(hasEffect(state, host.ref, liftoff));
+    const attacker = enemy(state, [4, 1], "AIR");
+    state = attacker.state;
+    // An Arts hit does not consume the S1 physical dodge draw.
+    const rng = state.execution.rngState;
+    state = damage(state, { source: attacker.ref, target: host.ref, parameters: damageParameters(10, "ARTS") }).state;
+    assert.equal(state.execution.rngState, rng);
+    state = damage(state, { source: attacker.ref, target: host.ref, parameters: damageParameters(10) }).state;
+    assert.notEqual(state.execution.rngState, rng);
+    state = advance(state, 31);
+    assert.equal(live().skill.state.phase, "FLIGHT");
+
+    state = skill.finish(state, skill.ref(live().skill.activation));
+    assert.ok(hasEffect(state, host.ref, liftoff));
+    assert.equal(live().skill.state.phase, "LANDING");
+    assert.ok(!forHost(state, host.ref).some(effect => effect.definition.id === "protection/dodge"));
+    state = until(state, current => !hasEffect(current, host.ref, liftoff));
+    assert.equal(live().blocker.rule.layers[0], "GROUND");
+    assert.ok(Math.abs(resolveDefense(state, live()) - host.parameters.attributes.defense * 1.12) < 1e-6);
+});
+
+test("S2 attacks at most two ground targets and three total and slows only airborne targets", () => {
+    const host = cloud();
+    let state = host.state;
+    const ground = [], airborne = [];
+    for (let i=0; i<3; i++) {
+        const target = enemy(state, [4, 1], "GROUND", 2);
+        state = target.state; ground.push(target.ref);
+    }
+    for (let i=0; i<2; i++) {
+        const target = enemy(state, [4, 1], "AIR", 0);
+        state = target.state; airborne.push(target.ref);
+    }
+    const baseline = resolveAttack(state, host.ref.get(state));
+    state = skill.modify(state, host.ref, 100, false).state;
+    state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    assert.equal(host.ref.get(state).blocker.rule.layers[0], "AIR");
+    state = until(state, current => current.events.some(e => e.type === "DAMAGE"));
+    const changed = refs => refs.filter(ref => ref.get(state).vitality.health.hp < 20000);
+    assert.equal(changed(ground).length, 2);
+    assert.equal(changed(airborne).length, 1);
+    assert.ok(!ground.some(ref => hasEffect(state, ref, sluggish)));
+    assert.ok(hasEffect(state, changed(airborne)[0], sluggish));
+    for (const ref of [...changed(ground), ...changed(airborne)]) {
+        assert.ok(Math.abs((20000 - ref.get(state).vitality.health.hp) - baseline * 1.9 * 1.12) < 1e-5);
+    }
+});
+
+test("Interruption of an active takeoff/landing invokes its mode completion without finishing the skill early", () => {
+    const host = cloud(battle(), { skillIndex: 0 });
+    let state = step(host.state, []);
+    assert.ok(host.ref.get(state).action.actions.get("takeoff").execution);
+    const options = { source: null, scopes: [], enabled: true, expiration: { type: "INFINITE" } };
+    const stunned = install(state, host.ref, stun, options);
+    state = stunned.state;
+    assert.equal(host.ref.get(state).skill.state.phase, "FLIGHT");
+    assert.ok(host.ref.get(state).skill.activation);
+    assert.ok(hasEffect(state, host.ref, liftoff));
+    state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
+    assert.equal(host.ref.get(state).skill.state.phase, "LANDING");
+    state = removeEffect(state, stunned.value);
+    state = step(state, []);
+    assert.ok(host.ref.get(state).action.actions.get("landing").execution);
+    state = install(state, host.ref, stun, options).state;
+    assert.equal(host.ref.get(state).skill.state.phase, "GROUND");
+    assert.ok(!hasEffect(state, host.ref, liftoff));
+});

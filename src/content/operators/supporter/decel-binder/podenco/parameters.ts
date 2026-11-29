@@ -1,0 +1,65 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
+import type { Tables } from "../../../../../data/tables.js";
+import type { Configuration, SkillSelection } from "../../../configuration.js";
+import { resolveStandard, value } from "../../../standard.js";
+
+export const operatorId = "char_258_podego";
+
+export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
+    const { attributes, groupTags, range, talents, trait, skill } = resolveStandard(
+        operatorId,
+        configuration,
+        tables,
+        ["uniequip_002_podego"],
+    );
+    const gardener = talents.find((talent) => talent.key === "1");
+    const recovery = talents.find((talent) => talent.key === "10");
+    const base = {
+        attributes,
+        groupTags,
+        range,
+        slowTicks: secondsToTicks(value(trait, "sluggish")),
+        gardener:
+            gardener === undefined
+                ? null
+                : {
+                      attack: value(gardener.blackboard, "atk"),
+                      speed: gardener.blackboard.some((entry) => entry.key === "attack_speed")
+                          ? value(gardener.blackboard, "attack_speed")
+                          : 0,
+                  },
+        recoverySpeed:
+            recovery === undefined ? 0 : value(recovery.blackboard, "sp_recovery_per_sec"),
+    };
+    const { id, level } = skill;
+    const common = { id, sp: level.sp, cost: level.cost, trigger: level.trigger };
+
+    switch (id) {
+        case "skchr_podego_1":
+            return {
+                ...base,
+                skill: {
+                    ...common,
+                    type: "S1" as const,
+                    attackBonus: value(level.blackboard, "atk"),
+                    durationTicks: secondsToTicks(level.duration),
+                },
+            };
+
+        case "skchr_podego_2":
+            return {
+                ...base,
+                skill: {
+                    ...common,
+                    type: "S2" as const,
+                    durationTicks: secondsToTicks(value(level.blackboard, "projectile_delay_time")),
+                    attackScale: value(level.blackboard, "atk_scale"),
+                },
+            };
+
+        default:
+            throw new TypeError(`unsupported Podenco skill ${id}`);
+    }
+}
+
+export type Parameters = ReturnType<typeof resolve>;
