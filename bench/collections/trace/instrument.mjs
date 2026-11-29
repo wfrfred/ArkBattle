@@ -147,7 +147,7 @@ export function cloneTrackedMap(source) {
     return map;
 }
 
-// This is a baseline-specific instrumentation manifest. Unexpected source
+// This is an implementation-specific instrumentation manifest. Unexpected source
 // changes fail instead of silently recording an incomplete collection trace.
 const transforms = new Map(
     [
@@ -159,7 +159,17 @@ const transforms = new Map(
                 ["projectiles: Store.empty()", 'projectiles: Store.empty("Projectile")', 1],
             ],
         ],
-        ["battle/state.js", [["effects: Store.empty()", 'effects: Store.empty("Effect")', 1]]],
+        [
+            "effect/effects.js",
+            [
+                [
+                    "new Effects(Store.empty(), new Map())",
+                    'new Effects(Store.empty("Effect"), newTrackedMap("EffectHost"))',
+                    1,
+                ],
+                ["new Map(this.#hosts)", "cloneTrackedMap(this.#hosts)", 2],
+            ],
+        ],
         [
             "battle/deployment/deck/deck.js",
             [["cards: Store.empty()", 'cards: Store.empty("Card")', 1]],

@@ -107,3 +107,20 @@ test("primitive key metadata precedes its first key usage, including an existing
     ]);
     assert.equal(summary.phases.setup.Occupancy.removals, 1);
 });
+
+test("null is a primitive host key, distinct from an absent value", () => {
+    const { rows } = capture((recorder) => {
+        const empty = recorder.create("EffectHost");
+        const refs = [{}];
+        const next = recorder.set("EffectHost", empty, null, refs, true, 1, "draft");
+        recorder.get("EffectHost", next, null, refs);
+        recorder.get("EffectHost", empty, null, undefined);
+    });
+    assert.deepEqual(rows, [
+        ["CREATE", "EffectHost", 1, 0],
+        ["KEY", 1, null],
+        ["SET", "EffectHost", 1, 2, 1, 2, "draft"],
+        ["GET", "EffectHost", 2, 1, 2],
+        ["GET", "EffectHost", 1, 1, 0],
+    ]);
+});

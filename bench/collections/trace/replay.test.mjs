@@ -85,3 +85,26 @@ test("reject raw draft writes whose prior version is still observed", async (t) 
         /previous version remains observable/,
     );
 });
+
+test("preserve null host keys and their iteration hashes", async (t) => {
+    const path = traceFile(t, [
+        ["CREATE", "EffectHost", 1, 0],
+        ["START", 0],
+        ["KEY", 1, null],
+        ["CLONE", "EffectHost", 1, 2, 0],
+        ["SET", "EffectHost", 2, 3, 1, 10, "draft"],
+        ["GET", "EffectHost", 3, 1, 10],
+        ["OPEN", "EffectHost", 3, 1, "entries", 1],
+        ["NEXT", "EffectHost", 1, 1, true, hash(1, 10)],
+        ["CLONE", "EffectHost", 3, 4, 1],
+        ["DELETE", "EffectHost", 4, 5, 1, "draft"],
+        ["GET", "EffectHost", 3, 1, 10],
+        ["HAS", "EffectHost", 5, 1, false],
+        ["TICK", 1],
+    ]);
+    const trace = await readTrace(path);
+    assert.equal(trace.tokens[1], null);
+    for (const candidate of [...candidates, smallArrayCandidate]) {
+        assert.equal(replayTape(trace.tapes.get("EffectHost"), trace, candidate, 1).verified, true);
+    }
+});

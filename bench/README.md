@@ -4,6 +4,8 @@
 
 初始测量见[性能基线](baseline.md)。
 
+第一项算法优化见[Effect 宿主索引对照](effect-host-index.md)。
+
 底层集合的独立选型实验见[持久化集合](collections/README.md)。
 
 ```sh

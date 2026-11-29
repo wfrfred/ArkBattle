@@ -1,15 +1,15 @@
 # 真实集合操作轨迹
 
-从未替换集合的 baseline Core 录制实际操作，再按集合职责独立重放候选。录制不是 CPU 性能测量；不用带 instrumentation 的墙钟时间评价 Core。工具只在本地 Node 进程中对编译后模块的装配点和集合接口做插桩，不改写 `src/` 或 `dist/` 文件，也不参与生产构建。
+从当前 Core 录制实际操作，再按集合职责独立重放候选；可以和基线作对照。录制不是 CPU 性能测量；不用带 instrumentation 的墙钟时间评价 Core。工具只在本地 Node 进程中对编译后模块的装配点和集合接口做插桩，不改写 `src/` 或 `dist/` 文件，也不参与生产构建。插桩清单对应当前源码的集合布局，未匹配则明确报错；早先录制的 baseline 轨迹仍可用于重放。
 
 初次完整录制的分布与重放结果见[实战集合操作分布](results.md)。
 
 ## 范围
 
-- Unit、Occupancy、Lifetime：现有原生 Map 的业务访问及显式复制边界。
+- Unit、Occupancy、Lifetime、EffectHost：现有原生 Map 的业务访问及显式复制边界。EffectHost 是 Effect 领域的宿主索引，索引值（有序 Ref 数组）作为不透明值记录；数组内部访问不在 Map 重放范围内，按索引取得实例的读取记录在 Effect Store 中。
 - Effect、Projectile、Action、Card：现有 Store 的公共操作。Card 顺带记录，不与 Action 等小集合合并统计。
 - 记录初始构造，以便完整重建初始版本；`START` 之后才是战斗计时段。外部命令选择、状态摘要等基准驱动查询不计入 Core 轨迹。
-- 对象键与值记录不透明身份 token。相同公开 ID 的不同 Ref 仍是不同键。Occupancy 的数字坐标键在重放时保持数字类型。
+- 对象键与值记录不透明身份 token。相同公开 ID 的不同 Ref 仍是不同键。Occupancy 的数字坐标键、EffectHost 的 null 无宿主键在重放时保持原始类型。
 
 Core 的 `new Map(old)` 复制存储是实现开销而非业务迭代。录制单独保存 `CLONE`，原生 Map 重放按每次真实复制执行，后续同一草稿上的写入直接修改副本；持久化候选可以直接共享旧版本，并逐项产生新版本。这样不会把 baseline 的底层复制再作为候选必须执行的全量扫描。
 
@@ -29,7 +29,7 @@ Core 的 `new Map(old)` 复制存储是实现开销而非业务迭代。录制�
 | `OPEN` | kind, version, iteratorId, keys/values/entries, size |
 | `NEXT` | kind, iteratorId, 实际产出数, 是否耗尽, 产出摘要 |
 | `BREAK` | kind, iteratorId |
-| `KEY` | token, 原始数字或字符串键 |
+| `KEY` | token, 原始数字、字符串或 null 键 |
 | `START` / `TICK` | tick |
 
 迭代器在开始消费时绑定集合版本。连续且无其他操作穿插的 `next()` 可以压缩为一条 `NEXT`；遇到任意其他集合操作就断开压缩。`find`、`some` 的早停只记录实际读取元素，最后 `done` 检查及早停也独立表达。因此不能只将全量 `ITERATE(version,count)` 追加在一次查询的前面或后面，否则会丢失迭代期间的同步重入顺序。

@@ -1,7 +1,6 @@
 import type { State as BattlefieldState } from "../battlefield/state.js";
-import type { Effect, Id as EffectId } from "../effect/effect.js";
-import { Store } from "../common/collection/store.js";
-import type { Ref } from "../common/ref.js";
+import type { Id as EffectId } from "../effect/effect.js";
+import { Effects } from "../effect/effects.js";
 import { replaceIn } from "../common/object.js";
 import {
     initialize as initializeLifetime,
@@ -75,7 +74,7 @@ export type Event =
 export interface State {
     readonly definition: Definition;
     readonly battlefield: BattlefieldState;
-    readonly effects: Store<Ref<Effect>, Effect>;
+    readonly effects: Effects;
     readonly tick: number;
     readonly execution: BattleExecutionState;
     readonly deployment: DeploymentState;
@@ -105,7 +104,7 @@ export function createBattleState(
     return {
         definition,
         battlefield,
-        effects: Store.empty<Ref<Effect>, Effect>(),
+        effects: Effects.empty(),
         tick,
         execution,
         deployment,

@@ -17,7 +17,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 `core/effect/` 提供通用实例、查询、安装与生命周期；`core/effects/` 提供标准规则成品；`content/` 提供具体角色的程序及标准成品的使用方式。
 
-`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`query.ts` 负责实例、同组成员、竞争结果与有效层数查询。`operations.ts` 负责安装、启停、层数与时间的业务提交、生命周期结束及 Tick 推进。
+`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`query.ts` 负责实例、同组成员、竞争结果与有效层数查询。`operations.ts` 负责安装、启停、层数与时间的业务提交、生命周期结束及 Tick 推进。
 
 `BattleState.effects` 统一保存全部 Effect 实例。有宿主时通过宿主 Ref 查询，Unit.hooks 继续保存本地 Hook 登记；属性与限制贡献归对应 Capability。Effect 不解释 HP／EP 的结算流程，完整资源协议由 [Resource](resource.md) 说明。
 
@@ -35,11 +35,11 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 ### 存储与查询
 
-`BattleState.effects` 使用通用 `Store<Ref<Effect>, Effect>`，以 Ref 为键全局保存完整实例。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
+`BattleState.effects` 使用领域集合 `Effects`，内部的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引按 `HostRef → readonly Ref<Effect>[]` 保存同宿主的登记顺序，包含 `null` 无宿主空间。索引只记录身份，不复制实例，也不是 Unit 的能力状态。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
 
 `all(battle)` 按登记顺序枚举，`forHost(battle, host)` 读取指定宿主的实例，`host = null` 读取无宿主实例。已知精确 Ref 时直接调用 `reference.get(battle)`；已知 Definition 时使用 `effects.get(battle, reference, definition)` 按 Definition 对象身份恢复对应的 `Effect<S, H>` 或 `StackEffect<S, H>`，不额外恢复任意 Self 子类型。重新生效或修改 state 沿用同一个 Ref。
 
-Effect 的内部写回与注销直接使用 Store 的 `replace`、`remove`，遵守通用 Store 契约。旧版本保持可读。内容使用领域操作，不直接替换完整实例。
+`Effects.add` 与 `remove` 同步维护实例和宿主成员关系，安装时登记并保留到最终注销（包含 INSTALLING／INACTIVE／ENDING）；成员清空时移除对应宿主项。`replace` 仅替换完整实例，复用不变的宿主索引。`forHost` 按索引顺序读取同一输入版本的 Store，保留惰性查询及历史版本隔离；不读取后来版本的实例。内容使用领域操作，不直接替换完整实例。
 
 ## 3. 生命周期约束
 

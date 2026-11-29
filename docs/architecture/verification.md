@@ -70,6 +70,7 @@
 | [Skill · 4. Restriction、程序与 Hook](skill.md#4-restriction程序与-hook) | [只受理声明且当前获准的主动处理器，受理可保留当前激活，内部结束独立](../../test/core/skill.test.js#L365) |
 | [Skill · 5. 发动与完整结束](skill.md#5-发动与完整结束) | [拒绝不初始化不支付，支付与激活先发布，在启动通知导致暂时消失时仍可 onStart，结束只清原轮并在清槽后通知](../../test/core/skill.test.js#L19)<br>[支付通知中同步结束会保留已经支付的费用，继续旧 onStart 受重新读取后的激活资格约束](../../test/core/skill.test.js#L326)<br>[当前发动资格复用实际发动的前置判定，尊重限制身份与 accepts，重复查询不初始化、不支付或输出；宿主离场、未配置／无 SP／PASSIVE 状态遵循同一规则](../../test/core/skill.test.js#L184) · [生命周期与 SP 边界](../../test/core/skill.test.js#L274) |
 | [Effect · 3. 生命周期约束](effect.md#3-生命周期约束)、[Effect · 5. 回调与同步操作](effect.md#5-回调与同步操作) | [无宿主程序与 Card 效果采用共同的安装、启停、推进和依赖结束；同组在不同宿主间独立，依赖先于根结束。](../../test/core/effect.test.js#L79) |
+| [Effect · 存储与查询](effect.md#存储与查询) | [宿主成员按 Ref 身份及登记顺序查询，历史 Query 保留旧实例与成员；安装及结束中的实例保持索引可见，重入安装不受旧实例注销影响。](../../test/core/effect.test.js#L750)<br>[非 Unit 宿主、依赖及最终注销](../../test/core/effect.test.js#L809) |
 | [Effect · 4. 生效状态与覆写](effect.md#4-生效状态与覆写) | [DEFAULT 保留已安装的候选，优先级及同级顺序决定参与，停用胜出者仍压制候补，移除后才切换](../../test/core/effect.test.js#L245) |
 | [Effect · 独立生效资格](effect.md#4-生效状态与覆写) | [canEnable 保留启用意图、时长与 DEFAULT 竞争，协调时正确撤销和恢复输出](../../test/core/effect.test.js#L20) |
 | [Effect · 重复施加与叠层](effect.md#重复施加与叠层) | [EXTEND 更新剩余量，EXTEND_TIME 累加总量与余量、已过期 DEADLINE 从当前 Tick 开始增加时间，合并不运行初始化，保留旧身份、内容及依赖关系，拒绝不兼容的政策](../../test/core/effect.test.js#L395)<br>[STACK 区分层数和有效层数，满层续时、手动消耗和到期衰减各自结算，停用保存层数但不输出；DECAY 安装和时间写回拒绝绝对期限](../../test/core/effect.test.js#L480) |

@@ -239,7 +239,7 @@ function runTape(tape, trace, candidate, verify) {
     const tokenOf = (value) =>
         value === undefined
             ? 0
-            : typeof value === "object"
+            : value !== null && typeof value === "object"
               ? value.token
               : primitiveTokens.get(value);
 

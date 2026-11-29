@@ -100,7 +100,7 @@ export function install(
         ...(group?.type === "STACK" ? { stackCount: 1 } : {}),
     };
     battle = replaceIn(battle, ["execution", "nextEffectId"], id + 1);
-    battle = replaceIn(battle, ["effects"], battle.effects.add(reference, instance));
+    battle = replaceIn(battle, ["effects"], battle.effects.add(instance));
     battle = register(battle, reference, host === null ? scopes : [host, ...scopes]);
     battle = (definition as Definition).onInstall?.(battle, instance) ?? battle;
 
@@ -251,7 +251,7 @@ export function advance(battle: BattleState): BattleState {
 }
 
 function replaceEffect(battle: BattleState, self: Effect): BattleState {
-    return replaceIn(battle, ["effects"], battle.effects.replace(effectRef(self), self));
+    return replaceIn(battle, ["effects"], battle.effects.replace(self));
 }
 
 function updateStack(battle: BattleState, previous: StackEffect, next: StackEffect): BattleState {

@@ -65,6 +65,8 @@ test("baseline wrapper keeps query versions, consumed iteration and raw clones f
         const { Store } = await import("../../../dist/core/common/collection/store.js");
         const { battleScenarios } = await import("../../scenarios/battle.mjs");
         const { step } = await import("../../../dist/core/battle/index.js");
+        const effects = await import("../../../dist/core/effect/index.js");
+        const { effectInitial } = await import("../../../test/helpers/effect.js");
         instrument.assertCoverage();
         recorder.events.length = 0;
 
@@ -132,12 +134,63 @@ test("baseline wrapper keeps query versions, consumed iteration and raw clones f
         let state = initialBattle;
         for (let i = 0; i < 15; i++) state = step(state, commands(state));
         assert.equal(state.tick, 15);
-        for (const kind of ["Unit", "Occupancy", "Lifetime", "Effect", "Projectile", "Card"]) {
+        for (const kind of [
+            "Unit",
+            "Occupancy",
+            "Lifetime",
+            "Effect",
+            "EffectHost",
+            "Projectile",
+            "Card",
+        ]) {
             assert.ok(
                 recorder.events.some(([type, name]) => type === "CREATE" && name === kind),
                 kind,
             );
         }
+
+        const definition = { id: "trace-effect", group: null, initialize: () => ({}) };
+        const parent = effects.install(state, null, definition, effectInitial);
+        const child = effects.install(parent.state, parent.value, definition, effectInitial);
+        assert.ok(
+            recorder.events.some(
+                ([type, name, , , key]) => type === "SET" && name === "EffectHost" && key === null,
+            ),
+        );
+
+        const queryStart = recorder.events.length;
+        assert.deepEqual(
+            effects
+                .forHost(child.state, parent.value)
+                .toArray()
+                .map((effect) => effect.ref),
+            [child.value],
+        );
+        const queryRows = recorder.events.slice(queryStart);
+        assert.ok(
+            queryRows.some(
+                ([type, name, , key]) =>
+                    type === "GET" && name === "EffectHost" && key === parent.value,
+            ),
+        );
+        assert.ok(
+            queryRows.some(
+                ([type, name, , key]) => type === "GET" && name === "Effect" && key === child.value,
+            ),
+        );
+        assert.ok(!queryRows.some(([type, name]) => type === "OPEN" && name === "Effect"));
+
+        const removeStart = recorder.events.length;
+        state = effects.remove(child.state, child.value);
+        assert.ok(
+            recorder.events
+                .slice(removeStart)
+                .some(
+                    ([type, name, , , key]) =>
+                        type === "DELETE" && name === "EffectHost" && key === parent.value,
+                ),
+        );
+        assert.deepEqual(effects.forHost(state, parent.value).toArray(), []);
     } finally {
         instrument.restore();
     }

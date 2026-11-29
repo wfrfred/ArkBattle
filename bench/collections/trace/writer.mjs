@@ -90,7 +90,7 @@ export class TraceRecorder {
     #key(key) {
         const token = this.#token(key);
         if (
-            (typeof key === "number" || typeof key === "string") &&
+            (key === null || typeof key === "number" || typeof key === "string") &&
             !this.#primitiveKeys.has(token)
         ) {
             if (typeof key === "number" && !Number.isFinite(key)) {

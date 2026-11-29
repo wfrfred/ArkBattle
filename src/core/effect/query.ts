@@ -30,7 +30,7 @@ export function all(battle: BattleState): Query<Effect> {
 }
 
 export function forHost(battle: BattleState, host: Ref<Lifetime> | null): Query<Effect> {
-    return all(battle).filter((effect) => effect.ref.host === host);
+    return battle.effects.forHost(host);
 }
 
 export function forGroup(

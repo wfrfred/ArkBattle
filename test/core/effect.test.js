@@ -746,3 +746,108 @@ test("source grouping follows persistent Cards across redeployment and keeps Car
     assert.notEqual(unitSource.value, null);
     assert.equal(lateInstall.value.get(unitSource.state).source, firstSource);
 });
+
+test("host queries preserve interleaved registration order and captured battle versions", () => {
+    let state = battle([
+        { hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] },
+        { hooks: Hooks.empty(), initial: {}, definition: operator, position: [2, 1] },
+    ]);
+    const first = units.ref(get(state, 0));
+    const second = units.ref(get(state, 1));
+    const definition = { id: "indexed", group: null, initialize: () => ({ value: 0 }) };
+    const references = [];
+    for (const host of [first, null, second, first, null]) {
+        const installed = effects.install(state, host, definition, effectInitial);
+        state = installed.state;
+        references.push(installed.value);
+    }
+    const initial = state;
+    const [a1, global1, b1, a2, global2] = references;
+    const captured = effects.forHost(initial, first);
+    const ids = query => query.map(effect => effect.id).toArray();
+    assert.deepEqual(ids(effects.all(initial)), [0, 1, 2, 3, 4]);
+    assert.deepEqual(ids(captured), [0, 3]);
+    assert.deepEqual(ids(effects.forHost(initial, second)), [2]);
+    assert.deepEqual(ids(effects.forHost(initial, null)), [1, 4]);
+    const other = units.ref(get(battle([
+        { hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] },
+    ]), 0));
+    assert.equal(other.id, first.id);
+    assert.notEqual(other, first);
+    assert.deepEqual(ids(effects.forHost(initial, other)), []);
+
+    state = effects.setState(state, a1, { value: 1 });
+    state = effects.setEnabled(state, a2, false);
+    // Membership is independent of participation, and replacing an effect
+    // does not change its registration position.
+    assert.deepEqual(ids(effects.forHost(state, first)), [0, 3]);
+    assert.equal(effects.forHost(state, first).find(effect => effect.ref === a1), a1.get(state));
+    assert.equal(effects.forHost(state, first).find(effect => effect.ref === a2).lifecycle, "INACTIVE");
+
+    state = effects.remove(state, b1);
+    assert.deepEqual(ids(effects.forHost(state, second)), []);
+    const b2 = effects.install(state, second, definition, effectInitial);
+    state = effects.remove(b2.state, a2);
+    const a3 = effects.install(state, first, definition, effectInitial);
+    state = a3.state;
+    assert.deepEqual(ids(effects.all(state)), [0, 1, 4, 5, 6]);
+    assert.deepEqual(ids(effects.forHost(state, first)), [0, 6]);
+    assert.deepEqual(ids(effects.forHost(state, second)), [5]);
+    assert.deepEqual(ids(effects.forHost(state, null)), [1, 4]);
+    assert.equal(global1.get(state), global1.get(initial));
+    assert.equal(global2.get(state), global2.get(initial));
+
+    // Materializing the same lazy query again must still read the earlier
+    // instance objects, including the subsequently removed effect.
+    assert.deepEqual(captured.map(effect => [effect.id, effect.state.value, effect.lifecycle]).toArray(), [
+        [0, 0, "ACTIVE"], [3, 0, "ACTIVE"],
+    ]);
+    assert.ok(b1.get(initial));
+    assert.deepEqual(ids(effects.forHost(initial, second)), [2]);
+});
+
+test("host membership includes installing and ending effects until final removal", () => {
+    const initial = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
+    const owner = units.ref(get(initial, 0));
+    const plain = { id: "plain", group: null, initialize: () => ({}) };
+    const stable = effects.install(initial, owner, plain, effectInitial);
+    const members = (state, host) => effects.forHost(state, host).map(effect => [effect.id, effect.lifecycle]).toArray();
+    let replacement;
+    const ending = effects.install(stable.state, owner, {
+        ...plain,
+        id: "replacing",
+        onInstall(state, self) {
+            assert.deepEqual(members(state, owner), [[0, "ACTIVE"], [1, "INSTALLING"]]);
+            assert.equal(effects.forHost(state, owner).find(effect => effect.ref === self.ref), self);
+            return state;
+        },
+        onEnd(state, self) {
+            assert.deepEqual(members(state, owner), [[0, "ACTIVE"], [1, "ENDING"]]);
+            assert.equal(effects.forHost(state, owner).find(effect => effect.ref === self.ref), self);
+            assert.deepEqual(members(state, self.ref), []);
+            replacement = effects.install(state, owner, plain, effectInitial);
+            assert.deepEqual(members(replacement.state, owner), [[0, "ACTIVE"], [1, "ENDING"], [3, "ACTIVE"]]);
+            return replacement.state;
+        },
+    }, effectInitial);
+    const dependent = effects.install(ending.state, ending.value, {
+        ...plain,
+        id: "nested",
+        onEnd(state, self) {
+            assert.deepEqual(members(state, ending.value), [[2, "ENDING"]]);
+            assert.equal(self.ref.get(state), self);
+            assert.equal(ending.value.get(state).lifecycle, "ENDING");
+            return state;
+        },
+    }, effectInitial);
+    const captured = effects.forHost(dependent.state, ending.value);
+    assert.deepEqual(members(dependent.state, ending.value), [[2, "ACTIVE"]]);
+
+    const state = effects.remove(dependent.state, ending.value);
+    assert.deepEqual(members(state, owner), [[0, "ACTIVE"], [3, "ACTIVE"]]);
+    assert.equal(effects.forHost(state, owner).find(effect => effect.ref === replacement.value), replacement.value.get(state));
+    assert.deepEqual(members(state, ending.value), []);
+    assert.equal(ending.value.get(state), undefined);
+    assert.equal(dependent.value.get(state), undefined);
+    assert.equal(captured.find(() => true), dependent.value.get(dependent.state));
+});
