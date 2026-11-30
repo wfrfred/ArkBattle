@@ -31,6 +31,8 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 `Definition<S, H, Self>` 与 `StackDefinition<S, H, Self>` 在内容声明时保留具体回调所接收的 self 类型，叠层回调可直接读取 `stackCount`。实例持有公共 `EraseCallbacks` 处理后的共享定义，运行时仅在已经配对的真实实例与自身 Definition 的调用边界恢复回调类型，不另建回调视图。普通查询不承诺未知私有状态的形状，内容不需要逐个断言自己已声明的类型。
 
+`Definition.id` 是稳定的机制标识，不同机制不得共用 ID。同一机制的不同工厂产物或配置可以共用 ID，但必须遵守同一 State 和宿主类型契约。需要从异构 Effect 查询结果恢复具体类型时，由机制声明处提供基于其 ID 的类型守卫，调用者不自行以字符串和类型断言恢复私有 State。精确匹配某份 Definition 仍使用对象身份；机制 ID 不替代运行实例 Ref、数字 ID 或分组 ID。
+
 `Expiration` 不再携带叠层政策泛型。普通效果与 END 叠层允许全部时间形式；DECAY 只允许 DURATION／INFINITE，不能使用缺少重启预算的 DEADLINE。安装和 `setExpiration` 在实际输入边界依据叠层定义检查该约束。
 
 ### 存储与查询
@@ -196,7 +198,7 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 [protection](../../src/core/effects/protection.ts) 提供下列成品。它们使用 HP decrease 的 receiving Hook，不响应 Adjustment、LOSS、非正或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
 
 - `dodge(chance, damageTypes, priority)` 对符合类型的伤害独立抽样并尝试 MISS 取消，不合并多来源的概率。
-- `countShield(charges, onBlocked?, priority)` 以 Effect 私有计次额度提供 BLOCKED；`shield(provider, onBlocked?, priority)` 接受类型配对的来源 Ref、存量判断及消费程序，目标附着不复制来源的盾数。成功抵挡且先提交消耗才调用本盾后继，独立观察者使用 HP damage Completed。
+- 计次抵挡暂由具体 Content 的 Effect 通过 HP decrease receiving Hook 与 `BLOCKED` 取消协议实现。泥岩的恢复库存和罗比菈塔造型仪的来源库存各自拥有自己的 State、消耗程序和覆盖政策；目前没有实际内容需要统一的计次盾库存接口。成功抵挡先提交消耗，再执行可能重入的具体后继；独立观察者使用 HP damage Completed。一次性／计次护盾的共用成品按实际 Content 需求再决定。
 - `barrier(amount, endWhenDepleted?, priority)` 保存剩余额度，`setBarrierAmount` 允许明确更新及按耗尽政策结束；衰减、补充等具体业务归内容。禁止 BLOCKED 时不耗盾；完整吸收取消伤害，部分吸收减少 NORMAL 工作值。FIXED 即使不允许改值，额度不足时仍会按吸收量消费。依据[抵挡及屏障研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
 - `shelter(ratio, priority)` 仅对 NORMAL 物理／法术伤害减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
 

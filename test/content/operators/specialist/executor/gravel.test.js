@@ -16,6 +16,7 @@ import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
 import { disarm } from "../../../../../dist/core/effects/control.js";
+import { isBarrier } from "../../../../../dist/core/effects/protection.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -42,7 +43,7 @@ function until(state, tick) {
     return state;
 }
 function activeBarrier(state, host) {
-    return effects.forHost(state, host).find(effect => effect.definition.id === "protection/barrier" && effect.lifecycle === "ACTIVE");
+    return effects.forHost(state, host).filter(isBarrier).find(effect => effect.lifecycle === "ACTIVE");
 }
 
 test("Gravel resolves cost talent, passive skill levels, potential bonus and all X module effects", () => {

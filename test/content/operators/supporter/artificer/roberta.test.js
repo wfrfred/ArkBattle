@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
+import { isMachineShield } from "../../../../../dist/content/operators/supporter/artificer/roberta/machine.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
 import { create as operatorCard } from "../../../../../dist/content/operators/card.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
+import { calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { advance as advanceDeck } from "../../../../../dist/core/battle/deployment/deck/operations.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
@@ -109,7 +112,30 @@ test("manually retreating a machine never refunds DP and removes its remaining s
     }
 });
 
-test("two machines grant separate shields, do not multiply defense, and disappear together when owner leaves", () => {
+test("machine shield inventory is untouched by forbidden blocks, HP loss and direct adjustments", () => {
+    const { state: initial, owner, machineCard } = setup();
+    const { state: deployed, value: machine } = deploy(initial, machineCard, [0, 0]);
+    const request = { source: null, killer: null, target: owner, attackType: "NORMAL", applyWay: "NONE",
+        nature: "DAMAGE", hitRecovery: true, parameters: parameters(100, "TRUE") };
+    const forbidden = applyDamage(request, calculateDamage(deployed, request, null), {
+        exclude: [], forbidden: new Set(["BLOCKED"]),
+    });
+    assert.equal(forbidden.value.application.hpLoss, 100);
+    const loss = damage(forbidden.state, { ...request, nature: "LOSS" });
+    assert.equal(loss.value.application.hpLoss, 100);
+    const adjusted = applyAdjustment(loss.state, { source: null, killer: null, target: owner, delta: -10 });
+    const charges = state => effects.forHost(state, machine)
+        .find(effect => effect.definition.id === "roberta/machine-aura").state.charges;
+    assert.equal(charges(adjusted.state), 2);
+    const first = damage(adjusted.state, request);
+    assert.equal(first.value.received.reason, "BLOCKED");
+    assert.equal(charges(first.state), 1);
+    const second = damage(first.state, request);
+    assert.equal(second.value.received.reason, "BLOCKED");
+    assert.equal(charges(second.state), 0);
+});
+
+test("two machines compete for shield activity without sharing inventory, and disappear together when owner leaves", () => {
     const { p, state: initial, owner, machineCard, ownerCard } = setup();
     const first = deploy(initial, machineCard, [0, 0]);
     let state = first.state;
@@ -117,11 +143,29 @@ test("two machines grant separate shields, do not multiply defense, and disappea
     const second = deploy(state, machineCard, [2, 0], "LEFT");
     state = second.state;
     assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense * 1.33);
-    for (let i = 0; i < 4; ++i) {
+    const shieldActivity = () => effects.forHost(state, owner).filter(isMachineShield)
+        .map(effect => [effect.source, effect.lifecycle]).toArray();
+    const inventory = () => [first.value, second.value].map(machine => effects.forHost(state, machine)
+        .find(effect => effect.definition.id === "roberta/machine-aura").state.charges);
+    const overlapping = [[first.value, "ACTIVE"], [second.value, "INACTIVE"]];
+    const handedOff = [[second.value, "ACTIVE"]];
+    assert.deepEqual(shieldActivity(), overlapping);
+    assert.deepEqual(inventory(), [2, 2]);
+    for (const [remaining, activity] of [
+        [[1, 2], overlapping],
+        [[0, 2], handedOff],
+        [[0, 1], handedOff],
+        [[0, 0], []],
+    ]) {
         const hit = damage(state, { source: null, target: owner, parameters: parameters(100, "TRUE") });
         assert.equal(hit.value.received.reason, "BLOCKED");
         state = hit.state;
+        assert.deepEqual(inventory(), remaining);
+        assert.deepEqual(shieldActivity(), activity);
     }
+    const unshielded = damage(state, { source: null, target: owner, parameters: parameters(100, "TRUE") });
+    assert.equal(unshielded.value.application.hpLoss, 100);
+    state = unshielded.state;
     state = remove(state, owner, { reason: "RETREAT" });
     assert.equal(first.value.get(state), undefined);
     assert.equal(second.value.get(state), undefined);

@@ -11,6 +11,7 @@ import type { Vitality } from "../../../../../core/unit/capability/vitality/inde
 import { cancel, receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import {
     type Definition as EffectDefinition,
+    type Effect,
     ref as effectRef,
     setState,
 } from "../../../../../core/effect/index.js";
@@ -33,6 +34,10 @@ export interface ShieldParameters {
 }
 
 const SHIELD_ID = "mudrock/shield";
+
+export function isMudrockShield(effect: Effect): effect is Effect<ShieldState, Unit & Vitality> {
+    return effect.definition.id === SHIELD_ID;
+}
 
 function hasSarkazTag(unit: Unit | undefined): boolean {
     return unit !== undefined && hasClassification(unit) && hasFilterTag(unit, "sarkaz");

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle, get } from "../../helpers/battle.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
-import { effectInitial } from "../../helpers/effect.js";
+import { blockOnce, effectInitial } from "../../helpers/effect.js";
 import { parameters } from "../../helpers/vitality.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
@@ -12,7 +12,7 @@ import * as damage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as decrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { createRng } from "../../../dist/core/common/rng.js";
-import { barrier, countShield, dodge, invincible, isInvincible, setBarrierAmount, shelter, shield } from "../../../dist/core/effects/protection.js";
+import { barrier, dodge, invincible, isBarrier, isInvincible, setBarrierAmount, shelter } from "../../../dist/core/effects/protection.js";
 
 function fixture() {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({
@@ -101,64 +101,10 @@ test("dodge samples eligible sources independently and honors cancellation, dama
     assert.equal(first.get(removed).hooks.get(decrease.receiving).length, 0);
 });
 
-test("count shields consume only their own successful blocks, fixed damage is cancellable, and depleted shields are removed", () => {
-    const { state, first } = fixture();
-    const one = effects.install(state, first, countShield(1), effectInitial);
-    const two = effects.install(one.state, first, countShield(2), effectInitial);
-    const blocked = hit(fixed(two.state, first), first, 100, "TRUE");
-    assert.equal(blocked.value.received.reason, "BLOCKED");
-    assert.equal(one.value.get(blocked.state), undefined);
-    assert.equal(two.value.get(blocked.state).state.charges, 2);
-    const forbidden = hit(blocked.state, first, 100, "TRUE", { forbidden: ["BLOCKED"] });
-    assert.equal(forbidden.value.received.type, "FIXED");
-    assert.equal(forbidden.value.application.hpLoss, 100);
-    assert.equal(two.value.get(forbidden.state).state.charges, 2);
-    const loss = hit(forbidden.state, first, 20, "TRUE", { nature: "LOSS" });
-    assert.equal(two.value.get(loss.state).state.charges, 2);
-    const adjustment = applyAdjustment(loss.state, { source: null, killer: null, target: first, delta: -10 });
-    assert.equal(two.value.get(adjustment.state).state.charges, 2);
-    const block = hit(adjustment.state, first, 100, "ELEMENTAL");
-    assert.equal(block.value.received.reason, "BLOCKED");
-    assert.equal(two.value.get(block.state).state.charges, 1);
-    const final = hit(block.state, first);
-    assert.equal(final.value.received.reason, "BLOCKED");
-    assert.equal(two.value.get(final.state), undefined);
-    assert.equal(hit(final.state, first).value.application.hpLoss, 100);
-});
-
-test("source-owned shield inventory persists across target attachments and is consumed before nested damage", () => {
-    const { state, source, first, second } = fixture();
-    const inventory = effects.install(state, source, {
-        id: "provider", group: null, initialize: () => ({ charges: 2 }),
-    }, effectInitial);
-    const provider = {
-        reference: inventory.value,
-        hasCharge: owner => owner.state.charges > 0,
-        consume: (battle, reference) => effects.setState(battle, reference, { charges: reference.get(battle).state.charges - 1 }),
-    };
-    const initial = { ...effectInitial, source, scopes: [inventory.value] };
-    const firstShield = effects.install(inventory.state, first, shield(provider), initial);
-    const blocked = hit(firstShield.state, first);
-    assert.equal(blocked.value.received.reason, "BLOCKED");
-    assert.equal(inventory.value.get(blocked.state).state.charges, 1);
-    const left = effects.remove(blocked.state, firstShield.value);
-    const remaining = effects.install(left, second, shield(provider), initial);
-    const nested = effects.install(remaining.state, first, shield(provider, battle => hit(battle, second).state), initial);
-    const result = hit(nested.state, first);
-    assert.equal(result.value.received.reason, "BLOCKED");
-    assert.equal(inventory.value.get(result.state).state.charges, 0);
-    assert.equal(hp(result.state, first), 1000);
-    assert.equal(hp(result.state, second), 900);
-    assert.equal(remaining.value.get(result.state).lifecycle, "ACTIVE");
-    const departed = units.remove(result.state, source, { reason: "RETREAT" });
-    assert.equal(inventory.value.get(departed), undefined);
-    assert.equal(remaining.value.get(departed), undefined);
-    assert.equal(nested.value.get(departed), undefined);
-});
-
 test("barriers absorb partially or cancel fully, obey block permissions, and retain fixed work values", () => {
     const { state, first } = fixture();
     const installed = effects.install(state, first, barrier(120), effectInitial);
+    assert.ok(isBarrier(installed.value.get(installed.state)));
     const forbidden = hit(installed.state, first, 130, "PHYSICAL", { forbidden: ["BLOCKED"] });
     assert.equal(forbidden.value.application.hpLoss, 130);
     assert.equal(installed.value.get(forbidden.state).state.amount, 120);
@@ -224,22 +170,21 @@ test("shelter competes by strength, preserves fixed and nonphysical/nonarts dama
     assert.equal(hit(equal.state, first).value.received.reason, "BLOCKED");
 });
 
-test("an earlier successful dodge prevents subsequent shield and barrier consumption", () => {
+test("an earlier successful dodge prevents subsequent one-hit block and barrier consumption", () => {
     const { state, first } = fixture();
     const evading = effects.install(state, first, dodge(1, ["PHYSICAL"]), effectInitial);
-    const shielded = effects.install(evading.state, first, countShield(1), effectInitial);
+    const shielded = effects.install(evading.state, first, blockOnce(), effectInitial);
+    assert.equal(isBarrier(shielded.value.get(shielded.state)), false);
     const protectedByBarrier = effects.install(shielded.state, first, barrier(100), effectInitial);
     const result = hit(protectedByBarrier.state, first);
     assert.equal(result.value.received.reason, "MISS");
-    assert.equal(shielded.value.get(result.state).state.charges, 1);
+    assert.ok(shielded.value.get(result.state));
     assert.equal(protectedByBarrier.value.get(result.state).state.amount, 100);
 });
 
 test("standard protection constructors reject invalid configuration", () => {
     assert.throws(() => dodge(-0.1, ["PHYSICAL"]), RangeError);
     assert.throws(() => dodge(1.1, ["ARTS"]), RangeError);
-    assert.throws(() => countShield(1.5), RangeError);
-    assert.throws(() => countShield(0), RangeError);
     assert.throws(() => barrier(Infinity), RangeError);
     assert.throws(() => shelter(Number.NaN), RangeError);
 });

@@ -13,12 +13,12 @@ import * as targeting from "../../../../../dist/core/battle/targeting/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { countShield, shelter } from "../../../../../dist/core/effects/protection.js";
+import { shelter } from "../../../../../dist/core/effects/protection.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality as defineVitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
-import { effectInitial } from "../../../../helpers/effect.js";
+import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 
 const tables = await loadTables();
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
@@ -94,7 +94,7 @@ test("weapon trait heals during damage output even when the target subsequently 
     let state = hit(initial, host, 500).state;
     assert.equal(targeting.healing(host.get(state))(state)(host.get(state)), false);
     const enemy = target(state);
-    const shielded = effects.install(enemy.state, enemy.ref, countShield(1), effectInitial);
+    const shielded = effects.install(enemy.state, enemy.ref, blockOnce(), effectInitial);
     const blocked = hit(shielded.state, enemy.ref, 100, "PHYSICAL", host);
     assert.equal(blocked.value.received.reason, "BLOCKED");
     assert.equal(hp(blocked.state, enemy.ref), 10000);

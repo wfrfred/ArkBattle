@@ -13,13 +13,10 @@ import { untargetableRestriction } from "./visibility.js";
 
 export {
     dodge,
-    shield,
-    countShield,
     barrier,
+    isBarrier,
     setBarrierAmount,
     shelter,
-    type ShieldProvider,
-    type CountShieldState,
     type BarrierState,
 } from "./protection/damage.js";
 

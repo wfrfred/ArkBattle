@@ -21,6 +21,7 @@ import * as actions from ${module("unit/capability/action/index")};
 import * as skills from ${module("unit/capability/skill/index")};
 import * as ranges from ${module("unit/capability/range/index")};
 import * as effects from ${module("effect/index")};
+import { isBarrier } from ${module("effects/protection")};
 import * as vitality from ${module("unit/capability/vitality/index")};
 import * as elemental from ${module("unit/capability/elemental/index")};
 import * as classification from ${module("unit/capability/classification/index")};
@@ -40,6 +41,12 @@ import * as projectiles from ${module("projectile/index")};
 import type { TilePosition } from ${module("geometry/coordinate")};
 
 declare const battle: State;
+declare const erasedProtection: effects.Effect;
+if (isBarrier(erasedProtection)) {
+    const amount: number = erasedProtection.state.amount;
+    // @ts-expect-error a barrier does not have shield state.
+    erasedProtection.state.charges;
+}
 const effectInitial: effects.Initial = { source: null, scopes: [], expiration: { type: 'INFINITE' }, enabled: true };
 const attribute = (value: number) => ({ default: value, min: 0, max: null });
 const bare = initialize(battle, {

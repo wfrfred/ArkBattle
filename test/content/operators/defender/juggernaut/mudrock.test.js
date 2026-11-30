@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
+import { isMudrockShield } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/effect.js";
 import { initialize, getUnit } from "../../../../helpers/unit.js";
 import { fixtureBattlefieldState } from "../../../../helpers/battlefield.js";
 import { tables } from "../../../../helpers/operator.js";
@@ -15,7 +16,8 @@ import { ref, setHook, removeHook } from "../../../../../dist/core/unit/index.js
 import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
-import { advance as advanceEffects, forHost } from "../../../../../dist/core/effect/index.js";
+import { advance as advanceEffects, forHost, install } from "../../../../../dist/core/effect/index.js";
+import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 import { advance as advanceSkill, activate, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";
 import { start, advance as advanceAction, ref as actionRef } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -59,7 +61,7 @@ function advanceEffectsUntil(battle, tick) {
     return battle;
 }
 function readShield(battle, host) {
-    const effect = forHost(battle, host).find(entry => entry.definition.id === "mudrock/shield");
+    const effect = forHost(battle, host).find(isMudrockShield);
     if (effect?.lifecycle !== "ACTIVE") {
         return undefined;
     }
@@ -77,6 +79,17 @@ function canMove(battle, unit) {
     const moved = advanceLocomotion(update(battle, ref(unit), setTarget({ nextPoint: goal, goal })), ref(unit));
     return !Vec2.equal(unit.ref.get(moved).position, unit.position);
 }
+
+test("Mudrock's shield guard recognizes its dedicated mechanism, not another blocking effect", () => {
+    const fixture = setup();
+    const host = ref(fixture.unit);
+    const other = install(fixture.battle, host, blockOnce(), effectInitial);
+    const shields = forHost(other.state, host).filter(isMudrockShield).toArray();
+
+    assert.equal(shields.length, 1);
+    assert.equal(shields[0].state.layers, 1);
+    assert.equal(isMudrockShield(other.value.get(other.state)), false);
+});
 
 test("Mudrock's shield cancels environmental damage, self-heals and retains eligible HIT recovery", () => {
     const fixture = setup();

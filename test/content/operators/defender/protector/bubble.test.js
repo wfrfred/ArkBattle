@@ -12,7 +12,6 @@ import { resolveDefense } from "../../../../../dist/core/unit/capability/vitalit
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { invisible } from "../../../../../dist/core/effects/visibility.js";
-import { countShield } from "../../../../../dist/core/effects/protection.js";
 import { receiving } from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { sourceFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { ref, remove, setHook, update } from "../../../../../dist/core/unit/index.js";
@@ -20,7 +19,7 @@ import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
-import { effectInitial } from "../../../../helpers/effect.js";
+import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 
 const tables = await loadTables();
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
@@ -92,7 +91,7 @@ test("Bubble S2 disarms, raises taunt and reflects even a blocked hit using live
     const defense = resolveDefense(state, host.get(state));
     near(defense, config.attributes.defense * 2.4);
     const hp = host.get(state).vitality.health.hp;
-    state = effects.install(state, host, countShield(1, undefined, 100), effectInitial).state;
+    state = effects.install(state, host, blockOnce(100), effectInitial).state;
     const outcome = incoming(state, host, enemy);
     assert.equal(outcome.value.type, "CANCELLED");
     state = outcome.state;

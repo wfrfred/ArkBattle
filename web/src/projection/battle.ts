@@ -30,9 +30,11 @@ import {
     stun,
 } from "arkbattle/core/effects/control.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import { healFree, invincible } from "arkbattle/core/effects/protection.js";
+import { healFree, invincible, isBarrier } from "arkbattle/core/effects/protection.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
+import { isMudrockShield } from "arkbattle/content/operators/defender/juggernaut/mudrock/effect.js";
+import { isMachineShield } from "arkbattle/content/operators/supporter/artificer/roberta/machine.js";
 import { deepsea, hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
 import type {
     BlockLinkView,
@@ -179,24 +181,16 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
             flags.add("CAMOUFLAGE");
         } else if (effect.definition === healFree) {
             flags.add("HEAL_FREE");
-        } else if (effect.definition.id === "mudrock/shield") {
-            const layers = (effect.state as { readonly layers?: number }).layers;
-            if (typeof layers === "number" && layers > 0) {
+        } else if (isMudrockShield(effect)) {
+            const { layers } = effect.state;
+            if (layers > 0) {
                 shields.push({ kind: "SHIELD", charges: layers });
             }
-        } else if (effect.definition.id === "protection/shield") {
-            const charges = (effect.state as { readonly charges?: number }).charges;
-            if (typeof charges === "number") {
-                if (charges > 0) {
-                    shields.push({ kind: "SHIELD", charges });
-                }
-            } else {
-                // External-provider shields (e.g. Roberta's Makeup Machine) do not own the charge counter.
-                hasUnknownShield = true;
-            }
-        } else if (effect.definition.id === "protection/barrier") {
-            const amount = (effect.state as { readonly amount?: number }).amount;
-            if (typeof amount === "number" && amount > 0) {
+        } else if (isMachineShield(effect)) {
+            hasUnknownShield = true;
+        } else if (isBarrier(effect)) {
+            const { amount } = effect.state;
+            if (amount > 0) {
                 barrierTotal += amount;
             }
         }

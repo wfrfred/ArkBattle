@@ -2,14 +2,16 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import * as card from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/operations.js";
+import { cancel, receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { get as getTile } from "../../../../../core/battlefield/map/map.js";
 import { at as occupancyAt } from "../../../../../core/battlefield/occupancy.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { invincible, healFree, shield } from "../../../../../core/effects/protection.js";
+import { invincible, healFree } from "../../../../../core/effects/protection.js";
 import { Tile } from "../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../core/hook.js";
+import { available } from "../../../../../core/lifetime/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
@@ -19,7 +21,15 @@ import {
     hasTargetable,
 } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { entered, ref, remove, update, type Unit } from "../../../../../core/unit/index.js";
+import {
+    entered,
+    ref,
+    remove,
+    removeHook,
+    setHook,
+    update,
+    type Unit,
+} from "../../../../../core/unit/index.js";
 import * as capabilities from "../../../../common/capabilities.js";
 import { normal as normalSite } from "../../../../terrain/condition.js";
 import { tokenId, type MachineParameters } from "./parameters.js";
@@ -131,6 +141,75 @@ interface AuraState {
     readonly target: Ref<Host> | null;
     readonly defense: Ref<effects.Effect> | null;
     readonly shield: Ref<effects.Effect> | null;
+}
+
+const MACHINE_SHIELD_ID = "roberta/machine-shield";
+
+export function isMachineShield(effect: effects.Effect): effect is effects.Effect<object, Host> {
+    return effect.definition.id === MACHINE_SHIELD_ID;
+}
+
+function machineShield(
+    auraRef: Ref<effects.Effect<AuraState, Unit>>,
+): effects.Definition<object, Host> {
+    return {
+        id: MACHINE_SHIELD_ID,
+        group: { id: MACHINE_SHIELD_ID, type: "DEFAULT", priority: 0 },
+        initialize: () => ({}),
+        onInstall(battle, self) {
+            const reference = effects.ref(self);
+
+            return update(
+                battle,
+                self.ref.host,
+                setHook(receiving, {
+                    id: `@effect/${self.id}/${MACHINE_SHIELD_ID}`,
+                    priority: 1000,
+                    invoke(current, context, pending) {
+                        const inventory = auraRef.get(current);
+                        if (
+                            reference.get(current)?.lifecycle !== "ACTIVE" ||
+                            context.type !== "DAMAGE" ||
+                            context.request.nature === "LOSS" ||
+                            pending.type === "CANCELLED" ||
+                            pending.amount <= 0 ||
+                            inventory?.lifecycle !== "ACTIVE" ||
+                            !available(current, auraRef) ||
+                            inventory.state.charges <= 0
+                        ) {
+                            return { state: current, value: pending };
+                        }
+
+                        const value = cancel(pending, "BLOCKED", context.forbidden);
+                        if (value.type !== "CANCELLED") {
+                            return { state: current, value };
+                        }
+
+                        const charges = inventory.state.charges - 1;
+                        current = effects.setState(current, auraRef, {
+                            ...inventory.state,
+                            charges,
+                            shield: charges === 0 ? null : inventory.state.shield,
+                        });
+
+                        return {
+                            state:
+                                charges === 0
+                                    ? effects.remove(current, reference, "DEPLETED")
+                                    : current,
+                            value,
+                        };
+                    },
+                }),
+            );
+        },
+        onEnd: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                removeHook(receiving, `@effect/${self.id}/${MACHINE_SHIELD_ID}`),
+            ),
+    };
 }
 
 function defenseBonus(ratio: number): effects.Definition<object, Host> {
@@ -247,33 +326,7 @@ function aura(parameters: MachineParameters): effects.Definition<AuraState, Unit
             return battle;
         }
 
-        const protectedTarget = effects.install(
-            battle,
-            target,
-            shield(
-                {
-                    reference,
-                    hasCharge: (provider) =>
-                        provider.lifecycle === "ACTIVE" && provider.state.charges > 0,
-                    consume(current, provider) {
-                        const effect = provider.get(current)!;
-                        const charges = effect.state.charges - 1;
-                        current = effects.setState(current, provider, {
-                            ...effect.state,
-                            charges,
-                            shield: charges === 0 ? null : effect.state.shield,
-                        });
-
-                        return charges === 0 && effect.state.shield !== null
-                            ? effects.remove(current, effect.state.shield, "DEPLETED")
-                            : current;
-                    },
-                },
-                undefined,
-                1000,
-            ),
-            initial,
-        );
+        const protectedTarget = effects.install(battle, target, machineShield(reference), initial);
         const latest = reference.get(protectedTarget.state);
 
         return latest?.lifecycle === "ACTIVE"
