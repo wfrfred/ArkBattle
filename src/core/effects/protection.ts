@@ -12,6 +12,7 @@ import type { Unit } from "../unit/index.js";
 import { untargetableRestriction } from "./visibility.js";
 
 export {
+    BARRIER,
     dodge,
     barrier,
     isBarrier,

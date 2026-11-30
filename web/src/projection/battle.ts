@@ -30,11 +30,11 @@ import {
     stun,
 } from "arkbattle/core/effects/control.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import { healFree, invincible, isBarrier } from "arkbattle/core/effects/protection.js";
+import { BARRIER, healFree, invincible, type BarrierState } from "arkbattle/core/effects/protection.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
-import { isMudrockShield } from "arkbattle/content/operators/defender/juggernaut/mudrock/effect.js";
-import { isMachineShield } from "arkbattle/content/operators/supporter/artificer/roberta/machine.js";
+import { SHIELD as MUDROCK_SHIELD, type ShieldState } from "arkbattle/content/operators/defender/juggernaut/mudrock/effect.js";
+import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/machine.js";
 import { deepsea, hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
 import type {
     BlockLinkView,
@@ -157,41 +157,61 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
         if (effect.lifecycle !== "ACTIVE") {
             continue;
         }
-        if (effect.definition === stun) {
-            flags.add("STUN");
-        } else if (effect.definition === bind) {
-            flags.add("BIND");
-        } else if (effect.definition === sluggish) {
-            flags.add("SLUGGISH");
-        } else if (effect.definition === cold.PAIR || effect.definition === cold.REFRESH) {
-            flags.add("COLD");
-        } else if (effect.definition === frozen.PAIR || effect.definition === frozen.REFRESH) {
-            flags.add("FROZEN");
-        } else if (effect.definition === silence) {
-            flags.add("SILENCE");
-        } else if (effect.definition === disarm) {
-            flags.add("DISARM");
-        } else if (effect.definition === liftoff) {
-            flags.add("LIFTOFF");
-        } else if (effect.definition === invincible) {
-            flags.add("INVINCIBLE");
-        } else if (effect.definition === invisible) {
-            flags.add("INVISIBLE");
-        } else if (effect.definition === camouflage) {
-            flags.add("CAMOUFLAGE");
-        } else if (effect.definition === healFree) {
-            flags.add("HEAL_FREE");
-        } else if (isMudrockShield(effect)) {
-            const { layers } = effect.state;
-            if (layers > 0) {
-                shields.push({ kind: "SHIELD", charges: layers });
+        switch (effect.definition.id) {
+            case stun.id:
+                flags.add("STUN");
+                break;
+            case bind.id:
+                flags.add("BIND");
+                break;
+            case sluggish.id:
+                flags.add("SLUGGISH");
+                break;
+            case cold.PAIR.id:
+            case cold.REFRESH.id:
+                flags.add("COLD");
+                break;
+            case frozen.PAIR.id:
+            case frozen.REFRESH.id:
+                flags.add("FROZEN");
+                break;
+            case silence.id:
+                flags.add("SILENCE");
+                break;
+            case disarm.id:
+                flags.add("DISARM");
+                break;
+            case liftoff.id:
+                flags.add("LIFTOFF");
+                break;
+            case invincible.id:
+                flags.add("INVINCIBLE");
+                break;
+            case invisible.id:
+                flags.add("INVISIBLE");
+                break;
+            case camouflage.id:
+                flags.add("CAMOUFLAGE");
+                break;
+            case healFree.id:
+                flags.add("HEAL_FREE");
+                break;
+            case MUDROCK_SHIELD: {
+                const { layers } = effect.state as ShieldState;
+                if (layers > 0) {
+                    shields.push({ kind: "SHIELD", charges: layers });
+                }
+                break;
             }
-        } else if (isMachineShield(effect)) {
-            hasUnknownShield = true;
-        } else if (isBarrier(effect)) {
-            const { amount } = effect.state;
-            if (amount > 0) {
-                barrierTotal += amount;
+            case MACHINE_SHIELD:
+                hasUnknownShield = true;
+                break;
+            case BARRIER: {
+                const { amount } = effect.state as BarrierState;
+                if (amount > 0) {
+                    barrierTotal += amount;
+                }
+                break;
             }
         }
     }

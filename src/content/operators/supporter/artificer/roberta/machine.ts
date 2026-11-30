@@ -143,18 +143,18 @@ interface AuraState {
     readonly shield: Ref<effects.Effect> | null;
 }
 
-const MACHINE_SHIELD_ID = "roberta/machine-shield";
+export const MACHINE_SHIELD = "roberta/machine-shield";
 
 export function isMachineShield(effect: effects.Effect): effect is effects.Effect<object, Host> {
-    return effect.definition.id === MACHINE_SHIELD_ID;
+    return effect.definition.id === MACHINE_SHIELD;
 }
 
 function machineShield(
     auraRef: Ref<effects.Effect<AuraState, Unit>>,
 ): effects.Definition<object, Host> {
     return {
-        id: MACHINE_SHIELD_ID,
-        group: { id: MACHINE_SHIELD_ID, type: "DEFAULT", priority: 0 },
+        id: MACHINE_SHIELD,
+        group: { id: MACHINE_SHIELD, type: "DEFAULT", priority: 0 },
         initialize: () => ({}),
         onInstall(battle, self) {
             const reference = effects.ref(self);
@@ -163,7 +163,7 @@ function machineShield(
                 battle,
                 self.ref.host,
                 setHook(receiving, {
-                    id: `@effect/${self.id}/${MACHINE_SHIELD_ID}`,
+                    id: `@effect/${self.id}/${MACHINE_SHIELD}`,
                     priority: 1000,
                     invoke(current, context, pending) {
                         const inventory = auraRef.get(current);
@@ -207,7 +207,7 @@ function machineShield(
             update(
                 battle,
                 self.ref.host,
-                removeHook(receiving, `@effect/${self.id}/${MACHINE_SHIELD_ID}`),
+                removeHook(receiving, `@effect/${self.id}/${MACHINE_SHIELD}`),
             ),
     };
 }

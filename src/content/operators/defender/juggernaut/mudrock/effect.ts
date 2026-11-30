@@ -17,7 +17,7 @@ import {
 } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
 
-interface ShieldState {
+export interface ShieldState {
     readonly layers: number;
     readonly timer: number;
     readonly lastTick: number;
@@ -33,10 +33,10 @@ export interface ShieldParameters {
     readonly blockedDamageScale: number;
 }
 
-const SHIELD_ID = "mudrock/shield";
+export const SHIELD = "mudrock/shield";
 
 export function isMudrockShield(effect: Effect): effect is Effect<ShieldState, Unit & Vitality> {
-    return effect.definition.id === SHIELD_ID;
+    return effect.definition.id === SHIELD;
 }
 
 function hasSarkazTag(unit: Unit | undefined): boolean {
@@ -53,7 +53,7 @@ export function shieldEffect({
     blockedDamageScale,
 }: ShieldParameters): EffectDefinition<ShieldState, Unit & Vitality> {
     const definition: EffectDefinition<ShieldState, Unit & Vitality> = {
-        id: SHIELD_ID,
+        id: SHIELD,
         group: null,
         initialize: (state) => ({ layers: initialLayers, timer: interval, lastTick: state.tick }),
         onEnable: (state, self) => {
@@ -63,7 +63,7 @@ export function shieldEffect({
                 state,
                 self.ref.host,
                 unitHooks.setHook(receiving, {
-                    id: `${SHIELD_ID}/${self.id}`,
+                    id: `${SHIELD}/${self.id}`,
                     priority: 100,
                     accepts: (_battle, context) =>
                         context.type === "DAMAGE" && context.request.nature !== "LOSS",
@@ -129,7 +129,7 @@ export function shieldEffect({
             updateUnit(
                 state,
                 self.ref.host,
-                unitHooks.removeHook(receiving, `${SHIELD_ID}/${self.id}`),
+                unitHooks.removeHook(receiving, `${SHIELD}/${self.id}`),
             ),
         onTick(state, self) {
             const elapsed = state.tick - self.state.lastTick;

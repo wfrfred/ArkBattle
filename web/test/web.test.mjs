@@ -364,6 +364,65 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
     assert.equal(mudrockSnap?.block?.current, 2);
 });
 
+test("projection classifies effects by definition ID and reads live shield and barrier amounts", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
+    const effects = await import("arkbattle/core/effect/index.js");
+    const { bind, stun } = await import("arkbattle/core/effects/control.js");
+    const { barrier } = await import("arkbattle/core/effects/protection.js");
+    const { projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+
+    const scenario = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: ["char_311_mudrok", "char_484_robrta"],
+    });
+    let state = modify(scenario.createInitialState(), 99);
+    const deploy = (id, tilePosition) => {
+        const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+        assert.ok(card);
+        const result = cards.deploy(state, {
+            card: cards.ref(card), tilePosition, direction: "RIGHT", quote: null, restrictions: [],
+        });
+        assert.ok(result.value);
+        state = result.state;
+        return result.value;
+    };
+    const mudrock = deploy("char_311_mudrok", [4, 2]);
+    deploy("char_484_robrta", [6, 4]);
+    const machine = deploy("token_10018_robrta_mach", [3, 2]);
+
+    const mudrockShield = effects.forHost(state, mudrock).find((effect) => effect.definition.id === "mudrock/shield");
+    const machineShield = effects.forHost(state, mudrock).find((effect) => effect.definition.id === "roberta/machine-shield");
+    assert.ok(mudrockShield?.state.layers > 0);
+    assert.equal(machineShield?.source, machine);
+
+    const initial = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true };
+    const copiedStun = { ...stun };
+    assert.notEqual(copiedStun, stun);
+    for (const definition of [copiedStun, { ...copiedStun }, barrier(12.4), barrier(5.2)]) {
+        const result = effects.install(state, mudrock, definition, initial);
+        assert.ok(result.value);
+        state = result.state;
+    }
+    const inactive = effects.install(state, mudrock, { ...bind }, { ...initial, enabled: false });
+    assert.equal(inactive.value.get(inactive.state).lifecycle, "INACTIVE");
+    state = inactive.state;
+
+    const { statuses } = projectBattleSnapshot(state, scenario.resolveLabel).units.find(
+        (unit) => unit.definitionId === "char_311_mudrok",
+    );
+    assert.equal(statuses.filter((status) => status.kind === "STUN").length, 1);
+    assert.equal(statuses.some((status) => status.kind === "BIND"), false);
+    assert.deepEqual(statuses.filter((status) => status.kind === "SHIELD"), [
+        { kind: "SHIELD", charges: mudrockShield.state.layers },
+        { kind: "SHIELD", charges: null },
+    ]);
+    assert.deepEqual(statuses.filter((status) => status.kind === "BARRIER"), [
+        { kind: "BARRIER", amount: 18 },
+    ]);
+});
+
 test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders unknown-charge shields", async () => {
     const { TacticalUnitRenderer } = await server.ssrLoadModule("/src/stage/unit-renderer.ts");
     const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");

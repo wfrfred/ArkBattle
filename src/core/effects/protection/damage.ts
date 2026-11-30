@@ -117,10 +117,10 @@ export interface BarrierState {
     readonly endWhenDepleted: boolean;
 }
 
-const BARRIER_ID = "protection/barrier";
+export const BARRIER = "protection/barrier";
 
 export function isBarrier(effect: Effect): effect is Effect<BarrierState, Host> {
-    return effect.definition.id === BARRIER_ID;
+    return effect.definition.id === BARRIER;
 }
 
 export function setBarrierAmount(
@@ -148,7 +148,7 @@ export function barrier(
 ): Definition<BarrierState, Host> {
     assertNonnegativeNumber(amount, "barrier amount");
     const definition = receivingEffect(
-        BARRIER_ID,
+        BARRIER,
         null,
         () => ({ amount, endWhenDepleted }),
         priority,
