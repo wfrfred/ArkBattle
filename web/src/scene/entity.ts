@@ -52,11 +52,6 @@ export interface EpView {
     readonly bursting: boolean;
 }
 
-export interface BlockView {
-    readonly current: number;
-    readonly capacity: number;
-}
-
 /**
  * Pure per-tick snapshot of a unit, without transient cosmetic animation cues.
  * Preserves Occupancy's 4-way deployDirection separately from Facing's horizontalFacing.
@@ -81,7 +76,6 @@ export interface UnitSnapshot {
     readonly hp: HpView | null;
     readonly sp: SpView | null;
     readonly ep: EpView | null;
-    readonly block: BlockView | null;
     readonly statuses: readonly UnitStatus[];
     readonly draggable: boolean;
 }
@@ -103,12 +97,6 @@ export interface ProjectileSnapshot {
 
 export interface ProjectileView extends ProjectileSnapshot {
     readonly previousPosition: WorldCoord;
-}
-
-export interface BlockLinkView {
-    readonly key: string;
-    readonly from: WorldCoord;
-    readonly to: WorldCoord;
 }
 
 export type FloatingEventTone =

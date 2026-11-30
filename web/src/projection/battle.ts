@@ -12,8 +12,6 @@ import {
     hasElemental,
     resolveMaxEp,
 } from "arkbattle/core/unit/capability/elemental/index.js";
-import { usedCapacity } from "arkbattle/core/battle/blocking/index.js";
-import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
 import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
 import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
 import { hasLayer } from "arkbattle/core/unit/capability/layer/index.js";
@@ -37,7 +35,6 @@ import { SHIELD as MUDROCK_SHIELD, type ShieldState } from "arkbattle/content/op
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/machine.js";
 import { deepsea, hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
 import type {
-    BlockLinkView,
     BoardMapView,
     BoardSnapshot,
     OccupancySlot,
@@ -49,7 +46,6 @@ import type {
     UnitSnapshot,
     UnitStatus,
     UnitVisualKind,
-    WorldCoord,
 } from "../scene/index.js";
 
 export type UnitLabelResolver = (definitionId: string) => string;
@@ -242,7 +238,6 @@ export function projectBattleSnapshot(
     battle: BattleState,
     resolveLabel: UnitLabelResolver,
 ): BoardSnapshot {
-    const unitPositions = new Map<string, WorldCoord>();
     const units: UnitSnapshot[] = [];
 
     for (const unit of allUnits(battle)) {
@@ -251,7 +246,6 @@ export function projectBattleSnapshot(
         }
 
         const key = unitKeyForId(unit.ref.id);
-        unitPositions.set(key, unit.position);
 
         let side: UnitSide = "NEUTRAL";
         let role: UnitRole = "OTHER";
@@ -307,13 +301,6 @@ export function projectBattleSnapshot(
             }
         }
 
-        const block = blocker.hasBlocker(unit)
-            ? {
-                  current: usedCapacity(battle, unitRef(unit)),
-                  capacity: blocker.resolveCapacity(unit.definition.blocker, unit.blocker),
-              }
-            : null;
-
         units.push({
             key,
             id: unit.ref.id,
@@ -334,41 +321,9 @@ export function projectBattleSnapshot(
             hp,
             sp,
             ep,
-            block,
             statuses: collectStatuses(battle, unit),
             draggable: false,
         });
-    }
-
-    const links: BlockLinkView[] = [];
-
-    for (const unit of allUnits(battle)) {
-        if (unit.lifecycle !== "ACTIVE" || !blocker.hasBlocker(unit)) {
-            continue;
-        }
-
-        const fromKey = unitKeyForId(unit.ref.id);
-        const from = unitPositions.get(fromKey);
-        if (from === undefined) {
-            continue;
-        }
-
-        for (const relation of unit.blocker.relations) {
-            const blocked = relation.blocked.get(battle);
-            if (blocked === undefined) {
-                continue;
-            }
-
-            const toKey = unitKeyForId(blocked.ref.id);
-            const to = unitPositions.get(toKey);
-            if (to !== undefined) {
-                links.push({
-                    key: `${fromKey}->${toKey}`,
-                    from,
-                    to,
-                });
-            }
-        }
     }
 
     const projectiles: ProjectileSnapshot[] = [];
@@ -391,6 +346,5 @@ export function projectBattleSnapshot(
         map: projectMap(battle.battlefield.map),
         units,
         projectiles,
-        links,
     };
 }

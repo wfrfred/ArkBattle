@@ -1,6 +1,5 @@
 import type { BoardMapView, FacingDirection, TileCoord, WorldCoord } from "./board.js";
 import type {
-    BlockLinkView,
     FloatingEventView,
     ProjectileSnapshot,
     ProjectileView,
@@ -16,7 +15,6 @@ export interface BoardSnapshot {
     readonly map: BoardMapView;
     readonly units: readonly UnitSnapshot[];
     readonly projectiles: readonly ProjectileSnapshot[];
-    readonly links: readonly BlockLinkView[];
 }
 
 /** Fully interpolated frame data rendered by stage/. */
@@ -26,7 +24,6 @@ export interface BoardScene {
     readonly map: BoardMapView;
     readonly units: readonly UnitView[];
     readonly projectiles: readonly ProjectileView[];
-    readonly links: readonly BlockLinkView[];
     readonly floatingEvents: readonly FloatingEventView[];
     readonly overlay: BoardOverlay;
 }

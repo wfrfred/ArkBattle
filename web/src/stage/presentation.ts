@@ -120,14 +120,12 @@ export class BoardPresentation {
             prevProjectiles.set(proj.key, proj.position);
         }
 
-        const interpolatedUnitPositions = new Map<string, WorldCoord>();
         const units: UnitView[] = current.units.map((unit) => {
             const prev = prevUnits.get(unit.key);
             const position =
                 prev !== undefined && prev.present && unit.present
                     ? lerpCoord(prev.position, unit.position, clampedAlpha)
                     : unit.position;
-            interpolatedUnitPositions.set(unit.key, position);
 
             return {
                 ...unit,
@@ -150,14 +148,6 @@ export class BoardPresentation {
             };
         });
 
-        const links = current.links.map((link) => {
-            const [fromKey, toKey] = link.key.split("->");
-            const from = (fromKey !== undefined ? interpolatedUnitPositions.get(fromKey) : undefined) ?? link.from;
-            const to = (toKey !== undefined ? interpolatedUnitPositions.get(toKey) : undefined) ?? link.to;
-
-            return { key: link.key, from, to };
-        });
-
         const floatingEvents: FloatingEventView[] = this.floats.map((item) => ({
             id: item.id,
             position: item.position,
@@ -172,7 +162,6 @@ export class BoardPresentation {
             map: current.map,
             units,
             projectiles,
-            links,
             floatingEvents,
             overlay,
         };

@@ -94,7 +94,6 @@ function unit(key = "u:1", definitionId = "model", overrides = {}) {
         hp: null,
         sp: null,
         ep: null,
-        block: null,
         statuses: [],
         draggable: false,
         attackPulse: 0,

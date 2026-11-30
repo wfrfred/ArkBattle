@@ -287,15 +287,16 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     assert.equal(afterReset.floatingEvents.length, 0);
 });
 
-test("projection reflects dynamic block volume modifiers and reports actual burst element type", async () => {
+test("projection reports actual burst element type and selected-unit detail reflects dynamic block volume", async () => {
     const blocking = await import("arkbattle/core/battle/blocking/index.js");
     const blockable = await import("arkbattle/core/unit/capability/blocking/blockable/index.js");
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const epDamage = await import("arkbattle/core/battle/resource/ep/damage/index.js");
     const presence = await import("arkbattle/core/unit/capability/presence/index.js");
     const units = await import("arkbattle/core/unit/index.js");
-    const { BattleRunner, projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
 
     const scenario = createSandboxScenario({
         squadSeed: 20261129,
@@ -357,11 +358,13 @@ test("projection reflects dynamic block volume modifiers and reports actual burs
 
     const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
     const melanthaSnap = snapshot.units.find((u) => u.definitionId === "char_208_melan");
-    const mudrockSnap = snapshot.units.find((u) => u.definitionId === "char_311_mudrok");
     assert.ok(melanthaSnap?.ep !== null && melanthaSnap?.ep !== undefined);
     assert.equal(melanthaSnap.ep.bursting, true);
     assert.equal(melanthaSnap.ep.type, "BURN");
-    assert.equal(mudrockSnap?.block?.current, 2);
+    const selected = selectUiSnapshot(
+        new BattleRunner(state), scenario, unitKeyForId(mudrockUnit.ref.id), null, null,
+    ).selectedUnit;
+    assert.equal(selected?.blockCurrent, 2);
 });
 
 test("projection classifies effects by definition ID and reads live shield and barrier amounts", async () => {
@@ -448,7 +451,6 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
         hp: { current: 2500, max: 2500 },
         sp: null,
         ep: null,
-        block: null,
         statuses: [],
         draggable: false,
         attackPulse: 0,
@@ -493,7 +495,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
     const { EMPTY_OVERLAY } = await import("arkbattle-web");
     const overlays = new OverlayRenderer();
-    overlays.sync({ ...EMPTY_OVERLAY, selectedUnitKey: operator.key }, [platform, operator], [], [], () => 0, () => 0, 0);
+    overlays.sync({ ...EMPTY_OVERLAY, selectedUnitKey: operator.key }, [platform, operator], [], () => 0, () => 0, 0);
     assert.ok(Math.abs(overlays.group.children[1].position.y - (SUPPORT_LIFT_Y + 0.04)) < 1e-6);
     overlays.dispose();
 
@@ -581,7 +583,6 @@ test("HudLayer hides and restores the HP bar when a reused unit key changes Vita
             hp: { current: 25, max: 100 },
             sp: null,
             ep: null,
-            block: null,
             statuses: [],
         };
         const camera = { worldToScreen: () => ({ x: 0, y: 0, visible: true }) };
@@ -647,7 +648,6 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
         hp: { current: 100, max: 100 },
         sp: null,
         ep: null,
-        block: null,
         statuses: [],
         draggable: false,
     };
@@ -656,14 +656,12 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
         map,
         units: [{ ...unitBase, present: false, position: [0, 0] }],
         projectiles: [],
-        links: [],
     };
     const curr = {
         tick: 11,
         map,
         units: [{ ...unitBase, present: true, position: [2, 2] }],
         projectiles: [],
-        links: [],
     };
 
     const presentation = new BoardPresentation();
@@ -772,7 +770,7 @@ test("resolveDirectionFromProjection hits all four visible arrows even on narrow
     assert.equal(resolveDirectionFromProjection(320, 100, narrowWheel).direction, "RIGHT");
 });
 
-test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
+test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
     const { PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");
     const { EMPTY_OVERLAY } = await import("arkbattle-web");
@@ -782,7 +780,6 @@ test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas gho
         position: [i % 6, Math.floor(i / 6)],
         kind: "DEPLOY_VALID",
     }));
-    const links = [{ key: "unit:1->unit:2", from: [2, 2], to: [2.5, 2] }];
     const projectiles = [{ key: "proj:1", position: [3, 2], previousPosition: [2.5, 2], side: "ALLY", kind: "bolt" }];
     const overlay = {
         ...EMPTY_OVERLAY,
@@ -796,12 +793,11 @@ test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas gho
         },
     };
 
-    overlays.sync(overlay, [], projectiles, links, () => 0, () => 0, 0.016);
+    overlays.sync(overlay, [], projectiles, () => 0, () => 0, 0.016);
     const highlightsGroup = overlays.group.children[0];
-    const linksGroup = overlays.group.children[2];
-    const projectilesGroup = overlays.group.children[3];
-    const ghostGroup = overlays.group.children[4];
-    const pickerGroup = overlays.group.children[5];
+    const projectilesGroup = overlays.group.children[2];
+    const ghostGroup = overlays.group.children[3];
+    const pickerGroup = overlays.group.children[4];
 
     assert.equal(ghostGroup.visible, false, "off-canvas drag ghost must be hidden");
     assert.equal(pickerGroup.position.y, PICKER_Y_OFFSET);
@@ -816,24 +812,13 @@ test("OverlayRenderer pools highlights, links, projectiles, hides off-canvas gho
         assert.ok(child.renderOrder < 0, "tile highlighting is drawn below transparent actors");
         assert.equal(child.material.depthWrite, false);
     }
-    const firstLink = linksGroup.children[0];
     const firstProj = projectilesGroup.children[0];
 
-    overlays.sync(overlay, [], projectiles, links, () => 0, () => 0, 0.016);
+    overlays.sync(overlay, [], projectiles, () => 0, () => 0, 0.016);
     for (let i = 0; i < firstHighlightChildren.length; i++) {
         assert.strictEqual(highlightsGroup.children[i], firstHighlightChildren[i]);
     }
-    assert.strictEqual(linksGroup.children[0], firstLink, "link mesh must be reused across frames");
     assert.strictEqual(projectilesGroup.children[0], firstProj, "projectile mesh must be reused across frames");
-
-    // A rendered link already has a cached bounding sphere; moving its endpoints must update that sphere.
-    firstLink.geometry.computeBoundingSphere();
-    const movedLinks = [{ ...links[0], from: [7, 4], to: [8, 4] }];
-    overlays.sync(overlay, [], projectiles, movedLinks, () => 0, () => 0, 0.016);
-    assert.strictEqual(linksGroup.children[0], firstLink);
-    const sphere = firstLink.geometry.boundingSphere;
-    assert.ok(sphere.center.distanceTo(new THREE.Vector3(7.5, 0.24, -4)) < 1e-6);
-    assert.ok(Math.abs(sphere.radius - 0.5) < 1e-6);
 
     overlays.dispose();
 });

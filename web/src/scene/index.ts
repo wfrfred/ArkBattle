@@ -12,8 +12,6 @@ export type {
 } from "./board.js";
 
 export type {
-    BlockLinkView,
-    BlockView,
     EpView,
     FloatingEventTone,
     FloatingEventView,

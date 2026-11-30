@@ -169,11 +169,7 @@ export class HudLayer {
             nodes.root.style.display = "flex";
             nodes.root.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px) translate(-50%, -100%)`;
 
-            const blockSuffix =
-                unit.block !== null && unit.block.capacity > 0
-                    ? ` [${unit.block.current}/${unit.block.capacity}]`
-                    : "";
-            nodes.label.textContent = `${unit.label}${blockSuffix}`;
+            nodes.label.textContent = unit.label;
 
             if (unit.hp !== null) {
                 nodes.hpBar.style.display = "block";

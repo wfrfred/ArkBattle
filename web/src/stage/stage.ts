@@ -126,7 +126,6 @@ export class BoardStage {
             scene.overlay,
             scene.units,
             scene.projectiles,
-            scene.links,
             (tile) => this.surface.tileTopHeight(tile),
             (world) => this.surface.surfaceHeightAt(world),
             dtSeconds,
