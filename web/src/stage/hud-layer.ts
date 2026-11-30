@@ -270,6 +270,14 @@ export class HudLayer {
 
             const active = skill?.activation ?? null;
             const sp = skill?.sp ?? null;
+            // One visible cell per round, with an exact fill even when individual cells are too small.
+            const ammoCell = active?.type === "AMMO" && active.initial > 1
+                ? 100 / active.initial
+                : 0;
+            nodes.spBar.style.maskImage =
+                ammoCell > 0 && parseFloat(barWidth) * ammoCell / 100 >= 2
+                    ? `repeating-linear-gradient(to right, #000 0 calc(${ammoCell}% - 1px), transparent calc(${ammoCell}% - 1px) ${ammoCell}%)`
+                    : "";
             if (active !== null) {
                 nodes.spBar.style.display = "block";
                 nodes.spFill.style.width = `${(activationShare(active) * 100).toFixed(1)}%`;

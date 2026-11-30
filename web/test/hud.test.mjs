@@ -243,11 +243,24 @@ test("HUD separates SP fill, readiness, actual activation budget and EP recovery
         assert.equal(marker.style.display, "none");
         sync({ skill: { ...skill, activation: { type: "AMMO", remaining: 2, initial: 5 } } });
         assert.equal(bar.children[0].style.width, "40.0%");
+        assert.match(bar.style.maskImage, /20% - 1px/);
+        sync({ skill: { ...skill, activation: { type: "AMMO", remaining: 3, initial: 5 } } });
+        assert.equal(bar.children[0].style.width, "60.0%");
+        assert.match(bar.style.maskImage, /20% - 1px/);
+        sync({ skill: { ...skill, activation: { type: "AMMO", remaining: 2, initial: 4 } } });
+        assert.equal(bar.children[0].style.width, "50.0%");
+        assert.match(bar.style.maskImage, /25% - 1px/);
+        sync({ skill: { ...skill, activation: { type: "AMMO", remaining: 50, initial: 100 } } });
+        assert.equal(bar.children[0].style.width, "50.0%");
+        assert.equal(bar.style.maskImage, "", "subpixel cells retain an accurate fill");
+        sync({ skill: { ...skill, activation: { type: "AMMO", remaining: 1, initial: 5 } } });
+        assert.match(bar.style.maskImage, /20% - 1px/);
         sync({
             skill: { ...skill, sp: null, activation: { type: "INFINITE" } },
             ep: { phase: "BURST", type: "BURN", remaining: 50, duration: 100 },
         });
         assert.equal(bar.children[0].style.width, "100.0%");
+        assert.equal(bar.style.maskImage, "", "non-ammo durations are not segmented");
         assert.match(dial.style.background, /180\.0deg/);
         assert.notEqual(dial.style.boxShadow, "none");
         sync({ skill: null, ep: null });
