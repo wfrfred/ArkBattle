@@ -34,6 +34,34 @@ export function unitVisualBaseY(unit: Pick<UnitView, "layer" | "role">, surfaceY
     return (unit.role === "ENEMY" ? LOWLAND_Y : surfaceY) + AIR_HOVER_Y;
 }
 
+function tileKey(tile: TileCoord): string {
+    return `${tile[0]},${tile[1]}`;
+}
+
+export function supportTileKeys(
+    units: readonly Pick<UnitView, "present" | "occupancySlot" | "tile">[],
+): Set<string> {
+    const tiles = new Set<string>();
+    for (const unit of units) {
+        if (unit.present && unit.occupancySlot === "SUPPORT" && unit.tile !== null) {
+            tiles.add(tileKey(unit.tile));
+        }
+    }
+
+    return tiles;
+}
+
+export function supportLift(
+    unit: Pick<UnitView, "occupancySlot" | "tile">,
+    supportTiles: ReadonlySet<string>,
+): number {
+    return unit.occupancySlot === "OCCUPANT" &&
+        unit.tile !== null &&
+        supportTiles.has(tileKey(unit.tile))
+        ? SUPPORT_LIFT_Y
+        : 0;
+}
+
 /**
  * Single authoritative space conversion between ArkBattle world space
  * ([x, y], where tile [col, row] is centered at [col, row] with +x right and +y up)

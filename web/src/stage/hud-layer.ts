@@ -1,7 +1,49 @@
-import type { FloatingEventView, UnitStatus, UnitView, WorldCoord } from "../scene/index.js";
+import type {
+    ActivationView,
+    FloatingEventView,
+    UnitStatus,
+    UnitView,
+    WorldCoord,
+} from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
 import type { Vector3 } from "three";
-import { unitVisualBaseY } from "./space.js";
+import { supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "./space.js";
+
+// AUE's simple unit bars (not dimensions of the original UI prefab).
+const BAR = { width: 0.7, hp: 0.06, skill: 0.04, gap: 0.015, below: 0.08 };
+const BAR_COLOR = {
+    ally: "#2f9fe0",
+    enemy: "#f0902c",
+    boss: "#d8382e",
+    neutral: "#94a3b8",
+    sp: "#b8d84c",
+    active: "#f2a33a",
+    ammo: "#ecc14a",
+};
+
+// Procedural dial: distinct element colors and simple glyphs, not native sprites.
+const ELEMENT_LOOK: Readonly<Record<string, { readonly color: string; readonly glyph: string }>> = {
+    NEURAL: { color: "#13806c", glyph: "神" },
+    EROSION: { color: "#2d5d86", glyph: "蚀" },
+    BURN: { color: "#8f3512", glyph: "灼" },
+    NECROSIS: { color: "#64586e", glyph: "凋" },
+    MANIA: { color: "#ab487c", glyph: "狂" },
+};
+
+function share(value: number, maximum: number): number {
+    return maximum > 0 ? Math.max(0, Math.min(1, value / maximum)) : 0;
+}
+
+function activationShare(activation: ActivationView): number {
+    switch (activation.type) {
+        case "TIME":
+            return share(activation.remainingTicks, activation.totalTicks);
+        case "AMMO":
+            return share(activation.remaining, activation.initial);
+        case "INFINITE":
+            return 1;
+    }
+}
 
 function formatStatusBadge(status: UnitStatus): string {
     if (status.kind === "BARRIER") {
@@ -13,13 +55,16 @@ function formatStatusBadge(status: UnitStatus): string {
 
 interface UnitHudElements {
     readonly root: HTMLDivElement;
+    readonly head: HTMLDivElement;
+    readonly bars: HTMLDivElement;
     readonly label: HTMLDivElement;
     readonly hpBar: HTMLDivElement;
     readonly hpFill: HTMLDivElement;
     readonly spBar: HTMLDivElement;
     readonly spFill: HTMLDivElement;
-    readonly epBar: HTMLDivElement;
-    readonly epFill: HTMLDivElement;
+    readonly epDial: HTMLDivElement;
+    readonly epCenter: HTMLDivElement;
+    readonly ready: HTMLDivElement;
     readonly badges: HTMLDivElement;
     lastBadgeSignature: string;
 }
@@ -46,12 +91,18 @@ const SCOPED_HUD_STYLES = `
     position: absolute;
     top: 0;
     left: 0;
+}
+.ark-hud-layer .ark-unit-hud-head,
+.ark-hud-layer .ark-unit-hud-bars {
+    position: absolute;
+    top: 0;
+    left: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
     will-change: transform;
 }
+.ark-hud-layer .ark-unit-hud-head { gap: 2px; }
 .ark-hud-layer .ark-unit-badges {
     display: flex;
     gap: 3px;
@@ -74,18 +125,33 @@ const SCOPED_HUD_STYLES = `
     white-space: nowrap;
 }
 .ark-hud-layer .ark-bar {
-    width: 48px;
-    background: rgba(15, 23, 42, 0.86);
-    border: 1px solid rgba(15, 23, 42, 0.95);
-    border-radius: 2px;
+    background: rgba(16, 16, 16, 0.6);
     overflow: hidden;
 }
-.ark-hud-layer .ark-bar-hp { height: 5px; }
-.ark-hud-layer .ark-bar-sp { height: 3px; }
-.ark-hud-layer .ark-bar-ep { height: 3px; }
 .ark-hud-layer .ark-bar-fill {
     height: 100%;
-    transition: width 0.05s linear;
+}
+.ark-hud-layer .ark-unit-ready {
+    background: #facc15;
+    transform: rotate(45deg);
+    flex: none;
+}
+.ark-hud-layer .ark-element-dial {
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+.ark-hud-layer .ark-element-center {
+    width: 65%;
+    height: 65%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
 }
 .ark-hud-layer .ark-float-text {
     position: absolute;
@@ -137,6 +203,7 @@ export class HudLayer {
         headAnchor?: (unit: UnitView) => Vector3 | null,
     ): void {
         const activeUnitKeys = new Set<string>();
+        const supportTiles = supportTileKeys(units);
 
         for (const unit of units) {
             if (!unit.present) {
@@ -151,72 +218,92 @@ export class HudLayer {
                 this.unitLayer.append(nodes.root);
             }
 
-            const worldY =
-                unitVisualBaseY(unit, surfaceHeightAt(unit.position)) + headHeightOffset(unit);
+            const baseY = unitVisualBaseY(unit, surfaceHeightAt(unit.position));
+            const foot = worldToThree(unit.position, baseY + supportLift(unit, supportTiles));
+            const footScreen = camera.projectWorldPoint(foot, width, height);
+            const scale = camera.screenScale(foot, width, height);
+            // Custom name/status information retains the model-aware head anchor.
             const anchor = headAnchor?.(unit) ?? null;
             const screen =
                 anchor === null
-                    ? camera.worldToScreen(unit.position, worldY, width, height)
+                    ? camera.worldToScreen(
+                          unit.position,
+                          baseY + headHeightOffset(unit),
+                          width,
+                          height,
+                      )
                     : camera.projectWorldPoint(anchor, width, height);
-            if (!screen.visible) {
-                nodes.root.style.display = "none";
-                continue;
-            }
 
-            nodes.root.style.display = "flex";
-            nodes.root.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px) translate(-50%, -100%)`;
+            nodes.head.style.display = screen.visible ? "flex" : "none";
+            nodes.head.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px) translate(-50%, -100%)`;
+            nodes.bars.style.display = footScreen.visible && scale.y > 0 ? "flex" : "none";
+            nodes.bars.style.transform = `translate(${footScreen.x.toFixed(1)}px, ${(footScreen.y + BAR.below * scale.y).toFixed(1)}px) translateX(-50%)`;
+            nodes.bars.style.gap = `${Math.max(1, BAR.gap * scale.y).toFixed(1)}px`;
+            const barWidth = `${Math.max(1, BAR.width * scale.x).toFixed(1)}px`;
+            nodes.hpBar.style.width = barWidth;
+            nodes.hpBar.style.height = `${Math.max(1, BAR.hp * scale.y).toFixed(1)}px`;
+            nodes.spBar.style.width = barWidth;
+            nodes.spBar.style.height = `${Math.max(1, BAR.skill * scale.y).toFixed(1)}px`;
 
             nodes.label.textContent = unit.label;
+            const skill = unit.skill;
+            const ready = unit.side === "ALLY" && skill?.trigger === "MANUAL" && skill.canActivate;
+            nodes.ready.style.display = ready ? "block" : "none";
+            const readySize = `${Math.max(6, 0.11 * scale.y).toFixed(1)}px`;
+            nodes.ready.style.width = readySize;
+            nodes.ready.style.height = readySize;
 
             if (unit.hp !== null) {
                 nodes.hpBar.style.display = "block";
-                const pct = Math.max(
-                    0,
-                    Math.min(100, (unit.hp.current / Math.max(1, unit.hp.max)) * 100),
-                );
-                nodes.hpFill.style.width = `${pct.toFixed(1)}%`;
+                nodes.hpFill.style.width = `${(share(unit.hp.current, unit.hp.max) * 100).toFixed(1)}%`;
                 nodes.hpFill.style.background =
                     unit.side === "ENEMY"
-                        ? "#f43f5e"
-                        : unit.role === "DEVICE"
-                          ? "#f59e0b"
-                          : "#38bdf8";
+                        ? unit.rank === "BOSS"
+                            ? BAR_COLOR.boss
+                            : BAR_COLOR.enemy
+                        : unit.side === "ALLY"
+                          ? BAR_COLOR.ally
+                          : BAR_COLOR.neutral;
             } else {
                 nodes.hpBar.style.display = "none";
             }
 
-            if (unit.sp !== null && unit.sp.max > 0) {
+            const active = skill?.activation ?? null;
+            const sp = skill?.sp ?? null;
+            if (active !== null) {
                 nodes.spBar.style.display = "block";
-                const pct = unit.sp.active
-                    ? 100
-                    : Math.max(
-                          0,
-                          Math.min(
-                              100,
-                              (unit.sp.current / Math.max(1, unit.sp.cost || unit.sp.max)) * 100,
-                          ),
-                      );
-                nodes.spFill.style.width = `${pct.toFixed(1)}%`;
-                const charged =
-                    !unit.sp.active &&
-                    unit.sp.trigger === "MANUAL" &&
-                    unit.sp.cost > 0 &&
-                    unit.sp.current >= unit.sp.cost;
-                nodes.spFill.style.background = unit.sp.active
-                    ? "#facc15"
-                    : charged
-                      ? "#4ade80"
-                      : "#94a3b8";
+                nodes.spFill.style.width = `${(activationShare(active) * 100).toFixed(1)}%`;
+                nodes.spFill.style.background =
+                    active.type === "AMMO" ? BAR_COLOR.ammo : BAR_COLOR.active;
+            } else if (sp !== null) {
+                nodes.spBar.style.display = "block";
+                nodes.spFill.style.width = `${(share(sp.current, sp.max) * 100).toFixed(1)}%`;
+                nodes.spFill.style.background = BAR_COLOR.sp;
             } else {
                 nodes.spBar.style.display = "none";
             }
 
             if (unit.ep !== null) {
-                nodes.epBar.style.display = "block";
-                nodes.epFill.style.width = `${(unit.ep.ratio * 100).toFixed(1)}%`;
-                nodes.epFill.style.background = unit.ep.bursting ? "#f43f5e" : "#c084fc";
+                const ep = unit.ep;
+                const look = ELEMENT_LOOK[ep.type] ?? { color: "#64748b", glyph: "?" };
+                const bursting = ep.phase === "BURST";
+                const fraction = bursting
+                    ? 1 - share(ep.remaining, ep.duration)
+                    : share(ep.current, ep.max);
+                const arc = (fraction * 360).toFixed(1);
+                const enemy = unit.role === "ENEMY";
+                const diameter = Math.max(8, scale.y * (enemy ? 0.17 : 0.22));
+                nodes.epDial.style.display = "flex";
+                nodes.epDial.style.width = `${diameter.toFixed(1)}px`;
+                nodes.epDial.style.height = `${diameter.toFixed(1)}px`;
+                nodes.epDial.style.background = `conic-gradient(#f8fafc 0deg ${arc}deg, rgba(16, 16, 16, 0.7) ${arc}deg 360deg)`;
+                nodes.epDial.style.boxShadow = bursting ? `0 0 0 1px ${look.color}` : "none";
+                nodes.epCenter.style.background = look.color;
+                nodes.epCenter.style.fontSize = `${Math.max(6, diameter * 0.43).toFixed(1)}px`;
+                nodes.epCenter.textContent = enemy ? "" : look.glyph;
+                nodes.epDial.title = ep.type;
             } else {
-                nodes.epBar.style.display = "none";
+                nodes.epDial.style.display = "none";
             }
 
             const labels = unit.statuses.map(formatStatusBadge);
@@ -284,6 +371,13 @@ export class HudLayer {
         const root = document.createElement("div");
         root.className = "ark-unit-hud";
 
+        const head = document.createElement("div");
+        head.className = "ark-unit-hud-head";
+        const bars = document.createElement("div");
+        bars.className = "ark-unit-hud-bars";
+        const ready = document.createElement("div");
+        ready.className = "ark-unit-ready";
+
         const badges = document.createElement("div");
         badges.className = "ark-unit-badges";
 
@@ -302,23 +396,28 @@ export class HudLayer {
         spFill.className = "ark-bar-fill";
         spBar.append(spFill);
 
-        const epBar = document.createElement("div");
-        epBar.className = "ark-bar ark-bar-ep";
-        const epFill = document.createElement("div");
-        epFill.className = "ark-bar-fill";
-        epBar.append(epFill);
+        const epDial = document.createElement("div");
+        epDial.className = "ark-element-dial";
+        const epCenter = document.createElement("div");
+        epCenter.className = "ark-element-center";
+        epDial.append(epCenter);
 
-        root.append(badges, label, hpBar, spBar, epBar);
+        head.append(ready, badges, label);
+        bars.append(hpBar, spBar, epDial);
+        root.append(head, bars);
 
         return {
             root,
+            head,
+            bars,
             label,
             hpBar,
             hpFill,
             spBar,
             spFill,
-            epBar,
-            epFill,
+            epDial,
+            epCenter,
+            ready,
             badges,
             lastBadgeSignature: "",
         };

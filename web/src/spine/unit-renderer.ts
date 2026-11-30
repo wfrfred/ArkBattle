@@ -140,7 +140,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                     );
                     entry.animation?.reset(
                         firstSkillCue === undefined
-                            ? unit.sp?.active === true
+                            ? unit.skill !== null && unit.skill.activation !== null
                             : firstSkillCue.type === "SKILL_ENDED",
                     );
                 }

@@ -211,7 +211,9 @@ export function App() {
                                 <strong>
                                     {view.selectedUnit.skill.active
                                         ? "激活中"
-                                        : `SP ${Math.floor(view.selectedUnit.skill.currentSp)} / ${view.selectedUnit.skill.cost}`}
+                                        : view.selectedUnit.skill.sp !== null
+                                          ? `SP ${Math.floor(view.selectedUnit.skill.sp.current)} / ${view.selectedUnit.skill.sp.max}`
+                                          : "未激活"}
                                 </strong>
                             </div>
                             <div class="ark-inspector-actions">

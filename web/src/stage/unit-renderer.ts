@@ -6,7 +6,7 @@ import type {
     UnitVisualKind,
     WorldCoord,
 } from "../scene/index.js";
-import { SUPPORT_LIFT_Y, unitVisualBaseY } from "./space.js";
+import { SUPPORT_LIFT_Y, supportLift, supportTileKeys, unitVisualBaseY } from "./space.js";
 
 /**
  * Pluggable renderer boundary for battlefield units.
@@ -107,10 +107,6 @@ function unitPalette(unit: UnitView): { readonly body: number; readonly accent: 
     }
 }
 
-function tileKey(tile: readonly [number, number]): string {
-    return `${tile[0]},${tile[1]}`;
-}
-
 function isStaticDeviceKind(kind: UnitVisualKind): boolean {
     return kind === "PLATFORM" || kind === "CRATE" || kind === "DEVICE";
 }
@@ -123,7 +119,7 @@ const PLATFORM_SIZE = 0.94;
 export class TacticalUnitRenderer implements UnitRenderer {
     readonly group = new THREE.Group();
     private readonly visuals = new Map<string, UnitVisual>();
-    private readonly supportTiles = new Set<string>();
+    private supportTiles = new Set<string>();
 
     private readonly ringGeom = new THREE.RingGeometry(0.24, 0.34, 24);
     private readonly auraGeom = new THREE.RingGeometry(0.36, 0.46, 28);
@@ -165,13 +161,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
         dtSeconds: number,
     ): void {
         const activeKeys = new Set<string>();
-        this.supportTiles.clear();
-
-        for (const unit of units) {
-            if (unit.present && unit.occupancySlot === "SUPPORT" && unit.tile !== null) {
-                this.supportTiles.add(tileKey(unit.tile));
-            }
-        }
+        this.supportTiles = supportTileKeys(units);
 
         for (const unit of units) {
             activeKeys.add(unit.key);
@@ -203,12 +193,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
                     alternate === null && !isStaticDeviceKind(unit.visualKind);
             }
 
-            const mountedOnSupport =
-                unit.occupancySlot === "OCCUPANT" &&
-                unit.tile !== null &&
-                this.supportTiles.has(tileKey(unit.tile));
-            const supportLift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
-            const baseY = unitVisualBaseY(unit, surfaceHeightAt(unit.position)) + supportLift;
+            const baseY =
+                unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
+                supportLift(unit, this.supportTiles);
             const facingAngle = directionAngleY(unit.deployDirection, unit.horizontalFacing);
             const lunge =
                 alternate === null && unit.attackPulse > 0
@@ -243,33 +230,27 @@ export class TacticalUnitRenderer implements UnitRenderer {
             const headMat = visual.headMesh.material as THREE.MeshStandardMaterial;
             const baseRingMat = visual.baseRing.material as THREE.MeshBasicMaterial;
             const palette = unitPalette(unit);
+            const skillActive = unit.skill !== null && unit.skill.activation !== null;
+            const skillReady =
+                unit.side === "ALLY" && unit.skill?.trigger === "MANUAL" && unit.skill.canActivate;
 
             baseRingMat.color.setHex(palette.accent);
             bodyMat.color.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);
             bodyMat.emissive.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);
-            bodyMat.emissiveIntensity = unit.hitFlash > 0.05 ? 0.9 : unit.sp?.active ? 0.55 : 0.2;
+            bodyMat.emissiveIntensity = unit.hitFlash > 0.05 ? 0.9 : skillActive ? 0.55 : 0.2;
             bodyMat.transparent = opacity < 1;
             bodyMat.opacity = opacity;
 
-            const spCharged =
-                unit.sp !== null &&
-                !unit.sp.active &&
-                unit.sp.trigger === "MANUAL" &&
-                unit.sp.cost > 0 &&
-                unit.sp.current >= unit.sp.cost;
-
             headMat.color.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.accent);
             headMat.emissive.setHex(palette.accent);
-            headMat.emissiveIntensity = spCharged ? 0.75 : 0.22;
+            headMat.emissiveIntensity = skillReady ? 0.75 : 0.22;
             headMat.transparent = opacity < 1;
             headMat.opacity = opacity;
 
-            const spActive = unit.sp?.active === true;
-            const skillActiveOrCharged = spActive || spCharged;
-            visual.skillAura.visible = skillActiveOrCharged;
-            if (skillActiveOrCharged) {
+            visual.skillAura.visible = skillActive;
+            if (skillActive) {
                 const auraMat = visual.skillAura.material as THREE.MeshBasicMaterial;
-                auraMat.color.setHex(spActive ? 0xfacc15 : 0x4ade80);
+                auraMat.color.setHex(0xfacc15);
                 const pulse = 1 + Math.sin(visual.phase * 2.5) * 0.08;
                 visual.skillAura.scale.set(pulse, 1, pulse);
             }
@@ -332,11 +313,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
     }
 
     headHeightOffset(unit: UnitView): number {
-        const mountedOnSupport =
-            unit.occupancySlot === "OCCUPANT" &&
-            unit.tile !== null &&
-            this.supportTiles.has(tileKey(unit.tile));
-        const lift = mountedOnSupport ? SUPPORT_LIFT_Y : 0;
+        const lift = supportLift(unit, this.supportTiles);
 
         if (unit.visualKind === "PLATFORM") {
             return SUPPORT_LIFT_Y + 0.2;

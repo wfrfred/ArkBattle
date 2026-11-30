@@ -6,7 +6,12 @@ import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
-import { canActivate, hasSkill, ref as skillRef } from "arkbattle/core/unit/capability/skill/index.js";
+import {
+    canActivate,
+    hasSkill,
+    hasSp,
+    ref as skillRef,
+} from "arkbattle/core/unit/capability/skill/index.js";
 import {
     hasVitality,
     resolveDefense,
@@ -53,8 +58,7 @@ export interface SelectedUnitSummary {
     readonly canRetreatNow: boolean;
     readonly skill: {
         readonly trigger: "MANUAL" | "AUTO" | "PASSIVE" | null;
-        readonly currentSp: number;
-        readonly cost: number;
+        readonly sp: { readonly current: number; readonly max: number } | null;
         readonly active: boolean;
         readonly canActivate: boolean;
         readonly hasStop: boolean;
@@ -134,9 +138,13 @@ export function selectUiSnapshot(
                 const skill = hasSkill(unit)
                     ? {
                           trigger: unit.skill.definition.activation?.trigger ?? null,
-                          currentSp: unit.skill.sp?.value ?? 0,
-                          cost: unit.skill.definition.activation?.requirement ?? 0,
-                          active: unit.skill.activation !== null,
+                          sp: hasSp(unit)
+                              ? {
+                                    current: unit.skill.sp.value,
+                                    max: unit.skill.definition.sp.capacity,
+                                }
+                              : null,
+                          active: unit.skill.activation?.lifecycle === "ACTIVE",
                           canActivate: canActivate(battle, skillRef(unit.skill), null),
                           hasStop: Boolean(unit.skill.definition.activation?.operations?.STOP),
                           hasRetrigger: Boolean(

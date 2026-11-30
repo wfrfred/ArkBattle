@@ -38,7 +38,7 @@ export class ActorAnimation {
     }
 
     settle(unit: UnitView, frame: SpineUnitFrame | undefined): void {
-        this.skillActive = unit.sp?.active === true;
+        this.skillActive = unit.skill !== null && unit.skill.activation !== null;
         this.moving = frame?.moving ?? false;
         const stunned = unit.statuses.some((s) => s.kind === "STUN" || s.kind === "FROZEN");
         if (stunned !== this.stunned) {

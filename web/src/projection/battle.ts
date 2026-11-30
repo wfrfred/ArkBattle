@@ -4,10 +4,14 @@ import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 import { hasClassification } from "arkbattle/core/unit/capability/classification/index.js";
 import { hasVitality, resolveMaxHp } from "arkbattle/core/unit/capability/vitality/index.js";
-import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
+import {
+    canActivate,
+    hasSkill,
+    hasSp,
+    ref as skillRef,
+} from "arkbattle/core/unit/capability/skill/index.js";
 import {
     currentType as currentElementType,
-    damageRatio as elementalDamageRatio,
     getCurrentBurst,
     hasElemental,
     resolveMaxEp,
@@ -35,6 +39,7 @@ import { SHIELD as MUDROCK_SHIELD, type ShieldState } from "arkbattle/content/op
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/machine.js";
 import { deepsea, hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
 import type {
+    ActivationView,
     BoardMapView,
     BoardSnapshot,
     OccupancySlot,
@@ -241,6 +246,7 @@ export function projectBattleSnapshot(
 
         let side: UnitSide = "NEUTRAL";
         let role: UnitRole = "OTHER";
+        let rank: UnitSnapshot["rank"] = null;
         let profession: string | null = null;
 
         if (hasClassification(unit)) {
@@ -249,6 +255,8 @@ export function projectBattleSnapshot(
             role = cls.type;
             if (cls.type === "OPERATOR") {
                 profession = cls.profession;
+            } else if (cls.type === "ENEMY") {
+                rank = cls.rank;
             }
         }
 
@@ -263,33 +271,67 @@ export function projectBattleSnapshot(
               }
             : null;
 
-        let sp: UnitSnapshot["sp"] = null;
+        let skill: UnitSnapshot["skill"] = null;
         if (hasSkill(unit)) {
             const activationDef = unit.skill.definition.activation;
-            const currentSp = unit.skill.sp?.value ?? 0;
-            const cost = activationDef?.requirement ?? 0;
-            const max = unit.skill.definition.sp?.capacity ?? Math.max(1, cost);
-            sp = {
-                current: currentSp,
-                cost,
-                max,
-                active: unit.skill.activation !== null,
+            const active = unit.skill.activation;
+            let activation: ActivationView | null = null;
+            if (active?.lifecycle === "ACTIVE") {
+                const duration = active.duration;
+                switch (duration.type) {
+                    case "TIME":
+                        activation = {
+                            type: "TIME",
+                            remainingTicks: Math.max(0, duration.endsAtTick - battle.tick),
+                            totalTicks: duration.endsAtTick - active.startedAtTick,
+                        };
+                        break;
+                    case "AMMO":
+                        activation = {
+                            type: "AMMO",
+                            remaining: duration.remaining,
+                            initial: duration.initial,
+                        };
+                        break;
+                    case "INFINITE":
+                        activation = { type: "INFINITE" };
+                        break;
+                }
+            }
+            skill = {
+                sp: hasSp(unit)
+                    ? {
+                          current: unit.skill.sp.value,
+                          max: unit.skill.definition.sp.capacity,
+                          requirement: activationDef?.requirement ?? null,
+                          cost: activationDef?.cost ?? null,
+                      }
+                    : null,
+                activation,
+                canActivate: canActivate(battle, skillRef(unit.skill), null),
                 trigger: activationDef?.trigger ?? null,
             };
         }
 
         let ep: UnitSnapshot["ep"] = null;
         if (hasElemental(unit)) {
-            const maxEp = resolveMaxEp(battle, unit);
-            const ratio = elementalDamageRatio(unit, maxEp);
             const burst =
                 unit.elemental.burst === null
                     ? undefined
                     : getCurrentBurst(battle, unit.elemental.burst);
-            const bursting = burst !== undefined;
-            const type = bursting ? burst.state.type : (currentElementType(unit, maxEp) ?? null);
-            if (ratio > 0 || bursting) {
-                ep = { ratio, type, bursting };
+            if (burst?.lifecycle === "ACTIVE") {
+                ep = {
+                    phase: "BURST",
+                    type: burst.state.type,
+                    remaining: burst.expiration.remaining,
+                    duration: burst.expiration.duration,
+                };
+            } else {
+                const max = resolveMaxEp(battle, unit);
+                const type = currentElementType(unit, max);
+                if (type !== undefined) {
+                    ep = { phase: "INJURY", type, current: unit.elemental.ep[type], max };
+                }
             }
         }
 
@@ -300,6 +342,7 @@ export function projectBattleSnapshot(
             label: resolveLabel(unit.definition.id),
             side,
             role,
+            rank,
             visualKind: resolveVisualKind(unit, role),
             occupancySlot,
             profession,
@@ -311,7 +354,7 @@ export function projectBattleSnapshot(
             present: isPresent(unit),
             radius: unitRadius(unit),
             hp,
-            sp,
+            skill,
             ep,
             statuses: collectStatuses(battle, unit),
             draggable: false,

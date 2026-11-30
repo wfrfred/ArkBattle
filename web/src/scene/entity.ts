@@ -40,17 +40,36 @@ export interface HpView {
 
 export interface SpView {
     readonly current: number;
-    readonly cost: number;
     readonly max: number;
-    readonly active: boolean;
+    readonly requirement: number | null;
+    readonly cost: number | null;
+}
+
+export type ActivationView =
+    | { readonly type: "TIME"; readonly remainingTicks: number; readonly totalTicks: number }
+    | { readonly type: "AMMO"; readonly remaining: number; readonly initial: number }
+    | { readonly type: "INFINITE" };
+
+export interface SkillView {
+    readonly sp: SpView | null;
+    readonly activation: ActivationView | null;
+    readonly canActivate: boolean;
     readonly trigger: "MANUAL" | "AUTO" | "PASSIVE" | null;
 }
 
-export interface EpView {
-    readonly ratio: number;
-    readonly type: string | null;
-    readonly bursting: boolean;
-}
+export type EpView =
+    | {
+          readonly phase: "INJURY";
+          readonly type: string;
+          readonly current: number;
+          readonly max: number;
+      }
+    | {
+          readonly phase: "BURST";
+          readonly type: string;
+          readonly remaining: number;
+          readonly duration: number;
+      };
 
 /**
  * Pure per-tick snapshot of a unit, without transient cosmetic animation cues.
@@ -63,6 +82,7 @@ export interface UnitSnapshot {
     readonly label: string;
     readonly side: UnitSide;
     readonly role: UnitRole;
+    readonly rank: "NORMAL" | "ELITE" | "BOSS" | null;
     readonly visualKind: UnitVisualKind;
     readonly occupancySlot: OccupancySlot | null;
     readonly profession: string | null;
@@ -74,7 +94,7 @@ export interface UnitSnapshot {
     readonly present: boolean;
     readonly radius: number;
     readonly hp: HpView | null;
-    readonly sp: SpView | null;
+    readonly skill: SkillView | null;
     readonly ep: EpView | null;
     readonly statuses: readonly UnitStatus[];
     readonly draggable: boolean;

@@ -56,7 +56,7 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 
 使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致；弹道和特效仍走原有战术表现层。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
-Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。保留既定的脚点投影、模型坐标比例和 HUD 锚点，Stage 统一管理摄像机、地形、拾取与交互。
+Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；基础单位条使用脚点锚定及透视缩放，自定义名称／状态信息保留模型感知的头部锚点。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
 
 ## 视觉参数基准
 

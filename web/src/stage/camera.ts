@@ -87,4 +87,22 @@ export class BoardCamera {
             visible,
         };
     }
+
+    /** CSS pixels per world unit in the camera-facing plane at this anchor's depth. */
+    screenScale(
+        point: THREE.Vector3,
+        viewportWidth: number,
+        viewportHeight: number,
+    ): { readonly x: number; readonly y: number } {
+        const depth = -point.clone().applyMatrix4(this.camera.matrixWorldInverse).z;
+        if (depth <= 0) {
+            return { x: 0, y: 0 };
+        }
+
+        const projection = this.camera.projectionMatrix.elements;
+        return {
+            x: (viewportWidth * projection[0]) / (2 * depth),
+            y: (viewportHeight * projection[5]) / (2 * depth),
+        };
+    }
 }

@@ -12,6 +12,7 @@ export type {
 } from "./board.js";
 
 export type {
+    ActivationView,
     EpView,
     FloatingEventTone,
     FloatingEventView,
@@ -20,6 +21,7 @@ export type {
     ProjectileSnapshot,
     ProjectileView,
     SceneEvent,
+    SkillView,
     SpView,
     UnitLayer,
     UnitRole,

@@ -292,6 +292,7 @@ test("projection reports actual burst element type and selected-unit detail refl
     const blockable = await import("arkbattle/core/unit/capability/blocking/blockable/index.js");
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const epDamage = await import("arkbattle/core/battle/resource/ep/damage/index.js");
+    const elemental = await import("arkbattle/core/unit/capability/elemental/index.js");
     const presence = await import("arkbattle/core/unit/capability/presence/index.js");
     const units = await import("arkbattle/core/unit/index.js");
     const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
@@ -333,16 +334,30 @@ test("projection reports actual burst element type and selected-unit detail refl
     const houndUnit = [...units.all(state)].find((u) => u.definition.id === "enemy_1000_gopro");
     assert.ok(melanthaUnit && mudrockUnit && houndUnit);
 
-    const epReq = {
-        source: null,
-        target: units.ref(melanthaUnit),
-        attackType: "NONE",
-        applyWay: "NONE",
-        nature: "DAMAGE",
-        parameters: { type: "BURN", power: 1000 },
+    const melantha = units.ref(melanthaUnit);
+    const projectMelantha = () => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
+        (unit) => unit.definitionId === "char_208_melan",
+    );
+    const applyEp = (type, power) => {
+        const request = {
+            source: null,
+            target: melantha,
+            attackType: "NONE",
+            applyWay: "NONE",
+            nature: "DAMAGE",
+            parameters: { type, power },
+        };
+        state = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null).state;
     };
-    const epCalc = epDamage.calculateDamage(state, epReq, null);
-    state = epDamage.applyDamage(epReq, epCalc, null).state;
+    assert.equal(projectMelantha().ep, null, "full EP has no gauge");
+    applyEp("NEURAL", 100);
+    applyEp("BURN", 200);
+    const injured = melantha.get(state);
+    assert.deepEqual(projectMelantha().ep, {
+        phase: "INJURY", type: "BURN", current: injured.elemental.ep.BURN,
+        max: elemental.resolveMaxEp(state, injured),
+    });
+    applyEp("BURN", 1000);
 
     state = units.update(state, units.ref(houndUnit), presence.appear([4, 2]));
     state = blocking.acquire(state, units.ref(mudrockUnit), units.ref(houndUnit));
@@ -358,13 +373,97 @@ test("projection reports actual burst element type and selected-unit detail refl
 
     const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
     const melanthaSnap = snapshot.units.find((u) => u.definitionId === "char_208_melan");
-    assert.ok(melanthaSnap?.ep !== null && melanthaSnap?.ep !== undefined);
-    assert.equal(melanthaSnap.ep.bursting, true);
-    assert.equal(melanthaSnap.ep.type, "BURN");
+    const burst = elemental.getCurrentBurst(state, melantha.get(state).elemental.burst);
+    assert.ok(burst);
+    assert.deepEqual(melanthaSnap?.ep, {
+        phase: "BURST", type: "BURN", remaining: burst.expiration.remaining,
+        duration: burst.expiration.duration,
+    });
     const selected = selectUiSnapshot(
         new BattleRunner(state), scenario, unitKeyForId(mudrockUnit.ref.id), null, null,
     ).selectedUnit;
     assert.equal(selected?.blockCurrent, 2);
+});
+
+test("projection reports real SP, activation eligibility, and live skill durations", async () => {
+    const { step } = await import("arkbattle/core/battle/index.js");
+    const { Hooks } = await import("arkbattle/core/hook.js");
+    const units = await import("arkbattle/core/unit/index.js");
+    const skills = await import("arkbattle/core/unit/capability/skill/index.js");
+    const { projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const scenario = createSandboxScenario({ squadSeed: 1 });
+    let state = scenario.createInitialState();
+    const attribute = (value) => ({ default: value, min: 0, max: null });
+    const spawn = (id, definition) => {
+        const initialized = units.initialize(state, {
+            definition: { id, hooks: Hooks.empty(), ...definition },
+            position: [0, 0], hooks: Hooks.empty(), initial: {},
+        });
+        state = units.add(initialized.state, initialized.value);
+        return units.ref(initialized.value);
+    };
+    const skillDefinition = (id, duration, options = {}) => ({
+        definition: {
+            id, sp: null, initialize: (battle) => ({ state: battle, value: {} }),
+            ...options,
+            activation: {
+                trigger: "MANUAL", requirement: 0, cost: 0, ignoreRestrictions: [],
+                initialize: () => ({ state: {}, duration }),
+                ...options.activation,
+            },
+        },
+    });
+    const noSkill = spawn("hud/boss", {
+        classification: { type: "ENEMY", side: "ENEMY", rank: "BOSS", filterTags: [] },
+    });
+    const time = spawn("hud/time", { skill: skillDefinition("hud/time-skill", { type: "TIME", durationTicks: 60 }, {
+        sp: { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+        initialize: (battle) => ({ state: battle, value: { eligible: false } }),
+        activation: { requirement: 8, cost: 5, accepts: (_battle, _host, self) => self.state.eligible },
+    }) });
+    const passive = spawn("hud/passive", { skill: skillDefinition("hud/passive-skill", { type: "INFINITE" }, {
+        activation: { trigger: "PASSIVE" },
+    }) });
+    const ammo = spawn("hud/ammo", { skill: skillDefinition("hud/ammo-skill", { type: "AMMO", amount: 4 }) });
+    const read = (ref) => projectBattleSnapshot(state, scenario.resolveLabel).units.find((unit) => unit.id === ref.id);
+    assert.equal(read(noSkill).skill, null);
+    assert.equal(read(noSkill).rank, "BOSS");
+    assert.equal(read(time).rank, null);
+    assert.deepEqual(read(time).skill, {
+        sp: { current: 10, max: 10, requirement: 8, cost: 5 },
+        activation: null, canActivate: false, trigger: "MANUAL",
+    });
+    assert.deepEqual(read(passive).skill, {
+        sp: null, activation: { type: "INFINITE" }, canActivate: false, trigger: "PASSIVE",
+    });
+    assert.deepEqual(read(ammo).skill, {
+        sp: null, activation: null, canActivate: true, trigger: "MANUAL",
+    });
+
+    const timeSkill = time.get(state).skill.ref;
+    state = skills.setState(state, timeSkill, { eligible: true });
+    assert.equal(read(time).skill.canActivate, true, "full SP alone did not establish readiness");
+    const activated = skills.activate(state, timeSkill, null);
+    assert.ok(activated.value);
+    state = activated.state;
+    assert.deepEqual(read(time).skill, {
+        sp: { current: 5, max: 10, requirement: 8, cost: 5 },
+        activation: { type: "TIME", remainingTicks: 60, totalTicks: 60 },
+        canActivate: false, trigger: "MANUAL",
+    });
+    state = step(state, []);
+    state = skills.extendTime(state, activated.value, 15);
+    assert.deepEqual(read(time).skill.activation, { type: "TIME", remainingTicks: 74, totalTicks: 75 });
+
+    const ammoActivation = skills.activate(state, ammo.get(state).skill.ref, null);
+    assert.ok(ammoActivation.value);
+    state = ammoActivation.state;
+    assert.deepEqual(read(ammo).skill.activation, { type: "AMMO", remaining: 4, initial: 4 });
+    state = skills.consume(state, ammoActivation.value, 2).state;
+    assert.deepEqual(read(ammo).skill.activation, { type: "AMMO", remaining: 2, initial: 4 });
+    state = skills.replenish(state, ammoActivation.value, 1).state;
+    assert.deepEqual(read(ammo).skill.activation, { type: "AMMO", remaining: 3, initial: 4 });
 });
 
 test("projection classifies effects by definition ID, merges shield presence, and reads live barrier amounts", async () => {
@@ -447,6 +546,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     const baseUnit = {
         id: 1,
         profession: null,
+        rank: null,
         layer: "GROUND",
         position: [3, 2],
         tile: [3, 2],
@@ -455,7 +555,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
         present: true,
         radius: 0.25,
         hp: { current: 2500, max: 2500 },
-        sp: null,
+        skill: null,
         ep: null,
         statuses: [],
         draggable: false,
@@ -543,7 +643,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     assert.equal(bodyGroup.children[0].material.color.getHex(), 0x10b981);
     assert.equal(bodyGroup.children[1].material.color.getHex(), 0xa7f3d0);
 
-    const flyer = { ...operator, key: "unit:flyer", role: "ENEMY", side: "ENEMY", visualKind: "ENEMY", layer: "AIR", occupancySlot: null, tile: null };
+    const flyer = { ...operator, key: "unit:flyer", role: "ENEMY", side: "ENEMY", visualKind: "ENEMY", rank: "NORMAL", layer: "AIR", occupancySlot: null, tile: null };
     const flyingSummon = { ...operator, key: "unit:summon", role: "SUMMON", visualKind: "SUMMON", layer: "AIR", occupancySlot: null, tile: null };
     const crate = { ...platform, key: "unit:crate", visualKind: "CRATE", occupancySlot: "OCCUPANT" };
     renderer.sync([flyer, flyingSummon, crate], () => HIGHLAND_Y, 0);
@@ -583,35 +683,49 @@ test("HudLayer hides and restores the HP bar when a reused unit key changes Vita
             label: "Test",
             side: "ALLY",
             role: "OPERATOR",
+            rank: null,
+            visualKind: "OPERATOR",
             layer: "GROUND",
             position: [0, 0],
+            occupancySlot: null,
+            tile: null,
             present: true,
             hp: { current: 25, max: 100 },
-            sp: null,
+            skill: null,
             ep: null,
             statuses: [],
         };
-        const camera = { worldToScreen: () => ({ x: 0, y: 0, visible: true }) };
+        const camera = {
+            worldToScreen: () => ({ x: 0, y: 0, visible: true }),
+            projectWorldPoint: () => ({ x: 0, y: 0, visible: true }),
+            screenScale: () => ({ x: 60, y: 60 }),
+        };
         const sync = (value) => hud.sync([value], [], camera, () => 0, () => 0, 100, 100);
         sync(unit);
         const unitLayer = host.children[0].children[1];
-        const hpBar = unitLayer.children[0].children.find((node) => node.className === "ark-bar ark-bar-hp");
+        const root = unitLayer.children[0];
+        const head = root.children.find((node) => node.className === "ark-unit-hud-head");
+        const bars = root.children.find((node) => node.className === "ark-unit-hud-bars");
+        const hpBar = bars.children.find((node) => node.className === "ark-bar ark-bar-hp");
         assert.ok(hpBar);
         assert.equal(hpBar.style.display, "block");
         assert.equal(hpBar.children[0].style.width, "25.0%");
         sync({ ...unit, hp: null });
         assert.equal(hpBar.style.display, "none");
-        sync({ ...unit, hp: { current: 75, max: 100 }, side: "ENEMY" });
+        sync({ ...unit, hp: { current: 75, max: 100 }, role: "ENEMY", side: "ENEMY", rank: "NORMAL" });
         assert.equal(hpBar.style.display, "block");
         assert.equal(hpBar.children[0].style.width, "75.0%");
-        assert.equal(hpBar.children[0].style.background, "#f43f5e");
+        assert.equal(hpBar.children[0].style.background, "#f0902c");
         const anchor = new THREE.Vector3(3, 2, 1);
+        const projectedPoints = [];
         camera.projectWorldPoint = (point) => {
-            assert.equal(point, anchor);
-            return { x: 20, y: 30, visible: true };
+            projectedPoints.push(point);
+            return point === anchor ? { x: 20, y: 30, visible: true } : { x: 0, y: 0, visible: true };
         };
         hud.sync([unit], [], camera, () => 0, () => 0, 100, 100, () => anchor);
-        assert.equal(unitLayer.children[0].style.transform, "translate(20.0px, 30.0px) translate(-50%, -100%)");
+        assert.equal(projectedPoints[1], anchor);
+        assert.equal(head.style.transform, "translate(20.0px, 30.0px) translate(-50%, -100%)");
+        assert.equal(bars.style.transform, "translate(0.0px, 4.8px) translateX(-50%)");
 
         let projectedHeight = 0;
         camera.worldToScreen = (_world, height) => {
@@ -620,8 +734,10 @@ test("HudLayer hides and restores the HP bar when a reused unit key changes Vita
         };
         hud.sync([{ ...unit, role: "ENEMY", side: "ENEMY", layer: "AIR" }], [], camera, () => 0.42, () => 0.98, 100, 100);
         assert.ok(Math.abs(projectedHeight - (1.3 + 0.98)) < 1e-6, "enemy flight HUD uses the same road-plane base as its body");
+        assert.ok(Math.abs(projectedPoints.at(-1).y - 1.3) < 1e-6);
         hud.sync([{ ...unit, layer: "AIR" }], [], camera, () => 0.42, () => 0.98, 100, 100);
         assert.ok(Math.abs(projectedHeight - (0.42 + 1.3 + 0.98)) < 1e-6);
+        assert.ok(Math.abs(projectedPoints.at(-1).y - (0.42 + 1.3)) < 1e-6);
     } finally {
         hud?.dispose();
         if (originalDocument === undefined) {
@@ -643,6 +759,7 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
         label: "Test",
         side: "ENEMY",
         role: "ENEMY",
+        rank: "NORMAL",
         visualKind: "ENEMY",
         occupancySlot: null,
         profession: null,
@@ -652,7 +769,7 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
         horizontalFacing: "LEFT",
         radius: 0.2,
         hp: { current: 100, max: 100 },
-        sp: null,
+        skill: null,
         ep: null,
         statuses: [],
         draggable: false,
