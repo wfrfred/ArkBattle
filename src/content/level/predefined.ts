@@ -218,9 +218,9 @@ function validateController(config: Configuration, character: JsonObject): void 
     }
 }
 
-function effectInput(id: string, terrain: typeof mire | typeof deepsea): InitialEffect {
+function effectInput(terrain: typeof mire | typeof deepsea): InitialEffect {
     return initialEffect({
-        definition: { ...createTerrainEffect(terrain, null), id },
+        definition: createTerrainEffect(terrain, null),
         expiration: { type: "INFINITE" },
         enabled: true,
     });
@@ -287,7 +287,7 @@ export function parsePredefined(
 
             return {
                 type: "MIRE",
-                effect: effectInput(id, mire),
+                effect: effectInput(mire),
                 parameters: mireParameters(
                     skillBlackboard(instance, character, tables.skills, "sktok_mire", "sktok_mire"),
                 ),
@@ -300,7 +300,7 @@ export function parsePredefined(
 
             return {
                 type: "DEEPSEA",
-                effect: effectInput(id, deepsea),
+                effect: effectInput(deepsea),
                 parameters: deepseaParameters(
                     skillBlackboard(
                         instance,

@@ -7,6 +7,7 @@ import { blocker } from "../../dist/core/unit/capability/blocking/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import * as terrain from "../../dist/content/terrain/definition.js";
 import { createTerrainEffect } from "../../dist/content/terrain/controller.js";
+import { createDeepseaEffect, createInfectionEffect, createMireEffect } from "../../dist/content/terrain/effects.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
@@ -39,6 +40,28 @@ const mireParams = {
     moveSpeedRatioPerStack: -0.05, maxStacks: 10,
 };
 const deepseaParams = { damage: 40, attackSpeedModifier: -0.6, moveSpeedMultiplier: 0.6 };
+
+test("terrain controller IDs are stable and distinct from hosted effect IDs", () => {
+    const controllers = [
+        [terrain.infection, "terrain/infection/controller"],
+        [terrain.mire, "terrain/mire/controller"],
+        [terrain.deepsea, "terrain/deepsea/controller"],
+        [terrain.smog, "terrain/smog/controller"],
+        [terrain.hole, "terrain/hole/controller"],
+    ];
+    for (const [definition, id] of controllers) {
+        assert.equal(createTerrainEffect(definition, null).id, id);
+        assert.equal(createTerrainEffect(definition, [0]).id, id);
+    }
+    const hostedIds = [
+        createInfectionEffect(infectionParams()).id,
+        createMireEffect(mireParams).id,
+        createDeepseaEffect(deepseaParams).id,
+    ];
+    const ids = [...controllers.map(([, id]) => id), ...hostedIds];
+    assert.equal(new Set(ids).size, ids.length);
+});
+
 const combat = {
     vitality: vitalityDefinition(1000),
     offense: { attack: attribute(100) },

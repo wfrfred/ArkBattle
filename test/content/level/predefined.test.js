@@ -90,19 +90,19 @@ test("real hidden devices preserve placement, static classification and target c
 });
 
 test("real controller and skill data supply shared terrain parameters and independent effect inputs", () => {
-    for (const [name, key, terrain, parameters] of [
-        ["level_act2autochess_m02", "trap_098_mire", "MIRE", {
+    for (const [name, key, terrain, controllerId, parameters] of [
+        ["level_act2autochess_m02", "trap_098_mire", "MIRE", "terrain/mire/controller", {
             stackIntervalTicks: 30, massThreshold: 3, attackSpeedPerStack: -0.05,
             moveSpeedRatioPerStack: -0.05, maxStacks: 10,
         }],
-        ["level_act2autochess_m04", "trap_042_tidectrl", "DEEPSEA", {
+        ["level_act2autochess_m04", "trap_042_tidectrl", "DEEPSEA", "terrain/deepsea/controller", {
             damage: 40, attackSpeedModifier: -0.6, moveSpeedMultiplier: 0.6,
         }],
     ]) {
         const { instance, tables } = predefined(fixture(name), key);
         const creation = parsePredefined(instance, tables);
         assert.equal(creation.type, terrain);
-        assert.equal(creation.effect.definition.id, key);
+        assert.equal(creation.effect.definition.id, controllerId);
         assert.deepEqual(creation.effect.expiration, { type: "INFINITE" });
         assert.equal(creation.effect.enabled, true);
         assert.deepEqual(creation.parameters, parameters);

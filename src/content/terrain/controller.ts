@@ -231,7 +231,7 @@ export function createTerrainEffect(
 ): EffectDefinition<ContactState, null> {
     if (definition === terrain.infection) {
         return create(terrain.infection, indices, {
-            id: "terrain/infection",
+            id: "terrain/infection/controller",
             intervalTicks: 1,
             retainOnLeave: true,
             accepts: onGround,
@@ -246,7 +246,7 @@ export function createTerrainEffect(
     }
     if (definition === terrain.mire) {
         return create(terrain.mire, indices, {
-            id: "terrain/mire",
+            id: "terrain/mire/controller",
             intervalTicks: 3,
             retainOnLeave: false,
             accepts: onGround,
@@ -261,7 +261,7 @@ export function createTerrainEffect(
     }
     if (definition === terrain.deepsea) {
         return create(terrain.deepsea, indices, {
-            id: "terrain/deepsea",
+            id: "terrain/deepsea/controller",
             intervalTicks: 6,
             retainOnLeave: false,
             accepts: (unit) =>
@@ -281,7 +281,7 @@ export function createTerrainEffect(
         const inDefaultCategory = inCategories(["DEFAULT"]);
 
         return create(terrain.smog, indices, {
-            id: "terrain/smog",
+            id: "terrain/smog/controller",
             intervalTicks: 1,
             retainOnLeave: false,
             accepts: (unit) =>
@@ -302,7 +302,7 @@ export function createTerrainEffect(
     }
     if (definition === terrain.hole) {
         return create(terrain.hole, indices, {
-            id: "terrain/hole",
+            id: "terrain/hole/controller",
             intervalTicks: 1,
             retainOnLeave: false,
             accepts: (unit) =>
