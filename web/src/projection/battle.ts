@@ -141,12 +141,10 @@ function unitRadius(unit: Unit): number {
     return Math.max(0.24, Math.min(shape.halfExtents[0], shape.halfExtents[1]));
 }
 
-type FlagStatusKind = Exclude<UnitStatus["kind"], "SHIELD" | "BARRIER">;
+type FlagStatusKind = Exclude<UnitStatus["kind"], "BARRIER">;
 
 function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[] {
     const flags = new Set<FlagStatusKind>();
-    const shields: { readonly kind: "SHIELD"; readonly charges: number | null }[] = [];
-    let hasUnknownShield = false;
     let barrierTotal = 0;
 
     for (const effect of forHost(battle, unitRef(unit))) {
@@ -195,12 +193,12 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
             case MUDROCK_SHIELD: {
                 const { layers } = effect.state as ShieldState;
                 if (layers > 0) {
-                    shields.push({ kind: "SHIELD", charges: layers });
+                    flags.add("SHIELD");
                 }
                 break;
             }
             case MACHINE_SHIELD:
-                hasUnknownShield = true;
+                flags.add("SHIELD");
                 break;
             case BARRIER: {
                 const { amount } = effect.state as BarrierState;
@@ -213,12 +211,6 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
     }
 
     const statuses: UnitStatus[] = [...flags].map((kind) => ({ kind }));
-    for (const entry of shields) {
-        statuses.push(entry);
-    }
-    if (hasUnknownShield) {
-        statuses.push({ kind: "SHIELD", charges: null });
-    }
     if (barrierTotal > 0) {
         statuses.push({ kind: "BARRIER", amount: Math.round(barrierTotal) });
     }

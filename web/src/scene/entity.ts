@@ -30,7 +30,7 @@ export type UnitStatus =
     | { readonly kind: "INVISIBLE" }
     | { readonly kind: "CAMOUFLAGE" }
     | { readonly kind: "HEAL_FREE" }
-    | { readonly kind: "SHIELD"; readonly charges: number | null }
+    | { readonly kind: "SHIELD" }
     | { readonly kind: "BARRIER"; readonly amount: number };
 
 export interface HpView {

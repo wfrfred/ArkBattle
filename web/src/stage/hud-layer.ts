@@ -4,9 +4,6 @@ import type { Vector3 } from "three";
 import { unitVisualBaseY } from "./space.js";
 
 function formatStatusBadge(status: UnitStatus): string {
-    if (status.kind === "SHIELD") {
-        return status.charges === null ? "SHIELD" : `SHIELD:${status.charges}`;
-    }
     if (status.kind === "BARRIER") {
         return `BARRIER:${status.amount}`;
     }

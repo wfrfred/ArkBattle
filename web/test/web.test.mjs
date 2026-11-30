@@ -367,7 +367,7 @@ test("projection reports actual burst element type and selected-unit detail refl
     assert.equal(selected?.blockCurrent, 2);
 });
 
-test("projection classifies effects by definition ID and reads live shield and barrier amounts", async () => {
+test("projection classifies effects by definition ID, merges shield presence, and reads live barrier amounts", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const effects = await import("arkbattle/core/effect/index.js");
@@ -412,21 +412,27 @@ test("projection classifies effects by definition ID and reads live shield and b
     assert.equal(inactive.value.get(inactive.state).lifecycle, "INACTIVE");
     state = inactive.state;
 
-    const { statuses } = projectBattleSnapshot(state, scenario.resolveLabel).units.find(
+    const readStatuses = () => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
         (unit) => unit.definitionId === "char_311_mudrok",
-    );
+    ).statuses;
+    const statuses = readStatuses();
     assert.equal(statuses.filter((status) => status.kind === "STUN").length, 1);
     assert.equal(statuses.some((status) => status.kind === "BIND"), false);
-    assert.deepEqual(statuses.filter((status) => status.kind === "SHIELD"), [
-        { kind: "SHIELD", charges: mudrockShield.state.layers },
-        { kind: "SHIELD", charges: null },
-    ]);
+    assert.deepEqual(statuses.filter((status) => status.kind === "SHIELD"), [{ kind: "SHIELD" }]);
     assert.deepEqual(statuses.filter((status) => status.kind === "BARRIER"), [
         { kind: "BARRIER", amount: 18 },
     ]);
+
+    state = effects.setState(state, effects.ref(mudrockShield), { ...mudrockShield.state, layers: 0 });
+    assert.deepEqual(readStatuses().filter((status) => status.kind === "SHIELD"), [{ kind: "SHIELD" }],
+        "an active Makeup Machine still shields Mudrock after she runs out of her own layers");
+    state = effects.setEnabled(state, effects.ref(machineShield), false);
+    assert.deepEqual(readStatuses().filter((status) => status.kind === "SHIELD"), [],
+        "an exhausted Mudrock shield and an inactive Makeup Machine do not show shield presence");
+    assert.deepEqual(readStatuses().filter((status) => status.kind === "BARRIER"), [{ kind: "BARRIER", amount: 18 }]);
 });
 
-test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders unknown-charge shields", async () => {
+test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders shield presence", async () => {
     const { TacticalUnitRenderer } = await server.ssrLoadModule("/src/stage/unit-renderer.ts");
     const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
     const { SUPPORT_LIFT_Y, HIGHLAND_Y, AIR_HOVER_Y } = await server.ssrLoadModule("/src/stage/space.ts");
@@ -478,7 +484,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
         occupancySlot: "OCCUPANT",
         deployDirection: "RIGHT",
         horizontalFacing: "RIGHT",
-        statuses: [{ kind: "SHIELD", charges: null }],
+        statuses: [{ kind: "SHIELD" }],
     };
 
     // Platform created first (worst-case insertion order), operator mounted on the same tile.
@@ -512,7 +518,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     const rimRay = new THREE.Raycaster(camPos, rimDir);
     assert.equal(renderer.pickUnit(rimRay), "unit:platform");
 
-    // Verify unknown-charge shield (Roberta Makeup Machine) activates the shield ring visual.
+    // Verify a shield status activates the shield ring visual.
     let operatorRoot;
     for (const child of renderer.group.children) {
         if (child.position.y > 0.2) {
@@ -524,7 +530,7 @@ test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT o
     const visibleTorus = bodyGroup.children.some(
         (mesh) => mesh instanceof THREE.Mesh && mesh.geometry instanceof THREE.TorusGeometry && mesh.visible,
     );
-    assert.equal(visibleTorus, true, "shared shield with null charges must display shield ring");
+    assert.equal(visibleTorus, true, "shield presence must display shield ring");
 
     // A replay fork may reuse a unit key for another profession without changing its visual kind.
     const baseRing = operatorRoot.children.find(
