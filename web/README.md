@@ -9,6 +9,8 @@
 
 Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer 共享同一个 Three.js 实例。`@types/three` 随库声明提供；Preact 仅用于 Sandbox。
 
+[Web UI 实现清单](UI.md) 记录单位 HUD、战斗反馈、交互和全局界面的已确定语义、参考依据、自定义与回退方案以及待实现／待验收项。
+
 ## 本地开发与验收
 
 从仓库根目录执行：
