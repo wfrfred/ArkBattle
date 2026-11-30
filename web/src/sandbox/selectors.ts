@@ -1,4 +1,5 @@
 import * as deployment from "arkbattle/core/battle/deployment/index.js";
+import { canPay } from "arkbattle/core/battle/deployment/dp/query.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
@@ -29,9 +30,10 @@ export interface DeckCardSummary {
     readonly label: string;
     readonly cost: number;
     readonly stock: number;
+    readonly stockSufficient: boolean;
     readonly cooldownSeconds: number;
+    readonly ready: boolean;
     readonly affordable: boolean;
-    readonly deployableCount: number;
 }
 
 export interface SelectedUnitSummary {
@@ -107,7 +109,6 @@ export function selectUiSnapshot(
     for (const card of cards.all(battle)) {
         const cardRef = cards.ref(card);
         const cost = cards.dp.resolveCost(battle, card);
-        const validPositions = cards.positions(battle, cardRef);
         deck.push({
             key: `${card.unitDefinition.id}-${index++}`,
             ref: cardRef,
@@ -115,9 +116,10 @@ export function selectUiSnapshot(
             label: scenario.resolveLabel(card.unitDefinition.id),
             cost,
             stock: card.supply.stock,
+            stockSufficient: card.supply.stock >= card.definition.supply.consumption,
             cooldownSeconds: card.supply.cooldown / TICKS_PER_SECOND,
-            affordable: battle.deployment.dp.balance >= cost,
-            deployableCount: validPositions.length,
+            ready: cards.supply.isReady(card),
+            affordable: canPay(battle.deployment.dp, cost),
         });
     }
 

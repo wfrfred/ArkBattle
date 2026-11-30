@@ -167,17 +167,14 @@ export class SandboxController {
     }
 
     beginCardDrag(card: DeckCardSummary, clientX: number, clientY: number, pointerId: number): void {
-        if (card.stock <= 0 || card.deployableCount === 0) {
+        const battle = this.runner.currentState();
+        const validTiles = cards.positions(battle, card.ref);
+        if (validTiles.length === 0) {
             return;
         }
 
         this.pendingDirection = null;
         this.selectedUnitKey = null;
-
-        const battle = this.runner.currentState();
-        const validTiles = cards
-            .positions(battle, card.ref)
-            .map((pos): TileCoord => [pos[0], pos[1]]);
 
         this.draggingCard = {
             key: card.key,
@@ -310,6 +307,12 @@ export class SandboxController {
         for (const state of stepped) {
             this.presentation.ingestEvents(extractSceneEvents(state));
             this.spineProjection.ingest(state);
+            if (this.draggingCard !== null) {
+                this.draggingCard = {
+                    ...this.draggingCard,
+                    validTiles: cards.positions(state, this.draggingCard.cardRef),
+                };
+            }
         }
     }
 
@@ -468,7 +471,13 @@ export class SandboxController {
                 const card = current.cardRef.get(battle);
                 if (
                     card === undefined ||
-                    !cards.positions(battle, current.cardRef).some((pos) => sameTile(pos, tile))
+                    !cards.canDeploy(battle, {
+                        card: current.cardRef,
+                        tilePosition: tile,
+                        direction: null,
+                        quote: null,
+                        restrictions: [],
+                    })
                 ) {
                     this.runner.setTimeScale(1);
                     this.emitUi();

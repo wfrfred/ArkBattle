@@ -1067,6 +1067,97 @@ test("sandbox scenario resolves all 20 operators from pinned game tables, draws 
     );
 });
 
+test("SandboxController scans legal positions only for the dragged card at each tick", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const draggedId = "char_208_melan";
+    const otherId = "char_237_gravel";
+    const firstTile = [6, 4];
+    const secondTile = [4, 2];
+    const checks = [];
+    const baseScenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: [draggedId, otherId] });
+    const scenario = {
+        ...baseScenario,
+        createInitialState() {
+            let state = baseScenario.createInitialState();
+            for (const id of [draggedId, otherId]) {
+                const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+                assert.ok(card);
+                state = cards.setRestriction(state, cards.ref(card), {
+                    id: "test/drag-legal-tiles",
+                    group: null,
+                    value: {
+                        allows(battle, { request }) {
+                            const position = request.tilePosition;
+                            checks.push({ id, tick: battle.tick, position });
+                            const allowed = battle.tick % 2 === 0 ? firstTile : secondTile;
+                            return id !== draggedId || (position[0] === allowed[0] && position[1] === allowed[1]);
+                        },
+                    },
+                });
+            }
+            return state;
+        },
+    };
+    const controller = new SandboxController(scenario, () => {});
+    const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === draggedId);
+    assert.ok(card);
+    assert.deepEqual(checks, [], "reading the hand must not scan deployment tiles");
+
+    // Compare the restriction calls to exactly one Core positions query for each stepped State.
+    const verifyScans = (tile, stepped = [controller.currentState()]) => {
+        const state = controller.currentState();
+        const actualChecks = checks.splice(0);
+        let positions;
+        for (const tick of stepped) {
+            positions = cards.positions(tick, card.ref);
+        }
+        assert.deepEqual(positions, [tile]);
+        const expectedChecks = checks.splice(0);
+        assert.ok(expectedChecks.length > 0);
+        assert.deepEqual(actualChecks, expectedChecks, "only the chosen card gets one scan per tick");
+
+        const overlay = controller.buildOverlay(state);
+        assert.deepEqual(overlay.highlights, [{ position: tile, kind: "DEPLOY_VALID" }]);
+        assert.deepEqual(controller.buildOverlay(state).highlights, overlay.highlights);
+        controller.readUiSnapshot();
+        assert.deepEqual(checks, [], "repeated renders and hand reads on the same State do not rescan");
+        return overlay;
+    };
+    const handlers = controller.buildInteractionHandlers();
+    controller.beginCardDrag(card, 0, 0, 1);
+    handlers.onDragMove(firstTile, firstTile);
+    assert.equal(verifyScans(firstTile).dragGhost.valid, true);
+
+    controller.stepOnce();
+    assert.equal(verifyScans(secondTile).dragGhost.valid, false);
+    controller.stepOnce();
+    assert.equal(verifyScans(firstTile).dragGhost.valid, true);
+
+    const anchor = controller.currentState();
+    const stepped = [controller.runner.stepOnce(), controller.runner.stepOnce()];
+    controller.ingestStepped(anchor, stepped);
+    assert.equal(verifyScans(firstTile, stepped).dragGhost.valid, true);
+
+    handlers.onDragCancel();
+    controller.stepOnce();
+    assert.deepEqual(controller.buildOverlay(controller.currentState()).highlights, []);
+    controller.readUiSnapshot();
+    assert.deepEqual(checks, [], "cancelling the drag stops the per-tick queries");
+
+    controller.beginCardDrag(card, 0, 0, 2);
+    verifyScans(secondTile);
+    handlers.onDrop(secondTile);
+    assert.deepEqual(checks.splice(0), [{ id: draggedId, tick: controller.currentState().tick, position: secondTile }],
+        "drop revalidates only the requested tile, without another map-wide scan");
+    assert.deepEqual(controller.buildOverlay(controller.currentState()).directionPicker.tile, secondTile);
+    handlers.onDirectionCancel();
+    controller.stepOnce();
+    assert.equal(controller.buildOverlay(controller.currentState()).directionPicker, null);
+    assert.deepEqual(checks, []);
+});
+
 test("SandboxController previews the card's base range and projects the selected unit's current range through changes and skill activation", async () => {
     const units = await import("arkbattle/core/unit/index.js");
     const skills = await import("arkbattle/core/unit/capability/skill/index.js");

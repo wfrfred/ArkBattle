@@ -273,7 +273,7 @@ export function App() {
 
                 <div class="ark-deck">
                     {view.deck.map((card) => {
-                        const disabled = card.stock <= 0 || card.deployableCount === 0;
+                        const disabled = !card.stockSufficient || !card.ready || !card.affordable;
                         const active = view.draggingCardKey === card.key;
 
                         return (
@@ -302,11 +302,11 @@ export function App() {
                                 </div>
                                 <div class="ark-card-sub">
                                     {card.cooldownSeconds > 0
-                                        ? `再部署 ${card.cooldownSeconds.toFixed(1)}s`
-                                        : card.stock <= 0
-                                          ? "已部署"
+                                        ? `${card.ready ? "补充" : "再部署"} ${card.cooldownSeconds.toFixed(1)}s`
+                                        : !card.stockSufficient
+                                          ? "库存不足"
                                           : card.affordable
-                                            ? `可放 ${card.deployableCount} 格`
+                                            ? ""
                                             : "费用不足"}
                                 </div>
                             </div>
