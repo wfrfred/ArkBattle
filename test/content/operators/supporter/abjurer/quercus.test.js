@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadTables } from "../../../../../dist/data/load.js";
+import { create } from "../../../../../dist/content/operators/supporter/abjurer/quercus/unit.js";
+import { resolve } from "../../../../../dist/content/operators/supporter/abjurer/quercus/parameters.js";
+import { step } from "../../../../../dist/core/battle/index.js";
+import { normalDamage } from "../../../../../dist/content/common/output.js";
+import { Hooks } from "../../../../../dist/core/hook.js";
+import { forHost } from "../../../../../dist/core/effect/index.js";
+import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { remove } from "../../../../../dist/core/unit/index.js";
+import { battle } from "../../../../helpers/battle.js";
+import { spawn } from "../../../../helpers/unit.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
+
+const tables = await loadTables();
+const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
+const moduleX = { id: "uniequip_002_quercu", level: 3 };
+function setup(config = {}) {
+    const parameters = resolve({ ...base, ...config }, tables);
+    return { ...spawn(battle(), create(parameters), [2,1], { occupancy: { tile: [2,1], direction: "RIGHT" }, facing: { direction: "RIGHT" } }), parameters };
+}
+function friend(state, position) {
+    return spawn(state, {
+        id: "ally", hooks: Hooks.empty(),
+        classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "FIGHTER", groupTags: [], extraProfessions: [] },
+        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
+        vitality: vitality(1000),
+        skill: { definition: {
+            id: "test", sp: { initial: 0, capacity: 10, recovery: { type: "ACTION", amount: 1 }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+            initialize: (state) => ({ state, value: {} }), activation: null,
+        } },
+    }, position);
+}
+function hurt(state, target, power, type = "TRUE") {
+    return normalDamage(state, { source: null, killer: null, target, type, applyWay: "MELEE", power }).state;
+}
+function until(state, predicate) {
+    for(let i = 0; i < 100; i++) {
+        state = step(state, []);
+        if (predicate(state)) return state;
+    }
+    assert.fail("no combat effect");
+}
+function sheltered(state, ref) {
+    return forHost(state, ref).some(e => e.definition.id === "protection/shelter" && e.lifecycle === "ACTIVE");
+}
+
+test("Quercus X module and potential resolve healing multiplier and HP threshold", () => {
+    const p = resolve({ ...base, potential: 5, module: moduleX }, tables);
+    assert.equal(p.healScale, 1);
+    assert.deepEqual(p.shelter, { threshold: 0.6, ratio: 0.18 });
+    assert.throws(() => resolve({ ...base, elite: 1, level: 70, module: moduleX }, tables));
+});
+test("Quercus refreshes shelter at HP >= threshold, withdraws it below threshold and on retreat", () => {
+    const host = setup({ potential: 5, module: moduleX });
+    const ally = friend(host.state, [3,1]);
+    const distant = friend(ally.state, [6,1]);
+    let state = hurt(distant.state, ally.ref, 400);
+    state = until(state, s => sheltered(s, ally.ref));
+    assert.equal(sheltered(state, distant.ref), false);
+    state = hurt(state, ally.ref, 100, "PHYSICAL");
+    assert.equal(ally.ref.get(state).vitality.health.hp, 518);
+    state = until(state, s => !sheltered(s, ally.ref));
+    const another = friend(state, [2,2]);
+    state = until(another.state, s => sheltered(s, another.ref));
+    state = remove(state, host.ref, { reason: "RETREAT" });
+    assert.equal(sheltered(state, another.ref), false);
+});
+test("Quercus S1 heals by trait multiplier and supports manual STOP", () => {
+    const host = setup();
+    const ally = friend(host.state, [3,1]);
+    let state = hurt(ally.state, ally.ref, 900);
+    state = modify(state, host.ref, 40, false).state;
+    state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    state = until(state, s => s.events.some(e => e.type === "HEAL"));
+    const result = state.events.find(e => e.type === "HEAL");
+    assert.equal(result.targetUnitId, ally.ref.id);
+    assert.ok(Math.abs(result.amount - host.parameters.attributes.attack * 1.4 * 0.75) < 1e-6);
+    state = step(state, [{ type: "SKILL", operation: "STOP", ref: host.ref }]);
+    assert.equal(host.ref.get(state).skill.activation, null);
+});
+test("Quercus S2 heals and grants external SP on each successful treatment", () => {
+    const host = setup({ skillIndex: 1, module: moduleX });
+    const ally = friend(host.state, [3,1]);
+    let state = hurt(ally.state, ally.ref, 900);
+    state = modify(state, host.ref, 25, false).state;
+    state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    state = until(state, s => s.events.some(e => e.type === "HEAL"));
+    assert.equal(ally.ref.get(state).skill.sp.value, 1);
+    assert.equal(ally.ref.get(state).vitality.health.hp, 100 + host.parameters.attributes.attack);
+});

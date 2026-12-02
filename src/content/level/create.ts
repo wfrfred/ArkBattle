@@ -65,6 +65,22 @@ import * as ethan from "../operators/specialist/ambusher/ethan/parameters.js";
 import { create as createEthan } from "../operators/specialist/ambusher/ethan/unit.js";
 import * as roberta from "../operators/supporter/artificer/roberta/parameters.js";
 import { create as createRoberta } from "../operators/supporter/artificer/roberta/unit.js";
+import * as specter from "../operators/guard/centurion/specter/parameters.js";
+import { create as createSpecter } from "../operators/guard/centurion/specter/unit.js";
+import * as wildMane from "../operators/vanguard/charger/wild-mane/parameters.js";
+import { create as createWildMane } from "../operators/vanguard/charger/wild-mane/unit.js";
+import * as greythroat from "../operators/sniper/marksman/greythroat/parameters.js";
+import { create as createGreythroat } from "../operators/sniper/marksman/greythroat/unit.js";
+import * as varkis from "../operators/guard/centurion/varkis/parameters.js";
+import { create as createVarkis } from "../operators/guard/centurion/varkis/unit.js";
+import * as quercus from "../operators/supporter/abjurer/quercus/parameters.js";
+import { create as createQuercus } from "../operators/supporter/abjurer/quercus/unit.js";
+import * as bison from "../operators/defender/protector/bison/parameters.js";
+import { create as createBison } from "../operators/defender/protector/bison/unit.js";
+import * as leto from "../operators/guard/lord/leto/parameters.js";
+import { create as createLeto } from "../operators/guard/lord/leto/unit.js";
+import * as meteorite from "../operators/sniper/artilleryman/meteorite/parameters.js";
+import { create as createMeteorite } from "../operators/sniper/artilleryman/meteorite/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -219,6 +235,30 @@ function createRoster(
 
             case roberta.operatorId:
                 return card(roberta.resolve, createRoberta, "MELEE");
+
+            case specter.operatorId:
+                return card(specter.resolve, createSpecter, "MELEE");
+
+            case wildMane.operatorId:
+                return card(wildMane.resolve, createWildMane, "MELEE");
+
+            case greythroat.operatorId:
+                return card(greythroat.resolve, createGreythroat, "RANGED");
+
+            case varkis.operatorId:
+                return card(varkis.resolve, createVarkis, "MELEE");
+
+            case quercus.operatorId:
+                return card(quercus.resolve, createQuercus, "RANGED");
+
+            case bison.operatorId:
+                return card(bison.resolve, createBison, "MELEE");
+
+            case leto.operatorId:
+                return card(leto.resolve, createLeto, "MELEE");
+
+            case meteorite.operatorId:
+                return card(meteorite.resolve, createMeteorite, "RANGED");
 
             case melanthaParameters.operatorId: {
                 const parameters = melanthaParameters.resolve(configuration, tables);

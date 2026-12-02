@@ -1,0 +1,49 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
+import type { Tables } from "../../../../../data/tables.js";
+import type { Configuration, SkillSelection } from "../../../configuration.js";
+import { resolveStandard, value } from "../../../standard.js";
+
+export const operatorId = "char_367_swllow";
+
+export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
+    const { attributes, range, groupTags, skill, talents } = resolveStandard(
+        operatorId,
+        configuration,
+        tables,
+        ["uniequip_002_swllow"],
+    );
+    const talent = talents.find((entry) => entry.key === "1");
+    const module = talents.find((entry) => entry.key === "10");
+    if (skill.id !== "skchr_swllow_1" && skill.id !== "skchr_swllow_2") {
+        throw new TypeError(`unsupported skill ${skill.id} for ${operatorId}`);
+    }
+
+    const { blackboard, sp, trigger, cost, duration } = skill.level;
+    const base = { id: skill.id, sp, trigger, cost };
+
+    return {
+        attributes,
+        range,
+        groupTags,
+        talent:
+            talent === undefined
+                ? null
+                : {
+                      speed: value(talent.blackboard, "attack_speed"),
+                      chance: value(talent.blackboard, "prob"),
+                      scale: value(talent.blackboard, "atk_scale"),
+                  },
+        groundSpeed: module === undefined ? 0 : value(module.blackboard, "attack_speed"),
+        skill:
+            skill.id === "skchr_swllow_1"
+                ? { ...base, type: "S1" as const, scale: value(blackboard, "atk_scale") }
+                : {
+                      ...base,
+                      type: "S2" as const,
+                      attack: value(blackboard, "atk"),
+                      durationTicks: secondsToTicks(duration),
+                  },
+    };
+}
+
+export type Parameters = ReturnType<typeof resolve>;

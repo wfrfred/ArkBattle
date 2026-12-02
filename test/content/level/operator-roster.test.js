@@ -62,6 +62,16 @@ const roster = [
     ["char_355_ethan", 0],
     ["char_484_robrta", 0],
 ];
+const fiveStarRoster = [
+    ["char_143_ghost", 0],
+    ["char_496_wildmn", 0],
+    ["char_367_swllow", 1],
+    ["char_4166_varkis", 0],
+    ["char_492_quercu", 1],
+    ["char_325_bison", 0],
+    ["char_194_leto", 0],
+    ["char_219_meteo", 1],
+];
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
 function assemble(configuration) {
     return createLevel(level, sources, {
@@ -71,14 +81,14 @@ function assemble(configuration) {
     });
 }
 
-test("standard operators deploy with both skills and each available normal module stage", () => {
+function assertRosterDeployment(roster, configuration) {
     for (const skillIndex of [0, 1]) {
         for (const stage of [0, 1, 2, 3]) {
             const entries = roster.map(([id]) => {
                 const module = stage && id !== "char_4165_ctrail"
                     ? { id: "uniequip_002_" + id.split("_")[2], level: stage }
                     : null;
-                return { id, configuration: { ...base, skillIndex, module } };
+                return { id, configuration: { ...configuration, skillIndex, module } };
             });
             const state = initialize(assemble(entries));
             const hand = [...cards.all(state)];
@@ -103,6 +113,14 @@ test("standard operators deploy with both skills and each available normal modul
             }
         }
     }
+}
+
+test("four-star operators deploy with both skills and each available normal module stage", () => {
+    assertRosterDeployment(roster, base);
+});
+
+test("five-star operators deploy with both skills and each available normal module stage", () => {
+    assertRosterDeployment(fiveStarRoster, { ...base, level: 80 });
 });
 
 test("four-star roster enforces promotion, mastery, potential and module unlocks", () => {
@@ -122,6 +140,25 @@ test("four-star roster enforces promotion, mastery, potential and module unlocks
             { level: 39, module: { id: "uniequip_002_" + id.split("_")[2], level: 1 } },
         ])
             assert.throws(() => configure(overrides));
+    }
+});
+
+test("five-star roster accepts unpromoted units and enforces its level and module boundaries", () => {
+    for (const [id] of fiveStarRoster) {
+        const configure = (overrides) =>
+            assemble([
+                {
+                    id,
+                    configuration: { ...base, level: 80, skillIndex: 0, module: null, ...overrides },
+                },
+            ]);
+        assert.doesNotThrow(() =>
+            configure({ elite: 0, level: 1, potential: 1, trust: 0, skillLevel: 1 }),
+        );
+        assert.throws(() => configure({ level: 81 }));
+        assert.throws(() =>
+            configure({ level: 49, module: { id: "uniequip_002_" + id.split("_")[2], level: 1 } }),
+        );
     }
 });
 
