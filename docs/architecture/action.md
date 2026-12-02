@@ -78,7 +78,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 ## 8. 普通攻击、释放 Hook 与移动
 
-[普通攻击模板](../../src/content/common/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。首次 onTick 先发布开始进度，再通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 输出来源和主目标，随后调用可选 onStart。通用 Action 不声明该有目标攻击表现事件。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
+[普通攻击模板](../../src/content/common/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。首次 onTick 先发布开始进度；如实际主目标必须在执行已登记后重新绑定（摆渡人 S1），使用可选 `bind` 完成最终目标及对应本轮配置，之后重读有效执行与来源。普通开始程序仍归 onStart，不借 bind 改变其他开始事件的顺序。再通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 输出来源和最终主目标，随后调用可选 onStart。通用 Action 不声明该有目标攻击表现事件。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
 单位自身持续的格状攻击范围由 [Range Capability](capability.md#range) 保存，具体程序可以在模式切换时写入，并在普通选择中读取；单次行动的特殊选取或作用范围仍由内容单独提供。当前范围并非所有 Action 范围的并集，不随执行占位、攻击许可或技能槽位自动生灭，Action 不拥有该单位事实。
 
