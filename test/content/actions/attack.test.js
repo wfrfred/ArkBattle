@@ -112,32 +112,6 @@ test("attack selection state reaches prepare and the selected targets receive ou
         [1, 2, 3].map(id => receivers.includes(id) ? 93 : 100));
 });
 
-test("execution-time target binding precedes attackStarted and the start program", () => {
-    const action = create({
-        id: "binding-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
-        timing: { type: "FIXED", windupTicks: 2, recoveryTicks: 0 }, applyWay: "MELEE",
-        select: state => ({ state, value: [units.ref(get(state, 1))] }),
-        bind(state, _source, self) {
-            return actions.setExecutionState(state, actions.ref(self), {
-                ...self.state, targets: [units.ref(get(state, 2))],
-            });
-        },
-        onStart(state, _source, self) {
-            assert.equal(self.state.targets[0].id, 2);
-            assert.equal(state.events.find(event => isContentEvent(event, attackStarted)).payload.targetUnitId, 2);
-            return state;
-        },
-        output,
-    });
-    const source = unit(0, { action });
-    const initial = battle(source, unit(1), unit(2));
-    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
-    let state = actions.advance(started.state, started.value);
-    state = actions.advance({ ...state, tick: 2 }, started.value);
-    assert.equal(get(state, 1).vitality.health.hp, 100);
-    assert.equal(get(state, 2).vitality.health.hp, 93);
-});
-
 test("an empty selection rejects the attack without losing selection state", () => {
     const action = createWithState({
         id: "empty-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },

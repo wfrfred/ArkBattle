@@ -80,7 +80,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 ## 8. 普通攻击、释放 Hook 与移动
 
-[普通攻击模板](../../src/content/common/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。首次 onTick 先发布开始进度；如实际主目标必须在执行已登记后重新绑定（摆渡人 S1），使用可选 `bind` 完成最终目标及对应本轮配置，之后重读有效执行与来源。普通开始程序仍归 onStart，不借 bind 改变其他开始事件的顺序。再通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 输出来源和最终主目标，随后调用可选 onStart。通用 Action 不声明该有目标攻击表现事件。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
+[普通攻击模板](../../src/content/common/actions/attack.ts)在 prepare 接续 `select` 的状态并保存非空目标序列，首个目标是本轮主目标；空选择拒绝启动，已经发生的状态变化仍保留。最终目标、时序和本轮行为在 prepare 中确定。首次 onTick 先发布开始进度，再通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 输出来源和最终主目标，随后调用可选 onStart。通用 Action 不声明该有目标攻击表现事件。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
 `createPrepared` 接收一次准备程序返回的目标、时序、私有状态，复用相同的攻击推进与释放程序；适用于必须先确定本轮行为再构造执行的攻击。固定或普通参数化攻击仍可使用 `create`／`createWithState`。
 

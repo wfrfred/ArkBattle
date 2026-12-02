@@ -17,7 +17,7 @@ type Slot<P extends object, E extends object, H extends object> = Pick<
 
 export type Behavior<P extends object, E extends object, H extends object> = Omit<
     PreparedDefinition<P, Round<E>, H>,
-    keyof Slot<P, E, H> | "prepare" | "bind"
+    keyof Slot<P, E, H> | "prepare"
 > & {
     readonly prepare: actions.ActionCallback<P, State<Round<E>>, H, Result<Prepared<E> | null>>;
 };
@@ -38,6 +38,7 @@ export interface Definition<
     readonly skill: {
         readonly id: string;
         readonly cost: number;
+        readonly trigger: skills.Trigger;
         readonly sp: skills.SpDefinition;
     };
 }
@@ -47,6 +48,10 @@ export function create<P extends object, E extends object, H extends skills.Skil
     definition: Definition<P, E, H>,
 ) {
     const { normal, enhanced, skill } = definition;
+    if (skill.trigger !== "AUTO") {
+        throw new TypeError(`replacement attack requires AUTO skill ${skill.id}`);
+    }
+
     const behavior = (activation: skills.ActivationRef | null) =>
         activation === null ? normal : enhanced;
 
@@ -69,8 +74,7 @@ export function create<P extends object, E extends object, H extends skills.Skil
             battle = prepared.state;
 
             if (
-                prepared.value === null ||
-                prepared.value.targets[0] === undefined ||
+                prepared.value?.targets[0] === undefined ||
                 (activation !== null &&
                     (activation.get(battle)?.lifecycle !== "ACTIVE" ||
                         !actions.canStart(battle, actionRef)))
@@ -122,7 +126,7 @@ export function create<P extends object, E extends object, H extends skills.Skil
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
-            trigger: "AUTO",
+            trigger: skill.trigger,
             autoSchedule: "CONTENT",
             requirement: skill.cost,
             cost: skill.cost,

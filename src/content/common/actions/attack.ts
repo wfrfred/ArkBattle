@@ -43,7 +43,6 @@ export interface Definition<
         source: Ref<Unit & ActionCapability & H>,
     ) => Result<readonly Ref<Unit>[]>;
     readonly output: ExecutionCallback<P, State<E>, H>;
-    readonly bind?: ExecutionCallback<P, State<E>, H>;
     readonly onStart?: ExecutionCallback<P, State<E>, H>;
     readonly onRelease?: ExecutionCallback<P, State<E>, H>;
     readonly afterOutput?: ExecutionCallback<P, State<E>, H>;
@@ -275,19 +274,6 @@ function createAttack<P extends object, E extends object, H extends object>(
                     cooldownAdjusted: true,
                 });
                 self = identity.get(battle)!;
-
-                if (definition.bind !== undefined) {
-                    battle = definition.bind(battle, host, self, action);
-                    const bound = identity.get(battle);
-                    if (bound?.lifecycle !== "ACTIVE") {
-                        return battle;
-                    }
-                    if (!isSourceActive(battle, host)) {
-                        return actions.cancel(battle, identity, "SOURCE_ABSENT");
-                    }
-
-                    self = bound;
-                }
 
                 battle = emitEvent(battle, attackStarted, {
                     sourceUnitId: host.id,
