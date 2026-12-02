@@ -36,7 +36,7 @@ import { BARRIER, healFree, invincible, type BarrierState } from "arkbattle/core
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import { SHIELD as MUDROCK_SHIELD, type ShieldState } from "arkbattle/content/operators/defender/juggernaut/mudrock/effect.js";
-import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/machine.js";
+import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import { deepsea, hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
 import type {
     ActivationView,

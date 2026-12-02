@@ -1,0 +1,26 @@
+import * as capabilities from "../../../../../../common/capabilities.js";
+import { tokenId, type MachineParameters } from "../../parameters.js";
+import { hooks } from "./effect.js";
+import { activeOwner, type Owner } from "./owner.js";
+
+export function machine(owner: Owner, parameters: MachineParameters) {
+    const definition = {
+        id: tokenId,
+        machineOwner: owner.reference,
+        classification: {
+            type: "SUMMON",
+            side: "ALLY",
+            subProfession: null,
+            groupTags: [],
+        } as const,
+        targetable: capabilities.targetable("DEVICE", parameters.attributes.taunt),
+        vitality: capabilities.vitality(parameters.attributes),
+        layer: { type: "GROUND" } as const,
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } } as const,
+        occupancy: { slot: "OCCUPANT" } as const,
+        deployable: { retreatRestrictions: [], refund: null },
+        hooks: hooks(activeOwner(owner), parameters),
+    };
+
+    return definition;
+}

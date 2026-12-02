@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
-import { isMachineShield } from "../../../../../dist/content/operators/supporter/artificer/roberta/machine.js";
+import { isMachineShield } from "../../../../../dist/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
 import { create as operatorCard } from "../../../../../dist/content/operators/card.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
