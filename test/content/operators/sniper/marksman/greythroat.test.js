@@ -32,12 +32,14 @@ function enemy(state, position, layer = "GROUND", taunt = 0) {
 }
 function hits(state, count) {
     const events = [];
+    const releases = [];
     for (let i = 0; i < 150 && events.length < count; i++) {
         state = step(state, []);
         events.push(...state.events.filter(e => e.type === "DAMAGE"));
+        releases.push(...state.events.filter(e => e.type === "ACTION_RELEASED"));
     }
     assert.equal(events.length, count);
-    return { state, events };
+    return { state, events, releases };
 }
 
 test("Greythroat growth validates skill and module unlocks and resolves the MAR-Y talent", () => {
@@ -74,7 +76,9 @@ test("Greythroat S2 commits a three-shot attack without multiple ACTION SP recov
     const target = enemy(host.state, [4,1]);
     const fueled = modify(target.state, host.ref, 30, false).state;
     const activated = step(fueled, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
-    const { events, state } = hits(activated, 3);
+    const { events, state, releases } = hits(activated, 3);
+    assert.equal(releases.length, 1);
+    assert.equal(releases[0].sourceUnitId, host.ref.id);
     assert.ok(events[0].tick < events[1].tick && events[1].tick < events[2].tick);
     assert.equal(host.ref.get(state).skill.sp.value, 0);
 });
