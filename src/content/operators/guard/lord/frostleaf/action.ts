@@ -1,10 +1,8 @@
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { topK } from "../../../../../core/common/collection/order.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { createRng } from "../../../../../core/common/rng.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { createRng, type Rng } from "../../../../../core/common/rng.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -12,10 +10,8 @@ import { hasVitality, type Vitality } from "../../../../../core/unit/capability/
 import type { Unit } from "../../../../../core/unit/index.js";
 import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
 import { sample, type AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { normalDamage } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
-import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../../targeting.js";
+import { impact, selectTargets, type Hit as LordHit } from "../action.js";
 import { applyEffects, type HitEffects } from "./effect.js";
 import type { Parameters } from "./parameters.js";
 import type { Frostleaf } from "./unit.js";
@@ -26,11 +22,7 @@ interface Swing {
     readonly skillActive: boolean;
 }
 
-interface Hit extends HitEffects {
-    readonly way: "MELEE" | "RANGED";
-    readonly power: number;
-    readonly scale: number;
-}
+type Hit = HitEffects & LordHit;
 
 const ranged: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
@@ -42,54 +34,37 @@ const ranged: AttackSpeedTiming = {
 };
 const melee: AttackSpeedTiming = { ...ranged, durationTicks: 35, releaseTicks: 15 };
 
-function target(state: BattleState, unit: Frostleaf) {
-    const first = blockedMeleeCandidates(state, unit).find(() => true);
-    if (first !== undefined) {
-        return [ref(first)];
-    }
-
-    const direction = unit.occupancy.direction;
-    const candidates = rangeDamageCandidates(state, unit, {
-        origin: unit.position,
-        range: direction === null ? [] : fromTiles(unit.range.tiles, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-
-    return topK(candidates, 1, hatred(state)).map(ref);
-}
-
 export function createAttack(parameters: Parameters) {
     const { skill, cold, rangedScale } = parameters;
     const attach = applyEffects(parameters);
+    const activate =
+        skill.type === "S1"
+            ? (state: BattleState, unit: Frostleaf) => skills.activate(state, ref(unit.skill), null)
+            : (state: BattleState) => ({ state, value: null });
+    const scale =
+        skill.type === "S1"
+            ? (activation: skills.ActivationRef | null, normal: number) =>
+                  activation === null ? normal : skill.attackScale
+            : (_activation: skills.ActivationRef | null, normal: number) => normal;
+    const rollBind =
+        skill.type === "S2"
+            ? (rng: Rng, active: boolean) => active && rng.chance(skill.bindChance)
+            : () => false;
+    const rollCold = cold === null ? () => false : (rng: Rng) => rng.chance(cold.chance);
 
-    function impact(
+    function hitTarget(
         state: BattleState,
         host: Ref<Frostleaf>,
         target: Ref<Unit & Vitality>,
         hit: Hit,
     ) {
         state = attach(state, host.get(state) === undefined ? null : host, target, hit);
-        const source = host.get(state);
-        if (hit.way === "MELEE" && source?.lifecycle !== "ACTIVE") {
-            return state;
-        }
 
-        const current = source === undefined ? null : host;
-
-        return normalDamage(state, {
-            source: current,
-            killer: current,
-            target,
-            applyWay: hit.way,
-            type: "PHYSICAL",
-            power: source === undefined ? hit.power : resolveAttack(state, source),
-            multiplier: hit.scale,
-        }).state;
+        return impact(state, host, target, hit);
     }
 
-    const launchNormal = createBolt("projectile_frostl", 10, impact);
-    const launchSkill = createBolt("projectile_frostl_s1", 10, impact);
+    const launchNormal = createBolt("projectile_frostl", 10, hitTarget);
+    const launchSkill = createBolt("projectile_frostl_s1", 10, hitTarget);
 
     return createWithState<object, Swing, Frostleaf>({
         id: "normal-attack",
@@ -105,17 +80,14 @@ export function createAttack(parameters: Parameters) {
         select(state, host) {
             const source = host.get(state);
 
-            return { state, value: source === undefined ? [] : target(state, source) };
+            return { state, value: source === undefined ? [] : selectTargets(state, source, 1) };
         },
         onStart(state, host, swing) {
             const unit = host.get(state)!;
             const blocked = unit.blocker.relations.some(
                 (relation) => relation.blocked === swing.state.targets[0],
             );
-            const activation =
-                skill.type === "S1"
-                    ? skills.activate(state, ref(unit.skill), null)
-                    : { state, value: null };
+            const activation = activate(state, unit);
             state = activation.state;
             const self = ref(swing).get(state);
             const current = host.get(state);
@@ -156,15 +128,15 @@ export function createAttack(parameters: Parameters) {
             const hit: Hit = {
                 way,
                 power: resolveAttack(state, source),
-                scale: activation !== null && skill.type === "S1" ? skill.attackScale : normalScale,
+                scale: scale(activation, normalScale),
                 slow: skillActive,
-                bind: skill.type === "S2" && skillActive && rng.chance(skill.bindChance),
-                cold: cold !== null && rng.chance(cold.chance),
+                bind: rollBind(rng, skillActive),
+                cold: rollCold(rng),
             };
             state = replaceIn(state, ["execution", "rngState"], rng.state());
 
             if (way === "MELEE") {
-                return impact(state, host, ref(receiver), hit);
+                return hitTarget(state, host, ref(receiver), hit);
             }
 
             const launch = skillActive ? launchSkill : launchNormal;
@@ -176,4 +148,12 @@ export function createAttack(parameters: Parameters) {
                 ? state
                 : skills.finish(state, swing.state.data.activation),
     });
+}
+
+export function accepts(
+    battle: BattleState,
+    host: Ref<Frostleaf>,
+    attack: ReturnType<typeof createAttack>,
+) {
+    return host.get(battle)!.action.actions.get(attack)!.execution?.state.data.type === "STARTING";
 }

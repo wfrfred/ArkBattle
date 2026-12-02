@@ -39,6 +39,12 @@ export function applyEffects(parameters: Parameters) {
             update(state, self.ref.host, removeSpeedContribution(`frostleaf/slow/${self.id}`)),
     };
 
+    const applyCold =
+        cold === null
+            ? (state: BattleState) => state
+            : (state: BattleState, source: Ref<Unit> | null, target: Ref<Unit & Vitality>) =>
+                  control.applyCold(state, target, source, cold.durationTicks, "PAIR");
+
     return (
         state: BattleState,
         source: Ref<Unit> | null,
@@ -62,8 +68,8 @@ export function applyEffects(parameters: Parameters) {
         if (effects.bind && target.get(state)?.lifecycle === "ACTIVE") {
             state = install(state, target, control.bind, options).state;
         }
-        if (effects.cold && cold !== null && target.get(state)?.lifecycle === "ACTIVE") {
-            state = control.applyCold(state, target, source, cold.durationTicks, "PAIR");
+        if (effects.cold && target.get(state)?.lifecycle === "ACTIVE") {
+            state = applyCold(state, source, target);
         }
 
         return state;
