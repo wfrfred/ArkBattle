@@ -6,7 +6,6 @@ import {
     type Trigger,
 } from "../../../../../core/unit/capability/skill/index.js";
 import { install } from "../../../../../core/effect/index.js";
-import { ref } from "../../../../../core/unit/index.js";
 import { createAttackBonus } from "./effect.js";
 
 export interface SkillParameters {
@@ -31,19 +30,13 @@ export function create({ id, cost, durationTicks, sp, trigger, attackBonus }: Sk
             requirement: cost,
             cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
-            onStart(state, host, self) {
-                const unit = host.get(state);
-                if (unit === undefined) {
-                    return state;
-                }
-
-                return install(state, ref(unit), effect, {
-                    source: ref(unit),
+            onStart: (state, host, self) =>
+                install(state, host, effect, {
+                    source: host,
                     scopes: [activationRef(self)],
                     expiration: { type: "INFINITE" },
                     enabled: true,
-                }).state;
-            },
+                }).state,
         },
     } satisfies Definition<object, object, Offense>;
 }

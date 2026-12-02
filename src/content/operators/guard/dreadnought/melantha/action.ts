@@ -3,14 +3,18 @@ import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../targeti
 import * as output from "../../../../common/output.js";
 import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { setState } from "../../../../../core/unit/capability/action/index.js";
-import type { Unit } from "../../../../../core/unit/index.js";
+import {
+    ref,
+    setState,
+    type CapabilityDefinition,
+} from "../../../../../core/unit/capability/action/index.js";
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Offense } from "../../../../../core/unit/capability/offense/index.js";
 import type { Range } from "../../../../../core/unit/capability/range/index.js";
-import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { allows } from "../../../../../core/restriction.js";
+import type { Melantha } from "./unit.js";
 
 export interface State {
     readonly inSession: boolean;
@@ -27,14 +31,7 @@ const timing: AttackSpeedTiming = {
     maxScale: null,
 };
 
-export function hasTarget(
-    battle: BattleState,
-    self: Unit & Classification & Occupancy & Blocker & Range,
-): boolean {
-    return hasNormalMeleeTarget(battle, self, self.range.tiles);
-}
-
-export function create(): Attack<State, object, Host> {
+function createAttack(): Attack<State, object, Host> {
     return createWithState<State, object, Host>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
@@ -65,4 +62,27 @@ export function create(): Attack<State, object, Host> {
         output: (battle, host, self) =>
             output.normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
     });
+}
+
+export function create(): Pick<CapabilityDefinition<Melantha>, "definitions" | "select"> {
+    const attack = createAttack();
+
+    return {
+        definitions: [attack],
+        select(battle, self) {
+            const current = self.action.actions.get(attack)!;
+            if (
+                !hasNormalMeleeTarget(battle, self, self.range.tiles) ||
+                !allows(battle, { self, definition: attack }, self.action.restrictions)
+            ) {
+                if (current.execution === null && current.state.inSession) {
+                    battle = setState(battle, ref(current), { inSession: false });
+                }
+
+                return { state: battle, value: [] };
+            }
+
+            return { state: battle, value: [attack.id] };
+        },
+    };
 }
