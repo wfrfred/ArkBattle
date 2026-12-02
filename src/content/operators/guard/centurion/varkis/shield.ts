@@ -13,19 +13,24 @@ import {
     type BarrierState,
 } from "../../../../../core/effects/protection.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
-import { hasSkill } from "../../../../../core/unit/capability/skill/index.js";
-import { resolveMaxHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { Hooks } from "../../../../../core/hook.js";
+import { hasSkill, type SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
+import {
+    hasVitality,
+    resolveMaxHp,
+    type Vitality,
+} from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
-type Host = units.Unit & Vitality;
+type Host = units.Unit & Vitality & SkillCapability;
 
 interface Shield {
     readonly next: number;
-    readonly shield: Ref<Effect<BarrierState, Host>> | null;
+    readonly shield: Ref<Effect<BarrierState, units.Unit & Vitality>> | null;
 }
 
-export function shieldController(
+function shieldController(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
 ): Definition<Shield, Host> {
     const definition = barrier(0, false, -1000);
@@ -64,7 +69,6 @@ export function shieldController(
                         if (
                             controller?.lifecycle !== "ACTIVE" ||
                             owner === undefined ||
-                            !hasSkill(owner) ||
                             owner.skill.activation?.lifecycle !== "ACTIVE" ||
                             pool === undefined ||
                             application.overflow <= 0
@@ -101,11 +105,7 @@ export function shieldController(
                 next: battle.tick + TICKS_PER_SECOND,
             });
 
-            return owner !== undefined &&
-                hasSkill(owner) &&
-                owner.skill.activation === null &&
-                shield !== null &&
-                pool !== undefined
+            return owner?.skill.activation === null && shield !== null && pool !== undefined
                 ? setBarrierAmount(battle, shield, Math.max(0, pool.state.amount - skill.decay))
                 : battle;
         },
@@ -116,4 +116,34 @@ export function shieldController(
                 units.removeHook(healing.targetApplied, `varkis/overflow/${self.id}`),
             ),
     };
+}
+
+export function createHooks(skill: Parameters["skill"]) {
+    if (skill.type !== "S2") {
+        return Hooks.empty();
+    }
+
+    const shield = shieldController(skill);
+
+    return Hooks.empty().set(units.entered, {
+        id: "varkis/shield",
+        priority: 0,
+        invoke(battle, unit) {
+            if (!hasVitality(unit) || !hasSkill(unit)) {
+                return { state: battle, value: undefined };
+            }
+
+            const host = ref(unit);
+
+            return {
+                state: install(battle, host, shield, {
+                    source: host,
+                    scopes: [],
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
+                value: undefined,
+            };
+        },
+    });
 }

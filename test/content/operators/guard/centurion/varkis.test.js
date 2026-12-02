@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/guard/centurion/varkis/unit.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/varkis/parameters.js";
-import { step } from "../../../../../dist/core/battle/index.js";
+import { isContentEvent, step } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
@@ -34,11 +35,11 @@ function setup(config = {}) {
     };
 }
 
-function enemy(state, position) {
+function enemy(state, position, taunt = 0) {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(),
         classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
-        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        targetable: { category: "DEFAULT", taunt: attribute(taunt, -2, 2), restrictions: [] },
         vitality: vitality(10000),
         layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
     }, position);
@@ -97,6 +98,18 @@ test("Varkis S1 executes three individual attacks against each bound target with
     assert.ok(Math.abs(hits[2].amount - normal * 1.1) < 1e-7);
     assert.ok(Math.abs(hits[4].amount - normal * 1.1) < 1e-7);
     assert.equal(host.ref.get(state).skill.sp.value, 0);
+});
+
+test("Varkis S1 attack-start event identifies the final hatred-priority primary target", () => {
+    const host = setup();
+    const first = enemy(host.state, [3, 1]);
+    const second = enemy(first.state, [3.1, 1], 1);
+    let state = skill.modify(second.state, host.ref, 4, false).state;
+    state = step(state, []);
+    const start = state.events.find(event => isContentEvent(event, attackStarted));
+    assert.equal(start.payload.targetUnitId, second.ref.id);
+    const execution = host.ref.get(state).action.actions.get("normal-attack").execution;
+    assert.equal(execution.state.targets[0], second.ref);
 });
 
 test("Varkis's interrupted three-hit S1 stops pending hits and releases the activation", () => {

@@ -6,7 +6,8 @@ import { baseUnit } from "../../../standard.js";
 import { createAttack } from "./action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createSkill } from "./skill.js";
-import { createHooks } from "./talent.js";
+import * as talent from "./talent.js";
+import * as shield from "./shield.js";
 
 export type Varkis = Operator & ActionCapability<Varkis> & SkillCapability<Varkis>;
 
@@ -21,6 +22,6 @@ export function create(parameters: Parameters): Varkis["definition"] {
             definitions: [attack],
         },
         skill: { definition: createSkill(parameters.skill, attack) },
-        hooks: createHooks(parameters),
+        hooks: talent.createHooks(parameters).merge(shield.createHooks(parameters.skill)),
     };
 }
