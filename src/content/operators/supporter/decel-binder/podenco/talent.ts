@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
 import {
     install,
     remove,
@@ -38,6 +38,43 @@ import type { Parameters } from "./parameters.js";
 const id = "podenco/gardener";
 
 function gardener(talent: NonNullable<Parameters["gardener"]>): Definition<object, units.Unit> {
+    const grantSpeed: (
+        battle: BattleState,
+        host: Ref<units.Unit>,
+        contributionId: string,
+    ) => BattleState =
+        talent.speed === 0
+            ? (battle) => battle
+            : (battle, host, contributionId) => {
+                  const current = host.get(battle);
+
+                  return current !== undefined && actions.hasAction(current)
+                      ? units.update(
+                            battle,
+                            ref(current),
+                            actions.setSpeedContribution({
+                                id: contributionId,
+                                group: null,
+                                value: [modifier({ addition: talent.speed })],
+                            }),
+                        )
+                      : battle;
+              };
+    const revokeSpeed: typeof grantSpeed =
+        talent.speed === 0
+            ? (battle) => battle
+            : (battle, host, contributionId) => {
+                  const current = host.get(battle);
+
+                  return current !== undefined && actions.hasAction(current)
+                      ? units.update(
+                            battle,
+                            ref(current),
+                            actions.removeSpeedContribution(contributionId),
+                        )
+                      : battle;
+              };
+
     const child: Definition<object, units.Unit> = {
         id,
         group: { id, type: "DEFAULT", priority: -1 },
@@ -57,20 +94,7 @@ function gardener(talent: NonNullable<Parameters["gardener"]>): Definition<objec
                 );
             }
 
-            const current = self.ref.host.get(battle);
-            if (talent.speed !== 0 && current !== undefined && actions.hasAction(current)) {
-                battle = units.update(
-                    battle,
-                    ref(current),
-                    actions.setSpeedContribution({
-                        id: contributionId,
-                        group: null,
-                        value: [modifier({ addition: talent.speed })],
-                    }),
-                );
-            }
-
-            return battle;
+            return grantSpeed(battle, self.ref.host, contributionId);
         },
         onDisable(battle, self) {
             const target = self.ref.host.get(battle);
@@ -83,16 +107,7 @@ function gardener(talent: NonNullable<Parameters["gardener"]>): Definition<objec
                 );
             }
 
-            const current = self.ref.host.get(battle);
-            if (current !== undefined && actions.hasAction(current)) {
-                battle = units.update(
-                    battle,
-                    ref(current),
-                    actions.removeSpeedContribution(contributionId),
-                );
-            }
-
-            return battle;
+            return revokeSpeed(battle, self.ref.host, contributionId);
         },
     };
 
@@ -242,37 +257,52 @@ function recovery(
 }
 
 export function hooks(parameters: Parameters) {
-    const aura = parameters.gardener === null ? null : gardener(parameters.gardener);
+    const programs: ((battle: BattleState, source: Ref<units.Unit>) => BattleState)[] = [];
+    if (parameters.gardener !== null) {
+        const aura = gardener(parameters.gardener);
+        programs.push(
+            (battle, source) =>
+                install(battle, source, aura, {
+                    source,
+                    scopes: [],
+                    enabled: true,
+                    expiration: { type: "INFINITE" },
+                }).state,
+        );
+    }
+    if (parameters.recoverySpeed !== 0) {
+        const module = recovery(parameters);
+        programs.push((battle, source) => {
+            const current = source.get(battle);
+
+            return current !== undefined && skills.hasSkill(current)
+                ? install(battle, ref(current), module, {
+                      source,
+                      scopes: [],
+                      enabled: true,
+                      expiration: { type: "INFINITE" },
+                  }).state
+                : battle;
+        });
+    }
+
+    if (programs.length === 0) {
+        return Hooks.empty();
+    }
 
     return Hooks.empty().set(units.entered, {
         id: "podenco/talents",
         priority: 0,
         invoke(battle, self) {
             const source = ref(self);
-            if (aura !== null) {
-                battle = install(battle, source, aura, {
-                    source,
-                    scopes: [],
-                    enabled: true,
-                    expiration: { type: "INFINITE" },
-                }).state;
-            }
 
-            const current = source.get(battle);
-            if (
-                parameters.recoverySpeed === 0 ||
-                current?.lifecycle !== "ACTIVE" ||
-                !skills.hasSkill(current)
-            ) {
-                return { state: battle, value: undefined };
-            }
+            for (const program of programs) {
+                if (source.get(battle)?.lifecycle !== "ACTIVE") {
+                    break;
+                }
 
-            battle = install(battle, ref(current), recovery(parameters), {
-                source,
-                scopes: [],
-                enabled: true,
-                expiration: { type: "INFINITE" },
-            }).state;
+                battle = program(battle, source);
+            }
 
             return { state: battle, value: undefined };
         },
