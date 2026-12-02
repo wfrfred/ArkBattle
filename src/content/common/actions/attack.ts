@@ -59,6 +59,20 @@ export type StatefulDefinition<
     readonly prepare: ActionCallback<P, State<E>, H, Result<E>>;
 };
 
+/** Per-round targets, timing and private state, before the execution is registered. */
+export interface Prepared<E extends object> {
+    readonly targets: readonly Ref<Unit>[];
+    readonly timing: Timing;
+    readonly data: E;
+}
+
+export type PreparedDefinition<P extends object, E extends object, H extends object> = Omit<
+    StatefulDefinition<P, E, H>,
+    "select" | "timing" | "prepare"
+> & {
+    readonly prepare: ActionCallback<P, State<E>, H, Result<Prepared<E> | null>>;
+};
+
 export interface State<S extends object = object> {
     readonly targets: readonly [Ref<Unit>, ...Ref<Unit>[]];
     readonly timing: TimingSample;
@@ -136,12 +150,8 @@ export function createWithState<P extends object, E extends object, H extends ob
         timing.validate(definition.timing);
     }
 
-    const attack: Attack<P, E, H> = {
-        id: definition.id,
-        tags: definition.tags,
-        applyWay: definition.applyWay,
-        period: definition.period,
-        initialize: definition.initialize,
+    return createAttack<P, E, H>({
+        ...definition,
         prepare(battle, host, self) {
             const selected = definition.select(battle, host);
             battle = selected.state;
@@ -152,8 +162,8 @@ export function createWithState<P extends object, E extends object, H extends ob
 
             const initialized = definition.prepare(battle, host, self);
             const current = ref(self).get(initialized.state);
-            const currentUnit = host.get(initialized.state);
-            if (current === undefined || currentUnit === undefined) {
+            const unit = host.get(initialized.state);
+            if (current === undefined || unit === undefined) {
                 return { state: initialized.state, value: null };
             }
 
@@ -167,20 +177,86 @@ export function createWithState<P extends object, E extends object, H extends ob
 
             return {
                 state: initialized.state,
-                value: {
-                    targets: [target, ...others],
-                    timing: timing.sample(
-                        input,
-                        resolveAttackPeriod(currentUnit),
-                        initialized.state.tick,
-                    ),
-                    released: false,
-                    previousReadyAtTick: current.cooldown.readyAtTick,
-                    cooldownAdjusted: false,
-                    data: initialized.value,
-                },
+                value: initialState(
+                    initialized.state,
+                    unit,
+                    current,
+                    [target, ...others],
+                    input,
+                    initialized.value,
+                ),
             };
         },
+    });
+}
+
+export function createPrepared<P extends object, E extends object, H extends object>(
+    definition: PreparedDefinition<P, E, H>,
+): Attack<P, E, H> {
+    return createAttack<P, E, H>({
+        ...definition,
+        prepare(battle, host, self) {
+            const prepared = definition.prepare(battle, host, self);
+            if (prepared.value === null) {
+                return { state: prepared.state, value: null };
+            }
+
+            const current = ref(self).get(prepared.state);
+            const unit = host.get(prepared.state);
+            const {
+                targets: [target, ...others],
+                timing: input,
+                data,
+            } = prepared.value;
+            if (current === undefined || unit === undefined || target === undefined) {
+                return { state: prepared.state, value: null };
+            }
+
+            timing.validate(input);
+
+            return {
+                state: prepared.state,
+                value: initialState(
+                    prepared.state,
+                    unit,
+                    current,
+                    [target, ...others],
+                    input,
+                    data,
+                ),
+            };
+        },
+    });
+}
+
+function initialState<E extends object>(
+    battle: BattleState,
+    unit: Unit & ActionCapability,
+    action: actions.Action,
+    targets: State<E>["targets"],
+    input: Timing,
+    data: E,
+): State<E> {
+    return {
+        targets,
+        timing: timing.sample(input, resolveAttackPeriod(unit), battle.tick),
+        released: false,
+        previousReadyAtTick: action.cooldown.readyAtTick,
+        cooldownAdjusted: false,
+        data,
+    };
+}
+
+function createAttack<P extends object, E extends object, H extends object>(
+    definition: Omit<PreparedDefinition<P, E, H>, "prepare"> & Pick<Attack<P, E, H>, "prepare">,
+): Attack<P, E, H> {
+    const attack: Attack<P, E, H> = {
+        id: definition.id,
+        tags: definition.tags,
+        applyWay: definition.applyWay,
+        period: definition.period,
+        initialize: definition.initialize,
+        prepare: definition.prepare,
         onTick(battle, host, self, action) {
             const identity = ref(self);
 
