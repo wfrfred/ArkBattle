@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { battle, get } from "../helpers/battle.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
+import { createActionRef } from "../../dist/core/unit/capability/action/action.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { createRng } from "../../dist/core/common/rng.js";
@@ -18,6 +19,7 @@ import { create as attack } from "../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../dist/content/common/actions/event.js";
 import { damage, parameters } from "../helpers/vitality.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
+import { lossCommitted } from "../../dist/core/unit/capability/vitality/index.js";
 
 test("capabilities initialize declared programs in order and carry their battle state forward", () => {
     const seed = 7;
@@ -103,6 +105,8 @@ test("prepare can reject without allocating a round; ending preserves the latest
     const source = units.ref(get(state, 0));
     const reference = actions.ref(source.get(state).action.actions.get(program));
 
+    assert.equal(actions.canStart(state, reference), true, "prepare may still reject");
+    assert.equal(reference.get(state).state.attempts, 0);
     const rejected = actions.start(state, reference);
     state = rejected.state;
     assert.equal(rejected.value, null);
@@ -228,6 +232,104 @@ test("action restriction observes the declared Definition before startup and aft
     assert.deepEqual(observations, [false, true]);
     assert.equal(result.value, null);
     assert.equal(reference.get(result.state).state.prepared, true);
+    assert.equal(actions.canStart(result.state, reference), false);
+    assert.deepEqual(actions.start(result.state, reference), { state: result.state, value: null });
+});
+
+test("canStart shares eligibility without preparing, allocating or changing State", () => {
+    let prepared = 0;
+    let checked = 0;
+    const program = {
+        id: "query", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 5 },
+        initialize: state => ({ state, value: { attempts: 0 } }),
+        prepare(state, _source, self) {
+            prepared++;
+            return { state: actions.setState(state, actions.ref(self), { attempts: self.state.attempts + 1 }), value: {} };
+        },
+        onTick: state => state,
+        onEnd(state, _source, self, reference) {
+            assert.equal(self.lifecycle, "ENDING");
+            assert.equal(actions.canStart(state, reference), false);
+            return state;
+        },
+    };
+    const definition = {
+        id: "actor", vitality: vitality(10), hooks: Hooks.empty(), action: actionCapability(program), presence: {},
+    };
+    const input = [{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }];
+    let state = battle(input);
+    const host = units.ref(get(state, 0));
+    const reference = actions.ref(host.get(state).action.actions.get(program));
+    state = update(state, host, actions.setRestriction({
+        id: "observe", group: null, value: { allows() {
+            checked++;
+            return true;
+        } },
+    }));
+    const assertRejected = (state, reference) => {
+        assert.equal(actions.canStart(state, reference), false);
+        assert.deepEqual(actions.start(state, reference), { state, value: null });
+    };
+
+    assertRejected(state, createActionRef(host));
+    assertRejected(battle(input), reference);
+    assertRejected(actions.resetCooldown(state, reference), reference);
+    assert.equal(checked, 0);
+    assertRejected(update(state, host, presence.disappear()), reference);
+    const snapshot = host.get(state);
+    const execution = state.execution;
+    const lifetime = state.lifetime;
+    const events = state.events;
+    const before = checked;
+
+    assert.equal(actions.canStart(state, reference), true);
+    assert.equal(actions.canStart(state, reference), true);
+    assert.equal(checked, before + 2);
+    assert.equal(prepared, 0);
+    assert.equal(host.get(state), snapshot);
+    assert.equal(snapshot.action.nextExecutionId, 0);
+    assert.equal(reference.get(state).state.attempts, 0);
+    assert.equal(reference.get(state).execution, null);
+    assert.equal(reference.get(state).cooldown.readyAtTick, state.tick);
+    assert.equal(state.execution, execution);
+    assert.equal(state.lifetime, lifetime);
+    assert.equal(state.events, events);
+    assert.deepEqual(events, []);
+
+    const started = actions.start(state, reference);
+    assert.ok(started.value);
+    assert.equal(prepared, 1);
+    assert.equal(checked, before + 4);
+    const readyButOccupied = actions.clearCooldown(started.state, reference);
+    assertRejected(readyButOccupied, reference);
+    assert.equal(checked, before + 4, "an occupied slot rejects before restrictions");
+    state = actions.finish(readyButOccupied, started.value);
+    assert.equal(checked, before + 4, "an ending slot is still occupied");
+    assert.equal(actions.canStart(state, reference), true);
+    assert.equal(prepared, 1);
+
+    const observed = [];
+    state = update(state, host, units.compose(units.setHook(lossCommitted, {
+        id: "query-dead", priority: 0, invoke(state) {
+            assert.equal(host.get(state).lifecycle, "ACTIVE");
+            assert.equal(host.get(state).vitality.health.hp, 0);
+            assertRejected(state, reference);
+            observed.push("dead");
+            return { state, value: undefined };
+        },
+    }), units.setHook(units.removing, {
+        id: "query-ending", priority: 0, invoke(state) {
+            assert.equal(host.get(state).lifecycle, "ENDING");
+            assertRejected(state, reference);
+            observed.push("ending");
+            return { state, value: undefined };
+        },
+    })));
+    state = damage(state, { source: null, target: host, parameters: parameters(10, "TRUE") }).state;
+    assert.deepEqual(observed, ["dead", "ending"]);
+    assert.equal(reference.get(state), undefined);
+    assertRejected(state, reference);
+    assert.equal(prepared, 1);
 });
 
 test("attribute changes preserve independent attack cooldown progress and leave fixed cooldowns untouched", () => {
@@ -435,6 +537,7 @@ test("action cooldown rejects before restrictions both before and after preparat
     }));
 
     state = actions.resetCooldown(state, reference);
+    assert.equal(actions.canStart(state, reference), false);
     assert.deepEqual(actions.start(state, reference), { state, value: null });
     assert.deepEqual(observed, []);
 
@@ -445,6 +548,7 @@ test("action cooldown rejects before restrictions both before and after preparat
     assert.equal(reference.get(state).state.attempts, 1);
     assert.equal(reference.get(state).execution, null);
     assert.equal(reference.get(state).cooldown.readyAtTick, state.tick + 5);
+    assert.equal(actions.canStart(state, reference), false);
     assert.deepEqual(observed, ["restriction", "prepare"]);
 
     const started = actions.start({ ...state, tick: state.tick + 5 }, reference);

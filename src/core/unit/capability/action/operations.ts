@@ -38,38 +38,45 @@ export function setCooldown(
         : replaceAction(battle, unit, { ...action, cooldown: next });
 }
 
+function startCandidate<P extends object, E extends object>(
+    battle: BattleState,
+    reference: Ref<Action<P, E>>,
+) {
+    const unit = reference.host.get(battle);
+    if (unit?.lifecycle !== "ACTIVE" || (hasVitality(unit) && !isAlive(unit))) {
+        return null;
+    }
+
+    const action = reference.get(battle);
+    if (action === undefined) {
+        return null;
+    }
+    if (action.execution !== null) {
+        return null;
+    }
+    if (cooldown.remaining(action.cooldown, battle.tick) > 0) {
+        return null;
+    }
+    if (!allows(battle, { self: unit, definition: action.definition }, unit.action.restrictions)) {
+        return null;
+    }
+
+    return { unit, action };
+}
+
+export function canStart<P extends object, E extends object>(
+    battle: BattleState,
+    reference: Ref<Action<P, E>>,
+): boolean {
+    return startCandidate(battle, reference) !== null;
+}
+
 export function start<P extends object, E extends object>(
     battle: BattleState,
     reference: Ref<Action<P, E>>,
 ): Result<Ref<Execution<E>> | null> {
     const source = reference.host;
-
-    function check(battle: BattleState) {
-        const unit = source.get(battle);
-        if (unit?.lifecycle !== "ACTIVE" || (hasVitality(unit) && !isAlive(unit))) {
-            return null;
-        }
-
-        const action = reference.get(battle);
-        if (action === undefined) {
-            return null;
-        }
-        if (action.execution !== null) {
-            return null;
-        }
-        if (cooldown.remaining(action.cooldown, battle.tick) > 0) {
-            return null;
-        }
-        if (
-            !allows(battle, { self: unit, definition: action.definition }, unit.action.restrictions)
-        ) {
-            return null;
-        }
-
-        return { unit, action };
-    }
-
-    const initial = check(battle);
+    const initial = startCandidate(battle, reference);
     if (initial === null) {
         return { state: battle, value: null };
     }
@@ -85,7 +92,7 @@ export function start<P extends object, E extends object>(
         return { state: battle, value: null };
     }
 
-    const latest = check(battle);
+    const latest = startCandidate(battle, reference);
     if (latest === null) {
         return { state: battle, value: null };
     }

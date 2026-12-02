@@ -11,6 +11,7 @@ export type { Event } from "./event.js";
 export { forUnit, resolveApplyWay, hasExecution } from "./query.js";
 
 export {
+    canStart,
     start,
     setExecutionState,
     setState,

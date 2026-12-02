@@ -62,6 +62,8 @@ Action Definition 和攻击工厂均显式提供 `applyWay`；纯治疗使用 `N
 
 ## 6. 完整启动、写回与终止
 
+`canStart(battle, reference)` 是给定当前 State 的纯资格查询，与 start 共用宿主、Action Ref 身份、执行占位、冷却及限制检查；不调用 prepare，不登记 Execution、重置冷却或改变 State。通过不代表 prepare 的内容条件也满足；同步业务改变状态后可用该查询重新检查当前启动资格。
+
 start 先检查宿主资格、Action Ref 身份、执行占位及冷却，就绪时才检查限制，再运行 prepare；返回后按最新宿主、聚合和周期复查。仍可启动时才一次发布 Execution、Cooldown 与启动顺序计数，并登记本轮 Execution 对宿主 Unit 的 Lifetime 依赖。失效 Action Ref 与其他普通拒绝一样返回 null，不分配身份或开始周期，Result 保留准备程序已经提交的业务。按配置 ID 选择时，未知 ID 仍属于配置错误。start 只登记，首次执行由调度器调用 advance。
 
 持久状态、执行状态和冷却各有字段级写回，只替换对应字段。写入私有状态使用指向对应 Action 或 Execution 的精确 Ref。结束程序可以更新仍登记的本轮私有状态，写回保留执行身份和 ENDING。缺失身份属于调用错误。最新读取和不可变发布遵守公共契约。
