@@ -12,7 +12,6 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/unit.js";
 import type { Parameters } from "./parameters.js";
-import type { Utage } from "./unit.js";
 
 interface State<H extends Unit> {
     readonly nextCheck: number;
@@ -82,7 +81,7 @@ export function belowHp<H extends Unit & vitality.Vitality>(
 
 export function coldBlood(
     parameters: NonNullable<Parameters["coldBlood"]>,
-): Definition<object, Utage> {
+): Definition<object, Unit & vitality.Vitality & offense.Offense> {
     const id = "utage/cold-blood";
 
     return {

@@ -101,6 +101,24 @@ export function faceTarget<E extends object>(
     return direction === null ? battle : turn(battle, units.ref(unit), direction);
 }
 
+/** 切换攻击模式：目标 Action 必须已在宿主的固定 Definition 中登记。 */
+export function resetAttack(
+    battle: BattleState,
+    host: Ref<Unit & ActionCapability>,
+    attack: string | Pick<ActionDefinition, "id">,
+): BattleState {
+    battle = actions.cancelForUnit(battle, host, "MODE_CHANGED");
+    const current = host.get(battle);
+
+    if (current?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+
+    const id = typeof attack === "string" ? attack : attack.id;
+
+    return actions.clearCooldown(battle, ref(current.action.actions.get(id)!));
+}
+
 export function create<H extends object = object>(
     definition: Definition<object, object, H>,
 ): Attack<object, object, H> {

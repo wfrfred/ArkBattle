@@ -1,11 +1,30 @@
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import {
+    create as createAttack,
+    faceTarget,
+    type Definition,
+} from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
 import { selectNormalMeleeTargets } from "../../../targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 
 export function create(parameters: Parameters) {
+    const output: Definition<object, object, Utage>["output"] =
+        parameters.skill.type === "LANDING"
+            ? (battle, host, self) =>
+                  normalAttack(
+                      battle,
+                      host,
+                      self.state.targets[0],
+                      "MELEE",
+                      host.get(battle)!.skill.activation?.lifecycle === "ACTIVE"
+                          ? "ARTS"
+                          : "PHYSICAL",
+                  ).state
+            : (battle, host, self) =>
+                  normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state;
+
     return createAttack<Utage>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
@@ -31,19 +50,6 @@ export function create(parameters: Parameters) {
             };
         },
         onStart: faceTarget,
-        output(battle, host, self) {
-            const unit = host.get(battle);
-            const arts =
-                parameters.skill.type === "LANDING" &&
-                unit?.skill.activation?.lifecycle === "ACTIVE";
-
-            return normalAttack(
-                battle,
-                host,
-                self.state.targets[0],
-                "MELEE",
-                arts ? "ARTS" : "PHYSICAL",
-            ).state;
-        },
+        output,
     });
 }
