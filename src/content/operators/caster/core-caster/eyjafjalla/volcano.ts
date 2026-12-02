@@ -23,10 +23,7 @@ import type { Eyjafjalla } from "./unit.js";
 
 export function createAction(parameters: Parameters, skill: Volcano) {
     function sample(battle: BattleState, host: Ref<Eyjafjalla>) {
-        const unit = host.get(battle);
-        if (unit === undefined) {
-            return { state: battle, value: [] };
-        }
+        const unit = host.get(battle)!;
 
         const rng = createRng(battle.execution.rngState);
         const targets = rng.sample(candidates(battle, unit, unit.range.tiles), skill.maxTargets);

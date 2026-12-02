@@ -32,11 +32,11 @@ export function create(parameters: Parameters) {
         timing: normalTiming,
         onStart: faceTarget,
         select(battle, host) {
-            const source = host.get(battle);
+            const source = host.get(battle)!;
 
             return {
                 state: battle,
-                value: source === undefined ? [] : selectNormalTargets(battle, source),
+                value: selectNormalTargets(battle, source),
             };
         },
         output: (battle, host, self) =>

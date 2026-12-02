@@ -4,6 +4,7 @@ import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { createRng } from "../../../../../core/common/rng.js";
+import type { Ref } from "../../../../../core/common/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
 import { Tile, World } from "../../../../../core/geometry/coordinate.js";
@@ -37,7 +38,30 @@ import type { Parameters } from "./parameters.js";
 
 const breathId = "eyjafjalla/flame-breath";
 
-export function flameBreath(attackBonus: number): EffectDefinition<object, null> {
+export function flameBreath(attackBonus: number, roster = true): EffectDefinition<object, null> {
+    const eligible = roster
+        ? ({
+              target,
+          }: {
+              state: BattleState;
+              source: units.Unit | undefined;
+              target: units.Unit;
+          }) => hasDeployable(target) && target.deployable.card !== null
+        : ({
+              state,
+              source,
+              target,
+          }: {
+              state: BattleState;
+              source: units.Unit | undefined;
+              target: units.Unit;
+          }) =>
+              source !== undefined &&
+              hasLayer(target) &&
+              hasTargetable(target) &&
+              target.targetable.category === "DEFAULT" &&
+              allowsRestrictions(state, source)(target);
+
     return {
         id: breathId,
         group: null,
@@ -62,22 +86,8 @@ export function flameBreath(attackBonus: number): EffectDefinition<object, null>
                     return state;
                 }
 
-                if (self.source === null) {
-                    // The upgraded talent selects cards and transfers the buff on their deployment.
-                    if (!hasDeployable(target) || target.deployable.card === null) {
-                        return state;
-                    }
-                } else {
-                    const owner = self.source.get(state);
-                    if (
-                        owner === undefined ||
-                        !hasLayer(target) ||
-                        !hasTargetable(target) ||
-                        target.targetable.category !== "DEFAULT" ||
-                        !allowsRestrictions(state, owner)(target)
-                    ) {
-                        return state;
-                    }
+                if (!eligible({ state, source: self.source?.get(state), target })) {
+                    return state;
                 }
 
                 return units.update(state, units.ref(target), bonus);
@@ -108,24 +118,22 @@ export function flameBreath(attackBonus: number): EffectDefinition<object, null>
     };
 }
 
-function wildFire(
+function hasElite(
     battle: BattleState,
-    host: units.Unit,
-    fire: NonNullable<Parameters["wildFire"]>,
-): BattleState {
-    if (!hasSkill(host) || !hasAction(host) || !hasOccupancy(host) || !hasRange(host)) {
-        return battle;
-    }
-
+    host: units.Unit &
+        import("../../../../../core/unit/capability/occupancy/index.js").Occupancy &
+        import("../../../../../core/unit/capability/range/index.js").Range,
+) {
     const direction = host.occupancy.direction;
     const tiles =
-        fire.maximizeOnElite && direction !== null
+        direction !== null
             ? host.range.tiles.map((offset) =>
                   Vec2.add(host.occupancy.tile, Tile.rotate(offset, direction)),
               )
             : [];
+
     // The deployment check looks up enemy grid positions, independently of attack targeting.
-    const guaranteed =
+    return (
         tiles.length > 0 &&
         units
             .all(battle)
@@ -141,34 +149,47 @@ function wildFire(
                     target.definition.classification.side === "ENEMY" &&
                     matchesRank(target, ["ELITE", "BOSS"]) &&
                     tiles.some((tile) => Vec2.equal(tile, World.toTile(target.position))),
-            );
-
-    const rng = createRng(battle.execution.rngState);
-    const sp = guaranteed ? fire.spMax - fire.factor : rng.int(fire.spMin, fire.spMax);
-    let speed = 0;
-    if (fire.maximizeOnElite) {
-        speed = guaranteed
-            ? fire.attackSpeedMax - fire.factor
-            : rng.int(fire.attackSpeedMin, fire.attackSpeedMax);
-    }
-
-    battle = replaceIn(battle, ["execution", "rngState"], rng.state());
-    const reference = units.ref(host);
-    battle = modify(battle, reference, sp, false).state;
-
-    if (speed === 0 || reference.get(battle)?.lifecycle !== "ACTIVE") {
-        return battle;
-    }
-
-    return units.update(
-        battle,
-        reference,
-        setSpeedContribution({
-            id: "eyjafjalla/wild-fire",
-            group: null,
-            value: [modifier({ addition: speed })],
-        }),
+            )
     );
+}
+
+function wildFire(fire: NonNullable<Parameters["wildFire"]>) {
+    const sampleSpeed = fire.maximizeOnElite
+        ? (rng: ReturnType<typeof createRng>, guaranteed: boolean) =>
+              guaranteed
+                  ? fire.attackSpeedMax - fire.factor
+                  : rng.int(fire.attackSpeedMin, fire.attackSpeedMax)
+        : () => 0;
+    const sampleElite = fire.maximizeOnElite ? hasElite : () => false;
+
+    return (battle: BattleState, host: units.Unit): BattleState => {
+        if (!hasSkill(host) || !hasAction(host) || !hasOccupancy(host) || !hasRange(host)) {
+            return battle;
+        }
+
+        const guaranteed = sampleElite(battle, host);
+        const rng = createRng(battle.execution.rngState);
+        const sp = guaranteed ? fire.spMax - fire.factor : rng.int(fire.spMin, fire.spMax);
+        const speed = sampleSpeed(rng, guaranteed);
+
+        battle = replaceIn(battle, ["execution", "rngState"], rng.state());
+        const reference = units.ref(host);
+        battle = modify(battle, reference, sp, false).state;
+
+        if (speed === 0 || reference.get(battle)?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
+
+        return units.update(
+            battle,
+            reference,
+            setSpeedContribution({
+                id: "eyjafjalla/wild-fire",
+                group: null,
+                value: [modifier({ addition: speed })],
+            }),
+        );
+    };
 }
 
 export function talentHooks({
@@ -199,25 +220,36 @@ export function talentHooks({
         });
     }
 
-    const aura = breath !== null && !breath.roster ? flameBreath(breath.attackBonus) : null;
-    if (aura !== null || fire !== null) {
+    const programs: ((battle: BattleState, source: Ref<units.Unit>) => BattleState)[] = [];
+    if (breath !== null && !breath.roster) {
+        const aura = flameBreath(breath.attackBonus, false);
+        programs.push(
+            (battle, source) =>
+                install(battle, null, aura, {
+                    source,
+                    scopes: [source],
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
+        );
+    }
+    if (fire !== null) {
+        const initializeFire = wildFire(fire);
+        programs.push((battle, source) => initializeFire(battle, source.get(battle)!));
+    }
+    if (programs.length > 0) {
         hooks = hooks.set(units.entered, {
             id: "eyjafjalla/talents",
             priority: 0,
             invoke(state, host) {
                 const source = units.ref(host);
-                if (aura !== null) {
-                    state = install(state, null, aura, {
-                        source,
-                        scopes: [source],
-                        expiration: { type: "INFINITE" },
-                        enabled: true,
-                    }).state;
-                }
 
-                const current = source.get(state);
-                if (fire !== null && current?.lifecycle === "ACTIVE") {
-                    state = wildFire(state, current, fire);
+                for (const program of programs) {
+                    if (source.get(state)?.lifecycle !== "ACTIVE") {
+                        break;
+                    }
+
+                    state = program(state, source);
                 }
 
                 return { state, value: undefined };

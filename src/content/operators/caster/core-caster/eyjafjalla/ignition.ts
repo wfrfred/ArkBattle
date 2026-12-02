@@ -24,11 +24,11 @@ export function createIgnition(parameters: Parameters, ignition: Ignition) {
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare: (battle) => ({ state: battle, value: { type: "STARTING" } }),
         select(battle, host) {
-            const unit = host.get(battle);
+            const unit = host.get(battle)!;
 
             return {
                 state: battle,
-                value: unit === undefined ? [] : selectNormalTargets(battle, unit),
+                value: selectNormalTargets(battle, unit),
             };
         },
         onStart(battle, host, shot) {
