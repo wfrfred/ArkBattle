@@ -23,21 +23,6 @@ function common(s: Parameters["skill"]) {
     return { ...base, activation };
 }
 
-export function enhanced(
-    s: Extract<Parameters["skill"], { type: "S1" }>,
-    normal: ReturnType<typeof attack.createNormal>,
-) {
-    const base = common(s);
-
-    return {
-        ...base,
-        activation: {
-            ...base.activation,
-            accepts: (battle, host) => attack.accepts(battle, host, normal),
-        },
-    } satisfies skills.Definition<object, object, Meteorite>;
-}
-
 export function highExplosive(
     s: Extract<Parameters["skill"], { type: "S2" }>,
     normal: ReturnType<typeof attack.createNormal>,

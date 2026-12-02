@@ -10,19 +10,21 @@ import { operatorId, type Parameters } from "./parameters.js";
 export type Meteorite = Operator & ActionCapability<Meteorite> & SkillCapability<Meteorite>;
 
 function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" | "skill"> {
-    const normal = action.createNormal(parameters);
     const s = parameters.skill;
     const period = actionAttributes(
         parameters.attributes.attackSpeed,
         parameters.attributes.baseAttackTime,
     );
     if (s.type === "S1") {
+        const selected = action.createEnhanced(parameters, s);
+
         return {
-            action: { ...period, definitions: [normal] },
-            skill: { definition: skill.enhanced(s, normal) },
+            action: { ...period, definitions: [selected.action] },
+            skill: { definition: selected.skill },
         };
     }
 
+    const normal = action.createNormal(parameters);
     const cast = action.createCast(parameters, s);
 
     return {

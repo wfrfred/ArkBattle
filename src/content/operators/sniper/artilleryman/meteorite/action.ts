@@ -1,11 +1,16 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
+import {
+    createPrepared,
+    createWithState,
+    faceTarget,
+    type PreparedDefinition,
+} from "../../../../common/actions/attack.js";
+import * as replacement from "../../../../common/actions/replacement.js";
 import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
 
 import type { Parameters } from "./parameters.js";
@@ -13,19 +18,23 @@ import type { Meteorite } from "./unit.js";
 import * as projectile from "./projectile.js";
 import { sampler } from "./talent.js";
 
+function candidates(battle: BattleState, unit: Meteorite) {
+    return rangeDamageCandidates(battle, unit, {
+        origin: unit.position,
+        range:
+            unit.occupancy.direction === null
+                ? []
+                : fromTiles(unit.range.tiles, unit.occupancy.direction),
+        layers: ["GROUND", "AIR"],
+        categories: ["DEFAULT"],
+    });
+}
+
 export function targets(battle: BattleState, unit: Meteorite, preferAir: boolean) {
     const compare = hatred(battle);
 
     return topK(
-        rangeDamageCandidates(battle, unit, {
-            origin: unit.position,
-            range:
-                unit.occupancy.direction === null
-                    ? []
-                    : fromTiles(unit.range.tiles, unit.occupancy.direction),
-            layers: ["GROUND", "AIR"],
-            categories: ["DEFAULT"],
-        }),
+        candidates(battle, unit),
         1,
         (a, b) =>
             (preferAir ? Number(b.layer.type === "AIR") - Number(a.layer.type === "AIR") : 0) ||
@@ -33,69 +42,73 @@ export function targets(battle: BattleState, unit: Meteorite, preferAir: boolean
     ).map(ref);
 }
 
-interface Shot {
-    readonly starting: boolean;
-    readonly activation: skills.ActivationRef | null;
-}
+const normalSlot = {
+    id: "normal-attack",
+    tags: [ATTACK_BEHAVIOR],
+    applyWay: "RANGED",
+    period: { type: "ATTACK_SPEED" },
+    initialize: (state) => ({ state, value: {} }),
+} satisfies Pick<
+    PreparedDefinition<object, object, Meteorite>,
+    "id" | "tags" | "period" | "applyWay" | "initialize"
+>;
 
-export function createNormal(parameters: Parameters) {
-    const { skill, penetration, talent } = parameters;
-    const ordinary = projectile.normal(penetration);
-    const enhanced = skill.type === "S1" ? projectile.enhanced(penetration, skill.scale) : ordinary;
-    const sampleTalent = sampler(talent);
-    const activate: (
-        battle: BattleState,
-        host: Ref<Meteorite>,
-    ) => ReturnType<typeof skills.activate> =
-        skill.type === "S1"
-            ? (battle: BattleState, host: Ref<Meteorite>) =>
-                  skills.activate(battle, ref(host.get(battle)!.skill), null)
-            : (battle: BattleState) => ({ state: battle, value: null });
-
-    return createWithState<object, Shot, Meteorite>({
-        id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
-        applyWay: "RANGED",
-        period: { type: "ATTACK_SPEED" },
-        timing: {
-            type: "ATTACK_SPEED",
-            beginTicks: 0,
-            durationTicks: 29,
-            releaseTicks: 8,
-            minScale: 0.1,
-            maxScale: 1,
+function shot(
+    launch: ReturnType<typeof projectile.normal>,
+    sampleTalent: ReturnType<typeof sampler>,
+) {
+    return {
+        prepare(battle, host) {
+            return {
+                state: battle,
+                value: {
+                    targets: targets(battle, host.get(battle)!, false),
+                    timing: {
+                        type: "ATTACK_SPEED",
+                        beginTicks: 0,
+                        durationTicks: 29,
+                        releaseTicks: 8,
+                        minScale: 0.1,
+                        maxScale: 1,
+                    },
+                    data: {},
+                },
+            };
         },
-        initialize: (state) => ({ state, value: {} }),
-        prepare: (state) => ({ state, value: { starting: true, activation: null } }),
-        select: (battle, host) => ({
-            state: battle,
-            value: targets(battle, host.get(battle)!, false),
-        }),
-        onStart(battle, host, self) {
-            const result = activate(battle, host);
-            battle = result.state;
-            const current = ref(self).get(battle);
-            if (current?.lifecycle !== "ACTIVE" || host.get(battle)?.lifecycle !== "ACTIVE") {
-                return result.value === null ? battle : skills.finish(battle, result.value);
-            }
-
-            battle = actions.setExecutionState(battle, ref(current), {
-                ...current.state,
-                data: { starting: false, activation: result.value },
-            });
-
-            return faceTarget(battle, host, current);
-        },
+        onStart: faceTarget,
         output(battle, host, self) {
             const sampled = sampleTalent(battle);
-            const launch = self.state.data.activation === null ? ordinary : enhanced;
 
             return launch(sampled.state, host, self.state.targets[0], sampled.value);
         },
-        onEnd: (battle, _host, self) =>
-            self.state.data.activation === null
-                ? battle
-                : skills.finish(battle, self.state.data.activation),
+    } satisfies Pick<
+        PreparedDefinition<object, object, Meteorite>,
+        "prepare" | "onStart" | "output"
+    >;
+}
+
+export function createNormal(parameters: Parameters) {
+    return createPrepared<object, object, Meteorite>({
+        ...normalSlot,
+        ...shot(projectile.normal(parameters.penetration), sampler(parameters.talent)),
+    });
+}
+
+export function createEnhanced(
+    parameters: Parameters,
+    skill: Extract<Parameters["skill"], { type: "S1" }>,
+) {
+    const { penetration, talent } = parameters;
+    const sampleTalent = sampler(talent);
+
+    return replacement.create<object, object, Meteorite>({
+        ...normalSlot,
+        skill,
+        normal: shot(projectile.normal(penetration), sampleTalent),
+        enhanced: {
+            ...shot(projectile.enhanced(penetration, skill.scale), sampleTalent),
+            hasTarget: (battle, unit) => candidates(battle, unit).some(() => true),
+        },
     });
 }
 
@@ -153,12 +166,4 @@ export function createCast(
             },
         },
     );
-}
-
-export function accepts(
-    battle: BattleState,
-    host: Ref<Meteorite>,
-    normal: ReturnType<typeof createNormal>,
-) {
-    return host.get(battle)!.action.actions.get(normal)!.execution?.state.data.starting === true;
 }

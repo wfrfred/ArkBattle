@@ -8,8 +8,8 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
-import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { remove, setHook, update } from "../../../../../dist/core/unit/index.js";
+import { activationStarted, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
@@ -64,6 +64,34 @@ test("Meteorite S1 expands radius and samples one ATK bonus across all struck ta
     assert.equal(state.execution.rngState, rng.state());
     assert.equal(distant.ref.get(state).vitality.health.hp, 10000);
 });
+test("Meteorite's charged S1 waits for a target, then selects it after activation hooks", () => {
+    const host = setup();
+    let state = modify(host.state, host.ref, 3, false).state;
+    state = step(state, [{type: "SKILL", operation: "ACTIVATE", ref: host.ref}]);
+    assert.equal(host.ref.get(state).skill.activation, null);
+    assert.equal(host.ref.get(state).skill.sp.value, 3);
+    const slot = host.ref.get(state).action.actions.get("normal-attack").ref;
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(state.events.some(e => e.type === "SKILL_ACTIVATED"), false);
+    const main = enemy(state, [4,1], "GROUND", 2);
+    const fallback = enemy(main.state, [4,2]);
+    state = update(fallback.state, host.ref, setHook(activationStarted, {
+        id: "remove-target",
+        priority: 0,
+        invoke: (battle) => ({
+            state: remove(battle, main.ref, {reason: "DEATH", killer: null}),
+            value: undefined,
+        }),
+    }));
+    state = step(state, []);
+    const current = slot.get(state).execution;
+    assert.equal(current.state.data.activation, host.ref.get(state).skill.activation.ref);
+    assert.deepEqual(current.state.targets, [fallback.ref]);
+    state = hit(state);
+    assert.equal(state.events.filter(e => e.type === "DAMAGE")[0].targetUnitId, fallback.ref.id);
+    assert.equal(host.ref.get(state).skill.sp.value, 0);
+});
+
 test("Meteorite S2 requires a target, prefers air, reduces DEF before the blast and expires", () => {
     const host = setup({ skillIndex: 1, module: moduleY });
     let state = modify(host.state, host.ref, 20, false).state;
