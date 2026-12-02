@@ -12,7 +12,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Parameters } from "./parameters.js";
-import type { create } from "./action.js";
+import type { createCounter } from "./action.js";
 
 type Host = Unit & Vitality & actions.ActionCapability & skills.SkillCapability;
 
@@ -38,7 +38,10 @@ function speedBonus(amount: number): Definition<object, Host> {
     };
 }
 
-export function createHooks(parameters: Parameters, counter: ReturnType<typeof create> | null) {
+export function createHooks(
+    parameters: Parameters,
+    counter: ReturnType<typeof createCounter> | null,
+) {
     const { talent, moduleEvadeChance, skill } = parameters;
     if (talent === null && moduleEvadeChance === 0 && skill.type !== "FOCUS") {
         return Hooks.empty();

@@ -4,7 +4,7 @@ import { ref } from "../../../../../core/common/ref.js";
 import { update } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
-import { accepts, type create as attack } from "./action.js";
+import type { createNormal, createCounter } from "./action.js";
 import type { Parameters } from "./parameters.js";
 import type { Jackie } from "./unit.js";
 
@@ -25,24 +25,10 @@ function activation(skill: Parameters["skill"]) {
     };
 }
 
-export function createJab(
-    skill: Extract<Parameters["skill"], { type: "JAB" }>,
-    normal: ReturnType<typeof attack>,
-): SkillDefinition<object, object, Jackie> {
-    return {
-        ...base(skill),
-        activation: {
-            ...activation(skill),
-            initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
-            accepts: (state, host) => accepts(state, host, normal),
-        },
-    };
-}
-
 export function createFocus(
     skill: Extract<Parameters["skill"], { type: "FOCUS" }>,
-    normal: ReturnType<typeof attack>,
-    counter: ReturnType<typeof attack>,
+    normal: ReturnType<typeof createNormal>,
+    counter: ReturnType<typeof createCounter>,
 ): SkillDefinition<object, object, Jackie> {
     const id = skill.id;
     const apply = actions.setIntervalContribution({

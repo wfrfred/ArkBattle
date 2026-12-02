@@ -4,11 +4,13 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/guard/fighter/jackie/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/fighter/jackie/unit.js";
-import { advanceActions } from "../../../../../dist/core/battle/step.js";
+import { advanceActions, step } from "../../../../../dist/core/battle/step.js";
+import { isContentEvent } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
-import { add } from "../../../../../dist/core/unit/index.js";
+import { cancel, resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { add, remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
@@ -38,13 +40,64 @@ test("Jackie resolves separate module and talent evasion and legal skill boundar
 test("Jackie's charged jab activates on her next attack and does not recharge itself", () => {
     const {state: initial, host} = setup(0);
     let state = skills.modify(initial, host, 3, false).state;
-    assert.equal(skills.activate(state, skills.ref(host.get(state).skill), null).value, null);
-    for (let tick = 0; tick <= 30; tick++) state = advanceActions({...state, tick});
+    // The skill phase (including commands) does not independently start an attack replacement.
+    state = skills.advance(state, host);
+    assert.equal(host.get(state).skill.activation, null);
+    assert.equal(host.get(state).skill.sp.value, 3);
+    const slot = host.get(state).action.actions.get("normal-attack").ref;
+    state = step(state, [{type: "SKILL", operation: "ACTIVATE", ref: host}]);
+    assert.equal(slot.get(state).execution.state.data.activation, host.get(state).skill.activation.ref);
+    for (let tick = 1; tick <= 30; tick++) state = advanceActions({...state, tick});
     const damage = state.events.filter(e => e.type === "DAMAGE");
     assert.deepEqual(damage.map(hit => [hit.damageType, hit.amount]), [["PHYSICAL", (529 + 60 + 21 + 30) * 2.5]]);
     assert.equal(host.get(state).skill.sp.value, 0);
     assert.equal(host.get(state).skill.activation, null);
     assert.ok(state.events.some(e => e.type === "SKILL_ACTIVATED"));
+});
+
+test("Jackie's jab ends on an interrupted attack, then the same attack slot recovers SP normally", () => {
+    const {state: initial, host} = setup(0);
+    let state = skills.modify(initial, host, 3, false).state;
+    state = advanceActions(state);
+    const slot = host.get(state).action.actions.get("normal-attack").ref;
+    const jab = slot.get(state).execution;
+    assert.ok(jab.state.data.activation);
+    state = cancel(state, jab.ref, "INTERRUPTED");
+    assert.equal(host.get(state).skill.activation, null);
+    assert.equal(host.get(state).skill.sp.value, 0);
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(state.events.some(e => e.type === "DAMAGE"), false);
+    for (let tick = 1; tick <= 40; tick++) state = advanceActions({...state, tick});
+    assert.equal(host.get(state).action.actions.size, 1);
+    assert.equal(host.get(state).action.actions.get("normal-attack").ref, slot);
+    assert.equal(host.get(state).skill.sp.value, 1);
+    assert.deepEqual(state.events.filter(e => e.type === "DAMAGE").map(e => e.amount), [529 + 60 + 21 + 30]);
+});
+
+test("Jackie's jab spends SP only with a target and closes an abandoned round", () => {
+    const {state: initial, host, enemy} = setup(0);
+    let state = skills.modify(initial, host, 3, false).state;
+    state = update(state, host, setHook(skills.activationStarted, {
+        id: "remove-target",
+        priority: 0,
+        invoke: (battle) => ({
+            state: remove(battle, enemy, {reason: "DEATH", killer: null}),
+            value: undefined,
+        }),
+    }));
+    const slot = host.get(state).action.actions.get("normal-attack").ref;
+    state = advanceActions(state);
+    assert.equal(host.get(state).skill.activation, null);
+    assert.equal(host.get(state).skill.sp.value, 0);
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(state.events.filter(e => e.type === "SKILL_ACTIVATED").length, 1);
+    assert.equal(state.events.filter(e => e.type === "SKILL_ENDED").length, 1);
+    assert.equal(state.events.some(e => isContentEvent(e, attackStarted)), false);
+    state = skills.modify(state, host, 3, false).state;
+    state = advanceActions({...state, tick: 1});
+    assert.equal(host.get(state).skill.sp.value, 3);
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(state.events.filter(e => e.type === "SKILL_ACTIVATED").length, 1);
 });
 
 test("Jackie dodges a physical blow after talent and module miss, gains speed, and counterattacks once per interval", () => {
