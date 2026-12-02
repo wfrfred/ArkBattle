@@ -9,7 +9,9 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
+import { advance as advanceEffects, forHost } from "../../../../../dist/core/effect/index.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -109,4 +111,32 @@ test("Bison cross cover protects a rear guard; S2 interrupts an actual attack an
     state = skills.advance({ ...state, tick: p.skill.durationTicks }, host.ref);
     assert.notEqual(actions.start(state, attack).value, null);
     near(resolveDefense(state, rear.ref.get(state)), 150);
+});
+
+test("Bison removes a departed recipient's contribution immediately and reattaches only at aura refresh", () => {
+    const p = build();
+    const rear = spawn(fixtureBattle(), {
+        ...unit(1, {
+            classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "CENTURION", extraProfessions: [], groupTags: [] },
+            vitality: vitality(1000, { defense: attribute(100) }),
+        }).definition,
+        presence: {},
+    }, [2, 0]);
+    const host = spawn(rear.state, create(p), [3, 0], placement([3, 0]));
+    let state = host.state;
+    near(resolveDefense(state, rear.ref.get(state)), 150);
+    const children = () => forHost(state, rear.ref).filter(effect => effect.definition.id === "bison/cross-cover/recipient").toArray();
+    assert.equal(children().length, 1);
+
+    state = update(state, rear.ref, appear([4, 0]));
+    near(resolveDefense(state, rear.ref.get(state)), 100);
+    state = advanceEffects({ ...state, tick: 1 });
+    assert.equal(children().length, 0);
+
+    state = update(state, rear.ref, appear([2, 0]));
+    near(resolveDefense(state, rear.ref.get(state)), 100);
+    state = advanceEffects({ ...state, tick: 2 });
+    near(resolveDefense(state, rear.ref.get(state)), 150);
+    state = advanceEffects({ ...state, tick: 3 });
+    assert.equal(children().length, 1);
 });
