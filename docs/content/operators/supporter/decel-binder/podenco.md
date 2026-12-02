@@ -14,7 +14,7 @@
 - S2 为独立瞬发施法行动，需在正常攻击范围内存在可选敌人，前摇中丢失目标仍向输入位置发射（`[uc]skills.ab` 的 RangedAttack `-7387719100447463912`，`_emitToInputPosWhenTargetIsInvalid=1`），不是改变整段普攻或本地持续技能。Skill 动画33 tick／21 tick释放，受原有攻击速度动画缩放规则。施法频率仅由技能发动资格及执行占位限制，不额外等待普攻冷却周期；完成施法后恢复技力回复资格，若外源充能至所需技力，可立即再次施法。弹道飞行速度10，达到目标位置后固定中心、半径0.9，持续5～6秒。
 - S2 在范围内按当前候选检测（地／空、DEFAULT、忽略迷彩但非隐匿），每个目标首次进入即时结算并独立间隔1秒，连续停留共5～6段。原生 `projectile_chr_podego_s2` 的 MultiHitBehaviour `_hitAfterReached=1`、`_ignoreCamouflage=1`；SimpleProjectile PathID `4070806667917104369`，`_keepAlreadyHitTime=1`、`_detachBuffsWhenTargetLeave=1`、`_detachAllBuffsWhenStopped=1`、不随来源管理。伤害类型为 BUFF／RANGED／ARTS（`_attackType=4`，见 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)），同时持续施加停顿和沉默；离开范围或者弹道结束解除。投射物在来源退场后仍存在，保留候选选择所需来源身份样本和发射攻击力缓存。
 
-## 验收与取舍
+## 取舍与未核实项
 
 - 控制效果使用 Core 停顿与沉默；短暂离开后立即重新接触可以恢复范围控制，但仍保留本目标上次命中的1秒伤害间隔。这是依据区域描述及两个独立的投射物配置参数选取的离散模型，未另外反编译短于1秒的往返接触分支。
 - 模组范围存在性使用项目二维命中形状，非原生多部位单位专有查询；弹道飞行与动画采用项目既有二维及30 Hz时序。

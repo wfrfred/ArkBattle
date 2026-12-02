@@ -13,7 +13,7 @@
 - 低空乱流的地面防御百分比和飞行攻击倍率分别为属性贡献与来源伤害计算 Hook，而不是同时增加 ATK、DEF。依据 `buff_template_data.json` 的 `ctrail_t_1`，精一／精二／潜能数值来自原表。弹道命中时来源仍在则取实时攻击属性及倍率，来源退场则按项目普通弹道缓存攻击力结算。
 - S2 的 `ctrail_s_2[sluggish]` 校验命中时目标是否飞行，再附着停顿；不是按发射时目标类型锁定附加控制。弹道 `projectile_chr_ctrail`／`projectile_chr_ctrail_s2` 的逻辑移动速度10。
 
-## 验收与取舍
+## 取舍与未核实项
 
 - 起飞和降落与持续技能时间分别推进，技能开始到起飞动作启动的同帧顺序采用 Core 基线。起飞／降落不当作普通攻击行为；眩晕中断仍执行模式结束业务。
 - `[uc]skills.ab` S1 AppearSkill PathID `-5863615413469446801` 将技能范围 `2-3` 绑定 mode 2 及附加 mode `[1,3,7]`（含起飞／降落）；S2 CastSkill `-9115798634907516187` 将 `3-1` 绑定 mode 5 及附加 mode `[4,6]`。两个降落 BuffToOwner（S1 `4288942502387268474`、S2 `-6604343522442855558`）分别通过 `ctrail_height_ctrl[finish]`、`ctrail_height_ctrl[finish_s2_land]` 的 mode=0 回到基础范围。项目在进入 TAKEOFF 时发布技能 Range，FLIGHT 与 LANDING 保留，完成降落恢复配置基线；不是通过当前能否攻击推断范围。部署预览继续表示基础配置，S1 的部署后被动立即切换。

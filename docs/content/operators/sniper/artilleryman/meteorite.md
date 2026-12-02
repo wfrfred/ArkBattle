@@ -12,6 +12,6 @@
 - 技能二使用独立施法 Action，正常结束后普通攻击可重新启动。S2 减防采用同名 DEFAULT 覆盖组，持续10秒，不因施法者退场而撤销。
 - 现有 Spine `char_219_meteo/front/char_219_meteo.skel` 中 Attack 原长29/30秒、OnAttack 为8/30秒；Skill 原长31/30秒、OnAttack 为12/30秒。
 
-## 取舍
+## 取舍与未核实项
 
 - 维持二维命中圆、普通弹速和 30Hz 既有模型。固定原表 `buff_template_data.json` 与 `buff_table.json` 无陨星专属 S2 模板，实际覆盖键未取得直接 Prefab 证据；根据 [PRTS Buff 通用叠加策略](https://prts.wiki/w/Buff#叠加策略)，当前不人为按来源拆组叠加，同名只保留一项生效。正常编队同名唯一，常规 SP 恢复下10秒减防短于技能间隔。
