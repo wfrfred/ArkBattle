@@ -145,3 +145,23 @@ test("Interruption of an active takeoff/landing invokes its mode completion with
     assert.deepEqual(host.ref.get(state).range.tiles, host.parameters.range);
     assert.ok(!hasEffect(state, host.ref, liftoff));
 });
+
+test("S2 may start again during landing without a stale transition completing the new flight", () => {
+    const host = cloud();
+    let state = skill.modify(host.state, host.ref, 100, false).state;
+    state = skill.activate(state, skill.ref(host.ref.get(state).skill), null).state;
+    state = until(state, current => host.ref.get(current).skill.state.phase === "FLIGHT");
+    const stored = host.ref.get(state).skill.state.flight;
+    state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
+    state = step(state, []);
+    assert.ok(host.ref.get(state).action.actions.get("landing").execution);
+
+    state = skill.modify(state, host.ref, 100, false).state;
+    state = skill.activate(state, skill.ref(host.ref.get(state).skill), null).state;
+    assert.equal(host.ref.get(state).skill.state.phase, "TAKEOFF");
+    assert.equal(host.ref.get(state).skill.state.flight, stored);
+    assert.equal(host.ref.get(state).action.actions.get("landing").execution, null);
+    assert.ok(hasEffect(state, host.ref, liftoff));
+    state = until(state, current => host.ref.get(current).skill.state.phase === "FLIGHT");
+    assert.ok(hasEffect(state, host.ref, liftoff));
+});
