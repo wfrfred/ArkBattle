@@ -4,26 +4,22 @@ import {
     calculateDamage,
     type Request,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
-import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
-import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js";
 import * as attribute from "../../../../../core/unit/attribute.js";
-import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
-import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { all, update, type Unit } from "../../../../../core/unit/index.js";
+import { update, type Unit } from "../../../../../core/unit/index.js";
 import { move } from "../../../../common/projectiles/bolt.js";
 import type * as tracking from "../../../../common/projectiles/tracking.js";
+import { blastTargets, NORMAL_SPLASH_RADIUS } from "../targeting.js";
 import type { Meteorite } from "./unit.js";
 
 type Target = Unit & vitality.Vitality;
 
-export interface Shell {
-    readonly attackBonus: number;
+interface Shell {
     readonly scale: number;
     readonly radius: number;
     readonly penetration: number;
@@ -35,7 +31,7 @@ interface State extends tracking.State {
     readonly target: Ref<Target>;
     readonly selectionSource: Meteorite;
     readonly cachedAttack: number;
-    readonly shell: Shell;
+    readonly attackBonus: number;
     readonly elapsedTicks: number;
 }
 
@@ -83,84 +79,79 @@ function reduction(defense: number): EffectDefinition<object, Target> {
     };
 }
 
-function explode(battle: BattleState, self: projectiles.Projectile<State>) {
-    const { target: main, source, selectionSource, shell } = self.state;
-    const target = main.get(battle);
-    // Normal splash (including S1) survives loss of the selected target.
-    // The S2 program requires that the original target is still available.
-    const direct = target?.lifecycle === "ACTIVE" && vitality.isAlive(target);
-    if (shell.debuff !== null && !direct) {
-        return battle;
-    }
+function explode(shell: Shell) {
+    const needsMain = shell.debuff !== null;
+    const debuff = shell.debuff;
+    const applyDebuff: (
+        battle: BattleState,
+        source: Ref<Meteorite>,
+        target: Ref<Target>,
+    ) => BattleState =
+        debuff === null
+            ? (battle: BattleState) => battle
+            : (battle: BattleState, source: Ref<Meteorite>, receiver: Ref<Target>) =>
+                  install(battle, receiver, reduction(debuff.defense), {
+                      source: source.get(battle) === undefined ? null : source,
+                      scopes: [],
+                      enabled: true,
+                      expiration: { type: "DEADLINE", tick: battle.tick + debuff.ticks },
+                  }).state;
 
-    const origin = target?.position ?? self.state.destination;
-    const selector = source.get(battle) ?? selectionSource;
-    const candidates: Ref<Target>[] = direct ? [main] : [];
-    candidates.push(
-        ...all(battle)
-            .filter(hasTargetable)
-            .filter(
-                targeting.damage(
-                    selector,
-                    (restriction) => restriction === camouflageRestriction,
-                )(battle),
-            )
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(hasLayer)
-            .filter(
-                targeting.inRange(origin, [
-                    { type: "CIRCLE", offset: [0, 0], radius: shell.radius },
-                ]),
-            )
-            .map(ref)
-            .filter((reference) => reference !== main)
-            .toArray(),
-    );
-
-    for (const receiver of candidates) {
-        const current = receiver.get(battle);
-        if (current?.lifecycle !== "ACTIVE" || !vitality.isAlive(current)) {
-            continue;
-        }
-        if (shell.debuff !== null) {
-            battle = install(battle, receiver, reduction(shell.debuff.defense), {
-                source: source.get(battle) === undefined ? null : source,
-                scopes: [],
-                enabled: true,
-                expiration: { type: "DEADLINE", tick: battle.tick + shell.debuff.ticks },
-            }).state;
+    return function (battle: BattleState, self: projectiles.Projectile<State>) {
+        const { target: main, source, selectionSource, attackBonus } = self.state;
+        const target = main.get(battle);
+        // Normal splash (including S1) survives loss of the selected target.
+        // The S2 program requires that the original target is still available.
+        const direct = target?.lifecycle === "ACTIVE" && vitality.isAlive(target);
+        if (needsMain && !direct) {
+            return battle;
         }
 
-        const owner = source.get(battle);
-        const identity = owner === undefined ? null : source;
-        const request: Request = {
-            source: identity,
-            killer: identity,
-            target: receiver,
-            attackType: "NORMAL",
-            nature: "DAMAGE",
-            applyWay: "RANGED",
-            hitRecovery: true,
-            parameters: {
-                type: "PHYSICAL",
-                attack: {
-                    power:
-                        owner === undefined
-                            ? self.state.cachedAttack
-                            : attack(battle, owner, shell.attackBonus),
-                    multiplier: shell.scale,
-                    addition: 0,
+        const origin = target?.position ?? self.state.destination;
+        const selector = source.get(battle) ?? selectionSource;
+        const candidates = blastTargets(battle, selector, origin, main, direct, shell.radius);
+
+        for (const receiver of candidates) {
+            const current = receiver.get(battle);
+            if (current?.lifecycle !== "ACTIVE" || !vitality.isAlive(current)) {
+                continue;
+            }
+
+            battle = applyDebuff(battle, source, receiver);
+
+            const owner = source.get(battle);
+            const identity = owner === undefined ? null : source;
+            const request: Request = {
+                source: identity,
+                killer: identity,
+                target: receiver,
+                attackType: "NORMAL",
+                nature: "DAMAGE",
+                applyWay: "RANGED",
+                hitRecovery: true,
+                parameters: {
+                    type: "PHYSICAL",
+                    attack: {
+                        power:
+                            owner === undefined
+                                ? self.state.cachedAttack
+                                : attack(battle, owner, attackBonus),
+                        multiplier: shell.scale,
+                        addition: 0,
+                    },
+                    penetration: { fixed: shell.penetration, proportional: 0 },
                 },
-                penetration: { fixed: shell.penetration, proportional: 0 },
-            },
-        };
-        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
-    }
+            };
+            battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+        }
 
-    return battle;
+        return battle;
+    };
 }
 
-function create(id: string): Projectile {
+function create(id: string, shell: Shell): Projectile {
+    const impact = explode(shell);
+
     return {
         id,
         tracking: true,
@@ -180,52 +171,72 @@ function create(id: string): Projectile {
 
             return moved.reached ? projectiles.remove(battle, ref(self), "ARRIVED") : battle;
         },
-        onEnd: (battle, self, reason) => (reason === "ARRIVED" ? explode(battle, self) : battle),
+        onEnd: (battle, self, reason) => (reason === "ARRIVED" ? impact(battle, self) : battle),
     };
 }
 
-const normal = create("projectile_meteo");
-const enhanced = create("projectile_meteo_s1");
-const highExplosive = create("projectile_meteo_s2");
+function launcher(id: string, shell: Shell) {
+    const definition = create(id, shell);
 
-export function launch(
-    battle: BattleState,
-    host: Ref<Meteorite>,
-    targetRef: Ref<Unit>,
-    shell: Shell,
-): BattleState {
-    const source = host.get(battle);
-    const target = targetRef.get(battle);
-    if (
-        source?.lifecycle !== "ACTIVE" ||
-        target?.lifecycle !== "ACTIVE" ||
-        !vitality.hasVitality(target) ||
-        !vitality.isAlive(target)
-    ) {
-        return battle;
-    }
+    return (
+        battle: BattleState,
+        host: Ref<Meteorite>,
+        targetRef: Ref<Unit>,
+        attackBonus: number,
+    ): BattleState => {
+        const source = host.get(battle);
+        const target = targetRef.get(battle);
+        if (
+            source?.lifecycle !== "ACTIVE" ||
+            target?.lifecycle !== "ACTIVE" ||
+            !vitality.hasVitality(target) ||
+            !vitality.isAlive(target)
+        ) {
+            return battle;
+        }
 
-    let definition = shell.radius === 2 ? enhanced : normal;
-    if (shell.debuff !== null) {
-        definition = highExplosive;
-    }
+        const initialized = projectiles.initialize<State, projectiles.Slowable, Projectile>(
+            battle,
+            {
+                definition,
+                side: source.definition.classification.side,
+                position: source.position,
+                move: { contributions: [] },
+                state: {
+                    source: host,
+                    target: ref(target),
+                    selectionSource: source,
+                    cachedAttack: attack(battle, source, attackBonus),
+                    destination: target.position,
+                    attackBonus,
+                    elapsedTicks: 0,
+                    launchedAtTick: battle.tick,
+                },
+            },
+        );
 
-    const initialized = projectiles.initialize<State, projectiles.Slowable, Projectile>(battle, {
-        definition,
-        side: source.definition.classification.side,
-        position: source.position,
-        move: { contributions: [] },
-        state: {
-            source: host,
-            target: ref(target),
-            selectionSource: source,
-            cachedAttack: attack(battle, source, shell.attackBonus),
-            destination: target.position,
-            shell,
-            elapsedTicks: 0,
-            launchedAtTick: battle.tick,
-        },
+        return projectiles.add(initialized.state, initialized.value);
+    };
+}
+
+export function normal(penetration: number) {
+    return launcher("projectile_meteo", {
+        scale: 1,
+        radius: NORMAL_SPLASH_RADIUS,
+        penetration,
+        debuff: null,
     });
+}
 
-    return projectiles.add(initialized.state, initialized.value);
+export function enhanced(penetration: number, scale: number) {
+    return launcher("projectile_meteo_s1", { scale, radius: 2, penetration, debuff: null });
+}
+
+export function highExplosive(penetration: number, scale: number, defense: number, ticks: number) {
+    return launcher("projectile_meteo_s2", {
+        scale,
+        radius: NORMAL_SPLASH_RADIUS,
+        penetration,
+        debuff: { defense, ticks },
+    });
 }

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/sniper/artilleryman/meteorite/unit.js";
 import { resolve } from "../../../../../dist/content/operators/sniper/artilleryman/meteorite/parameters.js";
+import { createRng } from "../../../../../dist/core/common/rng.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
@@ -45,7 +46,7 @@ test("Meteorite parses ART-Y fixed armor penetration and talent", () => {
     assert.throws(() => resolve({ ...base, trust: 0, module: moduleY }, tables));
 });
 test("Meteorite S1 expands radius and samples one ATK bonus across all struck targets", () => {
-    const host = setup({ module: moduleY }, 7);
+    const host = setup({ module: moduleY }, 8);
     const main = enemy(host.state, [4,1], "GROUND", 2, 200);
     const side = enemy(main.state, [5.75,1], "AIR", 0, 200);
     const distant = enemy(side.state, [6.5,1], "GROUND", 0, 200);
@@ -57,7 +58,10 @@ test("Meteorite S1 expands radius and samples one ATK bonus across all struck ta
     assert.equal(damage[1].targetUnitId, side.ref.id);
     assert.equal(damage[0].amount, damage[1].amount);
     const expected = host.parameters.attributes.attack * 2.15;
-    assert.ok(Math.abs(damage[0].amount - (expected - 100)) < 1e-6 || Math.abs(damage[0].amount - (expected * 1.6 - 100)) < 1e-6);
+    assert.ok(Math.abs(damage[0].amount - (expected * 1.6 - 100)) < 1e-6);
+    const rng = createRng(8);
+    assert.equal(rng.chance(host.parameters.talent.chance), true);
+    assert.equal(state.execution.rngState, rng.state());
     assert.equal(distant.ref.get(state).vitality.health.hp, 10000);
 });
 test("Meteorite S2 requires a target, prefers air, reduces DEF before the blast and expires", () => {
@@ -76,7 +80,7 @@ test("Meteorite S2 requires a target, prefers air, reduces DEF before the blast 
     assert.equal(resolveDefense(state, air.ref.get(state)), 170);
     assert.equal(resolveDefense(state, nearby.ref.get(state)), 170);
     const expected = host.parameters.attributes.attack * 3;
-    assert.ok(Math.abs(hits[0].amount - (expected - 70)) < 1e-6 || Math.abs(hits[0].amount - (expected * 1.6 - 70)) < 1e-6);
+    assert.ok(Math.abs(hits[0].amount - (expected - 70)) < 1e-6);
     assert.equal(forHost(state, ground.ref).some(e => e.definition.id === "meteorite/high-explosive-shell"), false);
     for (let i = 0; i < 301; i++) state = step(state, []);
     assert.equal(resolveDefense(state, air.ref.get(state)), 500);
