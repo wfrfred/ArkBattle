@@ -88,7 +88,14 @@ test("Specter X blocked multiplier applies per target and abyssal aura applies t
     near(other.ref.get(state).vitality.health.hp, 10000 - 210);
     state = hit(ally.ref, other.ref, "LOSS");
     near(other.ref.get(state).vitality.health.hp, 10000 - 310);
-    state = remove(state, host, { reason: "RETREAT" });
+    const aura = effects.ref(effects.forHost(state, host).find(effect => effect.definition.id === "specter/abyssal-experience"));
+    state = effects.setEnabled(state, aura, false);
     state = hit(ally.ref, other.ref);
     near(other.ref.get(state).vitality.health.hp, 10000 - 410);
+    state = effects.setEnabled(state, aura, true);
+    state = hit(ally.ref, other.ref);
+    near(other.ref.get(state).vitality.health.hp, 10000 - 515);
+    state = remove(state, host, { reason: "RETREAT" });
+    state = hit(ally.ref, other.ref);
+    near(other.ref.get(state).vitality.health.hp, 10000 - 615);
 });
