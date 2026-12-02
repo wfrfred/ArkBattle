@@ -163,7 +163,7 @@ test("five-star roster accepts unpromoted units and enforces its level and modul
 });
 
 test("operators reject unimplemented modules even when the tables contain valid equipment", () => {
-    for (const [id] of roster) {
+    for (const [id] of [...roster, ...fiveStarRoster]) {
         const supported = id === "char_4165_ctrail" ? "uniequip_002_utage" : "uniequip_002_" + id.split("_")[2];
         const unsupported = "fixture_future_" + id;
         const equipDict = tables.equipment.equipDict;
