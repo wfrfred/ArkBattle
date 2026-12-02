@@ -1,0 +1,110 @@
+import type { State as BattleState } from "../../../../core/battle/index.js";
+import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
+import type { Ref } from "../../../../core/common/ref.js";
+import { ATTACK_BEHAVIOR } from "../../../../core/effects/control.js";
+import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
+import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../../core/unit/index.js";
+import { create as attack, faceTarget } from "../../../common/actions/attack.js";
+import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
+import { normalDamage } from "../../../common/output.js";
+import { createBolt } from "../../../common/projectiles/bolt.js";
+import { damageTargets, healTargets } from "../common/targeting.js";
+import type { Operator } from "../../operator.js";
+
+export function normal(id: string, speed: number, timing: AttackSpeedTiming) {
+    const bolt = createBolt<Operator, { readonly power: number }>(
+        id,
+        speed,
+        (battle, host, target, snapshot) => {
+            const source = host.get(battle);
+            const identity = source === undefined ? null : host;
+
+            return normalDamage(battle, {
+                source: identity,
+                killer: identity,
+                target,
+                applyWay: "RANGED",
+                type: "ARTS",
+                power: source === undefined ? snapshot.power : resolveAttack(battle, source),
+            }).state;
+        },
+    );
+
+    return attack<Operator>({
+        id: "normal-attack",
+        tags: [ATTACK_BEHAVIOR],
+        applyWay: "RANGED",
+        period: { type: "ATTACK_SPEED" },
+        timing,
+        select: (battle, host) => ({
+            state: battle,
+            value: damageTargets(battle, host.get(battle)!),
+        }),
+        onStart: faceTarget,
+        output: (battle, host, self) =>
+            bolt(battle, host, self.state.targets[0], {
+                power: resolveAttack(battle, host.get(battle)!),
+            }),
+    });
+}
+
+export type Healed = (battle: BattleState, target: Ref<Unit & Vitality>) => BattleState;
+
+export function restore(
+    id: string,
+    speed: number,
+    timing: AttackSpeedTiming,
+    scale: number,
+    onHealed?: Healed,
+) {
+    const bolt = createBolt<Operator, { readonly power: number }>(
+        id,
+        speed,
+        (battle, host, target, snapshot) => {
+            const source = host.get(battle);
+            const request = {
+                source: source === undefined ? null : host,
+                target,
+                parameters: {
+                    power: source === undefined ? snapshot.power : resolveAttack(battle, source),
+                    multiplier: scale,
+                },
+            };
+            const result = healing.applyHealing(
+                request,
+                healing.calculateHealing(battle, request, null),
+                null,
+            );
+
+            return result.value.type === "APPLIED" && onHealed !== undefined
+                ? onHealed(result.state, target)
+                : result.state;
+        },
+    );
+
+    return attack<Operator>({
+        id: "normal-heal",
+        tags: [ATTACK_BEHAVIOR],
+        applyWay: "RANGED",
+        period: { type: "ATTACK_SPEED" },
+        timing,
+        select: (battle, host) => ({
+            state: battle,
+            value: healTargets(battle, host.get(battle)!),
+        }),
+        onStart: faceTarget,
+        output: (battle, host, self) =>
+            bolt(battle, host, self.state.targets[0], {
+                power: resolveAttack(battle, host.get(battle)!),
+            }),
+    });
+}
+
+export function select(normal: { readonly id: string }, restore: { readonly id: string }) {
+    return (state: BattleState, self: Unit & SkillCapability) => ({
+        state,
+        value: self.skill.activation === null ? [normal.id] : [restore.id],
+    });
+}

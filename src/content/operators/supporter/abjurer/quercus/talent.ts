@@ -1,3 +1,4 @@
+import { Hooks } from "../../../../../core/hook.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
@@ -23,7 +24,7 @@ import {
     isAlive,
     type Vitality,
 } from "../../../../../core/unit/capability/vitality/index.js";
-import { all, type Unit } from "../../../../../core/unit/index.js";
+import { all, entered, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import { hasRange } from "../../../../../core/unit/capability/range/index.js";
@@ -77,16 +78,36 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
         const reference = ref(self);
 
         for (const [target, child] of children) {
-            if (!wanted.has(target) || child.get(battle) === undefined) {
+            if (child.get(battle) === undefined) {
                 children.delete(target);
-                battle = setState(battle, reference, {
-                    children: new Map(children),
-                    nextTick: battle.tick + 3,
-                });
+            }
+        }
 
-                if (child.get(battle) !== undefined) {
-                    battle = remove(battle, child);
-                }
+        let dirty = children.size !== self.state.children.size;
+        let nextTick = self.state.nextTick;
+
+        const publish = (state: BattleState) => {
+            if (!dirty && nextTick === state.tick + 3) {
+                return state;
+            }
+
+            dirty = false;
+            nextTick = state.tick + 3;
+
+            return setState(state, reference, { children: new Map(children), nextTick });
+        };
+        for (const [target, child] of children) {
+            if (wanted.has(target)) {
+                continue;
+            }
+
+            children.delete(target);
+            dirty = true;
+
+            if (child.get(battle) !== undefined) {
+                battle = publish(battle);
+                battle = remove(battle, child);
+
                 if (reference.get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;
                 }
@@ -102,6 +123,7 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
                 continue;
             }
 
+            battle = publish(battle);
             const installed = install(battle, target, protection, {
                 source: self.ref.host,
                 scopes: [reference],
@@ -118,13 +140,10 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
             }
 
             children.set(target, installed.value);
-            battle = setState(battle, reference, {
-                children: new Map(children),
-                nextTick: battle.tick + 3,
-            });
+            dirty = true;
         }
 
-        return setState(battle, reference, { children, nextTick: battle.tick + 3 });
+        return publish(battle);
     }
 
     return {
@@ -144,4 +163,28 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
             return battle;
         },
     };
+}
+
+export function hooks(parameters: Parameters) {
+    const talent = parameters.shelter === null ? null : aura(parameters.shelter);
+
+    return talent === null
+        ? Hooks.empty()
+        : Hooks.empty().set(entered, {
+              id: "quercus/talent",
+              priority: 0,
+              invoke(battle, host) {
+                  const source = ref(host);
+
+                  return {
+                      state: install(battle, source, talent, {
+                          source,
+                          scopes: [],
+                          enabled: true,
+                          expiration: { type: "INFINITE" },
+                      }).state,
+                      value: undefined,
+                  };
+              },
+          });
 }
