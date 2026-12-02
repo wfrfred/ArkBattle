@@ -5,7 +5,7 @@ import {
     type Definition,
 } from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
-import { selectNormalMeleeTargets } from "../../../targeting.js";
+import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 

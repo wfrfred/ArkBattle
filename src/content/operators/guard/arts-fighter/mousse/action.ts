@@ -20,7 +20,7 @@ import {
 } from "../../../../common/actions/attack.js";
 import { sample, type AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { normalAttack } from "../../../../common/output.js";
-import { selectNormalMeleeTargets } from "../../../targeting.js";
+import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import { scratchDebuff, skillBonus } from "./effect.js";
 import type { Parameters } from "./parameters.js";
 import type { Mousse } from "./unit.js";

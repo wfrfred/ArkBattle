@@ -1332,7 +1332,7 @@ test("SandboxController draws an explicit Makeup Machine effect preview but no i
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const units = await import("arkbattle/core/unit/index.js");
     const { hasRangeDefinition, hasRange } = await import("arkbattle/core/unit/capability/range/index.js");
-    const { create: createCard } = await import("arkbattle/content/operators/card.js");
+    const { create: createCard } = await import("arkbattle/content/operators/common/card.js");
     const { buildPreviewRanges, projectRangeTiles, unitKeyForId } = await import("arkbattle-web/integration");
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");

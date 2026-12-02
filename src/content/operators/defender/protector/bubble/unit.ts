@@ -3,8 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { normalAttack } from "../action.js";
 import { blockedDefense as blockedDefenseHooks } from "../trait.js";
-import type { Operator } from "../../../operator.js";
-import { baseUnit } from "../../../standard.js";
+import { baseUnit, type Operator } from "../../../common/unit.js";
 import { talent } from "./effect.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createSkill } from "./skill.js";

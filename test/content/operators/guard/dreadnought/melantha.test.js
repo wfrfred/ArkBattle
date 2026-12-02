@@ -26,7 +26,7 @@ import { attackStarted } from "../../../../../dist/content/common/actions/event.
 import { effectInitial } from "../../../../helpers/effect.js";
 
 import { setCategory } from "../../../../../dist/core/unit/capability/targetable/capability.js";
-import { selectNormalMeleeTargets } from "../../../../../dist/content/operators/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../../dist/content/operators/common/targeting.js";
 
 const configuration = { module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100 };
 const receiver = (restrictions = [], id = 1, position = [0.6, 0]) => initialize({

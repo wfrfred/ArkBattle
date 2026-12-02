@@ -10,7 +10,7 @@ import type {
     SpDefinition,
     Trigger,
 } from "../../../../../core/unit/capability/skill/index.js";
-import { groundDefaultRangeCandidates } from "../../../targeting.js";
+import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
 import {
     type AttackHost,
     type createNormal,

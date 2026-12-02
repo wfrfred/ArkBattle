@@ -1,6 +1,6 @@
 import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
-import { createMeleeAttack } from "../../melee-attack.js";
-import { selectNormalMeleeTargets } from "../../targeting.js";
+import { createMeleeAttack } from "../../common/melee-attack.js";
+import { selectNormalMeleeTargets } from "../../common/targeting.js";
 
 export function normalAttack(timing: Pick<AttackSpeedTiming, "durationTicks" | "releaseTicks">) {
     return createMeleeAttack(

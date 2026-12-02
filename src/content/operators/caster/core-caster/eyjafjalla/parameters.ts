@@ -2,17 +2,12 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
 import { parseGroupTags } from "../../../../common/tags.js";
-import type { Configuration, SkillSelection } from "../../../configuration.js";
-import {
-    growth,
-    resolveAttributes,
-    resolveTrust,
-    selectModule,
-    selectSkill,
-    selectTalents,
-    selectTrait,
-    type Blackboard,
-} from "../../../parameters.js";
+import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { growth, resolveAttributes, resolveTrust } from "../../../common/parameters/growth.js";
+import { selectModule } from "../../../common/parameters/module.js";
+import { selectSkill } from "../../../common/parameters/skill.js";
+import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
+import { type Blackboard } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_180_amgoat";
 

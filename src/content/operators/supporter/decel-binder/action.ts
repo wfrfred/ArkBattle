@@ -9,7 +9,7 @@ import { create as attack, faceTarget } from "../../../common/actions/attack.js"
 import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
 import { normalDamage } from "../../../common/output.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
-import type { Operator } from "../../operator.js";
+import type { Operator } from "../../common/unit.js";
 import { damageTargets } from "../common/targeting.js";
 
 export function slow(

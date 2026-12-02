@@ -6,7 +6,7 @@ import {
 } from "arkbattle/core/battle/index.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/index.js";
-import { create as createOperatorCard, type Placement } from "arkbattle/content/operators/card.js";
+import { create as createOperatorCard, type Placement } from "arkbattle/content/operators/common/card.js";
 import * as melantha from "arkbattle/content/operators/guard/dreadnought/melantha/unit.js";
 import { createCard as createMelanthaCard } from "arkbattle/content/operators/guard/dreadnought/melantha/card.js";
 import * as mudrock from "arkbattle/content/operators/defender/juggernaut/mudrock/unit.js";

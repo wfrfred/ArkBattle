@@ -1,4 +1,4 @@
-import { create } from "../../../card.js";
+import { create } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
 export function createCard({ attributes: { cost, redeployTime } }: Parameters) {

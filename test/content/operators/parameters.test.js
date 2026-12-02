@@ -5,15 +5,10 @@ import { record } from "../../../dist/data/json.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
 import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
-import {
-    resolveTrust,
-    growth,
-    resolveAttributes,
-    selectModule,
-    selectSkill,
-    selectTalents,
-    selectTrait,
-} from "../../../dist/content/operators/parameters.js";
+import { resolveTrust, growth, resolveAttributes } from "../../../dist/content/operators/common/parameters/growth.js";
+import { selectModule } from "../../../dist/content/operators/common/parameters/module.js";
+import { selectSkill } from "../../../dist/content/operators/common/parameters/skill.js";
+import { selectTalents, selectTrait } from "../../../dist/content/operators/common/parameters/talent.js";
 import { tables } from "../../helpers/operator.js";
 
 const mudrock = "char_311_mudrok";

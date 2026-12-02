@@ -1,6 +1,17 @@
-import type { Recovery, SpDefinition, Trigger } from "../../core/unit/capability/skill/index.js";
-import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
-import { record } from "../../data/json.js";
+import {
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+} from "../../../../core/common/assert.js";
+import type {
+    Recovery,
+    SpDefinition,
+    Trigger,
+} from "../../../../core/unit/capability/skill/index.js";
+import { parseBlackboard, type BlackboardEntry } from "../../../../data/blackboard.js";
+import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
+import { parseRange } from "../../../../data/range.js";
+import type { Tables } from "../../../../data/tables.js";
+import { unlock, unlocked, type Configuration, type SkillSelection } from "./configuration.js";
 
 export interface SkillLevel {
     readonly blackboard: readonly BlackboardEntry[];
@@ -149,5 +160,55 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
             allowEmptyKeys: false,
             allowMissingValueStr: false,
         }),
+    };
+}
+
+export function selectSkill(
+    character: JsonObject,
+    tables: Pick<Tables, "skills" | "ranges">,
+    configuration: Configuration & SkillSelection,
+) {
+    const { skillIndex, skillLevel } = configuration;
+    assertNonnegativeSafeInteger(skillIndex, "operator skill index");
+    assertPositiveSafeInteger(skillLevel, "operator skill level");
+
+    const selected = denseArray(character.skills, "operator skills")[skillIndex];
+    if (selected === undefined) {
+        throw new RangeError("selected operator skill is unavailable");
+    }
+
+    const slot = record(selected, "selected operator skill");
+    if (!unlocked(unlock(slot.unlockCond), configuration)) {
+        throw new RangeError("selected operator skill is locked");
+    }
+
+    const id = nonemptyString(slot.skillId, "selected skill identity");
+    const source = record(tables.skills[id], "skill record");
+    if (source.skillId !== id) {
+        throw new TypeError("selected skill record does not match the operator skill");
+    }
+
+    const common = denseArray(character.allSkillLvlup, "common skill upgrades");
+    const mastery = denseArray(slot.levelUpCostCond, "skill mastery upgrades");
+    const upgrades = [...common, ...mastery];
+    const index = skillLevel - 1;
+    if (index > upgrades.length || denseArray(source.levels, "skill levels")[index] === undefined) {
+        throw new RangeError("selected skill level exceeds its available upgrades");
+    }
+    if (
+        upgrades.slice(0, index).some((value) => {
+            const condition = unlock(record(value, "skill upgrade").unlockCond);
+
+            return !unlocked(condition, configuration);
+        })
+    ) {
+        throw new RangeError("selected skill level requires a higher elite phase or level");
+    }
+
+    const { rangeId, ...level } = parseSkillLevel(source, skillLevel);
+
+    return {
+        id,
+        level: { ...level, range: rangeId === null ? null : parseRange(tables.ranges, rangeId) },
     };
 }

@@ -1,8 +1,7 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import type { Operator } from "../../../operator.js";
-import { baseUnit } from "../../../standard.js";
+import { baseUnit, type Operator } from "../../../common/unit.js";
 import { create as createAction } from "./action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createSkill } from "./skill.js";

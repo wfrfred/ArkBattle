@@ -1,7 +1,8 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
-import type { Configuration, SkillSelection } from "../../../configuration.js";
-import { resolveStandard, value } from "../../../standard.js";
+import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_237_gravel";
 

@@ -50,7 +50,7 @@ Content 的 `common/actions/timing.ts` 中 `fromFrames` 接收明确的作者帧
 
 完整原表来自 `assets/arknights-game-data` 子模块固定的数据版本。使用完整表时先运行 `git submodule update --init --depth 1 assets/arknights-game-data`，再用 `data/load.ts` 的 `loadTables()` 读取 `zh_CN/gamedata/excel` 并把结果交给干员的 `resolve(configuration, tables)`。解析结果可分别交给 `create(parameters)` 和 `createCard(parameters)`，后者复用已解析的部署费用和再部署时间。同一份加载结果可用于多个干员。已持有合法原表对象的调用者（包括测试夹具）直接组合 `Tables`。[原表加载](../../src/data/load.ts) · [原表关联](../research/cases/06-talent-lifecycle-and-model.md#干员跨表绑定2026-11-21)
 
-`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [常规养成](../../src/content/operators/parameters.ts)、范围和 [技能读取](../../src/content/operators/skill-parameters.ts)，也可以直接读专属机制需要的字段。信赖从同一数据版本的 `favor_table.json` 选择。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
+`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [常规养成](../../src/content/operators/common/parameters/growth.ts)、范围、[技能读取](../../src/content/operators/common/parameters/skill.ts)、[模组](../../src/content/operators/common/parameters/module.ts) 和 [天赋／特性](../../src/content/operators/common/parameters/talent.ts)，也可以直接读专属机制需要的字段。信赖从同一数据版本的 `favor_table.json` 选择。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
 
 常规养成按配置读取所选精英阶段、已获得的潜能、信赖、所选技能等级及模组阶段。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
 

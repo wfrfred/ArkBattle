@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/parameters.js";
 import { create } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
-import { create as createCard } from "../../../../../dist/content/operators/card.js";
+import { create as createCard } from "../../../../../dist/content/operators/common/card.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";

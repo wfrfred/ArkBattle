@@ -11,7 +11,7 @@ import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
 import { normalDamage } from "../../../common/output.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { damageTargets, healTargets } from "../common/targeting.js";
-import type { Operator } from "../../operator.js";
+import type { Operator } from "../../common/unit.js";
 
 export function normal(id: string, speed: number, timing: AttackSpeedTiming) {
     const bolt = createBolt<Operator, { readonly power: number }>(

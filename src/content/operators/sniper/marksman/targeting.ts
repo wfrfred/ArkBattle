@@ -3,7 +3,7 @@ import { topK } from "../../../../core/common/collection/order.js";
 import { ref } from "../../../../core/common/ref.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
-import type { Operator } from "../../operator.js";
+import type { Operator } from "../../common/unit.js";
 
 export function candidates(battle: BattleState, unit: Operator) {
     return rangeDamageCandidates(battle, unit, {

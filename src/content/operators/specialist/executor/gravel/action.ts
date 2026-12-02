@@ -8,7 +8,7 @@ import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitali
 import type { Unit } from "../../../../../core/unit/index.js";
 import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { selectNormalMeleeTargets } from "../../../targeting.js";
+import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Gravel } from "./unit.js";
 
 const attackTiming: AttackSpeedTiming = {

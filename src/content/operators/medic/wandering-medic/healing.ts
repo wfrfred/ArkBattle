@@ -6,7 +6,7 @@ import { hasElemental } from "../../../../core/unit/capability/elemental/index.j
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import type { Operator } from "../../operator.js";
+import type { Operator } from "../../common/unit.js";
 
 export interface Snapshot {
     readonly attack: number;

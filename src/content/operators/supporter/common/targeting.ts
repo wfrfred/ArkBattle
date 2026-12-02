@@ -8,7 +8,7 @@ import { hasTargetable } from "../../../../core/unit/capability/targetable/capab
 import { hpRatio } from "../../../../core/unit/capability/vitality/index.js";
 import { all } from "../../../../core/unit/index.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
-import type { Operator } from "../../operator.js";
+import type { Operator } from "../../common/unit.js";
 
 function range(source: Operator) {
     return source.occupancy.direction === null

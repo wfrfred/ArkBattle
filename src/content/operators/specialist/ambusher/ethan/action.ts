@@ -12,7 +12,7 @@ import {
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
-import { groundDefaultRangeCandidates } from "../../../targeting.js";
+import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import { poison } from "./poison.js";
 import type { Ethan } from "./unit.js";

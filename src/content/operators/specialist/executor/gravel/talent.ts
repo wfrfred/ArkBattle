@@ -13,7 +13,7 @@ import {
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import { defenseAura } from "../../../common/defense-aura.js";
-import { resolveBaseDeploymentCost } from "../../../operator.js";
+import { resolveBaseDeploymentCost } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
 const auraId = "gravel/small-support";

@@ -5,7 +5,7 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
 import { isMachineShield } from "../../../../../dist/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
-import { create as operatorCard } from "../../../../../dist/content/operators/card.js";
+import { create as operatorCard } from "../../../../../dist/content/operators/common/card.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";

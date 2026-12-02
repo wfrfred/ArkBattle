@@ -8,7 +8,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../../targeting.js";
+import { blockedMeleeCandidates } from "../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import { normalBolt, multiBolt } from "./projectile.js";
 import type { Cloudtrail } from "./unit.js";

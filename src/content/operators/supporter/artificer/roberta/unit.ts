@@ -1,10 +1,9 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { createMeleeAttack } from "../../../melee-attack.js";
-import type { Operator } from "../../../operator.js";
-import { baseUnit } from "../../../standard.js";
-import { selectNormalMeleeTargets } from "../../../targeting.js";
+import { createMeleeAttack } from "../../../common/melee-attack.js";
+import { baseUnit, type Operator } from "../../../common/unit.js";
+import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import { supplyHooks } from "./summons/machine/supply.js";
 import * as skill from "./skill.js";
 import { operatorId, type Parameters } from "./parameters.js";

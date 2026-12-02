@@ -10,7 +10,7 @@ import {
 } from "../../../../../core/effect/index.js";
 import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
-import { groundDefaultRangeCandidates } from "../../../targeting.js";
+import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Range } from "../../../../../core/unit/capability/range/index.js";

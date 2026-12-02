@@ -1,11 +1,15 @@
 import {
     dp,
     type Definition as CardDefinition,
-} from "../../core/battle/deployment/deck/card/index.js";
-import { get as getTile } from "../../core/battlefield/map/map.js";
-import { Hooks } from "../../core/hook.js";
-import { secondsToTicks } from "../../core/tick.js";
-import { normal as normalSite } from "../terrain/condition.js";
+} from "../../../core/battle/deployment/deck/card/index.js";
+import { get as getTile } from "../../../core/battlefield/map/map.js";
+import { Hooks } from "../../../core/hook.js";
+import { secondsToTicks } from "../../../core/tick.js";
+import { normal as normalSite } from "../../terrain/condition.js";
+
+import type { State as BattleState } from "../../../core/battle/index.js";
+import { cardForUnit } from "../../../core/battle/deployment/index.js";
+import { ref, type Unit } from "../../../core/unit/index.js";
 
 export type Placement = "MELEE" | "RANGED" | "ALL";
 
@@ -58,4 +62,16 @@ export function create({
         hooks: Hooks.empty(),
         initialize: (battle) => ({ state: battle, value: {} }),
     };
+}
+
+export function resolveBaseDeploymentCost(battle: BattleState, unit: Unit): number {
+    const card = cardForUnit(battle, ref(unit))?.get(battle);
+    if (card !== undefined) {
+        return dp.resolveBaseCost(card);
+    }
+
+    return "baseDeploymentCost" in unit.definition &&
+        typeof unit.definition.baseDeploymentCost === "number"
+        ? unit.definition.baseDeploymentCost
+        : 0;
 }

@@ -1,5 +1,5 @@
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
-import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../targeting.js";
+import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../common/targeting.js";
 import * as output from "../../../../common/output.js";
 import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";

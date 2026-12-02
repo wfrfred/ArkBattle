@@ -1,0 +1,93 @@
+import {
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+} from "../../../../core/common/assert.js";
+import { parseBlackboard } from "../../../../data/blackboard.js";
+import { denseArray, record } from "../../../../data/json.js";
+import type { Tables } from "../../../../data/tables.js";
+import { unlock, unlocked, type Configuration } from "./configuration.js";
+import type { Attributes, TrustFrame } from "./growth.js";
+
+export interface ModuleStage {
+    readonly level: number;
+    readonly attributes: Readonly<Partial<Attributes>>;
+    readonly parts: readonly unknown[];
+}
+
+const moduleAttributes: Readonly<Record<string, keyof Attributes>> = {
+    max_hp: "maxHp",
+    atk: "attack",
+    def: "defense",
+    magic_resistance: "resistance",
+    attack_speed: "attackSpeed",
+    block_cnt: "blockCapacity",
+    cost: "cost",
+    respawn_time: "redeployTime",
+};
+
+export function selectModule(
+    operatorId: string,
+    tables: Pick<Tables, "equipment" | "battleEquipment">,
+    configuration: Configuration,
+    trustFrame: TrustFrame,
+): ModuleStage | null {
+    const selection = configuration.module;
+    if (selection === null) {
+        return null;
+    }
+
+    assertPositiveSafeInteger(selection.level, "module level");
+
+    if (selection.level > 3) {
+        throw new RangeError("module level must be between 1 and 3");
+    }
+
+    const equipment = record(tables.equipment.equipDict, "module equipment table");
+    const raw = record(equipment[selection.id], "module equipment record");
+    if (raw.uniEquipId !== selection.id || raw.charId !== operatorId) {
+        throw new TypeError("module equipment does not match the selected operator and module");
+    }
+
+    const condition = unlock({ phase: raw.unlockEvolvePhase, level: raw.unlockLevel });
+    if (!unlocked(condition, configuration)) {
+        throw new RangeError("module requires a higher elite phase or level");
+    }
+
+    const battle = record(tables.battleEquipment[selection.id], "module battle equipment record");
+    const selected = denseArray(battle.phases, "module phases").find(
+        (value) => record(value, "module phase").equipLevel === selection.level,
+    );
+    if (selected === undefined) {
+        throw new RangeError("unknown module level");
+    }
+
+    const minFavor = record(raw.unlockFavors, "module trust unlocks")[selection.level];
+    assertNonnegativeSafeInteger(minFavor, "module required favor point");
+
+    if (trustFrame.favorPoint < minFavor) {
+        throw new RangeError("module level requires more trust");
+    }
+
+    const stage = record(selected, "module phase");
+    const attributes: Partial<Attributes> = {};
+
+    for (const entry of parseBlackboard(stage.attributeBlackboard, "module attributes", {
+        allowEmptyKeys: false,
+        allowMissingValueStr: false,
+    })) {
+        const key = Object.hasOwn(moduleAttributes, entry.key)
+            ? moduleAttributes[entry.key]
+            : undefined;
+        if (key === undefined || entry.valueStr !== null) {
+            throw new TypeError("unsupported module attribute " + entry.key);
+        }
+
+        attributes[key] = entry.value;
+    }
+
+    return {
+        level: selection.level,
+        attributes,
+        parts: denseArray(stage.parts, "module parts"),
+    };
+}

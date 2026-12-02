@@ -10,7 +10,7 @@ import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import { createBolt } from "../../common/projectiles/bolt.js";
 import { rangeDamageCandidates } from "../../common/targeting.js";
-import type { Operator } from "../operator.js";
+import type { Operator } from "../common/unit.js";
 import { artsDamage } from "./damage.js";
 
 export function candidates(battle: BattleState, self: Operator, range: readonly TilePosition[]) {

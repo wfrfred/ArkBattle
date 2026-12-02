@@ -3,7 +3,7 @@ import { ref } from "../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../core/effects/control.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import * as timing from "../../../common/actions/timing.js";
-import type { Operator } from "../../operator.js";
+import type { Operator } from "../../common/unit.js";
 
 export interface Charge {
     readonly energy: number;

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/executor/gravel/parameters.js";
 import { create } from "../../../../../dist/content/operators/specialist/executor/gravel/unit.js";
-import { create as createCard } from "../../../../../dist/content/operators/card.js";
+import { create as createCard } from "../../../../../dist/content/operators/common/card.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";

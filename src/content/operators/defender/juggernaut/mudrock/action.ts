@@ -1,4 +1,7 @@
-import { groundDefaultRangeCandidates, selectNormalMeleeTargets } from "../../../targeting.js";
+import {
+    groundDefaultRangeCandidates,
+    selectNormalMeleeTargets,
+} from "../../../common/targeting.js";
 import * as output from "../../../../common/output.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {

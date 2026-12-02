@@ -18,7 +18,7 @@ import type { Tables } from "../../data/tables.js";
 import type {
     Configuration as OperatorConfiguration,
     SkillSelection,
-} from "../operators/configuration.js";
+} from "../operators/common/parameters/configuration.js";
 import * as melanthaParameters from "../operators/guard/dreadnought/melantha/parameters.js";
 import * as melantha from "../operators/guard/dreadnought/melantha/unit.js";
 import { createCard as melanthaCard } from "../operators/guard/dreadnought/melantha/card.js";
@@ -30,7 +30,7 @@ import * as eyjafjalla from "../operators/caster/core-caster/eyjafjalla/unit.js"
 import { createCard as eyjafjallaCard } from "../operators/caster/core-caster/eyjafjalla/card.js";
 import { flameBreath } from "../operators/caster/core-caster/eyjafjalla/talent.js";
 import type { UnitDefinition } from "../../core/battle/deployment/deck/card/index.js";
-import { create as createOperatorCard, type Placement } from "../operators/card.js";
+import { create as createOperatorCard, type Placement } from "../operators/common/card.js";
 import * as estelle from "../operators/guard/centurion/estelle/parameters.js";
 import { create as createEstelle } from "../operators/guard/centurion/estelle/unit.js";
 import * as mousse from "../operators/guard/arts-fighter/mousse/parameters.js";

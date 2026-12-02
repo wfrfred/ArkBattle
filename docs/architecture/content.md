@@ -34,7 +34,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 
-共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`。既有类别类型和公共入口保留其接口路径；战斗标准机制仍由对应 Core 领域负责。已核实的子职业共性在首个干员接入时即归对应子职业，不以已有多个调用者为条件。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。
+共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。已核实的子职业共性在首个干员接入时即归对应子职业，不以已有多个调用者为条件。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。
 
 具体单位遵循以下装配原则：
 
@@ -59,11 +59,13 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### Core 标准机制与 Content 共享工厂
 
+`operators/common/` 组织干员类别的共同职责：`parameters/` 按配置与解锁、养成属性、技能、模组、天赋／特性及标准解析流程分离，静态解析不依赖 Unit 装配；`unit.ts` 声明基型并构造普通能力，`card.ts` 管理普通 Card 配置与基础费用查询，`targeting.ts`、`melee-attack.ts` 和有实际共享来源的效果程序各自保留独立职责。具体干员直接导入所需模块，不建立汇总注册表或把不同职责重新合成 `standard` 工厂。
+
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
 Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。`content/common/output.ts` 提供独立于 Action／Projectile 的普通伤害输出与直接攻击采样，返回完整伤害结算结果，不另建 Action。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
-`content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, taunt)` 要求显式指定受选类别和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。`content/operators/capabilities.ts` 保留干员类别内共享的 `blocker` 与 `deployable` 配置工厂。
+`content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, taunt)` 要求显式指定受选类别和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。干员类别的 Blocker、Deployable 及普通 Unit 基型装配归 `content/operators/common/unit.ts`。
 
 干员 Definition 保留已解析的 `baseDeploymentCost`，供依赖基础部署费用的内容使用。共享 `resolveBaseDeploymentCost(battle, unit)` 优先读取该单位关联 Card 当前基础费用，无关联 Card 时使用 Definition 中的基础费用；不以本次实付费用、再部署倍率或最终费用折算代替基础费用。没有费用配置的非部署单位按 0 处理。
 
@@ -93,7 +95,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 表达装置身份，地块装置另行组合自身能力。[干员基型](../../src/content/operators/operator.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 表达装置身份，地块装置另行组合自身能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &
@@ -130,7 +132,7 @@ type Device = Unit & Classification<"DEVICE">;
 
 ### 具体单位的写法
 
-干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/parameters.ts` 共享，技能参数读取由 `operators/skill-parameters.ts` 共享。[干员静态资料](data.md#干员静态资料)
+干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/common/parameters/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/common/parameters/` 的养成、技能、模组与天赋选择模块共享。[干员静态资料](data.md#干员静态资料)
 
 在 `content/operators/guard/dreadnought/melantha/unit.ts` 中声明具体单位的能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。
 
@@ -157,6 +159,6 @@ Effect 也通过 Definition 声明宿主要求，安装时显式提供统一的 
 
 Unit 的调用者先确定具体构造分支，Capability Catalog 自动推导标准状态和必需 Initial；允许额外已知 Initial，不为联合 Definition 维护并行校验层。
 
-干员的 `create(parameters)` 返回 Unit Definition。编队可将它与该干员通过 `createCard(parameters)` 创建的独立 Card Definition 绑定为开场手牌，使用同一份已解析参数中的费用和再部署时间。普通干员可明确选用 `operators/card.ts` 中的标准卡牌工厂，并显式指定部署格资格；普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/card.ts) · [部署](deployment.md#静态内容与-card)
+干员的 `create(parameters)` 返回 Unit Definition。编队可将它与该干员通过 `createCard(parameters)` 创建的独立 Card Definition 绑定为开场手牌，使用同一份已解析参数中的费用和再部署时间。普通干员可明确选用 `operators/common/card.ts` 中的标准卡牌工厂，并显式指定部署格资格；普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
 
 同宿主多个领域写入组合其合法 Change 后一次提交；动态能力判断由 optional 读取实际前序结果。精确私有写回、完整生命周期与跨领域结算保持所属业务契约，不直接调用 Core 内部 replace。完整规则见[接口约定](api-conventions.md)与[领域能力](capability.md)。

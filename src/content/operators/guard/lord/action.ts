@@ -7,8 +7,8 @@ import type { Vitality } from "../../../../core/unit/capability/vitality/index.j
 import { ref, type Unit } from "../../../../core/unit/index.js";
 import { normalDamage } from "../../../common/output.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../targeting.js";
-import type { Operator } from "../../operator.js";
+import { blockedMeleeCandidates } from "../../common/targeting.js";
+import type { Operator } from "../../common/unit.js";
 
 export function selectTargets(battle: BattleState, unit: Operator, count: number) {
     const blocked = blockedMeleeCandidates(battle, unit).take(count).toArray();
