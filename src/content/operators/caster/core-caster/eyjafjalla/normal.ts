@@ -2,7 +2,11 @@ import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/unit/index.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import {
+    createPrepared,
+    faceTarget,
+    type PreparedDefinition,
+} from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { hatred } from "../../../../common/targeting.js";
 import { candidates } from "../../attack.js";
@@ -23,23 +27,31 @@ export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
     return topK(candidates(battle, self, self.range.tiles), 1, hatred(battle)).map(ref);
 }
 
-export function create(parameters: Parameters) {
-    return createAttack<Eyjafjalla>({
+export function definition(parameters: Parameters): PreparedDefinition<object, object, Eyjafjalla> {
+    return {
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
-        timing: normalTiming,
+        initialize: (battle) => ({ state: battle, value: {} }),
         onStart: faceTarget,
-        select(battle, host) {
+        prepare(battle, host) {
             const source = host.get(battle)!;
 
             return {
                 state: battle,
-                value: selectNormalTargets(battle, source),
+                value: {
+                    targets: selectNormalTargets(battle, source),
+                    timing: normalTiming,
+                    data: {},
+                },
             };
         },
         output: (battle, host, self) =>
             releaseNormal(battle, host, self.state.targets[0], parameters),
-    });
+    };
+}
+
+export function create(parameters: Parameters) {
+    return createPrepared(definition(parameters));
 }
