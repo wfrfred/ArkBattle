@@ -1,0 +1,31 @@
+import { install } from "../../../../core/effect/index.js";
+import { dodge } from "../../../../core/effects/protection.js";
+import { Hooks } from "../../../../core/hook.js";
+import { hasVitality } from "../../../../core/unit/capability/vitality/index.js";
+import { entered, ref } from "../../../../core/unit/index.js";
+
+export function evasion(chance: number): Hooks {
+    const effect = dodge(chance, ["PHYSICAL", "ARTS"]);
+
+    return Hooks.empty().set(entered, {
+        id: "ambusher/evasion",
+        priority: 0,
+        invoke(battle, self) {
+            if (!hasVitality(self)) {
+                return { state: battle, value: undefined };
+            }
+
+            const host = ref(self);
+
+            return {
+                state: install(battle, host, effect, {
+                    source: host,
+                    scopes: [],
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
+                value: undefined,
+            };
+        },
+    });
+}

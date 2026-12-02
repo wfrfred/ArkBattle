@@ -1,9 +1,15 @@
-import { ref } from "../../../../../core/common/ref.js";
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { createRng } from "../../../../../core/common/rng.js";
 import { install } from "../../../../../core/effect/index.js";
 import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/control.js";
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import {
+    hasVitality,
+    isAlive,
+    type Vitality,
+} from "../../../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
 import { groundDefaultRangeCandidates } from "../../../targeting.js";
@@ -11,9 +17,55 @@ import type { Parameters } from "./parameters.js";
 import { poison } from "./poison.js";
 import type { Ethan } from "./unit.js";
 
+type Attachment = (battle: BattleState, source: Ethan, target: Ref<Unit & Vitality>) => BattleState;
+
+function poisonAttachment(skill: Extract<Parameters["skill"], { type: "POISON" }>): Attachment {
+    const toxin = poison(skill.poisonDamage);
+
+    return (battle, source, target) =>
+        install(battle, target, toxin, {
+            source: ref(source),
+            scopes: [],
+            expiration: { type: "DEADLINE", tick: battle.tick + skill.poisonTicks },
+            enabled: true,
+        }).state;
+}
+
+function bindAttachment(
+    talent: NonNullable<Parameters["talent"]>,
+    chance: (source: Ethan) => number,
+): Attachment {
+    return (battle, source, target) => {
+        const rng = createRng(battle.execution.rngState);
+        const triggered = rng.chance(Math.min(1, chance(source)));
+        battle = replaceIn(battle, ["execution", "rngState"], rng.state());
+
+        return triggered
+            ? install(battle, target, bind, {
+                  source: ref(source),
+                  scopes: [],
+                  expiration: { type: "DEADLINE", tick: battle.tick + talent.bindTicks },
+                  enabled: true,
+              }).state
+            : battle;
+    };
+}
+
 export function create(parameters: Parameters) {
     const { skill, talent } = parameters;
-    const toxin = skill.type === "POISON" ? poison(skill.poisonDamage) : null;
+    const attachments: Attachment[] = [];
+    if (skill.type === "POISON") {
+        attachments.push(poisonAttachment(skill));
+    }
+    if (talent !== null) {
+        const chance =
+            skill.type === "BIND"
+                ? (source: Ethan) =>
+                      talent.chance *
+                      (source.skill.activation?.lifecycle === "ACTIVE" ? skill.talentScale : 1)
+                : () => talent.chance;
+        attachments.push(bindAttachment(talent, chance));
+    }
 
     return createAttack<Ethan>({
         id: "normal-attack",
@@ -29,15 +81,14 @@ export function create(parameters: Parameters) {
             maxScale: 1,
         },
         select(battle, host) {
-            const self = host.get(battle);
-            const targets =
-                self === undefined
-                    ? []
-                    : [...groundDefaultRangeCandidates(battle, self, self.range.tiles)]
-                          .sort((a, b) => a.ref.id - b.ref.id)
-                          .map(ref);
+            const self = host.get(battle)!;
 
-            return { state: battle, value: targets };
+            return {
+                state: battle,
+                value: [...groundDefaultRangeCandidates(battle, self, self.range.tiles)]
+                    .sort((a, b) => a.ref.id - b.ref.id)
+                    .map(ref),
+            };
         },
         output(battle, host, self) {
             const identity = ref(self);
@@ -55,45 +106,9 @@ export function create(parameters: Parameters) {
                 if (unit?.lifecycle !== "ACTIVE" || !hasVitality(unit) || !isAlive(unit)) {
                     continue;
                 }
-                if (toxin !== null && skill.type === "POISON") {
-                    battle = install(battle, ref(unit), toxin, {
-                        source: host,
-                        scopes: [],
-                        expiration: { type: "DEADLINE", tick: battle.tick + skill.poisonTicks },
-                        enabled: true,
-                    }).state;
-                }
-
-                const current = host.get(battle);
-                if (
-                    current?.lifecycle !== "ACTIVE" ||
-                    identity.get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    break;
-                }
-                if (talent !== null) {
-                    const active =
-                        skill.type === "BIND" && current.skill.activation?.lifecycle === "ACTIVE";
-                    const rng = createRng(battle.execution.rngState);
-                    const triggered = rng.chance(
-                        Math.min(1, talent.chance * (active ? skill.talentScale : 1)),
-                    );
-                    battle = replaceIn(battle, ["execution", "rngState"], rng.state());
-
-                    if (triggered) {
-                        battle = install(battle, target, bind, {
-                            source: host,
-                            scopes: [],
-                            expiration: { type: "DEADLINE", tick: battle.tick + talent.bindTicks },
-                            enabled: true,
-                        }).state;
-                    }
-                }
-                if (
-                    host.get(battle)?.lifecycle !== "ACTIVE" ||
-                    identity.get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    break;
+                // The poison and bind attachments only update the target's Effect and movement facts.
+                for (const attach of attachments) {
+                    battle = attach(battle, source, ref(unit));
                 }
 
                 battle = normalAttack(battle, host, target, "MELEE", "PHYSICAL").state;

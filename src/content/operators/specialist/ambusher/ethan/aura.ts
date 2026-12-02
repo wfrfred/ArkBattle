@@ -11,7 +11,11 @@ import {
 import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import { groundDefaultRangeCandidates } from "../../../targeting.js";
-import type { Ethan } from "./unit.js";
+import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
+import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import type { Range } from "../../../../../core/unit/capability/range/index.js";
+
+type Host = Unit & Classification & Occupancy & Range;
 
 type Target = Unit & locomotion.Locomotion;
 
@@ -21,7 +25,7 @@ interface Aura {
     readonly targets: ReadonlyMap<Ref<Target>, Child>;
 }
 
-export function create(scale: number): Definition<Aura, Ethan> {
+export function create(scale: number): Definition<Aura, Host> {
     const slow: Definition<object, Target> = {
         id: "ethan/module-slow",
         group: null,
@@ -44,7 +48,7 @@ export function create(scale: number): Definition<Aura, Ethan> {
             ),
     };
 
-    function refresh(battle: BattleState, self: Effect<Aura, Ethan>): BattleState {
+    function refresh(battle: BattleState, self: Effect<Aura, Host>): BattleState {
         const host = self.ref.host.get(battle);
         if (host?.lifecycle !== "ACTIVE") {
             return battle;
