@@ -280,7 +280,7 @@ test("canActivate follows host lifetime, absent skill definitions, no-SP and pas
         },
     };
     const passive = { ...program, id: "passive", activation: {
-        ...program.activation, trigger: "PASSIVE",
+        ...program.activation, trigger: "PASSIVE", autoSchedule: "CONTENT",
         initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
     } };
     const programs = [program, { ...program, id: "without-activation", activation: null }, passive];
@@ -321,6 +321,64 @@ test("canActivate follows host lifetime, absent skill definitions, no-SP and pas
     assert.equal(skills.canActivate(battle(input), reference, null), false, "same numeric unit ID is not the same identity");
     assert.throws(() => skills.canActivate(state, reference, { requirement: -1, cost: 0 }), RangeError);
     assert.throws(() => skills.canActivate(state, reference, { requirement: 0, cost: 0.5 }), RangeError);
+});
+
+test("content-scheduled AUTO skips only automatic activation, not recovery, ticks or explicit activation", () => {
+    const ordinary = {
+        id: "ordinary",
+        initialize: state => ({ state, value: { ticks: 0 } }),
+        onTick(state, _source, self) {
+            return skills.setState(state, skills.ref(self), { ticks: self.state.ticks + 1 });
+        },
+        sp: { initial: 0, capacity: 1, recovery: { type: "TIME" }, recoverySpeed: attribute(30), recoveryMultiplier: attribute(1) },
+        activation: {
+            trigger: "AUTO", ignoreRestrictions: [], requirement: 1, cost: 1,
+            initialize: () => ({ state: { ticks: 0 }, duration: { type: "TIME", durationTicks: 2 } }),
+            onTick(state, _source, self) {
+                return skills.setActivationState(state, skills.ref(self), { ticks: self.state.ticks + 1 });
+            },
+        },
+    };
+    const content = { ...ordinary, id: "content-auto", activation: { ...ordinary.activation, autoSchedule: "CONTENT" } };
+    const passive = { ...ordinary, id: "passive", sp: null, activation: {
+        ...ordinary.activation, trigger: "PASSIVE", autoSchedule: "CONTENT", requirement: 0, cost: 0,
+        accepts: (_state, _source, self) => self.state.ticks > 0,
+        initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
+    } };
+    let state = battle([ordinary, content, passive].map(program => ({
+        definition: { id: program.id, hooks: Hooks.empty(), skill: { definition: program } },
+        hooks: Hooks.empty(), initial: {}, position: [1, 1],
+    })));
+    const source = units.ref(get(state, 1));
+    const reference = skills.ref(source.get(state).skill);
+    assert.equal(get(state, 2).skill.activated, false);
+
+    state = step(state, []);
+    assert.equal(get(state, 0).skill.sp.value, 0);
+    assert.notEqual(get(state, 0).skill.activation, null, "ordinary AUTO still activates");
+    assert.equal(get(state, 2).skill.activated, true, "PASSIVE still retries in advance");
+    assert.equal(reference.get(state).state.ticks, 1);
+    assert.equal(reference.get(state).sp.value, 1);
+    assert.equal(reference.get(state).activation, null);
+    assert.equal(skills.canActivate(state, reference, null), true);
+
+    state = step(state, [{ type: "SKILL", ref: source, operation: "ACTIVATE" }]);
+    assert.equal(reference.get(state).activation, null, "AUTO is not a manual command");
+    assert.equal(reference.get(state).sp.value, 1);
+    const activated = skills.activate(state, reference, null);
+    assert.ok(activated.value);
+    state = activated.state;
+    assert.equal(reference.get(state).sp.value, 0);
+    assert.equal(skills.canActivate(state, reference, null), false);
+    state = step(state, []);
+    assert.equal(activated.value.get(state).state.ticks, 1);
+    assert.equal(reference.get(state).state.ticks, 3);
+    state = step(step(state, []), []);
+    assert.equal(activated.value.get(state), undefined);
+    state = step(state, []);
+    assert.equal(reference.get(state).activation, null);
+    assert.equal(reference.get(state).sp.value, 1);
+    assert.equal(skills.canActivate(state, reference, null), true);
 });
 
 test("cancellation during payment notification retains payment and suppresses the old onStart", () => {

@@ -39,6 +39,7 @@ export interface Definition<
     H extends object = object,
 > extends Parameters {
     readonly trigger: Trigger;
+    readonly autoSchedule?: "CONTENT";
     readonly ignoreRestrictions: readonly ActivationRestriction[];
     readonly initialize: SkillCallback<S, A, H, Initial<A>>;
     readonly accepts?: SkillCallback<S, A, H, boolean>;

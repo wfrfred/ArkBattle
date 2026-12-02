@@ -82,7 +82,7 @@ Skill 通知包括 SP 回复／支付／修改、耗弹／普通补弹和激活�
 
 `Battle.step` 通过 `SKILL` 命令接收 Skill 宿主的 Unit Ref 和操作。`ACTIVATE` 仅受理 MANUAL 技能。`STOP` 与 `RETRIGGER` 在命令执行时取得当前激活并交给 `operate`，没有当前激活时跳过命令。
 
-常规调度由 trigger 决定。advance 调度 AUTO 与尚未成功发动的 PASSIVE，entered 尝试 PASSIVE。手动、自动和被动入口都用宿主的 Skill Ref 调用 `activate`。发动时读取宿主当前的 Skill 并调用它的程序。Content 可以直接调用 `activate` 显式发动任意触发类型的技能。PASSIVE 始终只允许成功发动一次。
+常规调度由 trigger 决定。advance 调度 AUTO 与尚未成功发动的 PASSIVE，entered 尝试 PASSIVE。Activation Definition 可通过 `autoSchedule: "CONTENT"` 将 AUTO 的调度交给内容自行调用 `activate`；省略时沿用普通 AUTO 调度。此字段只跳过 advance 的 AUTO 发动尝试，不改变 SP 回复、持久与本轮推进、到期处理、PASSIVE 或手动命令资格，也不改变 `canActivate` 和 `activate` 的资格检查。手动、自动和被动入口都用宿主的 Skill Ref 调用 `activate`。发动时读取宿主当前的 Skill 并调用它的程序。Content 可以直接调用 `activate` 显式发动任意触发类型的技能。PASSIVE 始终只允许成功发动一次。
 
 `canActivate(battle, reference, parameters)` 是给定当前 State 的纯资格查询，使用与 `activate` 相同的宿主、身份、占槽、PASSIVE 历史、门槛与支付、限制及 accepts 检查；本次 Parameters 也遵守相同的校验规则。不调用本轮 initialize、不支付、不创建 Activation、不派发 Hook 或输出 Event。其结果不决定调度触发类型：手动按钮还须检查 MANUAL。UI 可以用该查询显示当前可用态，但它不预测下一 Tick 的回复／限制变化；实际命令仍在执行时由 Core 完整校验。
 

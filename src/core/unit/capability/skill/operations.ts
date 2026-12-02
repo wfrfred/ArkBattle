@@ -336,11 +336,12 @@ export function advance(battle: BattleState, host: Ref<Unit & SkillCapability>):
     }
 
     const current = host.get(battle);
-    const trigger = current?.skill.definition.activation?.trigger;
+    const activation = current?.skill.definition.activation;
     if (
         current?.lifecycle === "ACTIVE" &&
         current.skill.activation === null &&
-        (trigger === "AUTO" || trigger === "PASSIVE")
+        ((activation?.trigger === "AUTO" && activation.autoSchedule !== "CONTENT") ||
+            activation?.trigger === "PASSIVE")
     ) {
         battle = activate(battle, ref(current.skill), null).state;
     }
