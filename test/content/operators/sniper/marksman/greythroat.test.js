@@ -8,8 +8,10 @@ import { Hooks } from "../../../../../dist/core/hook.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/control.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
-import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { extendTime, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -62,7 +64,8 @@ test("Greythroat S1 releases two independent critical rolls at distinct times", 
     const host = setup({}, 1);
     const target = enemy(host.state, [4,1]);
     const fueled = modify(target.state, host.ref, 12, false).state;
-    const { events, state } = hits(fueled, 2);
+    const { events, state, releases } = hits(fueled, 2);
+    assert.equal(releases.length, 1);
     assert.equal(events[0].targetUnitId, target.ref.id);
     assert.equal(events[1].targetUnitId, target.ref.id);
     assert.ok(events[0].tick < events[1].tick);
@@ -71,6 +74,83 @@ test("Greythroat S1 releases two independent critical rolls at distinct times", 
     assert.ok(Math.abs(events[1].amount - damage * 1.5) < 1e-6);
     assert.equal(host.ref.get(state).skill.sp.value, 8);
 });
+test("Greythroat S1 alternates ordinary and multicharge volleys in one continuous attack session", () => {
+    const host = setup();
+    const target = enemy(host.state, [4,1]);
+    const slot = host.ref.get(target.state).action.actions.get("normal-attack").ref;
+    let state = step(target.state, []);
+    const rounds = [slot.get(state).execution];
+    const period = resolveAttackPeriod(host.ref.get(state));
+    assert.equal(rounds[0].state.data.activation, null);
+    // Becoming charged after preparation cannot change the committed normal shot.
+    state = modify(state, host.ref, 2 * host.parameters.skill.cost, false).state;
+    const events = [];
+    for (let i = 0; i < 150 && events.filter(e => e.type === "DAMAGE").length < 6; i++) {
+        state = step(state, []);
+        events.push(...state.events);
+        assert.equal(host.ref.get(state).action.actions.size, 1);
+        const current = slot.get(state).execution;
+        if (current === null) continue;
+        assert.equal(current.state.data.activation, host.ref.get(state).skill.activation?.ref ?? null);
+        if (current.ref !== rounds.at(-1).ref) rounds.push(current);
+    }
+
+    assert.equal(rounds.length, 4);
+    for (const [index, round] of rounds.entries()) {
+        assert.ok(Math.abs(round.startedAtTick - rounds[0].startedAtTick - index * period) < 1);
+    }
+    assert.deepEqual(rounds.map(r => r.state.timing.definition.beginTicks), [5, 0, 0, 0]);
+    assert.deepEqual(rounds.map(r => r.state.data.offsets), [[], [6], [6], []]);
+    assert.deepEqual(rounds.map(r => r.state.data.scale), [1, 1.4, 1.4, 1]);
+    assert.notEqual(rounds[1].state.data.activation, null);
+    assert.notEqual(rounds[2].state.data.activation, null);
+    assert.notEqual(rounds[1].state.data.activation, rounds[2].state.data.activation);
+    assert.equal(rounds[3].state.data.activation, null);
+    const releases = events.filter(e => e.type === "ACTION_RELEASED");
+    const damage = events.filter(e => e.type === "DAMAGE");
+    const perRound = list => rounds.map((round, i) =>
+        list.filter(event => round.startedAtTick <= event.tick && event.tick < (rounds[i + 1]?.startedAtTick ?? Infinity)).length
+    );
+    assert.equal(releases.length, 4);
+    assert.equal(damage.length, 6);
+    assert.deepEqual(perRound(releases), [1, 1, 1, 1]);
+    assert.deepEqual(perRound(damage), [1, 2, 2, 1]);
+    assert.equal(events.filter(e => e.type === "SKILL_ACTIVATED").length, 2);
+    assert.equal(events.filter(e => e.type === "SKILL_ENDED").length, 2);
+    assert.equal(host.ref.get(state).skill.activation, null);
+    assert.equal(host.ref.get(state).skill.sp.value, 1);
+});
+
+test("Greythroat's charged S1 waits for a target and restarts its session after idling", () => {
+    const host = setup();
+    const slot = host.ref.get(host.state).action.actions.get("normal-attack").ref;
+    let state = modify(host.state, host.ref, 12, false).state;
+    for (let i = 0; i < 10; i++) {
+        state = step(state, []);
+        assert.equal(host.ref.get(state).skill.activation, null);
+        assert.equal(host.ref.get(state).skill.sp.value, 12);
+        assert.equal(slot.get(state).execution, null);
+    }
+    const target = enemy(state, [4,1]);
+    state = step(target.state, []);
+    assert.equal(slot.get(state).state.inSession, true);
+    assert.equal(slot.get(state).execution.state.timing.definition.beginTicks, 5);
+    state = remove(state, target.ref, { reason: "DEATH", killer: null });
+    for (let i = 0; i < 60 && slot.get(state).execution !== null; i++) state = step(state, []);
+    assert.equal(host.ref.get(state).skill.activation, null);
+    assert.equal(host.ref.get(state).skill.sp.value, 8);
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(slot.get(state).state.inSession, false);
+
+    const next = enemy(state, [4,1]);
+    state = step(next.state, []);
+    const started = slot.get(state).execution;
+    assert.equal(started.state.timing.definition.beginTicks, 5);
+    assert.equal(started.state.data.activation, host.ref.get(state).skill.activation.ref);
+    assert.deepEqual(started.state.targets, [next.ref]);
+    assert.equal(host.ref.get(state).skill.sp.value, 4);
+});
+
 test("Greythroat S2 commits a three-shot attack without multiple ACTION SP recovery", () => {
     const host = setup({ skillIndex: 1 });
     const target = enemy(host.state, [4,1]);
@@ -95,6 +175,7 @@ test("Greythroat's interrupted S1 attack loses the second shot but its first pro
     state = install(state, host.ref, stun, { source: null, scopes: [], enabled: true, expiration: { type: "DEADLINE", tick: state.tick + 60 } }).state;
     assert.equal(host.ref.get(state).skill.activation, null);
     assert.equal(host.ref.get(state).action.actions.get("normal-attack").execution, null);
+    assert.equal(host.ref.get(state).action.actions.get("normal-attack").state.inSession, false);
     const damage = [];
     for (let i = 0; i < 30; i++) {
         state = step(state, []);
@@ -102,4 +183,31 @@ test("Greythroat's interrupted S1 attack loses the second shot but its first pro
     }
     assert.equal(damage.length, 1);
     assert.equal(damage[0].targetUnitId, target.ref.id);
+});
+
+test("Greythroat S2 mode changes reset the current volley and its session at both boundaries", () => {
+    const host = setup({ skillIndex: 1 });
+    const target = enemy(host.state, [4,1]);
+    const slot = host.ref.get(target.state).action.actions.get("normal-attack").ref;
+    let state = step(target.state, []);
+    const normal = slot.get(state).execution;
+    assert.deepEqual(normal.state.data.offsets, []);
+    state = modify(state, host.ref, host.parameters.skill.cost, false).state;
+    state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    const enhanced = slot.get(state).execution;
+    assert.equal(normal.ref.get(state), undefined);
+    assert.equal(enhanced.state.timing.definition.beginTicks, 5);
+    assert.deepEqual(enhanced.state.data.offsets, [5, 10]);
+    assert.ok(Math.abs(resolveAttack(state, host.ref.get(state)) - host.parameters.attributes.attack * 1.4) < 1e-6);
+    const activation = host.ref.get(state).skill.activation;
+    assert.notEqual(activation, null);
+    state = extendTime(state, activation.ref, -host.parameters.skill.durationTicks);
+    state = step(state, []);
+    assert.equal(host.ref.get(state).skill.activation, null);
+    assert.equal(enhanced.ref.get(state), undefined);
+    const resumed = slot.get(state).execution;
+    assert.equal(resumed.state.timing.definition.beginTicks, 5);
+    assert.deepEqual(resumed.state.data.offsets, []);
+    assert.equal(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack);
+    assert.equal(state.events.filter(e => e.type === "ACTION_CANCELLED").length, 1);
 });

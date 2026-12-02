@@ -9,8 +9,18 @@ import { operatorId, type Parameters } from "./parameters.js";
 
 export type Greythroat = Operator & ActionCapability<Greythroat> & SkillCapability<Greythroat>;
 
+function createPrograms(parameters: Parameters["skill"]) {
+    if (parameters.type === "S1") {
+        return action.createS1(parameters);
+    }
+
+    const attack = action.createS2();
+
+    return { action: action.configure(attack), skill: skill.createS2(parameters, attack) };
+}
+
 export function create(parameters: Parameters): Greythroat["definition"] {
-    const normal = action.create(parameters.skill);
+    const programs = createPrograms(parameters.skill);
 
     return {
         ...baseUnit(operatorId, { profession: "SNIPER", subProfession: "MARKSMAN" }, parameters),
@@ -19,9 +29,9 @@ export function create(parameters: Parameters): Greythroat["definition"] {
                 parameters.attributes.attackSpeed,
                 parameters.attributes.baseAttackTime,
             ),
-            ...action.configure(normal),
+            ...programs.action,
         },
-        skill: { definition: skill.create(parameters.skill, normal) },
+        skill: { definition: programs.skill },
         hooks: hooks(parameters),
     };
 }

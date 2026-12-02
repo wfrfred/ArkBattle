@@ -8,7 +8,7 @@
 
 - [PRTS](https://prts.wiki/w/灰喉)：普通攻击、S1 与 S2 均优先空中目标；S1 一轮二连射，S2 每轮三连射。S1 的黑板 `cnt` 表示技能储能次数而非射击段数（`spData.maxChargeTime` 亦使用该数值）。
 - 顺风的暴击是逐次伤害计算独立判定；通过来源公式倍率表达，不将同一攻击的随机结果共享给所有子弹。MAR-Y 隐藏天赋键 `10` 独立于天赋 `1`，有攻击范围内的地面敌人时加攻速8。依据原表、PRTS 天赋备注。
-- Spine 的 `Attack_Loop`、`Skill_Loop`、`Skill_2_Loop` 原始 OnAttack 时间分别为 2/30 秒，2/30、8/30 秒，2/30、7/30、12/30 秒；每段动画原长 1 秒，普通 Attack_Begin 原长 5/30 秒；首轮包含起手，连续攻击仅包含 Loop。引用仓库现有 Spine 的 `char_367_swllow/front/char_367_swllow.skel`。同一 Action 保留锁定目标、额外释放进度和 S1 激活身份，各段独立生成弹道，普通 ACTION 回复仅首段一次；被取消的 Action 不再发射后续弹道。
+- Spine 的 `Attack_Loop`、`Skill_Loop`、`Skill_2_Loop` 原始 OnAttack 时间分别为 2/30 秒，2/30、8/30 秒，2/30、7/30、12/30 秒；每段动画原长 1 秒，普通 Attack_Begin 原长 5/30 秒；首轮包含起手，连续攻击仅包含 Loop。引用仓库现有 Spine 的 `char_367_swllow/front/char_367_swllow.skel`。普通攻击与 S1 共享同一 Action 槽、攻击间隔及连续攻击会话；使用通用替代攻击流程，仅在实际起手机会激活 S1，激活后选敌，本轮固定连射偏移、倍率及激活身份，结束或取消时结束该激活。S2 在准备阶段按持续技能是否开启采样连射配置。各段共享本轮锁定目标并独立生成弹道，只在首段发布 ACTION_RELEASED（S2 的 ACTION 回复至多一次）；被取消的 Action 不再发射后续弹道。空闲无目标或攻击被取消后，下轮重新包含起手。
 
 ## 取舍与未核实项
 

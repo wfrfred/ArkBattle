@@ -8,12 +8,10 @@ import * as attackBehavior from "./action.js";
 import type { Parameters } from "./parameters.js";
 import type { Greythroat } from "./unit.js";
 
-export function create(s: Parameters["skill"], attack: ReturnType<typeof attackBehavior.create>) {
-    const duration =
-        s.type === "S1"
-            ? { type: "INFINITE" as const }
-            : { type: "TIME" as const, durationTicks: s.durationTicks };
-
+export function createS2(
+    s: Extract<Parameters["skill"], { type: "S2" }>,
+    attack: ReturnType<typeof attackBehavior.createS2>,
+) {
     return {
         id: s.id,
         sp: s.sp,
@@ -25,50 +23,44 @@ export function create(s: Parameters["skill"], attack: ReturnType<typeof attackB
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},
-                duration,
+                duration: { type: "TIME", durationTicks: s.durationTicks },
             }),
-            ...(s.type === "S1"
-                ? {
-                      accepts: (battle, host) => attackBehavior.accepts(battle, host, attack),
-                  }
-                : {
-                      onStart(battle, host, active) {
-                          battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+            onStart(battle, host, active) {
+                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
 
-                          if (
-                              host.get(battle)?.lifecycle !== "ACTIVE" ||
-                              ref(active).get(battle)?.lifecycle !== "ACTIVE"
-                          ) {
-                              return battle;
-                          }
+                if (
+                    host.get(battle)?.lifecycle !== "ACTIVE" ||
+                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    return battle;
+                }
 
-                          battle = update(
-                              battle,
-                              host,
-                              offense.setAttackContribution({
-                                  id: s.id,
-                                  group: null,
-                                  value: [modifier({ multiplier: s.attack })],
-                              }),
-                          );
-                          const current = host.get(battle);
-                          if (current?.lifecycle !== "ACTIVE") {
-                              return battle;
-                          }
+                battle = update(
+                    battle,
+                    host,
+                    offense.setAttackContribution({
+                        id: s.id,
+                        group: null,
+                        value: [modifier({ multiplier: s.attack })],
+                    }),
+                );
+                const current = host.get(battle);
+                if (current?.lifecycle !== "ACTIVE") {
+                    return battle;
+                }
 
-                          return attackBehavior.reset(battle, host, attack);
-                      },
-                      onEnd(battle, host) {
-                          battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
-                          battle = update(battle, host, offense.removeAttackContribution(s.id));
-                          const current = host.get(battle);
-                          if (current?.lifecycle !== "ACTIVE") {
-                              return battle;
-                          }
+                return attackBehavior.reset(battle, host, attack);
+            },
+            onEnd(battle, host) {
+                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+                battle = update(battle, host, offense.removeAttackContribution(s.id));
+                const current = host.get(battle);
+                if (current?.lifecycle !== "ACTIVE") {
+                    return battle;
+                }
 
-                          return attackBehavior.reset(battle, host, attack);
-                      },
-                  }),
+                return attackBehavior.reset(battle, host, attack);
+            },
         },
     } satisfies skills.Definition<object, object, Greythroat>;
 }
