@@ -9,6 +9,7 @@ import { advance as block } from "../../../../../dist/core/battle/blocking/index
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
+import * as effects from "../../../../../dist/core/effect/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
@@ -83,6 +84,12 @@ test("Leto's S1 and talent combine attack and speed, module detects two enemies 
     assert.equal(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack * 1.45);
     const second = enemy(state, [4, 1], "AIR");
     state = advance(second.state, 4);
+    assert.equal(resolveSpeed(host.ref.get(state)), 192);
+    const module = effects.ref(effects.forHost(state, host.ref).find(effect => effect.definition.id === "leto/module-speed"));
+    state = effects.setEnabled(state, module, false);
+    assert.equal(resolveSpeed(host.ref.get(state)), 180);
+    state = effects.setEnabled(state, module, true);
+    state = advance(state, 4);
     assert.equal(resolveSpeed(host.ref.get(state)), 192);
     state = remove(state, second.ref, { reason: "RETREAT" });
     state = advance(state, 4);

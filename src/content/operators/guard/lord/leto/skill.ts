@@ -1,97 +1,94 @@
-import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import { ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
+import { resetAttack } from "../../../../common/actions/attack.js";
 import type { Parameters } from "./parameters.js";
 import { studentAura, triggerStudents } from "./talent.js";
 import type { Leto } from "./unit.js";
 import type { createAttack } from "./action.js";
-
-function resetAttack(
-    battle: BattleState,
-    host: Ref<Leto>,
-    attack: ReturnType<typeof createAttack>,
-) {
-    battle = actions.cancelForUnit(battle, host, "MODE_CHANGED");
-    const current = host.get(battle);
-
-    return current?.lifecycle === "ACTIVE"
-        ? actions.clearCooldown(battle, ref(current.action.actions.get(attack)!))
-        : battle;
-}
 
 export function createSkill(
     parameters: Parameters,
     attack: ReturnType<typeof createAttack>,
 ): skills.Definition<object, object, Leto> {
     const { skill, talentSpeed } = parameters;
+    const contribution = offense.setAttackContribution({
+        id: skill.id,
+        group: null,
+        value: [modifier({ multiplier: skill.attack })],
+    });
+    const clear = offense.removeAttackContribution(skill.id);
     const aura = talentSpeed === 0 ? null : studentAura(talentSpeed);
-
-    return {
+    const attach: NonNullable<skills.ActivationDefinition<object, object, Leto>["onStart"]> =
+        aura === null
+            ? (battle) => battle
+            : (battle, host, activation) =>
+                  install(battle, host, aura, {
+                      source: host,
+                      scopes: [ref(activation)],
+                      expiration: { type: "INFINITE" },
+                      enabled: true,
+                  }).state;
+    const activation: skills.ActivationDefinition<object, object, Leto> = {
+        trigger: skill.trigger,
+        cost: skill.cost,
+        requirement: skill.cost,
+        ignoreRestrictions: [],
+        initialize: () => ({
+            state: {},
+            duration: { type: "TIME", durationTicks: skill.durationTicks },
+        }),
+    };
+    const base = {
         id: skill.id,
         sp: skill.sp,
-        initialize: (battle) => ({ state: battle, value: {} }),
-        activation: {
-            trigger: skill.trigger,
-            cost: skill.cost,
-            requirement: skill.cost,
-            ignoreRestrictions: [],
-            initialize: () => ({
-                state: {},
-                duration: { type: "TIME", durationTicks: skill.durationTicks },
+        initialize: (battle: BattleState) => ({ state: battle, value: {} }),
+    };
+    if (skill.type === "S1") {
+        const apply = compose(
+            contribution,
+            actions.setSpeedContribution({
+                id: skill.id,
+                group: null,
+                value: [modifier({ addition: skill.speed })],
             }),
-            onStart(battle, host, activation) {
-                const contribution = offense.setAttackContribution({
-                    id: skill.id,
-                    group: null,
-                    value: [modifier({ multiplier: skill.attack })],
-                });
-                battle = update(
-                    battle,
-                    host,
-                    skill.type === "S1"
-                        ? compose(
-                              contribution,
-                              actions.setSpeedContribution({
-                                  id: skill.id,
-                                  group: null,
-                                  value: [modifier({ addition: skill.speed })],
-                              }),
-                          )
-                        : contribution,
-                );
+        );
+        const remove = compose(clear, actions.removeSpeedContribution(skill.id));
 
-                if (skill.type === "S2") {
-                    battle = resetAttack(battle, host, attack);
-                }
-                if (aura !== null) {
-                    battle = install(battle, host, aura, {
-                        source: host,
-                        scopes: [ref(activation)],
-                        expiration: { type: "INFINITE" },
-                        enabled: true,
-                    }).state;
+        return {
+            ...base,
+            activation: {
+                ...activation,
+                onStart: (battle, host, self, ownSkill) =>
+                    attach(update(battle, host, apply), host, self, ownSkill),
+                onEnd: (battle, host) => update(battle, host, remove),
+            },
+        };
+    }
+
+    return {
+        ...base,
+        activation: {
+            ...activation,
+            onStart(battle, host, self, ownSkill) {
+                battle = resetAttack(update(battle, host, contribution), host, attack);
+
+                if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {
+                    return battle;
                 }
 
-                return skill.type === "S2" ? triggerStudents(battle) : battle;
-            },
-            onEnd(battle, host) {
-                const contribution = offense.removeAttackContribution(skill.id);
+                battle = attach(battle, host, self, ownSkill);
 
-                battle = update(
-                    battle,
-                    host,
-                    skill.type === "S1"
-                        ? compose(contribution, actions.removeSpeedContribution(skill.id))
-                        : contribution,
-                );
-
-                return skill.type === "S2" ? resetAttack(battle, host, attack) : battle;
+                return ref(self).get(battle)?.lifecycle === "ACTIVE"
+                    ? triggerStudents(battle)
+                    : battle;
             },
+            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, attack),
         },
     };
 }

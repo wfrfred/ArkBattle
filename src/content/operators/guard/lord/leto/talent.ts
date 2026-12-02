@@ -1,18 +1,13 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
-import { forHost, install, setState, type Definition } from "../../../../../core/effect/index.js";
+import { install, setState, type Definition } from "../../../../../core/effect/index.js";
 import { Tile, World } from "../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import {
-    hasClassification,
-    hasGroupTag,
-    type Classification,
-} from "../../../../../core/unit/capability/classification/index.js";
+import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import {
     hasOccupancy,
     type Occupancy,
@@ -22,19 +17,12 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
-import type { Leto } from "./unit.js";
+import { alliedGroup, groupAura } from "../../common/group-aura.js";
 
 const talentId = "leto/student-speed";
 
-function student(target: units.Unit): target is units.Unit & Classification {
-    return (
-        target.lifecycle === "ACTIVE" &&
-        isPresent(target) &&
-        hasClassification(target) &&
-        target.definition.classification.type === "OPERATOR" &&
-        target.definition.classification.side === "ALLY" &&
-        hasGroupTag(target, "student")
-    );
+function student(target: units.Unit): boolean {
+    return target.lifecycle === "ACTIVE" && isPresent(target) && alliedGroup(target, "student");
 }
 
 export function triggerStudents(battle: BattleState) {
@@ -53,7 +41,7 @@ export function triggerStudents(battle: BattleState) {
     return battle;
 }
 
-export function studentAura(speed: number): Definition<object, Leto> {
+export function studentAura(speed: number) {
     const child: Definition<object, units.Unit & actions.ActionCapability> = {
         id: talentId,
         group: { id: talentId, type: "DEFAULT", priority: speed },
@@ -76,48 +64,12 @@ export function studentAura(speed: number): Definition<object, Leto> {
             ),
     };
 
-    return {
-        id: `${talentId}/aura`,
-        group: null,
-        initialize: () => ({}),
-        onEnable(battle, self) {
-            const apply = (state: BattleState, candidate: units.Unit) => {
-                const current = ref(candidate).get(state);
-                if (
-                    current === undefined ||
-                    !student(current) ||
-                    !actions.hasAction(current) ||
-                    ref(self).get(state)?.lifecycle !== "ACTIVE" ||
-                    forHost(state, ref(current)).some(
-                        (effect) => effect.definition === child && effect.source === self.ref.host,
-                    )
-                ) {
-                    return state;
-                }
-
-                return install(state, ref(current), child, {
-                    source: self.ref.host,
-                    scopes: [ref(self)],
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                }).state;
-            };
-
-            battle = battleUnits.setHook(battle, battleUnits.entered, {
-                id: `${talentId}/${self.id}`,
-                priority: 0,
-                invoke: (state, target) => ({ state: apply(state, target), value: undefined }),
-            });
-
-            for (const candidate of units.all(battle)) {
-                battle = apply(battle, candidate);
-            }
-
-            return battle;
-        },
-        onDisable: (battle, self) =>
-            battleUnits.removeHook(battle, battleUnits.entered, `${talentId}/${self.id}`),
-    };
+    return groupAura(
+        `${talentId}/aura`,
+        child,
+        (target): target is units.Unit & actions.ActionCapability =>
+            student(target) && actions.hasAction(target),
+    );
 }
 
 const moduleId = "leto/module-speed";
@@ -184,8 +136,11 @@ function moduleTalent(
                     : actions.removeSpeedContribution(moduleId),
             );
         },
-        onDisable: (battle, self) =>
-            units.update(battle, self.ref.host, actions.removeSpeedContribution(moduleId)),
+        onDisable(battle, self) {
+            battle = setState(battle, ref(self), { ...self.state, accelerated: false });
+
+            return units.update(battle, self.ref.host, actions.removeSpeedContribution(moduleId));
+        },
     };
 }
 

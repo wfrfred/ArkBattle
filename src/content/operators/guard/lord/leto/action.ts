@@ -1,18 +1,12 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { topK } from "../../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { hasVitality, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { ref, type Unit } from "../../../../../core/unit/index.js";
+import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
 import { sample, type AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { normalDamage } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
-import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../../targeting.js";
+import { impact, selectTargets, type Hit } from "../action.js";
 import type { Parameters } from "./parameters.js";
 import type { Leto } from "./unit.js";
 
@@ -31,56 +25,14 @@ interface Swing {
     readonly skillActive: boolean;
 }
 
-interface Hit {
-    readonly power: number;
-    readonly scale: number;
-    readonly way: "MELEE" | "RANGED";
-}
-
-function select(battle: BattleState, unit: Leto, count: number) {
-    const blocked = blockedMeleeCandidates(battle, unit).take(count).toArray();
-    const direction = unit.occupancy.direction;
-    const candidates = rangeDamageCandidates(battle, unit, {
-        origin: unit.position,
-        range: direction === null ? [] : fromTiles(unit.range.tiles, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-    const selected = new Set<Ref<Unit>>(blocked.map(ref));
-
-    return [
-        ...blocked.map(ref),
-        ...topK(
-            candidates.filter((candidate) => !selected.has(ref(candidate))),
-            count - blocked.length,
-            hatred(battle),
-        ).map(ref),
-    ];
-}
-
-function impact(battle: BattleState, host: Ref<Leto>, target: Ref<Unit & Vitality>, hit: Hit) {
-    const source = host.get(battle);
-    if (hit.way === "MELEE" && source?.lifecycle !== "ACTIVE") {
-        return battle;
-    }
-
-    const current = source === undefined ? null : host;
-
-    return normalDamage(battle, {
-        source: current,
-        killer: current,
-        target,
-        type: "PHYSICAL",
-        applyWay: hit.way,
-        power: source === undefined ? hit.power : resolveAttack(battle, source),
-        multiplier: hit.scale,
-    }).state;
-}
-
 export function createAttack(parameters: Parameters) {
     const { skill, rangedScale } = parameters;
-    const bolt = createBolt("projectile_chr_leto", 10, impact);
-    const skillBolt = createBolt("projectile_chr_leto_s2", 10, impact);
+    const bolt = createBolt<Leto, Hit>("projectile_chr_leto", 10, impact);
+    const skillBolt =
+        skill.type === "S2" ? createBolt<Leto, Hit>("projectile_chr_leto_s2", 10, impact) : bolt;
+    const active =
+        skill.type === "S2" ? (unit: Leto) => unit.skill.activation !== null : () => false;
+    const count = skill.type === "S2" ? skill.count : 1;
 
     return createWithState<object, Swing, Leto>({
         id: "normal-attack",
@@ -96,15 +48,7 @@ export function createAttack(parameters: Parameters) {
             return {
                 state: battle,
                 value:
-                    unit === undefined
-                        ? []
-                        : select(
-                              battle,
-                              unit,
-                              skill.type === "S2" && unit.skill.activation !== null
-                                  ? skill.count
-                                  : 1,
-                          ),
+                    unit === undefined ? [] : selectTargets(battle, unit, active(unit) ? count : 1),
             };
         },
         onStart(battle, host, self) {
@@ -113,7 +57,7 @@ export function createAttack(parameters: Parameters) {
                 return battle;
             }
 
-            const skillActive = skill.type === "S2" && source.skill.activation !== null;
+            const skillActive = active(source);
             const isMelee = source.blocker.relations.some(
                 (relation) => relation.blocked === self.state.targets[0],
             );
