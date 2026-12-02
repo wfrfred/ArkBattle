@@ -19,36 +19,49 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
     });
     const clear = vitality.removeContribution("defense", id);
 
-    return {
+    const activation = {
+        trigger,
+        requirement: cost,
+        cost,
+        ignoreRestrictions: [],
+        initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
+    };
+    const base = {
         id,
         sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger,
-            requirement: cost,
-            cost,
-            ignoreRestrictions: [],
-            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
-            onStart(state, host, self) {
-                if (reflect === null) {
-                    return update(state, host, bonus);
-                }
+            ...activation,
+            onStart: (state, host) => update(state, host, bonus),
+            onEnd: (state, host) => update(state, host, clear),
+        },
+    } satisfies skills.Definition<object, object, Bubble>;
+    if (reflect === null) {
+        return base;
+    }
 
-                state = update(
-                    state,
-                    host,
-                    compose(
-                        bonus,
-                        compose(
-                            targetable.setTauntContribution({
-                                id,
-                                group: null,
-                                value: [modifier({ addition: reflect.taunt })],
-                            }),
-                            setHook(receiving, reflection(id, reflect.scale)),
-                        ),
-                    ),
-                );
+    const start = compose(
+        bonus,
+        compose(
+            targetable.setTauntContribution({
+                id,
+                group: null,
+                value: [modifier({ addition: reflect.taunt })],
+            }),
+            setHook(receiving, reflection(id, reflect.scale)),
+        ),
+    );
+    const end = compose(
+        clear,
+        compose(targetable.removeTauntContribution(id), removeHook(receiving, id)),
+    );
+
+    return {
+        ...base,
+        activation: {
+            ...activation,
+            onStart(state, host, self) {
+                state = update(state, host, start);
 
                 return install(state, host, disarm, {
                     source: host,
@@ -57,20 +70,7 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
                     enabled: true,
                 }).state;
             },
-            onEnd: (state, host) =>
-                update(
-                    state,
-                    host,
-                    reflect === null
-                        ? clear
-                        : compose(
-                              clear,
-                              compose(
-                                  targetable.removeTauntContribution(id),
-                                  removeHook(receiving, id),
-                              ),
-                          ),
-                ),
+            onEnd: (state, host) => update(state, host, end),
         },
     };
 }
