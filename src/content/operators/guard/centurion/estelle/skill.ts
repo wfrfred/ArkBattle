@@ -19,6 +19,12 @@ export function createSkill({
     attackBonus,
     healFree: preventsHealing,
 }: Parameters["skill"]) {
+    const apply = setAttackContribution({
+        id,
+        group: null,
+        value: [modifier.create({ multiplier: attackBonus })],
+    });
+
     return {
         id,
         sp,
@@ -29,26 +35,15 @@ export function createSkill({
             requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
-            onStart(state, host, activation) {
-                state = update(
-                    state,
-                    host,
-                    setAttackContribution({
-                        id,
-                        group: null,
-                        value: [modifier.create({ multiplier: attackBonus })],
-                    }),
-                );
-
-                return preventsHealing
-                    ? install(state, host, healFree, {
+            onStart: preventsHealing
+                ? (state, host, activation) =>
+                      install(update(state, host, apply), host, healFree, {
                           source: host,
                           scopes: [ref(activation)],
                           expiration: { type: "INFINITE" },
                           enabled: true,
                       }).state
-                    : state;
-            },
+                : (state, host) => update(state, host, apply),
             onEnd: (state, host) => update(state, host, removeAttackContribution(id)),
         },
     } satisfies Definition<object, object, Offense>;

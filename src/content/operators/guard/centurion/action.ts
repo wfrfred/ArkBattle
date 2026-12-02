@@ -1,0 +1,25 @@
+import type { State as BattleState } from "../../../../core/battle/index.js";
+import { resolveCapacity } from "../../../../core/unit/capability/blocking/blocker/index.js";
+import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
+import { hatred } from "../../../common/targeting.js";
+import { createMeleeAttack } from "../../melee-attack.js";
+import type { Operator } from "../../operator.js";
+import { selectNormalMeleeTargets } from "../../targeting.js";
+
+export function selectTargets(
+    battle: BattleState,
+    source: Operator,
+    compare: ReturnType<typeof hatred> = (left, right) => left.ref.id - right.ref.id,
+) {
+    return selectNormalMeleeTargets(
+        battle,
+        source,
+        source.range.tiles,
+        Math.max(1, resolveCapacity(source.definition.blocker, source.blocker)),
+        compare,
+    );
+}
+
+export function createAttack(timing: AttackSpeedTiming) {
+    return createMeleeAttack(timing, selectTargets);
+}

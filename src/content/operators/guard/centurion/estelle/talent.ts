@@ -1,4 +1,3 @@
-import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import { inRange } from "../../../../../core/battle/targeting/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
@@ -9,7 +8,6 @@ import { isPresent } from "../../../../../core/unit/capability/presence/capabili
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import {
     hasVitality,
-    hpRatio,
     resolveMaxHp,
     type Vitality,
 } from "../../../../../core/unit/capability/vitality/index.js";
@@ -17,6 +15,7 @@ import * as unitHooks from "../../../../../core/unit/hook.js";
 import { ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import type { Parameters } from "./parameters.js";
+import { physicalResistance } from "../module.js";
 
 function selfHealing(
     host: Ref<Unit & Vitality>,
@@ -95,27 +94,5 @@ export function createHooks({ healing: talent, protection }: Parameters) {
             });
     }
 
-    if (protection !== null) {
-        hooks = hooks.set(damage.beforeReceive, {
-            id: "estelle/physical-resistance",
-            priority: 0,
-            accepts(state, { request, calculated }, pending) {
-                const owner = request.target.get(state);
-
-                return (
-                    pending.type === "NORMAL" &&
-                    calculated.type === "PHYSICAL" &&
-                    request.nature !== "LOSS" &&
-                    owner !== undefined &&
-                    hpRatio(owner) > protection.threshold
-                );
-            },
-            invoke: (state, _context, pending) => ({
-                state,
-                value: { ...pending, amount: pending.amount * (1 - protection.reduction) },
-            }),
-        });
-    }
-
-    return hooks;
+    return physicalResistance(hooks, "estelle/physical-resistance", protection);
 }
