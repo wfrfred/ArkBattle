@@ -77,59 +77,59 @@ function advanceAura(
     return battle;
 }
 
-function switchMode(
-    battle: BattleState,
-    host: Ref<Indigo>,
-    parameters: Parameters,
-    activation: skills.ActivationRef | null,
-) {
+function modeChange(parameters: Parameters) {
     const skill = parameters.skill;
-    battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+    const add = actions.setIntervalContribution({
+        id: skill.id,
+        group: null,
+        value: [
+            modifier.create(
+                skill.type === "LIGHTHOUSE"
+                    ? { multiplier: skill.intervalScale - 1 }
+                    : { finalScaler: skill.intervalScale },
+            ),
+        ],
+    });
+    const remove = actions.removeIntervalContribution(skill.id);
+    const enter = skill.type === "LIGHTHOUSE" ? compose(add, setTiles(skill.range)) : add;
+    const leave =
+        skill.type === "LIGHTHOUSE"
+            ? (unit: Indigo) => compose(remove, setTiles(unit.definition.range.tiles))
+            : () => remove;
 
-    const current = host.get(battle);
-    if (
-        current === undefined ||
-        (activation !== null && activation.get(battle)?.lifecycle !== "ACTIVE")
+    function switchMode(
+        battle: BattleState,
+        host: Ref<Indigo>,
+        activation: skills.ActivationRef | null,
     ) {
+        battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+        const current = host.get(battle);
+        if (
+            current === undefined ||
+            (activation !== null &&
+                (current.lifecycle !== "ACTIVE" || activation.get(battle)?.lifecycle !== "ACTIVE"))
+        ) {
+            return battle;
+        }
+
+        battle = update(battle, host, activation === null ? leave(current) : enter);
+
+        const unit = host.get(battle);
+        if (unit !== undefined) {
+            for (const action of unit.action.actions.values()) {
+                battle = actions.clearCooldown(battle, ref(action));
+            }
+        }
+
         return battle;
     }
 
-    const interval =
-        activation !== null
-            ? actions.setIntervalContribution({
-                  id: skill.id,
-                  group: null,
-                  value: [
-                      modifier.create(
-                          skill.type === "LIGHTHOUSE"
-                              ? { multiplier: skill.intervalScale - 1 }
-                              : { finalScaler: skill.intervalScale },
-                      ),
-                  ],
-              })
-            : actions.removeIntervalContribution(skill.id);
-    battle = update(
-        battle,
-        host,
-        skill.type === "LIGHTHOUSE"
-            ? compose(
-                  interval,
-                  setTiles(activation !== null ? skill.range : current.definition.range.tiles),
-              )
-            : interval,
-    );
-    const unit = host.get(battle);
-    if (unit !== undefined) {
-        for (const action of unit.action.actions.values()) {
-            battle = actions.clearCooldown(battle, ref(action));
-        }
-    }
-
-    return battle;
+    return switchMode;
 }
 
 export function create(parameters: Parameters): skills.Definition<object, Aura, Indigo> {
     const { skill } = parameters;
+    const switchMode = modeChange(parameters);
 
     return {
         id: skill.id,
@@ -144,10 +144,11 @@ export function create(parameters: Parameters): skills.Definition<object, Aura, 
                 state: new Map(),
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart: (battle, host, self) => switchMode(battle, host, parameters, ref(self)),
-            onTick: (battle, host, self) =>
-                skill.type === "LABYRINTH" ? advanceAura(battle, host, self, skill) : battle,
-            onEnd: (battle, host) => switchMode(battle, host, parameters, null),
+            onStart: (battle, host, self) => switchMode(battle, host, ref(self)),
+            ...(skill.type === "LABYRINTH"
+                ? { onTick: (battle, host, self) => advanceAura(battle, host, self, skill) }
+                : {}),
+            onEnd: (battle, host) => switchMode(battle, host, null),
         },
     };
 }

@@ -1,4 +1,4 @@
-import { appendEvents, type State as BattleState } from "../../../../../core/battle/index.js";
+import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { forHost } from "../../../../../core/effect/index.js";
@@ -7,9 +7,10 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import * as timing from "../../../../common/actions/timing.js";
+import type * as timing from "../../../../common/actions/timing.js";
 import { hatred } from "../../../../common/targeting.js";
 import { attackBolt, candidates } from "../../attack.js";
+import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -32,109 +33,13 @@ function attackTiming(active: boolean, charging: boolean): timing.Timing {
           };
 }
 
-function targets(battle: BattleState, unit: Indigo, parameters: Parameters) {
-    const { talent } = parameters;
-
-    return candidates(battle, unit, unit.range.tiles).filter(
-        (target) => talent === null || !bound(battle, ref(target)),
-    );
-}
-
-interface Charge {
-    readonly energy: number;
-}
-
-interface Charging {
-    readonly timing: timing.Sample;
-    readonly released: boolean;
-}
-
-function chargeAction(parameters: Parameters): actions.Definition<Charge, Charging, Indigo> {
-    return {
-        id: "indigo/charge",
-        tags: [ATTACK_BEHAVIOR],
-        applyWay: "RANGED",
-        period: { type: "ATTACK_SPEED" },
-        initialize: (battle) => ({ state: battle, value: { energy: 0 } }),
-        prepare(battle, host, action) {
-            const unit = host.get(battle)!;
-
-            return {
-                state: battle,
-                value:
-                    action.state.energy >= parameters.maxEnergy ||
-                    targets(battle, unit, parameters).some(() => true)
-                        ? null
-                        : {
-                              released: false,
-                              timing: timing.sample(
-                                  attackTiming(unit.skill.activation !== null, true),
-                                  actions.resolveAttackPeriod(unit),
-                                  battle.tick,
-                              ),
-                          },
-            };
-        },
-        onTick(battle, host, self, action) {
-            const execution = ref(self);
-            let sample = self.state.timing;
-            if (
-                !self.state.released &&
-                sample.releaseAtTick !== null &&
-                battle.tick >= sample.releaseAtTick
-            ) {
-                sample = timing.release(sample, self.startedAtTick, battle.tick);
-                battle = actions.setExecutionState(battle, execution, {
-                    released: true,
-                    timing: sample,
-                });
-                const permission = actions.dispatchBeforeRelease(battle, execution);
-                battle = permission.state;
-
-                const current = action.get(battle);
-                if (
-                    host.get(battle)?.lifecycle !== "ACTIVE" ||
-                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                    current === undefined
-                ) {
-                    return battle;
-                }
-                if (permission.value.type === "INTERRUPT") {
-                    const { cooldown } = current;
-                    battle = actions.setCooldown(battle, action, {
-                        ...cooldown,
-                        readyAtTick: Math.max(
-                            cooldown.readyAtTick,
-                            battle.tick + permission.value.recoveryTicks,
-                        ),
-                    });
-
-                    return actions.cancel(battle, execution, "INTERRUPTED");
-                }
-
-                battle = appendEvents(battle, [
-                    { type: "ACTION_RELEASED", sourceUnitId: action.host.id, tick: battle.tick },
-                ]);
-                battle = actions.dispatchReleased(battle, execution);
-
-                const released = action.get(battle);
-                if (
-                    host.get(battle)?.lifecycle !== "ACTIVE" ||
-                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                    released === undefined
-                ) {
-                    return battle;
-                }
-
-                const { energy } = released.state;
-                battle = actions.setState(battle, action, { energy: energy + 1 });
-            }
-
-            return sample.finishAtTick !== null && battle.tick >= sample.finishAtTick
-                ? actions.finish(battle, execution)
-                : battle;
-        },
-    };
+function createTargets(talent: Parameters["talent"]) {
+    return talent === null
+        ? (battle: BattleState, unit: Indigo) => candidates(battle, unit, unit.range.tiles)
+        : (battle: BattleState, unit: Indigo) =>
+              candidates(battle, unit, unit.range.tiles).filter(
+                  (target) => !bound(battle, ref(target)),
+              );
 }
 
 const normalBolt = attackBolt("projectile_chr_indigo", 20);
@@ -143,23 +48,42 @@ const labyrinthBolt = attackBolt("projectile_chr_indigo_s2", 20);
 const skillBolts = { LIGHTHOUSE: lighthouseBolt, LABYRINTH: labyrinthBolt };
 
 export function create(parameters: Parameters) {
-    const charge = chargeAction(parameters);
+    const targets = createTargets(parameters.talent);
+    const charge = chargeAction<Indigo>(
+        "indigo/charge",
+        parameters.maxEnergy,
+        (battle, unit) => targets(battle, unit).some(() => true),
+        (unit) => attackTiming(unit.skill.activation !== null, true),
+    );
+    const talent = parameters.talent;
+    const control =
+        talent === null
+            ? null
+            : { effect: bind, durationTicks: talent.durationTicks, chance: talent.chance };
+    const skill = parameters.skill;
+    const normal = { launch: normalBolt, multiplier: 1, control };
+    const active = {
+        launch: skillBolts[skill.type],
+        multiplier: skill.type === "LIGHTHOUSE" ? skill.attackScale : 1,
+        control:
+            control !== null && skill.type === "LABYRINTH"
+                ? { ...control, chance: control.chance * skill.chanceScale }
+                : control,
+    };
+
     const attack = createAttack<Indigo>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
-        timing: (battle, host) => attackTiming(host.get(battle)?.skill.activation != null, false),
+        timing: (battle, host) => attackTiming(host.get(battle)!.skill.activation !== null, false),
         onStart: faceTarget,
         select(battle, host) {
-            const unit = host.get(battle);
+            const unit = host.get(battle)!;
 
             return {
                 state: battle,
-                value:
-                    unit === undefined
-                        ? []
-                        : topK(targets(battle, unit, parameters), 1, hatred(battle)).map(ref),
+                value: topK(targets(battle, unit), 1, hatred(battle)).map(ref),
             };
         },
         output(battle, host, self) {
@@ -172,19 +96,8 @@ export function create(parameters: Parameters) {
 
             const stored = unit.action.actions.get(charge)!;
             const { energy } = stored.state;
-            const skill = unit.skill.activation === null ? null : parameters.skill;
-            const multiplier = skill?.type === "LIGHTHOUSE" ? skill.attackScale : 1;
-            const launch = skill === null ? normalBolt : skillBolts[skill.type];
-            const talent = parameters.talent;
-            const control =
-                talent === null
-                    ? null
-                    : {
-                          effect: bind,
-                          durationTicks: talent.durationTicks,
-                          chance:
-                              talent.chance * (skill?.type === "LABYRINTH" ? skill.chanceScale : 1),
-                      };
+            const { launch, multiplier, control } =
+                unit.skill.activation === null ? normal : active;
             battle = actions.setState(battle, ref(stored), { energy: 0 });
 
             for (let i = 0; i <= energy; i++) {
