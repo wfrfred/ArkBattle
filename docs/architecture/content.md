@@ -30,19 +30,27 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### 单位内容的归属
 
-`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。干员按 `content/operators/{profession}/{subprofession}/{unit}/` 组织，职业及子职业目录使用 [Classification](capability.md#classification) 当前标识的小写形式，多词用连字符分隔（lower kebab-case）。已接入的干员为[玫兰莎](../../src/content/operators/guard/dreadnought/melantha)、[泥岩](../../src/content/operators/defender/juggernaut/mudrock)、[艾雅法拉](../../src/content/operators/caster/core-caster/eyjafjalla)、[艾丝黛尔](../../src/content/operators/guard/centurion/estelle)、[慕斯](../../src/content/operators/guard/arts-fighter/mousse)、[角峰](../../src/content/operators/defender/protector/matterhorn)、[深靛](../../src/content/operators/caster/mystic-caster/indigo)、[卡达](../../src/content/operators/caster/mech-accord-caster/click)、[杰克](../../src/content/operators/guard/fighter/jackie)、[霜叶](../../src/content/operators/guard/lord/frostleaf)、[褐果](../../src/content/operators/medic/wandering-medic/chestnut)、[地灵](../../src/content/operators/supporter/decel-binder/earthspirit)、[泡泡](../../src/content/operators/defender/protector/bubble)、[砾](../../src/content/operators/specialist/executor/gravel)、[云迹](../../src/content/operators/specialist/skyranger/cloudtrail)、[蛇屠箱](../../src/content/operators/defender/protector/cuora)、[波登可](../../src/content/operators/supporter/decel-binder/podenco)、[宴](../../src/content/operators/guard/soloblade/utage)、[伊桑](../../src/content/operators/specialist/ambusher/ethan)和[罗比菈塔](../../src/content/operators/supporter/artificer/roberta)。对应的具名干员测试在 `test/content/operators/` 下保持相同职业和子职业层次，例如 `guard/dreadnought/melantha.test.js` 和 `defender/juggernaut/mudrock.test.js`。以干员的基础职业及子职业作为目录归属，额外职业不改变目录，也不因此自动获得行为。
+`content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。干员按 `content/operators/{profession}/{subprofession}/{unit}/` 组织，职业及子职业目录使用 [Classification](capability.md#classification) 当前标识的小写形式，多词用连字符分隔（lower kebab-case）。已接入的干员为[玫兰莎](../../src/content/operators/guard/dreadnought/melantha)、[泥岩](../../src/content/operators/defender/juggernaut/mudrock)、[艾雅法拉](../../src/content/operators/caster/core-caster/eyjafjalla)、[艾丝黛尔](../../src/content/operators/guard/centurion/estelle)、[慕斯](../../src/content/operators/guard/arts-fighter/mousse)、[角峰](../../src/content/operators/defender/protector/matterhorn)、[深靛](../../src/content/operators/caster/mystic-caster/indigo)、[卡达](../../src/content/operators/caster/mech-accord-caster/click)、[杰克](../../src/content/operators/guard/fighter/jackie)、[霜叶](../../src/content/operators/guard/lord/frostleaf)、[褐果](../../src/content/operators/medic/wandering-medic/chestnut)、[地灵](../../src/content/operators/supporter/decel-binder/earthspirit)、[泡泡](../../src/content/operators/defender/protector/bubble)、[砾](../../src/content/operators/specialist/executor/gravel)、[云迹](../../src/content/operators/specialist/skyranger/cloudtrail)、[蛇屠箱](../../src/content/operators/defender/protector/cuora)、[波登可](../../src/content/operators/supporter/decel-binder/podenco)、[宴](../../src/content/operators/guard/soloblade/utage)、[伊桑](../../src/content/operators/specialist/ambusher/ethan)、[罗比菈塔](../../src/content/operators/supporter/artificer/roberta)、[幽灵鲨](../../src/content/operators/guard/centurion/specter)、[野鬃](../../src/content/operators/vanguard/charger/wild-mane)、[灰喉](../../src/content/operators/sniper/marksman/greythroat)、[摆渡人](../../src/content/operators/guard/centurion/varkis)、[夏栎](../../src/content/operators/supporter/abjurer/quercus)、[拜松](../../src/content/operators/defender/protector/bison)、[烈夏](../../src/content/operators/guard/lord/leto)和[陨星](../../src/content/operators/sniper/artilleryman/meteorite)。对应的具名干员测试在 `test/content/operators/` 下保持相同职业和子职业层次，例如 `guard/dreadnought/melantha.test.js` 和 `defender/juggernaut/mudrock.test.js`。以干员的基础职业及子职业作为目录归属，额外职业不改变目录，也不因此自动获得行为。
 
 包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 
-共享程序根据已经确认的机制共性和实际适用范围组织：子职业内共享放在子职业目录，职业内共享放在职业目录，类别内共享放在类别根目录，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。具体内容显式选用适用的共享程序，不要求统一继承模板，也不强制每个子职业设立 `trait.ts`。不为未接入内容预建空目录，不强求不同类别具有对称的文件结构。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。
+共享程序根据已经确认的机制共性和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`。既有类别类型和公共入口保留其接口路径；战斗标准机制仍由对应 Core 领域负责。具体内容显式选用适用的共享程序，不要求统一继承模板，也不强制每个子职业设立 `trait.ts`。不为未接入内容预建空目录，不强求不同类别具有对称的文件结构。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。
 
-具体单位按实际职责拆分文件，不要求每个单位具备完整的一套文件；单位目录内可用 `common.ts` 组织该单位内部的复用程序。小型单位或召唤物可用单文件实现；独立 Card Definition 与 Unit Definition 的职责仍须区分。
+具体单位遵循以下装配原则：
+
+- **Unit 装配**：`unit.ts` 声明宿主类型并组合 Capability、Hook 和行为 Definition；复杂业务程序放在所属行为模块，简短固定配置可直接保留。
+- **构造期分派**：所选技能、模组阶段和天赋解锁等静态差异在构造时确定工厂、Hook 和 Effect。仅数值不同的行为复用参数化工厂，不在运行时重新分派静态配置。
+- **行为内聚**：行为的启动、推进、结束、清理与私有状态由同一职责维护；攻击形态变化优先以独立 Action 或明确的执行配置表达，不靠不同技能互相探测内部状态协调。
+- **必要的动态判断**：信任类型与回调契约保证的不变量，外部配置在入口校验；完整操作可能重入后重读必要的实时事实，按实际续执行资格判断。既不重复防御，也不用非空断言掩盖失效资格。
+
+新增内容先核对同子职业已有实现，收敛实际相同的语义，保留真实差异；共享行为由共同模块负责，不复制后再分别维护。按职责而非行数或形式对称拆分文件，Unit 内共享程序可用 `common.ts`；小型单位可单文件实现。独立 Card Definition 与 Unit Definition 的职责仍须区分。
 
 | 文件 | 职责 |
 | --- | --- |
 | `unit.ts` | 声明具体 Unit 类型，组合 Capability 配置和完整 Definition。Core 根据这些配置装配实例。 |
 | `action.ts` | 定义普攻和特殊行动的目标、时序与输出程序。技能期间带独立执行和冷却的行动也写在这里。 |
 | `skill.ts` | 定义 Skill、Activation 程序及该技能专属的 SP 规则。 |
+| `talent.ts` | 装配天赋、模组相关 Hook 及专属行为。 |
 | `effect.ts` | 定义该单位专属的 Effect。 |
 | `parameters.ts` | 读取原始资料和本次配置，校验所选内容，解析各工厂所需的具名参数。 |
 | `card.ts` | 使用同一干员的 Parameters 独立组装 Card Definition，明确部署格资格。 |

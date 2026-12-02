@@ -16,7 +16,7 @@
 
 在 `docs/content/` 按 `src/content/` 镜像具体内容目录，末级目录对应一篇 Markdown。例如 `src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。具体内容的接入与机制修改同步维护该备忘。
 
-每篇建议 20～40 行，机制简单时可以更短，采用三个小节。
+每篇建议 20～40 行，机制简单时可以更短。统一使用以下三个二级标题（没有额外取舍时简短说明，不为凑篇幅补造结论）：
 
 - **支持范围**：已实现的技能、模组 ID、配置边界及明确不支持的内容；草稿注明状态。
 - **关键机制与依据**：只记录阅读实现时容易产生疑问的已核实事实，每条给出最短可追溯出处，例如原表键、模板名、PRTS 或既有研究链接。
