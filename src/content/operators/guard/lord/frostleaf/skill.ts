@@ -2,13 +2,11 @@ import * as modifier from "../../../../../core/common/modifier.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
-import { accepts, type createAttack } from "./action.js";
 import type { Parameters } from "./parameters.js";
 import type { Frostleaf } from "./unit.js";
 
 export function createSkill(
-    skill: Parameters["skill"],
-    attack: ReturnType<typeof createAttack>,
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
 ): skills.Definition<object, object, Frostleaf> {
     const base = {
         id: skill.id,
@@ -21,16 +19,6 @@ export function createSkill(
         requirement: skill.cost,
         ignoreRestrictions: [],
     };
-    if (skill.type === "S1") {
-        return {
-            ...base,
-            activation: {
-                ...activation,
-                initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
-                accepts: (state, host) => accepts(state, host, attack),
-            },
-        };
-    }
 
     return {
         ...base,

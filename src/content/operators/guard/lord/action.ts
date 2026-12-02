@@ -10,25 +10,36 @@ import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
 import { blockedMeleeCandidates } from "../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
+function rangedCandidates(battle: BattleState, unit: Operator) {
+    const direction = unit.occupancy.direction;
+
+    return rangeDamageCandidates(battle, unit, {
+        origin: unit.position,
+        range: direction === null ? [] : fromTiles(unit.range.tiles, direction),
+        layers: ["GROUND", "AIR"],
+        categories: ["DEFAULT"],
+    });
+}
+
+export function hasTarget(battle: BattleState, unit: Operator): boolean {
+    return (
+        blockedMeleeCandidates(battle, unit).some(() => true) ||
+        rangedCandidates(battle, unit).some(() => true)
+    );
+}
+
 export function selectTargets(battle: BattleState, unit: Operator, count: number) {
     const blocked = blockedMeleeCandidates(battle, unit).take(count).toArray();
     if (blocked.length === count) {
         return blocked.map(ref);
     }
 
-    const direction = unit.occupancy.direction;
-    const candidates = rangeDamageCandidates(battle, unit, {
-        origin: unit.position,
-        range: direction === null ? [] : fromTiles(unit.range.tiles, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
     const selected = new Set<Ref<Unit>>(blocked.map(ref));
 
     return [
         ...blocked.map(ref),
         ...topK(
-            candidates.filter((candidate) => !selected.has(ref(candidate))),
+            rangedCandidates(battle, unit).filter((candidate) => !selected.has(ref(candidate))),
             count - blocked.length,
             hatred(battle),
         ).map(ref),

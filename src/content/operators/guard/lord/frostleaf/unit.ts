@@ -3,7 +3,6 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "./action.js";
-import { createSkill } from "./skill.js";
 import { artsDamage } from "./module.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
@@ -12,8 +11,8 @@ export type Frostleaf = Operator &
     skills.SkillCapability<Frostleaf>;
 
 export function create(parameters: Parameters): Frostleaf["definition"] {
-    const { attributes, baseAttackTimeDelta, skill, artsScale } = parameters;
-    const attack = createAttack(parameters);
+    const { attributes, baseAttackTimeDelta, artsScale } = parameters;
+    const { action: attack, skill } = createAttack(parameters);
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
@@ -24,7 +23,7 @@ export function create(parameters: Parameters): Frostleaf["definition"] {
             ),
             definitions: [attack],
         },
-        skill: { definition: createSkill(skill, attack) },
+        skill: { definition: skill },
         hooks: artsDamage(artsScale),
     } satisfies Frostleaf["definition"];
 }

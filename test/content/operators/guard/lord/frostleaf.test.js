@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/guard/lord/frostleaf/unit.js";
 import { resolve } from "../../../../../dist/content/operators/guard/lord/frostleaf/parameters.js";
-import { step } from "../../../../../dist/core/battle/index.js";
+import { isContentEvent, step } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import * as control from "../../../../../dist/core/effects/control.js";
@@ -89,6 +90,24 @@ test("Frostleaf S1 waits for a swing, ignores ranged falloff, and applies its sl
     assert.equal(enemy.ref.get(state).vitality.health.hp, 9010);
     assert.equal(speed(state, enemy.ref), 0.5);
     state = until(state, current => speed(current, enemy.ref) === 1);
+});
+
+test("Frostleaf's S1 activates before attack-start and uses the skill projectile even for a blocked target", () => {
+    const host = setup();
+    const enemy = spawnEnemy(host.state, [2.5, 1], { blockable: true });
+    let state = skill.modify(block(enemy.state), host.ref, 3, false).state;
+    state = step(state, []);
+    const activation = state.events.findIndex(event => event.type === "SKILL_ACTIVATED");
+    const attack = state.events.findIndex(event => isContentEvent(event, attackStarted));
+    assert.ok(activation >= 0 && attack > activation);
+    assert.equal(state.events[attack].payload.targetUnitId, enemy.ref.id);
+    const startedAtTick = state.tick;
+    state = until(state, current => projectile.all(current).some(p => p.definition.id === "projectile_frostl_s1"));
+    assert.equal(state.tick, startedAtTick + 16);
+    assert.equal(enemy.ref.get(state).vitality.health.hp, 10000);
+    state = hit(state);
+    assert.equal(enemy.ref.get(state).vitality.health.hp, 9010);
+    assert.equal(speed(state, enemy.ref), 0.5);
 });
 
 test("Frostleaf S2's guaranteed slow persists when bind misses and her module adds damage before the physical hit", () => {
