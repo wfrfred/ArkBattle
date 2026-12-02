@@ -1,3 +1,4 @@
+import type { Ref } from "../../../../../core/common/ref.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import {
@@ -87,8 +88,40 @@ function fadingBarrier(
     };
 }
 
+function timedEffect<S extends object>(
+    effect: Definition<S, Unit & vitality.Vitality>,
+    durationTicks: number,
+) {
+    return (state: BattleState, host: Ref<Gravel>): BattleState =>
+        install(state, host, effect, {
+            source: host,
+            scopes: [],
+            expiration: {
+                type: "DURATION",
+                duration: durationTicks,
+                remaining: durationTicks,
+                rate: 1,
+            },
+            enabled: true,
+        }).state;
+}
+
 export function createSkill(skill: Parameters["skill"]): SkillDefinition<object, object, Gravel> {
     const { id, durationTicks, effect } = skill;
+
+    const apply: NonNullable<SkillDefinition<object, object, Gravel>["activation"]>["onStart"] =
+        effect.type === "DEFENSE"
+            ? timedEffect(fadingDefense(effect.ratio, durationTicks), durationTicks)
+            : (state, host) => {
+                  const self = host.get(state)!;
+                  const amount =
+                      vitality.resolveMaxHp(self.definition.vitality, self.vitality) * effect.ratio;
+
+                  return timedEffect(fadingBarrier(amount, durationTicks), durationTicks)(
+                      state,
+                      host,
+                  );
+              };
 
     return {
         id,
@@ -101,29 +134,7 @@ export function createSkill(skill: Parameters["skill"]): SkillDefinition<object,
             ignoreRestrictions: [],
             // The deployment cast creates an independently timed buff once.
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
-            onStart(state, host) {
-                const self = host.get(state)!;
-                const initial = {
-                    source: host,
-                    scopes: [],
-                    expiration: {
-                        type: "DURATION" as const,
-                        duration: durationTicks,
-                        remaining: durationTicks,
-                        rate: 1,
-                    },
-                    enabled: true,
-                };
-                if (effect.type === "DEFENSE") {
-                    return install(state, host, fadingDefense(effect.ratio, durationTicks), initial)
-                        .state;
-                }
-
-                const amount =
-                    vitality.resolveMaxHp(self.definition.vitality, self.vitality) * effect.ratio;
-
-                return install(state, host, fadingBarrier(amount, durationTicks), initial).state;
-            },
+            onStart: apply,
         },
     };
 }
