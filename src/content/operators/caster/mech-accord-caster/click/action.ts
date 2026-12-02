@@ -13,12 +13,11 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import { attackBolt, candidates, strike, type Control } from "../../attack.js";
+import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
 
-interface Drone {
-    readonly lastTarget: Ref<Unit> | null;
-    readonly stacks: number;
+interface Drone extends DroneStacks {
     readonly remote: Ref<projectiles.Projectile<Lock>> | null;
 }
 
@@ -35,25 +34,6 @@ const enhancedBody = attackBolt("projectile_chr_cammou_s1", 10);
 const remoteBody = attackBolt("projectile_chr_cammou_s2", 10);
 const droneBolt = attackBolt("projectile_chr_cammou_funnel", 10);
 const enhancedDrone = attackBolt("projectile_chr_cammou_funnel_s1", 10);
-
-function advanceDrone(
-    battle: BattleState,
-    action: Ref<actions.Action<Drone>>,
-    target: Ref<Unit>,
-    parameters: Parameters,
-) {
-    const { state } = action.get(battle)!;
-    const stacks =
-        state.lastTarget === target ? Math.min(parameters.maxStacks, state.stacks + 1) : 0;
-
-    return {
-        state: actions.setState(battle, action, { ...state, lastTarget: target, stacks }),
-        value: Math.min(
-            parameters.maxScale,
-            parameters.initialScale + parameters.scalePerStack * stacks,
-        ),
-    };
-}
 
 function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
     const receiver = target.get(battle);
@@ -106,13 +86,120 @@ function remoteDrone(parameters: Parameters, control: Control) {
     } satisfies projectiles.Definition<Lock>;
 }
 
+function paired(parameters: Parameters, enhanced: boolean) {
+    const skillBody = enhanced ? enhancedBody : body;
+    const skillDrone = enhanced ? enhancedDrone : droneBolt;
+
+    return (
+        battle: BattleState,
+        unit: Click,
+        target: Ref<Unit>,
+        active: boolean,
+        action: Ref<actions.Action<Drone>>,
+    ) => {
+        battle = (active ? skillBody : body)(battle, unit, target, 1, null);
+        const advanced = advanceDrone(battle, action, target, parameters);
+
+        return (active ? skillDrone : droneBolt)(
+            advanced.state,
+            unit,
+            target,
+            advanced.value,
+            null,
+        );
+    };
+}
+function synchronized(
+    parameters: Parameters,
+    skill: Extract<Parameters["skill"], { type: "SYNCHRONIZED_ATTACK" }>,
+) {
+    const control = { effect: stun, chance: skill.stunChance, durationTicks: skill.stunTicks };
+    const remote = remoteDrone(parameters, control);
+    const fire = paired(parameters, false);
+
+    return (
+        battle: BattleState,
+        unit: Click,
+        target: Ref<Unit>,
+        action: Ref<actions.Action<Drone>>,
+    ) => {
+        const host = ref(unit);
+        const active = unit.skill.activation;
+        if (active === null) {
+            return fire(battle, unit, target, false, action);
+        }
+
+        battle = remoteBody(battle, unit, target, 1, control);
+        const currentHost = host.get(battle);
+        if (
+            currentHost?.lifecycle !== "ACTIVE" ||
+            ref(active).get(battle)?.lifecycle !== "ACTIVE"
+        ) {
+            return battle;
+        }
+
+        const previous = action.get(battle)?.state.remote?.get(battle);
+        if (previous !== undefined) {
+            if (lockedTarget(battle, currentHost, previous.state.target) !== undefined) {
+                return battle;
+            }
+
+            battle = projectiles.remove(battle, ref(previous), "EXPLICIT");
+        }
+
+        const current = action.get(battle);
+        const source = host.get(battle);
+        const targetUnit = source === undefined ? undefined : lockedTarget(battle, source, target);
+        if (
+            current === undefined ||
+            source?.lifecycle !== "ACTIVE" ||
+            ref(active).get(battle)?.lifecycle !== "ACTIVE" ||
+            targetUnit === undefined
+        ) {
+            return battle;
+        }
+
+        const initialized = projectiles.initialize<Lock, object, typeof remote>(battle, {
+            definition: remote,
+            side: source.definition.classification.side,
+            position: targetUnit.position,
+            state: {
+                host,
+                target,
+                activation: ref(active),
+                action,
+                nextAttackTick: battle.tick,
+            },
+        });
+        battle = actions.setState(initialized.state, action, {
+            ...current.state,
+            remote: ref(initialized.value),
+        });
+
+        return projectiles.add(battle, initialized.value);
+    };
+}
 export function create(parameters: Parameters) {
     const { skill } = parameters;
-    const control =
+    const normal = paired(parameters, true);
+    const fire =
         skill.type === "SYNCHRONIZED_ATTACK"
-            ? { effect: stun, chance: skill.stunChance, durationTicks: skill.stunTicks }
-            : null;
-    const remote = control === null ? null : remoteDrone(parameters, control);
+            ? synchronized(parameters, skill)
+            : (
+                  battle: BattleState,
+                  unit: Click,
+                  target: Ref<Unit>,
+                  action: Ref<actions.Action<Drone>>,
+              ) => normal(battle, unit, target, unit.skill.activation !== null, action);
+    const timing = {
+        type: "ATTACK_SPEED",
+        beginTicks: 0,
+        durationTicks: 45,
+        releaseTicks: 17,
+        minScale: 0.1,
+        maxScale: 1,
+    } as const;
+    const activeTiming = { ...timing, durationTicks: 34, releaseTicks: 15 };
 
     return createWithState<Drone, object, Click>({
         id: "normal-attack",
@@ -124,24 +211,14 @@ export function create(parameters: Parameters) {
             value: { lastTarget: null, stacks: 0, remote: null },
         }),
         prepare: (battle) => ({ state: battle, value: {} }),
-        timing(battle, host) {
-            const active = host.get(battle)?.skill.activation != null && remote !== null;
-
-            return {
-                type: "ATTACK_SPEED",
-                beginTicks: 0,
-                durationTicks: active ? 34 : 45,
-                releaseTicks: active ? 15 : 17,
-                minScale: 0.1,
-                maxScale: 1,
-            };
-        },
+        timing:
+            skill.type === "SYNCHRONIZED_ATTACK"
+                ? (battle, host) =>
+                      host.get(battle)!.skill.activation !== null ? activeTiming : timing
+                : timing,
         onStart: faceTarget,
         select(battle, host) {
-            const unit = host.get(battle);
-            if (unit === undefined) {
-                return { state: battle, value: [] };
-            }
+            const unit = host.get(battle)!;
 
             return {
                 state: battle,
@@ -156,61 +233,30 @@ export function create(parameters: Parameters) {
                 return battle;
             }
 
-            const active = unit.skill.activation;
-            if (active !== null && remote !== null) {
-                battle = remoteBody(battle, unit, target, 1, control);
-                const previous = action.get(battle)?.state.remote?.get(battle);
-                if (previous !== undefined) {
-                    if (lockedTarget(battle, unit, previous.state.target) !== undefined) {
-                        return battle;
-                    }
-
-                    battle = projectiles.remove(battle, ref(previous), "EXPLICIT");
-                }
-
-                const current = action.get(battle);
-                const source = host.get(battle);
-                const targetUnit =
-                    source === undefined ? undefined : lockedTarget(battle, source, target);
-                if (
-                    current === undefined ||
-                    source?.lifecycle !== "ACTIVE" ||
-                    ref(active).get(battle)?.lifecycle !== "ACTIVE" ||
-                    targetUnit === undefined
-                ) {
-                    return battle;
-                }
-
-                const initialized = projectiles.initialize<Lock, object, typeof remote>(battle, {
-                    definition: remote,
-                    side: source.definition.classification.side,
-                    position: targetUnit.position,
-                    state: {
-                        host,
-                        target,
-                        activation: ref(active),
-                        action,
-                        nextAttackTick: battle.tick,
-                    },
-                });
-                battle = actions.setState(initialized.state, action, {
-                    ...current.state,
-                    remote: ref(initialized.value),
-                });
-
-                return projectiles.add(battle, initialized.value);
-            }
-
-            battle = (active === null ? body : enhancedBody)(battle, unit, target, 1, null);
-            const advanced = advanceDrone(battle, action, target, parameters);
-
-            return (active === null ? droneBolt : enhancedDrone)(
-                advanced.state,
-                unit,
-                target,
-                advanced.value,
-                null,
-            );
+            return fire(battle, unit, target, action);
         },
     });
+}
+
+export function removeRemote(
+    battle: BattleState,
+    host: Ref<Click>,
+    normal: ReturnType<typeof create>,
+) {
+    const drone = host.get(battle)!.action.actions.get(normal)!.state.remote;
+
+    return drone?.get(battle) === undefined
+        ? battle
+        : projectiles.remove(battle, drone, "EXPLICIT");
+}
+
+export function reset(battle: BattleState, host: Ref<Click>, normal: ReturnType<typeof create>) {
+    const previous = host.get(battle)!.action.actions.get(normal)!;
+    if (previous.execution !== null) {
+        battle = actions.cancel(battle, ref(previous.execution), "INTERRUPTED");
+    }
+
+    const current = ref(previous).get(battle);
+
+    return current === undefined ? battle : actions.clearCooldown(battle, ref(current));
 }
