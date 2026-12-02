@@ -19,12 +19,12 @@ export function create(
         applyWay: "NONE",
         timing: { type: "FIXED", windupTicks: 14, recoveryTicks: 14 },
         select(battle, host) {
-            const self = host.get(battle);
+            const self = host.get(battle)!;
 
             return {
                 state: battle,
                 value:
-                    self?.skill.activation?.lifecycle === "ACTIVE"
+                    self.skill.activation?.lifecycle === "ACTIVE"
                         ? healing.targets(battle, self, parameters.range, true)
                         : [],
             };
@@ -32,9 +32,9 @@ export function create(
         onStart: faceTarget,
         output(battle, host, cast) {
             const target = cast.state.targets[0].get(battle);
-            const source = host.get(battle);
+            const source = host.get(battle)!;
 
-            return source && target?.lifecycle === "ACTIVE" && hasVitality(target)
+            return target?.lifecycle === "ACTIVE" && hasVitality(target)
                 ? healing.receive(battle, host, ref(target), {
                       attack: resolveAttack(battle, source),
                       ratio: parameters.ratio,
