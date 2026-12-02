@@ -4,7 +4,6 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "./action.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
 import * as talent from "./talent.js";
 import * as shield from "./shield.js";
 
@@ -12,7 +11,7 @@ export type Varkis = Operator & ActionCapability<Varkis> & SkillCapability<Varki
 
 export function create(parameters: Parameters): Varkis["definition"] {
     const { attributes } = parameters;
-    const attack = createAttack(parameters);
+    const { action: attack, skill } = createAttack(parameters);
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "CENTURION" }, parameters),
@@ -20,7 +19,7 @@ export function create(parameters: Parameters): Varkis["definition"] {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [attack],
         },
-        skill: { definition: createSkill(parameters.skill, attack) },
+        skill: { definition: skill },
         hooks: talent.createHooks(parameters).merge(shield.createHooks(parameters.skill)),
     };
 }

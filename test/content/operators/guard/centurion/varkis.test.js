@@ -100,16 +100,45 @@ test("Varkis S1 executes three individual attacks against each bound target with
     assert.equal(host.ref.get(state).skill.sp.value, 0);
 });
 
-test("Varkis S1 attack-start event identifies the final hatred-priority primary target", () => {
+test("Varkis S1 binds its own hatred-priority targets before attack-start, unlike ordinary enumeration order", () => {
     const host = setup();
-    const first = enemy(host.state, [3, 1]);
-    const second = enemy(first.state, [3.1, 1], 1);
-    let state = skill.modify(second.state, host.ref, 4, false).state;
+    const first = enemy(host.state, [3, 1], -1);
+    const second = enemy(first.state, [3.1, 1]);
+    const third = enemy(second.state, [3.2, 1], 1);
+    const fourth = enemy(third.state, [3.3, 1], 2);
+
+    const ordinary = step(fourth.state, []);
+    assert.deepEqual(
+        host.ref.get(ordinary).action.actions.get("normal-attack").execution.state.targets,
+        [first.ref, second.ref, third.ref],
+    );
+
+    let state = skill.modify(fourth.state, host.ref, 4, false).state;
     state = step(state, []);
-    const start = state.events.find(event => isContentEvent(event, attackStarted));
-    assert.equal(start.payload.targetUnitId, second.ref.id);
+    const activation = state.events.findIndex(event => event.type === "SKILL_ACTIVATED");
+    const start = state.events.findIndex(event => isContentEvent(event, attackStarted));
+    assert.ok(activation >= 0 && start > activation);
+    assert.equal(state.events[start].payload.targetUnitId, fourth.ref.id);
     const execution = host.ref.get(state).action.actions.get("normal-attack").execution;
-    assert.equal(execution.state.targets[0], second.ref);
+    assert.deepEqual(execution.state.targets, [fourth.ref, third.ref, second.ref]);
+
+    const hits = [];
+    const releaseTicks = [];
+    for (let i = 0; i < 20; i++) {
+        state = step(state, []);
+        hits.push(...state.events.filter(event => event.type === "DAMAGE"));
+        const released = state.events.find(event => event.type === "ACTION_RELEASED");
+        if (released !== undefined) {
+            releaseTicks.push(released.tick - execution.startedAtTick);
+        }
+    }
+    assert.deepEqual(hits.map(event => event.targetUnitId), [
+        fourth.ref.id, third.ref.id, second.ref.id,
+        fourth.ref.id, third.ref.id, second.ref.id,
+        fourth.ref.id, third.ref.id, second.ref.id,
+    ]);
+    assert.deepEqual(releaseTicks, [14, 15, 16]);
+    assert.equal(first.ref.get(state).vitality.health.hp, 10000);
 });
 
 test("Varkis's interrupted three-hit S1 stops pending hits and releases the activation", () => {

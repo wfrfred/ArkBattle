@@ -1,18 +1,13 @@
+import type { Definition as ActionDefinition } from "../../../../../core/unit/capability/action/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Varkis } from "./unit.js";
-import { accepts, type createAttack } from "./action.js";
 
 export function createSkill(
-    skill: Parameters["skill"],
-    attack: ReturnType<typeof createAttack>,
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    attack: Pick<ActionDefinition, "id">,
 ): skills.Definition<object, object, Varkis> {
-    const duration: skills.ActivationDefinition<object, object, Varkis>["initialize"] =
-        skill.type === "S1"
-            ? () => ({ state: {}, duration: { type: "INFINITE" } })
-            : () => ({ state: {}, duration: { type: "TIME", durationTicks: skill.durationTicks } });
-
     return {
         id: skill.id,
         sp: skill.sp,
@@ -22,15 +17,12 @@ export function createSkill(
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],
-            initialize: duration,
-            ...(skill.type === "S1"
-                ? {
-                      accepts: (battle, host) => accepts(battle, host, attack),
-                  }
-                : {
-                      onStart: (battle, host) => resetAttack(battle, host, attack),
-                      onEnd: (battle, host) => resetAttack(battle, host, attack),
-                  }),
+            initialize: () => ({
+                state: {},
+                duration: { type: "TIME", durationTicks: skill.durationTicks },
+            }),
+            onStart: (battle, host) => resetAttack(battle, host, attack),
+            onEnd: (battle, host) => resetAttack(battle, host, attack),
         },
     };
 }
