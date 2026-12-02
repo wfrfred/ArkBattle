@@ -52,6 +52,7 @@ test("Wild Mane resolves both skills, E1/E2 talent, and all X levels", () => {
 test("Wild Mane S1 takes effect on each deployment and expires", () => {
     const { state: initial, ref: host, p } = setup({ skillIndex: 0 });
     assert.equal(actions.resolveSpeed(host.get(initial)), 235);
+    assert.equal(host.get(initial).action.actions.get("charge-attack"), undefined);
     const state = skills.advance({ ...initial, tick: p.skill.durationTicks }, host);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     assert.equal(host.get(state).skill.activation, null);

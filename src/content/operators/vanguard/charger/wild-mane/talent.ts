@@ -2,7 +2,8 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/index.js";
-import { ref, type Unit } from "../../../../../core/unit/index.js";
+import { Hooks } from "../../../../../core/hook.js";
+import { entered, ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
 const id = "wild-mane/forward";
@@ -25,15 +26,11 @@ function isGuard(card: cards.Card): boolean {
     );
 }
 
-export function reduceGuardCosts(
+function reduceGuardCosts(
     battle: BattleState,
     self: Unit,
-    talent: Parameters["talent"],
+    talent: NonNullable<Parameters["talent"]>,
 ): BattleState {
-    if (talent === null) {
-        return battle;
-    }
-
     const sourceCard = cardForUnit(battle, ref(self));
     if (
         !talent.repeat &&
@@ -66,10 +63,8 @@ export function reduceGuardCosts(
             id,
             priority: 0,
             invoke(state, request, input) {
-                const current = request.card.get(state);
-                if (current !== undefined) {
-                    state = replace(state, cards.dp.removeCostContribution(current, id));
-                }
+                const current = request.card.get(state)!;
+                state = replace(state, cards.dp.removeCostContribution(current, id));
 
                 return {
                     state: cards.removeHook(state, request.card, cards.beforeDeploy, id),
@@ -80,4 +75,17 @@ export function reduceGuardCosts(
     }
 
     return battle;
+}
+
+export function hooks(talent: Parameters["talent"]): Hooks {
+    return talent === null
+        ? Hooks.empty()
+        : Hooks.empty().set(entered, {
+              id,
+              priority: 0,
+              invoke: (state, self) => ({
+                  state: reduceGuardCosts(state, self, talent),
+                  value: undefined,
+              }),
+          });
 }
