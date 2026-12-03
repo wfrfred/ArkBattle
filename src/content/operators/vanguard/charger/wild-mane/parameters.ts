@@ -6,6 +6,7 @@ import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import type { RefundLimit } from "../trait.js";
 
 export const operatorId = "char_496_wildmn";
 
@@ -24,7 +25,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         null,
     ).find((candidate) => candidate.key === "1");
     const cooldown = talents.find((candidate) => candidate.key === "11");
-    const refund = talents.find((candidate) => candidate.key === "10");
+    const refundLimit: RefundLimit = module === null ? "BASE_COST" : "DEPLOYMENT_COST";
+    if (module !== null) {
+        const refund = talents.find((candidate) => candidate.key === "10");
+        if (refund === undefined || value(refund.blackboard, "withdraw_cost_recover_ratio") !== 1) {
+            throw new TypeError("unsupported Wild Mane module refund talent");
+        }
+    }
+
     const { id, level } = skill;
     const { cost, duration, blackboard, range: skillRange } = level;
     if (id !== "skchr_wildmn_1" && id !== "skchr_wildmn_2") {
@@ -42,10 +50,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags,
         range,
         killDp: value(trait, "cost"),
-        fullRefund:
-            module !== null &&
-            refund !== undefined &&
-            value(refund.blackboard, "withdraw_cost_recover_ratio") === 1,
+        refundLimit,
         talent:
             talent === undefined
                 ? null

@@ -17,7 +17,7 @@
 
 ## 具体干员参数问题
 
-- [ ] **野鬃返费政策**：[参数](../src/content/operators/vanguard/charger/wild-mane/parameters.ts) 将 `withdraw_cost_recover_ratio === 1` 当作 `fullRefund` 开关，但[冲锋手特性](../src/content/operators/vanguard/charger/trait.ts) 固定返费率 1，只切换 BASE_COST／DEPLOYMENT_COST 上限。已支持 X 模组明确选择上限；必要时拒绝不支持的费率，不把数值误当作政策类型。
+- [x] **野鬃返费政策**：冲锋手 trait 接受明确 refundLimit；野鬃按 X 模组选择 DEPLOYMENT_COST，否则 BASE_COST。X 的已选天赋须为数值返费率 1，错误／缺失字段拒绝，不静默降级。
 - [ ] **云迹模式范围**：[参数](../src/content/operators/specialist/skyranger/cloudtrail/parameters.ts) 使用 `level.range ?? range`；两个技能均有独立范围，缺失数据不应静默回退到普通范围。
 - [ ] **褐果 S2 时长单位**：[参数](../src/content/operators/medic/wandering-medic/chestnut/parameters.ts) 传入秒数，[技能](../src/content/operators/medic/wandering-medic/chestnut/skill.ts) 每次激活换算；在解析阶段统一转换为 ticks。
 - [x] **数值黑板入口一致性**：泥岩、玫兰莎、艾雅法拉复用共享数值读取；选中模块阶段必需的数值严格校验，合法未解锁／未选择情形保留缺省。

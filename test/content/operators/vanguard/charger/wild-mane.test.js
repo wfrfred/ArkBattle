@@ -39,14 +39,36 @@ test("Wild Mane resolves both skills, E1/E2 talent, and all X levels", () => {
     assert.throws(() => build({ elite: 0, level: 45, skillLevel: 4 }), /locked/);
     assert.equal(build({ elite: 1, level: 60, skillLevel: 7 }).talent.repeat, false);
     assert.equal(build().talent.maxStacks, 5);
+    assert.equal(build().refundLimit, "BASE_COST");
+    assert.deepEqual(create(build()).deployable.refund, { rate: 1, limit: "BASE_COST" });
     for (const [level, cooldown] of [[1, 80], [2, 70], [3, 65]]) {
         const p = build({ module: { ...moduleX, level } });
         assert.equal(p.attributes.redeployTime, cooldown);
         assert.equal(p.talent.maxStacks, 5);
         assert.equal(p.killDp, 2);
-        assert.equal(p.fullRefund, true);
+        assert.equal(p.refundLimit, "DEPLOYMENT_COST");
+        assert.deepEqual(create(p).deployable.refund, { rate: 1, limit: "DEPLOYMENT_COST" });
     }
     assert.throws(() => build({ module: moduleX, trust: 99 }), /trust/);
+});
+
+test("Wild Mane X rejects missing or malformed refund talents rather than falling back to base cost", () => {
+    for (const alter of [
+        stage => { stage.parts = stage.parts.filter(part =>
+            !part.addOrOverrideTalentDataBundle.candidates?.some(candidate => candidate.prefabKey === "10")); },
+        (_stage, refund) => { refund.blackboard[0].value = 0.5; },
+        (_stage, refund) => { refund.blackboard = []; },
+        (_stage, refund) => { refund.blackboard[0].valueStr = "1"; },
+    ]) {
+        const equipment = structuredClone(tables.battleEquipment[moduleX.id]);
+        const stage = equipment.phases[2];
+        const refund = stage.parts.flatMap(part => part.addOrOverrideTalentDataBundle.candidates ?? [])
+            .find(candidate => candidate.prefabKey === "10");
+        alter(stage, refund);
+        const source = { ...tables, battleEquipment: { ...tables.battleEquipment, [moduleX.id]: equipment } };
+        assert.throws(() => resolve({ ...profile, module: moduleX }, source),
+            /refund talent|withdraw_cost_recover_ratio/);
+    }
 });
 
 test("Wild Mane S1 takes effect on each deployment and expires", () => {

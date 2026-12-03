@@ -18,9 +18,11 @@ export function hooks(killDp: number): Hooks {
     });
 }
 
-export function deployable(fullRefund: boolean): Deployable["definition"]["deployable"] {
+export type RefundLimit = NonNullable<Deployable["definition"]["deployable"]["refund"]>["limit"];
+
+export function deployable(limit: RefundLimit): Deployable["definition"]["deployable"] {
     return {
         retreatRestrictions: [],
-        refund: { rate: 1, limit: fullRefund ? "DEPLOYMENT_COST" : "BASE_COST" },
+        refund: { rate: 1, limit },
     };
 }

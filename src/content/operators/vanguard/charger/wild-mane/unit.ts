@@ -13,11 +13,11 @@ import * as talent from "./talent.js";
 export type WildMane = Operator & Shifter & ActionCapability<WildMane> & SkillCapability<WildMane>;
 
 export function create(parameters: Parameters): WildMane["definition"] {
-    const { attributes, fullRefund, killDp } = parameters;
+    const { attributes, refundLimit, killDp } = parameters;
 
     return {
         ...baseUnit(operatorId, { profession: "VANGUARD", subProfession: "CHARGER" }, parameters),
-        deployable: trait.deployable(fullRefund),
+        deployable: trait.deployable(refundLimit),
         shifter: { baseForceLevel: { default: 0, min: null, max: null } },
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
