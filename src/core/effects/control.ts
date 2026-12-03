@@ -22,10 +22,8 @@ import {
     setSpeedContribution,
     removeSpeedContribution,
 } from "../unit/capability/action/attributes.js";
-import * as blocker from "../unit/capability/blocking/blocker/blocker.js";
 import { hasBlockable } from "../unit/capability/blocking/blockable/blockable.js";
 import * as locomotion from "../unit/capability/locomotion/capability.js";
-import * as facing from "../unit/capability/facing/capability.js";
 import { hasClassification } from "../unit/capability/classification/index.js";
 import * as vitality from "../unit/capability/vitality/index.js";
 
@@ -34,11 +32,11 @@ import type {
     ActivationRestriction,
     RecoveryRestriction,
 } from "../unit/capability/skill/restriction.js";
-import { cancelForUnit } from "../unit/capability/action/operations.js";
-import { compose, optional, type Change } from "../unit/change.js";
+import { compose, optional } from "../unit/change.js";
 import type { Unit } from "../unit/unit.js";
 import * as units from "../unit/query.js";
 import { isInvincible } from "./protection.js";
+import { controlRestrictions, interruptActions } from "./control/restrictions.js";
 
 export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -83,14 +81,14 @@ export const stun: Definition<object, Unit> = {
     initialize: () => ({}),
     onEnable(state, self) {
         const id = `@effect/${self.id}/stun`;
-        state = updateUnit(state, self.ref.host, restrictions(id, true));
+        state = updateUnit(state, self.ref.host, controlRestrictions(id, true, stunRestriction));
 
-        return interrupt(state, self.ref.host);
+        return interruptActions(state, self.ref.host);
     },
     onDisable(state, self) {
         const id = `@effect/${self.id}/stun`;
 
-        return updateUnit(state, self.ref.host, restrictions(id, false));
+        return updateUnit(state, self.ref.host, controlRestrictions(id, false, stunRestriction));
     },
 };
 
@@ -114,7 +112,7 @@ export const disarm: Definition<object, Unit> = {
             ),
         );
 
-        return interrupt(
+        return interruptActions(
             state,
             host,
             (battle, { self: current, definition }) =>
@@ -260,7 +258,7 @@ function createFrozen(id: string): Definition<object, Unit> {
                 state,
                 self.ref.host,
                 compose(
-                    restrictions(key, true, frozenRestriction),
+                    controlRestrictions(key, true, frozenRestriction),
                     optional(
                         hasEnemyVitality,
                         vitality.setContribution("resistance", {
@@ -272,7 +270,7 @@ function createFrozen(id: string): Definition<object, Unit> {
                 ),
             );
 
-            return interrupt(state, self.ref.host);
+            return interruptActions(state, self.ref.host);
         },
         onDisable(state, self) {
             const key = `@effect/${self.id}/frozen`;
@@ -281,7 +279,7 @@ function createFrozen(id: string): Definition<object, Unit> {
                 state,
                 self.ref.host,
                 compose(
-                    restrictions(key, false, frozenRestriction),
+                    controlRestrictions(key, false, frozenRestriction),
                     optional(hasEnemyVitality, vitality.removeContribution("resistance", key)),
                 ),
             );
@@ -417,7 +415,7 @@ export const silence: Definition<object, Unit> = {
         );
         state = reconcile(state, host);
 
-        return interrupt(
+        return interruptActions(
             state,
             host,
             (battle, { self: current, definition }) =>
@@ -504,44 +502,3 @@ export const blockSpRecovery: Definition<object, Unit> = {
         );
     },
 };
-
-function interrupt(
-    state: BattleState,
-    host: Ref<Unit>,
-    filter?: (battle: BattleState, context: action.RestrictionContext) => boolean,
-): BattleState {
-    const unit = host.get(state);
-
-    return unit !== undefined && action.hasAction(unit)
-        ? cancelForUnit(state, units.ref(unit), "INTERRUPTED", filter)
-        : state;
-}
-
-function restrictions(id: string, enabled: boolean, restriction = stunRestriction): Change<Unit> {
-    const entry = { id, value: restriction, group: null };
-
-    return [
-        optional(
-            action.hasAction,
-            enabled ? action.setRestriction(entry) : action.removeRestriction(id),
-        ),
-        optional(
-            facing.hasFacing,
-            enabled ? facing.setRestriction(entry) : facing.removeRestriction(id),
-        ),
-        optional(
-            locomotion.hasLocomotion,
-            enabled ? locomotion.setRestriction(entry) : locomotion.removeRestriction(id),
-        ),
-        optional(
-            skill.hasSkill,
-            enabled
-                ? skill.setRestriction("activationRestrictions", entry)
-                : skill.removeRestriction("activationRestrictions", id),
-        ),
-        optional(
-            blocker.hasBlocker,
-            enabled ? blocker.setRestriction(entry) : blocker.removeRestriction(id),
-        ),
-    ].reduce(compose);
-}
