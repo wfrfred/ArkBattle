@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/parameters.js";
-import { create } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
-import { create as createCard } from "../../../../../dist/content/operators/common/card.js";
+import { create, createCard } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
+import { create as createOperatorCard } from "../../../../../dist/content/operators/common/card.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -105,8 +105,8 @@ function guardDefinition() {
 function deckSetup(overrides) {
     const p = build(overrides);
     const state = battle([], { initialCards: [
-        { definition: createCard({ cost: p.attributes.cost, redeployTime: p.attributes.redeployTime, placement: "MELEE" }), unitDefinition: create(p) },
-        { definition: createCard({ cost: 20, redeployTime: 70, placement: "MELEE" }), unitDefinition: guardDefinition() },
+        { definition: createCard(p), unitDefinition: create(p) },
+        { definition: createOperatorCard({ cost: 20, redeployTime: 70, placement: "MELEE" }), unitDefinition: guardDefinition() },
     ], deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } } });
     const [wild, guard] = cards.all(state).toArray().map(cards.ref);
     return { state, wild, guard, p };

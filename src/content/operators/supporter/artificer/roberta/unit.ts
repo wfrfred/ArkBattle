@@ -2,6 +2,7 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { createMeleeAttack } from "../../../common/melee-attack.js";
+import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import { supplyHooks } from "./summons/machine/supply.js";
@@ -37,4 +38,8 @@ export function create(parameters: Parameters) {
         skill: { definition: skill.create(parameters.skill) },
         hooks: supplyHooks(machine),
     } satisfies Roberta["definition"];
+}
+
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
 }

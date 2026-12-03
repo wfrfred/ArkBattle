@@ -2,6 +2,7 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { Shifter } from "../../../../../core/unit/capability/shifting/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as trait from "../trait.js";
 import * as attack from "./action.js";
@@ -25,4 +26,8 @@ export function create(parameters: Parameters): WildMane["definition"] {
         skill: { definition: skill.create(parameters.skill) },
         hooks: trait.hooks(killDp).merge(talent.hooks(parameters.talent)),
     } satisfies WildMane["definition"];
+}
+
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
 }

@@ -1,19 +1,18 @@
 import {
     initialCard,
-    initialEffect,
     type InitialCard,
     type InitialEffect,
 } from "arkbattle/core/battle/index.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/index.js";
-import { create as createOperatorCard, type Placement } from "arkbattle/content/operators/common/card.js";
+import type {
+    Definition as CardDefinition,
+    Policy as CardPolicy,
+    UnitDefinition,
+} from "arkbattle/core/battle/deployment/deck/card/index.js";
 import * as melantha from "arkbattle/content/operators/guard/dreadnought/melantha/unit.js";
-import { createCard as createMelanthaCard } from "arkbattle/content/operators/guard/dreadnought/melantha/card.js";
 import * as mudrock from "arkbattle/content/operators/defender/juggernaut/mudrock/unit.js";
-import { createCard as createMudrockCard } from "arkbattle/content/operators/defender/juggernaut/mudrock/card.js";
 import * as eyjafjalla from "arkbattle/content/operators/caster/core-caster/eyjafjalla/unit.js";
-import { createCard as createEyjafjallaCard } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/card.js";
-import { flameBreath } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/talent.js";
+import { createRosterEffects } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/talent.js";
 import * as gravel from "arkbattle/content/operators/specialist/executor/gravel/unit.js";
 import * as roberta from "arkbattle/content/operators/supporter/artificer/roberta/unit.js";
 import { tokenId as robertaMachineId } from "arkbattle/content/operators/supporter/artificer/roberta/parameters.js";
@@ -48,30 +47,25 @@ export interface OperatorPool {
     readonly effectPreviews: ReadonlyMap<string, readonly TilePosition[]>;
 }
 
-function standardEntry<
-    P extends {
-        readonly attributes: { readonly cost: number; readonly redeployTime: number };
-    },
->(
+function standardEntry<P, S extends object, K extends CardPolicy>(
     label: string,
-    placement: Placement,
     params: P,
-    createUnit: (params: P) => UnitDefinition,
+    content: {
+        readonly create: (params: NoInfer<P>) => UnitDefinition;
+        readonly createCard: (params: NoInfer<P>) => CardDefinition<S, K>;
+    },
+    createEffects?: (params: NoInfer<P>) => readonly InitialEffect[],
 ): OperatorEntry {
-    const unitDefinition = createUnit(params);
+    const unitDefinition = content.create(params);
 
     return {
         id: unitDefinition.id,
         label,
         card: initialCard({
-            definition: createOperatorCard({
-                cost: params.attributes.cost,
-                redeployTime: params.attributes.redeployTime,
-                placement,
-            }),
+            definition: content.createCard(params),
             unitDefinition,
         }),
-        effects: [],
+        effects: createEffects?.(params) ?? [],
     };
 }
 
@@ -99,64 +93,30 @@ export function createOperatorPool(): OperatorPool {
         matterhorn: matterhornParams,
     } = sandboxOperators;
 
-    const melanthaDef = melantha.create(melanthaParams);
-    const mudrockDef = mudrock.create(mudrockParams);
-    const eyjafjallaDef = eyjafjalla.create(eyjafjallaParams);
-
     const operators: OperatorEntry[] = [
+        standardEntry("玫兰莎", melanthaParams, melantha),
         {
-            id: melanthaDef.id,
-            label: "玫兰莎",
-            card: initialCard({
-                definition: createMelanthaCard(melanthaParams),
-                unitDefinition: melanthaDef,
-            }),
-            effects: [],
-        },
-        {
-            id: mudrockDef.id,
-            label: "泥岩",
-            card: initialCard({
-                definition: createMudrockCard(mudrockParams),
-                unitDefinition: mudrockDef,
-            }),
-            effects: [],
+            ...standardEntry("泥岩", mudrockParams, mudrock),
             skillPreview: mudrockParams.s2Skill.range,
         },
-        standardEntry("砾", "MELEE", gravelParams, gravel.create),
-        standardEntry("罗比菈塔", "MELEE", robertaParams, roberta.create),
-        standardEntry("波登可", "RANGED", podencoParams, podenco.create),
-        standardEntry("云迹", "MELEE", cloudtrailParams, cloudtrail.create),
-        standardEntry("宴", "MELEE", utageParams, utage.create),
-        standardEntry("伊桑", "MELEE", ethanParams, ethan.create),
-        standardEntry("泡泡", "MELEE", bubbleParams, bubble.create),
-        standardEntry("蛇屠箱", "MELEE", cuoraParams, cuora.create),
-        {
-            id: eyjafjallaDef.id,
-            label: "艾雅法拉",
-            card: initialCard({
-                definition: createEyjafjallaCard(eyjafjallaParams),
-                unitDefinition: eyjafjallaDef,
-            }),
-            effects: eyjafjallaParams.flameBreath?.roster
-                ? [
-                      initialEffect({
-                          definition: flameBreath(eyjafjallaParams.flameBreath.attackBonus),
-                          expiration: { type: "INFINITE" },
-                          enabled: true,
-                      }),
-                  ]
-                : [],
-        },
-        standardEntry("深靛", "RANGED", indigoParams, indigo.create),
-        standardEntry("霜叶", "MELEE", frostleafParams, frostleaf.create),
-        standardEntry("地灵", "RANGED", earthspiritParams, earthspirit.create),
-        standardEntry("卡达", "RANGED", clickParams, click.create),
-        standardEntry("褐果", "RANGED", chestnutParams, chestnut.create),
-        standardEntry("杰克", "MELEE", jackieParams, jackie.create),
-        standardEntry("艾丝黛尔", "MELEE", estelleParams, estelle.create),
-        standardEntry("慕斯", "MELEE", mousseParams, mousse.create),
-        standardEntry("角峰", "MELEE", matterhornParams, matterhorn.create),
+        standardEntry("砾", gravelParams, gravel),
+        standardEntry("罗比菈塔", robertaParams, roberta),
+        standardEntry("波登可", podencoParams, podenco),
+        standardEntry("云迹", cloudtrailParams, cloudtrail),
+        standardEntry("宴", utageParams, utage),
+        standardEntry("伊桑", ethanParams, ethan),
+        standardEntry("泡泡", bubbleParams, bubble),
+        standardEntry("蛇屠箱", cuoraParams, cuora),
+        standardEntry("艾雅法拉", eyjafjallaParams, eyjafjalla, createRosterEffects),
+        standardEntry("深靛", indigoParams, indigo),
+        standardEntry("霜叶", frostleafParams, frostleaf),
+        standardEntry("地灵", earthspiritParams, earthspirit),
+        standardEntry("卡达", clickParams, click),
+        standardEntry("褐果", chestnutParams, chestnut),
+        standardEntry("杰克", jackieParams, jackie),
+        standardEntry("艾丝黛尔", estelleParams, estelle),
+        standardEntry("慕斯", mousseParams, mousse),
+        standardEntry("角峰", matterhornParams, matterhorn),
     ];
 
     return {

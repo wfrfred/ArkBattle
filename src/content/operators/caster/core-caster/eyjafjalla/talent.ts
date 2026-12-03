@@ -1,4 +1,8 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
+import {
+    initialEffect,
+    type InitialEffect,
+    type State as BattleState,
+} from "../../../../../core/battle/index.js";
 import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
@@ -38,7 +42,7 @@ import type { Parameters } from "./parameters.js";
 
 const breathId = "eyjafjalla/flame-breath";
 
-export function flameBreath(attackBonus: number, roster = true): EffectDefinition<object, null> {
+function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<object, null> {
     const eligible = roster
         ? ({
               target,
@@ -116,6 +120,20 @@ export function flameBreath(attackBonus: number, roster = true): EffectDefinitio
             return battle;
         },
     };
+}
+
+export function createRosterEffects(parameters: Parameters): readonly InitialEffect[] {
+    const breath = parameters.flameBreath;
+
+    return breath?.roster
+        ? [
+              initialEffect({
+                  definition: flameBreath(breath.attackBonus, true),
+                  expiration: { type: "INFINITE" },
+                  enabled: true,
+              }),
+          ]
+        : [];
 }
 
 function hasElite(

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/executor/gravel/parameters.js";
-import { create } from "../../../../../dist/content/operators/specialist/executor/gravel/unit.js";
-import { create as createCard } from "../../../../../dist/content/operators/common/card.js";
+import { create, createCard } from "../../../../../dist/content/operators/specialist/executor/gravel/unit.js";
+import { create as createOperatorCard } from "../../../../../dist/content/operators/common/card.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -183,10 +183,10 @@ test("Gravel X3 cuts only existing Kazimierz redeployment timers once and refund
     let state = battle([], {
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
         initialCards: [
-            { definition: createCard({ placement: "MELEE", cost: config.attributes.cost, redeployTime: config.attributes.redeployTime }), unitDefinition: create(config) },
-            { definition: createCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("kazimierz", ["kazimierz"]) },
-            { definition: createCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("other", ["columbia"]) },
-            { definition: createCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("ready", ["kazimierz"]) },
+            { definition: createCard(config), unitDefinition: create(config) },
+            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("kazimierz", ["kazimierz"]) },
+            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("other", ["columbia"]) },
+            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("ready", ["kazimierz"]) },
         ],
     });
     const [gravel, kazimierz, other, ready] = [...cards.all(state)].map(cards.ref);
@@ -223,8 +223,8 @@ test("Gravel aura evaluates a deployed unit's latest Card base cost instead of t
     let state = battle([], {
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
         initialCards: [
-            { definition: createCard({ placement: "MELEE", cost: config.attributes.cost, redeployTime: config.attributes.redeployTime }), unitDefinition: create(config) },
-            { definition: createCard({ placement: "MELEE", cost: 9, redeployTime: 1 }), unitDefinition: dummy("cheap", []) },
+            { definition: createCard(config), unitDefinition: create(config) },
+            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 1 }), unitDefinition: dummy("cheap", []) },
         ],
     });
     const [gravel, cheap] = [...cards.all(state)].map(cards.ref);

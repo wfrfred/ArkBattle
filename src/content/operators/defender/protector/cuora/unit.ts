@@ -4,6 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { normalAttack } from "../action.js";
 import { blockedDefense as blockedDefenseHooks } from "../trait.js";
 import { talent } from "./talent.js";
+import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createSkill } from "./skill.js";
@@ -25,4 +26,8 @@ export function create(parameters: Parameters) {
             blockedDefenseHooks("cuora/blocked-defense", blockedDefense),
         ),
     } satisfies Cuora["definition"];
+}
+
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
 }

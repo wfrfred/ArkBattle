@@ -1,6 +1,7 @@
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "./action.js";
 import { artsDamage } from "./module.js";
@@ -26,4 +27,8 @@ export function create(parameters: Parameters): Frostleaf["definition"] {
         skill: { definition: skill },
         hooks: artsDamage(artsScale),
     } satisfies Frostleaf["definition"];
+}
+
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
 }

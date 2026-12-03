@@ -15,12 +15,12 @@ ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完�
 | 层次 | 输入 | 输出与职责 |
 | --- | --- | --- |
 | Data | 原始资料 | 原表读取、通用格式校验、选择、覆写和转换 |
-| Content | 原始资料、本次静态配置 | 具体内容参数、完整 Definition（包括回调和初始化程序）及关卡 Battle.Input |
+| Content | 原始资料、本次静态配置 | 具体内容参数、完整 Definition（包括回调和初始化程序）及关卡自身的 Battle.Input |
 | Core 初始化 | Battle.Input | 初始 State |
 | Core 推进 | 当前 State、命令 | 下一 State 及本次业务报告、UI 事件 |
-| 外部调用者 | 战斗输入与 Core 返回值 | 驱动、胜负、得分、Meta、I/O 与展示 |
+| 外部调用者 | 关卡、编队及其他玩法输入与 Core 返回值 | 组合本场 Battle.Input、驱动、胜负、得分、Meta、I/O 与展示 |
 
-[Unit、Skill、Action、Effect、Level](data.md) 是静态输入主题，不是 Data 的目录。Data 不依赖 Content；具体业务字段由所属 Content 解释，关卡由 Content 装配。具体行为程序由 Content 或 Core 标准实现提供。内容私有数据随实例保存在 Core State 中，Content 模块不另存运行态。
+[Unit、Skill、Action、Effect、Level](data.md) 是静态输入主题，不是 Data 的目录。Data 不依赖 Content；具体业务字段由所属 Content 解释；关卡与编队独立装配，由调用者合入本场 Battle.Input。具体行为程序由 Content 或 Core 标准实现提供。内容私有数据随实例保存在 Core State 中，Content 模块不另存运行态。
 
 ## Meta 与 ArkBattle
 
@@ -90,7 +90,7 @@ Runtime 只安排调用时点；各领域拥有内部顺序与业务资格。协
 
 Definition、State、Ref 和已发布集合共享不可变引用；更新只构造受影响路径。局部构建器和可重建缓存可以内部可变，不得改变已发布版本的事实。实例直接关联共享 Definition，不以另一套运行注册表代替它。
 
-内存快照可以共享 Definition、Hook 和动态贡献函数。跨进程导出与恢复由序列化边界重新关联定义和行为，不把函数对象直接当作传输格式。
+内存快照可以共享 Definition、Hook 和动态贡献函数。跨进程的战斗重建由外部调用者保存本场内容与数据版本、配置（含关卡选择、编队及外部覆写）、初始种子和命令流，并重新解析、构造 Definition 后确定性推进。干员 Parameters 是内部纯数据中间值，不是独立的对外序列化协议；不要求直接序列化 Definition 或运行中 State，也不在 Core 为此引入内容注册表。
 
 ## TypeScript 与模块惯例
 

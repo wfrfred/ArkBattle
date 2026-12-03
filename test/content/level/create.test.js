@@ -4,16 +4,18 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createLevel } from "../../../dist/content/level/create.js";
 import { parseEnemyDatabase } from "../../../dist/data/enemy-database.js";
-import { initialize, step } from "../../../dist/core/battle/index.js";
+import { initialize, initialCard, step } from "../../../dist/core/battle/index.js";
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
 import { retreat } from "../../../dist/core/battle/deployment/index.js";
 import { at } from "../../../dist/core/battlefield/occupancy.js";
 import { all } from "../../../dist/core/unit/index.js";
 import { tables } from "../../helpers/operator.js";
+import { resolve } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
+import { create, createCard } from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../fixtures/arknights/${name}.json`, import.meta.url), "utf8"));
 
-test("standard level assembly binds the roster, visible predefines, selected births and stage resources", () => {
+function scenario() {
     const source = fixture("level_act1autochess_01");
     const rawCrate = fixture("level_act1autochess_m02").predefines.tokenInsts.find(
         ({ inst }) => inst.characterKey === "trap_1105_accrate",
@@ -21,7 +23,6 @@ test("standard level assembly binds the roster, visible predefines, selected bir
     const enemyDatabase = parseEnemyDatabase(fixture("main-mode-units"));
     const sources = {
         tables: {
-            ...tables,
             characters: { ...tables.characters, trap_1105_accrate: fixture("character_trap_1105_accrate") },
             skills: { ...tables.skills, sktok_accrate: fixture("skill_sktok_accrate") },
         },
@@ -64,23 +65,34 @@ test("standard level assembly binds the roster, visible predefines, selected bir
         bgmEvent: { ignoredVisualMetadata: true },
     };
     const configuration = {
-        roster: [{ id: "char_208_melan", configuration: {
-            module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100,
-        } }],
         schedule: { actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 0 }], branches: [] },
         rngState: 123,
     };
-    assert.throws(() => createLevel({ ...level, runes: [{ key: "unsupported" }] }, sources, configuration), /runes/);
+    return { source, sources, level, action, configuration };
+}
+
+function melanthaCard() {
+    const p = resolve({
+        module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100,
+    }, tables);
+    return initialCard({ definition: createCard(p), unitDefinition: create(p) });
+}
+
+test("level assembly owns predefines, selected births and stage resources, not the roster", () => {
+    const { source, sources, level, action, configuration } = scenario();
     const input = createLevel(level, sources, configuration);
     assert.equal(input.pushMultiplier, 0);
     assert.equal(createLevel({ ...level, options: source.options }, sources, configuration).pushMultiplier, 0.5);
-    let battle = initialize(input);
-    assert.equal(battle.statistics.total, 2);
-    assert.equal(battle.lifePoints.balance, source.options.maxLifePoint);
-    const crate = all(battle).find(unit => unit.definition.id === "trap_1105_accrate");
-    assert.equal(at(battle.battlefield, [3, 0]).occupant, crate.ref);
-    assert.equal(all(battle).toArray().length, 1);
+    assert.deepEqual(input.initialCards, []);
+    const levelOnly = initialize(input);
+    assert.deepEqual([...cards.all(levelOnly)], []);
+    assert.equal(levelOnly.statistics.total, 2);
+    assert.equal(levelOnly.lifePoints.balance, source.options.maxLifePoint);
+    const crate = all(levelOnly).find(unit => unit.definition.id === "trap_1105_accrate");
+    assert.equal(at(levelOnly.battlefield, [3, 0]).occupant, crate.ref);
+    assert.equal(all(levelOnly).toArray().length, 1);
 
+    let battle = initialize({ ...input, initialCards: [...input.initialCards, melanthaCard()] });
     const [card] = cards.all(battle);
     assert.deepEqual(cards.positions(battle, card.ref), [[0, 0], [1, 0], [2, 0]]);
     const deployed = cards.deploy(battle, { card: card.ref, tilePosition: [2, 0], direction: "LEFT", quote: null, restrictions: [] });
@@ -92,4 +104,36 @@ test("standard level assembly binds the roster, visible predefines, selected bir
     battle = retreat(battle, deployed.value);
     assert.equal(deployed.value.get(battle), undefined);
     assert.equal(card.ref.get(battle).supply.cooldown, 1800);
+});
+
+test("level assembly rejects unsupported level-owned rules, exclusions and predefined cards", () => {
+    const { level, sources, configuration } = scenario();
+    assert.throws(() => createLevel({ ...level, runes: [{ key: "unsupported" }] }, sources, configuration), /runes/);
+    assert.throws(() => createLevel({ ...level, excludeCharIdList: ["char_208_melan"] }, sources, configuration), /operator exclusions/);
+    for (const [key, message] of [["characterCards", /predefined character cards/], ["tokenCards", /predefined token cards/]]) {
+        assert.throws(() => createLevel({
+            ...level, predefines: { ...level.predefines, [key]: [{}] },
+        }, sources, configuration), message);
+    }
+});
+
+test("adding a separately built roster retains the RNG advanced by wave selection", () => {
+    const { level, sources, action, configuration } = scenario();
+    const candidates = {
+        ...level, waves: [{ ...level.waves[0], fragments: [{ preDelay: 0, actions: [
+            { ...action, randomSpawnGroupKey: "group", weight: 1, count: 1 },
+            { ...action, randomSpawnGroupKey: "group", weight: 1, count: 2 },
+        ] }] }],
+    };
+    const config = {
+        ...configuration,
+        schedule: { actions: [0, 1].map(actionIndex => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })), branches: [] },
+    };
+    const input = createLevel(candidates, sources, config);
+    assert.notEqual(input.rngState, config.rngState);
+    const levelOnly = initialize(input);
+    const composed = initialize({ ...input, initialCards: [...input.initialCards, melanthaCard()] });
+    assert.equal(composed.execution.rngState, input.rngState);
+    assert.equal(composed.statistics.total, levelOnly.statistics.total);
+    assert.ok([1, 2].includes(composed.statistics.total));
 });

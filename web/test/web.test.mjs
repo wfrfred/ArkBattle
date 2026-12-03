@@ -1196,6 +1196,67 @@ test("sandbox scenario resolves all 20 operators from pinned game tables, draws 
     );
 });
 
+test("sandbox cards preserve their melee and ranged deployment eligibility", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const meleeIds = ["char_208_melan", "char_311_mudrok", "char_4165_ctrail"];
+    const rangedIds = ["char_180_amgoat", "char_258_podego"];
+    const state = createSandboxScenario({
+        squadSeed: 20261129,
+        pinnedIds: [...meleeIds, ...rangedIds],
+    }).createInitialState();
+
+    for (const id of [...meleeIds, ...rangedIds]) {
+        const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+        assert.ok(card);
+        const positions = cards.positions(state, cards.ref(card));
+        const has = (tile) => positions.some(([x, y]) => x === tile[0] && y === tile[1]);
+        assert.equal(has([6, 4]), meleeIds.includes(id), `${id} melee tile`);
+        assert.equal(has([3, 5]), rangedIds.includes(id), `${id} ranged tile`);
+        assert.equal(has([0, 5]), false, `${id} non-deployable tile`);
+    }
+});
+
+test("sandbox installs roster effects only for the selected squad, after terrain controllers", async () => {
+    const { forHost } = await import("arkbattle/core/effect/index.js");
+    const { sandboxOperators } = await server.ssrLoadModule("virtual:sandbox-data");
+    const { createOperatorPool } = await server.ssrLoadModule("/src/sandbox/operators.ts");
+    const { createSandboxScenario, MAX_SQUAD_SIZE } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const eyjafjallaId = "char_180_amgoat";
+    const effectId = "eyjafjalla/flame-breath";
+    const selected = { pinnedIds: [eyjafjallaId], squadSeed: 20261129 };
+    const initialEffectIds = (options) => forHost(
+        createSandboxScenario(options).createInitialState(), null,
+    ).map((effect) => effect.definition.id).toArray();
+    const terrainEffects = initialEffectIds(selected);
+    assert.deepEqual(terrainEffects, [
+        "terrain/infection/controller",
+        "terrain/mire/controller",
+        "terrain/smog/controller",
+        "terrain/hole/controller",
+    ]);
+
+    // Keep the real pool configuration unchanged; resolve a supported X3 configuration for this test.
+    const { loadTables } = await import("arkbattle/data/load.js");
+    const { resolve } = await import("arkbattle/content/operators/caster/core-caster/eyjafjalla/parameters.js");
+    const tables = await loadTables(new URL("../../assets/arknights-game-data/zh_CN/gamedata/excel/", import.meta.url));
+    const original = sandboxOperators.eyjafjalla;
+    try {
+        sandboxOperators.eyjafjalla = resolve({
+            elite: 2, level: 90, potential: 1, trust: 100,
+            module: { id: "uniequip_002_amgoat", level: 3 }, skillIndex: 2, skillLevel: 10,
+        }, tables);
+        const excluded = createOperatorPool().operators
+            .filter((entry) => entry.id !== eyjafjallaId)
+            .slice(0, MAX_SQUAD_SIZE)
+            .map((entry) => entry.id);
+        assert.deepEqual(initialEffectIds(selected), [...terrainEffects, effectId]);
+        assert.deepEqual(initialEffectIds({ pinnedIds: excluded, squadSeed: 20261129 }), terrainEffects);
+    } finally {
+        sandboxOperators.eyjafjalla = original;
+    }
+});
+
 test("SandboxController scans legal positions only for the dragged card at each tick", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");

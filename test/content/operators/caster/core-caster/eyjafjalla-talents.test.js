@@ -20,9 +20,10 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { create } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import { resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
-import { flameBreath } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/talent.js";
+import { createRosterEffects } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/talent.js";
 
 const profile = { elite: 2, level: 90, potential: 3, trust: 100, module: null, skillIndex: 2, skillLevel: 7 };
+const moduleX = "uniequip_002_amgoat";
 const moduleY = { id: "uniequip_003_amgoat", level: 3 };
 const targetable = { category: "DEFAULT", taunt: attribute(0), restrictions: [] };
 const caster = {
@@ -81,14 +82,36 @@ test("ordinary Flame Breath samples ally targetability on entry in single-player
 });
 
 test("the upgraded Flame Breath selects caster cards before Eyjafjalla deploys", () => {
-    const fire = resolve({ ...profile, module: { id: "uniequip_002_amgoat", level: 2 } }, tables);
-    const effect = { definition: flameBreath(fire.flameBreath.attackBonus), enabled: true, expiration: { type: "INFINITE" } };
-    const initial = battle([], { initialEffects: [effect], initialCards: [{ definition: createCardDefinition(), unitDefinition: caster }] });
-    const withoutCard = receiver(initial, [0, 0]);
-    const [card] = cards.all(withoutCard.state);
-    const deployed = cards.deploy(withoutCard.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
-    assert.equal(attack(deployed.state, withoutCard.ref), 100);
-    assert.equal(attack(deployed.state, deployed.value), 118);
+    for (const [level, expectedAttack] of [[2, 118], [3, 122]]) {
+        const parameters = resolve({ ...profile, module: { id: moduleX, level } }, tables);
+        const initial = battle([], { initialEffects: createRosterEffects(parameters), initialCards: [{ definition: createCardDefinition(), unitDefinition: caster }] });
+        const withoutCard = receiver(initial, [0, 0]);
+        const [card] = cards.all(withoutCard.state);
+        const deployed = cards.deploy(withoutCard.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
+        assert.equal(attack(deployed.state, withoutCard.ref), 100);
+        assert.equal(attack(deployed.state, deployed.value), expectedAttack);
+    }
+});
+
+test("only X2 and X3 Flame Breath provide a roster effect", () => {
+    for (const configuration of [
+        { elite: 0, level: 1, skillIndex: 0, skillLevel: 1 },
+        {},
+        { module: { id: moduleX, level: 1 } },
+        { module: moduleY },
+    ]) {
+        const parameters = resolve({ ...profile, ...configuration }, tables);
+        assert.deepEqual(createRosterEffects(parameters), []);
+    }
+});
+
+test("upgraded Flame Breath does not grant the roster effect merely by spawning Eyjafjalla", () => {
+    const initial = battle([], { initialCards: [{ definition: createCardDefinition(), unitDefinition: caster }] });
+    const source = eyja(initial, { module: { id: moduleX, level: 3 } });
+    const [card] = cards.all(source.state);
+    const deployed = cards.deploy(source.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
+    assert.equal(attack(deployed.state, deployed.value), 100);
+    assert.equal(attack(deployed.state, source.ref), source.ref.get(deployed.state).definition.offense.attack.default);
 });
 
 test("Wild Fire checks enemy grid positions once at deployment and draws SP before attack speed", () => {

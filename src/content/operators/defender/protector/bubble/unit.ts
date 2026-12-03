@@ -3,6 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { normalAttack } from "../action.js";
 import { blockedDefense as blockedDefenseHooks } from "../trait.js";
+import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { talent } from "./effect.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -25,4 +26,8 @@ export function create(parameters: Parameters) {
             blockedDefenseHooks("bubble/blocked-defense", blockedDefense),
         ),
     } satisfies Bubble["definition"];
+}
+
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
 }

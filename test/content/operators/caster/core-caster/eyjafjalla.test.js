@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/operator.js";
 import levelFixture from "../../../../fixtures/arknights/level_act1autochess_01.json" with { type: "json" };
-import { operatorId } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
+import { operatorId, resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
+import { create, createCard } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
+import { createRosterEffects } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/talent.js";
 import { createLevel } from "../../../../../dist/content/level/create.js";
-import { initialize, step } from "../../../../../dist/core/battle/index.js";
+import { initialize, initialCard, step } from "../../../../../dist/core/battle/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -25,9 +27,16 @@ function rosterBattle(configuration) {
         predefines: null, waves: [], branches: null,
         mapData: { tiles: [floor, wall], map: [[0, 1]] },
     }, { tables, enemyDatabase: new Map(), tileDeploymentPrefabs: [] }, {
-        roster: [{ id: operatorId, configuration }], schedule: { actions: [], branches: [] }, rngState: 14,
+        schedule: { actions: [], branches: [] }, rngState: 14,
     });
-    return initialize(input);
+    const parameters = resolve(configuration, tables);
+    return initialize({
+        ...input,
+        initialCards: [...input.initialCards, initialCard({
+            definition: createCard(parameters), unitDefinition: create(parameters),
+        })],
+        initialEffects: [...createRosterEffects(parameters), ...input.initialEffects],
+    });
 }
 
 test("the standard roster deploys Eyjafjalla on ranged tiles with the X3 squad attack bonus", () => {

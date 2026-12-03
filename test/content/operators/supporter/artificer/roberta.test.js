@@ -2,10 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
-import { create } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
+import { create, createCard } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
 import { isMachineShield } from "../../../../../dist/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
-import { create as operatorCard } from "../../../../../dist/content/operators/common/card.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
@@ -36,7 +35,7 @@ function setup(config = {}) {
     const p = resolve({ ...base, ...config }, tables);
     const initial = battle([], {
         initialCards: [{
-            definition: operatorCard({ cost: p.attributes.cost, redeployTime: p.attributes.redeployTime, placement: "MELEE" }),
+            definition: createCard(p),
             unitDefinition: create(p),
         }],
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 1 } },
