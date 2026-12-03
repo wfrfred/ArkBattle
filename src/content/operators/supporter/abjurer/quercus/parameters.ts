@@ -18,8 +18,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported skill ${skill.id} for ${operatorId}`);
     }
 
-    const { blackboard, sp, trigger, cost, duration } = skill.level;
-    const base = { id: skill.id, sp, trigger, cost };
+    const { blackboard, sp, cost, duration } = skill.level;
+    const base = { id: skill.id, sp, cost };
 
     return {
         attributes,

@@ -94,7 +94,7 @@ export function createSkill(
         sp: skill.sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: skill.trigger,
+            trigger: "MANUAL",
             ignoreRestrictions: [],
             requirement: skill.cost,
             cost: skill.cost,

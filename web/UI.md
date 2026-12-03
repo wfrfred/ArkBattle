@@ -39,7 +39,7 @@ Web 是可选表现层，不参与 Core 战斗规则。[Web README](README.md) �
 
 AUE 的完整界面包以脚下投影定位单位面板，按 1920×1080 参考画布缩放，尺寸、底板及图标由外部 UI 包提供；其简单渲染器是另一条路径，在相机平面中按世界尺寸布置滑条。本项目暂采用后者的尺寸语义作为自制 DOM 回退：宽 0.7 格，HP／技能条分别高 0.06／0.04 格，脚下偏移 0.08 格、间距 0.015 格，按脚点透视深度转换为 CSS 像素，极小尺寸设最小可见像素。使用蓝／橙／红 HP、黄绿色 SP、橙色持续时间与半透明暗底，不采用 Stronghold 自制头顶、低血变色或受伤拖尾；这些数值不宣称是原生完整预制件参数。单位名称和文字徽章仍是独立的自定义头顶信息。
 
-Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`canActivate`、`trigger`，无技能或 SP／Activation 缺失分别以 `null` 表示；`EpView` 按 INJURY／BURST 区分实际数值与恢复预算。两个投影均不依赖渲染帧计时，动画消费的激活状态也来自同一份 `skill.activation`。Web 公共入口仍独立于 Core 模块，Core 自身的类型和接口未改变。
+Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`canActivate`、`trigger`，无技能或 SP／Activation 缺失分别以 `null` 表示；Core 的 CONTENT 调度在投影中继续显示为 AUTO，不作为手动发动资格；`EpView` 按 INJURY／BURST 区分实际数值与恢复预算。两个投影均不依赖渲染帧计时，动画消费的激活状态也来自同一份 `skill.activation`。Web 公共入口仍独立于 Core 模块，投影自身不要求 Core 为展示需求新增接口。
 
 ## 4. 瞬时战斗反馈
 

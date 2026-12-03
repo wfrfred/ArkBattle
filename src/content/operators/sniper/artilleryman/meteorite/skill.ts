@@ -13,7 +13,7 @@ function common(s: Parameters["skill"]) {
         initialize: (state: BattleState) => ({ state, value: {} }),
     };
     const activation = {
-        trigger: s.trigger,
+        trigger: "MANUAL" as const,
         requirement: s.cost,
         cost: s.cost,
         ignoreRestrictions: [],

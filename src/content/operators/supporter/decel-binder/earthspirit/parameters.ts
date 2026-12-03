@@ -21,7 +21,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         id,
         sp: level.sp,
         cost: level.cost,
-        trigger: level.trigger,
         durationTicks: secondsToTicks(level.duration),
     };
     if (id === "skcom_atk_up[2]") {

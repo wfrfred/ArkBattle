@@ -20,7 +20,7 @@ export function create(parameters: Chant) {
         sp: parameters.sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: parameters.trigger,
+            trigger: "MANUAL",
             requirement: parameters.cost,
             cost: parameters.cost,
             ignoreRestrictions: [],

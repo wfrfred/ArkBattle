@@ -11,7 +11,7 @@ import type { Parameters } from "./parameters.js";
 import { reflection } from "./effect.js";
 
 export function createSkill(skill: Parameters["skill"]): skills.Definition<object, object, Bubble> {
-    const { id, sp, trigger, cost, durationTicks, defense, reflect } = skill;
+    const { id, sp, cost, durationTicks, defense, reflect } = skill;
     const bonus = vitality.setContribution("defense", {
         id,
         group: null,
@@ -20,7 +20,7 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
     const clear = vitality.removeContribution("defense", id);
 
     const activation = {
-        trigger,
+        trigger: "MANUAL" as const,
         requirement: cost,
         cost,
         ignoreRestrictions: [],

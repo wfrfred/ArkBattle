@@ -20,7 +20,7 @@ export function createSkill(skill: Parameters["skill"]): SkillDefinition<object,
     return {
         ...base,
         activation: {
-            trigger: skill.trigger,
+            trigger: "MANUAL",
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],

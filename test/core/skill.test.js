@@ -280,7 +280,7 @@ test("canActivate follows host lifetime, absent skill definitions, no-SP and pas
         },
     };
     const passive = { ...program, id: "passive", activation: {
-        ...program.activation, trigger: "PASSIVE", autoSchedule: "CONTENT",
+        ...program.activation, trigger: "PASSIVE",
         initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
     } };
     const programs = [program, { ...program, id: "without-activation", activation: null }, passive];
@@ -323,7 +323,7 @@ test("canActivate follows host lifetime, absent skill definitions, no-SP and pas
     assert.throws(() => skills.canActivate(state, reference, { requirement: 0, cost: 0.5 }), RangeError);
 });
 
-test("content-scheduled AUTO skips only automatic activation, not recovery, ticks or explicit activation", () => {
+test("CONTENT skips only ordinary automatic activation, not recovery, ticks or explicit activation", () => {
     const ordinary = {
         id: "ordinary",
         initialize: state => ({ state, value: { ticks: 0 } }),
@@ -339,9 +339,9 @@ test("content-scheduled AUTO skips only automatic activation, not recovery, tick
             },
         },
     };
-    const content = { ...ordinary, id: "content-auto", activation: { ...ordinary.activation, autoSchedule: "CONTENT" } };
+    const content = { ...ordinary, id: "content-auto", activation: { ...ordinary.activation, trigger: "CONTENT" } };
     const passive = { ...ordinary, id: "passive", sp: null, activation: {
-        ...ordinary.activation, trigger: "PASSIVE", autoSchedule: "CONTENT", requirement: 0, cost: 0,
+        ...ordinary.activation, trigger: "PASSIVE", requirement: 0, cost: 0,
         accepts: (_state, _source, self) => self.state.ticks > 0,
         initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
     } };
@@ -363,7 +363,7 @@ test("content-scheduled AUTO skips only automatic activation, not recovery, tick
     assert.equal(skills.canActivate(state, reference, null), true);
 
     state = step(state, [{ type: "SKILL", ref: source, operation: "ACTIVATE" }]);
-    assert.equal(reference.get(state).activation, null, "AUTO is not a manual command");
+    assert.equal(reference.get(state).activation, null, "CONTENT is not a manual command");
     assert.equal(reference.get(state).sp.value, 1);
     const activated = skills.activate(state, reference, null);
     assert.ok(activated.value);

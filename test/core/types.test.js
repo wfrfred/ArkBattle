@@ -525,6 +525,15 @@ for (const event of cueState.events) {
             break;
     }
 }
+// Trigger is an explicit scheduling policy; there is no independent override.
+'MANUAL' satisfies skills.Trigger;
+'PASSIVE' satisfies skills.Trigger;
+'AUTO' satisfies skills.Trigger;
+'CONTENT' satisfies skills.Trigger;
+// @ts-expect-error schedule is selected by the trigger itself.
+({ ...skill.activation!, trigger: 'MANUAL', autoSchedule: 'CONTENT' }) satisfies NonNullable<typeof skill.activation>;
+// @ts-expect-error unknown scheduling policy.
+'TICK' satisfies skills.Trigger;
 `;
     const options = {
         noEmit: true,

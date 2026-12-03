@@ -15,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_bison"],
     );
     const { id, level } = skill;
-    const { sp, trigger, cost, duration, blackboard, range: skillRange } = level;
+    const { sp, cost, duration, blackboard, range: skillRange } = level;
     if (id !== "skcom_def_up[3]" && id !== "skchr_bison_2") {
         throw new TypeError(`unsupported Bison skill ${id}`);
     }
@@ -42,7 +42,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             id,
             sp,
-            trigger,
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, id === "skchr_bison_2" ? "bison_s_2[self].def" : "def"),

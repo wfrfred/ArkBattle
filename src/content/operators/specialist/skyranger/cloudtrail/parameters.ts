@@ -18,7 +18,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const common = {
         id,
         sp: level.sp,
-        trigger: level.trigger,
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         attackBonus: value(level.blackboard, "atk"),

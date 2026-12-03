@@ -25,7 +25,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const cooldown = talents.find((candidate) => candidate.key === "11");
     const refund = talents.find((candidate) => candidate.key === "10");
     const { id, level } = skill;
-    const { sp, trigger, cost, duration, blackboard, range: skillRange } = level;
+    const { sp, cost, duration, blackboard, range: skillRange } = level;
     if (id !== "skchr_wildmn_1" && id !== "skchr_wildmn_2") {
         throw new TypeError(`unsupported Wild Mane skill ${id}`);
     }
@@ -59,7 +59,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             id,
             sp,
-            trigger,
             cost,
             durationTicks: secondsToTicks(duration),
             speed: id === "skchr_wildmn_1" ? value(blackboard, "attack_speed") : 0,

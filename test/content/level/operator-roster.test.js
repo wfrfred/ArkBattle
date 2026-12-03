@@ -73,8 +73,8 @@ const fiveStarRoster = [
     ["char_219_meteo", 1],
 ];
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
-function assemble(configuration) {
-    return createLevel(level, sources, {
+function assemble(configuration, input = sources) {
+    return createLevel(level, input, {
         roster: configuration,
         schedule: { actions: [], branches: [] },
         rngState: 11,
@@ -203,5 +203,46 @@ test("operators reject unimplemented modules even when the tables contain valid 
                 ),
             /unsupported module/,
         );
+    }
+});
+
+
+test("all supported skills declare their scheduling independently of the native skillType", () => {
+    const exceptions = {
+        char_180_amgoat: ["MANUAL", "CONTENT", "MANUAL"],
+        char_311_mudrok: [null, "AUTO"],
+        char_185_frncat: [null, "MANUAL"],
+        char_347_jaksel: ["CONTENT", "MANUAL"],
+        char_193_frostl: ["CONTENT", "MANUAL"],
+        char_237_gravel: ["PASSIVE", "PASSIVE"],
+        char_4165_ctrail: ["PASSIVE", "MANUAL"],
+        char_337_utage: ["MANUAL", "PASSIVE"],
+        char_355_ethan: [null, "MANUAL"],
+        char_496_wildmn: ["PASSIVE", "MANUAL"],
+        char_367_swllow: ["CONTENT", "MANUAL"],
+        char_4166_varkis: ["CONTENT", "MANUAL"],
+        char_219_meteo: ["CONTENT", "MANUAL"],
+    };
+    const cases = [
+        ...[...roster, ...fiveStarRoster].flatMap(([id]) => [0, 1].map(skillIndex => ({
+            id, configuration: { ...base, skillIndex, module: null },
+        }))),
+        ...[0, 1, 2].map(skillIndex => ({ id: "char_180_amgoat", configuration: { ...base, skillIndex, module: null } })),
+        { id: "char_311_mudrok", configuration: { ...base, skillIndex: 1, module: null } },
+        { id: "char_208_melan", configuration: { ...base, elite: 1, level: 55, skillLevel: 7, skillIndex: 0, module: null } },
+    ];
+    assert.equal(cases.length, 55);
+    for (const entry of cases) {
+        const { id, configuration: { skillIndex, skillLevel } } = entry;
+        const skillId = tables.characters[id].skills[skillIndex].skillId;
+        const record = tables.skills[skillId];
+        const altered = { ...record, levels: record.levels.map((level, index) => index === skillLevel - 1
+            ? { ...level, skillType: level.skillType === "MANUAL" || level.skillType === 2 ? "AUTO" : "MANUAL" }
+            : level) };
+        const input = { ...sources, tables: { ...tables, skills: { ...tables.skills, [skillId]: altered } } };
+        const expected = exceptions[id] === undefined ? "MANUAL" : exceptions[id][skillIndex];
+        const state = initialize(assemble([entry], input));
+        const card = [...cards.all(state)][0];
+        assert.equal(card.unitDefinition.skill.definition.activation?.trigger ?? null, expected, skillId);
     }
 });

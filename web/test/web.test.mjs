@@ -390,7 +390,8 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     const { Hooks } = await import("arkbattle/core/hook.js");
     const units = await import("arkbattle/core/unit/index.js");
     const skills = await import("arkbattle/core/unit/capability/skill/index.js");
-    const { projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
+    const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
     const scenario = createSandboxScenario({ squadSeed: 1 });
     let state = scenario.createInitialState();
@@ -440,6 +441,17 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.deepEqual(read(ammo).skill, {
         sp: null, activation: null, canActivate: true, trigger: "MANUAL",
     });
+
+    for (const trigger of ["AUTO", "CONTENT"]) {
+        const source = spawn(`hud/${trigger}`, { skill: skillDefinition(`hud/${trigger}-skill`, { type: "INFINITE" }, {
+            activation: { trigger },
+        }) });
+        assert.deepEqual(read(source).skill, { sp: null, activation: null, canActivate: true, trigger: "AUTO" });
+        const runner = new BattleRunner(state);
+        const selected = selectUiSnapshot(runner, scenario, unitKeyForId(source.id), null, null);
+        assert.equal(selected.selectedUnit.skill.trigger, "AUTO");
+        assert.equal(selected.selectedUnit.skill.canActivate, true);
+    }
 
     const timeSkill = time.get(state).skill.ref;
     state = skills.setState(state, timeSkill, { eligible: true });

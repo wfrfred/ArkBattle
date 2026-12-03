@@ -38,7 +38,6 @@ export interface Definition<
     readonly skill: {
         readonly id: string;
         readonly cost: number;
-        readonly trigger: skills.Trigger;
         readonly sp: skills.SpDefinition;
     };
 }
@@ -48,9 +47,6 @@ export function create<P extends object, E extends object, H extends skills.Skil
     definition: Definition<P, E, H>,
 ) {
     const { normal, enhanced, skill } = definition;
-    if (skill.trigger !== "AUTO") {
-        throw new TypeError(`replacement attack requires AUTO skill ${skill.id}`);
-    }
 
     const behavior = (activation: skills.ActivationRef | null) =>
         activation === null ? normal : enhanced;
@@ -126,8 +122,7 @@ export function create<P extends object, E extends object, H extends skills.Skil
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
-            trigger: skill.trigger,
-            autoSchedule: "CONTENT",
+            trigger: "CONTENT",
             requirement: skill.cost,
             cost: skill.cost,
             ignoreRestrictions: [],

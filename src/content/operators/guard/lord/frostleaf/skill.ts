@@ -14,7 +14,7 @@ export function createSkill(
         initialize: <S>(state: S) => ({ state, value: {} }),
     };
     const activation = {
-        trigger: skill.trigger,
+        trigger: "MANUAL" as const,
         cost: skill.cost,
         requirement: skill.cost,
         ignoreRestrictions: [],

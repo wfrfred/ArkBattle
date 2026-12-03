@@ -11,7 +11,7 @@ import { config } from "./operations.js";
 
 export type Operation = "STOP" | "RETRIGGER";
 
-export type Trigger = "MANUAL" | "AUTO" | "PASSIVE";
+export type Trigger = "MANUAL" | "AUTO" | "PASSIVE" | "CONTENT";
 
 export type End =
     { readonly type: "FINISHED" } | { readonly type: "CANCELLED"; readonly reason: string };
@@ -39,7 +39,6 @@ export interface Definition<
     H extends object = object,
 > extends Parameters {
     readonly trigger: Trigger;
-    readonly autoSchedule?: "CONTENT";
     readonly ignoreRestrictions: readonly ActivationRestriction[];
     readonly initialize: SkillCallback<S, A, H, Initial<A>>;
     readonly accepts?: SkillCallback<S, A, H, boolean>;

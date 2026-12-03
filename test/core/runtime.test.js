@@ -165,8 +165,8 @@ test("Tick phases publish their resource operations and failures preserve the in
     assert.deepEqual([...units.all(branch)], []);
 });
 
-test("manual commands preserve AUTO and PASSIVE scheduling while direct activation can start AUTO", () => {
-    const programs = ["MANUAL", "AUTO", "PASSIVE"].map(trigger => ({
+test("manual commands preserve AUTO, PASSIVE and CONTENT scheduling; direct activation uses normal eligibility", () => {
+    const programs = ["MANUAL", "AUTO", "PASSIVE", "CONTENT"].map(trigger => ({
         id: trigger, sp: null,
         initialize: state => ({ state, value: { starts: 0 } }),
         activation: {
@@ -190,16 +190,20 @@ test("manual commands preserve AUTO and PASSIVE scheduling while direct activati
     })));
     const sources = programs.map((_program, index) => units.ref(get(state, index)));
     const starts = state => sources.map(source => get(state, source.id).skill.state.starts);
-    assert.deepEqual(starts(state), [0, 0, 1]);
+    assert.deepEqual(starts(state), [0, 0, 1, 0]);
     state = step(state, sources.map(ref => ({ type: "SKILL", ref, operation: "ACTIVATE" })));
-    assert.deepEqual(starts(state), [1, 1, 1]);
+    assert.deepEqual(starts(state), [1, 1, 1, 0]);
     const explicit = skills.activate(state, skills.ref(sources[1].get(state).skill), null);
     assert.notEqual(explicit.value, null);
     state = explicit.state;
-    assert.deepEqual(starts(state), [1, 2, 1]);
+    assert.deepEqual(starts(state), [1, 2, 1, 0]);
+    const content = skills.activate(state, skills.ref(sources[3].get(state).skill), null);
+    assert.notEqual(content.value, null);
+    state = content.state;
+    assert.deepEqual(starts(state), [1, 2, 1, 1]);
     const repeatedPassive = skills.activate(state, skills.ref(sources[2].get(state).skill), null);
     assert.equal(repeatedPassive.value, null);
     assert.equal(repeatedPassive.state, state);
     state = step(state, []);
-    assert.deepEqual(starts(state), [1, 3, 1]);
+    assert.deepEqual(starts(state), [1, 3, 1, 1]);
 });

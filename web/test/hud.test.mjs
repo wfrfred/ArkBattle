@@ -224,6 +224,8 @@ test("HUD separates SP fill, readiness, actual activation budget and EP recovery
         sync({ skill: { ...skill, sp: { ...sp, current: 20 }, canActivate: true } });
         assert.equal(bar.children[0].style.width, "50.0%");
         assert.equal(marker.style.display, "block");
+        sync({ skill: { ...skill, trigger: "AUTO", canActivate: true } });
+        assert.equal(marker.style.display, "none", "automatic skills are not manually ready");
         sync({ skill: { ...skill, sp: null, canActivate: true } });
         assert.equal(bar.style.display, "none");
         assert.equal(

@@ -9,7 +9,7 @@ export const operatorId = "char_355_ethan";
 const moduleX = "uniequip_002_ethan";
 
 function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
-    const { sp, cost, trigger, duration, blackboard } = level;
+    const { sp, cost, duration, blackboard } = level;
 
     switch (id) {
         case "skchr_ethan_1":
@@ -25,7 +25,6 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
                 id,
                 sp,
                 cost,
-                trigger,
                 type: "BIND" as const,
                 durationTicks: secondsToTicks(duration),
                 attackBonus: value(blackboard, "atk"),

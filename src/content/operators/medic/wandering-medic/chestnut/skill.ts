@@ -10,7 +10,7 @@ import type { Chestnut } from "./unit.js";
 
 export function focus(selected: Extract<Parameters["skill"], { type: "FOCUS" }>) {
     const activation = {
-        trigger: selected.trigger,
+        trigger: "MANUAL" as const,
         requirement: selected.cost,
         cost: selected.cost,
         ignoreRestrictions: [],

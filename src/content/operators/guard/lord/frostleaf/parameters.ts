@@ -8,8 +8,8 @@ import { value } from "../../../common/parameters/blackboard.js";
 export const operatorId = "char_193_frostl";
 
 function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
-    const { blackboard, sp, trigger, cost, duration } = level;
-    const base = { id, sp, trigger, cost, moveSpeed: value(blackboard, "move_speed") };
+    const { blackboard, sp, cost, duration } = level;
+    const base = { id, sp, cost, moveSpeed: value(blackboard, "move_speed") };
 
     switch (id) {
         case "skchr_frostl_1":

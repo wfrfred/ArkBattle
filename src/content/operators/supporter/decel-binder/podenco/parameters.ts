@@ -35,7 +35,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         recoveryRange: recovery === undefined ? [] : parseRange(tables.ranges, "y-2"),
     };
     const { id, level } = skill;
-    const common = { id, sp: level.sp, cost: level.cost, trigger: level.trigger };
+    const common = { id, sp: level.sp, cost: level.cost };
 
     switch (id) {
         case "skchr_podego_1":

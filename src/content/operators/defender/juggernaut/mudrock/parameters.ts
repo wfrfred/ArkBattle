@@ -38,7 +38,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const stage = selectModule(operatorId, tables, configuration, trustFrame);
     const attributes = resolveAttributes(progression, configuration, stage, trustFrame);
     const { id, level } = selectSkill(character, tables, configuration);
-    const { range, sp, trigger, cost, blackboard, durationType } = level;
+    const { range, sp, cost, blackboard, durationType } = level;
     if (durationType !== "NONE") {
         throw new TypeError("Mudrock content does not support AMMO skills");
     }
@@ -59,7 +59,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags: parseGroupTags(character),
         attributes,
         normalAttack: { range: phase.range },
-        s2Skill: { id, range, sp, trigger, cost },
+        s2Skill: { id, range, sp, cost },
         s2Action: {
             range,
             attackScale: value(blackboard, "atk_scale"),

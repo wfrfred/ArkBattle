@@ -15,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_estell"],
     );
     const { id, level } = skill;
-    const { blackboard, trigger, sp, cost, duration } = level;
+    const { blackboard, sp, cost, duration } = level;
     if (id !== "skcom_atk_up[2]" && id !== "skchr_estell_2") {
         throw new TypeError(`unsupported Estelle skill ${id}`);
     }
@@ -29,7 +29,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             id,
             sp,
-            trigger,
             cost,
             durationTicks: secondsToTicks(duration),
             attackBonus: value(blackboard, "atk"),

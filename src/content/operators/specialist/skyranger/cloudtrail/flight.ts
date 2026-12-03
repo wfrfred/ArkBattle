@@ -125,7 +125,7 @@ export function create(s: Parameters["skill"]) {
         sp: s.sp,
         initialize: (state) => ({ state, value: { phase: "GROUND", flight: null } }),
         activation: {
-            trigger: s.trigger,
+            trigger: s.type === "S1" ? "PASSIVE" : "MANUAL",
             cost: s.cost,
             requirement: s.cost,
             ignoreRestrictions: [],

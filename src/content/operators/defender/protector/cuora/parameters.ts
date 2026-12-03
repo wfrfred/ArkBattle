@@ -14,7 +14,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_snakek"],
     );
     const { id, level } = skill;
-    const { sp, trigger, cost, duration, blackboard } = level;
+    const { sp, cost, duration, blackboard } = level;
     if (id !== "skcom_def_up[2]" && id !== "skchr_snakek_2") {
         throw new TypeError(`unsupported Cuora skill ${id}`);
     }
@@ -30,7 +30,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             id,
             sp,
-            trigger,
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),

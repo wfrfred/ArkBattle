@@ -7,7 +7,7 @@ import { value } from "../../../common/parameters/blackboard.js";
 export const operatorId = "char_185_frncat";
 
 function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
-    const { sp, cost, trigger, duration, blackboard } = level;
+    const { sp, cost, duration, blackboard } = level;
 
     switch (id) {
         case "skchr_frncat_1":
@@ -27,7 +27,6 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
                 id,
                 sp,
                 cost,
-                trigger,
                 durationTicks: secondsToTicks(duration),
                 attack: value(blackboard, "atk"),
                 defense: value(blackboard, "def"),

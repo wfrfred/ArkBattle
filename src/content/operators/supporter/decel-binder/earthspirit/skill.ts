@@ -21,7 +21,7 @@ export function create(p: Parameters) {
     const s = p.skill;
     const base = { id: s.id, sp: s.sp, initialize: (state: State) => ({ state, value: {} }) };
     const activation = {
-        trigger: s.trigger,
+        trigger: "MANUAL" as const,
         cost: s.cost,
         requirement: s.cost,
         ignoreRestrictions: [],

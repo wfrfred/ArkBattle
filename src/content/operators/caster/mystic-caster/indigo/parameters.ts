@@ -15,9 +15,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         talents,
         skill: { id, level },
     } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_indigo"]);
-    const { cost, sp, trigger, duration, blackboard } = level;
+    const { cost, sp, duration, blackboard } = level;
     const talent = talents.find((talent) => talent.key === "1");
-    const base = { id, cost, sp, trigger, durationTicks: secondsToTicks(duration) };
+    const base = { id, cost, sp, durationTicks: secondsToTicks(duration) };
 
     function skill() {
         const interval = value(blackboard, "base_attack_time");

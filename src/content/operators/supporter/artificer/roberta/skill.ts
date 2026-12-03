@@ -27,10 +27,10 @@ function clearAttackCooldown(battle: BattleState, host: Ref<Roberta>): BattleSta
 }
 
 export function create(parameters: Skill): skill.Definition<object, object, Roberta> {
-    const { id, sp, cost, trigger, durationTicks, defense } = parameters;
+    const { id, sp, cost, durationTicks, defense } = parameters;
     const base = { id, sp, initialize: (battle: BattleState) => ({ state: battle, value: {} }) };
     const activation = {
-        trigger,
+        trigger: "MANUAL" as const,
         requirement: cost,
         cost,
         ignoreRestrictions: [],

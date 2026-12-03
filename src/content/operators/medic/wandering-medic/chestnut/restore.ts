@@ -58,7 +58,7 @@ export function create(
         sp: restore.sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: restore.trigger,
+            trigger: "MANUAL",
             cost: restore.cost,
             requirement: restore.cost,
             ignoreRestrictions: [],

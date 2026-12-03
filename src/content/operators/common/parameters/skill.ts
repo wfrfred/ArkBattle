@@ -2,11 +2,7 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
-import type {
-    Recovery,
-    SpDefinition,
-    Trigger,
-} from "../../../../core/unit/capability/skill/index.js";
+import type { Recovery, SpDefinition } from "../../../../core/unit/capability/skill/index.js";
 import { parseBlackboard, type BlackboardEntry } from "../../../../data/blackboard.js";
 import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
 import { parseRange } from "../../../../data/range.js";
@@ -15,7 +11,6 @@ import { unlock, unlocked, type Configuration, type SkillSelection } from "./con
 
 export interface SkillLevel {
     readonly blackboard: readonly BlackboardEntry[];
-    readonly trigger: Trigger;
     readonly sp: SpDefinition;
     readonly cost: number;
     readonly durationType: "NONE" | "AMMO";
@@ -30,25 +25,6 @@ function number(value: unknown, name: string): number {
     }
 
     return value;
-}
-
-function activation(value: unknown): Trigger {
-    switch (value) {
-        case "PASSIVE":
-        case 0:
-            return "PASSIVE";
-
-        case "AUTO":
-        case 1:
-            return "AUTO";
-
-        case "MANUAL":
-        case 2:
-            return "MANUAL";
-
-        default:
-            throw new TypeError(`unsupported skill activation ${String(value)}`);
-    }
 }
 
 function spRecovery(value: unknown): Recovery["type"] {
@@ -150,7 +126,6 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
             },
             recoveryMultiplier: { default: 1, min: 0, max: null },
         },
-        trigger: activation(selected.skillType),
         cost: spCost,
         durationType,
         duration,

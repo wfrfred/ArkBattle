@@ -11,7 +11,7 @@ import type { Specter } from "./unit.js";
 export function createSkill(
     skill: Parameters["skill"],
 ): skills.Definition<object, object, Specter> {
-    const { id, sp, trigger, cost, durationTicks, attack, stunTicks } = skill;
+    const { id, sp, cost, durationTicks, attack, stunTicks } = skill;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -19,7 +19,7 @@ export function createSkill(
     });
     const clear = offense.removeAttackContribution(id);
     const activation: skills.ActivationDefinition<object, object, Specter> = {
-        trigger,
+        trigger: "MANUAL",
         requirement: cost,
         cost,
         ignoreRestrictions: [],

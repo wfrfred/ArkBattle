@@ -14,12 +14,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_gravel"],
     );
     const { id, level } = skill;
-    const { trigger, cost, blackboard } = level;
+    const { cost, blackboard } = level;
     if (id !== "skchr_gravel_1" && id !== "skchr_gravel_2") {
         throw new TypeError(`unsupported Gravel skill ${id}`);
     }
-    if (trigger !== "PASSIVE" || cost !== 0) {
-        throw new TypeError("Gravel requires a passive deployment skill");
+    if (cost !== 0) {
+        throw new TypeError("Gravel deployment skill requires zero SP cost");
     }
 
     const talent = talents.find((talent) => talent.key === "1" || talent.key === "1+");

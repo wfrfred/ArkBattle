@@ -8,7 +8,6 @@ import type { Parameters } from "./parameters.js";
 export function createSkill({
     id,
     sp,
-    trigger,
     cost,
     durationTicks,
     maxHpBonus,
@@ -43,7 +42,7 @@ export function createSkill({
         sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger,
+            trigger: "MANUAL",
             cost,
             requirement: cost,
             ignoreRestrictions: [],

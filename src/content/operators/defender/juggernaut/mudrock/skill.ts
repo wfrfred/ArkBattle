@@ -8,7 +8,6 @@ import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type {
     Definition as SkillDefinition,
     SpDefinition,
-    Trigger,
 } from "../../../../../core/unit/capability/skill/index.js";
 import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
 import {
@@ -21,12 +20,11 @@ export interface SkillParameters {
     readonly id: string;
     readonly range: readonly TilePosition[];
     readonly sp: SpDefinition;
-    readonly trigger: Trigger;
     readonly cost: number;
 }
 
 export function create(
-    { id, range, sp, trigger, cost }: SkillParameters,
+    { id, range, sp, cost }: SkillParameters,
     normalAttack: ReturnType<typeof createNormal>,
     action: ReturnType<typeof createSkillAction>,
 ) {
@@ -35,7 +33,7 @@ export function create(
         sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
-            trigger,
+            trigger: "AUTO",
             ignoreRestrictions: [],
             requirement: cost,
             cost,

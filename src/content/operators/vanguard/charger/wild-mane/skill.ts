@@ -10,13 +10,12 @@ import type { Parameters } from "./parameters.js";
 import type { WildMane } from "./unit.js";
 
 export function create(skill: Parameters["skill"]): skills.Definition<object, object, WildMane> {
-    const { id, sp, trigger, cost, durationTicks, speed, charge } = skill;
+    const { id, sp, cost, durationTicks, speed, charge } = skill;
     const base = {
         id,
         initialize: (state: BattleState) => ({ state, value: {} }),
     };
     const activation = {
-        trigger,
         requirement: cost,
         cost,
         ignoreRestrictions: [],
@@ -36,6 +35,7 @@ export function create(skill: Parameters["skill"]): skills.Definition<object, ob
             sp: null,
             activation: {
                 ...activation,
+                trigger: "PASSIVE",
                 onStart: (state, host) => update(state, host, boost),
                 onEnd: (state, host) => update(state, host, clear),
             },
@@ -57,6 +57,7 @@ export function create(skill: Parameters["skill"]): skills.Definition<object, ob
         sp,
         activation: {
             ...activation,
+            trigger: "MANUAL",
             onStart(state, host) {
                 state = update(state, host, boost);
 

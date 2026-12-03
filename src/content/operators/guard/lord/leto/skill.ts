@@ -35,7 +35,7 @@ export function createSkill(
                       enabled: true,
                   }).state;
     const activation: skills.ActivationDefinition<object, object, Leto> = {
-        trigger: skill.trigger,
+        trigger: "MANUAL",
         cost: skill.cost,
         requirement: skill.cost,
         ignoreRestrictions: [],

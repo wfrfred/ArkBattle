@@ -17,7 +17,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: { id, level },
         talents,
     } = resolveStandard(operatorId, configuration, tables, []);
-    const { blackboard, cost, duration, durationType, sp, trigger } = level;
+    const { blackboard, cost, duration, durationType, sp } = level;
     if (durationType !== "NONE") {
         throw new TypeError("Melantha content does not support AMMO skills");
     }
@@ -41,7 +41,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost,
             durationTicks: secondsToTicks(duration, "skill duration"),
             sp,
-            trigger,
             attackBonus,
         },
         talentBonus,

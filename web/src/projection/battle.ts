@@ -9,6 +9,7 @@ import {
     hasSkill,
     hasSp,
     ref as skillRef,
+    type Trigger,
 } from "arkbattle/core/unit/capability/skill/index.js";
 import {
     currentType as currentElementType,
@@ -44,6 +45,7 @@ import type {
     BoardSnapshot,
     OccupancySlot,
     ProjectileSnapshot,
+    SkillView,
     TerrainKind,
     TileView,
     UnitRole,
@@ -54,6 +56,11 @@ import type {
 } from "../scene/index.js";
 
 export type UnitLabelResolver = (definitionId: string) => string;
+
+/** Content scheduling is still automatic from the player's perspective. */
+export function projectSkillTrigger(trigger: Trigger | undefined): SkillView["trigger"] {
+    return trigger === "CONTENT" ? "AUTO" : (trigger ?? null);
+}
 
 function terrainKind(terrain: Terrain): TerrainKind {
     if (terrain.definition === normal) {
@@ -309,7 +316,7 @@ export function projectBattleSnapshot(
                     : null,
                 activation,
                 canActivate: canActivate(battle, skillRef(unit.skill), null),
-                trigger: activationDef?.trigger ?? null,
+                trigger: projectSkillTrigger(activationDef?.trigger),
             };
         }
 

@@ -36,7 +36,6 @@ export type Skill = {
     readonly id: string;
     readonly sp: SkillLevel["sp"];
     readonly cost: number;
-    readonly trigger: SkillLevel["trigger"];
     readonly durationTicks: number;
     readonly defense: number;
 } & (
@@ -82,7 +81,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         id,
         sp: level.sp,
         cost: level.cost,
-        trigger: level.trigger,
         durationTicks: secondsToTicks(level.duration),
         defense: value(level.blackboard, "def"),
     };

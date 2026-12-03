@@ -136,7 +136,7 @@ export function create(parameters: Parameters): skills.Definition<object, Aura, 
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
-            trigger: skill.trigger,
+            trigger: "MANUAL",
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],

@@ -24,8 +24,9 @@ import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
 import { usedCapacity } from "arkbattle/core/battle/blocking/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
-import type { FacingDirection, TileCoord } from "../index.js";
+import type { FacingDirection, SkillView, TileCoord } from "../index.js";
 import { unitKeyForId, type BattleRunner, type PlaybackSpeed } from "../integration.js";
+import { projectSkillTrigger } from "../projection/battle.js";
 import type { SandboxScenario } from "./scenario.js";
 
 export interface DeckCardSummary {
@@ -57,7 +58,7 @@ export interface SelectedUnitSummary {
     readonly horizontalFacing: "LEFT" | "RIGHT" | null;
     readonly canRetreatNow: boolean;
     readonly skill: {
-        readonly trigger: "MANUAL" | "AUTO" | "PASSIVE" | null;
+        readonly trigger: SkillView["trigger"];
         readonly sp: { readonly current: number; readonly max: number } | null;
         readonly active: boolean;
         readonly canActivate: boolean;
@@ -137,7 +138,7 @@ export function selectUiSnapshot(
             ) {
                 const skill = hasSkill(unit)
                     ? {
-                          trigger: unit.skill.definition.activation?.trigger ?? null,
+                          trigger: projectSkillTrigger(unit.skill.definition.activation?.trigger),
                           sp: hasSp(unit)
                               ? {
                                     current: unit.skill.sp.value,

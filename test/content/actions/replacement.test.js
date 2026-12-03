@@ -15,7 +15,7 @@ import { install } from "../../../dist/core/effect/index.js";
 import { create } from "../../../dist/content/common/actions/replacement.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
 
-function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced = null, trigger = "AUTO" } = {}) {
+function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced = null } = {}) {
     const preparations = [];
     function behavior(targetId, power) {
         return {
@@ -40,7 +40,7 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
     const { action, skill } = create({
         id: "attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" }, applyWay: "MELEE",
         initialize: state => ({ state, value: {} }),
-        skill: { id: "strong", cost: 2, trigger, sp: {
+        skill: { id: "strong", cost: 2, sp: {
             initial, capacity: 4, recovery: { type: "ACTION", amount: 1 },
             recoverySpeed: attribute(1), recoveryMultiplier: attribute(1),
         } },
@@ -70,8 +70,9 @@ function startTarget(state) {
     return state.events.find(event => isContentEvent(event, attackStarted))?.payload.targetUnitId;
 }
 
-test("replacement composition rejects a non-automatic static trigger", () => {
-    assert.throws(() => fixture({ trigger: "MANUAL" }), /requires AUTO/);
+test("replacement composition declares CONTENT scheduling", () => {
+    const { host, state } = fixture();
+    assert.equal(host.get(state).skill.definition.activation.trigger, "CONTENT");
 });
 
 test("replacement tests its own target policy, not ordinary range, before paying", () => {

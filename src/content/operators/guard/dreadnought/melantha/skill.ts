@@ -3,7 +3,6 @@ import {
     ref as activationRef,
     type Definition,
     type SpDefinition,
-    type Trigger,
 } from "../../../../../core/unit/capability/skill/index.js";
 import { install } from "../../../../../core/effect/index.js";
 import { createAttackBonus } from "./effect.js";
@@ -13,11 +12,10 @@ export interface SkillParameters {
     readonly cost: number;
     readonly durationTicks: number;
     readonly sp: SpDefinition;
-    readonly trigger: Trigger;
     readonly attackBonus: number;
 }
 
-export function create({ id, cost, durationTicks, sp, trigger, attackBonus }: SkillParameters) {
+export function create({ id, cost, durationTicks, sp, attackBonus }: SkillParameters) {
     const effect = createAttackBonus("melantha/attack-up", attackBonus);
 
     return {
@@ -25,7 +23,7 @@ export function create({ id, cost, durationTicks, sp, trigger, attackBonus }: Sk
         sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
-            trigger,
+            trigger: "MANUAL",
             ignoreRestrictions: [],
             requirement: cost,
             cost,

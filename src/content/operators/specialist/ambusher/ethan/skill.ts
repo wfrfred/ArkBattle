@@ -16,7 +16,7 @@ export function create(skill: Parameters["skill"]): Definition<object, object, E
         };
     }
 
-    const { id, sp, cost, trigger, durationTicks, attackBonus } = skill;
+    const { id, sp, cost, durationTicks, attackBonus } = skill;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -29,7 +29,7 @@ export function create(skill: Parameters["skill"]): Definition<object, object, E
         sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
-            trigger,
+            trigger: "MANUAL",
             cost,
             requirement: cost,
             ignoreRestrictions: [],

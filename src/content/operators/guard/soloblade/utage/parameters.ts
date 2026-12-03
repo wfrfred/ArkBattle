@@ -11,7 +11,7 @@ export const operatorId = "char_337_utage";
 const moduleX = "uniequip_002_utage";
 
 function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
-    const { sp, cost, trigger, duration, blackboard } = level;
+    const { sp, cost, duration, blackboard } = level;
 
     switch (id) {
         case "skchr_utage_1":
@@ -19,7 +19,6 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
                 id,
                 sp,
                 cost,
-                trigger,
                 type: "RECOVER" as const,
                 durationTicks: secondsToTicks(duration),
                 defenseBonus: value(blackboard, "def"),
@@ -35,7 +34,6 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
                 id,
                 sp,
                 cost,
-                trigger,
                 type: "LANDING" as const,
                 durationTicks: secondsToTicks(value(blackboard, "duration")),
                 attackBonus: value(blackboard, "atk"),
