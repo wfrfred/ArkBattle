@@ -15,6 +15,7 @@ import * as actions from "../../../../../dist/core/unit/capability/action/index.
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -61,6 +62,26 @@ test("Roberta token talent uses the owner's potential and token module parts; st
     for (const [level, ratio] of [[1, 0.33], [2, 0.39], [3, 0.43]]) {
         const upgraded = machine({ module: { ...module, level } });
         assert.deepEqual([upgraded.initialStock, upgraded.stockLimit, upgraded.activeLimit, upgraded.attributes.cost, upgraded.charges, upgraded.defense], [3, 4, 3, 3, 2, ratio]);
+    }
+});
+
+test("Roberta machine projects only the attributes consumed by its unit and card", () => {
+    for (const selectedModule of [null, module]) {
+        const { p, state: initial, machineCard } = setup({ module: selectedModule });
+        assert.deepEqual(p.machine.attributes, {
+            maxHp: 100, defense: 0, resistance: 0, recoverySpeed: 0, taunt: 0,
+            cost: selectedModule === null ? 5 : 3, redeployTime: 15,
+        });
+        const attributes = p.machine.attributes;
+        assert.equal(cards.dp.resolveCost(initial, machineCard.get(initial)), attributes.cost);
+        const { state, value: machine } = deploy(initial, machineCard, [0, 0]);
+        const self = machine.get(state);
+        assert.equal(vitality.resolveMaxHp(self.definition.vitality, self.vitality), attributes.maxHp);
+        assert.equal(vitality.resolveDefense(state, self), attributes.defense);
+        assert.equal(vitality.resolveResistance(state, self), attributes.resistance);
+        assert.equal(vitality.resolveRecoverySpeed(state, self), attributes.recoverySpeed);
+        assert.equal(resolveTaunt(state, self), attributes.taunt);
+        assert.equal(machineCard.get(state).supply.cooldown, attributes.redeployTime * 30);
     }
 });
 

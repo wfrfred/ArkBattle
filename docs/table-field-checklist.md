@@ -21,7 +21,7 @@
 - [x] **云迹模式范围**：两项技能均要求原表独立技能范围，移除普通范围回退；任一技能缺少范围均在入口拒绝。
 - [x] **褐果 S2 时长单位**：在 Parameters 解析阶段生成 durationTicks，激活初始化直接消费；到期 Tick、范围和攻速恢复均有回归。
 - [x] **数值黑板入口一致性**：泥岩、玫兰莎、艾雅法拉复用共享数值读取；选中模块阶段必需的数值严格校验，合法未解锁／未选择情形保留缺省。
-- [ ] **造型仪属性契约**：[罗比菈塔参数](../src/content/operators/supporter/artificer/roberta/parameters.ts) 将完整成长属性传给造型仪，ATK、攻速、基础攻击间隔、阻挡数无对应实际能力消费者。裁剪专属召唤物出参，不复制成长解析器。
+- [x] **造型仪属性契约**：MachineParameters.attributes 仅保留 maxHp、defense、resistance、recoverySpeed、taunt、cost、redeployTime，复用成长解析并显式投影；本体和装置行为、模组价格不变。
 - [x] **技能身份绑定入口**：泥岩 S2 和玫兰莎 S1 核对确切受支持 SkillID，艾雅法拉保留三个精确分支。共享选择入口统一检查槽位与记录身份，私有等级解析不再重复检查。
 
 ## 非干员资料与装配（另行确认边界）

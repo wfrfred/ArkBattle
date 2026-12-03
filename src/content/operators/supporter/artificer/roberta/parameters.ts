@@ -23,7 +23,10 @@ export const tokenId = "token_10018_robrta_mach";
 const moduleId = "uniequip_002_robrta";
 
 export interface MachineParameters {
-    readonly attributes: Attributes;
+    readonly attributes: Pick<
+        Attributes,
+        "maxHp" | "defense" | "resistance" | "recoverySpeed" | "taunt" | "cost" | "redeployTime"
+    >;
     readonly initialStock: number;
     readonly stockLimit: number;
     readonly activeLimit: number;
@@ -117,8 +120,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill,
         machine: {
             attributes: {
-                ...attributes,
+                maxHp: attributes.maxHp,
+                defense: attributes.defense,
+                resistance: attributes.resistance,
+                recoverySpeed: attributes.recoverySpeed,
+                taunt: attributes.taunt,
                 cost: attributes.cost - (standard.module === null ? 0 : 2),
+                redeployTime: attributes.redeployTime,
             },
             initialStock: value(ownerTalent.blackboard, "cnt"),
             stockLimit,
