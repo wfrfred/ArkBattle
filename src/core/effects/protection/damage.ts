@@ -208,3 +208,26 @@ export function shelter(ratio: number, priority = 0): Definition<object, Host> {
         },
     );
 }
+
+export function fragile(ratio: number, priority = 0): Definition<object, Host> {
+    assertNonnegativeNumber(ratio, "fragile ratio");
+
+    return receivingEffect(
+        "damage/fragile",
+        { id: "damage/fragile", type: "DEFAULT", priority: ratio },
+        () => ({}),
+        priority,
+        (battle, _self, context, pending) => {
+            if (
+                pending.type !== "NORMAL" ||
+                (context.calculated.type !== "PHYSICAL" &&
+                    context.calculated.type !== "ARTS" &&
+                    context.calculated.type !== "TRUE")
+            ) {
+                return { state: battle, value: pending };
+            }
+
+            return { state: battle, value: { ...pending, amount: pending.amount * (1 + ratio) } };
+        },
+    );
+}

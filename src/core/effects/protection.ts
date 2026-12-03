@@ -18,6 +18,7 @@ export {
     isBarrier,
     setBarrierAmount,
     shelter,
+    fragile,
     type BarrierState,
 } from "./protection/damage.js";
 

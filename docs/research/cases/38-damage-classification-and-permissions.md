@@ -308,3 +308,14 @@ EP恢复资格的组合依据复用[当前控制器原件](../evidence/resource-
 ### 项目对应
 
 资格前的可变工作值、普通 HIT 与伤判的组织见 [Resource](../../architecture/resource.md)和[Hook](../../architecture/hook.md)。原生事件5／6／10证明不同的业务条件与机会，不要求项目按函数数目复制公开 Key。
+
+
+## 12. 标准脆弱（2026-12-04 补核）
+
+既有[接收程序与实际配置批次](../evidence/reception-stages-20261115/content/README.md)已保存普通脆弱的直接模板及绑定证据：
+
+- [resource-search.json](../evidence/reception-stages-20261115/content/resource-search.json) 中的 DB 别名 `weak[inf]`、`weak[limit]` 均使用 `damage_scale[input]`，覆盖键为 `weak[bonus]`，类型 DEFAULT，以 `damage_scale` 为优先级数据，不按角色来源隔离。两者分别使用无限／有限期限，进入同一竞争组。
+- [programs.json](../evidence/reception-stages-20261115/content/programs.json) 的模板 121 在事件 10（ON_TAKE_DAMAGE）以默认优先级运行 DamageScale，mask 为 ANY_ATTACK_EXCEPT_ELEMENT，不另按 ApplyWay 或 modifierKey 过滤，不使用 one-minus 或叠层乘区。
+- 同一批资源引用记录中的 `whitew_equip_1_3_p2` 连接 `weak[limit]`；固定原表 `17759cc8` 的拉普兰德 LOR-X 二、三级提供 1.04／1.08 的接收倍率。此为实际标准脆弱使用例，不需要由专属无竞争伤判替代。
+
+项目使用 `fragile(ratio)` 表示增伤比例（例如 1.08 的原表倍率对应 0.08），在已有 HP Receiving 阶段乘以 `1 + ratio`。依据模板类型筛选及本项目既定接收契约，只修改 NORMAL 工作值的物理、法术和真实伤害，不影响元素伤害、LOSS、FIXED 或 Adjustment；不因攻击方式、来源或 ENVIRONMENT 本身另设过滤。不同来源及期限共用 DEFAULT 竞争组，按比例取最高，保留既有候补生命周期与登记顺序。这是由静态模板及既定项目政策确定的实现，不声称对所有特殊受伤倍率完成了实机验证。
