@@ -2,6 +2,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import { parseRange } from "../../../../../data/range.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
@@ -15,7 +16,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_bison"],
     );
     const { id, level } = skill;
-    const { sp, cost, duration, blackboard, range: skillRange } = level;
+    const { cost, duration, blackboard, range: skillRange } = level;
     if (id !== "skcom_def_up[3]" && id !== "skchr_bison_2") {
         throw new TypeError(`unsupported Bison skill ${id}`);
     }
@@ -41,7 +42,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   },
         skill: {
             id,
-            sp,
+            sp: resolveSp(level, "TIME"),
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, id === "skchr_bison_2" ? "bison_s_2[self].def" : "def"),

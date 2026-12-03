@@ -56,6 +56,8 @@ Content 的 `common/actions/timing.ts` 中 `fromFrames` 接收明确的作者帧
 
 原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SkillLevel` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
 
+共享 SkillLevel 仅保留所选等级的 SP 输入数值与原表 `spType`，具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：容量为消耗乘充能次数，TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复及零资源字段；无实际消费者的零值不进入 Parameters。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
+
 常规养成按配置读取所选精英阶段、已获得的潜能、信赖、所选技能等级及模组阶段。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
 
 常规天赋选择默认只应用非召唤物模组部件；解析专属召唤物的天赋时，调用方可以显式选择 `isToken` 部件，以持有者精英阶段、等级和潜能选候选，不将干员本体的属性或模组属性直接赋给召唤物。罗比菈塔造型仪即分别读取本体和召唤物的成长与天赋。

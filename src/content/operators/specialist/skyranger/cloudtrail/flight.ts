@@ -120,14 +120,15 @@ export function create(s: Parameters["skill"]) {
                       enabled: true,
                       expiration: { type: "INFINITE" },
                   }).state;
+    const cost = s.type === "S1" ? 0 : s.cost;
     const skill: skills.Definition<Mode, object, Cloudtrail> = {
         id: s.id,
         sp: s.sp,
         initialize: (state) => ({ state, value: { phase: "GROUND", flight: null } }),
         activation: {
             trigger: s.type === "S1" ? "PASSIVE" : "MANUAL",
-            cost: s.cost,
-            requirement: s.cost,
+            cost,
+            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
@@ -14,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_yak"],
     );
     const { id, level } = skill;
-    const { blackboard, sp, cost, duration } = level;
+    const { blackboard, cost, duration } = level;
     if (id !== "skchr_yak_1" && id !== "skchr_yak_2") {
         throw new TypeError(`unsupported Matterhorn skill ${id}`);
     }
@@ -28,7 +29,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         resistanceBonus: talent === undefined ? 0 : value(talent.blackboard, "magic_resistance"),
         skill: {
             id,
-            sp,
+            sp: resolveSp(level, "TIME"),
             cost,
             durationTicks: secondsToTicks(duration),
             maxHpBonus: value(blackboard, "max_hp"),

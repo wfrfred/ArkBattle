@@ -4,12 +4,18 @@ import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_193_frostl";
 
 function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
-    const { blackboard, sp, cost, duration } = level;
-    const base = { id, sp, cost, moveSpeed: value(blackboard, "move_speed") };
+    const { blackboard, cost, duration } = level;
+    const base = {
+        id,
+        sp: resolveSp(level, "TIME"),
+        cost,
+        moveSpeed: value(blackboard, "move_speed"),
+    };
 
     switch (id) {
         case "skchr_frostl_1":

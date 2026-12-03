@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
@@ -14,8 +15,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_varkis"],
     );
     const talent = talents.find((entry) => entry.key === "1");
-    const { blackboard, sp, cost, duration } = skill.level;
-    const base = { id: skill.id, sp, cost };
+    const { blackboard, cost, duration } = skill.level;
+    const base = { id: skill.id, cost };
 
     switch (skill.id) {
         case "skchr_varkis_1":
@@ -38,11 +39,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                         ? {
                               ...base,
                               type: "S1" as const,
+                              sp: resolveSp(skill.level, "ACTION"),
                               attackScale: value(blackboard, "atk_scale"),
                           }
                         : {
                               ...base,
                               type: "S2" as const,
+                              sp: resolveSp(skill.level, "TIME"),
                               durationTicks: secondsToTicks(duration),
                               attackScale: value(blackboard, "attack@s2_atk_scale"),
                               healingRatio: value(blackboard, "attack@hp_ratio"),

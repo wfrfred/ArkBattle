@@ -2,6 +2,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_492_quercu";
@@ -18,8 +19,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported skill ${skill.id} for ${operatorId}`);
     }
 
-    const { blackboard, sp, cost, duration } = skill.level;
-    const base = { id: skill.id, sp, cost };
+    const { blackboard, cost, duration } = skill.level;
+    const base = { id: skill.id, sp: resolveSp(skill.level, "TIME"), cost };
 
     return {
         attributes,

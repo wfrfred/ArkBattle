@@ -288,3 +288,125 @@ test("every multi-skill operator uses a skill slot discriminator", () => {
         assert.equal(parameters.skill.type, `S${configuration.skillIndex + 1}`, entry.id);
     }
 });
+
+
+const recoveryExceptions = {
+    char_185_frncat: ["ACTION", "TIME"],
+    char_347_jaksel: ["ACTION", "TIME"],
+    char_4166_varkis: ["ACTION", "TIME"],
+    char_367_swllow: ["TIME", "ACTION"],
+    char_219_meteo: ["ACTION", "TIME"],
+    char_311_mudrok: [null, "HIT"],
+    char_127_estell: ["TIME", "HIT"],
+    char_237_gravel: [null, null],
+    char_4165_ctrail: [null, "TIME"],
+    char_337_utage: ["TIME", null],
+    char_355_ethan: [null, "TIME"],
+    char_496_wildmn: [null, "TIME"],
+};
+
+function expectedRecovery(entry, configuration) {
+    const modes = recoveryExceptions[entry.id];
+    return modes === undefined ? "TIME" : modes[configuration.skillIndex];
+}
+
+function skillId(entry, configuration) {
+    return tables.characters[entry.id].skills[configuration.skillIndex].skillId;
+}
+
+function replaceLevel(entry, configuration, change) {
+    const id = skillId(entry, configuration);
+    const record = tables.skills[id];
+    return {
+        ...tables,
+        skills: {
+            ...tables.skills,
+            [id]: {
+                ...record,
+                levels: record.levels.map((level, index) =>
+                    index === configuration.skillLevel - 1 ? change(level) : level),
+            },
+        },
+    };
+}
+
+function assertSp(entry, configuration, source = tables) {
+    const id = skillId(entry, configuration);
+    const data = source.skills[id].levels[configuration.skillLevel - 1].spData;
+    const mode = expectedRecovery(entry, configuration);
+    const parameters = entry.resolve(configuration, source);
+    const definition = entry.unit.create(parameters).skill.definition;
+    const { spCost, initSp, maxChargeTime, increment } = data;
+    if (mode === null) {
+        assert.equal(definition.sp, null, id);
+    } else {
+        assert.deepEqual(definition.sp, {
+            initial: initSp,
+            capacity: spCost * maxChargeTime,
+            recovery: mode === "TIME" ? { type: mode } : { type: mode, amount: increment },
+            recoverySpeed: { default: mode === "TIME" ? increment : 0, min: 0, max: null },
+            recoveryMultiplier: { default: 1, min: 0, max: null },
+        }, id);
+    }
+    if (definition.activation !== null) {
+        assert.equal(definition.activation.cost, spCost, id);
+        assert.equal(definition.activation.requirement, spCost, id);
+    } else if (mode !== null) {
+        assert.equal(parameters.skill.cost, spCost, id); // Mousse S1 consumes SP through its attack.
+    }
+}
+
+test("all 547 supported skill levels use declared recovery modes and selected SP values", () => {
+    let levels = 0;
+    for (const { entry, configuration } of skillCases) {
+        for (let skillLevel = 1; skillLevel <= configuration.skillLevel; skillLevel++) {
+            assertSp(entry, { ...configuration, skillLevel });
+            levels++;
+        }
+    }
+    assert.equal(levels, 547);
+});
+
+test("declared skill SP modes validate raw aliases, reject wrong sources, and preserve numerical inputs", () => {
+    const nativeModes = {
+        TIME: ["INCREASE_WITH_TIME", 1],
+        ACTION: ["INCREASE_WHEN_ATTACK", 2],
+        HIT: ["INCREASE_WHEN_TAKEN_DAMAGE", 4],
+        NONE: ["NONE", 8],
+    };
+    const counts = { TIME: 0, ACTION: 0, HIT: 0, NONE: 0 };
+    for (const { entry, configuration } of skillCases) {
+        const mode = expectedRecovery(entry, configuration);
+        const aliases = nativeModes[mode ?? "NONE"];
+        counts[mode ?? "NONE"]++;
+        for (const spType of aliases) {
+            assertSp(entry, configuration, replaceLevel(entry, configuration, level => ({
+                ...level, spData: { ...level.spData, spType },
+            })));
+        }
+        for (const spType of [mode === "TIME" ? 2 : 1, "unsupported"]) {
+            assert.throws(() => entry.resolve(configuration, replaceLevel(entry, configuration, level => ({
+                ...level, spData: { ...level.spData, spType },
+            }))), /skill SP recovery/, entry.id);
+        }
+        if (mode === null) {
+            for (const key of ["initSp", "spCost", "maxChargeTime", "increment"]) {
+                assert.throws(() => entry.resolve(configuration, replaceLevel(entry, configuration, level => ({
+                    ...level, spData: { ...level.spData, [key]: 1 },
+                }))), /without SP requires zero SP values/, entry.id);
+            }
+        } else {
+            assertSp(entry, configuration, replaceLevel(entry, configuration, level => ({
+                ...level, spData: {
+                    ...level.spData, spCost: 17, initSp: 3, maxChargeTime: 2,
+                    increment: mode === "TIME" ? 0.5 : 2,
+                },
+            })));
+        }
+        const unselected = replaceLevel(entry, { ...configuration, skillLevel: 1 }, level => ({
+            ...level, spData: { ...level.spData, spType: "unsupported" },
+        }));
+        assertSp(entry, configuration, unselected);
+    }
+    assert.deepEqual(counts, { TIME: 42, ACTION: 5, HIT: 2, NONE: 6 });
+});

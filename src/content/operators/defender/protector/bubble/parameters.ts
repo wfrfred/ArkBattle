@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
@@ -14,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_bubble"],
     );
     const { id, level } = skill;
-    const { sp, cost, duration, blackboard } = level;
+    const { cost, duration, blackboard } = level;
     if (id !== "skcom_def_up[2]" && id !== "skchr_bubble_2") {
         throw new TypeError(`unsupported Bubble skill ${id}`);
     }
@@ -35,7 +36,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   },
         skill: {
             id,
-            sp,
+            sp: resolveSp(level, "TIME"),
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),

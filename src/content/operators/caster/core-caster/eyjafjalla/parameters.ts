@@ -5,7 +5,7 @@ import { parseGroupTags } from "../../../../common/tags.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { growth, resolveAttributes, resolveTrust } from "../../../common/parameters/growth.js";
 import { selectModule } from "../../../common/parameters/module.js";
-import { selectSkill } from "../../../common/parameters/skill.js";
+import { resolveSp, selectSkill } from "../../../common/parameters/skill.js";
 import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
 import { type Blackboard } from "../../../common/parameters/blackboard.js";
 
@@ -24,8 +24,8 @@ function value(blackboard: Blackboard, key: string): number {
 }
 
 function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
-    const { sp, cost, durationType, duration, blackboard, range } = level;
-    const base = { id, sp, cost };
+    const { cost, durationType, duration, blackboard, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME"), cost };
     if (durationType !== "NONE" || level.prefabId !== id) {
         throw new TypeError("unsupported Eyjafjalla skill configuration");
     }

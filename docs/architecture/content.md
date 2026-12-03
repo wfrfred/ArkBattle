@@ -6,7 +6,7 @@ Core 提供通用机制并保存模拟状态，Content 解释具体内容的静�
 
 [Data](data.md)提供原表、通用读取、等级层选择、覆写和换算等工具，不选择具体内容或装配关卡；具体单位的 Content 解析自身需要的参数，通过 ESM 明确组合 Capability、Effect、Hook 和 Action，提供完整 Definition。Core 使用 Definition／Initial 创建和推进实例。
 
-Unit Definition 保存实际消费者读取的配置。具体单位先通过 `resolve` 读取资料与本次配置得到 `Parameters`，再用 `create(parameters)` 组装完整 Unit Definition。已经确认的固定行为和配置直接在对应 Content 中声明，不作为场景必须传入的数据。 Skill 的调度策略由具体技能构造分支声明，不从原表 `skillType` 透传；原表 SP、费用、充能和时长等真实数值继续按本次配置解析。行动配置集中在 `action.definitions`。
+Unit Definition 保存实际消费者读取的配置。具体单位先通过 `resolve` 读取资料与本次配置得到 `Parameters`，再用 `create(parameters)` 组装完整 Unit Definition。已经确认的固定行为和配置直接在对应 Content 中声明，不作为场景必须传入的数据。 Skill 的调度策略由具体技能构造分支声明，不从原表 `skillType` 透传；回复模式由具体技能解析分支显式选择，`resolveSp(level, recovery)` 校验原表 `spType` 并由所选等级的数值构造 SP Definition。无 SP 的分支传 null 校验零资源字段，不构造虚假 SP 槽；原表费用、充能、回复增量和时长等真实数值继续按本次配置解析。行动配置集中在 `action.definitions`。
 
 Content 不自行推进模拟，不在共享模块或闭包中保存本场事实；私有运行数据由初始化程序放入 State，不通过字符串动态装载程序。Meta 提供本次阵容与玩法配置；未支持配置在入口明确拒绝，不静默丢弃。
 

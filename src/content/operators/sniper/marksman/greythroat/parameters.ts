@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
@@ -19,8 +20,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported skill ${skill.id} for ${operatorId}`);
     }
 
-    const { blackboard, sp, cost, duration } = skill.level;
-    const base = { id: skill.id, sp, cost };
+    const { blackboard, cost, duration } = skill.level;
+    const base = { id: skill.id, cost };
 
     return {
         attributes,
@@ -37,10 +38,16 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groundSpeed: module === undefined ? 0 : value(module.blackboard, "attack_speed"),
         skill:
             skill.id === "skchr_swllow_1"
-                ? { ...base, type: "S1" as const, scale: value(blackboard, "atk_scale") }
+                ? {
+                      ...base,
+                      type: "S1" as const,
+                      sp: resolveSp(skill.level, "TIME"),
+                      scale: value(blackboard, "atk_scale"),
+                  }
                 : {
                       ...base,
                       type: "S2" as const,
+                      sp: resolveSp(skill.level, "ACTION"),
                       attack: value(blackboard, "atk"),
                       durationTicks: secondsToTicks(duration),
                   },

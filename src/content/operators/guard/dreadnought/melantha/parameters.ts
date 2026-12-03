@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 
 export const operatorId = "char_208_melan";
@@ -17,7 +18,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: { id, level },
         talents,
     } = resolveStandard(operatorId, configuration, tables, []);
-    const { blackboard, cost, duration, durationType, sp } = level;
+    const { blackboard, cost, duration, durationType } = level;
     if (durationType !== "NONE") {
         throw new TypeError("Melantha content does not support AMMO skills");
     }
@@ -40,7 +41,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             id,
             cost,
             durationTicks: secondsToTicks(duration, "skill duration"),
-            sp,
+            sp: resolveSp(level, "TIME"),
             attackBonus,
         },
         talentBonus,

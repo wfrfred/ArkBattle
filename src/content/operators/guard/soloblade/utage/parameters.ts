@@ -5,19 +5,20 @@ import type { Configuration, SkillSelection } from "../../../common/parameters/c
 import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_337_utage";
 
 const moduleX = "uniequip_002_utage";
 
 function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
-    const { sp, cost, duration, blackboard } = level;
+    const { cost, duration, blackboard } = level;
 
     switch (id) {
         case "skchr_utage_1":
             return {
                 id,
-                sp,
+                sp: resolveSp(level, "TIME"),
                 cost,
                 type: "S1" as const,
                 durationTicks: secondsToTicks(duration),
@@ -30,10 +31,10 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
                 throw new RangeError("unsupported Utage redeploy multiplier");
             }
 
+            resolveSp(level, null);
+
             return {
                 id,
-                sp,
-                cost,
                 type: "S2" as const,
                 durationTicks: secondsToTicks(value(blackboard, "duration")),
                 attackBonus: value(blackboard, "atk"),

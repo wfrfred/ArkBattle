@@ -3,6 +3,7 @@ import { parseRange } from "../../../../../data/range.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_258_podego";
@@ -35,7 +36,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         recoveryRange: recovery === undefined ? [] : parseRange(tables.ranges, "y-2"),
     };
     const { id, level } = skill;
-    const common = { id, sp: level.sp, cost: level.cost };
+    const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
 
     switch (id) {
         case "skchr_podego_1":

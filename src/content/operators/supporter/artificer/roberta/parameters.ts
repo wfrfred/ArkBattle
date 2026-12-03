@@ -1,6 +1,7 @@
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { assertPositiveSafeInteger } from "../../../../../core/common/assert.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
+import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { denseArray, record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
@@ -11,8 +12,8 @@ import {
     type Attributes,
 } from "../../../common/parameters/growth.js";
 import { selectTalents } from "../../../common/parameters/talent.js";
-import type { SkillLevel } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_484_robrta";
@@ -34,7 +35,7 @@ export interface MachineParameters {
 
 export type Skill = {
     readonly id: string;
-    readonly sp: SkillLevel["sp"];
+    readonly sp: SpDefinition;
     readonly cost: number;
     readonly durationTicks: number;
     readonly defense: number;
@@ -79,7 +80,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     const common = {
         id,
-        sp: level.sp,
+        sp: resolveSp(level, "TIME"),
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         defense: value(level.blackboard, "def"),

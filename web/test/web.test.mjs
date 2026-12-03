@@ -1217,6 +1217,51 @@ test("sandbox cards preserve their melee and ranged deployment eligibility", asy
     }
 });
 
+test("Cloudtrail S1 projects no SP while S2 retains its real SP resource", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { loadTables } = await import("arkbattle/data/load.js");
+    const { resolve } = await import("arkbattle/content/operators/specialist/skyranger/cloudtrail/parameters.js");
+    const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
+    const { sandboxOperators } = await server.ssrLoadModule("virtual:sandbox-data");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
+    const tables = await loadTables(new URL("../../assets/arknights-game-data/zh_CN/gamedata/excel/", import.meta.url));
+    const original = sandboxOperators.cloudtrail;
+    try {
+        for (const skillIndex of [0, 1]) {
+            sandboxOperators.cloudtrail = resolve({
+                elite: 2, level: 70, potential: 6, trust: 100, module: null, skillIndex, skillLevel: 10,
+            }, tables);
+            const id = "char_4165_ctrail";
+            const scenario = createSandboxScenario({ pinnedIds: [id], squadSeed: 20261129 });
+            const state = scenario.createInitialState();
+            const card = cards.all(state).find(entry => entry.unitDefinition.id === id);
+            const deployed = cards.deploy(state, {
+                card: card.ref, tilePosition: [6, 4], direction: "LEFT", quote: null, restrictions: [],
+            });
+            assert.ok(deployed.value);
+            const unit = deployed.value.get(deployed.state);
+            const projected = projectBattleSnapshot(deployed.state, scenario.resolveLabel).units.find(
+                entry => entry.definitionId === id,
+            );
+            const selected = selectUiSnapshot(
+                new BattleRunner(deployed.state), scenario, unitKeyForId(unit.ref.id), null, null,
+            ).selectedUnit;
+            if (skillIndex === 0) {
+                assert.equal(projected.skill.sp, null);
+                assert.equal(selected.skill.sp, null);
+                assert.equal(projected.skill.trigger, "PASSIVE");
+            } else {
+                assert.equal(projected.skill.sp.max, unit.skill.definition.sp.capacity);
+                assert.equal(selected.skill.sp.max, unit.skill.definition.sp.capacity);
+                assert.equal(projected.skill.trigger, "MANUAL");
+            }
+        }
+    } finally {
+        sandboxOperators.cloudtrail = original;
+    }
+});
+
 test("sandbox installs roster effects only for the selected squad, after terrain controllers", async () => {
     const { forHost } = await import("arkbattle/core/effect/index.js");
     const { sandboxOperators } = await server.ssrLoadModule("virtual:sandbox-data");

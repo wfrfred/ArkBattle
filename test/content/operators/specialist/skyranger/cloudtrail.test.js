@@ -60,6 +60,38 @@ test("Cloudtrail resolves both skills and the ground/air talent upgrades", () =>
     assert.throws(() => resolve({ ...config, elite: 0, level: 45, skillLevel: 1 }, tables), /locked/);
 });
 
+test("S1 has no SP resource or payment hook but activates on deployment; S2 recovers TIME SP", () => {
+    const parameters = resolve({ ...config, skillIndex: 0 }, tables);
+    const definition = create(parameters);
+    const payments = [];
+    const host = spawn(battle(), {
+        ...definition,
+        hooks: definition.hooks.set(skill.spPaid, {
+            id: "observe-passive-payment", priority: 0,
+            invoke(state, { event }) {
+                payments.push(event.amount);
+                return { state, value: undefined };
+            },
+        }),
+    }, [2, 1], { occupancy: { tile: [2, 1], direction: "RIGHT" }, facing: { direction: "RIGHT" } });
+    const self = host.ref.get(host.state);
+    assert.equal(definition.skill.definition.sp, null);
+    assert.equal(self.skill.sp, null);
+    assert.equal(skill.hasSp(self), false);
+    assert.equal(self.skill.activation.lifecycle, "ACTIVE");
+    assert.equal(self.skill.state.phase, "TAKEOFF");
+    assert.deepEqual(payments, []);
+    const rejected = { type: "REJECTED", reason: "NO_SP" };
+    assert.deepEqual(skill.recover(host.state, host.ref, "EXTERNAL", 1).value, rejected);
+    assert.deepEqual(skill.pay(host.state, host.ref, 0).value, rejected);
+
+    const active = cloud();
+    const ready = active.ref.get(active.state);
+    assert.equal(skill.hasSp(ready), true);
+    assert.deepEqual(ready.skill.definition.sp.recovery, { type: "TIME" });
+    assert.equal(active.ref.get(advance(active.state, 30)).skill.sp.value, ready.skill.sp.value + 1);
+});
+
 test("S1 starts the passive liftoff and physical-only dodge; liftoff survives landing animation", () => {
     const host = cloud(battle(), { skillIndex: 0 });
     let state = host.state;

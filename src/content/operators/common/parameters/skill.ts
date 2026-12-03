@@ -9,9 +9,16 @@ import { parseRange } from "../../../../data/range.js";
 import type { Tables } from "../../../../data/tables.js";
 import { unlock, unlocked, type Configuration, type SkillSelection } from "./configuration.js";
 
+export interface SkillSpData {
+    readonly spType: unknown;
+    readonly initial: number;
+    readonly maxCharges: number;
+    readonly increment: number;
+}
+
 export interface SkillLevel {
     readonly blackboard: readonly BlackboardEntry[];
-    readonly sp: SpDefinition;
+    readonly spData: SkillSpData;
     readonly cost: number;
     readonly durationType: "NONE" | "AMMO";
     readonly duration: number;
@@ -27,27 +34,71 @@ function number(value: unknown, name: string): number {
     return value;
 }
 
-function spRecovery(value: unknown): Recovery["type"] {
-    switch (value) {
-        case "INCREASE_WITH_TIME":
-        case 1:
-            return "TIME";
+type RecoveryMode = Exclude<Recovery["type"], "NONE">;
 
-        case "INCREASE_WHEN_ATTACK":
-        case 2:
-            return "ACTION";
+type SpLevel = Pick<SkillLevel, "spData" | "cost">;
 
-        case "INCREASE_WHEN_TAKEN_DAMAGE":
-        case 4:
-            return "HIT";
+function matchesSpType(value: unknown, recovery: RecoveryMode | null): boolean {
+    switch (recovery) {
+        case "TIME":
+            return value === "INCREASE_WITH_TIME" || value === 1;
 
-        case "NONE":
-        case 8:
-            return "NONE";
+        case "ACTION":
+            return value === "INCREASE_WHEN_ATTACK" || value === 2;
 
-        default:
-            throw new TypeError(`unsupported skill SP recovery ${String(value)}`);
+        case "HIT":
+            return value === "INCREASE_WHEN_TAKEN_DAMAGE" || value === 4;
+
+        case null:
+            return value === "NONE" || value === 8;
     }
+}
+
+export function resolveSp(level: SpLevel, recovery: RecoveryMode): SpDefinition;
+export function resolveSp(level: SpLevel, recovery: null): null;
+export function resolveSp(
+    { cost, spData: { spType, initial, maxCharges, increment } }: SpLevel,
+    recovery: RecoveryMode | null,
+): SpDefinition | null {
+    if (!matchesSpType(spType, recovery)) {
+        throw new TypeError(
+            `skill SP recovery ${String(spType)} does not match ${recovery ?? "no SP"}`,
+        );
+    }
+
+    if (recovery === null) {
+        if (initial !== 0 || cost !== 0 || maxCharges !== 0 || increment !== 0) {
+            throw new RangeError("skill without SP requires zero SP values");
+        }
+
+        return null;
+    }
+
+    assertNonnegativeSafeInteger(initial, "skill initial SP");
+    assertPositiveSafeInteger(cost, "skill SP cost");
+    assertPositiveSafeInteger(maxCharges, "skill maximum charges");
+    const capacity = cost * maxCharges;
+    assertPositiveSafeInteger(capacity, "skill SP capacity");
+
+    if (initial > capacity) {
+        throw new RangeError("skill initial SP exceeds capacity");
+    }
+
+    if (recovery === "TIME") {
+        if (increment <= 0) {
+            throw new RangeError("skill SP increment must enable its recovery mode");
+        }
+    } else {
+        assertNonnegativeSafeInteger(increment, "skill SP recovery amount");
+    }
+
+    return {
+        initial,
+        capacity,
+        recovery: recovery === "TIME" ? { type: "TIME" } : { type: recovery, amount: increment },
+        recoverySpeed: { default: recovery === "TIME" ? increment : 0, min: 0, max: null },
+        recoveryMultiplier: { default: 1, min: 0, max: null },
+    };
 }
 
 export function parseSkillLevel(value: unknown, level: number): SkillLevel {
@@ -85,25 +136,10 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
 
     const sp = record(selected.spData, "skill SP data");
     const spCost = number(sp.spCost, "skill SP cost");
-    const recovery = spRecovery(sp.spType);
-    const increment = number(sp.increment, "skill SP increment");
     const duration = number(selected.duration, "skill duration");
 
-    if (increment < 0 || (recovery === "TIME" && increment === 0)) {
-        throw new RangeError("skill SP increment must enable its recovery mode");
-    }
     if (durationType === "NONE" && duration < 0 && duration !== -1) {
         throw new RangeError("skill duration must be nonnegative or unlimited");
-    }
-
-    let recoveryDefinition: Recovery;
-
-    if (recovery === "TIME") {
-        recoveryDefinition = { type: "TIME" };
-    } else if (recovery === "NONE") {
-        recoveryDefinition = { type: "NONE" };
-    } else {
-        recoveryDefinition = { type: recovery, amount: increment };
     }
 
     const { prefabId, rangeId } = selected;
@@ -115,16 +151,11 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
     }
 
     return {
-        sp: {
+        spData: {
+            spType: sp.spType,
             initial: number(sp.initSp, "skill initial SP"),
-            capacity: spCost * number(sp.maxChargeTime, "skill maximum charges"),
-            recovery: recoveryDefinition,
-            recoverySpeed: {
-                default: recovery === "TIME" ? increment : 0,
-                min: 0,
-                max: null,
-            },
-            recoveryMultiplier: { default: 1, min: 0, max: null },
+            maxCharges: number(sp.maxChargeTime, "skill maximum charges"),
+            increment: number(sp.increment, "skill SP increment"),
         },
         cost: spCost,
         durationType,

@@ -20,7 +20,8 @@ export function create(
     skill: Parameters["skill"],
     normal: ReturnType<typeof attack>,
 ): Definition<object, object, Utage> {
-    const { id, cost, durationTicks } = skill;
+    const { id, durationTicks } = skill;
+    const cost = skill.type === "S1" ? skill.cost : 0;
 
     const activation: ActivationDefinition<object, object, Utage> = {
         trigger: skill.type === "S2" ? "PASSIVE" : "MANUAL",

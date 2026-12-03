@@ -1,6 +1,7 @@
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_4041_chnut";
@@ -20,7 +21,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groundScale: talents[0] ? value(talents[0].blackboard, "ep_heal_scale") : 1,
     };
     const { id, level } = skill;
-    const common = { id, sp: level.sp, cost: level.cost };
+    const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
     if (id === "skchr_chnut_1") {
         return {
             ...base,

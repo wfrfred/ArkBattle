@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
@@ -14,13 +15,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_gravel"],
     );
     const { id, level } = skill;
-    const { cost, blackboard } = level;
+    const { blackboard } = level;
     if (id !== "skchr_gravel_1" && id !== "skchr_gravel_2") {
         throw new TypeError(`unsupported Gravel skill ${id}`);
     }
-    if (cost !== 0) {
-        throw new TypeError("Gravel deployment skill requires zero SP cost");
-    }
+
+    resolveSp(level, null);
 
     const talent = talents.find((talent) => talent.key === "1" || talent.key === "1+");
     const vassal = talents.find((talent) => talent.key === "10");

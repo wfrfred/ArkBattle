@@ -4,6 +4,7 @@ import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_127_estell";
 
@@ -15,14 +16,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_estell"],
     );
     const { id, level } = skill;
-    const { blackboard, sp, cost, duration } = level;
+    const { blackboard, cost, duration } = level;
     if (id !== "skcom_atk_up[2]" && id !== "skchr_estell_2") {
         throw new TypeError(`unsupported Estelle skill ${id}`);
     }
 
     const base = {
         id,
-        sp,
         cost,
         durationTicks: secondsToTicks(duration),
         attackBonus: value(blackboard, "atk"),
@@ -35,8 +35,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         range,
         skill:
             id === "skcom_atk_up[2]"
-                ? { ...base, type: "S1" as const }
-                : { ...base, type: "S2" as const },
+                ? { ...base, type: "S1" as const, sp: resolveSp(level, "TIME") }
+                : { ...base, type: "S2" as const, sp: resolveSp(level, "HIT") },
         healing:
             healing === undefined
                 ? null

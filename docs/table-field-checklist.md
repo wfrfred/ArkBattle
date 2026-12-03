@@ -10,8 +10,8 @@
 
 ## 优先处理：技能解析与资源契约
 
-- [ ] **SP 回复机制与数值分离**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 将原表 `spType` 直接转换为 Core `Recovery`。当前 55 槽中 TIME 42、ACTION 5、HIT 2、无 SP 被动 6，实际回复来源不随已支持技能等级变化。建议由具体技能声明回复来源，有实际消费的初始 SP、费用、容量／充能与回复增量仍由原表解析；保留 Core Recovery 的 Hook、计时与回复资格契约。完整原表存在未接入的等级变例，不预设未来政策。
-- [ ] **有无 SP 的结构**：[云迹](../src/content/operators/specialist/skyranger/cloudtrail/flight.ts) S1 装配了零容量 NONE SP，而宴 S2、野鬃 S1 等使用 `sp: null`。清理不被消费的被动 SP 参数，区分无资源与存在但不自然回复的资源；确认回复结果、HUD、外部回复与测试行为后修改。
+- [x] **SP 回复机制与数值分离**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 保存等级 SP 输入，具体分支显式调用 resolveSp 声明回复模式并校验原表 spType；初始 SP、费用、容量／充能、回复增量按等级解析。55 槽／547 个等级（TIME 42、ACTION 5、HIT 2、无 SP 6）的回归覆盖；保留 Core 回复契约，不预设未接入的变例。
+- [x] **有无 SP 的结构**：六个无 SP 技能校验原表零资源字段，清理未消费的参数；云迹 S1 改为真实 `sp: null`，HUD、回复结果、支付通知和被动发动均有回归。Core NONE 仍表达有资源但无普通自然回复。
 - [ ] **持续类型支持边界**：所有已支持技能的原表 `durationType` 均为 NONE，共享解析器也接受 AMMO，但仅泥岩、玫兰莎、艾雅法拉、罗比菈塔明确拒绝。统一当前普通技能的支持边界；未来实际接入 AMMO 时由对应机制解释预算。不以 `duration=0/-1` 推断生命周期（点燃、泥岩 S2、夏栎 S1 等有不同结束契约）；实际时长数值保留。
 - [ ] **Prefab 身份读取**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 强制读取 `prefabId`，现只有艾雅法拉校验其与 SkillID 的对应关系。原生通用技能的 SkillID 与 Prefab 名不必相同。评估移除共享出参及通用校验，仅在确有绑定约束时于具体解析入口核对。
 

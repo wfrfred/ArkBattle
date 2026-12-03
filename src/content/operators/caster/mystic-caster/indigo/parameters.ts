@@ -3,6 +3,7 @@ import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_469_indigo";
 
@@ -15,9 +16,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         talents,
         skill: { id, level },
     } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_indigo"]);
-    const { cost, sp, duration, blackboard } = level;
+    const { cost, duration, blackboard } = level;
     const talent = talents.find((talent) => talent.key === "1");
-    const base = { id, cost, sp, durationTicks: secondsToTicks(duration) };
+    const base = {
+        id,
+        cost,
+        sp: resolveSp(level, "TIME"),
+        durationTicks: secondsToTicks(duration),
+    };
 
     function skill() {
         const interval = value(blackboard, "base_attack_time");

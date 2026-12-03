@@ -3,6 +3,7 @@ import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_143_ghost";
 
@@ -16,14 +17,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const regeneration = talents.find((candidate) => candidate.key === "1");
     const abyssal = talents.find((candidate) => candidate.key === "2");
     const { id, level } = skill;
-    const { sp, cost, duration, blackboard } = level;
+    const { cost, duration, blackboard } = level;
     if (id !== "skcom_atk_up[3]" && id !== "skchr_ghost_2") {
         throw new TypeError(`unsupported Specter skill ${id}`);
     }
 
     const base = {
         id,
-        sp,
+        sp: resolveSp(level, "TIME"),
         cost,
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

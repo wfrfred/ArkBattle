@@ -4,6 +4,7 @@ import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_194_leto";
 
@@ -16,11 +17,11 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     );
     const talent = talents.find((entry) => entry.key === "1");
     const module = talents.find((entry) => entry.key === "10");
-    const { blackboard, sp, cost, duration } = skill.level;
+    const { blackboard, cost, duration } = skill.level;
 
     const baseSkill = {
         id: skill.id,
-        sp,
+        sp: resolveSp(skill.level, "TIME"),
         cost,
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

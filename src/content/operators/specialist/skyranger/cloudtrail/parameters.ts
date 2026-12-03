@@ -2,6 +2,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_4165_ctrail";
@@ -17,8 +18,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const { id, level } = skill;
     const common = {
         id,
-        sp: level.sp,
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         attackBonus: value(level.blackboard, "atk"),
         range: level.range ?? range,
@@ -35,7 +34,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         case "skchr_ctrail_1":
             return {
                 ...base,
-                skill: { ...common, type: "S1" as const, dodge: value(level.blackboard, "prob") },
+                skill: {
+                    ...common,
+                    type: "S1" as const,
+                    sp: resolveSp(level, null),
+                    dodge: value(level.blackboard, "prob"),
+                },
             };
 
         case "skchr_ctrail_2":
@@ -44,6 +48,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     ...common,
                     type: "S2" as const,
+                    sp: resolveSp(level, "TIME"),
+                    cost: level.cost,
                     groundLimit: value(level.blackboard, "attack@max_walk_target"),
                     totalLimit: value(level.blackboard, "attack@max_target"),
                     sluggishTicks: secondsToTicks(value(level.blackboard, "attack@sluggish")),

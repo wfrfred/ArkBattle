@@ -5,7 +5,7 @@ import { parseGroupTags } from "../../../../common/tags.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveTrust, growth, resolveAttributes } from "../../../common/parameters/growth.js";
 import { selectModule } from "../../../common/parameters/module.js";
-import { selectSkill } from "../../../common/parameters/skill.js";
+import { selectSkill, resolveSp } from "../../../common/parameters/skill.js";
 import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
 import { type Blackboard } from "../../../common/parameters/blackboard.js";
 
@@ -38,7 +38,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const stage = selectModule(operatorId, tables, configuration, trustFrame);
     const attributes = resolveAttributes(progression, configuration, stage, trustFrame);
     const { id, level } = selectSkill(character, tables, configuration);
-    const { range, sp, cost, blackboard, durationType } = level;
+    const { range, cost, blackboard, durationType } = level;
     if (durationType !== "NONE") {
         throw new TypeError("Mudrock content does not support AMMO skills");
     }
@@ -59,7 +59,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags: parseGroupTags(character),
         attributes,
         normalAttack: { range: phase.range },
-        s2Skill: { id, range, sp, cost },
+        s2Skill: { id, range, sp: resolveSp(level, "HIT"), cost },
         s2Action: {
             range,
             attackScale: value(blackboard, "atk_scale"),
