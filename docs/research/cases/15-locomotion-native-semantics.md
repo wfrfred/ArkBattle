@@ -351,3 +351,12 @@ MoveController.OnTick 不是普通路线速度积分的第二次入口；普通�
 ## 阻挡站位后续核查
 
 2026-10-31 的 [Case 22](22-block-positioning-and-interruption.md) 补核确定性线性插值、主动解除与容量裁撤的取消差别，以及离场、传送和失衡入口；不将所有位置写入合并为通用取消规则。
+
+
+## 2026-12-04 补核：普通浮空与起飞的边界
+
+[异常效果 · LEVITATE](https://prts.wiki/w/异常效果)（社区运行语义说明）区分实际浮空和普通运动／阻挡身份：普通浮空令受影响地面敌人的有效空地身份为 AIR，限制行动和自主运动、使其不可阻挡／不参与阻挡，终止失衡且免疫新的失衡；已经飞行或已经浮空的目标不重新获得这一普通效果，重量严格大于 3 时本次期限减半。原表艾丽妮 S1 的重量不超过 3 的选择条件属于该技能自己的过滤器，不能推广为普通浮空的全局禁止。
+
+原生[身份切换补核](../evidence/layer-transition-20261105/README.md) 的浮空 OnEnter／OnExit、ReleaseBlock、get_changeableMotionMode 分支与[强制运动调查](../evidence/forced-motion-20261118/README.md) 的失衡转换支持浮空确实改变有效层和实际阻挡／失衡事实，而非仅增加渲染高度。面向和普通能力启动资格沿用本案例与[行动研究](08-action-eligibility-and-interruption.md)对应的异常门槛。这里不推定浮空会取消已经成立的任何持续 Skill Activation。
+
+项目通过 `applyLevitate` 在实际应用时检查存活、地面身份、所需 Layer／Shiftable 与期限，并采样有效重量；使用独立的 levitate 控制 Effect，Layer 改为 AIR 而不写 Locomotion.mode，解除原阻挡与偏移、拒绝新的阻挡和施力，结束现有 Unbalance 及依赖牵引，并阻止新普通执行及取消既有 Action。解除后恢复 GROUND 并只撤销本实例登记，重复申请不刷新。先发布层和限制，再由身份切换释放原关系；回调中结束浮空或改变状态不允许旧结算清理随后获得的新关系。约定为普通地面目标的浮空路径；特殊落地／地缚免疫、浮空期间其他内容主动切层的竞争，以及立体轨迹／落地高度不在当前范围。它不替代 [liftoff](21-tippi-air-blocking.md) 的巡空者起飞。

@@ -36,14 +36,14 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | EFFECT-03 Aura | Effect、查询、子效果依赖的组合基础。 | 生产 Aura 的刷新、暂停、样本替换与离开链路。 |
 | ABNORMAL-02 沉默／静默 | 独立沉默与静默；按具体行动标记限制启动／中断，Effect 独立生效条件与暂停恢复，普通干员技能发动限制及身份豁免。 | 具体敌人能力、可沉默天赋、持续技能和弹道的真实响应及中断后继仍按内容核实。 |
 | ABNORMAL-03 免疫／反制／抵抗 | [Effect 父子组合](effect.md#需要区分的基础机制)、沉默免疫及普通缴械的无敌例外；生效抑制与安装意图独立。 | 其他控制免疫及反制、抵抗仍未闭合。折桠 S1 的抵抗需影响适用异常的实际扣时（包括已附着实例），不能只在安装时减半时长；适用范围及时间契约待核，见[PRTS 折桠](https://prts.wiki/w/折桠)与[Buff 扣时研究](../research/cases/01-buff-installation-and-parent-scope.md)。 |
-| ABNORMAL-04 其他异常 | 眩晕、束缚、停顿、寒冷、冻结、缴械、战栗及沉睡的项目控制规则见 [Effect](effect.md#支持范围)。战栗只限制被阻挡时的普通攻击启动；实际 Buff 的施加时中断由 Content 按 Ability 身份组合（[行动补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)）。 | 浮空、恐惧及诱导等尚未完整接入；异常免疫、反制、抵抗待 ABNORMAL-03。 |
+| ABNORMAL-04 其他异常 | 眩晕、束缚、停顿、寒冷、冻结、缴械、战栗、沉睡及浮空的项目控制规则见 [Effect](effect.md#支持范围)。战栗只限制被阻挡时的普通攻击启动；实际 Buff 的施加时中断由 Content 按 Ability 身份组合（[行动补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)）。 | 恐惧及诱导等尚未完整接入；异常免疫、反制、抵抗待 ABNORMAL-03。 |
 | EP-03 免疫／屏障 | EP 损伤和恢复准入分开，Burst 独立限制两者。 | 独立 EP 池与 EPFreeAll 的实际结算政策及 force／skip 差异；镜匠 S2 接收转狂躁在其他型爆发期间可能导致不同型 Burst 同时存在，当前唯一 Burst Ref 无法表达，特殊许可与各型恢复边界待决。依据见[PRTS 镜匠](https://prts.wiki/w/镜匠)及[Case25](../research/cases/25-elemental-burst-recovery-timing.md)。 |
 | EP-04 标准爆发与时间操作 | 五型十套标准效果、狂躁两套程序、动态恢复速度、保留进度的缩时与同步 EP 回填。 | 狂躁的成功发动但空施放不计数例外暂缓（郁金香 S1 为证据）。实际范围见 [Elemental](elemental.md#支持边界)。 |
 | BLOCK-02 特殊阻挡 | 完整规则指定目标层集合、基础半径与地块豁免，支持跨层阻挡、规则切换、动态半径修正、自定义阻挡偏移及标准起飞。 | 起飞与外部动态地块的独立模式覆盖、混合阻挡规则的对地规避及特殊几何（例如迷狂牢笼的阻挡偏移）仍需闭合。 |
 | BLOCK-03 关系增容 | 当前固定候选、实时容量政策。 | 由实际阻挡关系引起的增容与满容量取得边界（大君之触／赐为例），见[Blocking](blocking.md#满阻挡筛选与关系引起的容量变化)。 |
 | SPACE-02 承载 | 双槽结构与共享 Pair，具体平台后继可完整移除乘员。 | 不同承载、销毁与替代政策的交互仍需闭合。 |
 | MOVE-01 路线 | Plan／Context、显式指令、计时／控制分开与 Main 出口。Locomotion 独立持有运动方式和目标，提供自主运动意图查询。 | Fear／Attract／Trace 的实际控制来源、缓存恢复和特殊操作的行为。 |
-| MOVE-02 强制移动 | Route 固定位置出现。[Shifting](navigation.md#强制位移) 推击、牵引、近停与失衡生命周期，受力免疫与地图实体碰撞。Locomotion 累计实际位移。 | 浮空及特殊撤退再部署。 |
+| MOVE-02 强制移动 | Route 固定位置出现。[Shifting](navigation.md#强制位移) 推击、牵引、近停与失衡生命周期，受力免疫与地图实体碰撞。Locomotion 累计实际位移；普通浮空的实效层、阻挡与失衡转换已接入。 | 特殊撤退再部署。 |
 | MOVE-03 面向 | LEFT／RIGHT、普通／强制转向与既有移动／攻击接入。 | 受力、待机及特殊转向，见[面向调查](../research/cases/35-facing-and-turning-conditions.md)。 |
 | PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪、独立原目标命中及五秒超时。 | 实际变体的变速和消除资格仍需闭合。 [Projectile](projectile.md) |
 | DEPLOY-02 费用 | 独立费用上限与阶段计算。 | 多来源原生公式、完整来源写入和动态同步。 |
