@@ -71,13 +71,13 @@ function tableRecord(table: JsonObject, key: string, name: string): JsonObject {
     return record(table[key], `${name} ${key}`);
 }
 
-function skillBlackboard(
+function skillBinding(
     instance: JsonObject,
     character: JsonObject,
     skills: JsonObject,
     skillId: string,
     prefabKey: string | null,
-): Map<string, BlackboardEntry> {
+): JsonObject {
     const { skillIndex, mainSkillLvl } = instance;
     assertNonnegativeSafeInteger(skillIndex, "predefined skill index");
     assertPositiveSafeInteger(mainSkillLvl, "predefined skill level");
@@ -110,6 +110,34 @@ function skillBlackboard(
         throw new TypeError(`unsupported predefined skill prefab for ${skillId}`);
     }
 
+    return data;
+}
+
+function requireEmptySkillBlackboards(
+    instance: JsonObject,
+    data: JsonObject,
+    skillId: string,
+): void {
+    if (denseArray(data.blackboard, `${skillId} blackboard`).length !== 0) {
+        throw new TypeError(`unsupported predefined skill blackboard for ${skillId}`);
+    }
+    if (
+        instance.overrideSkillBlackboard != null &&
+        denseArray(instance.overrideSkillBlackboard, "predefined skill blackboard overrides")
+            .length !== 0
+    ) {
+        throw new TypeError(`unsupported predefined skill blackboard overrides for ${skillId}`);
+    }
+}
+
+function skillBlackboard(
+    instance: JsonObject,
+    character: JsonObject,
+    skills: JsonObject,
+    skillId: string,
+    prefabKey: string | null,
+): Map<string, BlackboardEntry> {
+    const data = skillBinding(instance, character, skills, skillId, prefabKey);
     const blackboard = new Map<string, BlackboardEntry>();
 
     for (const entry of parseBlackboard(data.blackboard, `${skillId} blackboard`, {
@@ -239,9 +267,9 @@ export function parsePredefined(
     switch (id) {
         case "trap_1105_accrate": {
             const character = tableRecord(tables.characters, id, "predefined character");
-            rejectUnconsumed(
-                skillBlackboard(instance, character, tables.skills, "sktok_accrate", null),
-            );
+            const skillId = "sktok_accrate";
+            const data = skillBinding(instance, character, tables.skills, skillId, null);
+            requireEmptySkillBlackboards(instance, data, skillId);
             const definition = crate.create(crate.resolve(config, character));
             const tile = parseTilePosition(instance.position, "predefined position");
 
@@ -258,15 +286,9 @@ export function parsePredefined(
 
         case "trap_1106_achplat": {
             const character = tableRecord(tables.characters, id, "predefined character");
-            rejectUnconsumed(
-                skillBlackboard(
-                    instance,
-                    character,
-                    tables.skills,
-                    "sktok_achplat",
-                    "sktok_achplat",
-                ),
-            );
+            const skillId = "sktok_achplat";
+            const data = skillBinding(instance, character, tables.skills, skillId, skillId);
+            requireEmptySkillBlackboards(instance, data, skillId);
             const definition = platform.create(platform.resolve(config, character));
             const tile = parseTilePosition(instance.position, "predefined position");
 

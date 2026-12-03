@@ -26,7 +26,7 @@
 
 ## 非干员资料与装配（另行确认边界）
 
-- [ ] **固定预置装置的技能解析**：[predefined.ts](../src/content/level/predefined.ts) 工事、射击台解析完整技能黑板，仅确认空黑板。实际机制已在装置声明；考虑改为窄的绑定／不支持覆写检查，保持外部输入的合法支持边界。
+- [x] **固定预置装置的技能解析**：工事、射击台只核对技能槽／等级／记录／有效 Prefab 绑定并拒绝非空原表或覆写黑板；沼泽、深水继续完整解析合并。
 - [ ] **固定地块行为与原始 Prefab**：[map.ts](../src/content/level/map.ts) 按装配输入反复解释 `_advancedBuildableMask`／`_forceBoxCollider`。已确认固有规则可归 Content；但当前公共入口与测试明确支持自定义 Prefab 覆写。先确认规范化地图配置的归属和兼容策略，再调整接口，不删除实际关卡差异。
 - [ ] **Prefab 索引**：[data/prefab.ts](../src/data/prefab.ts) 构造无现有消费者的 `objects` 索引；随地块 Prefab 入口取舍处理，核对公开接口。
 - [ ] **固定出生政策与引用字段**：猎狗、弩手的 `delayToBornTicks: 0` 仅被拒绝非零的调度入口消费；`EnemyReference.useDb` 验证为 true 后无下游消费者。评估保留入口校验、删除不必要透传。Web Sandbox 自行构造出生计划但序列化完整敌人出生参数，属于次要冗余。

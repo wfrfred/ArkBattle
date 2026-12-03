@@ -109,6 +109,47 @@ test("real controller and skill data supply shared terrain parameters and indepe
     }
 });
 
+test("fixed predefined devices require bound skills with empty blackboards", () => {
+    for (const key of ["trap_1105_accrate", "trap_1106_achplat"]) {
+        const { instance, character, skill, tables } = predefined(fixture("level_act1autochess_m02"), key);
+        const level = skill.levels[0];
+        const numeric = [{ key: "value", value: 1, valueStr: null }];
+        for (const blackboard of [numeric, {}, null, [null]]) {
+            level.blackboard = blackboard;
+            assert.throws(() => parsePredefined(instance, tables), /blackboard/);
+        }
+        level.blackboard = [];
+        for (const overrideSkillBlackboard of [numeric, {}, [null]]) {
+            assert.throws(() => parsePredefined({ ...instance, overrideSkillBlackboard }, tables), /blackboard/);
+        }
+        for (const overrideSkillBlackboard of [null, undefined, []]) {
+            assert.equal(parsePredefined({ ...instance, overrideSkillBlackboard, mainSkillLvl: 9 }, tables).type, "UNIT");
+        }
+
+        const slot = character.skills[instance.skillIndex];
+        const skillId = slot.skillId;
+        const prefabId = level.prefabId;
+        slot.skillId = "unexpected";
+        assert.throws(() => parsePredefined(instance, tables), /skill selection/);
+        slot.skillId = skillId;
+        skill.skillId = "unexpected";
+        assert.throws(() => parsePredefined(instance, tables), /skill record/);
+        skill.skillId = skillId;
+        level.prefabId = "unexpected";
+        slot.overridePrefabKey = null;
+        assert.throws(() => parsePredefined(instance, tables), /skill prefab/);
+        if (prefabId !== null) {
+            slot.overridePrefabKey = prefabId;
+            assert.equal(parsePredefined(instance, tables).type, "UNIT");
+        }
+        slot.overridePrefabKey = prefabId ?? "";
+        level.prefabId = prefabId;
+        assert.equal(parsePredefined(instance, tables).type, "UNIT");
+        slot.overrideTokenKey = "unexpected";
+        assert.throws(() => parsePredefined(instance, tables), /skill selection/);
+    }
+});
+
 test("predefined skill blackboard overrides supply the effective terrain parameters", () => {
     const raw = fixture("level_act2autochess_m04");
     const { instance, tables } = predefined(raw, "trap_042_tidectrl");
