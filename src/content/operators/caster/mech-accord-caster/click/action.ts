@@ -109,10 +109,7 @@ function paired(parameters: Parameters, enhanced: boolean) {
         );
     };
 }
-function synchronized(
-    parameters: Parameters,
-    skill: Extract<Parameters["skill"], { type: "SYNCHRONIZED_ATTACK" }>,
-) {
+function synchronized(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const control = { effect: stun, chance: skill.stunChance, durationTicks: skill.stunTicks };
     const remote = remoteDrone(parameters, control);
     const fire = paired(parameters, false);
@@ -183,7 +180,7 @@ export function create(parameters: Parameters) {
     const { skill } = parameters;
     const normal = paired(parameters, true);
     const fire =
-        skill.type === "SYNCHRONIZED_ATTACK"
+        skill.type === "S2"
             ? synchronized(parameters, skill)
             : (
                   battle: BattleState,
@@ -212,7 +209,7 @@ export function create(parameters: Parameters) {
         }),
         prepare: (battle) => ({ state: battle, value: {} }),
         timing:
-            skill.type === "SYNCHRONIZED_ATTACK"
+            skill.type === "S2"
                 ? (battle, host) =>
                       host.get(battle)!.skill.activation !== null ? activeTiming : timing
                 : timing,

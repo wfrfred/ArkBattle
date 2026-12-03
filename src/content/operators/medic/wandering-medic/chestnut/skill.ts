@@ -8,7 +8,7 @@ import { compose, ref, update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
 
-export function focus(selected: Extract<Parameters["skill"], { type: "FOCUS" }>) {
+export function focus(selected: Extract<Parameters["skill"], { type: "S2" }>) {
     const activation = {
         trigger: "MANUAL" as const,
         requirement: selected.cost,

@@ -10,7 +10,7 @@ import type { Chestnut } from "./unit.js";
 
 export function create(
     parameters: Parameters,
-    restore: Extract<Parameters["skill"], { type: "RESTORE" }>,
+    restore: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
     const action = createAttack<Chestnut>({
         id: "restore",

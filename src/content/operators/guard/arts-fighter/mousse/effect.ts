@@ -75,7 +75,7 @@ export function skillBonus(skill: Parameters["skill"]): Definition<object, Mouss
         value: [modifier.create({ multiplier: skill.attack })],
     });
     const secondary: Change<Mousse> =
-        skill.type === "FERAL"
+        skill.type === "S2"
             ? vitality.setContribution("defense", {
                   id,
                   group: null,
@@ -87,7 +87,7 @@ export function skillBonus(skill: Parameters["skill"]): Definition<object, Mouss
                   value: { allows: (_state, { source }) => source !== "ACTION" },
               });
     const remove: Change<Mousse> =
-        skill.type === "FERAL"
+        skill.type === "S2"
             ? vitality.removeContribution("defense", id)
             : skills.removeRestriction("recoveryRestrictions", id);
 

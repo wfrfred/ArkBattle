@@ -31,7 +31,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
         action: {
             ...actionAttributes(p.attributes.attackSpeed, p.attributes.baseAttackTime),
             definitions: [attack],
-            ...(p.skill.type === "QUICKSAND"
+            ...(p.skill.type === "S2"
                 ? {
                       select: (state, self) => ({
                           state,

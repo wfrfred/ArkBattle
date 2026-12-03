@@ -12,7 +12,7 @@ export type Jackie = Operator & actions.ActionCapability<Jackie> & SkillCapabili
 
 export function create(parameters: Parameters): Jackie["definition"] {
     const { attributes, skill } = parameters;
-    const selected = skill.type === "FOCUS" ? focus(parameters, skill) : jab(parameters, skill);
+    const selected = skill.type === "S2" ? focus(parameters, skill) : jab(parameters, skill);
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "FIGHTER" }, parameters),
@@ -25,7 +25,7 @@ export function create(parameters: Parameters): Jackie["definition"] {
     } satisfies Jackie["definition"];
 }
 
-function jab(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "JAB" }>) {
+function jab(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const selected = attack.createJab(skill);
 
     return {
@@ -35,7 +35,7 @@ function jab(parameters: Parameters, skill: Extract<Parameters["skill"], { type:
     };
 }
 
-function focus(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "FOCUS" }>) {
+function focus(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const normal = attack.createNormal();
     const counter = attack.createCounter(skill);
 

@@ -10,7 +10,7 @@ import type { Parameters } from "./parameters.js";
 import type { WildMane } from "./unit.js";
 
 export function create(skill: Parameters["skill"]): skills.Definition<object, object, WildMane> {
-    const { id, sp, cost, durationTicks, speed, charge } = skill;
+    const { id, sp, cost, durationTicks } = skill;
     const base = {
         id,
         initialize: (state: BattleState) => ({ state, value: {} }),
@@ -22,11 +22,11 @@ export function create(skill: Parameters["skill"]): skills.Definition<object, ob
         initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
     };
 
-    if (charge === null) {
+    if (skill.type === "S1") {
         const boost = actions.setSpeedContribution({
             id,
             group: null,
-            value: [modifier({ addition: speed })],
+            value: [modifier({ addition: skill.speed })],
         });
         const clear = actions.removeSpeedContribution(id);
 
@@ -42,6 +42,7 @@ export function create(skill: Parameters["skill"]): skills.Definition<object, ob
         };
     }
 
+    const { charge } = skill;
     const boost = compose(
         offense.setAttackContribution({
             id,

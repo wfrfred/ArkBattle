@@ -236,6 +236,15 @@ test("operators reject unimplemented modules even when the tables contain valid 
     }
 });
 
+const skillCases = [
+    ...[...roster, ...fiveStarRoster].flatMap(entry => [0, 1].map(skillIndex => ({
+        entry, configuration: { ...base, skillIndex, module: null },
+    }))),
+    ...[0, 1, 2].map(skillIndex => ({ entry: eyja, configuration: { ...base, skillIndex, module: null } })),
+    { entry: mud, configuration: { ...base, skillIndex: 1, module: null } },
+    { entry: mel, configuration: { ...base, elite: 1, level: 55, skillLevel: 7, skillIndex: 0, module: null } },
+];
+
 test("all supported skills declare their scheduling independently of the native skillType", () => {
     const exceptions = {
         char_180_amgoat: ["MANUAL", "CONTENT", "MANUAL"],
@@ -252,16 +261,8 @@ test("all supported skills declare their scheduling independently of the native 
         char_4166_varkis: ["CONTENT", "MANUAL"],
         char_219_meteo: ["CONTENT", "MANUAL"],
     };
-    const cases = [
-        ...[...roster, ...fiveStarRoster].flatMap(entry => [0, 1].map(skillIndex => ({
-            entry, configuration: { ...base, skillIndex, module: null },
-        }))),
-        ...[0, 1, 2].map(skillIndex => ({ entry: eyja, configuration: { ...base, skillIndex, module: null } })),
-        { entry: mud, configuration: { ...base, skillIndex: 1, module: null } },
-        { entry: mel, configuration: { ...base, elite: 1, level: 55, skillLevel: 7, skillIndex: 0, module: null } },
-    ];
-    assert.equal(cases.length, 55);
-    for (const { entry, configuration } of cases) {
+    assert.equal(skillCases.length, 55);
+    for (const { entry, configuration } of skillCases) {
         const { id, column } = entry;
         const { skillIndex, skillLevel } = configuration;
         const skillId = tables.characters[id].skills[skillIndex].skillId;
@@ -275,5 +276,15 @@ test("all supported skills declare their scheduling independently of the native 
         const [handCard] = cards.all(state);
         assert.equal(handCard.unitDefinition.skill.definition.activation?.trigger ?? null, expected, skillId);
         assert.deepEqual(cards.positions(state, handCard.ref), [[column, 0]], id);
+    }
+});
+
+
+test("every multi-skill operator uses a skill slot discriminator", () => {
+    const cases = skillCases.filter(({ entry }) => entry !== mel && entry !== mud);
+    assert.equal(cases.length, 53);
+    for (const { entry, configuration } of cases) {
+        const parameters = entry.resolve(configuration, tables);
+        assert.equal(parameters.skill.type, `S${configuration.skillIndex + 1}`, entry.id);
     }
 });

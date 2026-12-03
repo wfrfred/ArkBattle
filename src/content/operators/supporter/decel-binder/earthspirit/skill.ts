@@ -26,7 +26,7 @@ export function create(p: Parameters) {
         requirement: s.cost,
         ignoreRestrictions: [],
     };
-    if (s.type === "ATTACK_UP") {
+    if (s.type === "S1") {
         return {
             ...base,
             activation: {

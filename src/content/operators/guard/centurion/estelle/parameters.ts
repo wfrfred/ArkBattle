@@ -20,20 +20,23 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported Estelle skill ${id}`);
     }
 
+    const base = {
+        id,
+        sp,
+        cost,
+        durationTicks: secondsToTicks(duration),
+        attackBonus: value(blackboard, "atk"),
+    };
     const healing = talents.find((talent) => talent.key === "1");
 
     return {
         attributes,
         groupTags,
         range,
-        skill: {
-            id,
-            sp,
-            cost,
-            durationTicks: secondsToTicks(duration),
-            attackBonus: value(blackboard, "atk"),
-            healFree: id === "skchr_estell_2",
-        },
+        skill:
+            id === "skcom_atk_up[2]"
+                ? { ...base, type: "S1" as const }
+                : { ...base, type: "S2" as const },
         healing:
             healing === undefined
                 ? null

@@ -11,7 +11,7 @@ import type { Utage } from "./unit.js";
 
 export function create(parameters: Parameters) {
     const output: Definition<object, object, Utage>["output"] =
-        parameters.skill.type === "LANDING"
+        parameters.skill.type === "S2"
             ? (battle, host, self) =>
                   normalAttack(
                       battle,

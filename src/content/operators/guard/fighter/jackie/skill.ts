@@ -26,7 +26,7 @@ function activation(skill: Parameters["skill"]) {
 }
 
 export function createFocus(
-    skill: Extract<Parameters["skill"], { type: "FOCUS" }>,
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
     normal: ReturnType<typeof createNormal>,
     counter: ReturnType<typeof createCounter>,
 ): SkillDefinition<object, object, Jackie> {

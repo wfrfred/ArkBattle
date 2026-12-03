@@ -99,7 +99,7 @@ function charge(force: number) {
 export function create(
     skill: Parameters["skill"],
 ): Pick<WildMane["definition"]["action"], "definitions" | "select"> {
-    if (skill.charge === null) {
+    if (skill.type === "S1") {
         return { definitions: [normal] };
     }
 

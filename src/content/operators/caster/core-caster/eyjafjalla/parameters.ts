@@ -34,7 +34,7 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
         case "skchr_amgoat_1":
             return {
                 ...base,
-                type: "CHANT" as const,
+                type: "S1" as const,
                 durationTicks: secondsToTicks(duration),
                 firstAttackSpeed: value(blackboard, "amgoat_s_1[a].attack_speed"),
                 repeatAttackSpeed: value(blackboard, "amgoat_s_1[b].attack_speed"),
@@ -44,7 +44,7 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
         case "skchr_amgoat_2":
             return {
                 ...base,
-                type: "IGNITION" as const,
+                type: "S2" as const,
                 attackScale: value(blackboard, "atk_scale"),
                 secondaryAttackScale: value(blackboard, "atk_scale_2"),
                 resistanceMultiplier: value(blackboard, "magic_resistance"),
@@ -58,7 +58,7 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
 
             return {
                 ...base,
-                type: "VOLCANO" as const,
+                type: "S3" as const,
                 durationTicks: secondsToTicks(duration),
                 range,
                 attackBonus: value(blackboard, "atk"),
@@ -71,11 +71,11 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
     }
 }
 
-export type Chant = Extract<ReturnType<typeof resolveSkill>, { type: "CHANT" }>;
+export type Chant = Extract<ReturnType<typeof resolveSkill>, { type: "S1" }>;
 
-export type Ignition = Extract<ReturnType<typeof resolveSkill>, { type: "IGNITION" }>;
+export type Ignition = Extract<ReturnType<typeof resolveSkill>, { type: "S2" }>;
 
-export type Volcano = Extract<ReturnType<typeof resolveSkill>, { type: "VOLCANO" }>;
+export type Volcano = Extract<ReturnType<typeof resolveSkill>, { type: "S3" }>;
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     const module = configuration.module;

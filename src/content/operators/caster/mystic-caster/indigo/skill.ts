@@ -20,7 +20,7 @@ interface Exposure {
 
 type Aura = ReadonlyMap<Ref<Unit & Vitality>, Exposure>;
 
-type Labyrinth = Extract<Parameters["skill"], { type: "LABYRINTH" }>;
+type Labyrinth = Extract<Parameters["skill"], { type: "S2" }>;
 
 function advanceAura(
     battle: BattleState,
@@ -84,16 +84,16 @@ function modeChange(parameters: Parameters) {
         group: null,
         value: [
             modifier.create(
-                skill.type === "LIGHTHOUSE"
+                skill.type === "S1"
                     ? { multiplier: skill.intervalScale - 1 }
                     : { finalScaler: skill.intervalScale },
             ),
         ],
     });
     const remove = actions.removeIntervalContribution(skill.id);
-    const enter = skill.type === "LIGHTHOUSE" ? compose(add, setTiles(skill.range)) : add;
+    const enter = skill.type === "S1" ? compose(add, setTiles(skill.range)) : add;
     const leave =
-        skill.type === "LIGHTHOUSE"
+        skill.type === "S1"
             ? (unit: Indigo) => compose(remove, setTiles(unit.definition.range.tiles))
             : () => remove;
 
@@ -145,7 +145,7 @@ export function create(parameters: Parameters): skills.Definition<object, Aura, 
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart: (battle, host, self) => switchMode(battle, host, ref(self)),
-            ...(skill.type === "LABYRINTH"
+            ...(skill.type === "S2"
                 ? { onTick: (battle, host, self) => advanceAura(battle, host, self, skill) }
                 : {}),
             onEnd: (battle, host) => switchMode(battle, host, null),

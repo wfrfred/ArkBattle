@@ -138,6 +138,8 @@ type Device = Unit & Classification<"DEVICE">;
 
 干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/common/parameters/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/common/parameters/` 的养成、技能、模组与天赋选择模块共享。[干员静态资料](data.md#干员静态资料)
 
+多技能干员的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 区分已实现技能，分支仅保留相应行为所需的配置；不以可空参数或固定机制布尔值反推技能身份。原表 SkillID 保留具名身份，独立行为模块、工厂及分支类型别名可按机制命名。仅实现单一技能的干员不必添加冗余判别字段。
+
 在 `content/operators/guard/dreadnought/melantha/unit.ts` 中声明具体单位的能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。
 
 ```typescript

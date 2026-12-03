@@ -30,11 +30,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported Wild Mane skill ${id}`);
     }
 
-    if (id === "skchr_wildmn_2" && skillRange === null) {
-        throw new TypeError("Wild Mane charge requires range");
-    }
-
-    return {
+    const common = { id, sp, cost, durationTicks: secondsToTicks(duration) };
+    const base = {
         attributes: {
             ...attributes,
             redeployTime:
@@ -56,20 +53,27 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                       perStack: value(talent.blackboard, "value"),
                       maxStacks: value(talent.blackboard, "max_stack_cnt"),
                   },
+    };
+    if (id === "skchr_wildmn_1") {
+        return {
+            ...base,
+            skill: { ...common, type: "S1" as const, speed: value(blackboard, "attack_speed") },
+        };
+    }
+    if (skillRange === null) {
+        throw new TypeError("Wild Mane charge requires range");
+    }
+
+    return {
+        ...base,
         skill: {
-            id,
-            sp,
-            cost,
-            durationTicks: secondsToTicks(duration),
-            speed: id === "skchr_wildmn_1" ? value(blackboard, "attack_speed") : 0,
-            charge:
-                id === "skchr_wildmn_2"
-                    ? {
-                          attack: value(blackboard, "atk"),
-                          force: value(blackboard, "attack@force"),
-                          range: skillRange ?? [],
-                      }
-                    : null,
+            ...common,
+            type: "S2" as const,
+            charge: {
+                attack: value(blackboard, "atk"),
+                force: value(blackboard, "attack@force"),
+                range: skillRange,
+            },
         },
     };
 }

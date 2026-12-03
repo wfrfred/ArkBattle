@@ -48,7 +48,7 @@ interface Sequence {
 
 export function focused(
     parameters: Parameters,
-    selected: Extract<Parameters["skill"], { type: "FOCUS" }>,
+    selected: Extract<Parameters["skill"], { type: "S2" }>,
 ) {
     const focused = (self: Chestnut) => self.skill.activation !== null;
 

@@ -34,7 +34,7 @@ export function create(
         value: [modifier.create({ multiplier: skill.attackBonus })],
     });
     const remove = offense.removeAttackContribution(skill.id);
-    if (skill.type === "ATTACK_UP") {
+    if (skill.type === "S1") {
         return {
             ...base,
             activation: {

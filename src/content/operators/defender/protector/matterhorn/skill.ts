@@ -5,14 +5,8 @@ import { compose } from "../../../../../core/unit/change.js";
 import { update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
-export function createSkill({
-    id,
-    sp,
-    cost,
-    durationTicks,
-    maxHpBonus,
-    bonuses,
-}: Parameters["skill"]) {
+export function createSkill(skill: Parameters["skill"]) {
+    const { id, sp, cost, durationTicks, maxHpBonus } = skill;
     const entry = (amount: Partial<modifier.Modifier>) => ({
         id,
         group: null,
@@ -20,16 +14,16 @@ export function createSkill({
     });
     const apply = compose(
         vitality.setMaxHpContribution(entry({ multiplier: maxHpBonus })),
-        bonuses.type === "STAMINA"
-            ? vitality.setContribution("recoverySpeed", entry({ addition: bonuses.recoverySpeed }))
+        skill.type === "S1"
+            ? vitality.setContribution("recoverySpeed", entry({ addition: skill.recoverySpeed }))
             : compose(
-                  vitality.setContribution("defense", entry({ multiplier: bonuses.defense })),
-                  vitality.setContribution("resistance", entry({ multiplier: bonuses.resistance })),
+                  vitality.setContribution("defense", entry({ multiplier: skill.defense })),
+                  vitality.setContribution("resistance", entry({ multiplier: skill.resistance })),
               ),
     );
     const clear = compose(
         vitality.removeMaxHpContribution(id),
-        bonuses.type === "STAMINA"
+        skill.type === "S1"
             ? vitality.removeContribution("recoverySpeed", id)
             : compose(
                   vitality.removeContribution("defense", id),

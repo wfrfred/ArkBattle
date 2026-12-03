@@ -55,7 +55,7 @@ function punch(
     } satisfies Pick<PreparedDefinition<object, object, Jackie>, "prepare" | "onStart" | "output">;
 }
 
-export function createJab(skill: Extract<Parameters["skill"], { type: "JAB" }>) {
+export function createJab(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     return replacement.create<object, object, Jackie>({
         ...normalSlot,
         skill,
@@ -74,7 +74,7 @@ export function createNormal() {
     });
 }
 
-export function createCounter(skill: Extract<Parameters["skill"], { type: "FOCUS" }>) {
+export function createCounter(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     return createPrepared<object, object, Jackie>({
         ...normalSlot,
         id: "strike-back",

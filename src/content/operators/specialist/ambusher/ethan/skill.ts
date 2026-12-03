@@ -7,7 +7,7 @@ import type { Parameters } from "./parameters.js";
 import type { Ethan } from "./unit.js";
 
 export function create(skill: Parameters["skill"]): Definition<object, object, Ethan> {
-    if (skill.type === "POISON") {
+    if (skill.type === "S1") {
         return {
             id: skill.id,
             sp: null,

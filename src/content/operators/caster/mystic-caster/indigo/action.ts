@@ -45,7 +45,7 @@ function createTargets(talent: Parameters["talent"]) {
 const normalBolt = attackBolt("projectile_chr_indigo", 20);
 const lighthouseBolt = attackBolt("projectile_chr_indigo_s1", 20);
 const labyrinthBolt = attackBolt("projectile_chr_indigo_s2", 20);
-const skillBolts = { LIGHTHOUSE: lighthouseBolt, LABYRINTH: labyrinthBolt };
+const skillBolts = { S1: lighthouseBolt, S2: labyrinthBolt };
 
 export function create(parameters: Parameters) {
     const targets = createTargets(parameters.talent);
@@ -64,9 +64,9 @@ export function create(parameters: Parameters) {
     const normal = { launch: normalBolt, multiplier: 1, control };
     const active = {
         launch: skillBolts[skill.type],
-        multiplier: skill.type === "LIGHTHOUSE" ? skill.attackScale : 1,
+        multiplier: skill.type === "S1" ? skill.attackScale : 1,
         control:
-            control !== null && skill.type === "LABYRINTH"
+            control !== null && skill.type === "S2"
                 ? { ...control, chance: control.chance * skill.chanceScale }
                 : control,
     };

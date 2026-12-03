@@ -45,14 +45,16 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, id === "skchr_bison_2" ? "bison_s_2[self].def" : "def"),
-            formation:
-                id === "skchr_bison_2"
-                    ? {
+            ...(id === "skchr_bison_2"
+                ? {
+                      type: "S2" as const,
+                      formation: {
                           defense: value(blackboard, "bison_s_2[ally].def"),
                           taunt: value(blackboard, "bison_s_2[self].taunt_level"),
                           range: skillRange ?? [],
-                      }
-                    : null,
+                      },
+                  }
+                : { type: "S1" as const }),
         },
     };
 }

@@ -16,7 +16,7 @@ export function createSkill({
     cost,
     durationTicks,
     attackBonus,
-    healFree: preventsHealing,
+    type,
 }: Parameters["skill"]) {
     const apply = setAttackContribution({
         id,
@@ -34,15 +34,16 @@ export function createSkill({
             requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
-            onStart: preventsHealing
-                ? (state, host, activation) =>
-                      install(update(state, host, apply), host, healFree, {
-                          source: host,
-                          scopes: [ref(activation)],
-                          expiration: { type: "INFINITE" },
-                          enabled: true,
-                      }).state
-                : (state, host) => update(state, host, apply),
+            onStart:
+                type === "S2"
+                    ? (state, host, activation) =>
+                          install(update(state, host, apply), host, healFree, {
+                              source: host,
+                              scopes: [ref(activation)],
+                              expiration: { type: "INFINITE" },
+                              enabled: true,
+                          }).state
+                    : (state, host) => update(state, host, apply),
             onEnd: (state, host) => update(state, host, removeAttackContribution(id)),
         },
     } satisfies Definition<object, object, Offense>;

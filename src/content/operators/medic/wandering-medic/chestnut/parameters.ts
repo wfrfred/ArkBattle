@@ -26,7 +26,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             ...base,
             skill: {
                 ...common,
-                type: "RESTORE" as const,
+                type: "S1" as const,
                 epScale: value(level.blackboard, "trait_scale"),
             },
         };
@@ -40,7 +40,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ...base,
         skill: {
             ...common,
-            type: "FOCUS" as const,
+            type: "S2" as const,
             duration: level.duration,
             range: level.range,
             speed: value(level.blackboard, "attack_speed"),

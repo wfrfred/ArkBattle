@@ -24,7 +24,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         if (id === "skchr_indigo_1" && level.range !== null) {
             return {
                 ...base,
-                type: "LIGHTHOUSE" as const,
+                type: "S1" as const,
                 range: level.range,
                 intervalScale: 1 + interval,
                 attackScale: value(blackboard, "attack@atk_scale"),
@@ -36,7 +36,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
         return {
             ...base,
-            type: "LABYRINTH" as const,
+            type: "S2" as const,
             intervalScale: interval,
             chanceScale: value(blackboard, "talent_scale"),
             damageScale: value(blackboard, "indigo_s_2[damage].atk_scale"),

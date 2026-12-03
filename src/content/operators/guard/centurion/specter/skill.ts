@@ -11,7 +11,7 @@ import type { Specter } from "./unit.js";
 export function createSkill(
     skill: Parameters["skill"],
 ): skills.Definition<object, object, Specter> {
-    const { id, sp, cost, durationTicks, attack, stunTicks } = skill;
+    const { id, sp, cost, durationTicks, attack } = skill;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -28,10 +28,11 @@ export function createSkill(
         onEnd: (battle, host) => update(battle, host, clear),
     };
 
-    if (stunTicks === null) {
+    if (skill.type === "S1") {
         return { id, sp, initialize: (state) => ({ state, value: {} }), activation };
     }
 
+    const { stunTicks } = skill;
     const apply = compose(
         bonus,
         setHook(vitality.lossCommitting, {

@@ -42,7 +42,7 @@ export function create(parameters: Skill): skill.Definition<object, object, Robe
         value: [modifier({ multiplier: defense })],
     });
     const removeDefense = vitality.removeContribution("defense", id);
-    if (parameters.type === "MAKEUP") {
+    if (parameters.type === "S1") {
         return {
             ...base,
             activation: {

@@ -39,13 +39,15 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),
-            reflect:
-                id === "skchr_bubble_2"
-                    ? {
+            ...(id === "skchr_bubble_2"
+                ? {
+                      type: "S2" as const,
+                      reflect: {
                           taunt: value(blackboard, "taunt_level"),
                           scale: value(blackboard, "atk_scale"),
-                      }
-                    : null,
+                      },
+                  }
+                : { type: "S1" as const }),
         },
     };
 }

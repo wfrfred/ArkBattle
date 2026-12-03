@@ -14,7 +14,7 @@ import type { Parameters } from "./parameters.js";
 import type { Bison } from "./unit.js";
 
 export function createSkill(skill: Parameters["skill"]): skills.Definition<object, object, Bison> {
-    const { id, sp, cost, durationTicks, defense, formation } = skill;
+    const { id, sp, cost, durationTicks, defense } = skill;
     const bonus = vitality.setContribution("defense", {
         id,
         group: null,
@@ -38,9 +38,11 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
             onEnd: (state, host) => update(state, host, clear),
         },
     } satisfies skills.Definition<object, object, Bison>;
-    if (formation === null) {
+    if (skill.type === "S1") {
         return initial;
     }
+
+    const { formation } = skill;
 
     const aura = protectionAura(
         "bison/formation",

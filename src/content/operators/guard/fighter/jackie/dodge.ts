@@ -43,12 +43,12 @@ export function createHooks(
     counter: ReturnType<typeof createCounter> | null,
 ) {
     const { talent, moduleEvadeChance, skill } = parameters;
-    if (talent === null && moduleEvadeChance === 0 && skill.type !== "FOCUS") {
+    if (talent === null && moduleEvadeChance === 0 && skill.type !== "S2") {
         return Hooks.empty();
     }
 
     const focusedChance =
-        skill.type === "FOCUS"
+        skill.type === "S2"
             ? (state: State, host: Ref<Host>) =>
                   host.get(state)?.skill.activation?.lifecycle === "ACTIVE" ? skill.evadeChance : 0
             : () => 0;

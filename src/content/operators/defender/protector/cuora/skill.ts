@@ -9,7 +9,7 @@ import type { Parameters } from "./parameters.js";
 import type { Cuora } from "./unit.js";
 
 export function createSkill(skill: Parameters["skill"]): skills.Definition<object, object, Cuora> {
-    const { id, sp, cost, durationTicks, defense, shell } = skill;
+    const { id, sp, cost, durationTicks, defense } = skill;
     const bonus = vitality.setContribution("defense", {
         id,
         group: null,
@@ -34,9 +34,11 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
             onEnd: (state, host) => update(state, host, clear),
         },
     } satisfies skills.Definition<object, object, Cuora>;
-    if (shell === null) {
+    if (skill.type === "S1") {
         return base;
     }
+
+    const { shell } = skill;
 
     const start = compose(
         bonus,

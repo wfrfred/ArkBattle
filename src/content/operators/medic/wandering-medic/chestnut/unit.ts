@@ -17,7 +17,7 @@ function combat(parameters: Parameters): Pick<Chestnut["definition"], "action" |
         parameters.attributes.baseAttackTime,
     );
     const selected = parameters.skill;
-    if (selected.type === "FOCUS") {
+    if (selected.type === "S2") {
         return {
             action: { ...period, definitions: [action.focused(parameters, selected)] },
             skill: { definition: skill.focus(selected) },

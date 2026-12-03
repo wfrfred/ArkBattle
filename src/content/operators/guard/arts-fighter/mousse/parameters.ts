@@ -12,7 +12,7 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
     switch (id) {
         case "skchr_frncat_1":
             return {
-                type: "SCRATCH" as const,
+                type: "S1" as const,
                 id,
                 sp,
                 cost,
@@ -23,7 +23,7 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
 
         case "skchr_frncat_2":
             return {
-                type: "FERAL" as const,
+                type: "S2" as const,
                 id,
                 sp,
                 cost,

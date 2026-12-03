@@ -23,13 +23,13 @@ export function create(
     const { id, cost, durationTicks } = skill;
 
     const activation: ActivationDefinition<object, object, Utage> = {
-        trigger: skill.type === "LANDING" ? "PASSIVE" : "MANUAL",
+        trigger: skill.type === "S2" ? "PASSIVE" : "MANUAL",
         cost,
         requirement: cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
     };
-    if (skill.type === "LANDING") {
+    if (skill.type === "S2") {
         const apply = offense.setAttackContribution({
             id,
             group: null,

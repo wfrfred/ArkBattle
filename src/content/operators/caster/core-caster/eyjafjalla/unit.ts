@@ -19,13 +19,13 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
     const period = capabilities.actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
 
     switch (skill.type) {
-        case "CHANT":
+        case "S1":
             return {
                 action: { ...period, definitions: [normalAttack(parameters)] },
                 skill: { definition: createChant(skill) },
             };
 
-        case "IGNITION": {
+        case "S2": {
             const ignition = createIgnition(parameters, skill);
 
             return {
@@ -34,7 +34,7 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
             };
         }
 
-        case "VOLCANO": {
+        case "S3": {
             const normal = normalAttack(parameters);
             const eruption = volcano.createAction(parameters, skill);
 

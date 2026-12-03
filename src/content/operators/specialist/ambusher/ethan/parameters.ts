@@ -15,7 +15,7 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
         case "skchr_ethan_1":
             return {
                 id,
-                type: "POISON" as const,
+                type: "S1" as const,
                 poisonDamage: value(blackboard, "attack@poison_damage"),
                 poisonTicks: secondsToTicks(value(blackboard, "attack@duration")),
             };
@@ -25,7 +25,7 @@ function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]
                 id,
                 sp,
                 cost,
-                type: "BIND" as const,
+                type: "S2" as const,
                 durationTicks: secondsToTicks(duration),
                 attackBonus: value(blackboard, "atk"),
                 talentScale: value(blackboard, "talent_scale"),

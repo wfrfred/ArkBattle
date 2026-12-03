@@ -33,13 +33,15 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),
-            shell:
-                id === "skchr_snakek_2"
-                    ? {
+            ...(id === "skchr_snakek_2"
+                ? {
+                      type: "S2" as const,
+                      shell: {
                           blockCapacity: value(blackboard, "block_cnt"),
                           recoveryRatio: value(blackboard, "hp_recovery_per_sec_by_max_hp_ratio"),
-                      }
-                    : null,
+                      },
+                  }
+                : { type: "S1" as const }),
         },
     };
 }

@@ -32,17 +32,16 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost,
             durationTicks: secondsToTicks(duration),
             maxHpBonus: value(blackboard, "max_hp"),
-            bonuses:
-                id === "skchr_yak_1"
-                    ? {
-                          type: "STAMINA" as const,
-                          recoverySpeed: value(blackboard, "hp_recovery_per_sec"),
-                      }
-                    : {
-                          type: "COLD_RESISTANCE" as const,
-                          defense: value(blackboard, "def"),
-                          resistance: value(blackboard, "magic_resistance"),
-                      },
+            ...(id === "skchr_yak_1"
+                ? {
+                      type: "S1" as const,
+                      recoverySpeed: value(blackboard, "hp_recovery_per_sec"),
+                  }
+                : {
+                      type: "S2" as const,
+                      defense: value(blackboard, "def"),
+                      resistance: value(blackboard, "magic_resistance"),
+                  }),
         },
     };
 }

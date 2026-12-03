@@ -107,15 +107,15 @@ function timedEffect<S extends object>(
 }
 
 export function createSkill(skill: Parameters["skill"]): SkillDefinition<object, object, Gravel> {
-    const { id, durationTicks, effect } = skill;
+    const { id, durationTicks } = skill;
 
     const apply: NonNullable<SkillDefinition<object, object, Gravel>["activation"]>["onStart"] =
-        effect.type === "DEFENSE"
-            ? timedEffect(fadingDefense(effect.ratio, durationTicks), durationTicks)
+        skill.type === "S1"
+            ? timedEffect(fadingDefense(skill.ratio, durationTicks), durationTicks)
             : (state, host) => {
                   const self = host.get(state)!;
                   const amount =
-                      vitality.resolveMaxHp(self.definition.vitality, self.vitality) * effect.ratio;
+                      vitality.resolveMaxHp(self.definition.vitality, self.vitality) * skill.ratio;
 
                   return timedEffect(fadingBarrier(amount, durationTicks), durationTicks)(
                       state,

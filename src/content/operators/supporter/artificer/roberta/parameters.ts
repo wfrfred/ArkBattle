@@ -39,8 +39,8 @@ export type Skill = {
     readonly durationTicks: number;
     readonly defense: number;
 } & (
-    | { readonly type: "MAKEUP"; readonly attack: number }
-    | { readonly type: "MACHINE"; readonly blockCapacity: number; readonly recharge: number }
+    | { readonly type: "S1"; readonly attack: number }
+    | { readonly type: "S2"; readonly blockCapacity: number; readonly recharge: number }
 );
 
 export interface Parameters {
@@ -86,10 +86,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     };
     const skill: Skill =
         id === "skchr_robrta_1"
-            ? { ...common, type: "MAKEUP", attack: value(level.blackboard, "atk") }
+            ? { ...common, type: "S1", attack: value(level.blackboard, "atk") }
             : {
                   ...common,
-                  type: "MACHINE",
+                  type: "S2",
                   blockCapacity: value(level.blackboard, "block_cnt"),
                   recharge: value(level.blackboard, "robrta_s_2[recharge].cnt"),
               };

@@ -27,7 +27,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     function skill() {
         if (id === "skcom_atk_up[2]") {
-            return { ...base, type: "ATTACK_UP" as const };
+            return { ...base, type: "S1" as const };
         }
         if (id !== "skchr_cammou_2" || level.range === null) {
             throw new TypeError("unsupported Click skill");
@@ -35,7 +35,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
         return {
             ...base,
-            type: "SYNCHRONIZED_ATTACK" as const,
+            type: "S2" as const,
             range: level.range,
             stunChance: value(blackboard, "attack@prob"),
             stunTicks: secondsToTicks(value(blackboard, "attack@stun")),

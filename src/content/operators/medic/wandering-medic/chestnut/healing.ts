@@ -70,7 +70,7 @@ export function targets(
 }
 
 export function outputHooks({ groundScale, skill }: Parameters) {
-    const epScale = skill.type === "RESTORE" ? skill.epScale : 1;
+    const epScale = skill.type === "S1" ? skill.epScale : 1;
     if (groundScale === 1 && epScale === 1) {
         return Hooks.empty();
     }

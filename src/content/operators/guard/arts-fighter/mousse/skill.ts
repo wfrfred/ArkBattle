@@ -11,7 +11,7 @@ export function createSkill(skill: Parameters["skill"]): SkillDefinition<object,
         sp: skill.sp,
         initialize: <S>(state: S) => ({ state, value: {} }),
     };
-    if (skill.type === "SCRATCH") {
+    if (skill.type === "S1") {
         return { ...base, activation: null };
     }
 

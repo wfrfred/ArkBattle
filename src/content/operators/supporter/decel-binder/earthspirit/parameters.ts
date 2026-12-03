@@ -28,7 +28,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             ...base,
             skill: {
                 ...common,
-                type: "ATTACK_UP" as const,
+                type: "S1" as const,
                 attackBonus: value(level.blackboard, "atk"),
             },
         };
@@ -41,7 +41,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ...base,
         skill: {
             ...common,
-            type: "QUICKSAND" as const,
+            type: "S2" as const,
             interval: secondsToTicks(value(level.blackboard, "interval")),
         },
     };

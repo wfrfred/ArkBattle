@@ -47,10 +47,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             id,
             durationTicks: secondsToTicks(value(blackboard, "duration")),
-            effect:
-                id === "skchr_gravel_1"
-                    ? { type: "DEFENSE" as const, ratio: value(blackboard, "def") }
-                    : { type: "BARRIER" as const, ratio: value(blackboard, "hp_ratio") },
+            ...(id === "skchr_gravel_1"
+                ? { type: "S1" as const, ratio: value(blackboard, "def") }
+                : { type: "S2" as const, ratio: value(blackboard, "hp_ratio") }),
         },
     };
 }

@@ -110,7 +110,7 @@ export function create({ skill, doubleChance }: Parameters) {
             });
         },
     };
-    if (skill.type !== "SCRATCH") {
+    if (skill.type !== "S1") {
         return createWithState(base);
     }
 

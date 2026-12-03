@@ -21,6 +21,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported Specter skill ${id}`);
     }
 
+    const base = {
+        id,
+        sp,
+        cost,
+        durationTicks: secondsToTicks(duration),
+        attack: value(blackboard, "atk"),
+    };
+
     return {
         attributes,
         groupTags,
@@ -32,14 +40,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 : value(regeneration.blackboard, "hp_recovery_per_sec_by_max_hp_ratio"),
         blockedAttackScale: module === null ? 1 : value(trait, "atk_scale"),
         abyssalDamageScale: abyssal === undefined ? 1 : value(abyssal.blackboard, "damage_scale"),
-        skill: {
-            id,
-            sp,
-            cost,
-            durationTicks: secondsToTicks(duration),
-            attack: value(blackboard, "atk"),
-            stunTicks: id === "skchr_ghost_2" ? secondsToTicks(value(blackboard, "stun")) : null,
-        },
+        skill:
+            id === "skcom_atk_up[3]"
+                ? { ...base, type: "S1" as const }
+                : {
+                      ...base,
+                      type: "S2" as const,
+                      stunTicks: secondsToTicks(value(blackboard, "stun")),
+                  },
     };
 }
 

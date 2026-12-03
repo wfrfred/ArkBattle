@@ -19,7 +19,7 @@ import type { Ethan } from "./unit.js";
 
 type Attachment = (battle: BattleState, source: Ethan, target: Ref<Unit & Vitality>) => BattleState;
 
-function poisonAttachment(skill: Extract<Parameters["skill"], { type: "POISON" }>): Attachment {
+function poisonAttachment(skill: Extract<Parameters["skill"], { type: "S1" }>): Attachment {
     const toxin = poison(skill.poisonDamage);
 
     return (battle, source, target) =>
@@ -54,12 +54,12 @@ function bindAttachment(
 export function create(parameters: Parameters) {
     const { skill, talent } = parameters;
     const attachments: Attachment[] = [];
-    if (skill.type === "POISON") {
+    if (skill.type === "S1") {
         attachments.push(poisonAttachment(skill));
     }
     if (talent !== null) {
         const chance =
-            skill.type === "BIND"
+            skill.type === "S2"
                 ? (source: Ethan) =>
                       talent.chance *
                       (source.skill.activation?.lifecycle === "ACTIVE" ? skill.talentScale : 1)
