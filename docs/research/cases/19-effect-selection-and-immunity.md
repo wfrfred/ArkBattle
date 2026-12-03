@@ -76,3 +76,12 @@ AdvancedSelector.OnPostFilter [74238]
 选择名额前排除免疫者、拒绝整个 Buff、移除旧异常 Buff和抑制异常生效是不同原生语义。睡眠 Filter 查询异常资格，鼓舞 Filter 查询当前内容标记，均不能用入站 Effect Definition ID 统一代替。
 
 这些结果不决定项目是否采用原生 Purpose、Anti／Immune 枚举或一套通用施加流程。项目选择与 Effect 边界见 [Targeting](../../architecture/targeting.md)和[Effect](../../architecture/effect.md)；具体机制仍须在选择、施加与生效各自适用的时点读取资格。
+
+
+## 5. 沉睡组合与局部豁免（2026-12-04 补核）
+
+固定原表 `17759cc8` 的 `gamedata/buff_table.json` 中，`sleep` 的异常组合为 SLEEPING、模板为 empty，LIMITED 期限由 sleep 黑板提供。它不是单独的 DOZE（小睡）标志；后者有自己的配置。[PRTS 异常效果](https://prts.wiki/w/异常效果) 的异常组合说明将沉睡描述为无行动能力、无敌与不可阻挡。
+
+既有[目标资格原生材料](../evidence/targeting-pipeline-20261109/qualification-sources.json) 的 `Entity.get_isInvincible` #67513 在 0x180737779–0x180737781 查询 flag5；[伤害标志消费者](../evidence/resource-mechanisms-20261114/damage/flag-callers.json) 的 `IsUnhurtableWithModifier` #67664 使用同一异常标志。SLEEPING 参与有效无敌判断，不能仅视为目标不可选；但瑕光相关 flag8 的局部接收豁免还会暂时屏蔽 SLEEPING 并检查剩余 TargetFree（0x1807275a1–0x180727607），并不等于忽略所有无敌或其他使目标不可受影响的条件。[Case 33 的睡眠选择](33-targeting-and-targetable-pipeline.md) 与 [Case 38 的伤害许可](38-damage-classification-and-permissions.md) 也区分选敌与本笔接收。
+
+项目的 `sleep` 用独立控制、Blockable、受选和 HP／EP 接收 Restriction 表达组合。普通无敌查询显式识别该 ACTIVE 组合，因此普通缴械按既有无敌例外暂停；不同来源独立撤销。沉睡专属受选与伤害限制保留独立身份，允许实际内容用已有选择／ApplyOptions.ignore 仅豁免对应项，不越过独立无敌、其他异常或宿主生命周期。原生瑕光豁免所需的额外残余 TargetFree 条件由该内容接入时核实并组合，本轮不假称已经完成该技能。自主移动及普通行动停止、解除阻挡，HP LOSS／直接资源调整等仍按所属领域契约；不把沉睡等同于强制位移免疫。异常免疫、反制、抵抗不在本次支持范围。
