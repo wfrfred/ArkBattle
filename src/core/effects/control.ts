@@ -23,6 +23,7 @@ import {
     removeSpeedContribution,
 } from "../unit/capability/action/attributes.js";
 import * as blocker from "../unit/capability/blocking/blocker/blocker.js";
+import { hasBlockable } from "../unit/capability/blocking/blockable/blockable.js";
 import * as locomotion from "../unit/capability/locomotion/capability.js";
 import * as facing from "../unit/capability/facing/capability.js";
 import { hasClassification } from "../unit/capability/classification/index.js";
@@ -62,6 +63,13 @@ export const INTERRUPT_ON_SILENCE = Symbol("interrupt-on-silence");
 export const disarmRestriction: action.Restriction = {
     allows: (battle, { self, definition }) =>
         !definition.tags.includes(ATTACK_BEHAVIOR) || !isDisarmed(battle, units.ref(self)),
+};
+
+export const trembleRestriction: action.Restriction = {
+    allows: (_battle, { self, definition }) =>
+        !definition.tags.includes(ATTACK_BEHAVIOR) ||
+        !hasBlockable(self) ||
+        self.blockable.relation === null,
 };
 
 const silenceActionRestriction: action.Restriction = {
@@ -120,6 +128,31 @@ export const disarm: Definition<object, Unit> = {
             state,
             self.ref.host,
             optional(action.hasAction, action.removeRestriction(`@effect/${self.id}/disarm`)),
+        ),
+};
+
+export const tremble: Definition<object, Unit> = {
+    id: "control/tremble",
+    group: null,
+    initialize: () => ({}),
+    onEnable: (state, self) =>
+        updateUnit(
+            state,
+            self.ref.host,
+            optional(
+                action.hasAction,
+                action.setRestriction({
+                    id: `@effect/${self.id}/tremble`,
+                    value: trembleRestriction,
+                    group: null,
+                }),
+            ),
+        ),
+    onDisable: (state, self) =>
+        updateUnit(
+            state,
+            self.ref.host,
+            optional(action.hasAction, action.removeRestriction(`@effect/${self.id}/tremble`)),
         ),
 };
 

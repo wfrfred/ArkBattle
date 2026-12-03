@@ -16,7 +16,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, cold, frozen, applyCold, disarm, ATTACK_BEHAVIOR, SILENCEABLE, INTERRUPT_ON_SILENCE } from "../../../dist/core/effects/control.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, cold, frozen, applyCold, disarm, tremble, ATTACK_BEHAVIOR, SILENCEABLE, INTERRUPT_ON_SILENCE } from "../../../dist/core/effects/control.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -117,6 +117,68 @@ test("disarm interrupts only attack behavior and overlapping sources withdraw in
     assert.equal(first.value.get(state), undefined);
     assert.equal(actions.start(state, actionRef(state, host, attack)).value, null);
     state = effects.remove(state, second.value);
+    assert.notEqual(actions.start(state, actionRef(state, host, attack)).value, null);
+});
+
+test("tremble restricts new attack behavior only while blocked, without interrupting existing executions", () => {
+    const content = actor([]);
+    const attack = { ...content.action, id: "attack", tags: [ATTACK_BEHAVIOR] };
+    const replacement = { ...content.action, id: "replacement", tags: [ATTACK_BEHAVIOR] };
+    const other = { ...content.action, id: "other" };
+    const { blocker: blockerDefinition, ...definition } = withActions(content, [attack, replacement, other]).definition;
+    let state = battle([
+        { hooks: Hooks.empty(), definition: { id: "blocker", blocker: blockerDefinition, hooks: Hooks.empty() }, position: [1, 1], initial: {} },
+        { hooks: Hooks.empty(), definition: { ...definition, layer: { type: "GROUND" }, blockable: { volume: 1, restrictions: [] } }, position: [1.5, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } },
+    ]);
+    const owner = units.ref(get(state, 0));
+    const host = units.ref(get(state, 1));
+    const normal = actionRef(state, host, attack);
+    const replacing = actionRef(state, host, replacement);
+    state = blocking.search(state, owner);
+    assert.equal(blocking.blockerOf(state, host), owner);
+    const started = actions.start(state, normal);
+    const first = effects.install(started.state, host, tremble, timed(2));
+    const second = effects.install(first.state, host, tremble, timed(4));
+    state = second.state;
+    assert.equal(started.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(blocking.blockerOf(state, host), owner);
+    assert.equal(actions.start(state, replacing).value, null);
+    assert.notEqual(actions.start(state, actionRef(state, host, other)).value, null);
+    assert.notEqual(skills.activate(state, skills.ref(host.get(state).skill), null).value, null);
+    assert.equal(host.get(facing.turn(state, host, "LEFT")).facing.direction, "LEFT");
+    state = actions.finish(state, started.value);
+    assert.equal(actions.start(state, normal).value, null);
+
+    state = advance(state, 2);
+    assert.equal(first.value.get(state), undefined);
+    assert.equal(actions.start(state, normal).value, null);
+    state = effects.setEnabled(state, second.value, false);
+    assert.notEqual(actions.start(state, normal).value, null);
+    state = effects.setEnabled(state, second.value, true);
+    assert.equal(actions.start(state, normal).value, null);
+
+    state = blocking.release(state, blocking.relations(state, host));
+    const unblocked = actions.start(state, normal);
+    assert.notEqual(unblocked.value, null);
+    assert.equal(canMove(state, host), true);
+    state = blocking.search(unblocked.state, owner);
+    assert.equal(blocking.blockerOf(state, host), owner);
+    assert.equal(unblocked.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(actions.start(state, replacing).value, null);
+    state = advance(state, 4);
+    assert.equal(second.value.get(state), undefined);
+    assert.notEqual(actions.start(state, replacing).value, null);
+});
+
+test("tremble does not restrict a blocker attacking an enemy it is blocking", () => {
+    const content = actor([]);
+    const attack = { ...content.action, tags: [ATTACK_BEHAVIOR] };
+    let state = controlBattle(withActions(content, [attack]));
+    const host = units.ref(get(state, 0));
+    const target = units.ref(get(state, 1));
+    state = blocking.search(state, host);
+    state = effects.install(state, host, tremble, effectInitial).state;
+    assert.equal(blocking.blockerOf(state, target), host);
     assert.notEqual(actions.start(state, actionRef(state, host, attack)).value, null);
 });
 

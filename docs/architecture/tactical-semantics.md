@@ -36,7 +36,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | EFFECT-03 Aura | Effect、查询、子效果依赖的组合基础。 | 生产 Aura 的刷新、暂停、样本替换与离开链路。 |
 | ABNORMAL-02 沉默／静默 | 独立沉默与静默；按具体行动标记限制启动／中断，Effect 独立生效条件与暂停恢复，普通干员技能发动限制及身份豁免。 | 具体敌人能力、可沉默天赋、持续技能和弹道的真实响应及中断后继仍按内容核实。 |
 | ABNORMAL-03 免疫／反制／抵抗 | [Effect 父子组合](effect.md#需要区分的基础机制)、沉默免疫及普通缴械的无敌例外；生效抑制与安装意图独立。 | 其他控制免疫及反制、抵抗仍未闭合。折桠 S1 的抵抗需影响适用异常的实际扣时（包括已附着实例），不能只在安装时减半时长；适用范围及时间契约待核，见[PRTS 折桠](https://prts.wiki/w/折桠)与[Buff 扣时研究](../research/cases/01-buff-installation-and-parent-scope.md)。 |
-| ABNORMAL-04 其他异常 | 眩晕、束缚、停顿、寒冷、冻结、缴械的项目控制规则见 [Effect](effect.md#支持范围)。 | 沉睡、浮空等尚未完整接入；折桠 S2 施加战栗，须区分阻挡中的普通攻击启动限制与相关 Buff 的中断程序，不能以缴械替代（[行动研究](../research/cases/08-action-eligibility-and-interruption.md)）。异常免疫、反制、抵抗待 ABNORMAL-03。 |
+| ABNORMAL-04 其他异常 | 眩晕、束缚、停顿、寒冷、冻结、缴械及战栗的项目控制规则见 [Effect](effect.md#支持范围)。战栗只限制被阻挡时的普通攻击启动；实际 Buff 的施加时中断由 Content 按 Ability 身份组合（[行动补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)）。 | 沉睡、浮空等尚未完整接入；异常免疫、反制、抵抗待 ABNORMAL-03。 |
 | EP-03 免疫／屏障 | EP 损伤和恢复准入分开，Burst 独立限制两者。 | 独立 EP 池与 EPFreeAll 的实际结算政策及 force／skip 差异；镜匠 S2 接收转狂躁在其他型爆发期间可能导致不同型 Burst 同时存在，当前唯一 Burst Ref 无法表达，特殊许可与各型恢复边界待决。依据见[PRTS 镜匠](https://prts.wiki/w/镜匠)及[Case25](../research/cases/25-elemental-burst-recovery-timing.md)。 |
 | EP-04 标准爆发与时间操作 | 五型十套标准效果、狂躁两套程序、动态恢复速度、保留进度的缩时与同步 EP 回填。 | 狂躁的成功发动但空施放不计数例外暂缓（郁金香 S1 为证据）。实际范围见 [Elemental](elemental.md#支持边界)。 |
 | BLOCK-02 特殊阻挡 | 完整规则指定目标层集合、基础半径与地块豁免，支持跨层阻挡、规则切换、动态半径修正、自定义阻挡偏移及标准起飞。 | 起飞与外部动态地块的独立模式覆盖、混合阻挡规则的对地规避及特殊几何（例如迷狂牢笼的阻挡偏移）仍需闭合。 |

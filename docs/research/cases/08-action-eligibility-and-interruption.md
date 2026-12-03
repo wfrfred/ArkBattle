@@ -151,3 +151,17 @@ PRTS 的[敌人技能通则](https://prts.wiki/w/假想敌：械)也区分独立
 ### 8.3 语义边界
 
 EnemySkill 的候选资格、独立计时、次数、模式和选择，与 Ability 本次执行及宿主共享 SP 是不同事实。不能仅凭技能数量或类名要求一项 EnemySkill 对应一份干员式 Skill；也不能以普通攻击周期代替其独立触发计时。项目组织见 [Content](../../architecture/content.md)、[Action](../../architecture/action.md)与[Skill](../../architecture/skill.md)。
+
+
+## 9. 战栗的启动门槛与 Buff 中断（2026-12-04 补核）
+
+固定游戏资料镜像 `17759cc8cdf37388414145d16262a3a06f3ab25e` 提供直接配置依据（路径相对 `assets/arknights-game-data/zh_CN/gamedata/`）：
+
+| 来源 | 关键事实 |
+| --- | --- |
+| `buff_table.json` 的 `disarmed_combat`（SHA256 `836e1fa34398d7abcbbff7d044d7fc0e425bf628a71017c6dd05a96c4fbb79ec`） | abnormalFlags 含 DISARMED_COMBAT；templateKey 为 disarmed_combat，LIMITED 期限使用 not_combat，statusResistable 为 AUTOMATIC。 |
+| `battle/buff_template_data.json` 的 `disarmed_combat/eventToActions/ON_BUFF_START`（SHA256 `6786d60fa1f081346f7885a0a9782e201c942017588b09830afb011e16c6df3c`） | 检查 Buff 宿主被阻挡、未免疫 DISARMED_COMBAT，再调用 InterruptEnemyCombat。 |
+
+[异常标志元数据](../evidence/locomotion-native-20261019/states/metadata.json) 记录 DISARMED_COMBAT（31）；[既有内容模板](../evidence/unit-classification-20261114/config/templates.json) 的 siege2_t_2 也包含创建 disarmed_combat 与独立的 CheckBlocked／InterruptEnemyCombat 程序。这是另一实际使用例，并非折桠 Prefab 的证明。[PRTS 异常效果](https://prts.wiki/w/异常效果) 对该标志的描述为限制 Combat 状态的普通攻击启动（含攻击替代技能），[折桠 S2](https://prts.wiki/w/折桠) 的备注亦明确把施加时的阻挡攻击中断与启动限制分开。
+
+项目的 `tremble` 表达基础异常的持续启动限制：以当前 Blockable.relation 表达被阻挡的战斗情形，仅禁止标记 ATTACK_BEHAVIOR 的新执行；阻挡解除即恢复相应资格，不取消已经接受的 Action，也不禁止非攻击行动、独立 Skill 启动或主动转向。当前猎狗、弩手本已按该阻挡关系选择阻挡攻击。原生常用 disarmed_combat Buff 的 ON_BUFF_START 仍含独立的中断程序；具体 Content 接入时应按实际施加条件和对应 Combat Ability 的身份组合取消操作（该 Ability 可能也用于未阻挡时的攻击），而非让所有战栗来源或阻挡关系变化自动取消攻击，亦非通用缴械。异常免疫、反制、抵抗仍待对应契约接入；不从 raw statusResistable 推断已支持扣时。
