@@ -60,6 +60,15 @@ test("Cloudtrail resolves both skills and the ground/air talent upgrades", () =>
     assert.throws(() => resolve({ ...config, elite: 0, level: 45, skillLevel: 1 }, tables), /locked/);
 });
 
+test("both Cloudtrail flight skills reject missing skill range", () => {
+    for (const [skillIndex, id] of [[0, "skchr_ctrail_1"], [1, "skchr_ctrail_2"]]) {
+        const skillRecord = structuredClone(tables.skills[id]);
+        skillRecord.levels[config.skillLevel - 1].rangeId = null;
+        const source = { ...tables, skills: { ...tables.skills, [id]: skillRecord } };
+        assert.throws(() => resolve({ ...config, skillIndex }, source), /flight skill requires range/);
+    }
+});
+
 test("S1 has no SP resource or payment hook but activates on deployment; S2 recovers TIME SP", () => {
     const parameters = resolve({ ...config, skillIndex: 0 }, tables);
     const definition = create(parameters);

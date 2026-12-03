@@ -16,11 +16,15 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     );
     const turbulence = talents.find((talent) => talent.key === "1");
     const { id, level } = skill;
+    if (level.range === null) {
+        throw new TypeError("Cloudtrail flight skill requires range");
+    }
+
     const common = {
         id,
         durationTicks: secondsToTicks(level.duration),
         attackBonus: value(level.blackboard, "atk"),
-        range: level.range ?? range,
+        range: level.range,
     };
     const base = {
         attributes,
