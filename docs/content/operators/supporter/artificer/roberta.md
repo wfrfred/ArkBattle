@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_484_robrta`：工匠普攻、技能1和技能2、天赋及 CRA-X（`uniequip_002_robrta` 三阶段）；合法精英、等级、潜能、信赖和技能等级由原表校验。
-- 专属召唤物 `token_10018_robrta_mach`：独立部署卡、造型仪的在场状态及离场清理。
+- 专属召唤物 `token_10018_robrta_mach`：独立部署卡（`summons/machine/card.ts`）、造型仪的在场状态及离场清理（库存与生命周期由 `supply.ts` 管理）。
 
 ## 关键机制与依据
 
