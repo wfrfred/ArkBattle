@@ -424,3 +424,14 @@ test("ordinary operator skill parsing rejects unsupported duration types at ever
         }
     }
 });
+
+
+test("ordinary skill construction does not consume the native prefabId", () => {
+    for (const { entry, configuration } of skillCases) {
+        const expected = entry.resolve(configuration, tables);
+        for (const prefabId of ["unrelated-prefab", null, undefined]) {
+            const source = replaceLevel(entry, configuration, level => ({ ...level, prefabId }));
+            assert.deepEqual(entry.resolve(configuration, source), expected, entry.id);
+        }
+    }
+});

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
 import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import { resolve as resolveMelantha } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { resolveTrust, growth, resolveAttributes } from "../../../dist/content/operators/common/parameters/growth.js";
 import { selectModule } from "../../../dist/content/operators/common/parameters/module.js";
@@ -156,6 +157,97 @@ test("selected skills enforce unlocks, mastery gates and matching data", () => {
         skills: { ...tables.skills, skchr_mudrok_2: tables.skills["skcom_atk_up[1]"] },
     };
     assert.throws(() => select(mudrock, base, wrongSkill), /does not match/);
+});
+
+test("operator content validates supported skill identity, not merely the selected slot and numeric shape", () => {
+    const mudrockCharacter = structuredClone(tables.characters[mudrock]);
+    const replacement = { ...tables.skills.skchr_mudrok_2, skillId: "replacement_mudrock_skill" };
+    mudrockCharacter.skills[1].skillId = replacement.skillId;
+    const mudrockSource = {
+        ...tables,
+        characters: { ...tables.characters, [mudrock]: mudrockCharacter },
+        skills: { ...tables.skills, [replacement.skillId]: replacement },
+    };
+    assert.equal(select(mudrock, base, mudrockSource).skill.id, replacement.skillId);
+    assert.throws(() => resolveMudrock(base, mudrockSource), /unsupported Mudrock skill/);
+
+    const configuration = { ...base, elite: 1, level: 55, skillIndex: 0 };
+    const melanthaCharacter = structuredClone(tables.characters[melantha]);
+    const otherAttackSkill = { ...tables.skills["skcom_atk_up[1]"], skillId: "skcom_atk_up[2]" };
+    melanthaCharacter.skills[0].skillId = otherAttackSkill.skillId;
+    const melanthaSource = {
+        ...tables,
+        characters: { ...tables.characters, [melantha]: melanthaCharacter },
+        skills: { ...tables.skills, [otherAttackSkill.skillId]: otherAttackSkill },
+    };
+    assert.equal(select(melantha, configuration, melanthaSource).skill.id, "skcom_atk_up[2]");
+    assert.throws(() => resolveMelantha(configuration, melanthaSource), /unsupported Melantha skill/);
+});
+
+test("Melantha rejects unlimited duration for her timed skill", () => {
+    const configuration = { ...base, elite: 1, level: 55, skillIndex: 0, skillLevel: 7 };
+    const source = structuredClone(tables);
+    source.skills["skcom_atk_up[1]"].levels[6].duration = -1;
+    assert.throws(() => resolveMelantha(configuration, source), /finite duration/);
+});
+
+test("consumed skill and talent blackboards require numeric entries", () => {
+    const configuration = { ...base, elite: 1, level: 55, skillIndex: 0 };
+    for (const [resolve, config, id, key] of [
+        [resolveMudrock, base, "skchr_mudrok_2", "atk_scale"],
+        [resolveMelantha, configuration, "skcom_atk_up[1]", "atk"],
+    ]) {
+        for (const invalid of ["string", "missing"]) {
+            const skill = structuredClone(tables.skills[id]);
+            const entries = skill.levels[config.skillLevel - 1].blackboard;
+            const index = entries.findIndex(entry => entry.key === key);
+            if (invalid === "string") entries[index].valueStr = "not a number";
+            else entries.splice(index, 1);
+            const source = { ...tables, skills: { ...tables.skills, [id]: skill } };
+            assert.throws(() => resolve(config, source), new RegExp(`numeric blackboard value for ${key}`));
+        }
+    }
+
+    for (const [resolve, config, id, key] of [
+        [resolveMudrock, base, mudrock, "interval"],
+        [resolveMelantha, configuration, melantha, "atk"],
+    ]) {
+        for (const invalid of ["string", "missing"]) {
+            const character = structuredClone(tables.characters[id]);
+            for (const candidate of character.talents[0].candidates) {
+                const entries = candidate.blackboard;
+                const index = entries.findIndex(entry => entry.key === key);
+                if (invalid === "string") entries[index].valueStr = "not a number";
+                else entries.splice(index, 1);
+            }
+            const source = { ...tables, characters: { ...tables.characters, [id]: character } };
+            assert.throws(() => resolve(config, source), new RegExp(`numeric blackboard value for ${key}`));
+        }
+    }
+    assert.equal(resolveMelantha({ ...configuration, elite: 0, level: 40, skillLevel: 1 }, tables).talentBonus, null);
+});
+
+test("Mudrock requires the numeric X-module fields only at the stages that use them", () => {
+    const configuration = level => ({ ...base, trust: 100, module: { id: moduleX, level } });
+    assert.equal(resolveMudrock(base, tables).shield.extraSp, 0);
+    assert.equal(resolveMudrock(base, tables).shield.blockedDamageScale, 1);
+    assert.deepEqual([1, 2, 3].map(level => resolveMudrock(configuration(level), tables).shield.extraSp), [0, 1, 2]);
+
+    for (const [level, target, key] of [[1, "TRAIT", "damage_scale"], [2, "TALENT", "sp"]]) {
+        for (const invalid of ["string", "missing"]) {
+            const battle = structuredClone(tables.battleEquipment[moduleX]);
+            const part = battle.phases[level - 1].parts.find(part => part.target === target);
+            const bundle = target === "TRAIT" ? part.overrideTraitDataBundle : part.addOrOverrideTalentDataBundle;
+            for (const candidate of bundle.candidates) {
+                const entries = candidate.blackboard;
+                const index = entries.findIndex(entry => entry.key === key);
+                if (invalid === "string") entries[index].valueStr = "not a number";
+                else entries.splice(index, 1);
+            }
+            const source = { ...tables, battleEquipment: { ...tables.battleEquipment, [moduleX]: battle } };
+            assert.throws(() => resolveMudrock(configuration(level), source), new RegExp(`numeric blackboard value for ${key}`));
+        }
+    }
 });
 
 test("same-phase talent upgrades remain separate from static attributes", () => {

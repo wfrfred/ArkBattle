@@ -7,21 +7,12 @@ import { resolveTrust, growth, resolveAttributes } from "../../../common/paramet
 import { selectModule } from "../../../common/parameters/module.js";
 import { selectSkill, resolveSp } from "../../../common/parameters/skill.js";
 import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
-import { type Blackboard } from "../../../common/parameters/blackboard.js";
+import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_311_mudrok";
 
 const moduleX = "uniequip_002_mudrok";
 const secondSkillIndex = 1;
-
-function value(blackboard: Blackboard, key: string): number {
-    const entry = blackboard.find((entry) => entry.key === key);
-    if (entry === undefined) {
-        throw new TypeError(`Mudrock content requires ${key}`);
-    }
-
-    return entry.value;
-}
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     if (configuration.skillIndex !== secondSkillIndex) {
@@ -39,6 +30,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const attributes = resolveAttributes(progression, configuration, stage, trustFrame);
     const { id, level } = selectSkill(character, tables, configuration);
     const { range, cost, blackboard } = level;
+    if (id !== "skchr_mudrok_2") {
+        throw new TypeError(`unsupported Mudrock skill ${id}`);
+    }
     if (range === null) {
         throw new TypeError("Mudrock content requires a range for her second skill");
     }
@@ -69,9 +63,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             initialLayers: value(shield, "times"),
             capacity: value(shield, "max_times"),
             healRatio: value(shield, "hp_ratio"),
-            extraSp: shield.find((entry) => entry.key === "sp")?.value ?? 0,
+            extraSp: stage !== null && stage.level >= 2 ? value(shield, "sp") : 0,
             sarkazResistance: sarkaz === undefined ? 0 : value(sarkaz, "damage_resistance"),
-            blockedDamageScale: trait.find((entry) => entry.key === "damage_scale")?.value ?? 1,
+            blockedDamageScale: stage === null ? 1 : value(trait, "damage_scale"),
         },
     };
 }

@@ -21,7 +21,6 @@ export interface SkillLevel {
     readonly spData: SkillSpData;
     readonly cost: number;
     readonly duration: number;
-    readonly prefabId: string;
     readonly rangeId: string | null;
 }
 
@@ -100,22 +99,7 @@ export function resolveSp(
     };
 }
 
-export function parseSkillLevel(value: unknown, level: number): SkillLevel {
-    const skill = record(value, "skill record");
-    if (typeof skill.skillId !== "string" || skill.skillId.length === 0) {
-        throw new TypeError("skill record requires an identity");
-    }
-    if (
-        !Number.isSafeInteger(level) ||
-        level <= 0 ||
-        !Array.isArray(skill.levels) ||
-        !Object.hasOwn(skill.levels, level - 1)
-    ) {
-        throw new RangeError(`unknown skill level ${level} for ${skill.skillId}`);
-    }
-
-    const selected = record(skill.levels[level - 1], "skill level");
-
+function parseSkillLevel(selected: JsonObject): SkillLevel {
     switch (selected.durationType) {
         case "NONE":
         case 0:
@@ -138,10 +122,7 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
         throw new RangeError("skill duration must be nonnegative or unlimited");
     }
 
-    const { prefabId, rangeId } = selected;
-    if (typeof prefabId !== "string" || prefabId.length === 0) {
-        throw new TypeError("skill prefab identity must be a nonempty string");
-    }
+    const { rangeId } = selected;
     if (rangeId !== null && (typeof rangeId !== "string" || rangeId.length === 0)) {
         throw new TypeError("skill range identity must be a nonempty string or null");
     }
@@ -155,7 +136,6 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
         },
         cost: spCost,
         duration,
-        prefabId,
         rangeId,
         blackboard: parseBlackboard(selected.blackboard, "skill blackboard", {
             allowEmptyKeys: false,
@@ -193,7 +173,8 @@ export function selectSkill(
     const mastery = denseArray(slot.levelUpCostCond, "skill mastery upgrades");
     const upgrades = [...common, ...mastery];
     const index = skillLevel - 1;
-    if (index > upgrades.length || denseArray(source.levels, "skill levels")[index] === undefined) {
+    const selectedLevel = denseArray(source.levels, "skill levels")[index];
+    if (index > upgrades.length || selectedLevel === undefined) {
         throw new RangeError("selected skill level exceeds its available upgrades");
     }
     if (
@@ -206,7 +187,7 @@ export function selectSkill(
         throw new RangeError("selected skill level requires a higher elite phase or level");
     }
 
-    const { rangeId, ...level } = parseSkillLevel(source, skillLevel);
+    const { rangeId, ...level } = parseSkillLevel(record(selectedLevel, "skill level"));
 
     return {
         id,

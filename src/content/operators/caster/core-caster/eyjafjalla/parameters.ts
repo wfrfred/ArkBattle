@@ -7,28 +7,16 @@ import { growth, resolveAttributes, resolveTrust } from "../../../common/paramet
 import { selectModule } from "../../../common/parameters/module.js";
 import { resolveSp, selectSkill } from "../../../common/parameters/skill.js";
 import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
-import { type Blackboard } from "../../../common/parameters/blackboard.js";
+import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_180_amgoat";
 
 const moduleX = "uniequip_002_amgoat";
 const moduleY = "uniequip_003_amgoat";
 
-function value(blackboard: Blackboard, key: string): number {
-    const entry = blackboard.find((item) => item.key === key);
-    if (entry?.valueStr !== null) {
-        throw new TypeError(`Eyjafjalla requires numeric ${key}`);
-    }
-
-    return entry.value;
-}
-
 function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
     const { cost, duration, blackboard, range } = level;
     const base = { id, sp: resolveSp(level, "TIME"), cost };
-    if (level.prefabId !== id) {
-        throw new TypeError("unsupported Eyjafjalla skill configuration");
-    }
 
     switch (id) {
         case "skchr_amgoat_1":

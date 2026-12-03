@@ -48,3 +48,26 @@ test("module upgrades use the selected talent slot and retain the other talent's
     assert.throws(() => select(moduleX, 3, { trust: 99 }), /more trust/);
     assert.throws(() => select("uniequip_002_mudrok", 1), /unsupported Eyjafjalla module/);
 });
+
+test("Eyjafjalla binds behavior by skill ID independently of prefab metadata", () => {
+    const changed = structuredClone(tables);
+    const selected = changed.skills.skchr_amgoat_1.levels[0];
+    selected.prefabId = "different_prefab";
+    assert.deepEqual(resolve(base, changed), resolve(base, tables));
+
+    const id = "unknown_eyjafjalla_skill";
+    changed.characters.char_180_amgoat.skills[0].skillId = id;
+    changed.skills[id] = { ...changed.skills.skchr_amgoat_1, skillId: id };
+    assert.throws(() => resolve(base, changed), /unsupported Eyjafjalla skill/);
+});
+
+test("Eyjafjalla requires numeric skill blackboard values", () => {
+    const key = "amgoat_s_1[a].attack_speed";
+    const changed = structuredClone(tables);
+    const selected = changed.skills.skchr_amgoat_1.levels[0];
+    const entry = selected.blackboard.find(item => item.key === key);
+    entry.valueStr = "unexpected";
+    assert.throws(() => resolve(base, changed), /expected numeric blackboard value/);
+    selected.blackboard = selected.blackboard.filter(item => item.key !== key);
+    assert.throws(() => resolve(base, changed), /expected numeric blackboard value/);
+});

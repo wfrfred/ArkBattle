@@ -1,6 +1,7 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { value } from "../../../common/parameters/blackboard.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 
@@ -20,15 +21,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     } = resolveStandard(operatorId, configuration, tables, []);
     const { blackboard, cost, duration } = level;
 
-    const attackBonus = blackboard.find((entry) => entry.key === "atk")?.value;
-    if (attackBonus === undefined || duration === -1) {
-        throw new TypeError("Melantha's first skill requires an attack bonus and a duration");
+    if (id !== "skcom_atk_up[1]") {
+        throw new TypeError(`unsupported Melantha skill ${id}`);
+    }
+    if (duration === -1) {
+        throw new TypeError("Melantha's first skill requires a finite duration");
     }
 
-    const talentBonus =
-        talents
-            .find((talent) => talent.key === "1")
-            ?.blackboard.find((entry) => entry.key === "atk")?.value ?? null;
+    const talent = talents.find((talent) => talent.key === "1");
 
     return {
         groupTags,
@@ -39,9 +39,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost,
             durationTicks: secondsToTicks(duration, "skill duration"),
             sp: resolveSp(level, "TIME"),
-            attackBonus,
+            attackBonus: value(blackboard, "atk"),
         },
-        talentBonus,
+        talentBonus: talent === undefined ? null : value(talent.blackboard, "atk"),
     };
 }
 

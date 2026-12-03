@@ -13,16 +13,16 @@
 - [x] **SP 回复机制与数值分离**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 保存等级 SP 输入，具体分支显式调用 resolveSp 声明回复模式并校验原表 spType；初始 SP、费用、容量／充能、回复增量按等级解析。55 槽／547 个等级（TIME 42、ACTION 5、HIT 2、无 SP 6）的回归覆盖；保留 Core 回复契约，不预设未接入的变例。
 - [x] **有无 SP 的结构**：六个无 SP 技能校验原表零资源字段，清理未消费的参数；云迹 S1 改为真实 `sp: null`，HUD、回复结果、支付通知和被动发动均有回归。Core NONE 仍表达有资源但无普通自然回复。
 - [x] **持续类型支持边界**：55 槽统一在共享入口拒绝 AMMO／未知模式，移除 durationType 出参及四名干员重复守卫；保留实际 duration 和 Core 的持续预算语义。未选中等级及原表仍保留完整数据。
-- [ ] **Prefab 身份读取**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 强制读取 `prefabId`，现只有艾雅法拉校验其与 SkillID 的对应关系。原生通用技能的 SkillID 与 Prefab 名不必相同。评估移除共享出参及通用校验，仅在确有绑定约束时于具体解析入口核对。
+- [x] **Prefab 身份读取**：普通技能解析不再读取或透传 prefabId；艾雅法拉按确切 SkillID 分派，不要求 Prefab 同名。55 槽验证无消费者的 Prefab 元数据不改变构造。预置装置的真实绑定约束保留。
 
 ## 具体干员参数问题
 
 - [ ] **野鬃返费政策**：[参数](../src/content/operators/vanguard/charger/wild-mane/parameters.ts) 将 `withdraw_cost_recover_ratio === 1` 当作 `fullRefund` 开关，但[冲锋手特性](../src/content/operators/vanguard/charger/trait.ts) 固定返费率 1，只切换 BASE_COST／DEPLOYMENT_COST 上限。已支持 X 模组明确选择上限；必要时拒绝不支持的费率，不把数值误当作政策类型。
 - [ ] **云迹模式范围**：[参数](../src/content/operators/specialist/skyranger/cloudtrail/parameters.ts) 使用 `level.range ?? range`；两个技能均有独立范围，缺失数据不应静默回退到普通范围。
 - [ ] **褐果 S2 时长单位**：[参数](../src/content/operators/medic/wandering-medic/chestnut/parameters.ts) 传入秒数，[技能](../src/content/operators/medic/wandering-medic/chestnut/skill.ts) 每次激活换算；在解析阶段统一转换为 ticks。
-- [ ] **数值黑板入口一致性**：泥岩、玫兰莎的专属数值读取未完整检查 `valueStr`，艾雅法拉重复实现共享读取规则。复用[黑板工具](../src/content/operators/common/parameters/blackboard.ts)，只对确有可选项的读取处理缺省。
+- [x] **数值黑板入口一致性**：泥岩、玫兰莎、艾雅法拉复用共享数值读取；选中模块阶段必需的数值严格校验，合法未解锁／未选择情形保留缺省。
 - [ ] **造型仪属性契约**：[罗比菈塔参数](../src/content/operators/supporter/artificer/roberta/parameters.ts) 将完整成长属性传给造型仪，ATK、攻速、基础攻击间隔、阻挡数无对应实际能力消费者。裁剪专属召唤物出参，不复制成长解析器。
-- [ ] **技能身份绑定入口**：泥岩／玫兰莎仅按支持的 skillIndex 选择本来技能程序；若替换原表槽位，可能未拒绝其他 SkillID。按确切受支持的技能身份核对入口；顺便检查共享解析器与 `selectSkill` 的重复身份校验。固定原表下无现行战斗错误。
+- [x] **技能身份绑定入口**：泥岩 S2 和玫兰莎 S1 核对确切受支持 SkillID，艾雅法拉保留三个精确分支。共享选择入口统一检查槽位与记录身份，私有等级解析不再重复检查。
 
 ## 非干员资料与装配（另行确认边界）
 
