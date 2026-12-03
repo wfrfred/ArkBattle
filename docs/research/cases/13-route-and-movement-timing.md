@@ -342,3 +342,16 @@ act32side_08 的 SPAWN：enemy_1551_bolicp
 这比有限关卡样本更强，但仍不能证明所有既有 CheckpointData 的运行时修改、特殊反序列化输入或热更都不会给出非零值。当前能确定的是原生支持该参数，并且默认 0 经过公式得到 0.05 容差；**尚不能把可配置到达半径当作已经证实的 Content 需求**。
 
 本轮因此闭合了随机目标偏移的内容需求，并保持非零到达半径的证据状态独立。这里不决定后续公开字段、操作或类型的具体形式。
+
+
+## 11. 恐惧与诱导的普通路线控制（2026-12-04 补核）
+
+本次复用[临时控制原件](../evidence/route-operations-20261107/temporary/README.md)、[Tick 接收者复核](../evidence/route-operations-20261107/temporary/advance-selection-20261108/README.md)以及[阻挡原件](../evidence/blocking-native-20261023/)；没有把社区描述当成新的实机验证。
+
+**恐惧：** 固定原表 fear 的异常标志为 FEARED、模板 fear_buff、statusResistable=YES（本次未接入动态抵抗）。模板开始登记候选格、结束撤销。保存于 [native.json](../evidence/route-operations-20261107/temporary/native.json) 的 AddFearTargetTiles.Execute #102682 建立来源／宿主位置的候选快照，远离来源方向取半径 10、半角 45 度的格，排除终点、陷坑等不符合资格的格，并检查候选到主终点的可达性；此处使用 GridPosition 版本 CheckReachable，不能套用另一个重载的加权阈值。来源为空时仍登记空集合（0x1812207f5–0x181220b0d）。FearController.UpdateFearCursor #78209 / _InitializeFearRouteData #78210 / _TryGetFearRouteReachable #78211 先采样临时路线偏移，再随机挑选并剔除不合格候选；使用原始加权距离不大于 5 的本次临时路径，空集时使用宿主当前格。网格内随机精确偏移为 ±0.25。[PRTS 异常效果](https://prts.wiki/w/异常效果) 的恐惧说明用于交叉核对范围及成本上限。新登记会强制刷新第一来源的 Cursor，撤掉第一来源才换下一来源（Add/RemoveFearTargetTiles 的 0x180adf090–0x180adf0b6／0x180adf279–0x180adf288）。候选快照不因来源移动或离场重算。
+
+**诱导：** AddAttractToTargetRootTile 采样目标的根格，注册格坐标而不是不断跟随源 Unit。AttractController 的临时路径使用 CheckReachable(avoidObstacleLike=true, ignoreStartTile=true)，原始 Field 距离扣除起格代价后须小于 1000（归档 Route.CheckReachable 在 0x1808dcb8e 的比较；Attract 调用点 0x180ad53dd）。不可达时回退宿主格，完成当前临时 MOVE 后仍可再次检查路径。多来源选最新有效登记的规则依据社区诱导说明，原生所查字典辅助方法尚未独立闭合排序；不将这部分称为 native 验证。来源依赖按实际 Buff/Ability 生命周期决定，不对所有诱导附加来源离场依赖。
+
+**阻挡与行为：** [get_isBlockFree 原件](../evidence/blocking-native-20261023/modes/66511.asm) 检查 FEARED、ATTRACTED；[Enemy.OnTick](../evidence/blocking-native-20261023/retention/76531.asm) 释放被阻挡关系并在有阻挡他人能力时清理出向关系，另有 [SearchBlockee](../evidence/blocking-native-20261023/modes/77190.asm) 和[被阻挡资格](../evidence/blocking-native-20261023/modes/76429.asm) 门槛。普通 MoveState 的攻击／活跃状态切换先于选择替代运动，见[移动资格](15-locomotion-native-semantics.md#6-移动资格与战斗状态)，不能推出两者全程缴械、静默或强制取消当前攻击。
+
+**项目表达：** `createFear(excluded)` 与 `createAttract(tile)` 使用已有 Route Override，每个宿主每一类控制共用一个 Context，由当前选中 Effect 持有 Ref，切换来源时转移身份并重新选路。恐惧优先于诱导；Main／Trace 不替换，普通等待时基及 Main 独立出口保持既定政策。两个效果的阻挡限制各来源独立。Navigation.distance 读取原始搜索代价，穴地等具体地形识别由 Content 通过必要的候选排除谓词提供，Core 不依赖内容地块。越界无法生成本次临时路线时保留已有 Cursor；无旧目标而仍在图外时等待有效坐标，回到图内后重新选择。实际路点由 Route 阶段消费，Effect 在下次自己的阶段刷新，作为既定调度的最多一 Tick 边界差异，不另引入原生 MoveState 内的同步 Cursor 刷新阶段。异常免疫、反制、抵抗仍待对应领域契约。

@@ -171,7 +171,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)：control、sleep、levitate、protection、visibility、liftoff、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../src/core/effects)：control、sleep、levitate、induced-movement、protection、visibility、liftoff、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 Elemental 拥有 EP 与当前 Burst 引用；标准元素 Effect 通过 `burst.create` 装配根 Definition，实现伤害、控制、修正和周期业务，登记、恢复与结束由 [Elemental](elemental.md) 统一保障。
 
@@ -196,6 +196,8 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 [sleep](../../src/core/effects/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 按有效标准无敌或沉睡 Definition 身份查询，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 
 [levitate](../../src/core/effects/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 要求 ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及重复施加，按本次有效重量大于 3 将期限减半（保留小数 Tick）。独立 levitate Definition 供效果身份及相应行为使用，标准施加应走上述入口。有效期间 Layer 为 AIR，但 Locomotion.mode 不变；解除当前阻挡及插值、阻止两端新关系、停止自主移动和普通行动启动、中断已有 Action、终止 Unbalance 及其依赖牵引、拒绝新施力。恢复 GROUND 并撤销自身限制，保留其他来源。身份切换结算先释放原关系，重入后继续使用实际有效状态，不再次解除回调建立的合法新关系。地缚、特殊主动切层的冲突及异常免疫仍按实际内容另行接入。见[普通浮空补核](../research/cases/15-locomotion-native-semantics.md#2026-12-04-补核普通浮空与起飞的边界)。
+
+[induced-movement](../../src/core/effects/induced-movement.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖、期限、免疫和抵抗由相应内容或后续契约决定。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
 `silence` 阻止普通干员 Skill 发动、按 SILENCEABLE 限制 Action 启动，按独立的 INTERRUPT_ON_SILENCE 标记中断已有执行。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`silenceable(definition)` 保留既有生效条件，增加不处于沉默的条件；应在 Content 构造时包装一次，在输出启停回调中管理实际贡献和子项。沉默存续期间被抑制的实例保持身份、私有状态和时间，周期暂停，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 
