@@ -24,12 +24,17 @@
 - [x] **造型仪属性契约**：MachineParameters.attributes 仅保留 maxHp、defense、resistance、recoverySpeed、taunt、cost、redeployTime，复用成长解析并显式投影；本体和装置行为、模组价格不变。
 - [x] **技能身份绑定入口**：泥岩 S2 和玫兰莎 S1 核对确切受支持 SkillID，艾雅法拉保留三个精确分支。共享选择入口统一检查槽位与记录身份，私有等级解析不再重复检查。
 
-## 非干员资料与装配（另行确认边界）
+## 非干员资料与装配
 
 - [x] **固定预置装置的技能解析**：工事、射击台只核对技能槽／等级／记录／有效 Prefab 绑定并拒绝非空原表或覆写黑板；沼泽、深水继续完整解析合并。
-- [ ] **固定地块行为与原始 Prefab**：[map.ts](../src/content/level/map.ts) 按装配输入反复解释 `_advancedBuildableMask`／`_forceBoxCollider`。已确认固有规则可归 Content；但当前公共入口与测试明确支持自定义 Prefab 覆写。先确认规范化地图配置的归属和兼容策略，再调整接口，不删除实际关卡差异。
-- [ ] **Prefab 索引**：[data/prefab.ts](../src/data/prefab.ts) 构造无现有消费者的 `objects` 索引；随地块 Prefab 入口取舍处理，核对公开接口。
-- [ ] **固定出生政策与引用字段**：猎狗、弩手的 `delayToBornTicks: 0` 仅被拒绝非零的调度入口消费；`EnemyReference.useDb` 验证为 true 后无下游消费者。评估保留入口校验、删除不必要透传。Web Sandbox 自行构造出生计划但序列化完整敌人出生参数，属于次要冗余。
+- [x] **固定出生政策与引用字段**：猎狗、弩手 Parameters 与 EnemyResolver 不再透传恒零 delayToBornTicks；调度入口仍拒绝外部非零出生延迟。原始 useDb 必须为 true，规范化 EnemyReference 不含该字段。
+
+## 本轮暂缓（有意保留现有接口）
+
+- **暂缓** **固定地块行为与原始 Prefab**：[map.ts](../src/content/level/map.ts) 按装配输入反复解释 `_advancedBuildableMask`／`_forceBoxCollider`。已确认固有规则可归 Content；但当前公共入口与测试明确支持自定义 Prefab 覆写。先确认规范化地图配置的归属和兼容策略，再调整接口，不删除实际关卡差异。
+- **暂缓** **Prefab 索引**：[data/prefab.ts](../src/data/prefab.ts) 构造无现有消费者的 `objects` 索引；随地块 Prefab 入口取舍处理，核对公开接口。
+
+保留公开地图装配入口、自定义 Prefab 覆写和对象索引；本轮不改实现。
 
 ## 有意保留的解析
 

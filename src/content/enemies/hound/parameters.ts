@@ -29,7 +29,6 @@ export function resolve(configuration: Configuration, raw: unknown) {
     return {
         ...combat,
         ...readSpawnFacts(fields),
-        delayToBornTicks: 0,
     };
 }
 

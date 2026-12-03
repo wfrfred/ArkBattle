@@ -34,7 +34,6 @@ export interface Selection {
 }
 
 export interface EnemyReference {
-    readonly useDb: true;
     readonly id: string;
     readonly level: number;
     readonly overwrittenData: JsonObject | null;
@@ -44,7 +43,6 @@ export type EnemyResolver = (reference: EnemyReference) => {
     readonly definition: Spawn["definition"];
     readonly notCountInTotal: boolean;
     readonly lifePointLoss: number;
-    readonly delayToBornTicks: number;
 };
 
 type RouteResolver = (raw: unknown) => Route;
@@ -183,7 +181,6 @@ function enemyReference(level: JsonObject, id: string): EnemyReference {
     assertNonnegativeSafeInteger(reference.level, `enemy reference ${id}.level`);
 
     return {
-        useDb: true,
         id,
         level: reference.level,
         overwrittenData:
@@ -203,7 +200,8 @@ function resolveActionSpawn(
     const content = resolveEnemy(enemyReference(level, action.key));
     assertNonnegativeSafeInteger(content.lifePointLoss, "enemy life point loss");
 
-    if (content.delayToBornTicks !== 0) {
+    // Custom or legacy resolvers may still supply this unsupported birth policy.
+    if ("delayToBornTicks" in content && content.delayToBornTicks !== 0) {
         throw new RangeError("spawn schedules require synchronous enemy births");
     }
 

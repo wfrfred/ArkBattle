@@ -66,7 +66,7 @@ Content 的 `common/actions/timing.ts` 中 `fromFrames` 接收明确的作者帧
 
 ## 敌人静态资料
 
-具体敌人的 `resolve(configuration, raw)` 接收按关卡 ID 找到的敌人数据库条目。`data/enemy-database.ts` 提供 `selectEnemyLayers` 与 `mergeDefinedFields`：标有 `m_defined` 的字段和属性按等级 0、指定等级、关卡覆写的顺序合并；选择结果的 `layers` 保留完整原始层，包括 `skills`、`talentBlackboard` 和 `spData`，由需要这些数据的内容读取。内容解析器复用[普通战斗属性和出生事实的读取](../../src/content/enemies/parameters.ts)，分别提供其 `create(parameters)` 所需参数和出生配置所需的 `notCountInTotal`、`lifePointLoss`、`delayToBornTicks`。[原始敌人资料](../../src/data/enemy-database.ts) · [猎狗参数](../../src/content/enemies/hound/parameters.ts) · [弩手参数](../../src/content/enemies/crossbowman/parameters.ts)
+具体敌人的 `resolve(configuration, raw)` 接收按关卡 ID 找到的敌人数据库条目。`data/enemy-database.ts` 提供 `selectEnemyLayers` 与 `mergeDefinedFields`：标有 `m_defined` 的字段和属性按等级 0、指定等级、关卡覆写的顺序合并；选择结果的 `layers` 保留完整原始层，包括 `skills`、`talentBlackboard` 和 `spData`，由需要这些数据的内容读取。内容解析器复用[普通战斗属性和出生事实的读取](../../src/content/enemies/parameters.ts)，分别提供其 `create(parameters)` 所需参数和出生配置所需的 `notCountInTotal`、`lifePointLoss`。普通出怪编译要求同步出生，不在敌人 Parameters 或 EnemyResolver 契约传递恒零出生延迟；传入的非零旧字段仍拒绝。原始敌人引用的 useDb 必须为 true，规范化引用无需保留它。[原始敌人资料](../../src/data/enemy-database.ts) · [猎狗参数](../../src/content/enemies/hound/parameters.ts) · [弩手参数](../../src/content/enemies/crossbowman/parameters.ts)
 
 共享解析器读取原表 `epResistance`／`epDamageResistance`，分别绑定 EP 损伤抗性（elementResistance）／HP 元素伤害抗性（damageResistance），并保留眩晕免疫事实供具体内容校验；`blockCnt` 不表示被阻挡体积。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](tactical-semantics.md#已确认的项目政策)。
 

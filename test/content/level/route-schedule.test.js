@@ -45,7 +45,7 @@ function source() {
             branches: {},
         },
         resolve: ({ id }) => ({
-            definition: definitions.get(id), delayToBornTicks: 0,
+            definition: definitions.get(id),
             notCountInTotal: false,
             lifePointLoss: 2,
         }),
@@ -87,7 +87,7 @@ test("native dragon branch uses the default one point loss when the database lea
         const facts = readSpawnFacts(mergeDefinedFields(layers));
         return {
             definition: { id, hooks: Hooks.empty(), route: { alwaysCheckCurrentPoint: true } },
-            delayToBornTicks: 0, ...facts,
+            ...facts,
         };
     }, 123);
     const [spawn] = compiled.schedule.branches.dragon.phases[0].entries;
@@ -95,6 +95,32 @@ test("native dragon branch uses the default one point loss when the database lea
     assert.equal(spawn.plan.destination.type, "EXIT");
     assert.equal(spawn.statistics, null);
     assert.equal(spawn.lifePointLoss, 1);
+});
+
+test("selected enemies use database references and require synchronous births", () => {
+    const { level, resolve } = source();
+    const selection = {
+        actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 1 }],
+        branches: [],
+    };
+    const compiled = compileSpawnSchedule(level, selection, reference => {
+        assert.deepEqual(reference, { id: "N", level: 0, overwrittenData: null });
+        return resolve(reference);
+    }, 123);
+    assert.equal(compiled.schedule.waves[0].fragments[0].entries.length, 1);
+
+    const legacy = compileSpawnSchedule(level, selection, reference => ({
+        ...resolve(reference), delayToBornTicks: 0,
+    }), 123);
+    assert.deepEqual(legacy.schedule, compiled.schedule);
+    assert.throws(() => compileSpawnSchedule(level, selection, reference => ({
+        ...resolve(reference), delayToBornTicks: 1,
+    }), 123), /synchronous enemy births/);
+
+    level.enemyDbRefs.find(({ id }) => id === "N").useDb = false;
+    assert.throws(() => compileSpawnSchedule(level, selection, () => {
+        assert.fail("unsupported reference reached resolver");
+    }, 123), /useDb=false/);
 });
 
 test("main random groups preserve source order and expand the selected count once", () => {
@@ -205,9 +231,10 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
         branches: ["uncounted"],
     }, (reference) => {
         const record = records.find(({ Key }) => Key === reference.id);
-        const { notCountInTotal, lifePointLoss, delayToBornTicks } =
-            (reference.id === enemy ? resolveCrossbowman : resolveHound)(reference, record);
-        return { definition, notCountInTotal, lifePointLoss, delayToBornTicks };
+        const parameters = (reference.id === enemy ? resolveCrossbowman : resolveHound)(reference, record);
+        assert.equal("delayToBornTicks" in parameters, false);
+        const { notCountInTotal, lifePointLoss } = parameters;
+        return { definition, notCountInTotal, lifePointLoss };
     }, 7);
     const spawns = compiled.schedule.waves[0].fragments[0].entries;
     assert.deepEqual(spawns.map(({ wait }) => wait), ["NONE", "WAVE", "NONE"]);

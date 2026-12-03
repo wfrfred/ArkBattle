@@ -31,7 +31,6 @@ export function resolve(configuration: Configuration, raw: unknown) {
         ...combat,
         rangeRadius: numeric(fields, "rangeRadius", 0),
         ...readSpawnFacts(fields),
-        delayToBornTicks: 0,
     };
 }
 
