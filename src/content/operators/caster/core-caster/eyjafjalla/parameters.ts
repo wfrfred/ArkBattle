@@ -24,9 +24,9 @@ function value(blackboard: Blackboard, key: string): number {
 }
 
 function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
-    const { cost, durationType, duration, blackboard, range } = level;
+    const { cost, duration, blackboard, range } = level;
     const base = { id, sp: resolveSp(level, "TIME"), cost };
-    if (durationType !== "NONE" || level.prefabId !== id) {
+    if (level.prefabId !== id) {
         throw new TypeError("unsupported Eyjafjalla skill configuration");
     }
 

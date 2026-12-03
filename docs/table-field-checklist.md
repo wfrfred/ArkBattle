@@ -12,7 +12,7 @@
 
 - [x] **SP 回复机制与数值分离**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 保存等级 SP 输入，具体分支显式调用 resolveSp 声明回复模式并校验原表 spType；初始 SP、费用、容量／充能、回复增量按等级解析。55 槽／547 个等级（TIME 42、ACTION 5、HIT 2、无 SP 6）的回归覆盖；保留 Core 回复契约，不预设未接入的变例。
 - [x] **有无 SP 的结构**：六个无 SP 技能校验原表零资源字段，清理未消费的参数；云迹 S1 改为真实 `sp: null`，HUD、回复结果、支付通知和被动发动均有回归。Core NONE 仍表达有资源但无普通自然回复。
-- [ ] **持续类型支持边界**：所有已支持技能的原表 `durationType` 均为 NONE，共享解析器也接受 AMMO，但仅泥岩、玫兰莎、艾雅法拉、罗比菈塔明确拒绝。统一当前普通技能的支持边界；未来实际接入 AMMO 时由对应机制解释预算。不以 `duration=0/-1` 推断生命周期（点燃、泥岩 S2、夏栎 S1 等有不同结束契约）；实际时长数值保留。
+- [x] **持续类型支持边界**：55 槽统一在共享入口拒绝 AMMO／未知模式，移除 durationType 出参及四名干员重复守卫；保留实际 duration 和 Core 的持续预算语义。未选中等级及原表仍保留完整数据。
 - [ ] **Prefab 身份读取**：[技能等级解析](../src/content/operators/common/parameters/skill.ts) 强制读取 `prefabId`，现只有艾雅法拉校验其与 SkillID 的对应关系。原生通用技能的 SkillID 与 Prefab 名不必相同。评估移除共享出参及通用校验，仅在确有绑定约束时于具体解析入口核对。
 
 ## 具体干员参数问题

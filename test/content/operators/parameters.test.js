@@ -105,9 +105,7 @@ test("operator tables retain native fields and default content ignores unselecte
     assert.equal(withModule.shield.blockedDamageScale, 0.85);
 
     const ammoConfiguration = { ...configuration, skillLevel: 10 };
-    const ammo = select(mudrock, ammoConfiguration, source).skill.level;
-    assert.equal(ammo.durationType, "AMMO");
-    assert.equal(ammo.duration, -1);
+    assert.throws(() => select(mudrock, ammoConfiguration, source), /does not support AMMO/);
     assert.throws(() => resolveMudrock(ammoConfiguration, source), /does not support AMMO/);
 });
 

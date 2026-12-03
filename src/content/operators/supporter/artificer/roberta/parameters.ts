@@ -74,7 +74,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     }
 
     const { id, level } = standard.skill;
-    if ((id !== "skchr_robrta_1" && id !== "skchr_robrta_2") || level.durationType !== "NONE") {
+    if (id !== "skchr_robrta_1" && id !== "skchr_robrta_2") {
         throw new TypeError("unsupported Roberta skill");
     }
 

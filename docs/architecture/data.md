@@ -92,6 +92,6 @@ Content 明确 [Classification](capability.md#classification) 的单位类别、
 
 ## 当前支持边界
 
-敌人招式配置与共享 SP 目前保留原始记录；共享干员技能等级解析器保留 NONE／AMMO 的 durationType，具体技能须按对应时长／弹药机制解释 duration，现有仅支持普通时长的技能仍拒绝 AMMO。Core 的 Effect 分组、重应用与层数操作不等于原生配置解析，通用叠层、属性修正及元素枚举解析尚未接入。更多模板随具体机制接入，而非先建立通用 Profile。
+敌人招式配置与共享 SP 目前保留原始记录；共享干员技能等级解析器当前统一接受原表 durationType 的 NONE、0 或缺省，拒绝 AMMO 和未知模式；只返回实际 duration 数值，不透传 durationType。具体技能决定 Core 的持续预算；未来实际接入原表 AMMO 时再按机制开放。Core 的 Effect 分组、重应用与层数操作不等于原生配置解析，通用叠层、属性修正及元素枚举解析尚未接入。更多模板随具体机制接入，而非先建立通用 Profile。
 
 关卡入口与适用边界见[关卡装配](content.md#关卡装配)。静态转换以真实输入和规范化结果验收，机制程序归对应领域；集中归属见[语义验收](verification.md)。

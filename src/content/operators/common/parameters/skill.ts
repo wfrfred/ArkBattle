@@ -20,7 +20,6 @@ export interface SkillLevel {
     readonly blackboard: readonly BlackboardEntry[];
     readonly spData: SkillSpData;
     readonly cost: number;
-    readonly durationType: "NONE" | "AMMO";
     readonly duration: number;
     readonly prefabId: string;
     readonly rangeId: string | null;
@@ -116,19 +115,16 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
     }
 
     const selected = record(skill.levels[level - 1], "skill level");
-    let durationType: SkillLevel["durationType"];
 
     switch (selected.durationType) {
         case "NONE":
         case 0:
         case undefined:
-            durationType = "NONE";
             break;
 
         case "AMMO":
         case 1:
-            durationType = "AMMO";
-            break;
+            throw new TypeError("operator skill parser does not support AMMO duration");
 
         default:
             throw new TypeError("unsupported skill duration mode");
@@ -138,7 +134,7 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
     const spCost = number(sp.spCost, "skill SP cost");
     const duration = number(selected.duration, "skill duration");
 
-    if (durationType === "NONE" && duration < 0 && duration !== -1) {
+    if (duration < 0 && duration !== -1) {
         throw new RangeError("skill duration must be nonnegative or unlimited");
     }
 
@@ -158,7 +154,6 @@ export function parseSkillLevel(value: unknown, level: number): SkillLevel {
             increment: number(sp.increment, "skill SP increment"),
         },
         cost: spCost,
-        durationType,
         duration,
         prefabId,
         rangeId,

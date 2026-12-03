@@ -410,3 +410,17 @@ test("declared skill SP modes validate raw aliases, reject wrong sources, and pr
     }
     assert.deepEqual(counts, { TIME: 42, ACTION: 5, HIT: 2, NONE: 6 });
 });
+
+
+test("ordinary operator skill parsing rejects unsupported duration types at every supported slot", () => {
+    for (const { entry, configuration } of skillCases) {
+        for (const durationType of ["AMMO", 1, "unsupported"]) {
+            const source = replaceLevel(entry, configuration, level => ({ ...level, durationType }));
+            assert.throws(() => entry.resolve(configuration, source), /AMMO duration|duration mode/, entry.id);
+        }
+        for (const durationType of ["NONE", 0, undefined]) {
+            const source = replaceLevel(entry, configuration, level => ({ ...level, durationType }));
+            assert.deepEqual(entry.resolve(configuration, source), entry.resolve(configuration, tables), entry.id);
+        }
+    }
+});
