@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
@@ -42,7 +43,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             ...common,
             type: "S2" as const,
-            duration: level.duration,
+            durationTicks: secondsToTicks(level.duration),
             range: level.range,
             speed: value(level.blackboard, "attack_speed"),
             repeatScale: value(level.blackboard, "attack@heal_continuously_scale"),

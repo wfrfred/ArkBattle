@@ -1,5 +1,4 @@
 import * as modifier from "../../../../../core/common/modifier.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
@@ -24,7 +23,7 @@ export function focus(selected: Extract<Parameters["skill"], { type: "S2" }>) {
             ...activation,
             initialize: () => ({
                 state: {},
-                duration: { type: "TIME", durationTicks: secondsToTicks(selected.duration) },
+                duration: { type: "TIME", durationTicks: selected.durationTicks },
             }),
             onStart(battle, host, self) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");

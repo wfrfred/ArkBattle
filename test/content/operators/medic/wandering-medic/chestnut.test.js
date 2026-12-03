@@ -116,6 +116,21 @@ test("Chestnut S1 spends one charge per cast and prefers elemental injury even a
     close(second.ep, attack * ratio * 3);
 });
 
+test("Chestnut S2 resolves duration in ticks and expires at its declared boundary", () => {
+    const config = resolve({...base, skillIndex: 1}, tables);
+    assert.equal(config.skill.durationTicks, 1050);
+    const {state: initial, medic} = setup(1);
+    let state = cast(skills.modify(initial, medic, 70, false).state, medic);
+    const end = state.tick + config.skill.durationTicks;
+    assert.deepEqual(medic.get(state).skill.activation.duration, { type: "TIME", endsAtTick: end });
+    state = skills.advance({...state, tick: end - 1}, medic);
+    assert.ok(medic.get(state).skill.activation);
+    state = skills.advance({...state, tick: end}, medic);
+    assert.equal(medic.get(state).skill.activation, null);
+    assert.equal(resolveSpeed(medic.get(state)), 100);
+    assert.deepEqual(medic.get(state).range.tiles, config.range);
+});
+
 test("Chestnut S2 narrows her range and boosts both kinds of healing only on consecutive shots at the same ally", () => {
     const {state: initial, medic, ground, high, side} = setup(1);
     const config = resolve({...base, skillIndex: 1}, tables);
