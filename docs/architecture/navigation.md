@@ -32,7 +32,9 @@ Navigation 按运动方式保存覆盖，校验代价并投影到有效图。cos
 
 `path(state, mode, from: TilePosition, to: TilePosition): Iterable<TilePosition> | null` 沿同一 Field 的平滑后继链提供包含起格和终格的序列，而非逐个相邻格的轨迹；同格返回单元素序列。返回的 Iterable 可重复迭代。
 
-两种查询在起格或目标格越界、目标格不可通或起格不可达时均返回 null。查询不附加整段射线筛选，也不把 null 当作已到达。Field 的 distance 是搜索代价，不是连续几何路程。
+`distance(state, mode, from: TilePosition, to: TilePosition): number | null` 返回平滑前计算的 Field 加权搜索代价，包含起格代价、不包含终格代价；同格返回 0。需要按格图路径成本判定资格的内容直接读取该值，不从平滑路径的长度或连续几何路程反推。
+
+三种查询在起格或目标格越界、目标格不可通或起格不可达时均返回 null。查询不附加整段射线筛选，也不把 null 当作已到达。Field 的 distance 是搜索代价，不是连续几何路程。
 
 `effectiveMap(state, mode)` 是公共只读查询，返回叠加当前 Overlay 后的有效 Map。消费方不从内部 cache 模块导入。
 

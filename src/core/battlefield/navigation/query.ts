@@ -32,6 +32,18 @@ export function nextTile(
     return result === null ? null : (result.nodes[from[1] * result.columns + from[0]]!.next ?? to);
 }
 
+/** Weighted grid cost before smoothing, including the origin and excluding the destination. */
+export function distance(
+    state: State,
+    mode: MotionMode,
+    from: TilePosition,
+    to: TilePosition,
+): number | null {
+    const result = reachableField(state, mode, from, to);
+
+    return result?.nodes[from[1] * result.columns + from[0]]?.distance ?? null;
+}
+
 export function path(
     state: State,
     mode: MotionMode,

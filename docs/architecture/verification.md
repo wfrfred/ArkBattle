@@ -98,6 +98,7 @@
 | --- | --- |
 | [Battlefield · 关键语义](battlefield.md#关键语义) | [批量交换按最终布局占格，保留旧版本和身体位置，结构写回不派发生命周期通知](../../test/core/battlefield.test.js#L18) |
 | [Battlefield · 地图与地块](battlefield.md#地图与地块) | [非整数地址不能命中已有格，也不能登记占格或将覆盖误投到整数格](../../test/core/battlefield.test.js#L62) |
+| [Navigation · 格图查询](navigation.md#格图查询) | [原始加权距离包含起格代价、排除终格，独立于平滑链及连续距离](../../test/core/navigation/distance.test.js#L8) |
 | [Navigation · Overlay 登记](navigation.md#overlay-登记) | [独立覆盖可以按身份撤销，有向出口和地块代价改变导航的实际路径，旧覆盖引用无法误删新限制，更新失效引用报告错误](../../test/core/battlefield.test.js#L84) |
 | [Spatial · 数据归属与查询入口](spatial.md#数据归属与查询入口) | [身体原点与偏移命中体分开选中，扫掠按接触比例排列且排除消失和仍登记的 ENDING 对象](../../test/core/battlefield.test.js#L143) |
 | [Blocking · 关系资格与 Restriction](blocking.md#关系资格与-restriction) | [双方有效限制、阵营、当前规则的目标层集合、目标占量及地块根格共同决定能否取得或维持阻挡，可同时保持地面和空中关系](../../test/core/blocking.test.js#L94) |
