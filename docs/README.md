@@ -2,7 +2,6 @@
 
 - [架构](architecture/README.md)：当前领域职责、必要语义、接口边界和支持范围。从[总览](architecture/ARCHITECTURE.md)开始。
 - [语义验收](architecture/verification.md)：从架构契约推导的关键结果及测试归属。
-- [原表字段审查清单](table-field-checklist.md)：已完成与待确认的 Content 参数、数据入口和固有行为归属整理项。
 - [原生研究](research/00-INDEX.md)：机制结论、实际使用例、证据与未决问题。
 - [内容备忘](content/)：具体内容的支持范围、非显而易见的机制依据与项目取舍。
 - [测试说明](../test/README.md)：测试组织和运行方式。
