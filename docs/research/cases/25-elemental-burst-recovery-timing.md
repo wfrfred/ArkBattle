@@ -310,6 +310,8 @@ Touch 的普通关卡SPAWN与非零攻击狂躁链见第6节。敌方承受狂�
 
 ### 项目对照与建模边界
 
-当前 `core/effects/elemental/neural.ts:createParalysis` 是无到期时间的独立 Effect，`used` 只在 beforeRelease 增加、重施置0；不查询抵抗或推进专用 timer。普通固定抵抗 50% 的 5 秒自然掉层即已是实际差距。不能通过将麻痹根改成 resistable 的普通 DURATION 或将震颤改成可抵抗来修复：前者会连续变速、且无抵抗时仍倒计时，后者会误缩短独立震颤。
+本次补核前的 `core/effects/elemental/neural.ts:createParalysis` 是无到期时间的独立 Effect，`used` 只在 beforeRelease 增加、重施置0；不查询抵抗或推进专用 timer。普通固定抵抗 50% 的 5 秒自然掉层即已是实际差距。不能通过将麻痹根改成 resistable 的普通 DURATION 或将震颤改成可抵抗来修复：前者会连续变速、且无抵抗时仍倒计时，后者会误缩短独立震颤。
 
 **P**：在已有 Effect 架构内，宿主有效普通抵抗的独立查询／贡献值、层状态以及独立的采样 deadline（无 timer 时为空）足以表达普通掉层，可在麻痹自身 onTick 以当前条件启动／重采样，或以有麻痹父作用域的独立 timer Effect 表达；不需要增加通用 STACK 到期模式或给 Action 加自然掉层逻辑。保留 timer 时不要随层数重置；消耗最后一层和结束麻痹同步撤销相关 timer。当前 `resistance(ratio)` 只注册 RateRule，且仅适用于 resistable DURATION，原来的 `durationRate` 本身不能表达「存在普通抵抗键」与「采样的倍率」这两个不同事实；若统一专属抵抗，建议提供明确可查询的贡献语义而非试造 dummy Effect 反算 rate。具体 API、抗性获得事件对接、是否接入专项反制和行动 2 秒资格属后续范围选择。当前 `paralysis.resistable=false` 与 AUTOMATIC 默认可抵抗掩码不包括 PALSY 一致。自然掉层是专用时钟消费抵抗，不是普通 DURATION 可抵抗资格，也不是被 ANTI_STATUS_RESISTABLE 拒绝的充分理由。
+
+**补核后的项目接入**：标准抗性模块统一查询实际比例，并通过标准 `acquired` 宿主 Hook 在普通 START 和实际 ENABLED 通知麻痹。麻痹以自有 `decayAt` 保存离散采样期限，按前述普通安装顺序执行后获抵抗的早期采样；后续周期仅在有效抵抗仍存在时消耗一层并重新计算。原生首次采样推断未实机验证，长前摇两秒攻击触发仍独立暂缓。见 [Elemental](../../architecture/elemental.md) 及[掉层测试](../../../test/core/effects/paralysis.test.js)。

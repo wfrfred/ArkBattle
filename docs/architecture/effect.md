@@ -185,7 +185,9 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 标准沉默免疫和缴械的无敌例外继续由原有生效条件与协调表达。[immunity](../../src/core/effects/immunity.ts) 提供眩晕、浮空的 Immune，以及眩晕、寒冷、冻结、浮空的 Anti。寒冷／冻结的普通免疫存在敌我属性与升格差异，暂缓对应标准 Provider。Immune 仅登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 是仅安装时清除对应独立效果的即时效果，不要求进入 ACTIVE。`resistableAnti` 持续拒绝新的可抵抗施加；已核实原生有独立全量净化程序，具体内容（如莱辛 S3）显式调用后再取得强制状态抵抗；单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，本项目不默认执行清除。对应依据见[异常与反制](../research/cases/19-effect-selection-and-immunity.md)；其余异常的详细策略按实际内容接入。
 
-[resistance](../../src/core/effects/resistance.ts) 提供 `resistance(ratio)` 普通状态抵抗，ratio 为 [0,1] 原始比例，DEFAULT 同组取最高值。有效提供者登记宿主 rate 贡献，对可抵抗的独立 DURATION 乘 `1 / max(0.001, 1-ratio)`，包括已附着的 INACTIVE 效果。撤销提供者后立即按当前贡献计算下次扣量，原始 duration／remaining 不重算。同一原生复合 Buff 只由独立父项的 resistable 决定是否适用。INFINITE 可带 `resistable:true`，对期限无作用但仍属于强制状态抵抗的拒装对象。普通周期不默认加速；麻痹专属掉层采用独立的离散采样计时器（见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)），尚未接入。专属异常抗性也未接入；已核实整份可抵抗 Buff 先按同异常抗性来源加和，再按所含异常的最大值与普通抵抗合成，最终分母统一钳制，不可把多个已分别钳制的抗性倍率直接相乘。仍不将所有异常或有限时长默认视为可抵抗。
+[resistance](../../src/core/effects/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 的 resistable 属性继续只影响对应准入／净化，不参与寿命缩时。
+
+普通抵抗的 START（安装、启用前）和抵抗实际 ENABLED 通过标准抗性模块的 `acquired` 宿主 Hook 通知专用程序；不新增 Unit Capability 或通用 Effect 事件，也不把通知变成数值缓存。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
 
 ### 目录与职责
 

@@ -1,8 +1,123 @@
+import type { State as BattleState } from "../battle/state.js";
 import { assertNonnegativeNumber } from "../common/assert.js";
-import { removeRateContribution, setRateContribution, type Definition } from "../effect/index.js";
+import {
+    allowsEnable,
+    containsDefinition,
+    forHost,
+    hasStack,
+    ref,
+    removeRateContribution,
+    setRateContribution,
+    type Definition,
+    type Effect,
+    type HostRef,
+    type RateRule,
+} from "../effect/index.js";
 import type { Unit } from "../unit/unit.js";
+import { available } from "../lifetime/index.js";
+import { dispatch, key, type Hook } from "../hook.js";
+import type { Ref } from "../common/ref.js";
 
-export function resistance(ratio: number): Definition<object, Unit> {
+const ORDINARY = "status/resistance";
+const ABNORMAL = "status/abnormal-resistance";
+
+interface OrdinaryState {
+    readonly ratio: number;
+}
+
+interface AbnormalState {
+    readonly mechanisms: readonly string[];
+    readonly ratio: number;
+}
+
+export interface Resistance {
+    // A zero-ratio ordinary provider still counts as a present provider.
+    readonly ordinary: number | null;
+    readonly abnormal: number;
+}
+
+function isOrdinary(self: Effect): self is Effect<OrdinaryState, Unit> {
+    return self.definition.id === ORDINARY;
+}
+
+function isAbnormal(self: Effect): self is Effect<AbnormalState, Unit> {
+    return self.definition.id === ABNORMAL;
+}
+
+export function resolveResistance(
+    battle: BattleState,
+    host: HostRef,
+    definition: Effect["definition"],
+): Resistance {
+    let ordinary: number | null = null;
+    const abnormal = new Map<string, number>();
+
+    for (const self of forHost(battle, host)) {
+        if (
+            self.lifecycle !== "ACTIVE" ||
+            (self.definition.id !== ORDINARY && self.definition.id !== ABNORMAL) ||
+            !available(battle, ref(self)) ||
+            (self.componentOf !== null && self.componentOf.get(battle)?.lifecycle !== "ACTIVE") ||
+            !allowsEnable(battle, { self })
+        ) {
+            continue;
+        }
+        if (isOrdinary(self)) {
+            ordinary = Math.max(ordinary ?? 0, self.state.ratio);
+        } else if (isAbnormal(self)) {
+            const ratio = self.state.ratio * (hasStack(self) ? self.stackCount : 1);
+
+            for (const mechanism of self.state.mechanisms) {
+                if (containsDefinition(definition, mechanism)) {
+                    abnormal.set(mechanism, (abnormal.get(mechanism) ?? 0) + ratio);
+                }
+            }
+        }
+    }
+
+    return { ordinary, abnormal: Math.max(0, ...abnormal.values()) };
+}
+
+export function remainingResistance(resistance: Resistance): number {
+    return Math.max(0.001, (1 - (resistance.ordinary ?? 0)) * (1 - resistance.abnormal));
+}
+
+const rateRule: RateRule = {
+    applies: (_battle, target) =>
+        target.componentOf === null && target.resistable && target.expiration.type === "DURATION",
+    factor: (battle, target) =>
+        1 / remainingResistance(resolveResistance(battle, target.ref.host, target.definition)),
+};
+
+// Ordinary START is observed before the new provider contributes; an ENABLED
+// notification sees the current active providers (including the new one).
+type Acquisition = "ORDINARY_START" | "ENABLED";
+
+export const acquired = key<Hook<Acquisition, void>, Unit>("statusResistance.acquired");
+
+function notify(battle: BattleState, host: Ref<Unit>, acquisition: Acquisition): BattleState {
+    return dispatch(battle, acquisition, undefined, {
+        candidates: (current) => host.get(current)?.hooks.get(acquired) ?? [],
+        find: (current, id) => host.get(current)?.hooks.find(acquired, id),
+        stop: (current) => host.get(current)?.lifecycle !== "ACTIVE",
+    }).state;
+}
+
+function enable(battle: BattleState, self: Effect<object, Unit>): BattleState {
+    battle = setRateContribution(battle, self.ref.host, {
+        id: `@effect/${self.id}/resistance`,
+        group: { id: "@status/resistance", priority: 0 },
+        value: rateRule,
+    });
+
+    return notify(battle, self.ref.host, "ENABLED");
+}
+
+function disable(battle: BattleState, self: Effect<object, Unit>): BattleState {
+    return removeRateContribution(battle, self.ref.host, `@effect/${self.id}/resistance`);
+}
+
+export function resistance(ratio: number): Definition<OrdinaryState, Unit> {
     assertNonnegativeNumber(ratio, "status resistance ratio");
 
     if (ratio > 1) {
@@ -10,22 +125,29 @@ export function resistance(ratio: number): Definition<object, Unit> {
     }
 
     return {
-        id: "status/resistance",
-        group: { id: "status/resistance", type: "DEFAULT", priority: ratio },
-        initialize: () => ({}),
-        onEnable: (battle, self) =>
-            setRateContribution(battle, self.ref.host, {
-                id: `@effect/${self.id}/resistance`,
-                group: null,
-                value: {
-                    applies: (_battle, target) =>
-                        target.componentOf === null &&
-                        target.resistable &&
-                        target.expiration.type === "DURATION",
-                    factor: () => 1 / Math.max(0.001, 1 - ratio),
-                },
-            }),
-        onDisable: (battle, self) =>
-            removeRateContribution(battle, self.ref.host, `@effect/${self.id}/resistance`),
+        id: ORDINARY,
+        group: { id: ORDINARY, type: "DEFAULT", priority: ratio },
+        initialize: () => ({ ratio }),
+        onInstall: (battle, self) => notify(battle, self.ref.host, "ORDINARY_START"),
+        onEnable: enable,
+        onDisable: disable,
+    };
+}
+
+export function abnormalResistance(
+    mechanism: Pick<Definition, "id"> | readonly Pick<Definition, "id">[],
+    ratio: number,
+): Definition<AbnormalState, Unit> {
+    assertNonnegativeNumber(ratio, "abnormal resistance ratio");
+
+    const definitions = "id" in mechanism ? [mechanism] : mechanism;
+    const mechanisms = [...new Set(definitions.map((definition) => definition.id))];
+
+    return {
+        id: ABNORMAL,
+        group: null,
+        initialize: () => ({ mechanisms, ratio }),
+        onEnable: enable,
+        onDisable: disable,
     };
 }
