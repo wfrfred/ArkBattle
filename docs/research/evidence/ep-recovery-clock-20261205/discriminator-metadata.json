@@ -1,0 +1,81 @@
+{
+  "provenance": {
+    "dll": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    }
+  },
+  "result": {
+    "registration": "0x188008920",
+    "registrationWords": [
+      "0xa315",
+      "0x1876345b0",
+      "0x83f7",
+      "0x187686520",
+      "0x3713f",
+      "0x187c97530",
+      "0x20dd6",
+      "0x18808cc40",
+      "0x4c563",
+      "0x18774bd90",
+      "0xcc2f",
+      "0x18890d000",
+      "0xcc2f",
+      "0x188973180",
+      "0x0",
+      "0x0"
+    ],
+    "usages": [
+      {
+        "usageAddress": "0x188d81018",
+        "usage": "0xc008dd01",
+        "methodSpecIndex": 290432,
+        "genericMethodDefinitionIndex": 44212,
+        "method": "Torappu.DB.SingletonAbstractTable`1.get_instance",
+        "classInstantiationIndex": 21294,
+        "methodInstantiationIndex": -1,
+        "classInstantiation": [
+          "Torappu.Battle.EPBreakBuffDB"
+        ],
+        "methodInstantiation": null
+      },
+      {
+        "usageAddress": "0x188d4eb70",
+        "usage": "0xc008aae5",
+        "methodSpecIndex": 284018,
+        "genericMethodDefinitionIndex": 259574,
+        "method": "System.Collections.Generic.List`1.Contains",
+        "classInstantiationIndex": 670,
+        "methodInstantiationIndex": -1,
+        "classInstantiation": [
+          "string"
+        ],
+        "methodInstantiation": null
+      }
+    ],
+    "dataType": "Torappu.EPBreakBuffData",
+    "fields": [
+      {
+        "name": "elementBreakDuration",
+        "offset": "0x10",
+        "typeIndex": 77116
+      },
+      {
+        "name": "enemyElementBreakDuration",
+        "offset": "0x14",
+        "typeIndex": 77116
+      },
+      {
+        "name": "elementBuffs",
+        "offset": "0x18",
+        "typeIndex": 24678
+      }
+    ]
+  }
+}
