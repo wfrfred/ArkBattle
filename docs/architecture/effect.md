@@ -183,7 +183,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 复合效果由父 Effect 管理持续时间和重应用，组件执行各自完整 Definition。单个异常免疫匹配实际机制 ID，停用对应输出；普通异常 Anti 匹配整份独立 Definition 的自身或静态组件，拒绝安装或结束该整份实例。不会拆掉内部组件，独立派生实例仍有自身施加身份。具体规则不在通用 Effect 层使用原生异常枚举或标签。
 
-标准沉默免疫和缴械的无敌例外继续由原有生效条件与协调表达。[immunity](../../src/core/effects/immunity.ts) 提供眩晕、浮空的 Immune，以及眩晕、寒冷、冻结、浮空的 Anti。寒冷／冻结的普通免疫存在敌我属性与升格差异，暂缓对应标准 Provider。Immune 仅登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 是仅安装时清除对应独立效果的即时效果，不要求进入 ACTIVE。`resistableAnti` 持续拒绝新的可抵抗施加；已核实原生有独立全量净化程序，具体内容（如莱辛 S3）显式调用后再取得强制状态抵抗；单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，本项目不默认执行清除。对应依据见[异常与反制](../research/cases/19-effect-selection-and-immunity.md)；其余异常的详细策略按实际内容接入。
+标准沉默免疫和缴械的无敌例外继续由原有生效条件与协调表达。[immunity](../../src/core/effects/immunity.ts) 提供眩晕、浮空、寒冷、冻结、战栗的普通 Immune，以及眩晕、寒冷、冻结、浮空 Anti。普通 Immune 通常登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷的实际属性依赖见下文，不用整件停用代替其原生免疫程序。`hasImmunity` 查询有效的标准提供者（含父作用域与当前生效资格）。Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据。不默认附加清除。对应依据见[异常与反制](../research/cases/19-effect-selection-and-immunity.md)。
 
 [resistance](../../src/core/effects/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 的 resistable 属性继续只影响对应准入／净化，不参与寿命缩时。
 
@@ -203,15 +203,19 @@ stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限
 
 bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的每个实例独立计时，以同组速度 Contribution 提供 0.2 的最终乘区；同组只有一个有效贡献，与其他速度修正正常结算。
 
-cold 与 frozen 通过显式 `ColdMode` 按类别保持独立的实例身份。寒冷通过共享攻速 Contribution 降低 30 攻速；冻结使用独立 Restriction 定义登记与 stun 相同范围的限制并中断 Action。敌方含 Vitality 的宿主另获同组法抗 -15 的固定加值。
+[control/cold](../../src/core/effects/control/cold.ts) 按实际施加模板分别提供 `c2eCold`、`e2cCold`、`c2eFrozen`、`e2cFrozen`，以及 `applyC2eCold(battle, target, source, durationTicks)`、`applyE2cCold(...)` 两个标准可抵抗 DURATION 施加入口（零时长及已离场宿主不处理）。同名机制的具体模板由施加者决定，不按宿主阵营或来源 Ref 在运行时倒推出属性效果。寒冷的 ASPD −30 同组贡献不叠加；两套冻结共享限制和中断行为，只有 c2e Frozen 提供同组 RES −15。
 
-`applyCold(battle, target, source, durationTicks, mode)` 负责标准可抵抗 DURATION 的状态转换。只查 ACTIVE 的独立施加实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有原始余量（保留小数）与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。转换及直接刷新先检查新施加对象的 admission；拒绝不修改旧状态，真正安装再次检查最新资格。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。以上是当前项目实现；[Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核) 进一步核实 c2e 配对不消耗两个寒冷父项，而是各自派生冻结 Holder；e2c 在只有冻结 Anti 拒装的情况下仍结束寒冷。当前单一冻结根与 admission 保留旧状态皆不能完整替代原生，应在寒冻免疫／反制深化时一并修正。
+- e2c Cold 本身携带攻速减益，普通 COLD Immune 不撤销属性。升格查有效独立 Cold/Freeze，FROZEN Immune 阻止转换；已有冻结刷新名义剩余期限，Frozen Anti 拒绝新冻结／刷新仍结束旧寒冷。未升格的同模板寒冷保留非缩短刷新政策。
+- c2e Cold 保留各自独立的可抵抗根、期限及一次触发资格。接受配对后先登记两根的触发已消费，再各自创建独立 INFINITE、resistable=true 的冻结 Holder 并绑定各自父 Lifetime；不是同一份复合 Buff 的内部组件，也不是合成单一最大期限的冻结。Holder 安装产生中断回调后检查父的最新资格，父普通停用同时停用其派生控制、结束攻速派生。Cold Anti 清父带走对应 Holder，Frozen Anti 只清冻结；两根依 raw Cold 机制的抗性扣时。
+- COLD Immune 仅撤去 c2e Cold 受有效 COLD 控制的独立 ASPD 派生，不删除其 raw 根或阻止配对；Frozen Immune 则通过宿主 enable 限制停用两种冻结输出。c2e Cold 的攻速派生按已有 Holder 和有效冻结的历史维护：创建 Holder 时有效冻结可结束攻速派生，已有 Holder 后才获得冻结免疫不会无条件重建攻速。恢复免疫后只保留仍存续的派生实例；Frozen Anti 单独清除 Holder 后的攻速重建时点仍有研究边界，本项目不在该次清除程序额外重建。直接时限 c2e Frozen 与 Holder 共用控制 Definition，不绑定虚构父 Cold。
+
+详见 [Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核)。
 
 control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
 `disarm` 限制及中断带有 ATTACK_BEHAVIOR 标记的行动（包括普通攻击相关的储能、普通治疗及替代普攻），不禁用独立行动、阻挡或移动。无敌生效时暂停普通缴械，失去最后一项无敌时剩余缴械重新生效。无敌不是隐匿或普通受选限制。
 
-`tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制带 ATTACK_BEHAVIOR 标记的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及 Combat Ability 身份判断），由 Content 显式组合，不放进基础异常限制。异常免疫／反制／抵抗仍在既定缺口中。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
+`tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制带 ATTACK_BEHAVIOR 标记的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及 Combat Ability 身份判断），由 Content 显式组合，不放进基础异常限制。普通战栗免疫匹配 `tremble` 的实际机制 ID；标准 disarmed_combat 不可抵抗。其他反制按实际需要接入。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
 [sleep](../../src/core/effects/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 按有效标准无敌或沉睡 Definition 身份查询，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 

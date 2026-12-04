@@ -1,32 +1,14 @@
 import { update as updateUnit } from "../unit/operations.js";
 import type { Restriction } from "../restriction.js";
 import type { State as BattleState } from "../battle/state.js";
-import { assertNonnegativeSafeInteger } from "../common/assert.js";
 import * as modifier from "../common/modifier.js";
 import type { Ref } from "../common/ref.js";
 
 import type { Definition, StackDefinition } from "../effect/definition.js";
-import {
-    allowsAdmission,
-    forHost,
-    install,
-    reconcile,
-    ref as effectRef,
-    remove,
-    setExpiration,
-    type Effect,
-    type StackEffect,
-} from "../effect/index.js";
-import { remainingTime, refreshTime, type Expiration } from "../effect/expiration.js";
+import { forHost, reconcile, type Effect, type StackEffect } from "../effect/index.js";
 import * as action from "../unit/capability/action/capability.js";
-import {
-    setSpeedContribution,
-    removeSpeedContribution,
-} from "../unit/capability/action/attributes.js";
 import { hasBlockable } from "../unit/capability/blocking/blockable/blockable.js";
 import * as locomotion from "../unit/capability/locomotion/capability.js";
-import { hasClassification } from "../unit/capability/classification/index.js";
-import * as vitality from "../unit/capability/vitality/index.js";
 
 import * as skill from "../unit/capability/skill/capability.js";
 import type {
@@ -47,7 +29,15 @@ export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
 export const bindRestriction: Restriction<unknown> = { allows: () => false };
 
-export const frozenRestriction: Restriction<unknown> = { allows: () => false };
+export {
+    frozenRestriction,
+    c2eCold,
+    e2cCold,
+    c2eFrozen,
+    e2cFrozen,
+    applyC2eCold,
+    applyE2cCold,
+} from "./control/cold.js";
 
 export const silenceRestriction: ActivationRestriction = {
     allows: (battle, { self }) => !isSilenced(battle, units.ref(self)),
@@ -214,153 +204,6 @@ export const sluggish: Definition<object, Unit> = {
             ),
         ),
 };
-
-export type ColdMode = "PAIR" | "REFRESH";
-
-function createCold(id: string): Definition<object, Unit> {
-    return {
-        id,
-        group: null,
-        initialize: () => ({}),
-        onEnable: (state, self) =>
-            updateUnit(
-                state,
-                self.ref.host,
-                optional(
-                    action.hasAction,
-                    setSpeedContribution({
-                        id: `@effect/${self.id}/cold`,
-                        group: { id: "@control/cold", priority: 0 },
-                        value: [modifier.create({ addition: -30 })],
-                    }),
-                ),
-            ),
-        onDisable: (state, self) =>
-            updateUnit(
-                state,
-                self.ref.host,
-                optional(action.hasAction, removeSpeedContribution(`@effect/${self.id}/cold`)),
-            ),
-    };
-}
-
-function hasEnemyVitality<U extends Unit>(unit: U): unit is U & vitality.Vitality {
-    return (
-        vitality.hasVitality(unit) &&
-        hasClassification(unit) &&
-        unit.definition.classification.side === "ENEMY"
-    );
-}
-
-function createFrozen(id: string): Definition<object, Unit> {
-    return {
-        id,
-        group: null,
-        initialize: () => ({}),
-        onEnable(state, self) {
-            const key = `@effect/${self.id}/frozen`;
-            state = updateUnit(
-                state,
-                self.ref.host,
-                compose(
-                    controlRestrictions(key, true, frozenRestriction),
-                    optional(
-                        hasEnemyVitality,
-                        vitality.setContribution("resistance", {
-                            id: key,
-                            group: { id: "@control/frozen", priority: 0 },
-                            value: [modifier.create({ addition: -15 })],
-                        }),
-                    ),
-                ),
-            );
-
-            return interruptForEffect(state, self);
-        },
-        onDisable(state, self) {
-            const key = `@effect/${self.id}/frozen`;
-
-            return updateUnit(
-                state,
-                self.ref.host,
-                compose(
-                    controlRestrictions(key, false, frozenRestriction),
-                    optional(hasEnemyVitality, vitality.removeContribution("resistance", key)),
-                ),
-            );
-        },
-    };
-}
-
-export const cold: Readonly<Record<ColdMode, Definition<object, Unit>>> = {
-    PAIR: createCold("control/cold/pair"),
-    REFRESH: createCold("control/cold/refresh"),
-};
-
-export const frozen: Readonly<Record<ColdMode, Definition<object, Unit>>> = {
-    PAIR: createFrozen("control/frozen/pair"),
-    REFRESH: createFrozen("control/frozen/refresh"),
-};
-
-export function applyCold(
-    battle: BattleState,
-    target: Ref<Unit>,
-    source: Ref<Unit> | null,
-    durationTicks: number,
-    mode: ColdMode,
-): BattleState {
-    assertNonnegativeSafeInteger(durationTicks, "cold duration ticks");
-
-    if (durationTicks === 0 || target.get(battle)?.lifecycle !== "ACTIVE") {
-        return battle;
-    }
-
-    const active = forHost(battle, target).filter(
-        (effect) => effect.lifecycle === "ACTIVE" && effect.componentOf === null,
-    );
-    const admission = (definition: Definition<object, Unit>) =>
-        allowsAdmission(battle, { host: target, source, definition, resistable: true });
-    if (mode === "REFRESH") {
-        const retained = active.find((effect) => effect.definition === frozen.REFRESH);
-        if (retained !== undefined) {
-            if (!admission(frozen.REFRESH)) {
-                return battle;
-            }
-
-            return setExpiration(
-                battle,
-                effectRef(retained),
-                refreshTime(retained.expiration, durationTicks, battle.tick),
-            );
-        }
-    }
-
-    const previous = active.find((effect) => effect.definition === cold[mode]);
-    const definition = previous === undefined ? cold[mode] : frozen[mode];
-    if (previous !== undefined && !admission(definition)) {
-        return battle;
-    }
-
-    const duration =
-        previous !== undefined && mode === "PAIR"
-            ? Math.max(durationTicks, remainingTime(previous.expiration, battle.tick))
-            : durationTicks;
-    const expiration: Expiration =
-        duration === Infinity
-            ? { type: "INFINITE" }
-            : { type: "DURATION", duration, remaining: duration, rate: [] };
-    if (previous !== undefined) {
-        battle = remove(battle, effectRef(previous), "CONVERTED");
-    }
-
-    return install(battle, target, definition, {
-        source,
-        scopes: [],
-        expiration,
-        resistable: true,
-        enabled: true,
-    }).state;
-}
 
 function hasActiveEffect(
     battle: BattleState,

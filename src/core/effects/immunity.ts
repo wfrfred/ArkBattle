@@ -7,40 +7,24 @@ import {
     ref,
     remove,
     removeAdmissionRestriction,
-    removeEnableRestriction,
     setAdmissionRestriction,
-    setEnableRestriction,
     type Definition,
     type Effect,
 } from "../effect/index.js";
 import { available } from "../lifetime/index.js";
 import type { Unit } from "../unit/unit.js";
-import { cold, frozen, stun } from "./control.js";
+import { c2eCold, e2cCold, c2eFrozen, e2cFrozen, stun, tremble } from "./control.js";
+import { immunity } from "./immunity/ordinary.js";
 import { levitate } from "./levitate.js";
 
-function immunity(id: string, mechanisms: readonly string[]): Definition<object, Unit> {
-    return {
-        id,
-        group: null,
-        initialize: () => ({}),
-        onEnable: (battle, self) =>
-            setEnableRestriction(battle, self.ref.host, {
-                id: `@effect/${self.id}/immunity`,
-                group: null,
-                value: {
-                    allows: (_battle, { self: target }) =>
-                        !mechanisms.includes(target.definition.id),
-                },
-            }),
-        onDisable: (battle, self) =>
-            removeEnableRestriction(battle, self.ref.host, `@effect/${self.id}/immunity`),
-    };
-}
+export { hasImmunity } from "./immunity/ordinary.js";
+
+export { coldImmunity, frozenImmunity } from "./control/cold.js";
 
 function clear(
     battle: BattleState,
     host: Ref<Unit>,
-    matches: (definition: Effect["definition"]) => boolean,
+    matches: (effect: Effect) => boolean,
     continuing: (battle: BattleState) => boolean,
 ): BattleState {
     const priority = (effect: Effect) =>
@@ -48,7 +32,7 @@ function clear(
     // A disabled winner can still occupy its DEFAULT group. Remove weaker
     // matching candidates before stronger ones to avoid briefly enabling them.
     const candidates = [...forHost(battle, host)]
-        .filter((effect) => effect.componentOf === null && matches(effect.definition))
+        .filter((effect) => effect.componentOf === null && matches(effect))
         .sort((a, b) => priority(a) - priority(b) || b.id - a.id)
         .map(ref);
 
@@ -62,7 +46,7 @@ function clear(
             effect !== undefined &&
             effect.lifecycle !== "ENDING" &&
             effect.componentOf === null &&
-            matches(effect.definition)
+            matches(effect)
         ) {
             battle = remove(battle, reference, "PURIFIED");
         }
@@ -91,27 +75,34 @@ function anti(id: string, mechanisms: readonly string[]): Definition<object, Uni
                 value: { allows: (_battle, { definition }) => !matches(definition) },
             });
 
-            return clear(battle, self.ref.host, matches, (current) => {
-                const provider = reference.get(current);
+            return clear(
+                battle,
+                self.ref.host,
+                (effect) => matches(effect.definition),
+                (current) => {
+                    const provider = reference.get(current);
 
-                return (
-                    provider?.lifecycle === "ACTIVE" &&
-                    available(current, reference) &&
-                    (provider.componentOf === null ||
-                        provider.componentOf.get(current)?.lifecycle === "ACTIVE") &&
-                    allowsEnable(current, { self: provider })
-                );
-            });
+                    return (
+                        provider?.lifecycle === "ACTIVE" &&
+                        available(current, reference) &&
+                        (provider.componentOf === null ||
+                            provider.componentOf.get(current)?.lifecycle === "ACTIVE") &&
+                        allowsEnable(current, { self: provider })
+                    );
+                },
+            );
         },
         onDisable: (battle, self) =>
             removeAdmissionRestriction(battle, self.ref.host, `@effect/${self.id}/anti`),
     };
 }
 
-const coldMechanisms = [cold.PAIR.id, cold.REFRESH.id];
-const frozenMechanisms = [frozen.PAIR.id, frozen.REFRESH.id];
+const coldMechanisms = [c2eCold.id, e2cCold.id];
+const frozenMechanisms = [c2eFrozen.id, e2cFrozen.id];
 
 export const stunImmunity = immunity("immunity/stun", [stun.id]);
+
+export const trembleImmunity = immunity("immunity/tremble", [tremble.id]);
 
 export const levitateImmunity = immunity("immunity/levitate", [levitate.id]);
 
@@ -127,11 +118,30 @@ export const stunPurification: Definition<object, Unit> = {
     id: "purification/stun",
     group: null,
     initialize: () => ({}),
-    onInstall: (battle, self) => clear(battle, self.ref.host, matchesAny([stun.id]), () => true),
+    onInstall: (battle, self) =>
+        clear(
+            battle,
+            self.ref.host,
+            (effect) => containsDefinition(effect.definition, stun.id),
+            () => true,
+        ),
 };
 
-// The installation refusal is directly established. A separate consumer of
-// ANTI_STATUS_RESISTABLE that would clear existing buffs is not yet established.
+export const resistablePurification: Definition<object, Unit> = {
+    id: "purification/status-resistable",
+    group: null,
+    initialize: () => ({}),
+    onInstall: (battle, self) =>
+        clear(
+            battle,
+            self.ref.host,
+            (effect) => effect.resistable,
+            () => true,
+        ),
+};
+
+// The explicit purification program and the persistent admission denial are
+// different mechanisms; the latter does not clear existing instances.
 export const resistableAnti: Definition<object, Unit> = {
     id: "anti/status-resistable",
     group: null,

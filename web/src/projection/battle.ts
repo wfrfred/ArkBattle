@@ -25,13 +25,16 @@ import { hasHitbox } from "arkbattle/core/unit/capability/hitbox/capability.js";
 import { forHost } from "arkbattle/core/effect/index.js";
 import {
     bind,
-    cold,
+    c2eCold,
+    e2cCold,
+    c2eFrozen,
+    e2cFrozen,
     disarm,
-    frozen,
     silence,
     sluggish,
     stun,
 } from "arkbattle/core/effects/control.js";
+import { coldImmunity, hasImmunity } from "arkbattle/core/effects/immunity.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
 import { BARRIER, healFree, invincible, type BarrierState } from "arkbattle/core/effects/protection.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
@@ -173,12 +176,14 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
             case sluggish.id:
                 flags.add("SLUGGISH");
                 break;
-            case cold.PAIR.id:
-            case cold.REFRESH.id:
-                flags.add("COLD");
+            case c2eCold.id:
+            case e2cCold.id:
+                if (!hasImmunity(battle, unitRef(unit), coldImmunity)) {
+                    flags.add("COLD");
+                }
                 break;
-            case frozen.PAIR.id:
-            case frozen.REFRESH.id:
+            case c2eFrozen.id:
+            case e2cFrozen.id:
                 flags.add("FROZEN");
                 break;
             case silence.id:

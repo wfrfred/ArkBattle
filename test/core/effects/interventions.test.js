@@ -7,10 +7,10 @@ import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { stun, cold, frozen, applyCold } from "../../../dist/core/effects/control.js";
+import { stun, c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold } from "../../../dist/core/effects/control.js";
 import {
-    stunImmunity, stunAnti, coldAnti, frozenAnti,
-    stunPurification, resistableAnti,
+    stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity,
+    stunPurification, resistableAnti, resistablePurification,
 } from "../../../dist/core/effects/immunity.js";
 import { resistance } from "../../../dist/core/effects/resistance.js";
 import { palsying } from "../../../dist/core/effects/elemental/neural.js";
@@ -74,7 +74,7 @@ test("ordinary resistance accelerates only resistable roots, using strongest raw
 
 test("immunity suppresses only matching behavior, including components, and restores still-live instances after last source ends", () => {
     const { state, host } = fixture();
-    const parent = effects.composeEffect(simple("combined"), [stun, cold.PAIR]);
+    const parent = effects.composeEffect(simple("combined"), [stun, c2eCold]);
     const root = effects.install(state, host, parent, timed(10));
     const [stunPart, coldPart] = [...effects.componentsOf(root.state, root.value)].map(effects.ref);
     const first = effects.install(root.state, host, stunImmunity, initial);
@@ -98,7 +98,7 @@ test("immunity suppresses only matching behavior, including components, and rest
 
 test("anti rejects and purges complete roots using declared mechanism identity, including absent components and independently derived effects", () => {
     const { state, host } = fixture();
-    const parent = effects.composeEffect(simple("combined"), [stun, cold.REFRESH]);
+    const parent = effects.composeEffect(simple("combined"), [stun, e2cCold]);
     const root = effects.install(state, host, parent, initial);
     const part = effects.ref(instance(root.state, host, stun));
     const endedPart = effects.remove(root.state, part);
@@ -107,7 +107,7 @@ test("anti rejects and purges complete roots using declared mechanism identity, 
     const anti = effects.install(child.state, host, stunAnti, initial);
     let current = anti.state;
     assert.equal(root.value.get(current), undefined);
-    assert.equal(instance(current, host, cold.REFRESH), undefined);
+    assert.equal(instance(current, host, e2cCold), undefined);
     assert.equal(child.value.get(current), undefined);
     assert.equal(independentParent.value.get(current).lifecycle, "ACTIVE");
     assert.equal(effects.install(current, host, parent, initial).state, current);
@@ -177,6 +177,30 @@ test("forced status resistance denies marked applications, including infinite ro
     assert.notEqual(effects.install(normal, host, stun, timed(10, true)).value, null);
 });
 
+test("explicit resistable purification clears finite/infinite/inactive roots, not unmarked composites or subsequent applications", () => {
+    const { state, host } = fixture();
+    const inactive = effects.install(state, host, simple("inactive"), { ...timed(10, true), enabled: false });
+    const infinite = effects.install(inactive.state, host, simple("infinite"), { ...initial, resistable: true });
+    const marked = effects.install(infinite.state, host, effects.composeEffect(simple("marked"), [stun]), timed(10, true));
+    const unmarked = effects.install(marked.state, host, effects.composeEffect(simple("unmarked"), [stun]), initial);
+    const enabled = [];
+    const grouped = (id, priority) => simple(id, {
+        group: { id: "resistable", type: "DEFAULT", priority },
+        onEnable(current) { enabled.push(id); return current; },
+    });
+    const high = effects.install(unmarked.state, host, grouped("high", 10), { ...initial, enabled: false, resistable: true });
+    const low = effects.install(high.state, host, grouped("low", 1), { ...initial, resistable: true });
+    const purify = effects.install(low.state, host, resistablePurification, timed(0));
+    const current = purify.state;
+    for (const reference of [inactive.value, infinite.value, marked.value, high.value, low.value, purify.value]) {
+        assert.equal(reference.get(current), undefined);
+    }
+    assert.deepEqual(enabled, []);
+    assert.equal(unmarked.value.get(current).lifecycle, "ACTIVE");
+    assert.equal(effects.componentsOf(current, unmarked.value).toArray().length, 1);
+    assert.notEqual(effects.install(current, host, stun, timed(10, true)).value, null);
+});
+
 test("PALSYING is distinct from stun and is not shortened by status resistance", () => {
     const { state, host } = fixture();
     const anti = effects.install(state, host, stunAnti, initial);
@@ -188,46 +212,128 @@ test("PALSYING is distinct from stun and is not shortened by status resistance",
     assert.equal(pal.value.get(current), undefined);
 });
 
-test("cold admission protects old states before conversion and refresh, and conversion preserves fractional duration budget", () => {
+test("C2e Cold roots keep independent fractional budgets; Cold Anti clears their Holders but not direct freeze", () => {
     const { state, host } = fixture();
     const resisted = effects.install(state, host, resistance(0.25), initial);
-    let current = applyCold(resisted.state, host, null, 6, "PAIR");
+    let current = applyC2eCold(resisted.state, host, null, 6);
     current = tick(current);
-    const prior = effects.ref(instance(current, host, cold.PAIR));
+    const prior = effects.ref(instance(current, host, c2eCold));
     const remaining = prior.get(current).expiration.remaining;
-    const rejected = effects.install(current, host, frozenAnti, initial);
-    assert.equal(applyCold(rejected.state, host, null, 2, "PAIR"), rejected.state);
-    assert.equal(prior.get(rejected.state).expiration.remaining, remaining);
-    current = effects.remove(rejected.state, rejected.value);
-    current = applyCold(current, host, null, 2, "PAIR");
-    assert.equal(instance(current, host, frozen.PAIR).expiration.remaining, remaining);
-    assert.equal(prior.get(current), undefined);
-    current = applyCold(current, host, null, 2, "REFRESH");
-    current = applyCold(current, host, null, 2, "REFRESH");
-    const frozenRef = effects.ref(instance(current, host, frozen.REFRESH));
-    current = effects.setAdmissionRestriction(current, host, { id: "test", group: null, value: { allows: (_battle, { definition }) => definition !== frozen.REFRESH } });
-    assert.equal(applyCold(current, host, null, 8, "REFRESH"), current);
-    assert.equal(frozenRef.get(current).expiration.remaining, 2);
+    current = applyC2eCold(current, host, null, 2);
+    const roots = effects.forHost(current, host).filter(effect => effect.definition === c2eCold).toArray();
+    assert.equal(roots.length, 2);
+    assert.equal(prior.get(current).expiration.remaining, remaining);
+    assert.equal(roots.find(effect => effect.ref !== prior).expiration.remaining, 2);
+    const holders = effects.forHost(current, host).filter(effect => effect.definition === c2eFrozen).toArray();
+    assert.equal(holders.length, 2);
+    assert.ok(holders.every(effect => effect.componentOf === null && effect.resistable && effect.expiration.type === "INFINITE"));
+    const direct = effects.install(current, host, c2eFrozen, timed(3, true));
+    current = effects.install(direct.state, host, coldAnti, initial).state;
+    assert.ok(roots.every(effect => effects.ref(effect).get(current) === undefined));
+    assert.ok(holders.every(effect => effects.ref(effect).get(current) === undefined));
+    assert.equal(direct.value.get(current).lifecycle, "ACTIVE");
+    assert.equal(applyC2eCold(current, host, null, 5), current);
+});
+
+test("Frozen Anti purges Holders, not c2e Cold roots; failed trigger consumes the trigger opportunity, not Cold", () => {
+    const { state, host } = fixture();
+    let current = applyC2eCold(state, host, null, 5);
+    const anti = effects.install(current, host, frozenAnti, initial);
+    current = applyC2eCold(anti.state, host, null, 4);
+    const roots = effects.forHost(current, host).filter(effect => effect.definition === c2eCold).toArray();
+    assert.equal(roots.length, 2);
+    assert.equal(instance(current, host, c2eFrozen), undefined);
+    assert.equal(actions.resolveSpeed(host.get(current)), 70);
+    current = effects.remove(current, anti.value);
+    current = applyC2eCold(current, host, null, 3);
+    assert.equal(instance(current, host, c2eFrozen), undefined);
+    current = applyC2eCold(current, host, null, 3);
+    const holders = effects.forHost(current, host).filter(effect => effect.definition === c2eFrozen).toArray();
+    assert.equal(holders.length, 2);
+    current = effects.install(current, host, frozenAnti, initial).state;
+    assert.ok(holders.every(effect => effects.ref(effect).get(current) === undefined));
+    assert.equal(effects.forHost(current, host).filter(effect => effect.definition === c2eCold).toArray().length, 4);
+});
+
+test("E2c Cold ends on failed Frozen Anti conversion, while Frozen Immune skips conversion", () => {
+    const { state, host } = fixture();
+    let current = applyE2cCold(state, host, null, 6);
+    const old = effects.ref(instance(current, host, e2cCold));
+    const immune = effects.install(current, host, frozenImmunity, initial);
+    current = applyE2cCold(immune.state, host, null, 2);
+    assert.equal(old.get(current).expiration.remaining, 6);
+    assert.equal(instance(current, host, e2cFrozen), undefined);
+    current = effects.remove(current, immune.value);
+    current = effects.install(current, host, frozenAnti, initial).state;
+    current = applyE2cCold(current, host, null, 2);
+    assert.equal(old.get(current), undefined);
+    assert.equal(instance(current, host, e2cFrozen), undefined);
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
+});
+
+test("COLD immunity suppresses c2e speed without deleting raw roots, but e2c Cold keeps its own speed and upgrades", () => {
+    const { state, host } = fixture();
+    let current = applyC2eCold(state, host, null, 10);
+    const raw = effects.ref(instance(current, host, c2eCold));
+    const immune = effects.install(current, host, coldImmunity, initial);
+    const second = effects.install(immune.state, host, coldImmunity, initial);
+    current = second.state;
+    assert.equal(raw.get(current).lifecycle, "ACTIVE");
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
+    current = effects.remove(current, immune.value);
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
+    current = effects.remove(current, second.value);
+    assert.equal(actions.resolveSpeed(host.get(current)), 70);
+    current = effects.install(current, host, coldImmunity, initial).state;
+    current = applyC2eCold(current, host, null, 5);
+    assert.equal(instance(current, host, c2eFrozen).lifecycle, "ACTIVE");
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
+    current = applyE2cCold(current, host, null, 5);
+    assert.equal(actions.resolveSpeed(host.get(current)), 70);
+    current = applyE2cCold(current, host, null, 3);
+    assert.equal(instance(current, host, e2cCold), undefined);
+    assert.equal(instance(current, host, e2cFrozen).lifecycle, "ACTIVE");
+});
+
+test("FROZEN immunity preserves c2e debuff history through independently surviving Holders", () => {
+    const { state, host } = fixture();
+    const immune = effects.install(state, host, frozenImmunity, initial);
+    let current = applyC2eCold(immune.state, host, null, 6);
+    current = applyC2eCold(current, host, null, 4);
+    const holders = effects.forHost(current, host).filter(effect => effect.definition === c2eFrozen).toArray().map(effects.ref);
+    assert.equal(holders.length, 2);
+    assert.ok(holders.every(reference => reference.get(current).lifecycle === "INACTIVE"));
+    assert.equal(actions.resolveSpeed(host.get(current)), 70);
+    current = effects.remove(current, immune.value);
+    assert.ok(holders.every(reference => reference.get(current).lifecycle === "ACTIVE"));
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
+    const afterwards = effects.install(current, host, frozenImmunity, initial);
+    current = afterwards.state;
+    assert.ok(holders.every(reference => reference.get(current).lifecycle === "INACTIVE"));
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
+    current = effects.remove(current, afterwards.value);
+    assert.ok(holders.every(reference => reference.get(current).lifecycle === "ACTIVE"));
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
 });
 
 test("cold/frozen interventions match both modes but do not convert internal components", () => {
     const { state, host } = fixture();
-    const root = effects.install(state, host, effects.composeEffect(simple("combined"), [cold.PAIR, frozen.REFRESH]), initial);
-    let current = applyCold(root.state, host, null, 5, "PAIR");
-    assert.equal(effects.forHost(current, host).filter(effect => effect.definition === cold.PAIR).toArray().length, 2);
-    assert.equal(instance(current, host, frozen.PAIR), undefined);
-    current = applyCold(current, host, null, 4, "REFRESH");
-    assert.notEqual(instance(current, host, cold.REFRESH), undefined);
-    current = suppress(current, host, [cold.PAIR, cold.REFRESH, frozen.REFRESH]);
+    const root = effects.install(state, host, effects.composeEffect(simple("combined"), [c2eCold, e2cFrozen]), initial);
+    let current = applyC2eCold(root.state, host, null, 5);
+    assert.equal(effects.forHost(current, host).filter(effect => effect.definition === c2eCold).toArray().length, 2);
+    assert.equal(instance(current, host, c2eFrozen), undefined);
+    current = applyE2cCold(current, host, null, 4);
+    assert.notEqual(instance(current, host, e2cCold), undefined);
+    current = suppress(current, host, [c2eCold, e2cCold, e2cFrozen]);
     assert.equal(root.value.get(current).lifecycle, "ACTIVE");
-    assert.ok(effects.forHost(current, host).filter(effect => [cold.PAIR, cold.REFRESH, frozen.REFRESH].includes(effect.definition)).toArray().every(effect => effect.lifecycle === "INACTIVE"));
+    assert.ok(effects.forHost(current, host).filter(effect => [c2eCold, e2cCold, e2cFrozen].includes(effect.definition)).toArray().every(effect => effect.lifecycle === "INACTIVE"));
     current = effects.install(current, host, coldAnti, initial).state;
     assert.equal(root.value.get(current), undefined);
-    assert.equal(instance(current, host, cold.PAIR), undefined);
-    assert.equal(instance(current, host, cold.REFRESH), undefined);
+    assert.equal(instance(current, host, c2eCold), undefined);
+    assert.equal(instance(current, host, e2cCold), undefined);
 });
 
-for (const mechanism of [stun, frozen.PAIR]) {
+for (const mechanism of [stun, c2eFrozen]) {
     test(`${mechanism.id} interruption rechecks provider after first action end suppresses it`, () => {
         function action(id, onEnd) {
             return { id, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },

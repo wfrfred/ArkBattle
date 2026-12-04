@@ -43,7 +43,7 @@ export function applyEffects(parameters: Parameters) {
         cold === null
             ? (state: BattleState) => state
             : (state: BattleState, source: Ref<Unit> | null, target: Ref<Unit & Vitality>) =>
-                  control.applyCold(state, target, source, cold.durationTicks, "PAIR");
+                  control.applyC2eCold(state, target, source, cold.durationTicks);
 
     return (
         state: BattleState,

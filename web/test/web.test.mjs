@@ -482,7 +482,8 @@ test("projection classifies effects by definition ID, merges shield presence, an
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const effects = await import("arkbattle/core/effect/index.js");
-    const { bind, stun } = await import("arkbattle/core/effects/control.js");
+    const { bind, stun, applyC2eCold } = await import("arkbattle/core/effects/control.js");
+    const { coldImmunity, frozenImmunity } = await import("arkbattle/core/effects/immunity.js");
     const { barrier } = await import("arkbattle/core/effects/protection.js");
     const { projectBattleSnapshot } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
@@ -541,6 +542,21 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.deepEqual(readStatuses().filter((status) => status.kind === "SHIELD"), [],
         "an exhausted Mudrock shield and an inactive Makeup Machine do not show shield presence");
     assert.deepEqual(readStatuses().filter((status) => status.kind === "BARRIER"), [{ kind: "BARRIER", amount: 18 }]);
+    state = applyC2eCold(state, mudrock, null, 100);
+    state = applyC2eCold(state, mudrock, null, 100);
+    assert.equal(readStatuses().some(status => status.kind === "COLD"), true);
+    assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
+    const coldImmune = effects.install(state, mudrock, coldImmunity, initial);
+    state = coldImmune.state;
+    assert.equal(readStatuses().some(status => status.kind === "COLD"), false);
+    assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
+    const freezeImmune = effects.install(state, mudrock, frozenImmunity, initial);
+    state = freezeImmune.state;
+    assert.equal(readStatuses().some(status => status.kind === "FROZEN"), false);
+    state = effects.remove(state, coldImmune.value);
+    state = effects.remove(state, freezeImmune.value);
+    assert.equal(readStatuses().some(status => status.kind === "COLD"), true);
+    assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
 });
 
 test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders shield presence", async () => {

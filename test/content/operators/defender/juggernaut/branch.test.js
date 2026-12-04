@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { create, createCard } from "../../../../../dist/content/operators/defender/juggernaut/branch/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/branch/parameters.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { cold, stun } from "../../../../../dist/core/effects/control.js";
+import { e2cCold, stun } from "../../../../../dist/core/effects/control.js";
 import { healFree } from "../../../../../dist/core/effects/protection.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import { acquire } from "../../../../../dist/core/battle/blocking/index.js";
@@ -73,7 +73,7 @@ test("Branch supports S1 and its unlocked talents, not S2 or module X", () => {
 
 test("Branch S1 scales existing and newly applied resistable durations only while the skill runs", () => {
     const { state, host, config } = setup();
-    const old = effects.install(state, host, cold.REFRESH, timed(1000, true));
+    const old = effects.install(state, host, e2cCold, timed(1000, true));
     const fixed = effects.install(old.state, host, {
         id: "fixture/fixed", group: null, initialize: () => ({}),
     }, timed(1000, false));
