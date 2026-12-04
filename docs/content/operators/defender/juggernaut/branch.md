@@ -14,6 +14,51 @@
 
 ## 取舍与未核实项
 
-- 普攻沿用项目普通近战动作缩放边界（0.1～2）；专属 Prefab 缩放界限未单独取证。
+- 现有普攻缩放边界为 0.1～2；2026-12-04 补核实际普通 Attack 的字段为 `_maxAnimScale=1`（见下），现有实现需要修正。
 - 普通抵抗目前缩减 Core 效果期限，尚不处理原生普通麻痹层数的单独递减计时器。
 - S2 特殊开场攻击和模组强化未接入，不将其行为近似为 S1。
+
+## S2 与模组补核（2026-12-04，仅调查）
+
+固定原表镜像 `17759cc8cdf37388414145d16262a3a06f3ab25e` 与本机客户端的静态配置。[PRTS 折桠](https://prts.wiki/w/折桠) 是社区互证，不作为原生指令路径证据；本节未运行客户端或核实 XLua 特化。
+
+### S2 生存决心
+
+- `skill_table.json#/skchr_branch_2/levels`：手动、TIME 回复，持续 15s；ATK +80%～+150%、DEF +30%～+50%，初始 SP 0～5、消耗 18～24；`not_combat=5`，范围 `x-4` 是以自身为中心的 3×3 地格。技能范围不是普通攻击范围。
+- 真实技能配置安装 `branch_s_2`，其开始模板建立依附于技能 Buff 的无限期一次性标记 `branch_s_2[first]` 再切换到 mode 1，结束切回 mode 0；并非激活时直接对周围施加战栗。mode 1 的复合攻击选择器先提供 FirstAttack，再提供普通群攻；FirstAttack 的资格依赖前述标记，允许无目标发起。该标记在 FirstAttack 的 ON_CAST_START（配置事件 2，参见[既有事件取证](../../../../research/evidence/skill-parameter-formulas-20261029/duration-native.json)）清除，故前摇中断不应重新获得一次机会（静态普通分支推断）。
+- FirstAttack 等待 `Skill_2_Begin` 的攻击事件，再触发额外 Ability `SpAttack`。实际 SpAttack 使用范围选择器、敌方＋地面＋普通对象、无目标数限制，加载 BuffDB 的 `disarmed_combat`，而非造成 HP 损伤。原生 [Case 08 §9](../../../../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核) 已区分战栗的持续启动限制和施加时的阻挡攻击中断；这里确认了实际内容引用链。
+- 后续攻击使用 `Skill_2_Loop`，目标选择为阻挡优先并按范围补足，目标数上限支持当前有效阻挡数、至少 1（`_limitTargetNum=false`、`_limitedMaxTargetNumToBlockedCnt=true`、`_allowZeroBlockCntLimit=false`、`_postFilter=4`，沿用 [Case 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md) 已核对的选择器政策）。不应把效果解释为只允许伤害已被自身阻挡的目标。
+- 本地默认 Spine 正反面均为 30fps：普通 Attack 46 帧、释放 22；S2 开头 30 帧、释放 18；S2 持续攻击 46 帧、释放 24。三个实际攻击组件均设置 `_maxAnimScale=1`、`_preDelay=0`，现有普通攻击的上限 2 不符合该配置。复合 Ability 配置 `_coolDownAbilityIndex=0`、`_clearInternalCooldownWhenFinish=true`、`_resetSubAbilityCooldown=true`；因此开头与后续攻击不是两个各自可以无条件立即开始的攻击周期。具体项目时序遵循已有 [Action timing](../../../../research/cases/07-action-timing-and-animation.md) 与模式切换契约，不追查同帧差异。
+
+### UNY-X 模组
+
+固定表 `battle_equip_table.json#/uniequip_002_branch/phases` 与实际模块 Prefab/Holder：
+
+| 阶段 | HP / DEF 固定成长 | 阻挡来源减伤 | 技能期间 DEF 乘区 | 结束自疗（基础 / 潜能5） |
+| --- | --- | --- | --- | --- |
+| 1 | +210 / +35 | ×0.85 | 无 | 保留原天赋 50% / 60% |
+| 2 | +300 / +53 | ×0.85 | +15% | 60% / 70% |
+| 3 | +385 / +68 | ×0.85 | +18% | 70% / 80% |
+
+- 模组特性 `branch_e_002_tr` 在 ON_TAKE_DAMAGE 检查本次 Modifier source 是否正被自己阻挡，再执行 DamageScale，未设置伤害类型／途径条件。按受伤时关系判断，不是阻挡数大于零即全局减伤；不另创固定／实际 HP 变化的结算规则。
+- 技能期 DEF 不是改写原天赋的 `hp_ratio` 或 S1/S2 黑板；阶段 2/3 另有隐藏天赋 `10_root`，由 `branch_e_002_skill` 在 ON_SKILL_START 创建 DEF MULTIPLIER 派生项并在 ON_SKILL_FINISH 清除。普通天赋仍由 `TALENT_DATA_ONLY` 候选覆盖，采用相应潜能增量。现有 `selectTrait`、`selectTalents`、属性解析及生命值接收 Hook 足以承载。
+
+### 后续实现范围（尚未改代码）
+
+- S1/S2 用构造期判别分派。S2 专属攻击程序显式拥有一次性机会与替代群攻的生命周期、共享攻击周期；Special Attack 允许无目标启动、释放时再做 3×3 选择，不虚构占位目标，不污染常规普攻。不要求 Core 的 Action 定义存在目标；目前只有 Content 攻击 helper 按非空 targets 建模，可使用专属 Action（是否提取共享 targetless 辅助函数由实际复用决定）。
+- 战栗普通免疫须通过宿主 enable 规则；实际 `disarmed_combat` 的施加中断应在已被阻挡且免疫未抑制时，按目标 Combat Ability 对应 Action 身份取消。现有猎狗的唯一攻击和弩手的独立 melee/ranged 已有足够区分；不能用 ATTACK_BEHAVIOR 一律取消弩手的远程攻击。该中断是 Content 程序，不改基础 tremble。
+- 模组阶段1 的阻挡来源减伤与泥岩同类，可在不耦合泥岩护盾业务的前提下提取不屈者共享规则；阶段2/3 用独立技能期 DEF 贡献和已覆盖的自疗数值。无需增加 Core Capability。
+- 验收重点：无敌人时开头仍执行；释放前进入/离开范围；战栗免疫与被阻挡资格；开头被打断不重试；群攻与两阶段周期协调；技能结束清理；三个模组阶段数值、潜能及不同来源减伤。
+
+### 配置定位
+
+客户端路径相对 `Arknights_Data/StreamingAssets/AB/Windows/`。本节仅记录用于判断行为的字段/对象选择，不归档完整 Prefab 或表现资产。
+
+| 来源（SHA256） | SerializedFile / PathID |
+| --- | --- |
+| `charpack/char_4207_branch.3ea8ba.ab` (`19743dee5eadfbdaac7ce209695eff9ee311ccb0b6b5b1c81863037cd30311ae`) | CAB-fde414dddcfd5b73478f34338ec5747a：普通 Attack -2471458536064813798；复合攻击 1684793680296146202；FirstAttack -1686242165713930982；标记检查 -4473159280646621926、清除 -3970810775685696230；群攻 7215375809503622426、选择器 -8668370091982392038 |
+| `battle/prefabs/[uc]skills.9ad938.ab` (`7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0`) | CAB-e39773c4d1462aefe0ea30134bbccdbb：S2 配置 7682073962776706516；技能 Buff 4025951634370608596；SpAttack -6657771280588522028；选择器 -141073971959087660 |
+| `battle/prefabs/[uc]equips.77da25.ab` (`48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f`) | CAB-7e3af38637f0d056d61e3e709179a7d1：阶段3特性 88657330610496918；阶段2隐藏天赋 -715253144455751598、Buff -8603304304989710254 |
+| `config/buff_template_holder.53b453.ab` (`68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d`) | CAB-7983df61b3ae63c96fb4e076fc3d80af / 6070581171229484677：模板 6136、6137、6138 |
+
+复查按 [配置调查脚本](../../../../../.agents/skills/arkbattle-native-research/references/configuration-workflow.md) 对上述对象提取，再用既有 `attack-addon-order-20261102/content/decode_content.py` 的树读取器解析目标字段。技能表 SHA256 `b6559b845efea6042e23f1d976185f12e13de3d749464543f5c2c17a7d2fa280`，范围表 `4d974598394630a1ad465b954321254397f514c7fb26cba944d320ac18b874d0`，战斗模组表 `991ce1a8cd76682704b7e95fb71de8c726fd9ff62038a2da31b8a3870dc48055`。
