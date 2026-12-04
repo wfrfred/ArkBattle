@@ -99,4 +99,59 @@ AdvancedSelector.OnPostFilter [74238]
 
 结合第 3 节的原生普通 Immune 查询和 modifier 启用路径，推断标准敌方寒冷／冻结免疫可撤销对应派生属性，但单独 COLD Immune 不足以撤销标准我方寒冷本体中的 −30 攻速；冻结免疫对我方寒冷升格另有显式条件。Anti 拒绝／结束整个 Buff 与此不同。这些是特定模板及已有原生机制的静态推断，未新增反编译、核实活跃 XLua 或穷尽其他施加／净化路径。
 
-项目现有寒冷 Definition 统一处理敌我攻速属性，冻结 Definition 仅对敌方附加法抗减益，寒冷升级也未依据上述原生免疫条件完整分流。因而本轮暂缓提供声称精确原生语义的 `coldImmunity`、`frozenImmunity`；不能把直接禁用整个寒冷／冻结 Definition 当成完整原生普通 Immune 语义。以后接入时以实际敌我属性依赖及升格条件为验收依据。
+项目现有寒冷 Definition 统一处理敌我攻速属性，冻结 Definition 仅对敌方附加法抗减益，寒冷升级也未依据上述原生免疫条件完整分流。因而本轮暂缓提供声称精确原生语义的 `coldImmunity`、`frozenImmunity`；不能把直接禁用整个寒冷／冻结 Definition 当成完整原生普通 Immune 语义。下文进一步补核实际生命周期与升格条件。
+
+
+### 寒冷／冻结的普通免疫补核
+
+在已归档的 [2026-12-04 冷冻 Holder 与 BuffDB](../evidence/cold-freeze-immunity-20261204/README.md) 之外，本轮核对当前客户端静态 C# fallback（DLL/metadata SHA-256 见 [cold-state-resistance-20261204](../evidence/cold-state-resistance-20261204/README.md)）。CheckAbnormalFlag.Execute #102487 在 0x1811f4251 调用 Attributes.GetAbnormalFlag #65747；CheckAbnormalImmune.Execute #102493 在 0x1811f4747 调用 GetAbnormalImmune #65748。前者在 0x180683722–742 对普通 flag 检查免疫计数和配置 flag 计数，失败后才检查组合 flag。因而不能把免疫查询解释为配置 flag 的存在性或通用 Buff 停用。CheckContainsBuff 则跟进 Entity、BuffContainer.ContainsBuff #66855，以 key 相等及 isEnabled（0x1806d7b11–41）判定；CheckTriggerableBuffsByKeys 经 Entity 和容器检查 key、排除自己、尚未结束/停用及 triggerable 标志（0x1806d5bfb–c41），不查 COLD 或 FROZEN 有效性。
+
+下表为标准模板在**只施加一种普通 Immune、没有其他内容净化或组合异常**的静态战术推断；不是实机录像。raw 表示实际还持有的配置异常项。
+
+| 对象 / 情形 | 推断结果 |
+|---|---|
+| c2e（对敌人）单独寒冷，COLD Immune | COLD 无效，独立 −30 ASPD 派生结束；父 raw Cold 不因此结束。免疫解除后，若仍无自身 freeze Holder 且 raw Cold 未到期，可重新获得 −30 ASPD。 |
+| e2c（对我方）寒冷，COLD Immune | COLD 无效，但本体 −30 ASPD 仍存在；两次寒冷升级看已启用的 Cold/Freeze Buff key，不要求 COLD 当前有效，故仍可进升级逻辑。 |
+| e2c 已有寒冷或冻结时再施加寒冷，同时 FROZEN Immune | 开始动作的 FROZEN 非免疫条件失败，不创建或刷新冻结、不执行该转换路径结束寒冷的动作；新/旧寒冷按自身覆盖规则结算。原已存在的冻结 raw Buff 仍可计时、但控制被抑制。普通 FROZEN Immune 消失且该冻结未到期时，可再生效。 |
+| c2e 两次寒冷配对时有 FROZEN Immune | 两个 triggerable raw Cold 可触发并各自派生 freeze Holder，不因免疫预先拒绝；若 COLD 有效、原 −30 ASPD 派生尚在，则 FROZEN 无效的分支不会结束它；−15 RES 与冻结控制均不生效。解除 Immune、Holder 尚存时可恢复冻结及 −15 RES，结束 Cold ASPD。 |
+| c2e 原已冻结后新增 FROZEN Immune | raw Holder 尚存；冻结控制和 −15 RES 被抑制，但**不会必然恢复寒冷 −30 ASPD**：c2e_cold 的事件 24/30/32 只在“尚无自身 freeze Holder 且 COLD 有效”分支创建攻速派生；Holder 存在而 FROZEN 无效时既不创建也不结束攻速派生。其实际存在与先前是否被结束有关。这不同于以当前有效 flag 布尔组合重算固定属性。 |
+| c2e 普通 COLD Immune 期间二次寒冷 | 可检查/触发已安装、triggerable 的 raw Cold；配对不以 COLD 有效为条件，FROZEN 未免疫仍可生效。 |
+
+**c2e 配对的 raw 父项生命周期**：c2e_cold 为 disableOverride=true、LIMITED，triggerCnt=1；24/32 尾段触发自己与其他匹配项，各自的 ON_BUFF_TRIGGER 创建自己独立的 INFINITY derived Freeze Holder，并不结束原 Cold 父项。虽 CreateBuffById._finishDerivedBuffIfParentFinish=false，但 [Case 1 派生作用域](01-buff-installation-and-parent-scope.md) 已证实此参数只管绑定时父已结束的路径；活父成功绑定的子项后续仍随父 MarkFinish 清理。因此每个父的到期／净化均终止自己的冻结 Holder，普通配对没有干预时冻结有效期近似两父剩余期限的 max，但 Cold Anti 清父会级联清除其 Freeze Holder；直接 c2e_freeze[double_cold] 不经这两个 Cold 父，不能据此被 Cold Anti 清除。Frozen Anti 指向 Holder 而非其 Cold 父，同样不能统一为删除一件配对后冻结 Effect；两个 COLD 父的触发次数与各自计时仍独立；它们各按 raw COLD 的专属抗性消耗到期，不能改成按 raw FROZEN 专属抗性计时的单根冻结。当前 PAIR max 近似丢失上述反制、免疫与派生生命周期差异。Frozen Anti 净化 Holder 后的 ASPD 恢复还依赖移除及派生引用可见性；未实机验证。
+
+普通 Immune 不等于 Anti；后者安装时拒绝含对应 raw flag 的整个输入 Buff，并结束相交旧 Buff。标准 c2e Cold 的 raw 父项与 Freeze Holder 是两个层次，Anti(FROZEN) 不等于拒绝 Cold 本体。e2c 的转换先显式判断 FROZEN Immune，而 CreateBuffById(e2c_freeze) 配置 _failIfNotAdded:false 后另有 FinishBuffsById(e2c_cold)，本轮闭合该节点：CreateBuffById.Execute #99564 在 0x1810f4bb7 调用 AddBuffById，随后 0x1810f4bf4–bfa 在 _failIfNotAdded（+0x1f）为 false 时直接返回 true，而不检查返回的 Buff 是否非空；IfElse.Execute #102826 调用 ActionUtil.RunActions，后者在 0x181299966–96e 记录当前节点的 bool 并继续下一个节点。因此只存在 FROZEN Anti（而无 FROZEN Immune）、已持有启用 Cold/Freeze 且创建冻结被 Anti 拒绝的标准 e2c 路径，仍执行结束 e2c_cold 的动作。当前 Core 的 admission 前置、拒绝转换并保留旧寒冷是项目语义近似，并非该原生路径等价。本轮不穷尽其他施加者、不核对活跃 XLua 或实机；免疫解除后的恢复只在对应仍留存的 raw 项和 Holder 上成立，不能恢复到期或已净化的实例。
+
+**项目差距和路径（建议，不修改 Core）**：现有 applyCold 按 ACTIVE 身份查同类，PAIR 消耗旧寒冷只保留冻结，REFRESH 发现已有冻结会直接刷新；createCold 敌我共用属性输出，createFrozen 整件启用／控制和敌方减抗绑定。直接添加现有 immunity() 的 Definition-ID EnableRestriction 只能整件抑制，不能实现 e2c COLD 攻速独立、FROZEN Immune 阻止 e2c 升级却允许 c2e raw 配对，或 c2e Holder 历史导致的攻速不恢复。建议利用现成分层与内容程序：保留 raw Cold 施加实例/触发资格、冻结 Holder 与有效异常输出的区别；明确 e2c/c2e 施加方式（不要仅按当前阵营倒推出模板）；由独立控制/属性输出读取对应有效异常、保留各自生命周期和必要的“已触发/已移除攻速派生”状态。在 e2c 升格时单独查询普通 FROZEN Immune；Anti 保持安装/净化规则而不混入有效标志。建议回归测试上述表格、抗性撤销后恢复剩余期限、免疫多来源撤销、Anti 净化后不恢复等；无需复刻原生计数器或位图。
+
+
+
+## 7. 强制状态抵抗的清除时点（2026-12-04 补核）
+
+本次核对目的：区分 flag30 自身的通用即时／逐 Tick 清除和具体 Buff 开始动作中的显式净化。客户端静态证据、固定镜像和复跑方式见[强制状态抵抗批次](../evidence/forced-status-resistance-20261204/README.md)。
+
+- **直接证实（N）**：当前普通 `NewBuff` #66824 在 Reset 后、登记及开始动作前检查整份 Buff 的 `isStatusResistable` 及宿主当前有效 flag30（0x1806db89a、0x1806db8c5），成立即回收输入并返回 null。不能将仅可抵抗的某个内部部分作为整份拒装依据。
+- **直接证实（N）**：有独立的 `RemoveAllStatusResistableBuffs` #66832（0x1806ed7e8–0x1806ed802），遍历宿主容器，仅依据实例的 `isStatusResistable` 字段对匹配实例调用 `MarkFinish(true)`；并非先检查某一异常标志，也没有按 enabled、LIMITED、INFINITY 筛选。开始净化后的失效／最终结束时点沿用 [Case 01](01-buff-installation-and-parent-scope.md) 的 MarkFinish 与清理区分。节点 `FinishAllStatusResistableBuffs.Execute` #99707 经 Entity 入口调用它。此行为不同于普通 Anti 对特定 abnormalFlags 的交集判断。
+- **直接证实（D）**：固定镜像 `17759cc8` 的 `status_resistable_anti` 是仅 flag30 的 empty 模板；`resistable_abnormal_flag_anti` 是分开的普通 Anti(STUNNED,COLD,FROZEN)。`char_resistable_abnormal_flag_anti` 在 ON_BUFF_START 先执行 FinishAllStatusResistableBuffs，再安装上述两个派生项。既有莱辛 S3 的实际 Prefab 绑定 `lessng_s3[anti]`，镜像同名模板也列出这三个连续开始动作。因此该类内容的即时净化并不依赖等待宿主下一帧，不应把具体程序的表现误认为 flag30 本身的启用行为。普通 Anti 仍可清除相交的不可抵抗实例，二者适用对象不能混同。
+- **尚未闭合（G）**：[PRTS 异常效果](https://prts.wiki/w/异常效果)（页面参照 CN 2.8.01）还描述 flag30 每帧清除已有可抵抗 Buff。当前普通容器 Tick、Buff.OnTick/OnLateTick、结束检查和异常 dirty 分支均未找到该通用入口；已核直接清除调用来自显式节点、技能强启和 DialogState。异常 dirty 的 30 是事件 ID，不是 flag30。静态直接调用检查不能排除间接入口、其他分支或实际 XLua／运行时覆盖；不声称所有版本都没有逐帧清除。也没有证明单独 `status_resistable_anti` 提供者同步清旧。
+
+**对项目的有限推断与验收**：保持 `resistableAnti` 的持续拒装；不可据此默认赋予同步 onEnable 或逐 Tick 清旧。实际需要即时净化（例如莱辛 S3）的 Content 可在安装程序显式结束本宿主全部可抵抗独立实例，并组合普通 Anti 与持续拒装；包括不生效候补、无限期可抵抗项、无异常标志但声明为可抵抗的项，不能削除独立不可抵抗父内部组件。净化时依现有 Effect 终止协调，防止强候补在清理中间意外启用；普通 Anti 与抵抗净化分别读各自资格。单独 flag30 的逐帧或启用清除只有在实战对照、补足原生明确入口或用户明确选择项目策略后才新增。
+
+## 8. 专属异常抗性（2026-12-04 补核）
+
+当前客户端原生 Buff._PreprocessDeltaTime #66776 @0x1806cda06 只在 m_isStatusResistable 时进入普通+专属抗性分支，当前静态配置/字段/指令见 [补核证据](../evidence/cold-state-resistance-20261204/README.md)。
+
+- Attributes.GetAbnormalResistance #65755 对同一 flag 的来源值加和（0x180683a32/a58），结果按 flag 缓存。Buff.GetAbnormalResistance @0x1806c13c0 对已启用提供者返回指定 flag 配置值乘自身 stackCnt（0x1806c1433–148e），否则返回 0。
+- Buff._GetAbnormalResistanceForThisBuff #66777 遍历**自身配置的 raw flag mask**（0x1806cbaed、0x1806cbbbf–c1f），取各 flag 专属抗性最大值，初值 0；非任意有效状态/宿主当前异常集合。空 mask 返回 0。由于不是 GetAbnormalFlag，被普通免疫抑制的 raw flag 仍参与匹配。
+- 0x1806cda17 获取上述值、0x1806cda5e 取 oneMinusStatusResistance、0x1806cda7e–8c 计算二者剩余比例相乘、0x1806cdab2 Max 后 0x1806cdb37 用输入 delta 除以上述值。当前读取的常量 0x1871b7e0c 为 float32 的 0.001。
+
+可抵抗 Buff 在该分支的计时公式：
+
+S_f = Σ (有效提供者的专属比例_i,f × stackCnt_i)
+R_b = max(0, 各 raw flag 的 S_f)
+Δremaining = Δt / max(0.001, (1−R_ordinary) × (1−R_b))
+
+普通抗性和专属抗性是不同乘区，**整体乘积只保底一次**，不是将两者各自 clamp 后计算两个倒数再相乘。空 raw flag 的可抵抗 Buff 仍吃普通抗性而不吃专属抗性；不可抵抗 Buff 跳过此两类抗性分支。后续 EP 恢复速度、减速等独立条件乘区另算，不能据此将专属抗性扩张到所有周期程序或麻痹独立掉层逻辑。
+
+具体配置见 [“新绿” SFR17](../evidence/cold-state-resistance-20261204/tenaci-table.json)：固定原表 enemy_8020_tenaci 的 StatusResist 黑板为 duration=15 秒、abnormal_resistance=0.3、max_stack_cnt=4；当前 Prefab 通过敌人根 → Talents → StatusResist → PassiveBuffAbility 安装 enemy_tenaci_abnormal_listener。当前 Holder 的该 listener 模板（索引 1228）在 ON_OTHER_BUFF_START（36，原表同名事件）分别检查入站 MAIN_BUFF 的 COLD/FROZEN/STUNNED/FEARED/ATTRACTED/PALSY，创建各自限时 STACK 抵抗 Buff；后者启动事件使用 UpdateAbnormalResistanceModifier（索引 1227 模板，节点 #99696 从黑板读取异常种类/抗性比例），达到 max_stack_cnt 时附着独立普通 Immune，与抗性父项结束相连。该内容确有每种异常按层累加的需求；listener 不是通用只接收 resistable 的 ON_OTHER_RESISTABLE_BUFF_START 事件，而计时消费者仍需要本 Buff 可抵抗。此处不宣称已证明具体首次/第四次施加的同帧显示、所有黑板覆盖或阈值层叠调度。
+
+项目 resistance(ratio) 已支持同组最高普通抗性、独立 DURATION 的动态 rate，撤销后不改原始剩余量。当前没有按 raw 异常身份匹配的专属抗性；简单增加 1/(1−R_b) 的 RateContribution 会把两个乘区分别保底（结果错误），也无法表达同 flag 累加、多 flag 取最高。建议未来用同一状态抗性领域结算提供者集合与具体独立 Effect 的稳定 raw 机制身份，计算单个复合倒数并在一起保底；现成 rate 接口仍承载结果。非可抵抗、无 raw flag、多个来源、同/异 flag、抵抗提供者结束后剩余期限以及 0.001 整体下限都应成为用例。不因原生专用计数/缓存字段就在 Core 引入通用异常引擎。

@@ -1,0 +1,1129 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "bytes": 2255782,
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    },
+    "cab": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": 6070581171229484677
+  },
+  "result": [
+    {
+      "templateIndex": 1227,
+      "templateKey": "enemy_tenaci_abnormal_resist",
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_abnormalFlag": "STUNNED",
+              "$type": "Torappu.Battle.Action.Nodes+UpdateAbnormalResistanceModifier"
+            },
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "enemy_tenaci_abnormal_resist[audio]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": "common_resilience_01",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": "tenaci_resist_audio",
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 1228,
+      "templateKey": "enemy_tenaci_abnormal_listener",
+      "events": [
+        {
+          "event": 36,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_buffType": "MAIN_BUFF",
+                "_abnormalFlags": [
+                  "COLD"
+                ],
+                "_abnormalCombos": null,
+                "_allMustMatch": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuffAbnormalFlags"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_resist[cold]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "enemy_tenaci_abnormal_resist",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "STACK",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": true,
+                    "clearAllStackCntWhenTimeUp": true,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [
+                      {
+                        "key": "abnormal_flag",
+                        "value": 0.0,
+                        "valueStr": "COLD"
+                      }
+                    ],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[cold]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": 0,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKeys": [
+                    "enemy_tenaci_abnormal_immune[cold]"
+                  ],
+                  "isAND": true,
+                  "_loadFromBlackboard": false,
+                  "_checkBuffSource": false,
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "_checkSourceHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_sourceType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[cold]",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [
+                        "COLD"
+                      ],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_immune[cold]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_useSnapshotSource": false,
+                  "_filterBuffBySource": false,
+                  "_useParentBuffSource": false,
+                  "_parentBuffSource": "BUFF_SOURCE",
+                  "_createBuffBySource": false,
+                  "_createBuffSource": "BUFF_SOURCE",
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_conditionNode": {
+                "_buffType": "MAIN_BUFF",
+                "_abnormalFlags": [
+                  "FROZEN"
+                ],
+                "_abnormalCombos": null,
+                "_allMustMatch": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuffAbnormalFlags"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_resist[frozen]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "enemy_tenaci_abnormal_resist",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "STACK",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": true,
+                    "clearAllStackCntWhenTimeUp": true,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [
+                      {
+                        "key": "abnormal_flag",
+                        "value": 0.0,
+                        "valueStr": "FROZEN"
+                      }
+                    ],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[frozen]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": 0,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKeys": [
+                    "enemy_tenaci_abnormal_immune[frozen]"
+                  ],
+                  "isAND": true,
+                  "_loadFromBlackboard": false,
+                  "_checkBuffSource": false,
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "_checkSourceHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_sourceType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[frozen]",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [
+                        "FROZEN"
+                      ],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_immune[frozen]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_useSnapshotSource": false,
+                  "_filterBuffBySource": false,
+                  "_useParentBuffSource": false,
+                  "_parentBuffSource": "BUFF_SOURCE",
+                  "_createBuffBySource": false,
+                  "_createBuffSource": "BUFF_SOURCE",
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_conditionNode": {
+                "_buffType": "MAIN_BUFF",
+                "_abnormalFlags": [
+                  "STUNNED"
+                ],
+                "_abnormalCombos": null,
+                "_allMustMatch": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuffAbnormalFlags"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_resist[stunned]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "enemy_tenaci_abnormal_resist",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "STACK",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": true,
+                    "clearAllStackCntWhenTimeUp": true,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [
+                      {
+                        "key": "abnormal_flag",
+                        "value": 0.0,
+                        "valueStr": "STUNNED"
+                      }
+                    ],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[stunned]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": 0,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKeys": [
+                    "enemy_tenaci_abnormal_immune[stunned]"
+                  ],
+                  "isAND": true,
+                  "_loadFromBlackboard": false,
+                  "_checkBuffSource": false,
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "_checkSourceHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_sourceType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[stunned]",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [
+                        "STUNNED"
+                      ],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_immune[stunned]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_useSnapshotSource": false,
+                  "_filterBuffBySource": false,
+                  "_useParentBuffSource": false,
+                  "_parentBuffSource": "BUFF_SOURCE",
+                  "_createBuffBySource": false,
+                  "_createBuffSource": "BUFF_SOURCE",
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_conditionNode": {
+                "_buffType": "MAIN_BUFF",
+                "_abnormalFlags": [
+                  "FEARED"
+                ],
+                "_abnormalCombos": null,
+                "_allMustMatch": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuffAbnormalFlags"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_resist[feared]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "enemy_tenaci_abnormal_resist",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "STACK",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": true,
+                    "clearAllStackCntWhenTimeUp": true,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [
+                      {
+                        "key": "abnormal_flag",
+                        "value": 0.0,
+                        "valueStr": "FEARED"
+                      }
+                    ],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[feared]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": 0,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKeys": [
+                    "enemy_tenaci_abnormal_immune[feared]"
+                  ],
+                  "isAND": true,
+                  "_loadFromBlackboard": false,
+                  "_checkBuffSource": false,
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "_checkSourceHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_sourceType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[feared]",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [
+                        "FEARED"
+                      ],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_immune[feared]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_useSnapshotSource": false,
+                  "_filterBuffBySource": false,
+                  "_useParentBuffSource": false,
+                  "_parentBuffSource": "BUFF_SOURCE",
+                  "_createBuffBySource": false,
+                  "_createBuffSource": "BUFF_SOURCE",
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_conditionNode": {
+                "_buffType": "MAIN_BUFF",
+                "_abnormalFlags": [
+                  "ATTRACTED"
+                ],
+                "_abnormalCombos": null,
+                "_allMustMatch": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuffAbnormalFlags"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_resist[attracted]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "enemy_tenaci_abnormal_resist",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "STACK",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": true,
+                    "clearAllStackCntWhenTimeUp": true,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [
+                      {
+                        "key": "abnormal_flag",
+                        "value": 0.0,
+                        "valueStr": "ATTRACTED"
+                      }
+                    ],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[attracted]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": 0,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKeys": [
+                    "enemy_tenaci_abnormal_immune[attracted]"
+                  ],
+                  "isAND": true,
+                  "_loadFromBlackboard": false,
+                  "_checkBuffSource": false,
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "_checkSourceHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_sourceType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[attracted]",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [
+                        "ATTRACTED"
+                      ],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_immune[attracted]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_useSnapshotSource": false,
+                  "_filterBuffBySource": false,
+                  "_useParentBuffSource": false,
+                  "_parentBuffSource": "BUFF_SOURCE",
+                  "_createBuffBySource": false,
+                  "_createBuffSource": "BUFF_SOURCE",
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_conditionNode": {
+                "_buffType": "MAIN_BUFF",
+                "_abnormalFlags": [
+                  "PALSY"
+                ],
+                "_abnormalCombos": null,
+                "_allMustMatch": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuffAbnormalFlags"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_resist[palsy]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "enemy_tenaci_abnormal_resist",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "STACK",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": true,
+                    "clearAllStackCntWhenTimeUp": true,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [
+                      {
+                        "key": "abnormal_flag",
+                        "value": 0.0,
+                        "valueStr": "PALSY"
+                      }
+                    ],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[palsy]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": 0,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKeys": [
+                    "enemy_tenaci_abnormal_immune[palsy]"
+                  ],
+                  "isAND": true,
+                  "_loadFromBlackboard": false,
+                  "_checkBuffSource": false,
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "_checkSourceHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_sourceType": "BUFF_OWNER",
+                  "_buffKey": "enemy_tenaci_abnormal_resist[palsy]",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [
+                        "PALSY"
+                      ],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "enemy_tenaci_abnormal_immune[palsy]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_useSnapshotSource": false,
+                  "_filterBuffBySource": false,
+                  "_useParentBuffSource": false,
+                  "_parentBuffSource": "BUFF_SOURCE",
+                  "_createBuffBySource": false,
+                  "_createBuffSource": "BUFF_SOURCE",
+                  "_buffSourceType": "BUFF_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

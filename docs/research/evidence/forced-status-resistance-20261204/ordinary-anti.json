@@ -1,0 +1,100 @@
+{
+  "provenance": {
+    "collectedAt": "2026-12-04T06:38:19.437404+00:00",
+    "scope": "Selected local JSON documents only. Value matches locate potential references; they do not resolve or validate bindings.",
+    "tool": {
+      "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/config.py",
+      "sha256": "67c2a913386059a57f9316f25e532c9dd20cdc4adb91d820065d09fd9dec76e4"
+    },
+    "python": "3.14.10 (main, Nov  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+    "argv": [
+      "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+      "--preview",
+      "0",
+      "--source-url",
+      "https://github.com/Kengxxiao/ArknightsGameData/blob/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/buff_table.json",
+      "--revision",
+      "17759cc8cdf37388414145d16262a3a06f3ab25e",
+      "--out",
+      "docs/research/evidence/forced-status-resistance-20261204/ordinary-anti.json",
+      "select",
+      "/resistable_abnormal_flag_anti"
+    ],
+    "sourceUrl": "https://github.com/Kengxxiao/ArknightsGameData/blob/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/buff_table.json",
+    "revision": "17759cc8cdf37388414145d16262a3a06f3ab25e",
+    "inputs": [
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "bytes": 176162,
+        "sha256": "836e1fa34398d7abcbbff7d044d7fc0e425bf628a71017c6dd05a96c4fbb79ec",
+        "status": "ok",
+        "matched": 1
+      }
+    ]
+  },
+  "result": {
+    "matched": 1,
+    "matches": [
+      {
+        "source": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "pointer": "/resistable_abnormal_flag_anti",
+        "value": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": [
+              "STUNNED",
+              "COLD",
+              "FROZEN"
+            ],
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "resistable_abnormal_flag_anti",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "anti_resistable_abflag_duration",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        }
+      }
+    ],
+    "complete": true,
+    "scanned": 1,
+    "succeeded": 1,
+    "errors": []
+  }
+}

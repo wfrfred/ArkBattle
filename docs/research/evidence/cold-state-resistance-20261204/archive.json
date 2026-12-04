@@ -1,0 +1,610 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-04"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-04",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native-selection.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native-selection.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "native-selection.json",
+      "tenaci-holder.json",
+      "tenaci-prefab.json",
+      "tenaci-table.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.14.10 (main, Nov  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "ContainsBuff-66855.asm",
+        "kind": "instructions",
+        "bytes": 4389,
+        "sha256": "c3d8ef8de99cc8ad935a3928a9e3cde7de2dd0bd7582d142b4adf1b7d01efeae"
+      },
+      {
+        "path": "Execute-102487.asm",
+        "kind": "instructions",
+        "bytes": 2897,
+        "sha256": "a30878338d77d0c49351c504715bf07432e2cb591458416f415fd2f6b71dd59e"
+      },
+      {
+        "path": "Execute-102493.asm",
+        "kind": "instructions",
+        "bytes": 2362,
+        "sha256": "2c6965dda5eb3f632ae139fc0ff785d8d768dd240c7f6bc378ec927959e8ea2e"
+      },
+      {
+        "path": "Execute-102602.asm",
+        "kind": "instructions",
+        "bytes": 1020,
+        "sha256": "825480ccb993df2b6d9685f793a9624151d26c0e85eda8ff5abb6e270df68f5c"
+      },
+      {
+        "path": "Execute-102826.asm",
+        "kind": "instructions",
+        "bytes": 1934,
+        "sha256": "874ab6696fa867cc20dbfe7ba4318240b1ea6c336003d9ab7d580bc7db1813d7"
+      },
+      {
+        "path": "Execute-99564.asm",
+        "kind": "instructions",
+        "bytes": 920,
+        "sha256": "1b31a37b51a010b26537068c6d5bf6dd084bd8c05e7c2cabe7e53ea1db0b2fe6"
+      },
+      {
+        "path": "Execute-99646.asm",
+        "kind": "instructions",
+        "bytes": 2715,
+        "sha256": "63a8f368c5f60ef828d33399e5ded18e20b637792fafebd9c49c33da5179d50e"
+      },
+      {
+        "path": "Execute-99696.asm",
+        "kind": "instructions",
+        "bytes": 2825,
+        "sha256": "5c33a54a6c0187e3282f8b17e3f6942057a1ab79416c9621ac8dc70f8c720fc3"
+      },
+      {
+        "path": "GetAbnormalFlag-65747.asm",
+        "kind": "instructions",
+        "bytes": 2002,
+        "sha256": "3acf6ccc23994d3f0ee6221d485392b3f8cf874e691a858c529c182f1bd20a04"
+      },
+      {
+        "path": "GetAbnormalImmune-65748.asm",
+        "kind": "instructions",
+        "bytes": 987,
+        "sha256": "27557512c675217ca6f1ddb504afc6ff4260e43065e24aa8ee55b356208f6ca3"
+      },
+      {
+        "path": "GetAbnormalResistance-65755.asm",
+        "kind": "instructions",
+        "bytes": 6297,
+        "sha256": "fa6394176544fd7a177fba2228c2c106b4b46140491c77546f7867345659bc0a"
+      },
+      {
+        "path": "TryUpdateAbnormalResistance-66617.asm",
+        "kind": "instructions",
+        "bytes": 1004,
+        "sha256": "1b300f772620fd8d50c7e378b9be5ea22283718fd394fd7986031b90698aa2b3"
+      },
+      {
+        "path": "_GetAbnormalResistanceForThisBuff-66777.asm",
+        "kind": "instructions",
+        "bytes": 869,
+        "sha256": "9ff6cbff934eeb4c2fe03a8b60310d9b5464fd21accdae628c9d5f0602df97f8"
+      },
+      {
+        "path": "_PreprocessDeltaTime-66776.asm",
+        "kind": "instructions",
+        "bytes": 997,
+        "sha256": "a5ba86d7982363a0b1071ef9407af85403d58dc4b89ebf38d23c5b37a8c53b67"
+      },
+      {
+        "path": "block-0x1806c13c0.asm",
+        "kind": "instructions",
+        "bytes": 2378,
+        "sha256": "d3c9dcb051683be2b8054ce02eb103e9c484b01cfcfce5497dc35034facc8d25"
+      },
+      {
+        "path": "block-0x1806cbae3.asm",
+        "kind": "instructions",
+        "bytes": 2919,
+        "sha256": "372d06e554b25d0dddba9b202f56c6047ed882b84d70077c388822ff291d7056"
+      },
+      {
+        "path": "block-0x1806cbc3d.asm",
+        "kind": "instructions",
+        "bytes": 351,
+        "sha256": "c01f08da152cae9c613cc4852ae09c0368ea52234080d2f456b789272030ba40"
+      },
+      {
+        "path": "block-0x1806cd9f7.asm",
+        "kind": "instructions",
+        "bytes": 4591,
+        "sha256": "5135c1cf48e23a5c5cefd0318b3919767e7e3c19fefa6c774e5985dbedc6381b"
+      },
+      {
+        "path": "block-0x1806cf720.asm",
+        "kind": "instructions",
+        "bytes": 882,
+        "sha256": "f51c3ac22e956b51eeaf4a9d6ef74de9a311906d419b47648eb465f1c2c20e0b"
+      },
+      {
+        "path": "block-0x1806cfe30.asm",
+        "kind": "instructions",
+        "bytes": 884,
+        "sha256": "0c2351cc8b6f629dd951f93c3bb21abaa8e8c16329e5c40435c16ceba6b4d80b"
+      },
+      {
+        "path": "block-0x1806d0be0.asm",
+        "kind": "instructions",
+        "bytes": 884,
+        "sha256": "592db72666bd988d2fb06f24c62cace11884a5c64b684a6fa0b0059586f1b2eb"
+      },
+      {
+        "path": "block-0x1806d5ab0.asm",
+        "kind": "instructions",
+        "bytes": 4491,
+        "sha256": "9b4c4378980cb043bb02e64968b39bb6ebab02e2aa23dd134e095b16027a8aa0"
+      },
+      {
+        "path": "block-0x180732270.asm",
+        "kind": "instructions",
+        "bytes": 3124,
+        "sha256": "b17946aac7c6cf5cc8536198a97d0960a208d40ff97289c8df4b5524ba68f311"
+      },
+      {
+        "path": "block-0x180734850.asm",
+        "kind": "instructions",
+        "bytes": 1645,
+        "sha256": "758d5e504eb6dac6a13a00c7fa844d65cea006fa959c5d73d5984b07b07115a1"
+      },
+      {
+        "path": "block-0x180735170.asm",
+        "kind": "instructions",
+        "bytes": 1386,
+        "sha256": "79fe7241c76797c4261cf29f85da13c3dc091b54a7a194fc5aee3761c4d9fa47"
+      },
+      {
+        "path": "block-0x1807370f0.asm",
+        "kind": "instructions",
+        "bytes": 1385,
+        "sha256": "5d22a2a89b7f47150b5050a81687c863c76c298df369800a1aec31f7575e34af"
+      },
+      {
+        "path": "block-0x1810f4ae3.asm",
+        "kind": "instructions",
+        "bytes": 2704,
+        "sha256": "33bb5dbb35ceff0f7eb3ec93a4206a761e66488323016484ae7f15c2f16f5589"
+      },
+      {
+        "path": "block-0x1810f4c13.asm",
+        "kind": "instructions",
+        "bytes": 265,
+        "sha256": "63bf2aabdb6ece9354b9abadd3cc21b3bde6d7d3968b0bae6d096e09b5947be5"
+      },
+      {
+        "path": "block-0x18120ad92.asm",
+        "kind": "instructions",
+        "bytes": 877,
+        "sha256": "9722333ef0b55825c4b29ba567d0ba33d8938ffc55d2596b8ad79a2b7496a430"
+      },
+      {
+        "path": "block-0x18120adf6.asm",
+        "kind": "instructions",
+        "bytes": 3478,
+        "sha256": "73d2b05b6a334e102232a37b8d2c8ea7345f9ef958557981b41fd3eb9557602a"
+      },
+      {
+        "path": "block-0x18120afc0.asm",
+        "kind": "instructions",
+        "bytes": 2872,
+        "sha256": "2f078650b321dd3cf7030d4d0234f423c2d5e56400f4c2f1b7ea46676f96d82f"
+      },
+      {
+        "path": "block-0x181299800.asm",
+        "kind": "instructions",
+        "bytes": 1206,
+        "sha256": "35d40528969017617133a6ea8c704da3c678daa6f9bc95a26c14dca356ad60d6"
+      },
+      {
+        "path": "block-0x1812998af.asm",
+        "kind": "instructions",
+        "bytes": 1717,
+        "sha256": "098cdb2fed39673d96123cb6de8b4846756b952fb4dce42485e72c6c97dbfd28"
+      },
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 3149,
+        "sha256": "81e298edbf2da10b8498c8780555712106f344f4cc9f0a50bae40113c5768f54"
+      },
+      {
+        "path": "get_oneMinusStatusResistance-68009.asm",
+        "kind": "instructions",
+        "bytes": 1272,
+        "sha256": "960351a5d9a50ca2a6b3276f0056b44fa0037e862ed70e55155cfc1ffd5a3226"
+      },
+      {
+        "path": "native-selection.json",
+        "kind": "record",
+        "bytes": 38964,
+        "sha256": "a3e3a2089a37989624e14f705d161330ea5ff88ef70c6e4fb9d41fbe4d22b672"
+      },
+      {
+        "path": "tenaci-holder.json",
+        "kind": "record",
+        "bytes": 49034,
+        "sha256": "c88ab931bef0ab8d963fe5efe20d894ac992587d8fd21781ab872f4a550a56cf"
+      },
+      {
+        "path": "tenaci-prefab.json",
+        "kind": "record",
+        "bytes": 9102,
+        "sha256": "401c6a7e368e307225e4a899b19670e4c06442b892e044502492ae2b03dd0a75"
+      },
+      {
+        "path": "tenaci-table.json",
+        "kind": "record",
+        "bytes": 1598,
+        "sha256": "ceea25727c6d81979f59827d7055ed01bfeae1a75c2b0f272b4a7ec8064d7c8e"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 65747,
+          "mode": "disasm",
+          "records": [
+            "GetAbnormalFlag-65747.asm",
+            "native-selection.json#/result/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Attributes.GetAbnormalFlag",
+          "address": "0x1806836d0"
+        },
+        {
+          "index": 65748,
+          "mode": "disasm",
+          "records": [
+            "GetAbnormalImmune-65748.asm",
+            "native-selection.json#/result/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Attributes.GetAbnormalImmune",
+          "address": "0x1806837c0"
+        },
+        {
+          "index": 65755,
+          "mode": "disasm",
+          "records": [
+            "GetAbnormalResistance-65755.asm",
+            "native-selection.json#/result/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Attributes.GetAbnormalResistance",
+          "address": "0x180683830"
+        },
+        {
+          "index": 66617,
+          "mode": "disasm",
+          "records": [
+            "TryUpdateAbnormalResistance-66617.asm",
+            "native-selection.json#/result/methods/11"
+          ],
+          "fullname": "Torappu.Battle.Buff.TryUpdateAbnormalResistance",
+          "address": "0x1806c9790"
+        },
+        {
+          "index": 66776,
+          "mode": "disasm",
+          "records": [
+            "_PreprocessDeltaTime-66776.asm",
+            "native-selection.json#/result/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Buff._PreprocessDeltaTime",
+          "address": "0x1806cd970"
+        },
+        {
+          "index": 66777,
+          "mode": "disasm",
+          "records": [
+            "_GetAbnormalResistanceForThisBuff-66777.asm",
+            "native-selection.json#/result/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Buff._GetAbnormalResistanceForThisBuff",
+          "address": "0x1806cba70"
+        },
+        {
+          "index": 66855,
+          "mode": "disasm",
+          "records": [
+            "ContainsBuff-66855.asm",
+            "native-selection.json#/result/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.ContainsBuff",
+          "address": "0x1806d79d0"
+        },
+        {
+          "index": 68009,
+          "mode": "disasm",
+          "records": [
+            "get_oneMinusStatusResistance-68009.asm",
+            "native-selection.json#/result/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_oneMinusStatusResistance",
+          "address": "0x18074b710"
+        },
+        {
+          "index": 99564,
+          "mode": "disasm",
+          "records": [
+            "Execute-99564.asm",
+            "native-selection.json#/result/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateBuffById.Execute",
+          "address": "0x1810f4a70"
+        },
+        {
+          "index": 99646,
+          "mode": "disasm",
+          "records": [
+            "Execute-99646.asm",
+            "native-selection.json#/result/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckTriggerableBuffsByKeys.Execute",
+          "address": "0x1810f4110"
+        },
+        {
+          "index": 99696,
+          "mode": "disasm",
+          "records": [
+            "Execute-99696.asm",
+            "native-selection.json#/result/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/UpdateAbnormalResistanceModifier.Execute",
+          "address": "0x181104a90"
+        },
+        {
+          "index": 102487,
+          "mode": "disasm",
+          "records": [
+            "Execute-102487.asm",
+            "native-selection.json#/result/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckAbnormalFlag.Execute",
+          "address": "0x1811f4160"
+        },
+        {
+          "index": 102493,
+          "mode": "disasm",
+          "records": [
+            "Execute-102493.asm",
+            "native-selection.json#/result/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckAbnormalImmune.Execute",
+          "address": "0x1811f4690"
+        },
+        {
+          "index": 102602,
+          "mode": "disasm",
+          "records": [
+            "Execute-102602.asm",
+            "native-selection.json#/result/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckContainsBuff.Execute",
+          "address": "0x18120ad10"
+        },
+        {
+          "index": 102826,
+          "mode": "disasm",
+          "records": [
+            "Execute-102826.asm",
+            "native-selection.json#/result/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/IfElse.Execute",
+          "address": "0x181219220"
+        }
+      ],
+      "blocks": [
+        {
+          "address": "0x1806c13c0",
+          "records": [
+            "block-0x1806c13c0.asm"
+          ]
+        },
+        {
+          "address": "0x1806cbae3",
+          "records": [
+            "block-0x1806cbae3.asm"
+          ]
+        },
+        {
+          "address": "0x1806cbc3d",
+          "records": [
+            "block-0x1806cbc3d.asm"
+          ]
+        },
+        {
+          "address": "0x1806cd9f7",
+          "records": [
+            "block-0x1806cd9f7.asm"
+          ]
+        },
+        {
+          "address": "0x1806cf720",
+          "records": [
+            "block-0x1806cf720.asm"
+          ]
+        },
+        {
+          "address": "0x1806cfe30",
+          "records": [
+            "block-0x1806cfe30.asm"
+          ]
+        },
+        {
+          "address": "0x1806d0be0",
+          "records": [
+            "block-0x1806d0be0.asm"
+          ]
+        },
+        {
+          "address": "0x1806d5ab0",
+          "records": [
+            "block-0x1806d5ab0.asm"
+          ]
+        },
+        {
+          "address": "0x180732270",
+          "records": [
+            "block-0x180732270.asm"
+          ]
+        },
+        {
+          "address": "0x180734850",
+          "records": [
+            "block-0x180734850.asm"
+          ]
+        },
+        {
+          "address": "0x180735170",
+          "records": [
+            "block-0x180735170.asm"
+          ]
+        },
+        {
+          "address": "0x1807370f0",
+          "records": [
+            "block-0x1807370f0.asm"
+          ]
+        },
+        {
+          "address": "0x1810f4ae3",
+          "records": [
+            "block-0x1810f4ae3.asm"
+          ]
+        },
+        {
+          "address": "0x1810f4c13",
+          "records": [
+            "block-0x1810f4c13.asm"
+          ]
+        },
+        {
+          "address": "0x18120ad92",
+          "records": [
+            "block-0x18120ad92.asm"
+          ]
+        },
+        {
+          "address": "0x18120adf6",
+          "records": [
+            "block-0x18120adf6.asm"
+          ]
+        },
+        {
+          "address": "0x18120afc0",
+          "records": [
+            "block-0x18120afc0.asm"
+          ]
+        },
+        {
+          "address": "0x181299800",
+          "records": [
+            "block-0x181299800.asm"
+          ]
+        },
+        {
+          "address": "0x1812998af",
+          "records": [
+            "block-0x1812998af.asm"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.Nodes/CreateBuffById",
+          "records": [
+            "native-selection.json#/result/types/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Attributes",
+          "records": [
+            "native-selection.json#/result/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Buff",
+          "records": [
+            "native-selection.json#/result/types/0"
+          ]
+        }
+      ],
+      "constants": [
+        {
+          "address": "0x1871b7e0c",
+          "format": "<f",
+          "records": [
+            "native-selection.json#/result/constant"
+          ]
+        }
+      ],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "tenaci-holder.json#/provenance/source"
+          ],
+          "bytes": 2255782
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_35.954256.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_35.954256.ab",
+          "sha256": "013e38017b7a0f88cf279f9de56d36032076cb8abfef872b2713e30843fa1383",
+          "records": [
+            "tenaci-prefab.json#/provenance/source"
+          ],
+          "bytes": 382987
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

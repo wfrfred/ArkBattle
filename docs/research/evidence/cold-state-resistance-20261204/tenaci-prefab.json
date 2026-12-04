@@ -1,0 +1,373 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_35.954256.ab",
+      "bytes": 382987,
+      "sha256": "013e38017b7a0f88cf279f9de56d36032076cb8abfef872b2713e30843fa1383"
+    },
+    "cab": "CAB-c33d9b6cb48df27fbe07e085005f2c6a"
+  },
+  "result": {
+    "-189592869700891789": {
+      "common:374": {
+        "m_FileID": 0,
+        "m_PathID": -1028771808760034445
+      },
+      "common:349": true,
+      "common:490": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "common:427": "",
+      "_selector": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      },
+      "_metadata": {
+        "namedAsAlias": "",
+        "blackboardPrefix": ""
+      },
+      "_overrideSignalId": "",
+      "_interruptAbilityOnDetach": true,
+      "_attachPassiveBuffsOnDummy": true,
+      "_ignoreIfOwnerDead": false,
+      "_forceAsDmgOrHealAbility": false,
+      "_buffs": {
+        "Array": [
+          {
+            "attributes": {
+              "abnormalFlags": {
+                "Array": []
+              },
+              "abnormalImmunes": {
+                "Array": []
+              },
+              "abnormalAntis": {
+                "Array": []
+              },
+              "abnormalCombos": {
+                "Array": []
+              },
+              "abnormalComboImmunes": {
+                "Array": []
+              },
+              "attributeModifiers": {
+                "Array": []
+              }
+            },
+            "buffKey": "enemy_tenaci_abnormal_listener",
+            "loadFromDB": false,
+            "isDurableBuff": false,
+            "isDamageMissable": false,
+            "isSilenceable": false,
+            "isStunnable": false,
+            "isFreezable": false,
+            "isLevitatable": false,
+            "isGroundBoundable": false,
+            "statusResistable": true,
+            "templateKey": "enemy_tenaci_abnormal_listener",
+            "disableOverride": false,
+            "overrideKey": "",
+            "overrideType": 0,
+            "maxStackCnt": 1,
+            "refreshRemainingTimeWhenStackMax": false,
+            "clearAllStackCntWhenTimeUp": false,
+            "maxValidStackCnt": -1,
+            "independentCharacterSource": false,
+            "overrideEffectKey": "",
+            "overrideOnEventPriority": false,
+            "onEventPriority": 0,
+            "audioSignal": "",
+            "lifeTimeType": true,
+            "takeSnapshotWhenExtend": false,
+            "durationKey": "duration",
+            "remainingTimeKey": "",
+            "lifeTime": 0.0,
+            "triggerLifeType": false,
+            "triggerCnt": 0,
+            "triggerInterval": -1.0,
+            "waitFirstTriggerInterval": true,
+            "firstTriggerInterval": -1.0,
+            "priority": -1,
+            "priorityBBKeys": {
+              "Array": []
+            },
+            "stripBlackboardParamsWithBuffKey": false,
+            "blackboard": {
+              "Array": []
+            },
+            "enableInitDirectionFromSource": false
+          }
+        ]
+      }
+    },
+    "-1028771808760034445": {
+      "m_Component": {
+        "Array": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": 6780226920270007155
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": 347017430049295219
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": -189592869700891789
+            }
+          }
+        ]
+      },
+      "m_Layer": {
+        "type": "common:934",
+        "hex": "0c000000"
+      },
+      "common:427": "StatusResist",
+      "m_Tag": {
+        "type": "common:907",
+        "hex": "0000"
+      },
+      "m_IsActive": {
+        "type": "common:76",
+        "hex": "01"
+      }
+    },
+    "5277443124224592755": {
+      "m_Component": {
+        "Array": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": 957126740826655603
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": -8191117299937768589
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": 2825539326588029811
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": -4283577629963777165
+            }
+          },
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": 6311212189101067123
+            }
+          }
+        ]
+      },
+      "m_Layer": {
+        "type": "common:934",
+        "hex": "09000000"
+      },
+      "common:427": "enemy_8020_tenaci",
+      "m_Tag": {
+        "type": "common:907",
+        "hex": "0500"
+      },
+      "m_IsActive": {
+        "type": "common:76",
+        "hex": "01"
+      }
+    },
+    "6780226920270007155": {
+      "common:374": {
+        "m_FileID": 0,
+        "m_PathID": -1028771808760034445
+      },
+      "m_LocalRotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "m_LocalPosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "m_LocalScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "m_Children": {
+        "Array": []
+      },
+      "m_Father": {
+        "m_FileID": 0,
+        "m_PathID": -1766260104902472845
+      }
+    },
+    "347017430049295219": {
+      "common:374": {
+        "m_FileID": 0,
+        "m_PathID": -1028771808760034445
+      },
+      "common:349": true,
+      "common:490": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "common:427": "",
+      "_overwriteTalentKey": "",
+      "_overwriteParentRangeId": false,
+      "_checkValidBySkillIndex": {
+        "Array": []
+      },
+      "_attachInDummy": false,
+      "_defaultModeIndex": -1,
+      "_attackBlackboardModeIndex": -1,
+      "_extraAttackBlackboardModeIndices": {
+        "Array": []
+      },
+      "_overrideDefaultRangeId": false,
+      "_applyTalentScale": false,
+      "_influenceSkillBlackboard": false,
+      "_fromRawDataToSkill": false,
+      "_applyTalentRange": false,
+      "_applyBlackboardBySkill": false,
+      "_applyStrBlackboardBySkill": false,
+      "_writeRangeIdToProjectileBlackboard": false,
+      "_affectWhenNotRootTalent": false,
+      "_scaleCertainKeyFlag": false,
+      "_scaleCertainKeyList": {
+        "Array": []
+      },
+      "_scaleCertainMode": false,
+      "_scaleModeIndices": {
+        "Array": []
+      }
+    },
+    "-1766260104902472845": {
+      "common:374": {
+        "m_FileID": 0,
+        "m_PathID": 4147783040364448627
+      },
+      "m_LocalRotation": {
+        "x": -0.0,
+        "y": -0.0,
+        "z": -0.0,
+        "w": 1.0
+      },
+      "m_LocalPosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "m_LocalScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "m_Children": {
+        "Array": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 6780226920270007155
+          }
+        ]
+      },
+      "m_Father": {
+        "m_FileID": 0,
+        "m_PathID": 957126740826655603
+      }
+    },
+    "4147783040364448627": {
+      "m_Component": {
+        "Array": [
+          {
+            "component": {
+              "m_FileID": 0,
+              "m_PathID": -1766260104902472845
+            }
+          }
+        ]
+      },
+      "m_Layer": {
+        "type": "common:934",
+        "hex": "00000000"
+      },
+      "common:427": "Talents",
+      "m_Tag": {
+        "type": "common:907",
+        "hex": "0000"
+      },
+      "m_IsActive": {
+        "type": "common:76",
+        "hex": "01"
+      }
+    },
+    "957126740826655603": {
+      "common:374": {
+        "m_FileID": 0,
+        "m_PathID": 5277443124224592755
+      },
+      "m_LocalRotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+      },
+      "m_LocalPosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "m_LocalScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "m_Children": {
+        "Array": [
+          {
+            "m_FileID": 0,
+            "m_PathID": -4090769046164010125
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": -5150567848281109645
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": -1766260104902472845
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 6524090920877165427
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 1610199688744274803
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 8213880739626683251
+          }
+        ]
+      },
+      "m_Father": {
+        "m_FileID": 0,
+        "m_PathID": 0
+      }
+    }
+  }
+}

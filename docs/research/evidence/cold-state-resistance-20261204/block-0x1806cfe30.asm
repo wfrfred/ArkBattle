@@ -1,0 +1,27 @@
+0x1806cfe30: push rbx
+0x1806cfe32: sub rsp, 0x20
+0x1806cfe36: cmp byte ptr [rip + 0x8a1df10], 0
+0x1806cfe3d: mov rbx, rcx
+0x1806cfe40: jne 0x1806cfe55
+0x1806cfe42: lea rcx, [rip + 0x85d9287]
+0x1806cfe49: call 0x1804a64c0
+0x1806cfe4e: mov byte ptr [rip + 0x8a1def8], 1
+0x1806cfe55: mov rax, qword ptr [rip + 0x85d9274]
+0x1806cfe5c: cmp dword ptr [rax + 0xe0], 0
+0x1806cfe63: jne 0x1806cfe74
+0x1806cfe65: mov rcx, rax
+0x1806cfe68: call 0x1804a6700
+0x1806cfe6d: mov rax, qword ptr [rip + 0x85d925c]
+0x1806cfe74: mov rax, qword ptr [rax + 0xb8]
+0x1806cfe7b: mov rcx, qword ptr [rax + 0x1a8]
+0x1806cfe82: test rcx, rcx
+0x1806cfe85: jne 0x1806cfe94
+0x1806cfe87: movzx eax, byte ptr [rbx + 0x1fe]
+0x1806cfe8e: add rsp, 0x20
+0x1806cfe92: pop rbx
+0x1806cfe93: ret
+0x1806cfe94: xor r8d, r8d
+0x1806cfe97: mov rdx, rbx
+0x1806cfe9a: add rsp, 0x20
+0x1806cfe9e: pop rbx
+0x1806cfe9f: jmp 0x18338b780

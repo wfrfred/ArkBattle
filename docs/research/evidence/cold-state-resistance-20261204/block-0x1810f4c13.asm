@@ -1,0 +1,9 @@
+0x1810f4c13: test   rdi,rdi
+0x1810f4c16: je     0x1810f4c26
+0x1810f4c18: xor    edx,edx
+0x1810f4c1a: mov    rcx,rdi
+0x1810f4c1d: call   0x1806cff40
+0x1810f4c22: xor    al,0x1
+0x1810f4c24: jmp    0x1810f4bfc
+0x1810f4c26: xor    al,al
+0x1810f4c28: jmp    0x1810f4bfc

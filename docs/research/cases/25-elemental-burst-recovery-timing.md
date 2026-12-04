@@ -289,3 +289,27 @@ Touch 的普通关卡SPAWN与非零攻击狂躁链见第6节。敌方承受狂�
 父 FirstSucceedGroup 成功后登记所选子能力、发布开始并维护冷却；它不另执行 `ExecuteSpell`，结束 delegate 也只结束父程序。子 `ExecuteSpell` 将自身作为通知参数，未替换成父 Group；共同 Options 保留 SKILL 分类。因此空分支不会由父程序补一次合格施放。此结论来自普通 native 分支与已绑定配置，未作实机／XLua 热更新观测。
 
 项目双监听自然排除了上述 Effect 挂载／天赋程序；技能已成立却选择空施放的资格仍需接入，不能以“发动失败不计数”替代。当前实现范围见 [Elemental](../../architecture/elemental.md#支持边界)。
+
+
+
+## 12. 2026-12-04 补核：麻痹层与抵抗掉层时钟
+
+**N**（静态配置／原生普通分支直接证实）、**I**（调用链推断）、**P**（项目建模选择）、**G**（尚未核实）；未运行客户端、未排除 XLua。配置来源为本仓库第三方原表镜像（2026-12-04 查阅，HEAD 17759cc8cdf37388414145d16262a3a06f3ab25e）及已有[本机 Holder 投影](../evidence/elemental-zero-duration-20261105/templates/selected-templates.json)。本次核对当前客户端的原生方法与常量，参见[新增证据](../evidence/palsy-decay-20261204/README.md)。[PRTS 可抵抗状态](https://prts.wiki/w/可抵抗状态) 互证普通抵抗下的 5 秒掉一层及 0.5 秒震颤，但不用于证明时钟重置分支。
+
+### 状态、时钟与事件
+
+- **N**：标准神经爆发对敌的程序先检查 PALSY 异常免疫，再创建 `palsy[stack]` 三层，随后照常结算元素 HP 伤害；麻痹本身是 INFINITY／STACK（实际 cap 3，来源不独立，达 cap 不刷新）。它不以元素爆发恢复 root 为父，也不是有限寿命 STACK 到期机制（Case01 §9.4）。
+- **N**：`palsy[stack]` 的启动程序，在宿主有有效普通抵抗 Buff（两个精确键 `status_resistance[inf]`、`status_resistance[limit]`）**或**当前 PALSY 专属异常抵抗 > 0 时，创建以本麻痹实例为父的无限寿命、UNIQUE 的 `palsy_resistance_timer`。已经存在麻痹后，其他普通抵抗 Buff 的 START (36)，或具有正值 PALSY 专属抵抗的其他 Buff 的 LATE_ENABLE (106)，在尚无该时钟时亦会尝试创建。创建时由黑板传入基准 interval=10s。
+- **N**：timer 的 ON_START 与 ON_TRIGGER 成功路径调用 UpdatePalsyDecayInterval；该计算过程采样当前 `oneMinusStatusResistance`（属性26）和当前 PALSY 专属抵抗 `r`，设置 `min(10, max(0.03, 10*max(0.001, oneMinusStatusResistance*(1-r))))` 秒。原体 #103457 的 0x181268d22..e41，0.001 来自 0x1871b7e0c 实读 f32，0.03 来自模板参数。调用 PeriodicTimer.Reset #26697 时传 true，写入整个新 interval 与剩余，非保留旧进度。
+- **N**：周期到期时重新检查上面的普通抵抗键／专属抵抗 >0 条件。任一成立则对现有 `palsy[stack]` 普通减一层，然后采样抗性计算下一周期；均不成立则只结束 timer，**不减层**。无抵抗时剩余麻痹不会自行随时间恢复。 timer 属于该麻痹实例，最后一层因攻击消费／自然掉层消失时按父子作用域结束。
+- **I**：普通抵抗的后获取与初始已持有不是相同采样时点。Case01 的普通安装分支中 ON_OTHER_BUFF_START 早于新实例 enabled／属性贡献；event36 由键名匹配直接尝试创建 timer，因此先持有麻痹、后首次安装普通抵抗、没有其他抵抗贡献时，首次 timer 的开始程序可能采样仍为1的旧 oneMinusStatusResistance（10秒），而非新的0.5（5秒）。这是一条普通安装静态链推断；专属异常抵抗走 LATE_ENABLE 则应在生效后采样。未用实机排除额外通知或热修路径。
+- **I**：在 timer 已存在时，抗性变化不连续重算已启动的本周期。例如普通抵抗 50% 初始周期5秒，2秒时改成75%，若仍具有普通抵抗，5秒首次减层后才进入2.5秒下一周期；2秒时撤销普通抵抗且无专属抵抗，则5秒时 timer 结束而不减层。该结论来自上述程序的事件清单和 Reset 路径，不把一般有限时间 Buff 的逐Tick抗性变化套用到麻痹。若短暂撤销再恢复且未到现有 timer 的周期边界，仍沿用旧 timer；到期且无抵抗使 timer 消失后重新获得，则尝试启动一个新周期（采样时点按上条路径）。普通抵抗率减益单独存在但无上述抵抗键／专属抵抗，不触发自然掉层。
+- **I**：存在未消费麻痹时再次普通神经爆发加三层至 cap=3，旧 STACK 实例保留（Case01 §8.2），不是重建实例；CreateBuffStacked 在旧已归档 #98487 普通 STACK 分支按给定次数 AddBuff，且每次 incoming OnStart 可能尝试创建 timer。UNIQUE 时钟占位使新 timer 不能替换旧时钟；其 OnStart 即使执行 Reset，也只重置新建时钟本身。故正常已有 timer 的重新加层不刷新其掉层进度。PalsyBuffAdd（#80048 调用 _TryOverflow）是另外的层溢出路径，不在本次核实其触发的特定内容中。
+- **N**：自然掉层程序不创建 `palsying` 或发 TriggerPalsy；原生攻击消费才触发 PALSYING 震颤（独立，配置 0.5 秒，非派生），不应把自然掉层当作攻击打断／原有动作恢复。普通抵抗不缩短震颤；当前项目的震颤固定 DEADLINE 与独立恢复不需变更。原表另有 `palsy_trigger`，只在合格 ATTACK_OR_COMBAT 的起始安装，配置 2 秒触发一次，PALSYING／非麻痹中断移除等，不能把自然掉层计时与长前摇的打断时钟合并。
+- **N-配置**：专属异常抵抗有实际模板 `enemy_tenaci_abnormal_resist[palsy]`（专项抵抗叠加到阈值后另派生 PALSY 免疫；见原 [资源批次](../evidence/resource-mechanisms-20261114/recovery-elemental/templates.json)）。原表模板 `enemy_tjgly_dive` 有同时包含 PALSY、PALSYING 的多种异常 anti；这两种异常身份可分别被免疫／反制（Case19 的安装前拒绝与移除旧相交异常）。本次未进一步闭合该潜水敌人的实际 prefab 链，因此仅作为配置正例，不据此声称所有敌人现有 immunity 都清除麻痹。**G**：免疫／anti 与特殊溢出、保层概率程序的组合不在普通计时分支结论内。
+
+### 项目对照与建模边界
+
+当前 `core/effects/elemental/neural.ts:createParalysis` 是无到期时间的独立 Effect，`used` 只在 beforeRelease 增加、重施置0；不查询抵抗或推进专用 timer。普通固定抵抗 50% 的 5 秒自然掉层即已是实际差距。不能通过将麻痹根改成 resistable 的普通 DURATION 或将震颤改成可抵抗来修复：前者会连续变速、且无抵抗时仍倒计时，后者会误缩短独立震颤。
+
+**P**：在已有 Effect 架构内，宿主有效普通抵抗的独立查询／贡献值、层状态以及独立的采样 deadline（无 timer 时为空）足以表达普通掉层，可在麻痹自身 onTick 以当前条件启动／重采样，或以有麻痹父作用域的独立 timer Effect 表达；不需要增加通用 STACK 到期模式或给 Action 加自然掉层逻辑。保留 timer 时不要随层数重置；消耗最后一层和结束麻痹同步撤销相关 timer。当前 `resistance(ratio)` 只注册 RateRule，且仅适用于 resistable DURATION，原来的 `durationRate` 本身不能表达「存在普通抵抗键」与「采样的倍率」这两个不同事实；若统一专属抵抗，建议提供明确可查询的贡献语义而非试造 dummy Effect 反算 rate。具体 API、抗性获得事件对接、是否接入专项反制和行动 2 秒资格属后续范围选择。当前 `paralysis.resistable=false` 与 AUTOMATIC 默认可抵抗掩码不包括 PALSY 一致。自然掉层是专用时钟消费抵抗，不是普通 DURATION 可抵抗资格，也不是被 ANTI_STATUS_RESISTABLE 拒绝的充分理由。

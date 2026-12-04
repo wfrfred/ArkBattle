@@ -1,0 +1,313 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-04"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-04",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "Torappu.Battle.Buff_BuffContainer.RemoveAllStatusResistableBuffs-xrefs.json#/provenance/client/dll",
+          "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/provenance/client/dll",
+          "get-status-resistable-xrefs.json#/provenance/client/dll",
+          "native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "Torappu.Battle.Buff_BuffContainer.RemoveAllStatusResistableBuffs-xrefs.json#/provenance/client/metadata",
+          "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/provenance/client/metadata",
+          "get-status-resistable-xrefs.json#/provenance/client/metadata",
+          "native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "Torappu.Battle.Buff_BuffContainer.RemoveAllStatusResistableBuffs-xrefs.json",
+      "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json",
+      "flag-provider.json",
+      "get-status-resistable-xrefs.json",
+      "lessing-purification.json",
+      "native.json",
+      "ordinary-anti.json",
+      "start-purification.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.14.10 (main, Nov  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "Execute-99707.asm",
+        "kind": "instructions",
+        "bytes": 3758,
+        "sha256": "5ce1d85009214ee39151d2dde06f31194c99c80ea11502c791f61e991e5b5c08"
+      },
+      {
+        "path": "Torappu.Battle.Buff_BuffContainer.RemoveAllStatusResistableBuffs-xrefs.json",
+        "kind": "record",
+        "bytes": 18185,
+        "sha256": "86bd71d09e15ed1694aef530d98c9db2ab132cb58055a39e6eb75304c2c8f8fd"
+      },
+      {
+        "path": "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json",
+        "kind": "record",
+        "bytes": 23726,
+        "sha256": "2db9ee1201aba12c8c0fc1cab8a2c8dbe2090ffb9e530850259f24af8d9e9629"
+      },
+      {
+        "path": "flag-provider.json",
+        "kind": "record",
+        "bytes": 3624,
+        "sha256": "408b2c8a04735989541086eff87eaf38527ee9a710e618e4c387ec928a8e5629"
+      },
+      {
+        "path": "get-status-resistable-xrefs.json",
+        "kind": "record",
+        "bytes": 23164,
+        "sha256": "598d0db7d9fc1ae5e9fc4ffc016c2fc2716f58bbf61d39f47e79a11ff4897962"
+      },
+      {
+        "path": "lessing-purification.json",
+        "kind": "record",
+        "bytes": 20687,
+        "sha256": "880b9a37981260e42baf520960b18706b299aad4747a2cccdf675aa684c28e98"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 326259,
+        "sha256": "f3a7b614776b057478bd5b322f19a3b248243a9aae6b99f9efbce99e24fbb38a"
+      },
+      {
+        "path": "ordinary-anti.json",
+        "kind": "record",
+        "bytes": 3681,
+        "sha256": "669a0eee20ac0e9c19d46714d77d15cde3f668a7d51d66740ab2d3f28c6bd713"
+      },
+      {
+        "path": "start-purification.json",
+        "kind": "record",
+        "bytes": 3104,
+        "sha256": "1bb98b378f50d01cddbb39e6cf74763f558f42b4aa47ca0e8a0fec81a3ba3fb5"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 66609,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/0",
+            "native.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.get_isStatusResistable",
+          "address": "0x1806d0000"
+        },
+        {
+          "index": 66647,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/1",
+            "native.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTick",
+          "address": "0x1806c75a0"
+        },
+        {
+          "index": 66648,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/3",
+            "native.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnLateTick",
+          "address": "0x1806c4e40"
+        },
+        {
+          "index": 66700,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/4",
+            "native.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnOwnerAbnormalFlagDirty",
+          "address": "0x1806c5ad0"
+        },
+        {
+          "index": 66824,
+          "mode": "disasm",
+          "records": [
+            "get-status-resistable-xrefs.json#/result/candidates/1/methods/0",
+            "native.json#/result/5",
+            "native.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.NewBuff",
+          "address": "0x1806db390"
+        },
+        {
+          "index": 66832,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/7",
+            "native.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.RemoveAllStatusResistableBuffs",
+          "address": "0x1806ed650"
+        },
+        {
+          "index": 66861,
+          "mode": "metadata",
+          "records": [
+            "get-status-resistable-xrefs.json#/result/candidates/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.ContainsIrresistibleAbnormalFlagsBuff",
+          "address": "0x1806d7c00"
+        },
+        {
+          "index": 66875,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/8",
+            "native.json#/result/8/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.Tick",
+          "address": "0x1806ee650"
+        },
+        {
+          "index": 66881,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/9",
+            "native.json#/result/9/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer._CheckFinishedBuffs",
+          "address": "0x1806f1610"
+        },
+        {
+          "index": 66884,
+          "mode": "disasm",
+          "records": [
+            "get-status-resistable-xrefs.json#/result/candidates/2/methods/0",
+            "native.json#/result/10",
+            "native.json#/result/10/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer._CheckThroughBuffStatusResistableAnti",
+          "address": "0x1806f1c30"
+        },
+        {
+          "index": 66954,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/11",
+            "native.json#/result/11/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnOwnerAbnormalFlagDirty",
+          "address": "0x1806e7640"
+        },
+        {
+          "index": 68090,
+          "mode": "disasm",
+          "records": [
+            "Torappu.Battle.Buff_BuffContainer.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/0/methods/0",
+            "native.json#/result/12",
+            "native.json#/result/12/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs",
+          "address": "0x18073efa0"
+        },
+        {
+          "index": 68224,
+          "mode": "metadata",
+          "records": [
+            "get-status-resistable-xrefs.json#/result/candidates/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnOtherBuffStart",
+          "address": "0x18073cd70"
+        },
+        {
+          "index": 78192,
+          "mode": "metadata",
+          "records": [
+            "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/1/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Character.SwitchToSkillState",
+          "address": "0x180ac2ee0"
+        },
+        {
+          "index": 78293,
+          "mode": "metadata",
+          "records": [
+            "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Character.OnSkillStart",
+          "address": "0x180abf660"
+        },
+        {
+          "index": 78304,
+          "mode": "metadata",
+          "records": [
+            "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/4/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Character.EnsureSkillOnInAbnormalState",
+          "address": "0x180ab9a40"
+        },
+        {
+          "index": 78518,
+          "mode": "metadata",
+          "records": [
+            "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/5/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Character/States/DialogState.OnEnter",
+          "address": "0x180ae1f20"
+        },
+        {
+          "index": 79106,
+          "mode": "metadata",
+          "records": [
+            "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/2/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/DialogState.OnEnter",
+          "address": "0x180b06870"
+        },
+        {
+          "index": 99707,
+          "mode": "disasm",
+          "records": [
+            "Execute-99707.asm",
+            "Torappu.Battle.Entity.RemoveAllStatusResistableBuffs-xrefs.json#/result/candidates/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/FinishAllStatusResistableBuffs.Execute",
+          "address": "0x181112c10"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "provenance": {
+    "revision": "17759cc8cdf37388414145d16262a3a06f3ab25e",
+    "sources": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/levels/enemydata/enemy_database.json",
+        "bytes": 15163830,
+        "sha256": "ba985ec2ca02e61d87188b9c8567e6c129425d8f79c7cc33db7d47c449e82b8a"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/enemy_handbook_table.json",
+        "bytes": 1854506,
+        "sha256": "4a849cc4f9cfd321d3253032686ffdab8ab9ae3fabe5f8223c1f9b27da9715bf"
+      }
+    ]
+  },
+  "result": {
+    "description": "由Touch负责设计和程序校准的园艺机器人，除了能完成播种、灌溉和土壤监测工作外，还有巡逻和保护区域的能力。\n",
+    "abilityList": [
+      {
+        "text": "【内源代偿反应】受到可<$ba.buffres>抵抗</>的异常状态时间减少，数秒内受到相同异常状态的时间进一步减少（至多减至0）",
+        "textFormat": "NORMAL"
+      }
+    ],
+    "levels": [
+      {
+        "level": 0,
+        "prefabKey": {
+          "m_defined": true,
+          "m_value": "enemy_8020_tenaci"
+        },
+        "talentBlackboard": [
+          {
+            "key": "StatusResist.duration",
+            "value": 15.0,
+            "valueStr": null
+          },
+          {
+            "key": "StatusResist.abnormal_resistance",
+            "value": 0.3,
+            "valueStr": null
+          },
+          {
+            "key": "StatusResist.max_stack_cnt",
+            "value": 4.0,
+            "valueStr": null
+          }
+        ]
+      }
+    ]
+  }
+}

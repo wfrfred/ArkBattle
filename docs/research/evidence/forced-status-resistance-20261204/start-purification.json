@@ -1,0 +1,77 @@
+{
+  "provenance": {
+    "collectedAt": "2026-12-04T06:38:19.774805+00:00",
+    "scope": "Selected local JSON documents only. Value matches locate potential references; they do not resolve or validate bindings.",
+    "tool": {
+      "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/config.py",
+      "sha256": "67c2a913386059a57f9316f25e532c9dd20cdc4adb91d820065d09fd9dec76e4"
+    },
+    "python": "3.14.10 (main, Nov  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+    "argv": [
+      "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "--preview",
+      "0",
+      "--source-url",
+      "https://github.com/Kengxxiao/ArknightsGameData/blob/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/battle/buff_template_data.json",
+      "--revision",
+      "17759cc8cdf37388414145d16262a3a06f3ab25e",
+      "--out",
+      "docs/research/evidence/forced-status-resistance-20261204/start-purification.json",
+      "select",
+      "/char_resistable_abnormal_flag_anti"
+    ],
+    "sourceUrl": "https://github.com/Kengxxiao/ArknightsGameData/blob/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/battle/buff_template_data.json",
+    "revision": "17759cc8cdf37388414145d16262a3a06f3ab25e",
+    "inputs": [
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 28623543,
+        "sha256": "6786d60fa1f081346f7885a0a9782e201c942017588b09830afb011e16c6df3c",
+        "status": "ok",
+        "matched": 1
+      }
+    ]
+  },
+  "result": {
+    "matched": 1,
+    "matches": [
+      {
+        "source": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "pointer": "/char_resistable_abnormal_flag_anti",
+        "value": {
+          "templateKey": "char_resistable_abnormal_flag_anti",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_BUFF_START": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishAllStatusResistableBuffs, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffById, Assembly-CSharp",
+                "_buffKey": "resistable_abnormal_flag_anti",
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": true,
+                "_loadFromBlackboard": false,
+                "_finishDerivedBuffIfParentFinish": true
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffById, Assembly-CSharp",
+                "_buffKey": "status_resistable_anti",
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": true,
+                "_loadFromBlackboard": false,
+                "_finishDerivedBuffIfParentFinish": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "complete": true,
+    "scanned": 1,
+    "succeeded": 1,
+    "errors": []
+  }
+}

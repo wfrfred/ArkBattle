@@ -183,9 +183,9 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 复合效果由父 Effect 管理持续时间和重应用，组件执行各自完整 Definition。单个异常免疫匹配实际机制 ID，停用对应输出；普通异常 Anti 匹配整份独立 Definition 的自身或静态组件，拒绝安装或结束该整份实例。不会拆掉内部组件，独立派生实例仍有自身施加身份。具体规则不在通用 Effect 层使用原生异常枚举或标签。
 
-标准沉默免疫和缴械的无敌例外继续由原有生效条件与协调表达。[immunity](../../src/core/effects/immunity.ts) 提供眩晕、浮空的 Immune，以及眩晕、寒冷、冻结、浮空的 Anti。寒冷／冻结的普通免疫存在敌我属性与升格差异，暂缓对应标准 Provider。Immune 仅登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 是仅安装时清除对应独立效果的即时效果，不要求进入 ACTIVE。`resistableAnti` 持续拒绝新的可抵抗施加；其原生旧效果清除路径尚未闭合，本项目不默认执行清除。对应依据见[异常与反制](../research/cases/19-effect-selection-and-immunity.md)；其余异常的详细策略按实际内容接入。
+标准沉默免疫和缴械的无敌例外继续由原有生效条件与协调表达。[immunity](../../src/core/effects/immunity.ts) 提供眩晕、浮空的 Immune，以及眩晕、寒冷、冻结、浮空的 Anti。寒冷／冻结的普通免疫存在敌我属性与升格差异，暂缓对应标准 Provider。Immune 仅登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 是仅安装时清除对应独立效果的即时效果，不要求进入 ACTIVE。`resistableAnti` 持续拒绝新的可抵抗施加；已核实原生有独立全量净化程序，具体内容（如莱辛 S3）显式调用后再取得强制状态抵抗；单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，本项目不默认执行清除。对应依据见[异常与反制](../research/cases/19-effect-selection-and-immunity.md)；其余异常的详细策略按实际内容接入。
 
-[resistance](../../src/core/effects/resistance.ts) 提供 `resistance(ratio)` 普通状态抵抗，ratio 为 [0,1] 原始比例，DEFAULT 同组取最高值。有效提供者登记宿主 rate 贡献，对可抵抗的独立 DURATION 乘 `1 / max(0.001, 1-ratio)`，包括已附着的 INACTIVE 效果。撤销提供者后立即按当前贡献计算下次扣量，原始 duration／remaining 不重算。同一原生复合 Buff 只由独立父项的 resistable 决定是否适用。INFINITE 可带 `resistable:true`，对期限无作用但仍属于强制状态抵抗的拒装对象。周期、麻痹专属掉层计时、独立异常抗性的乘区待实际机制补核与接入；不将所有异常或有限时长默认视为可抵抗。
+[resistance](../../src/core/effects/resistance.ts) 提供 `resistance(ratio)` 普通状态抵抗，ratio 为 [0,1] 原始比例，DEFAULT 同组取最高值。有效提供者登记宿主 rate 贡献，对可抵抗的独立 DURATION 乘 `1 / max(0.001, 1-ratio)`，包括已附着的 INACTIVE 效果。撤销提供者后立即按当前贡献计算下次扣量，原始 duration／remaining 不重算。同一原生复合 Buff 只由独立父项的 resistable 决定是否适用。INFINITE 可带 `resistable:true`，对期限无作用但仍属于强制状态抵抗的拒装对象。普通周期不默认加速；麻痹专属掉层采用独立的离散采样计时器（见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)），尚未接入。专属异常抗性也未接入；已核实整份可抵抗 Buff 先按同异常抗性来源加和，再按所含异常的最大值与普通抵抗合成，最终分母统一钳制，不可把多个已分别钳制的抗性倍率直接相乘。仍不将所有异常或有限时长默认视为可抵抗。
 
 ### 目录与职责
 
@@ -203,7 +203,7 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 cold 与 frozen 通过显式 `ColdMode` 按类别保持独立的实例身份。寒冷通过共享攻速 Contribution 降低 30 攻速；冻结使用独立 Restriction 定义登记与 stun 相同范围的限制并中断 Action。敌方含 Vitality 的宿主另获同组法抗 -15 的固定加值。
 
-`applyCold(battle, target, source, durationTicks, mode)` 负责标准可抵抗 DURATION 的状态转换。只查 ACTIVE 的独立施加实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有原始余量（保留小数）与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。转换及直接刷新先检查新施加对象的 admission；拒绝不修改旧状态，真正安装再次检查最新资格。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。
+`applyCold(battle, target, source, durationTicks, mode)` 负责标准可抵抗 DURATION 的状态转换。只查 ACTIVE 的独立施加实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有原始余量（保留小数）与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。转换及直接刷新先检查新施加对象的 admission；拒绝不修改旧状态，真正安装再次检查最新资格。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。以上是当前项目实现；[Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核) 进一步核实 c2e 配对不消耗两个寒冷父项，而是各自派生冻结 Holder；e2c 在只有冻结 Anti 拒装的情况下仍结束寒冷。当前单一冻结根与 admission 保留旧状态皆不能完整替代原生，应在寒冻免疫／反制深化时一并修正。
 
 control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
