@@ -51,6 +51,7 @@ export function groupAura<H extends object>(
         const installed = install(battle, ref(target), child, {
             source: self.ref.host,
             scopes: [parent],
+            resistable: false,
             expiration: { type: "INFINITE" },
             enabled: true,
         });

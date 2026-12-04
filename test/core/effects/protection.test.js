@@ -213,7 +213,7 @@ test("fragile shares its strongest group across sources and reapplications, reta
     const duration = (ticks, owner) => ({
         ...effectInitial,
         source: owner,
-        expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: 1 },
+        expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] },
     });
     const low = effects.install(state, first, fragile(0.5), duration(5, source));
     const shielded = effects.install(low.state, first, barrier(100), effectInitial);

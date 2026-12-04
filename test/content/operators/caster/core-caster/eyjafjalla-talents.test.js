@@ -67,7 +67,7 @@ test("Flame Breath grants attack to existing and later casters and ends with its
 
 test("ordinary Flame Breath samples ally targetability on entry in single-player battles", () => {
     const blocked = receiver(battle(), [0, 0]);
-    const effect = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true };
+    const effect = { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true };
     const protectedAlly = install(blocked.state, blocked.ref, allyUntargetable, effect);
     const source = eyja(protectedAlly.state, { elite: 1, level: 80, skillIndex: 0 });
     const layerless = receiver(source.state, [3, 0], caster);
@@ -119,7 +119,7 @@ test("Wild Fire checks enemy grid positions once at deployment and draws SP befo
     const initial = parameters.skill.sp.initial;
     const setup = (x, layer) => {
         const boss = enemy(battle([], { rngState: 7 }), [x, 1], "BOSS", layer);
-        const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true }).state;
+        const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
         return eyja(protectedState, { module: moduleY });
     };
     const within = setup(4.49);
@@ -138,7 +138,7 @@ test("module Y gains SP during calculation against an elite even if the hit is r
     const source = eyja(battle(), { module: { ...moduleY, level: 1 } });
     const normal = enemy(source.state, [3, 0], "NORMAL");
     const elite = enemy(normal.state, [4, 0], "ELITE");
-    const protectedState = install(elite.state, elite.ref, invincible, { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true }).state;
+    const protectedState = install(elite.state, elite.ref, invincible, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
     const sp = (state) => source.ref.get(state).skill.sp.value;
     const hit = (state, target) => damage(state, { parameters: damageParameters(100, "ARTS"), source: source.ref, target, applyWay: "RANGED" });
     const ordinary = hit(protectedState, normal.ref);

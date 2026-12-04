@@ -172,7 +172,13 @@ export function createSkill({
                     state = install(state, unitRef(survivor), stun, {
                         source: unitRef(source),
                         scopes: [],
-                        expiration: { type: "DEADLINE", tick: state.tick + stunTicks },
+                        resistable: true,
+                        expiration: {
+                            type: "DURATION",
+                            duration: stunTicks,
+                            remaining: stunTicks,
+                            rate: [],
+                        },
                         enabled: true,
                     }).state;
                 }

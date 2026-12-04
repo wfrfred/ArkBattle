@@ -31,8 +31,19 @@ export function assertCompatible(existing: Group, incoming: Group): void {
     }
 }
 
-export function validateExpiration(group: Group | null, expiration: Expiration): void {
+export function validateExpiration(
+    group: Group | null,
+    expiration: Expiration,
+    resistable: boolean,
+): void {
     validate(expiration);
+
+    if (typeof resistable !== "boolean") {
+        throw new TypeError("effect resistable must be a boolean");
+    }
+    if (resistable && expiration.type === "DEADLINE") {
+        throw new TypeError("resistable effects cannot use a deadline");
+    }
 
     if (
         group?.type === "STACK" &&

@@ -3,14 +3,23 @@ import { radixMap } from "../common/collection/radix.js";
 import { create, type Query } from "../common/query.js";
 import type { Ref } from "../common/ref.js";
 import { ref, type Effect, type HostRef } from "./effect.js";
+import type { HostRules } from "./rules.js";
+
+interface HostRecord {
+    readonly references: readonly Ref<Effect>[];
+    readonly rules: HostRules;
+}
+
+const emptyRules: HostRules = { admission: [], enable: [], rate: [] };
+const emptyHost: HostRecord = { references: [], rules: emptyRules };
 
 export class Effects {
     readonly #store: Store<Ref<Effect>, Effect>;
-    readonly #hosts: ReadonlyMap<HostRef, readonly Ref<Effect>[]>;
+    readonly #hosts: ReadonlyMap<HostRef, HostRecord>;
 
     private constructor(
         store: Store<Ref<Effect>, Effect>,
-        hosts: ReadonlyMap<HostRef, readonly Ref<Effect>[]>,
+        hosts: ReadonlyMap<HostRef, HostRecord>,
     ) {
         this.#store = store;
         this.#hosts = hosts;
@@ -37,21 +46,34 @@ export class Effects {
     }
 
     forHost(host: HostRef): Query<Effect> {
-        const references = this.#hosts.get(host) ?? [];
+        const references = this.#hosts.get(host)?.references ?? [];
 
         return create(() => references[Symbol.iterator]()).map((reference) =>
             this.#store.get(reference)!,
         );
     }
 
+    rulesForHost(host: HostRef): HostRules {
+        return this.#hosts.get(host)?.rules ?? emptyRules;
+    }
+
+    setHostRules(host: HostRef, rules: HostRules): Effects {
+        const previous = this.#hosts.get(host) ?? emptyHost;
+
+        return previous.rules === rules
+            ? this
+            : this.withHost(this.#store, host, { ...previous, rules });
+    }
+
     add(self: Effect): Effects {
         const reference = ref(self);
         const store = this.#store.add(reference, self);
-        const references = this.#hosts.get(reference.host) ?? [];
-        const hosts = new Map(this.#hosts);
-        hosts.set(reference.host, [...references, reference]);
+        const host = this.#hosts.get(reference.host) ?? emptyHost;
 
-        return new Effects(store, hosts);
+        return this.withHost(store, reference.host, {
+            ...host,
+            references: [...host.references, reference],
+        });
     }
 
     replace(self: Effect): Effects {
@@ -62,12 +84,28 @@ export class Effects {
 
     remove(reference: Ref<Effect>): Effects {
         const store = this.#store.remove(reference);
-        const references = this.#hosts.get(reference.host)!.filter((entry) => entry !== reference);
+        const host = this.#hosts.get(reference.host)!;
+        const references = host.references.filter((entry) => entry !== reference);
+
+        return this.withHost(store, reference.host, { ...host, references });
+    }
+
+    private withHost(
+        store: Store<Ref<Effect>, Effect>,
+        reference: HostRef,
+        host: HostRecord,
+    ): Effects {
         const hosts = new Map(this.#hosts);
-        if (references.length === 0) {
-            hosts.delete(reference.host);
+        const { admission, enable, rate } = host.rules;
+        if (
+            host.references.length === 0 &&
+            admission.length === 0 &&
+            enable.length === 0 &&
+            rate.length === 0
+        ) {
+            hosts.delete(reference);
         } else {
-            hosts.set(reference.host, references);
+            hosts.set(reference, host);
         }
 
         return new Effects(store, hosts);

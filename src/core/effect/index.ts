@@ -1,14 +1,29 @@
-export type { Definition, StackDefinition } from "./definition.js";
+export {
+    composeEffect,
+    containsDefinition,
+    type Definition,
+    type StackDefinition,
+    type CompositeDefinition,
+} from "./definition.js";
 
 export type { Group } from "./group.js";
 
-export type { Effect, StackEffect, Id, Lifecycle, Initial } from "./effect.js";
+export type { Effect, StackEffect, Id, Lifecycle, Initial, HostRef } from "./effect.js";
 
 export type { Expiration, Duration, Deadline, Infinite } from "./expiration.js";
 
 export { ref } from "./effect.js";
 
-export { get, all, forHost, hasStack, stacks } from "./query.js";
+export { get, all, forHost, componentsOf, hasStack, stacks } from "./query.js";
+
+export {
+    allowsAdmission,
+    allowsEnable,
+    type AdmissionContext,
+    type EnableContext,
+    type RateRule,
+    type HostRules,
+} from "./rules.js";
 
 export {
     install,
@@ -17,6 +32,12 @@ export {
     decreaseStack,
     setEnabled,
     reconcile,
+    setAdmissionRestriction,
+    removeAdmissionRestriction,
+    setEnableRestriction,
+    removeEnableRestriction,
+    setRateContribution,
+    removeRateContribution,
     remove,
     advance,
 } from "./operations.js";

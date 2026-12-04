@@ -18,8 +18,13 @@ export function slow(
     target: Ref<Unit>,
     expiration: Expiration,
 ) {
-    return install(battle, target, sluggish, { source, scopes: [], expiration, enabled: true })
-        .state;
+    return install(battle, target, sluggish, {
+        source,
+        scopes: [],
+        resistable: false,
+        expiration,
+        enabled: true,
+    }).state;
 }
 
 export function normal(

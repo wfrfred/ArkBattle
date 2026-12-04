@@ -85,3 +85,18 @@ AdvancedSelector.OnPostFilter [74238]
 既有[目标资格原生材料](../evidence/targeting-pipeline-20261109/qualification-sources.json) 的 `Entity.get_isInvincible` #67513 在 0x180737779–0x180737781 查询 flag5；[伤害标志消费者](../evidence/resource-mechanisms-20261114/damage/flag-callers.json) 的 `IsUnhurtableWithModifier` #67664 使用同一异常标志。SLEEPING 参与有效无敌判断，不能仅视为目标不可选；但瑕光相关 flag8 的局部接收豁免还会暂时屏蔽 SLEEPING 并检查剩余 TargetFree（0x1807275a1–0x180727607），并不等于忽略所有无敌或其他使目标不可受影响的条件。[Case 33 的睡眠选择](33-targeting-and-targetable-pipeline.md) 与 [Case 38 的伤害许可](38-damage-classification-and-permissions.md) 也区分选敌与本笔接收。
 
 项目的 `sleep` 用独立控制、Blockable、受选和 HP／EP 接收 Restriction 表达组合。普通无敌查询显式识别该 ACTIVE 组合，因此普通缴械按既有无敌例外暂停；不同来源独立撤销。沉睡专属受选与伤害限制保留独立身份，允许实际内容用已有选择／ApplyOptions.ignore 仅豁免对应项，不越过独立无敌、其他异常或宿主生命周期。原生瑕光豁免所需的额外残余 TargetFree 条件由该内容接入时核实并组合，本轮不假称已经完成该技能。自主移动及普通行动停止、解除阻挡，HP LOSS／直接资源调整等仍按所属领域契约；不把沉睡等同于强制位移免疫。异常免疫、反制、抵抗不在本次支持范围。
+
+## 6. 寒冷／冻结的派生属性与升级（2026-12-04 补核）
+
+固定原表镜像 `17759cc8` 中，敌对我方的 `e2c_cold` 同时携带 COLD 标志和 −30 攻速属性；我方对敌人的 `c2e_cold` 则只有异常标志，−30 攻速在独立的 `c2e_cold[debuff]`。敌方冻结的 −15 法抗同样在独立的 `c2e_freeze`，并非 FROZEN 标志本身的属性。[PRTS 异常效果](https://prts.wiki/w/异常效果) 为社区交叉参考，免疫与属性之间的依赖应查实际配置。
+
+本机 2026-12-04 读取的 Holder（准确来源、指纹、选中模板和复跑方式见[证据批次](../evidence/cold-freeze-immunity-20261204/README.md)）直接确认：
+
+- `c2e_cold` 在启用、异常标志变化及后置启用事件检查 COLD 有效性；不成立即结束攻速派生 Buff，无冻结 Holder 且有效 COLD、未有派生项才创建；存在 Holder 且有效 FROZEN 时也结束该攻速派生项。
+- `c2e_freeze[holder]`、`c2e_freeze[double_cold]` 在启用和异常标志变化时检查 FROZEN，有效且未有派生项则创建 `c2e_freeze`，否则在标志无效分支结束派生项。
+- `e2c_cold` 的开始动作检查已有寒冷／冻结 Buff 及 FROZEN 非免疫，才创建冻结并结束寒冷；没有按 COLD 有效性移除本体攻速属性的对应事件。
+- `immune_common` 的实际派生项是普通 Immune(FROZEN 等)，不含 COLD 或 Anti。
+
+结合第 3 节的原生普通 Immune 查询和 modifier 启用路径，推断标准敌方寒冷／冻结免疫可撤销对应派生属性，但单独 COLD Immune 不足以撤销标准我方寒冷本体中的 −30 攻速；冻结免疫对我方寒冷升格另有显式条件。Anti 拒绝／结束整个 Buff 与此不同。这些是特定模板及已有原生机制的静态推断，未新增反编译、核实活跃 XLua 或穷尽其他施加／净化路径。
+
+项目现有寒冷 Definition 统一处理敌我攻速属性，冻结 Definition 仅对敌方附加法抗减益，寒冷升级也未依据上述原生免疫条件完整分流。因而本轮暂缓提供声称精确原生语义的 `coldImmunity`、`frozenImmunity`；不能把直接禁用整个寒冷／冻结 Definition 当成完整原生普通 Immune 语义。以后接入时以实际敌我属性依赖及升格条件为验收依据。

@@ -22,6 +22,8 @@ export interface Effect<
     readonly definition: EraseCallbacks<Definition<S, H>>;
     readonly state: S;
     readonly source: Ref<Unit> | null;
+    readonly componentOf: Ref<Effect> | null;
+    readonly resistable: boolean;
     readonly partition: Ref<Lifetime> | null | "SHARED";
     readonly expiration: Expiration;
     readonly enabled: boolean;
@@ -38,6 +40,7 @@ export interface StackEffect<
 
 export interface Initial {
     readonly source: Ref<Unit> | null;
+    readonly resistable: boolean;
     readonly scopes: readonly Ref<Lifetime>[];
     readonly expiration: Expiration;
     readonly enabled: boolean;

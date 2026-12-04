@@ -109,7 +109,7 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
 
     state = elemental.reduceDuration(state, burst, 150);
     assert.deepEqual(elemental.getCurrentBurst(state, burst).expiration, {
-        type: "DURATION", duration: 300, remaining: 270, rate: 0,
+        type: "DURATION", duration: 300, remaining: 270, rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
     });
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(200));
 
@@ -160,7 +160,7 @@ test("EP-06: immediate recovery completion retains independent stun and cannot o
     assert.deepEqual(get(state, 0).elemental.burst, restarted);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(0));
     assert.deepEqual(elemental.getCurrentBurst(state, restarted).expiration, {
-        type: "DURATION", duration: 300, remaining: 300, rate: 0,
+        type: "DURATION", duration: 300, remaining: 300, rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
     });
     assert.equal(elemental.reduceDuration(state, original, 1), state);
 
@@ -171,7 +171,9 @@ test("EP-06: immediate recovery completion retains independent stun and cannot o
     state = units.update(state, target, locomotion.setTarget(goal));
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, [0, 0]);
-    state = effects.advance({ ...state, tick: 300 });
+    for (let tick = state.tick + 1; tick <= 300; tick++) {
+        state = effects.advance({ ...state, tick });
+    }
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, goal.goal);
 });
@@ -205,7 +207,9 @@ test("EP-03: zero recovery budgets keep installation output and independent stun
     state = units.update(state, target, locomotion.setTarget(goal));
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, [0, 0]);
-    state = effects.advance({ ...state, tick: 300 });
+    for (let tick = state.tick + 1; tick <= 300; tick++) {
+        state = effects.advance({ ...state, tick });
+    }
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, goal.goal);
 

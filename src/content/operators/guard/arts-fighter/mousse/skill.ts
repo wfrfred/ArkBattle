@@ -32,6 +32,7 @@ export function createSkill(skill: Parameters["skill"]): SkillDefinition<object,
                 install(state, host, bonus, {
                     source: host,
                     scopes: [ref(self)],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

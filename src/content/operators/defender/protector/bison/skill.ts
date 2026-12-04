@@ -78,6 +78,7 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
                 return install(state, host, aura, {
                     source: host,
                     scopes: [skills.ref(activation)],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

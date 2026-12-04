@@ -152,6 +152,7 @@ export function createLevel(
             initialEffects.push(
                 initialEffect({
                     definition: createTerrainEffect(terrain, null),
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),

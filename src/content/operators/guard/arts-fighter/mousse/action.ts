@@ -145,6 +145,7 @@ export function create({ skill, doubleChance }: Parameters) {
                 ? install(state, host, bonus, {
                       source: host,
                       scopes: [ref(current)],
+                      resistable: false,
                       expiration: { type: "INFINITE" },
                       enabled: true,
                   }).state
@@ -156,6 +157,7 @@ export function create({ skill, doubleChance }: Parameters) {
                 state = install(state, ref(target), debuff, {
                     source: host,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "DEADLINE", tick: state.tick + skill.debuffTicks },
                     enabled: true,
                 }).state;

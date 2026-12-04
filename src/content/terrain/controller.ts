@@ -239,6 +239,7 @@ export function createTerrainEffect(
                 effects.install(battle, units.ref(unit), createInfectionEffect(params), {
                     source: null,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "DEADLINE", tick: battle.tick + params.durationTicks },
                     enabled: true,
                 }),
@@ -254,6 +255,7 @@ export function createTerrainEffect(
                 effects.install(battle, units.ref(unit), createMireEffect(params), {
                     source: null,
                     scopes,
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),
@@ -272,6 +274,7 @@ export function createTerrainEffect(
                 effects.install(battle, units.ref(unit), createDeepseaEffect(params), {
                     source: null,
                     scopes,
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),
@@ -294,6 +297,7 @@ export function createTerrainEffect(
                     ? effects.install(battle, units.ref(unit), invisible, {
                           source: null,
                           scopes,
+                          resistable: false,
                           expiration: { type: "INFINITE" },
                           enabled: true,
                       })

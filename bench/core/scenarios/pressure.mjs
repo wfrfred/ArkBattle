@@ -75,7 +75,7 @@ function createMovement(count) {
 function durationInitial(duration, remaining = duration) {
     return {
         ...effectInitial,
-        expiration: { type: "DURATION", duration, remaining, rate: 1 },
+        expiration: { type: "DURATION", duration, remaining, rate: [] },
     };
 }
 

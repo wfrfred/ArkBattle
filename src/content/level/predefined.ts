@@ -249,6 +249,7 @@ function validateController(config: Configuration, character: JsonObject): void 
 function effectInput(terrain: typeof mire | typeof deepsea): InitialEffect {
     return initialEffect({
         definition: createTerrainEffect(terrain, null),
+        resistable: false,
         expiration: { type: "INFINITE" },
         enabled: true,
     });

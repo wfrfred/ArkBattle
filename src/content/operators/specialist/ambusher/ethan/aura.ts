@@ -89,6 +89,7 @@ export function create(scale: number): Definition<Aura, Host> {
             const result = install(battle, target, slow, {
                 source: self.ref.host,
                 scopes: [identity],
+                resistable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
             });

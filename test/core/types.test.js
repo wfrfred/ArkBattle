@@ -47,7 +47,7 @@ if (isBarrier(erasedProtection)) {
     // @ts-expect-error a barrier does not have shield state.
     erasedProtection.state.charges;
 }
-const effectInitial: effects.Initial = { source: null, scopes: [], expiration: { type: 'INFINITE' }, enabled: true };
+const effectInitial: effects.Initial = { source: null, scopes: [], resistable: false, expiration: { type: 'INFINITE' }, enabled: true };
 const attribute = (value: number) => ({ default: value, min: 0, max: null });
 const bare = initialize(battle, {
     definition: { id: 'bare', hooks: Hooks.empty() }, position: [0, 0], hooks: Hooks.empty(), initial: {},
@@ -291,6 +291,26 @@ if (merged.value !== null) {
     endLifetime(merged.state, effects.ref(retained), 'CANCELLED');
 }
 
+const ordinaryPart: effects.Definition<{}, Unit> = {
+    id: 'ordinary-part', group: null, initialize: () => ({}),
+};
+const offensePart: effects.Definition<{ power: number }, Unit & Offense> = {
+    id: 'offense-part', group: null, initialize: () => ({ power: 1 }),
+};
+const offenseParent: effects.Definition<{}, Unit & Offense> = {
+    id: 'offense-parent', group: null, initialize: () => ({}),
+};
+const composition = effects.composeEffect(offenseParent, [ordinaryPart, offensePart]);
+effects.install(battle, owner, composition, effectInitial);
+// @ts-expect-error composing a part must not widen the parent's actual host requirement.
+effects.composeEffect(ordinaryPart, [offensePart]);
+const untypedParent = { id: 'untyped-parent', group: null, initialize: () => ({}) };
+// @ts-expect-error an inferred broad host cannot be proven to supply the child's Offense capability.
+effects.composeEffect(untypedParent, [offensePart]);
+const broadParent: effects.Definition<{}, Lifetime | null> = untypedParent;
+// @ts-expect-error an arbitrary or absent host cannot supply a Unit-specific child.
+effects.composeEffect(broadParent, [ordinaryPart]);
+
 const position = [0, 0] as const;
 const slowable: projectiles.Definition<{ hits: number }, projectiles.Slowable> = {
     id: 'slowable',
@@ -453,12 +473,12 @@ initialUnits.push(runtime.initialUnit(routeInput));
 runtime.initialUnit({ ...armedInput, initial: { occupancy: armedInput.initial.occupancy } });
 
 const initialEffects: runtime.InitialEffect[] = [];
-const { expiration, enabled } = effectInitial;
-initialEffects.push(runtime.initialEffect({ definition: counter, expiration, enabled }));
-initialEffects.push(runtime.initialEffect({ definition: named, expiration, enabled }));
+const { expiration, enabled, resistable } = effectInitial;
+initialEffects.push(runtime.initialEffect({ definition: counter, expiration, enabled, resistable }));
+initialEffects.push(runtime.initialEffect({ definition: named, expiration, enabled, resistable }));
 const wrongEffect = { ...counter, initialize: () => ({ name: 'wrong' }) };
 // @ts-expect-error startup must preserve initializer and callback pairing before aggregation.
-runtime.initialEffect({ definition: wrongEffect, expiration, enabled });
+runtime.initialEffect({ definition: wrongEffect, expiration, enabled, resistable });
 
 const startup: runtime.Input = {
     ...baseInput,

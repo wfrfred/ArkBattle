@@ -26,6 +26,7 @@ function poisonAttachment(skill: Extract<Parameters["skill"], { type: "S1" }>): 
         install(battle, target, toxin, {
             source: ref(source),
             scopes: [],
+            resistable: false,
             expiration: { type: "DEADLINE", tick: battle.tick + skill.poisonTicks },
             enabled: true,
         }).state;
@@ -44,6 +45,7 @@ function bindAttachment(
             ? install(battle, target, bind, {
                   source: ref(source),
                   scopes: [],
+                  resistable: false,
                   expiration: { type: "DEADLINE", tick: battle.tick + talent.bindTicks },
                   enabled: true,
               }).state

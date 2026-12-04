@@ -96,11 +96,12 @@ function timedEffect<S extends object>(
         install(state, host, effect, {
             source: host,
             scopes: [],
+            resistable: false,
             expiration: {
                 type: "DURATION",
                 duration: durationTicks,
                 remaining: durationTicks,
-                rate: 1,
+                rate: [],
             },
             enabled: true,
         }).state;

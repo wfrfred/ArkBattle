@@ -27,6 +27,7 @@ export function moduleHooks(scale: number | null): Hooks {
                 state: install(battle, host, aura, {
                     source: host,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

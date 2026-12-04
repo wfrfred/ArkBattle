@@ -45,6 +45,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
                 state: install(state, host, aura, {
                     source: host,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

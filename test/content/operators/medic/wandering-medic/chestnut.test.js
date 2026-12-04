@@ -166,7 +166,7 @@ test("stun before Chestnut's S1 release cancels the cast and preserves her other
     let state = skills.modify(injure(initial, ground, 1500), medic, 20, false).state;
     state = cast(state, medic);
     state = effects.install(state, medic, stun, {
-        source: null, scopes: [], expiration: {type: "INFINITE"}, enabled: true,
+        source: null, scopes: [], resistable: false, expiration: {type: "INFINITE"}, enabled: true,
     }).state;
     assert.equal(medic.get(state).skill.activation, null);
     assert.equal(medic.get(state).skill.sp.value, 10);

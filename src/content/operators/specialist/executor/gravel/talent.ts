@@ -97,6 +97,7 @@ export function hooks(parameters: Parameters): Hooks {
                     state: install(battle, host, effect, {
                         source: host,
                         scopes: [],
+                        resistable: false,
                         expiration: { type: "INFINITE" },
                         enabled: true,
                     }).state,

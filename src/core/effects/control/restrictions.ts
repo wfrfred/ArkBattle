@@ -1,6 +1,8 @@
 import type { State as BattleState } from "../../battle/state.js";
 import type { Ref } from "../../common/ref.js";
 import type { Restriction } from "../../restriction.js";
+import { allowsEnable, ref as effectRef, type Effect } from "../../effect/index.js";
+import { available } from "../../lifetime/index.js";
 import * as action from "../../unit/capability/action/capability.js";
 import { cancelForUnit } from "../../unit/capability/action/operations.js";
 import * as blocker from "../../unit/capability/blocking/blocker/blocker.js";
@@ -21,6 +23,23 @@ export function interruptActions(
     return unit !== undefined && action.hasAction(unit)
         ? cancelForUnit(state, ref(unit), "INTERRUPTED", filter)
         : state;
+}
+
+export function interruptForEffect(state: BattleState, self: Effect<object, Unit>): BattleState {
+    const reference = effectRef(self);
+
+    return interruptActions(state, self.ref.host, (battle, { self: current }) => {
+        const effect = reference.get(battle);
+
+        return (
+            current.lifecycle === "ACTIVE" &&
+            effect?.lifecycle === "ACTIVE" &&
+            available(battle, reference) &&
+            (effect.componentOf === null ||
+                effect.componentOf.get(battle)?.lifecycle === "ACTIVE") &&
+            allowsEnable(battle, { self: effect })
+        );
+    });
 }
 
 export function controlRestrictions(

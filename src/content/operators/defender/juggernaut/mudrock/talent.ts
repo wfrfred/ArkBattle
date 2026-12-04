@@ -16,6 +16,7 @@ export function hooks(parameters: ShieldParameters): Hooks {
                     ? install(battle, ref(self), shield, {
                           source: null,
                           scopes: [],
+                          resistable: false,
                           expiration: { type: "INFINITE" },
                           enabled: true,
                       }).state

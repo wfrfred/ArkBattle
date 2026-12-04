@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../battle/state.js";
 import type { Ref } from "../common/ref.js";
 import type { Query } from "../common/query.js";
-import type { Lifetime } from "../lifetime/index.js";
+import { available, type Lifetime } from "../lifetime/index.js";
 import type { Effect, StackEffect } from "./effect.js";
 import type { Definition, StackDefinition } from "./definition.js";
 
@@ -33,6 +33,18 @@ export function forHost(battle: BattleState, host: Ref<Lifetime> | null): Query<
     return battle.effects.forHost(host);
 }
 
+export function componentsOf(battle: BattleState, parent: Ref<Effect>): Query<Effect> {
+    return forHost(battle, parent.host).filter((effect) => effect.componentOf === parent);
+}
+
+export function structurallyEligible(battle: BattleState, self: Effect): boolean {
+    return (
+        self.componentOf === null ||
+        (self.componentOf.get(battle)?.lifecycle === "ACTIVE" &&
+            available(battle, self.componentOf))
+    );
+}
+
 export function forGroup(
     battle: BattleState,
     host: Ref<Lifetime> | null,
@@ -58,6 +70,7 @@ export function wins(battle: BattleState, self: Effect): boolean {
 
         return (
             competing?.type === "DEFAULT" &&
+            structurallyEligible(battle, other) &&
             (competing.priority > group.priority ||
                 (competing.priority === group.priority && other.id < self.id))
         );

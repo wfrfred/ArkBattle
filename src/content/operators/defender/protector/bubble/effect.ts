@@ -70,6 +70,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
                 state: install(battle, ref(source), debuff, {
                     source: context.request.target,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "DEADLINE", tick: battle.tick + parameters.durationTicks },
                     enabled: true,
                 }).state,

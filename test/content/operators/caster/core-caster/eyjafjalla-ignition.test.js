@@ -37,7 +37,7 @@ function until(state, tick) {
 }
 function close(actual, expected) { assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} != ${expected}`); }
 function conceal(state, target, effect) {
-    return install(state, target, effect, { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true }).state;
+    return install(state, target, effect, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
 }
 
 test("Ignition stores charges without a target and applies resistance reduction only to the primary before its two hits", () => {

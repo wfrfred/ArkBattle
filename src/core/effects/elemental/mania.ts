@@ -207,6 +207,7 @@ export function createActionScaledDamage(parameters: ActionScaledDamageParameter
             return effects.install(battle, self.ref.host, damage, {
                 source: null,
                 scopes: [],
+                resistable: false,
                 expiration: {
                     type: "DEADLINE",
                     tick: battle.tick + parameters.effectDurationTicks,

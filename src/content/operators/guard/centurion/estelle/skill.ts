@@ -40,6 +40,7 @@ export function createSkill({
                           install(update(state, host, apply), host, healFree, {
                               source: host,
                               scopes: [ref(activation)],
+                              resistable: false,
                               expiration: { type: "INFINITE" },
                               enabled: true,
                           }).state

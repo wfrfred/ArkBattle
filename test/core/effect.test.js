@@ -49,7 +49,7 @@ test("canEnable gates actual participation while preserving intent, time and DEF
     const inhibitor = effects.install(weak.state, owner, inhibition, effectInitial);
     const strong = effects.install(inhibitor.state, owner, high, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 10, remaining: 10, rate: 1 },
+        expiration: { type: "DURATION", duration: 10, remaining: 10, rate: [] },
     });
     state = step(strong.state, []);
     assert.deepEqual(trace, ["install"]);
@@ -213,7 +213,7 @@ test("installation, participation, and ending preserve completed business and cu
     };
     const expired = effects.install(state, owner, instant, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 0, remaining: 0, rate: 1 },
+        expiration: { type: "DURATION", duration: 0, remaining: 0, rate: [] },
     });
     state = expired.state;
     assert.equal(expired.value.get(state), undefined);
@@ -230,13 +230,13 @@ test("installation, participation, and ending preserve completed business and cu
         ...instant,
         id: "renewed-on-install",
         onInstall: (current, self) => effects.setExpiration(current, effects.ref(self), {
-            type: "DURATION", duration: 2, remaining: 2, rate: 1,
+            type: "DURATION", duration: 2, remaining: 2, rate: [],
         }),
         onEnable(current, self) {
             observed.push(["renewed", self.expiration.remaining]);
             return current;
         },
-    }, { ...effectInitial, expiration: { type: "DURATION", duration: 0, remaining: 0, rate: 1 } });
+    }, { ...effectInitial, expiration: { type: "DURATION", duration: 0, remaining: 0, rate: [] } });
     assert.equal(renewed.value.get(renewed.state).lifecycle, "ACTIVE");
     assert.deepEqual(observed.at(-1), ["renewed", 2]);
 });
@@ -333,7 +333,7 @@ test("time advances independently of participation, publishes before active busi
         },
         {
             ...effectInitial,
-            expiration: { type: "DURATION", duration: 3, remaining: 3, rate: 1 },
+            expiration: { type: "DURATION", duration: 3, remaining: 3, rate: [] },
             enabled: false,
         },
     );
@@ -371,7 +371,7 @@ test("time advances independently of participation, publishes before active busi
                 return current;
             },
         },
-        { ...effectInitial, expiration: { type: "DURATION", duration: 2, remaining: 2, rate: 0 } },
+        { ...effectInitial, expiration: { type: "DURATION", duration: 2, remaining: 2, rate: [{ id: "test/manual-rate", group: null, value: 0 }] } },
     );
     state = effects.advance({ ...manual.state, tick: 1 });
     assert.equal(duration.value.get(state).expiration.remaining, 2);
@@ -412,7 +412,7 @@ test("EXTEND and EXTEND_TIME renew the retained instance without creating incomi
         ...effectInitial,
         source,
         scopes: [source],
-        expiration: { type: "DURATION", duration: 3, remaining: 3, rate: 1 },
+        expiration: { type: "DURATION", duration: 3, remaining: 3, rate: [] },
     });
     state = effects.advance({ ...first.state, tick: 1 });
     const renewed = effects.install(
@@ -424,7 +424,7 @@ test("EXTEND and EXTEND_TIME renew the retained instance without creating incomi
             initialize: () => assert.fail("merged input must not initialize a temporary instance"),
             onInstall: () => assert.fail("merged input must not run installation business"),
         },
-        { ...effectInitial, expiration: { type: "DURATION", duration: 7, remaining: 7, rate: 1 } },
+        { ...effectInitial, expiration: { type: "DURATION", duration: 7, remaining: 7, rate: [] } },
     );
     state = renewed.state;
     assert.equal(renewed.value, first.value);
@@ -432,7 +432,7 @@ test("EXTEND and EXTEND_TIME renew the retained instance without creating incomi
     assert.equal(retained.definition, extend);
     assert.deepEqual(retained.state, { sampled: "retained" });
     assert.equal(retained.source, source);
-    assert.deepEqual(retained.expiration, { type: "DURATION", duration: 3, remaining: 7, rate: 1 });
+    assert.deepEqual(retained.expiration, { type: "DURATION", duration: 3, remaining: 7, rate: [] });
     assert.equal(installations, 1);
     assert.throws(
         () => effects.install(state, owner, {
@@ -451,24 +451,24 @@ test("EXTEND and EXTEND_TIME renew the retained instance without creating incomi
     };
     const original = effects.install(state, owner, cumulative, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 3, remaining: 3, rate: 1 },
+        expiration: { type: "DURATION", duration: 3, remaining: 3, rate: [] },
     });
     state = effects.advance({ ...original.state, tick: 2 });
     const extended = effects.install(state, owner, cumulative, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 4, remaining: 4, rate: 1 },
+        expiration: { type: "DURATION", duration: 4, remaining: 4, rate: [] },
     });
     assert.equal(extended.value, original.value);
     assert.deepEqual(original.value.get(extended.state).expiration, {
         type: "DURATION",
         duration: 7,
         remaining: 6,
-        rate: 1,
+        rate: [],
     });
     state = effects.setExpiration(extended.state, original.value, { type: "DEADLINE", tick: 1 });
     const resumed = effects.install(state, owner, cumulative, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 4, remaining: 4, rate: 1 },
+        expiration: { type: "DURATION", duration: 4, remaining: 4, rate: [] },
     });
     assert.deepEqual(original.value.get(resumed.state).expiration, { type: "DEADLINE", tick: 6 });
     state = remove(resumed.state, source, { reason: "SCRIPT" });
@@ -531,7 +531,7 @@ test("STACK separates effective output, manual consumption, and natural decay wh
     }), TypeError);
     const first = effects.install(state, owner, stacked, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 2, remaining: 2, rate: 1 },
+        expiration: { type: "DURATION", duration: 2, remaining: 2, rate: [] },
     });
     assert.throws(() => effects.setExpiration(first.state, first.value, {
         type: "DEADLINE", tick: 10,
@@ -544,16 +544,16 @@ test("STACK separates effective output, manual consumption, and natural decay wh
     };
     const second = effects.install(state, owner, incoming, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 5, remaining: 5, rate: 1 },
+        expiration: { type: "DURATION", duration: 5, remaining: 5, rate: [] },
     });
     const third = effects.install(second.state, owner, stacked, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 2, remaining: 2, rate: 1 },
+        expiration: { type: "DURATION", duration: 2, remaining: 2, rate: [] },
     });
     state = effects.advance({ ...third.state, tick: 2 });
     const full = effects.install(state, owner, incoming, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 6, remaining: 6, rate: 1 },
+        expiration: { type: "DURATION", duration: 6, remaining: 6, rate: [] },
     });
     state = full.state;
     assert.equal(second.value, first.value);
@@ -612,11 +612,11 @@ test("STACK separates effective output, manual consumption, and natural decay wh
     );
     const endSecond = effects.install(endFirst.state, owner, endTogether, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 1, remaining: 1, rate: 1 },
+        expiration: { type: "DURATION", duration: 1, remaining: 1, rate: [] },
     });
     const capped = effects.install(endSecond.state, owner, endTogether, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 10, remaining: 10, rate: 1 },
+        expiration: { type: "DURATION", duration: 10, remaining: 10, rate: [] },
     });
     state = effects.advance({ ...capped.state, tick: 11 });
     assert.equal(endFirst.value.get(state), undefined);

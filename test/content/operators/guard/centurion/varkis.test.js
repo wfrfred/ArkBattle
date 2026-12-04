@@ -150,8 +150,8 @@ test("Varkis's interrupted three-hit S1 stops pending hits and releases the acti
     assert.ok(remaining < 10000);
     assert.ok(host.ref.get(state).skill.activation);
     state = install(state, host.ref, stun, {
-        source: target.ref, scopes: [], enabled: true,
-        expiration: { type: "DURATION", duration: 40, remaining: 40, rate: 1 },
+        source: target.ref, scopes: [], resistable: false, enabled: true,
+        expiration: { type: "DURATION", duration: 40, remaining: 40, rate: [] },
     }).state;
     assert.equal(host.ref.get(state).skill.activation, null);
     state = advance(state, 20);

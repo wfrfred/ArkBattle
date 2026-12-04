@@ -4,7 +4,25 @@ import { replaceIn } from "../common/object.js";
 import { assertNonnegativeSafeInteger } from "../common/assert.js";
 import { available, end, type Lifetime } from "../lifetime/index.js";
 import { register } from "../lifetime/operations.js";
-import type { Definition, StackDefinition } from "./definition.js";
+import {
+    isComposite,
+    validateComponent,
+    validateComposition,
+    type Definition,
+    type StackDefinition,
+} from "./definition.js";
+import type { Contribution } from "../common/contribution.js";
+import * as entries from "../common/collection/entries.js";
+import type { Restriction } from "../restriction.js";
+import {
+    allowsAdmission,
+    allowsEnable,
+    durationRate,
+    type HostRules,
+    type AdmissionContext,
+    type EnableContext,
+    type RateRule,
+} from "./rules.js";
 import { assertCompatible, mergeStack, validateExpiration } from "./group.js";
 import {
     type Effect,
@@ -15,7 +33,15 @@ import {
     ref as effectRef,
 } from "./effect.js";
 import { elapse, expired, extendTime, fullDuration, refreshTime } from "./expiration.js";
-import { all, forGroup, forHost, hasStack, wins } from "./query.js";
+import {
+    all,
+    componentsOf,
+    forGroup,
+    forHost,
+    hasStack,
+    structurallyEligible,
+    wins,
+} from "./query.js";
 
 export function install<S extends object, H extends Lifetime | null>(
     battle: BattleState,
@@ -35,9 +61,25 @@ export function install(
     definition: Effect["definition"],
     initial: Initial,
 ): Result<Ref<Effect> | null> {
-    const { source, scopes, expiration, enabled } = initial;
+    validateComposition(definition);
+
+    return installInstance(battle, host, definition, initial, null);
+}
+
+function installInstance(
+    battle: BattleState,
+    host: HostRef,
+    definition: Effect["definition"],
+    initial: Initial,
+    componentOf: Ref<Effect> | null,
+): Result<Ref<Effect> | null> {
+    const { source, scopes, expiration, enabled, resistable } = initial;
     const group = definition.group;
-    validateExpiration(group, expiration);
+    validateExpiration(group, expiration, resistable);
+
+    if (componentOf !== null) {
+        validateComponent(definition);
+    }
 
     if (
         (host !== null && !available(battle, host)) ||
@@ -46,15 +88,34 @@ export function install(
         return { state: battle, value: null };
     }
 
+    if (
+        componentOf === null &&
+        !allowsAdmission(battle, { host, source, definition, resistable })
+    ) {
+        return { state: battle, value: null };
+    }
+
     const partition = group?.partition === undefined ? "SHARED" : group.partition(battle, source);
 
     if (group !== null) {
-        const [retained] = forGroup(battle, host, group.id, partition);
+        const members = forGroup(battle, host, group.id, partition);
+        const retained = members.find(() => true);
         if (retained !== undefined) {
             assertCompatible(retained.definition.group!, group);
 
+            if (
+                group.type === "DEFAULT" &&
+                ((componentOf !== null && members.some((other) => isComposite(other.definition))) ||
+                    (isComposite(definition) &&
+                        members.some((other) => other.componentOf !== null)))
+            ) {
+                throw new TypeError("composite roots and components cannot share a DEFAULT group");
+            }
             if (group.type === "UNIQUE") {
                 return { state: battle, value: null };
+            }
+            if (group.type !== "DEFAULT" && retained.resistable !== resistable) {
+                throw new TypeError("effect group cannot merge different resistable values");
             }
             if (hasStack(retained)) {
                 return {
@@ -93,6 +154,8 @@ export function install(
         definition,
         state: definition.initialize(battle),
         source,
+        componentOf,
+        resistable,
         partition,
         expiration,
         enabled,
@@ -104,6 +167,30 @@ export function install(
     battle = register(battle, reference, host === null ? scopes : [host, ...scopes]);
     battle = (definition as Definition).onInstall?.(battle, instance) ?? battle;
 
+    if (isComposite(definition)) {
+        for (const component of definition.components) {
+            if (
+                reference.get(battle)?.lifecycle !== "INSTALLING" ||
+                !available(battle, reference)
+            ) {
+                break;
+            }
+
+            battle = installInstance(
+                battle,
+                host,
+                component,
+                {
+                    source,
+                    scopes: [reference],
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                    resistable: false,
+                },
+                reference,
+            ).state;
+        }
+    }
     if (reference.get(battle)?.lifecycle === "INSTALLING") {
         battle = settleExpiration(battle, reference);
         const current = reference.get(battle);
@@ -145,7 +232,7 @@ export function setExpiration<T extends Effect>(
         throw new RangeError("unknown effect");
     }
 
-    validateExpiration(self.definition.group, expiration);
+    validateExpiration(self.definition.group, expiration, self.resistable);
 
     return self.expiration === expiration ? battle : replaceEffect(battle, { ...self, expiration });
 }
@@ -186,10 +273,88 @@ export function reconcile(battle: BattleState, host: HostRef): BattleState {
         return battle;
     }
 
-    return reconcileActivity(
+    return reconcileActivity(battle, forHost(battle, host));
+}
+
+function updateHostRules<K extends keyof HostRules>(
+    battle: BattleState,
+    host: HostRef,
+    key: K,
+    change: (current: HostRules[K]) => HostRules[K],
+): BattleState {
+    const rules = battle.effects.rulesForHost(host);
+    const next = change(rules[key]);
+    if (next === rules[key]) {
+        return battle;
+    }
+
+    battle = replaceIn(
         battle,
-        forHost(battle, host).filter((effect) => effect.definition.canEnable !== undefined),
+        ["effects"],
+        battle.effects.setHostRules(host, { ...rules, [key]: next }),
     );
+
+    return key === "enable" ? reconcile(battle, host) : battle;
+}
+
+export function setAdmissionRestriction(
+    battle: BattleState,
+    host: HostRef,
+    entry: Contribution<Restriction<AdmissionContext>>,
+): BattleState {
+    if (host !== null && !available(battle, host)) {
+        return battle;
+    }
+
+    return updateHostRules(battle, host, "admission", (current) => entries.set(current, entry));
+}
+
+export function removeAdmissionRestriction(
+    battle: BattleState,
+    host: HostRef,
+    id: string,
+): BattleState {
+    return updateHostRules(battle, host, "admission", (current) => entries.remove(current, id));
+}
+
+export function setEnableRestriction(
+    battle: BattleState,
+    host: HostRef,
+    entry: Contribution<Restriction<EnableContext>>,
+): BattleState {
+    if (host !== null && !available(battle, host)) {
+        return battle;
+    }
+
+    return updateHostRules(battle, host, "enable", (current) => entries.set(current, entry));
+}
+
+export function removeEnableRestriction(
+    battle: BattleState,
+    host: HostRef,
+    id: string,
+): BattleState {
+    return updateHostRules(battle, host, "enable", (current) => entries.remove(current, id));
+}
+
+export function setRateContribution(
+    battle: BattleState,
+    host: HostRef,
+    entry: Contribution<RateRule>,
+): BattleState {
+    if (host !== null && !available(battle, host)) {
+        return battle;
+    }
+
+    return updateHostRules(battle, host, "rate", (current) => entries.set(current, entry));
+}
+
+export function removeRateContribution(
+    battle: BattleState,
+    host: HostRef,
+    id: string,
+): BattleState {
+    return updateHostRules(battle, host, "rate", (current) => entries.remove(current, id));
 }
 
 const config: Effect["config"] = {
@@ -201,6 +366,8 @@ const config: Effect["config"] = {
             if (initial.lifecycle === "ACTIVE") {
                 battle = (initial.definition as Definition).onDisable?.(battle, self) ?? battle;
             }
+
+            battle = reconcileComponents(battle, initial);
 
             return initial.definition.group?.type === "DEFAULT"
                 ? reconcileGroupActivity(battle, initial)
@@ -232,7 +399,7 @@ export function advance(battle: BattleState): BattleState {
         let instance = reference.get(battle);
         if (instance?.lifecycle === "ACTIVE" || instance?.lifecycle === "INACTIVE") {
             const previous = instance.expiration;
-            const expiration = elapse(previous);
+            const expiration = elapse(previous, durationRate(battle, instance));
             if (expiration !== previous) {
                 instance = { ...instance, expiration };
                 battle = replaceEffect(battle, instance);
@@ -305,7 +472,9 @@ function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleSta
     const active =
         instance.enabled &&
         available(battle, reference) &&
+        structurallyEligible(battle, instance) &&
         wins(battle, instance) &&
+        allowsEnable(battle, { self: instance }) &&
         (definition.canEnable?.(battle, instance) ?? true);
     if (active === (instance.lifecycle === "ACTIVE")) {
         return battle;
@@ -325,7 +494,31 @@ function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleSta
     battle = replaceEffect(battle, next);
     const callback = active ? definition.onEnable : definition.onDisable;
 
-    return callback?.(battle, next) ?? battle;
+    battle = callback?.(battle, next) ?? battle;
+
+    return reconcileComponents(battle, next);
+}
+
+function reconcileComponents(battle: BattleState, self: Effect): BattleState {
+    if (!isComposite(self.definition)) {
+        return battle;
+    }
+
+    const references = Array.from(componentsOf(battle, effectRef(self)), effectRef);
+
+    for (const reference of references) {
+        const component = reference.get(battle);
+        if (component === undefined || component.lifecycle === "ENDING") {
+            continue;
+        }
+
+        battle =
+            component.definition.group?.type === "DEFAULT"
+                ? reconcileGroupActivity(battle, component)
+                : updateLifecycle(battle, reference);
+    }
+
+    return battle;
 }
 
 function reconcileGroupActivity(battle: BattleState, self: Effect): BattleState {

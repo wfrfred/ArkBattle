@@ -165,6 +165,7 @@ export function createHooks(parameters: Parameters) {
                 state: install(battle, host, definition, {
                     source: host,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

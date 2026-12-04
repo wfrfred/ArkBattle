@@ -7,9 +7,11 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 ## 关键语义
 
 - 安装、存在与实际生效分开。零时长仍执行安装业务，随后结束，不短暂启用。
+- 独立施加先检查宿主 admission Restriction，再决定新建、合并或拒绝；enable Restriction 只限制实际生效，不改写 enabled 或结束实例。
 - 重复施加先决定新建、合并或拒绝；只有新建初始化私有状态、登记身份和 Lifetime 并运行 onInstall，候补也不例外。
 - DEFAULT 整体覆写先选赢家再检查 enabled 与额外生效条件；禁用或不满足条件的赢家不让弱者补位，赢家结束后候补才可能生效。其他组不参与优先级竞争。
 - source 记录来源，不自动建立依赖；宿主所有权与显式依赖决定随谁结束。
+- 同一份独立施加可由父 Definition 与静态声明的多个完整组件组成；内部组件与独立派生效果不同，父的生效资格控制内部组件的结构资格。
 - DURATION 在 ACTIVE／INACTIVE 都扣时，只有 ACTIVE 执行业务；最后一次业务先于到期，回调续期按最新状态生效。
 - 层数变化先发布再通知；结束先撤销输出、等待依赖，再收尾移除。
 
@@ -17,15 +19,15 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 `core/effect/` 提供通用实例、查询、安装与生命周期；`core/effects/` 提供标准规则成品；`content/` 提供具体角色的程序及标准成品的使用方式。
 
-`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`query.ts` 负责实例、同组成员、竞争结果与有效层数查询。`operations.ts` 负责安装、启停、层数与时间的业务提交、生命周期结束及 Tick 推进。
+`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序和静态组合，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`query.ts` 负责实例、组件、同组成员、竞争结果与有效层数查询。`rules.ts` 定义及求值宿主准入、生效与时间贡献；`operations.ts` 负责规则登记、安装、启停、层数与时间的业务提交、生命周期结束及 Tick 推进。
 
 `BattleState.effects` 统一保存全部 Effect 实例。有宿主时通过宿主 Ref 查询，Unit.hooks 继续保存本地 Hook 登记；属性与限制贡献归对应 Capability。Effect 不解释 HP／EP 的结算流程，完整资源协议由 [Resource](resource.md) 说明。
 
 ## 2. Definition、实例与泛型
 
-Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、私有 state、expiration、enabled 与 lifecycle，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次安装输入，包含四个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）及 `enabled`（启用许可）。没有来源、额外依赖或到期限制时，也分别显式提供 null、空数组和 INFINITE。
+Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、私有 state、expiration、enabled、lifecycle、`componentOf` 与 `resistable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含五个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）及 `resistable`（本次施加的可抵抗资格）。没有来源、额外依赖、到期限制或可抵抗资格时，分别显式提供 null、空数组、INFINITE 和 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`，不暴露给调用者任意覆盖。
 
-私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
+私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, resistable, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
 
 `Effect<S, H>` 是基础实例；`StackEffect<S, H>` 继承它，增加 `stackCount` 和具体叠层定义。`S` 表达私有状态，`H extends Lifetime | null` 表达宿主要求，任意已登记且可用的 Lifetime 可作为宿主，`null` 表达无宿主。精确 Ref 保留具体私有状态、宿主和叠层实例类型；普通查询返回基础 `Effect`，通过 `hasStack` 按 `stackCount` 字段是否存在收窄叠层实例。
 
@@ -33,31 +35,45 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 `Definition.id` 是稳定的机制标识，不同机制不得共用 ID。同一机制的不同工厂产物或配置可以共用 ID，但必须遵守同一 State 和宿主类型契约。需要从异构 Effect 查询结果恢复具体类型时，由机制声明处提供基于其 ID 的类型守卫，调用者不自行以字符串和类型断言恢复私有 State。精确匹配某份 Definition 仍使用对象身份；机制 ID 不替代运行实例 Ref、数字 ID 或分组 ID。
 
-`Expiration` 不再携带叠层政策泛型。普通效果与 END 叠层允许全部时间形式；DECAY 只允许 DURATION／INFINITE，不能使用缺少重启预算的 DEADLINE。安装和 `setExpiration` 在实际输入边界依据叠层定义检查该约束。
+`Expiration` 不再携带叠层政策泛型。DECAY 叠层及 `resistable` 实例只允许 DURATION／INFINITE，不能使用绝对 DEADLINE。其他普通效果与 END 叠层允许全部时间形式。安装和 `setExpiration` 在实际输入边界检查约束。
 
 ### 存储与查询
 
-`BattleState.effects` 使用领域集合 `Effects`，内部以 Radix-32 为后端的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引仍使用原生 Map，按 `HostRef → readonly Ref<Effect>[]` 保存同宿主的登记顺序，包含 `null` 无宿主空间。索引只记录身份，不复制实例，也不是 Unit 的能力状态。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
+`BattleState.effects` 使用领域集合 `Effects`，内部以 Radix-32 为后端的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引使用原生 Map，按 HostRef 保存同宿主登记顺序及 `HostRules`（admission、enable、rate 三类独立贡献集合），包含 `null` 无宿主空间。索引只记录实例身份与宿主规则，不复制实例，也不是 Unit 的能力状态。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
 
 `all(battle)` 按登记顺序枚举，`forHost(battle, host)` 读取指定宿主的实例，`host = null` 读取无宿主实例。已知精确 Ref 时直接调用 `reference.get(battle)`；已知 Definition 时使用 `effects.get(battle, reference, definition)` 按 Definition 对象身份恢复对应的 `Effect<S, H>` 或 `StackEffect<S, H>`，不额外恢复任意 Self 子类型。重新生效或修改 state 沿用同一个 Ref。
 
-`Effects.add` 与 `remove` 同步维护实例和宿主成员关系，安装时登记并保留到最终注销（包含 INSTALLING／INACTIVE／ENDING）；成员清空时移除对应宿主项。`replace` 仅替换完整实例，复用不变的宿主索引。`forHost` 按索引顺序读取同一输入版本的 Store，保留惰性查询及历史版本隔离；不读取后来版本的实例。内容使用领域操作，不直接替换完整实例。
+`Effects.add` 与 `remove` 同步维护实例和宿主成员关系，安装时登记并保留到最终注销（包含 INSTALLING／INACTIVE／ENDING）；成员与规则同时清空才移除对应宿主项。`replace` 仅替换完整实例，复用不变的宿主索引。`forHost` 按索引顺序读取同一输入版本的 Store，保留惰性查询及历史版本隔离；不读取后来版本的实例。内容使用领域操作，不直接替换完整实例。
 
 ## 3. 生命周期约束
 
-安装要求存在的宿主及输入的依赖引用均通过 Lifetime 可用性检查。决定新建后由 Definition 初始化私有 state，发布 INSTALLING 实例并登记对宿主（如果有）与输入引用的依赖，再调用 onInstall。来源允许已经退场；确实需要随来源结束的内容另外绑定依赖。
+安装要求存在的宿主及输入的依赖引用均通过 Lifetime 可用性检查。独立施加的宿主准入发生在分组采样、合并及初始化之前；拒绝不分配 ID 或修改保留实例。决定新建后由 Definition 初始化私有 state，发布 INSTALLING 实例并登记对宿主（如果有）与输入引用的依赖，再调用 onInstall。来源允许已经退场；确实需要随来源结束的内容另外绑定依赖。
 
 Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，Burst 使用 Effect Ref。任一上游结束都会以 `CANCELLED` 请求 Effect 结束，Effect 保有自己的时间轴。INSTALLING／INACTIVE Effect 仍可作为可用依赖，开始结束的上游拒绝新绑定。资格与请求完成规则见 [Lifetime](lifetime.md)。
+
+### 组成与独立派生
+
+`composeEffect(definition, components)` 组合完整的父 Definition 与真实静态子 Definition 列表；普通定义没有 components 字段。禁止嵌套组合，组件仅允许无组或 DEFAULT，父项可使用全部既有组政策。声明的子项列表也是实际安装来源，`containsDefinition(definition, id)` 匹配自身机制 ID 或其子定义 ID，不从生效状态或运行时查询推导安装前身份。
+
+普通 `install` 实例的 `componentOf` 为 null。复合父执行 onInstall 后，仍处于 INSTALLING 且可用时按声明顺序安装每项组件，自动继承宿主、来源、绑定父 Lifetime，初始 INFINITE、enabled=true、resistable=false。组件不作为额外独立准入对象。`componentsOf(battle, parent)` 从宿主索引派生实际存续组件，不另存可变列表。组件依赖边是结构不变量，不得人为解绑。组件保留自身私有状态及正常回调；父未 ACTIVE 时组件无结构生效资格。零期限父可执行安装程序而不能短暂启用组件。普通独立派生仍使用 `install + scopes`，拥有独立的准入、期限及可抵抗资格；父与子之间不自动共享时间流速。
+
+父启停和结束协调其组件与相关 DEFAULT 组；组件自身 enabled 意图不被覆盖。组件独立结束不自动重建，重复合并父项不重装组件。回调过程中逐次重读实例；协调沿既有非原子契约，不提供任意依赖的固定点求解。
 
 ## 4. 生效状态与覆写
 
 INSTALLING 已登记但尚未运行生效／推进；ACTIVE 执行输出；INACTIVE 保留实例与私有进度但不执行业务；ENDING 不再正常参与，等待收尾移除。enabled 表达外部许可，与竞争决定的 lifecycle 不同。
 
-仅 DEFAULT 组拥有 priority。同宿主同完整 DEFAULT 组先在未结束实例中选最高优先级，平局取先安装者。`wins` 只判断竞争结果，不检查 enabled 或 Lifetime 可用性；实际启用操作同时检查这些条件及可选的纯只读 `Definition.canEnable(battle, self)`。该条件不改变外部 enabled 意图，也不参与 wins。禁用或条件不满足的最强者仍占组位置；它结束后才协调候补。UNIQUE、EXTEND、EXTEND_TIME 和 STACK 通过拒绝重复或合并来保留唯一实例，不参与生效竞争。重新生效调用 onEnable，不重跑 onInstall，也不默认重置状态或样本。
+仅 DEFAULT 组拥有 priority。同宿主同完整 DEFAULT 组先在未结束、具有结构资格的实例中选最高优先级，平局取先安装者。普通实例始终有结构资格；内部组件要求父项 ACTIVE 且可用。组件与其他独立实例及其他父项的组件参加既有全局竞争，不以 componentOf 隔离组。复合父与组件不得共享同一完整 DEFAULT 竞争域，以防父生效资格与子竞争结果形成反馈环；实际安装时校验组冲突。
+
+`wins` 判断竞争，不检查实例自身 enabled、局部生效条件或宿主 enable 规则；实际启用同时检查自身 Lifetime 可用性、结构资格、enabled、竞争、宿主 enable Restriction 与可选的纯只读 `Definition.canEnable(battle, self)`。具备结构资格但自身禁用或条件不满足的最强者仍占组位置。UNIQUE、EXTEND、EXTEND_TIME 和 STACK 通过拒绝重复或合并来保留唯一实例，不参与生效竞争。重新生效调用 onEnable，不重跑 onInstall，也不默认重置状态或样本。
 
 Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺序和本次业务资格各有自己的职责，不能互相替代。
 
-`reconcile(battle, host)` 在已登记且可用的宿主（或 null 无宿主空间）上固定声明了 canEnable 的 Effect Ref 候选，先协调仍 ACTIVE 的实例，再协调仍 INACTIVE 的实例；每项重读最新状态。状态提供者在自身启停回调已发布事实后显式调用此入口，嵌套协调沿用同一流程。新装实例自行通过生效条件，不加入旧候选。该操作不重跑安装、改变计时或设置 enabled，不提供隐式依赖图，也不是整宿主的原子输出切换；调用方须在相关事实改变时显式协调。
+`reconcile(battle, host)` 在已登记且可用的宿主（或 null 无宿主空间）上固定 Effect Ref 候选，先协调仍 ACTIVE 的实例，再协调仍 INACTIVE 的实例；每项重读最新状态。局部生效条件的状态提供者在自身启停回调已发布事实后显式调用此入口；增删宿主 enable 规则会自动协调。嵌套协调沿用同一流程。新装实例自行通过生效条件，不加入旧候选。该操作不重跑安装、改变计时或设置 enabled，不提供隐式依赖图，也不是整宿主的原子输出切换。
+
+### 宿主规则
+
+`setAdmissionRestriction`／`removeAdmissionRestriction`、`setEnableRestriction`／`removeEnableRestriction`、`setRateContribution`／`removeRateContribution` 以 HostRef、贡献 ID 登记或撤销。准入与生效复用 `Restriction<C>`；准入上下文包含 host、source、待施加 definition、resistable，生效上下文包含当前实例。`allowsAdmission` 是纯查询，特殊显式刷新／转换程序应在修改已有实例前检查目标准入。准入失败不自动清理已有实例，主动移除由具体效果决定；enable 不改变 enabled。RateRule 独立提供 `applies(battle,self)`、`factor(battle,self)`，只参与 DURATION 扣量，不触发启停协调。标准规则提供者通过自身启停登记撤销输出、按实际生命周期负责清理；通用引擎不解释具体异常身份。
 
 ### 重复施加与叠层
 
@@ -69,7 +85,7 @@ Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺
 | EXTEND | 保留实例，以本次完整持续时间补足剩余时间；无限输入可使其无限。 |
 | EXTEND_TIME | 保留实例，有限输入同时增加完整预算和剩余量；无限输入不参与加算。 |
 
-Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态及依赖。有限续时按当前时间形式写回，DURATION 保留速率，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
+Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策；实际合并要求新旧 resistable 一致。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态、组件及依赖。有限续时按当前时间形式写回，DURATION 保留本地 rate 贡献，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
 
 STACK 实际上限控制可积累层数，`stacks(self)` 返回受有效上限限制的业务层数，null 表示无上限。到期 END 结束整个实例；DECAY 尚有多层时减一并重置 `remaining = duration`，最后一层结束。无限期不会自然衰减。
 
@@ -99,7 +115,7 @@ Effect 引擎不解释 Card 或 Unit 的部署归属。需要跨部署保持来�
 
 onInstall 是新实例登记后的一次性程序，早于生效协调；onEnable／onDisable 对应输出启停；onTick 只在当前 ACTIVE 时执行；onStackChange 响应保留实例变层；onEnd 在依赖已清理且实例仍为 ENDING 时收尾。
 
-onInstall 返回后重读实例与时间：仍 INSTALLING 才先结算到期，然后转 INACTIVE 并协调生效。安装回调可以续期，也可结束自己或宿主；外层流程不能恢复已经结束的实例。零时长只执行安装和结束，不运行 onEnable／onTick／onDisable。
+onInstall 返回后重读实例与时间：复合父仍 INSTALLING 且可用时按声明安装组件；随后仍 INSTALLING 才先结算到期，然后转 INACTIVE 并协调生效。安装回调可以续期，也可结束自己或宿主；外层流程不能恢复已经结束的实例。零时长只执行安装和结束，不运行 onEnable／onTick／onDisable。
 
 启停先发布新 lifecycle 再运行回调。onDisable 的多个领域操作不是整体原子事务；需要随标记立即失效的事实必须在相应发布中建立。
 
@@ -107,11 +123,11 @@ onInstall 返回后重读实例与时间：仍 INSTALLING 才先结算到期，�
 
 具体声明见[公共入口](../../src/core/effect/index.ts)。`install(battle, host, definition, initial)` 的四个参数均必填；新建或合并成功返回所保留实例的 Ref，拒绝返回 null。回调结束该实例不撤销创建／合并事实。普通与叠层安装各有一个签名，返回 Ref 一律擦除私有状态类型，保留宿主类型及实际可证明的实例类型。具体私有类型由 `effects.get(battle, reference, definition)` 按原 Definition 身份恢复。
 
-setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停；reconcile 只重新求值既有的额外生效资格。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层的 DEADLINE。
+setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停；reconcile 重新求值实际生效资格。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层或 resistable 实例的 DEADLINE。不会修改本次施加的 resistable。
 
 ### 结束流程
 
-`remove` 按 Ref 请求终结 Effect，默认原因为 `EXPLICIT`。Prepare 先发布 `ENDING`，按开始结束时的生命周期决定是否调用 `onDisable` 撤销原有输出；仅 DEFAULT 组需要再协调候补。依赖者完整 Finalize 后，调用当前实例的 `onEnd`，再移除实例。宿主 `ENDING` 时不启用候补。
+`remove` 按 Ref 请求终结 Effect，默认原因为 `EXPLICIT`。Prepare 先发布 `ENDING`，按开始结束时的生命周期决定是否调用 `onDisable` 撤销原有输出；协调组件及相关 DEFAULT 候补。依赖者完整 Finalize 后，调用当前实例的 `onEnd`，再移除实例。宿主 `ENDING` 时不启用候补。
 
 onEnd 请求 Unit 离场会先标记 ENDING，宿主等到整个 Effect Finalize 返回才注销。普通 onTick 的后继按业务资格接续最新状态。 [请求、首次原因与嵌套结束](lifetime.md#请求与-prepare)
 
@@ -119,15 +135,15 @@ onEnd 请求 Unit 离场会先标记 ENDING，宿主等到整个 Effect Finalize
 
 Runtime 每 Tick 在 Schedule／Unit tick 后、Elemental／Skill 前调用一次 Effect.advance，按全场登记顺序固定本次身份候选，包含所有宿主及无宿主程序；新装实例不加入已经固定的候选。
 
-Expiration 有三种形式：DURATION 保存完整重启预算 duration、当前 remaining 与自动扣量 rate；DEADLINE 保存绝对 Tick；INFINITE 不自动到期。remaining 可大于 duration，刷新当前余量不自动改重启预算。
+Expiration 有三种形式：DURATION 保存完整重启预算 duration、当前 remaining 与本地 rate 贡献集合（`readonly Contribution<number>[]`）；DEADLINE 保存绝对 Tick；INFINITE 不自动到期。duration 与 remaining 始终是未折算的时间预算，remaining 可大于 duration，刷新当前余量不自动改重启预算。rate 元素表示乘算因子，空集合的乘积为每 Tick 1，零因子暂停自动扣时。
 
-ACTIVE／INACTIVE 先自动扣减并发布时间，再仅对 ACTIVE 调用 onTick；第三参数保存本次推进前的时间样本。随后重读实例和时间，按普通／STACK 政策到期。自动扣到零仍执行最后一次业务，回调续期或转换时间形式以最新结果为准。
+ACTIVE／INACTIVE 先自动扣减并发布时间，再仅对 ACTIVE 调用 onTick；第三参数保存本次推进前的时间样本。扣量为本地有效贡献乘积与宿主有效 rate 贡献乘积之积，两套集合分别解析既有竞争规则，宿主贡献先以 `applies` 筛选再竞争，仅求值有效规则的 `factor`。没有剩余预算或本地有效零因子时不求值宿主倍率；空贡献走快速路径。有效因子及最终扣量有限非负，零因子压制其他乘算因子；不存储有效倍率缓存。随后重读实例和时间，按普通／STACK 政策到期。自动扣到零仍执行最后一次自身业务，回调续期或转换时间形式以最新结果为准。
 
-rate=0 不自动扣时，但 ACTIVE 仍运行 onTick；DEADLINE／INFINITE 的 ACTIVE 实例也照常执行业务。INACTIVE 不补发暂停期间的输出。周期相位归具体 Definition，不为所有 Effect 建立通用周期器或 Aura 阶段。
+有效零倍率不自动扣时，但 ACTIVE 仍运行 onTick；DEADLINE／INFINITE 的 ACTIVE 实例也照常执行业务且不求值 rate。INACTIVE 不补发暂停期间的输出。周期相位归具体 Definition，宿主 rate 规则仅修正期限推进，不缩放世界帧、内部周期或 onTick 次数。依赖结束可能取消尚未轮到的子实例本轮回调；不新增特殊 Tick 排序或共享时钟。
 
 ### 必要回归场景
 
-安装中续期／结束、零时长不短暂生效、五种重应用、STACK 实际／有效层数与衰减、DECAY 到期形式的入口约束、停用扣时、rate=0、末次业务与回调续期集中由[语义验收](verification.md)保障。具体效果只验证自身新增的玩法结果。
+安装中续期／结束、零时长不短暂生效、五种重应用、STACK 实际／有效层数与衰减、期限形式的入口约束、宿主动态倍率、停用扣时、零倍率、末次业务与回调续期集中由[语义验收](verification.md)保障。具体效果只验证自身新增的玩法结果。
 
 ## 7. Capability 的接入
 
@@ -165,13 +181,15 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 异常免疫／组合免疫影响状态的有效性。已核实的反制可以拒绝含对应异常的整份 Buff，并结束已有的匹配实例。抵抗改变适用效果的时间。技能强启具有自己的许可与清理业务，位移、传送和失衡许可由相应空间操作处理。
 
-复合效果可由父 Effect 管理持续时间和重应用，子 Effect 各自执行标准眩晕、降攻等行为。已用现有接口验证，单独停用或恢复标准 `stun` 时降攻持续生效，父项到期会通过依赖关系清理两个子项。需要跟随父项启停时，由组合的启停回调显式控制子项。要求拒绝整份效果的反制在调用 `install` 前判断，提前解除整份效果时结束父项。
+复合效果由父 Effect 管理持续时间和重应用，组件执行各自完整 Definition。单个异常免疫匹配实际机制 ID，停用对应输出；普通异常 Anti 匹配整份独立 Definition 的自身或静态组件，拒绝安装或结束该整份实例。不会拆掉内部组件，独立派生实例仍有自身施加身份。具体规则不在通用 Effect 层使用原生异常枚举或标签。
 
-标准沉默免疫和缴械的无敌例外已由生效条件与协调表达；其他异常的免疫、反制、抵抗仍按实际需求接入。父子组合使用现有 Effect 接口。
+标准沉默免疫和缴械的无敌例外继续由原有生效条件与协调表达。[immunity](../../src/core/effects/immunity.ts) 提供眩晕、浮空的 Immune，以及眩晕、寒冷、冻结、浮空的 Anti。寒冷／冻结的普通免疫存在敌我属性与升格差异，暂缓对应标准 Provider。Immune 仅登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 是仅安装时清除对应独立效果的即时效果，不要求进入 ACTIVE。`resistableAnti` 持续拒绝新的可抵抗施加；其原生旧效果清除路径尚未闭合，本项目不默认执行清除。对应依据见[异常与反制](../research/cases/19-effect-selection-and-immunity.md)；其余异常的详细策略按实际内容接入。
+
+[resistance](../../src/core/effects/resistance.ts) 提供 `resistance(ratio)` 普通状态抵抗，ratio 为 [0,1] 原始比例，DEFAULT 同组取最高值。有效提供者登记宿主 rate 贡献，对可抵抗的独立 DURATION 乘 `1 / max(0.001, 1-ratio)`，包括已附着的 INACTIVE 效果。撤销提供者后立即按当前贡献计算下次扣量，原始 duration／remaining 不重算。同一原生复合 Buff 只由独立父项的 resistable 决定是否适用。INFINITE 可带 `resistable:true`，对期限无作用但仍属于强制状态抵抗的拒装对象。周期、麻痹专属掉层计时、独立异常抗性的乘区待实际机制补核与接入；不将所有异常或有限时长默认视为可抵抗。
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)：control、sleep、levitate、induced-movement、protection、visibility、liftoff、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 Elemental 拥有 EP 与当前 Burst 引用；标准元素 Effect 通过 `burst.create` 装配根 Definition，实现伤害、控制、修正和周期业务，登记、恢复与结束由 [Elemental](elemental.md) 统一保障。
 
@@ -179,13 +197,13 @@ Elemental 拥有 EP 与当前 Burst 引用；标准元素 Effect 通过 `burst.c
 
 当前标准元素库实现五型十套效果。狂躁使用具体 Effect 的私有 State、Action／Skill Hook 与独立周期；根与子程序的计时及清理关系见 [Elemental](elemental.md#狂躁的行动与时间累加)，不改变通用 Effect 到期协议。凋亡的静默使用独立的 blockSkillActivation，而不是 SILENCED 沉默。
 
-stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限制并取消当前 Action；停用只撤销自身登记。Facing 强制转向只绕过转向限制，不恢复其他能力。
+stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限制并取消当前 Action；停用只撤销自身登记，中断中重读当前实例及宿主生效资格。Facing 强制转向只绕过转向限制，不恢复其他能力。标准可抵抗的独立眩晕施加使用 DURATION 与 resistable=true；内部组件及其他明确不可抵抗的原生变体不复制 Definition。
 
 bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的每个实例独立计时，以同组速度 Contribution 提供 0.2 的最终乘区；同组只有一个有效贡献，与其他速度修正正常结算。
 
 cold 与 frozen 通过显式 `ColdMode` 按类别保持独立的实例身份。寒冷通过共享攻速 Contribution 降低 30 攻速；冻结使用独立 Restriction 定义登记与 stun 相同范围的限制并中断 Action。敌方含 Vitality 的宿主另获同组法抗 -15 的固定加值。
 
-`applyCold(battle, target, source, durationTicks, mode)` 负责有限期限的状态转换。只查 ACTIVE 实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有余量与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。以上为当前的项目控制规则，寒冷／冻结的免疫、反制、抵抗尚未接入。
+`applyCold(battle, target, source, durationTicks, mode)` 负责标准可抵抗 DURATION 的状态转换。只查 ACTIVE 的独立施加实例，零时长及已离场宿主不处理。PAIR 模式消耗同类别的现有寒冷并产生冻结，时长取已有原始余量（保留小数）与本次时长较大值；冻结期间新的寒冷仍参与独立配对。REFRESH 模式将同类别的现有寒冷转换为本次时长的冻结，已有同类别冻结时则补足剩余时长。转换及直接刷新先检查新施加对象的 admission；拒绝不修改旧状态，真正安装再次检查最新资格。模式由调用方显式提供，来源 Ref 记录历史归属。冻结限制及同组属性贡献在多个实例重叠期间持续生效，停用或结束只撤销自身登记。
 
 control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
@@ -195,9 +213,9 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 [sleep](../../src/core/effects/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 按有效标准无敌或沉睡 Definition 身份查询，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 
-[levitate](../../src/core/effects/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 要求 ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及重复施加，按本次有效重量大于 3 将期限减半（保留小数 Tick）。独立 levitate Definition 供效果身份及相应行为使用，标准施加应走上述入口。有效期间 Layer 为 AIR，但 Locomotion.mode 不变；解除当前阻挡及插值、阻止两端新关系、停止自主移动和普通行动启动、中断已有 Action、终止 Unbalance 及其依赖牵引、拒绝新施力。恢复 GROUND 并撤销自身限制，保留其他来源。身份切换结算先释放原关系，重入后继续使用实际有效状态，不再次解除回调建立的合法新关系。地缚、特殊主动切层的冲突及异常免疫仍按实际内容另行接入。见[普通浮空补核](../research/cases/15-locomotion-native-semantics.md#2026-12-04-补核普通浮空与起飞的边界)。
+[levitate](../../src/core/effects/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 要求 ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及重复施加，按本次有效重量大于 3 将期限减半（保留小数 Tick）。独立 levitate Definition 供效果身份及相应行为使用，标准施加应走上述入口。有效期间 Layer 为 AIR，但 Locomotion.mode 不变；解除当前阻挡及插值、阻止两端新关系、停止自主移动和普通行动启动、中断已有 Action、终止 Unbalance 及其依赖牵引、拒绝新施力。恢复 GROUND 并撤销自身限制，保留其他来源。身份切换结算先释放原关系，重入后继续使用实际有效状态，不再次解除回调建立的合法新关系。浮空免疫及 Anti 使用标准机制匹配；地缚、特殊主动切层的冲突仍按实际内容另行接入。见[普通浮空补核](../research/cases/15-locomotion-native-semantics.md#2026-12-04-补核普通浮空与起飞的边界)。
 
-[induced-movement](../../src/core/effects/induced-movement.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖、期限、免疫和抵抗由相应内容或后续契约决定。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
+[induced-movement](../../src/core/effects/induced-movement.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
 `silence` 阻止普通干员 Skill 发动、按 SILENCEABLE 限制 Action 启动，按独立的 INTERRUPT_ON_SILENCE 标记中断已有执行。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`silenceable(definition)` 保留既有生效条件，增加不处于沉默的条件；应在 Content 构造时包装一次，在输出启停回调中管理实际贡献和子项。沉默存续期间被抑制的实例保持身份、私有状态和时间，周期暂停，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 

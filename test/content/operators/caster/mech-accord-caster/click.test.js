@@ -69,6 +69,7 @@ test("Click's released drone keeps attacking outside range while its caster is s
     state = install(state, source.ref, stun, {
         source: null,
         scopes: [],
+        resistable: true,
         enabled: true,
         expiration: { type: "INFINITE" },
     }).state;
@@ -76,6 +77,9 @@ test("Click's released drone keeps attacking outside range while its caster is s
     state = until(state, (s) => first.ref.get(s).vitality.health.hp < hp);
     assert.equal(drone.ref.get(state).state.target, first.ref);
     state = until(state, (s) => forHost(s, first.ref).some((e) => e.definition === stun), 300);
+    const stunned = forHost(state, first.ref).find((effect) => effect.definition === stun);
+    assert.equal(stunned.resistable, true);
+    assert.equal(stunned.expiration.type, "DURATION");
     state = skills.finish(state, active.value);
     assert.deepEqual(source.ref.get(state).range.tiles, parameters.range);
     assert.equal(drone.ref.get(state), undefined);
@@ -116,6 +120,7 @@ test("releasing a previous projectile can end the activation before a replacemen
         {
             source: null,
             scopes: [drone.ref],
+            resistable: false,
             enabled: true,
             expiration: { type: "INFINITE" },
         },

@@ -63,7 +63,9 @@ test("Specter S2 keeps HP above zero across repeated lethal damage/LOSS, then st
     near(host.get(state).vitality.health.hp, 1 + hp * 0.02 / 30);
     state = skills.advance({ ...state, tick: p.skill.durationTicks }, host);
     near(resolveAttack(state, host.get(state)), p.attributes.attack);
-    assert.ok(effects.forHost(state, host).some(effect => effect.definition === stun));
+    const stunned = effects.forHost(state, host).find(effect => effect.definition === stun);
+    assert.equal(stunned.resistable, true);
+    assert.deepEqual(stunned.expiration, { type: "DURATION", duration: p.skill.stunTicks, remaining: p.skill.stunTicks, rate: [] });
     state = hit("DAMAGE");
     assert.equal(host.get(state), undefined);
 });

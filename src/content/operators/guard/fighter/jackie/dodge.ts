@@ -62,6 +62,7 @@ export function createHooks(
                       install(state, host, speed, {
                           source: host,
                           scopes: [],
+                          resistable: false,
                           expiration: { type: "DEADLINE", tick: state.tick + talent.durationTicks },
                           enabled: true,
                       }).state;

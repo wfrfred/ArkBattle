@@ -59,6 +59,7 @@ export function applyEffects(parameters: Parameters) {
         const options = {
             source,
             scopes: [],
+            resistable: false,
             expiration: { type: "DEADLINE" as const, tick: state.tick + skill.debuffTicks },
             enabled: true,
         };

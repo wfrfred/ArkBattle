@@ -7,6 +7,7 @@ import type { Ref } from "../common/ref.js";
 
 import type { Definition, StackDefinition } from "../effect/definition.js";
 import {
+    allowsAdmission,
     forHost,
     install,
     reconcile,
@@ -36,7 +37,11 @@ import { compose, optional } from "../unit/change.js";
 import type { Unit } from "../unit/unit.js";
 import * as units from "../unit/query.js";
 import { isInvincible } from "./protection.js";
-import { controlRestrictions, interruptActions } from "./control/restrictions.js";
+import {
+    controlRestrictions,
+    interruptActions,
+    interruptForEffect,
+} from "./control/restrictions.js";
 
 export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -83,7 +88,7 @@ export const stun: Definition<object, Unit> = {
         const id = `@effect/${self.id}/stun`;
         state = updateUnit(state, self.ref.host, controlRestrictions(id, true, stunRestriction));
 
-        return interruptActions(state, self.ref.host);
+        return interruptForEffect(state, self);
     },
     onDisable(state, self) {
         const id = `@effect/${self.id}/stun`;
@@ -270,7 +275,7 @@ function createFrozen(id: string): Definition<object, Unit> {
                 ),
             );
 
-            return interruptActions(state, self.ref.host);
+            return interruptForEffect(state, self);
         },
         onDisable(state, self) {
             const key = `@effect/${self.id}/frozen`;
@@ -310,10 +315,18 @@ export function applyCold(
         return battle;
     }
 
-    const active = forHost(battle, target).filter((effect) => effect.lifecycle === "ACTIVE");
+    const active = forHost(battle, target).filter(
+        (effect) => effect.lifecycle === "ACTIVE" && effect.componentOf === null,
+    );
+    const admission = (definition: Definition<object, Unit>) =>
+        allowsAdmission(battle, { host: target, source, definition, resistable: true });
     if (mode === "REFRESH") {
         const retained = active.find((effect) => effect.definition === frozen.REFRESH);
         if (retained !== undefined) {
+            if (!admission(frozen.REFRESH)) {
+                return battle;
+            }
+
             return setExpiration(
                 battle,
                 effectRef(retained),
@@ -323,6 +336,11 @@ export function applyCold(
     }
 
     const previous = active.find((effect) => effect.definition === cold[mode]);
+    const definition = previous === undefined ? cold[mode] : frozen[mode];
+    if (previous !== undefined && !admission(definition)) {
+        return battle;
+    }
+
     const duration =
         previous !== undefined && mode === "PAIR"
             ? Math.max(durationTicks, remainingTime(previous.expiration, battle.tick))
@@ -330,15 +348,16 @@ export function applyCold(
     const expiration: Expiration =
         duration === Infinity
             ? { type: "INFINITE" }
-            : { type: "DEADLINE", tick: battle.tick + Math.ceil(duration) };
+            : { type: "DURATION", duration, remaining: duration, rate: [] };
     if (previous !== undefined) {
         battle = remove(battle, effectRef(previous), "CONVERTED");
     }
 
-    return install(battle, target, previous === undefined ? cold[mode] : frozen[mode], {
+    return install(battle, target, definition, {
         source,
         scopes: [],
         expiration,
+        resistable: true,
         enabled: true,
     }).state;
 }

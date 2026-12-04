@@ -119,7 +119,13 @@ export function commitDamage(
             {
                 source: request.source,
                 scopes: [],
-                expiration: { type: "DURATION", duration, remaining: duration, rate: 0 },
+                resistable: false,
+                expiration: {
+                    type: "DURATION",
+                    duration,
+                    remaining: duration,
+                    rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
+                },
                 enabled: true,
             },
         );

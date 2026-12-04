@@ -32,6 +32,7 @@ function impact(
             source: host.get(battle) === undefined ? null : host,
             scopes: [],
             enabled: true,
+            resistable: false,
             expiration: { type: "DEADLINE", tick: battle.tick + hit.slowTicks },
         }).state;
     }

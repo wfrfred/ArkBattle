@@ -172,7 +172,7 @@ test("Greythroat's interrupted S1 attack loses the second shot but its first pro
     }
     assert.equal(projectiles.all(state).filter(p => p.definition.id === "projectile_swllow").toArray().length, 1);
     assert.notEqual(host.ref.get(state).skill.activation, null);
-    state = install(state, host.ref, stun, { source: null, scopes: [], enabled: true, expiration: { type: "DEADLINE", tick: state.tick + 60 } }).state;
+    state = install(state, host.ref, stun, { source: null, scopes: [], resistable: true, enabled: true, expiration: { type: "DURATION", duration: 60, remaining: 60, rate: [] } }).state;
     assert.equal(host.ref.get(state).skill.activation, null);
     assert.equal(host.ref.get(state).action.actions.get("normal-attack").execution, null);
     assert.equal(host.ref.get(state).action.actions.get("normal-attack").state.inSession, false);

@@ -32,6 +32,7 @@ export function create({ id, cost, durationTicks, sp, attackBonus }: SkillParame
                 install(state, host, effect, {
                     source: host,
                     scopes: [activationRef(self)],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

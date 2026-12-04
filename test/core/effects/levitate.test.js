@@ -17,6 +17,7 @@ import { pull, shiftable, unbalance } from "../../../dist/core/unit/capability/s
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { applyLevitate, levitate } from "../../../dist/core/effects/levitate.js";
 import { stun } from "../../../dist/core/effects/control.js";
+import { levitateImmunity } from "../../../dist/core/effects/immunity.js";
 
 function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions = false } = {}) {
     const action = {
@@ -249,4 +250,21 @@ test("levitate stops cancelling subsequent actions when the first cancellation d
     assert.equal(second.value.get(next)?.lifecycle, "ACTIVE");
     assert.equal(active(next, host).lifecycle, "INACTIVE");
     assert.equal(host.get(next).layer.type, "GROUND");
+});
+
+test("levitate immunity suppresses lift while preserving its remaining lifetime", () => {
+    const { state, host, ground } = setup();
+    const lifted = applyLevitate(state, host, ground, 5);
+    const reference = effects.ref(active(lifted, host));
+    const immune = effects.install(lifted, host, levitateImmunity, effectInitial);
+    assert.equal(reference.get(immune.state).lifecycle, "INACTIVE");
+    assert.equal(hostLayer(immune.state, host), "GROUND");
+    const elapsed = advance(immune.state, 2);
+    assert.equal(reference.get(elapsed).expiration.remaining, 3);
+    const resumed = effects.remove(elapsed, immune.value);
+    assert.equal(reference.get(resumed).lifecycle, "ACTIVE");
+    assert.equal(hostLayer(resumed, host), "AIR");
+    const expired = advance(resumed, 3);
+    assert.equal(reference.get(expired), undefined);
+    assert.equal(hostLayer(expired, host), "GROUND");
 });

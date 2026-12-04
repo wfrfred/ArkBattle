@@ -59,7 +59,12 @@ export function create(parameters: Parameters) {
     const control =
         talent === null
             ? null
-            : { effect: bind, durationTicks: talent.durationTicks, chance: talent.chance };
+            : {
+                  effect: bind,
+                  resistable: false,
+                  durationTicks: talent.durationTicks,
+                  chance: talent.chance,
+              };
     const skill = parameters.skill;
     const normal = { launch: normalBolt, multiplier: 1, control };
     const active = {

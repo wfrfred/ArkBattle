@@ -124,6 +124,7 @@ export function spores(skill: Skill) {
                         source,
                         scopes: [identity],
                         enabled: true,
+                        resistable: false,
                         expiration: { type: "INFINITE" },
                     });
                     battle = applied.state;

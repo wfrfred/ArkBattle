@@ -43,6 +43,7 @@ function shieldController(
             const installed = install(battle, self.ref.host, definition, {
                 source: self.ref.host,
                 scopes: [ref(self)],
+                resistable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
             });
@@ -139,6 +140,7 @@ export function createHooks(skill: Parameters["skill"]) {
                 state: install(battle, host, shield, {
                     source: host,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

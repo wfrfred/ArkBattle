@@ -31,6 +31,7 @@ export function createSkill(
                   install(battle, host, aura, {
                       source: host,
                       scopes: [ref(activation)],
+                      resistable: false,
                       expiration: { type: "INFINITE" },
                       enabled: true,
                   }).state;

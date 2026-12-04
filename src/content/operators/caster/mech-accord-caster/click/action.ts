@@ -110,7 +110,12 @@ function paired(parameters: Parameters, enhanced: boolean) {
     };
 }
 function synchronized(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "S2" }>) {
-    const control = { effect: stun, chance: skill.stunChance, durationTicks: skill.stunTicks };
+    const control = {
+        effect: stun,
+        resistable: true,
+        chance: skill.stunChance,
+        durationTicks: skill.stunTicks,
+    };
     const remote = remoteDrone(parameters, control);
     const fire = paired(parameters, false);
 

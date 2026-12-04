@@ -146,6 +146,7 @@ function gardener(talent: NonNullable<Parameters["gardener"]>): Definition<objec
                     source: self.ref.host,
                     scopes: [ref(self)],
                     enabled: true,
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                 }).state;
             }
@@ -266,6 +267,7 @@ export function hooks(parameters: Parameters) {
                     source,
                     scopes: [],
                     enabled: true,
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                 }).state,
         );
@@ -280,6 +282,7 @@ export function hooks(parameters: Parameters) {
                       source,
                       scopes: [],
                       enabled: true,
+                      resistable: false,
                       expiration: { type: "INFINITE" },
                   }).state
                 : battle;

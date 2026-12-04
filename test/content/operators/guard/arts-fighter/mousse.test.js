@@ -66,7 +66,7 @@ test("Mousse's double strike releases twice, with two ordinary SP gains or one c
 test("silence prevents scratch from consuming SP and applying its debuff", () => {
     const {host, enemy, state: initial} = setup();
     let state = skills.modify(initial, host, 4, false).state;
-    state = effects.install(state, host, silence, {source: null, scopes: [], expiration: {type: "INFINITE"}, enabled: true}).state;
+    state = effects.install(state, host, silence, {source: null, scopes: [], resistable: false, expiration: {type: "INFINITE"}, enabled: true}).state;
     state = through(advanceActions(state), 30);
     assert.equal(host.get(state).skill.sp.value, 4);
     assert.equal(resolveAttack(state, enemy.get(state)), 10);

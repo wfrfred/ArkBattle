@@ -21,7 +21,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
             minScale: 0.1,
             maxScale: 1,
         },
-        () => ({ type: "DURATION", duration: p.slowTicks, remaining: p.slowTicks, rate: 1 }),
+        () => ({ type: "DURATION", duration: p.slowTicks, remaining: p.slowTicks, rate: [] }),
     );
 
     return {

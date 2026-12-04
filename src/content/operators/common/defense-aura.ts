@@ -76,6 +76,7 @@ export function defenseAura(
             const result = install(battle, candidate, child, {
                 source: self.ref.host,
                 scopes: [identity],
+                resistable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
             });

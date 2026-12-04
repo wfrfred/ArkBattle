@@ -12,6 +12,7 @@ export function hooks(): Hooks {
                 state: install(battle, ref(self), healFree, {
                     source: null,
                     scopes: [],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

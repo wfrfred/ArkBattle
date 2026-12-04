@@ -204,6 +204,7 @@ export function aura(parameters: MachineParameters): effects.Definition<AuraStat
         const initial = {
             source: self.ref.host,
             scopes: [reference],
+            resistable: false,
             expiration: { type: "INFINITE" } as const,
             enabled: true,
         };
@@ -269,6 +270,7 @@ export function hooks(
             const initial = {
                 source,
                 scopes: [source],
+                resistable: false,
                 expiration: { type: "INFINITE" } as const,
                 enabled: true,
             };
@@ -280,7 +282,7 @@ export function hooks(
                     type: "DURATION",
                     duration: parameters.durationTicks,
                     remaining: parameters.durationTicks,
-                    rate: 1,
+                    rate: [],
                 },
             }).state;
 

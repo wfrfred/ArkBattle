@@ -118,6 +118,7 @@ export function create(s: Parameters["skill"]) {
                       source: host,
                       scopes: [ref(active)],
                       enabled: true,
+                      resistable: false,
                       expiration: { type: "INFINITE" },
                   }).state;
     const cost = s.type === "S1" ? 0 : s.cost;
@@ -149,6 +150,7 @@ export function create(s: Parameters["skill"]) {
                         source: host,
                         scopes: [],
                         enabled: true,
+                        resistable: false,
                         expiration: { type: "INFINITE" },
                     });
                     battle = started.state;

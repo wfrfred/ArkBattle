@@ -43,7 +43,9 @@ test("Indigo's stored energy survives an interrupted windup and S1 releases all 
             1e-7,
     );
     // Seed 1's draws include successful and failed rolls across the five projectiles.
-    assert.ok(forHost(state, victim.ref).some((e) => e.definition === bind));
+    const bound = forHost(state, victim.ref).find((e) => e.definition === bind);
+    assert.equal(bound.resistable, false);
+    assert.equal(bound.expiration.type, "DEADLINE");
     state = skills.finish(state, active.value);
     assert.deepEqual(source.ref.get(state).range.tiles, p.range);
     assert.throws(
@@ -64,6 +66,7 @@ test("Labyrinth damages another source's bound targets on their own 0.5s timers,
     let state = install(free.state, held.ref, bind, {
         source: null,
         scopes: [],
+        resistable: false,
         expiration: { type: "INFINITE" },
         enabled: true,
     }).state;
@@ -98,6 +101,7 @@ test("elite zero Indigo stores three charges and can still shoot a bound enemy b
     const state = install(victim.state, victim.ref, bind, {
         source: null,
         scopes: [],
+        resistable: false,
         enabled: true,
         expiration: { type: "INFINITE" },
     }).state;
@@ -112,6 +116,7 @@ test("Labyrinth reads the actual current attack range independently of ordinary 
     let state = install(target.state, target.ref, bind, {
         source: null,
         scopes: [],
+        resistable: false,
         expiration: { type: "INFINITE" },
         enabled: true,
     }).state;

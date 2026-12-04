@@ -84,7 +84,7 @@ export function create(p: Parameters) {
                     type: "DURATION",
                     duration: p.slowTicks,
                     remaining: p.slowTicks,
-                    rate: 1,
+                    rate: [],
                 });
             }
         }

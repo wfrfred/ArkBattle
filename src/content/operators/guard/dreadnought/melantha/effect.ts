@@ -44,6 +44,7 @@ export function talent(amount: number | null) {
                 ? install(battle, ref(self), effect, {
                       source: null,
                       scopes: [],
+                      resistable: false,
                       expiration: { type: "INFINITE" },
                       enabled: true,
                   }).state

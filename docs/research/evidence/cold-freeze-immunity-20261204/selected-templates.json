@@ -1,0 +1,689 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-04",
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "bytes": 2255782,
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    },
+    "script": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/cold-freeze-immunity-20261204/extract.py",
+      "bytes": 3648,
+      "sha256": "fa51f43ea196587cd1ffac03c708446c5e350df61644a3ecb9c7bfdd897935b5"
+    },
+    "treeReader": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/attack-addon-order-20261102/content/decode_content.py",
+      "bytes": 8161,
+      "sha256": "d17abeee072576a29ca060884dcc0dd770fe0f8194ca7eed7b5c13b99b41e14e"
+    },
+    "tools": [
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/assets.py",
+        "bytes": 3399,
+        "sha256": "c458702aa0e014a093c548db9100709ac6338f74cee11aceb45c661003de4a09"
+      },
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/unity_assets.py",
+        "bytes": 3542,
+        "sha256": "cece612435569ab6162594a9b42cbdbdab420579719f099a3b705ab4adaf7e25"
+      }
+    ],
+    "scope": "Static installed Holder; no runtime or XLua verification."
+  },
+  "result": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "sha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+    "templates": [
+      {
+        "templateKey": "immune_common",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 733,
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [
+                      "STUNNED",
+                      "FROZEN",
+                      "SILENCED",
+                      "LEVITATE"
+                    ],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [
+                      "SLEEPING"
+                    ],
+                    "attributeModifiers": []
+                  },
+                  "buffKey": "immune_common[derived]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "empty",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "INFINITY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_useSpecialBuffSource": false,
+                "_specialBuffSource": "BUFF_SOURCE",
+                "_isDerivedBuff": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_inherateSourceProjectileFromParentBuff": false,
+                "_hookEffectKeyFromSourceProjectile": false,
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+              }
+            ]
+          },
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_buffKey": "immune_common[derived]",
+                "_loadFromBlackboard": false,
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_alsoClearNullSource": false,
+                "_finishHostBuff": false,
+                "_excludeThisBuff": false,
+                "_decCntKey": null,
+                "_decCnt": 1,
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "templateKey": "e2c_cold",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 978,
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_targetType": "BUFF_OWNER",
+                "_buffKeys": [
+                  "e2c_cold",
+                  "e2c_freeze"
+                ],
+                "isAND": false,
+                "_loadFromBlackboard": false,
+                "_checkBuffSource": false,
+                "_buffSourceType": "BUFF_SOURCE",
+                "_checkSourceHost": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+              },
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "FROZEN",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": true,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalImmune"
+                },
+                "_succeedNodes": [
+                  {
+                    "_buffKey": "e2c_freeze",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": false,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  },
+                  {
+                    "_buffKey": "e2c_cold",
+                    "_loadFromBlackboard": false,
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "_targetType": "BUFF_OWNER",
+                    "_checkBuffSource": false,
+                    "_sourceType": "BUFF_SOURCE",
+                    "_alsoClearNullSource": false,
+                    "_finishHostBuff": false,
+                    "_excludeThisBuff": false,
+                    "_decCntKey": null,
+                    "_decCnt": 1,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+                  }
+                ],
+                "_failNodes": null,
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "templateKey": "c2e_cold",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 979,
+        "events": [
+          {
+            "event": 24,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CheckTriggerable"
+              },
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "COLD",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": null,
+                "_failNodes": [
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+              },
+              {
+                "_conditionNode": {
+                  "_derviedBuffKey": "c2e_freeze[holder]",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                },
+                "_succeedNodes": [
+                  {
+                    "_abnormalFlag": "FROZEN",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                  },
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_abnormalFlag": "COLD",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                  },
+                  {
+                    "_derviedBuffKey": "c2e_cold[debuff]",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_excludeThisBuff": true,
+                "_buffKeys": [
+                  "c2e_cold"
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+CheckTriggerableBuffsByKeys"
+              },
+              {
+                "_force": false,
+                "_triggerDerivedBuffs": false,
+                "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_excludeThisBuff": true,
+                "_excludeInTriggerAll": false,
+                "_buffKeys": [
+                  "c2e_cold"
+                ],
+                "_forceTrigger": false,
+                "_triggerAllBuffs": false,
+                "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+              }
+            ]
+          },
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_buffKey": "c2e_freeze[holder]",
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": true,
+                "_loadFromBlackboard": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_failIfNotAdded": false,
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+              },
+              {
+                "_abnormalFlag": "FROZEN",
+                "_targetType": "BUFF_OWNER",
+                "_isUnset": false,
+                "_abnormalFlagKey": "",
+                "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+              },
+              {
+                "_buffKey": "c2e_cold[debuff]",
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+              }
+            ]
+          },
+          {
+            "event": 30,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "COLD",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": null,
+                "_failNodes": [
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+              },
+              {
+                "_conditionNode": {
+                  "_derviedBuffKey": "c2e_freeze[holder]",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                },
+                "_succeedNodes": [
+                  {
+                    "_abnormalFlag": "FROZEN",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                  },
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_abnormalFlag": "COLD",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                  },
+                  {
+                    "_derviedBuffKey": "c2e_cold[debuff]",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          },
+          {
+            "event": 32,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CheckTriggerable"
+              },
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "COLD",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": null,
+                "_failNodes": [
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+              },
+              {
+                "_conditionNode": {
+                  "_derviedBuffKey": "c2e_freeze[holder]",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                },
+                "_succeedNodes": [
+                  {
+                    "_abnormalFlag": "FROZEN",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                  },
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_abnormalFlag": "COLD",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                  },
+                  {
+                    "_derviedBuffKey": "c2e_cold[debuff]",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_cold[debuff]",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_excludeThisBuff": true,
+                "_buffKeys": [
+                  "c2e_cold"
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+CheckTriggerableBuffsByKeys"
+              },
+              {
+                "_force": false,
+                "_triggerDerivedBuffs": false,
+                "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_excludeThisBuff": true,
+                "_excludeInTriggerAll": false,
+                "_buffKeys": [
+                  "c2e_cold"
+                ],
+                "_forceTrigger": false,
+                "_triggerAllBuffs": false,
+                "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "templateKey": "c2e_freeze[holder]",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 980,
+        "events": [
+          {
+            "event": 30,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "FROZEN",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": [
+                  {
+                    "_derviedBuffKey": null,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_freeze",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          },
+          {
+            "event": 24,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "FROZEN",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": [
+                  {
+                    "_derviedBuffKey": null,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_freeze",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "templateKey": "c2e_freeze[double_cold]",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 981,
+        "events": [
+          {
+            "event": 30,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "FROZEN",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": [
+                  {
+                    "_derviedBuffKey": null,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_freeze",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          },
+          {
+            "event": 24,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_abnormalFlag": "FROZEN",
+                  "_targetType": "BUFF_OWNER",
+                  "_isUnset": false,
+                  "_abnormalFlagKey": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag"
+                },
+                "_succeedNodes": [
+                  {
+                    "_derviedBuffKey": null,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "c2e_freeze",
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": true,
+                    "_loadFromBlackboard": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_failIfNotAdded": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

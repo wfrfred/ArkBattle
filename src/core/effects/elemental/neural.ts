@@ -6,6 +6,8 @@ import { ref } from "../../effect/effect.js";
 import type { Unit } from "../../unit/unit.js";
 import type { Definition as EffectDefinition } from "../../effect/definition.js";
 import { stun } from "../control.js";
+import { controlRestrictions, interruptForEffect } from "../control/restrictions.js";
+import type { Restriction } from "../../restriction.js";
 import { hasAction, type Action } from "../../unit/capability/action/capability.js";
 import { beforeRelease } from "../../unit/capability/action/release.js";
 import { setHook, removeHook } from "../../unit/hook.js";
@@ -25,6 +27,29 @@ export interface ParalysisParameters {
     readonly paralysisStacks: number;
 }
 
+const palsyingRestriction: Restriction<unknown> = { allows: () => false };
+
+export const palsying: EffectDefinition<object, Unit> = {
+    id: "elemental/neural/palsying",
+    group: null,
+    initialize: () => ({}),
+    onEnable(battle, self) {
+        battle = update(
+            battle,
+            self.ref.host,
+            controlRestrictions(`@effect/${self.id}/palsying`, true, palsyingRestriction),
+        );
+
+        return interruptForEffect(battle, self);
+    },
+    onDisable: (battle, self) =>
+        update(
+            battle,
+            self.ref.host,
+            controlRestrictions(`@effect/${self.id}/palsying`, false, palsyingRestriction),
+        ),
+};
+
 export function createStun(parameters: StunParameters): burst.Definition {
     return burst.create<burst.State>({
         id: "elemental/neural-stun/burst",
@@ -35,7 +60,13 @@ export function createStun(parameters: StunParameters): burst.Definition {
             battle = effects.install(battle, self.ref.host, stun, {
                 source: null,
                 scopes: [],
-                expiration: { type: "DEADLINE", tick: battle.tick + parameters.stunDurationTicks },
+                expiration: {
+                    type: "DURATION",
+                    duration: parameters.stunDurationTicks,
+                    remaining: parameters.stunDurationTicks,
+                    rate: [],
+                },
+                resistable: true,
                 enabled: true,
             }).state;
             const current = burst.availableHost(battle, reference);
@@ -83,13 +114,14 @@ export function createParalysis(parameters: ParalysisParameters): burst.Definiti
                         const recoveryTicks = TICKS_PER_SECOND / 2;
                         const host = self.ref.host.get(current);
                         if (host?.lifecycle === "ACTIVE") {
-                            current = effects.install(current, self.ref.host, stun, {
+                            current = effects.install(current, self.ref.host, palsying, {
                                 source: null,
                                 scopes: [],
                                 expiration: {
                                     type: "DEADLINE",
                                     tick: current.tick + recoveryTicks,
                                 },
+                                resistable: false,
                                 enabled: true,
                             }).state;
                         }
@@ -125,6 +157,7 @@ export function createParalysis(parameters: ParalysisParameters): burst.Definiti
                               source: null,
                               scopes: [],
                               expiration: { type: "INFINITE" },
+                              resistable: false,
                               enabled: true,
                           }).state
                         : effects.setState(battle, ref(existing), { used: 0 });

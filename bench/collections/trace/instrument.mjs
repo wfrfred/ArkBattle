@@ -284,7 +284,7 @@ const transforms = new Map(
                     'new Effects(Store.empty("Effect", radixMap), newTrackedMap("EffectHost"))',
                     1,
                 ],
-                ["new Map(this.#hosts)", "cloneTrackedMap(this.#hosts)", 2],
+                ["new Map(this.#hosts)", "cloneTrackedMap(this.#hosts)", 1],
             ],
         ],
         [

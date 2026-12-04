@@ -28,6 +28,7 @@ export interface Control {
     readonly effect: EffectDefinition<object, Unit>;
     readonly chance: number;
     readonly durationTicks: number;
+    readonly resistable: boolean;
 }
 
 export function strike(
@@ -52,7 +53,15 @@ export function strike(
                 source: host,
                 scopes: [],
                 enabled: true,
-                expiration: { type: "DEADLINE", tick: battle.tick + control.durationTicks },
+                resistable: control.resistable,
+                expiration: control.resistable
+                    ? {
+                          type: "DURATION",
+                          duration: control.durationTicks,
+                          remaining: control.durationTicks,
+                          rate: [],
+                      }
+                    : { type: "DEADLINE", tick: battle.tick + control.durationTicks },
             }).state;
         }
     }

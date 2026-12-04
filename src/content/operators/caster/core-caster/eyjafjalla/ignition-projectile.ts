@@ -104,6 +104,7 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
             state = install(state, targetRef, reduction, {
                 source: source.get(state) === undefined ? null : source,
                 scopes: [],
+                resistable: false,
                 expiration: { type: "DEADLINE", tick: state.tick + skill.debuffTicks },
                 enabled: true,
             }).state;

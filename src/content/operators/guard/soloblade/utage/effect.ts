@@ -53,6 +53,7 @@ export function belowHp<H extends Unit & vitality.Vitality>(
                 const installed = install(battle, self.ref.host, child, {
                     source: self.source,
                     scopes: [reference],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 });

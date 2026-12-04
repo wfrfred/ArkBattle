@@ -55,6 +55,7 @@ export function createSpDrain(parameters: SpDrainParameters): Definition {
                 battle = effects.install(battle, self.ref.host, control, {
                     source: null,
                     scopes,
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

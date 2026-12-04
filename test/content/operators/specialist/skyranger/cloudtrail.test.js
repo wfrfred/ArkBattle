@@ -168,7 +168,7 @@ test("Interruption of an active takeoff/landing invokes its mode completion with
     const host = cloud(battle(), { skillIndex: 0 });
     let state = step(host.state, []);
     assert.ok(host.ref.get(state).action.actions.get("takeoff").execution);
-    const options = { source: null, scopes: [], enabled: true, expiration: { type: "INFINITE" } };
+    const options = { source: null, scopes: [], resistable: false, enabled: true, expiration: { type: "INFINITE" } };
     const stunned = install(state, host.ref, stun, options);
     state = stunned.state;
     assert.equal(host.ref.get(state).skill.state.phase, "FLIGHT");

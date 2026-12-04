@@ -128,6 +128,7 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
                 source: self.ref.host,
                 scopes: [reference],
                 enabled: true,
+                resistable: false,
                 expiration: { type: "INFINITE" },
             });
             battle = installed.state;
@@ -181,6 +182,7 @@ export function hooks(parameters: Parameters) {
                           source,
                           scopes: [],
                           enabled: true,
+                          resistable: false,
                           expiration: { type: "INFINITE" },
                       }).state,
                       value: undefined,

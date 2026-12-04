@@ -75,7 +75,13 @@ export function createSkill(
                     ? install(battle, host, stun, {
                           source: host,
                           scopes: [],
-                          expiration: { type: "DEADLINE", tick: battle.tick + stunTicks },
+                          resistable: true,
+                          expiration: {
+                              type: "DURATION",
+                              duration: stunTicks,
+                              remaining: stunTicks,
+                              rate: [],
+                          },
                           enabled: true,
                       }).state
                     : battle;

@@ -60,6 +60,7 @@ export function create(parameters: Parameters): burst.Definition {
                 battle = effects.install(battle, units.ref(unit), reduction, {
                     source: null,
                     scopes: [reference],
+                    resistable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

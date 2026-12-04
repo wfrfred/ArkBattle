@@ -19,6 +19,9 @@ import { Tiles } from "../../../dist/core/battlefield/map/tiles.js";
 import { hole } from "../../../dist/content/terrain/definition.js";
 import { createRng } from "../../../dist/core/common/rng.js";
 import { createFear, createAttract } from "../../../dist/core/effects/induced-movement.js";
+import { resistance } from "../../../dist/core/effects/resistance.js";
+
+const inducedInitial = { ...effectInitial, resistable: true };
 
 const mainPlan = {
     startPosition: [1, 0], destination: { type: "MOVE", position: [7, 0] },
@@ -64,7 +67,7 @@ test("fear releases blocks and overrides attraction, then restores the same ordi
     state = blocking.search(state, source);
     assert.equal(blocking.blockerOf(state, host), source);
 
-    const attracted = effects.install(state, host, createAttract([0, 0]), effectInitial);
+    const attracted = effects.install(state, host, createAttract([0, 0]), inducedInitial);
     state = attracted.state;
     assert.equal(blocking.blockerOf(state, host), undefined);
     assert.equal(host.get(state).blockable.offset, null);
@@ -74,7 +77,7 @@ test("fear releases blocks and overrides attraction, then restores the same ordi
 
     // Only one allowed fear destination, one cell away from the source.
     const feared = effects.install(state, host, createFear((_battle, p) => p[0] !== 2), {
-        ...effectInitial, source,
+        ...inducedInitial, source,
     });
     state = feared.state;
     const goal = target(state, host);
@@ -101,7 +104,7 @@ test("fear samples offset before candidates, prunes over-distance cells, and ret
     const host = units.ref(get(state, 0));
     const source = units.ref(get(state, 1));
     const feared = effects.install(state, host, createFear((_battle, p) => p[0] !== 7), {
-        ...effectInitial, source,
+        ...inducedInitial, source,
     });
     state = feared.state;
     const rng = createRng(17);
@@ -121,7 +124,7 @@ test("fear samples offset before candidates, prunes over-distance cells, and ret
 test("fear with no source falls back to its own cell, then reselects on each completed checkpoint", () => {
     let state = battle([traveller()], { rows: 1 });
     const host = units.ref(get(state, 0));
-    const feared = effects.install(state, host, createFear(() => false), effectInitial);
+    const feared = effects.install(state, host, createFear(() => false), inducedInitial);
     state = feared.state;
     assert.deepEqual(feared.value.get(state).state.candidates, []);
     const first = target(state, host);
@@ -137,13 +140,13 @@ test("attract ignores expensive origin but rejects expensive intervening paths a
     const host = units.ref(get(state, 0));
     state = setCost(state, [1, 0], 1000);
     state = setCost(state, [2, 0], 1000);
-    const attracted = effects.install(state, host, createAttract([3, 0]), effectInitial);
+    const attracted = effects.install(state, host, createAttract([3, 0]), inducedInitial);
     state = ticks(attracted.state, 2);
     assert.deepEqual(host.get(state).position, [1, 0]);
     state = setCost(state, [2, 0], 1);
     state = ticks(state, 3);
     assert.deepEqual(host.get(state).position, [3, 0]);
-    const newer = effects.install(state, host, createAttract([4, 0]), effectInitial);
+    const newer = effects.install(state, host, createAttract([4, 0]), inducedInitial);
     state = ticks(newer.state, 2);
     assert.deepEqual(host.get(state).position, [4, 0]);
     state = ticks(effects.remove(state, newer.value), 2);
@@ -159,11 +162,11 @@ test("fear shares one controller and transfers it when the selected source ends"
     // This high cost is between the candidate and the main destination, not on the fear route.
     // The acquisition candidate check is topological; the generated fear route uses the weighted cap.
     state = setCost(state, [3, 0], 1000);
-    const first = effects.install(state, host, createFear((_battle, p) => p[0] !== 2), { ...effectInitial, source });
+    const first = effects.install(state, host, createFear((_battle, p) => p[0] !== 2), { ...inducedInitial, source });
     state = first.state;
     const context = first.value.get(state).state.context;
     assert.deepEqual(first.value.get(state).state.candidates, [[2, 0]]);
-    const second = effects.install(state, host, createFear((_battle, p) => p[0] !== 4), { ...effectInitial, source });
+    const second = effects.install(state, host, createFear((_battle, p) => p[0] !== 4), { ...inducedInitial, source });
     state = second.state;
     assert.equal(host.get(state).route.overrides.length, 1);
     assert.equal(second.value.get(state).state.context, null);
@@ -181,9 +184,9 @@ test("fear shares one controller and transfers it when the selected source ends"
 test("attract maintains one controller while changing the selected source", () => {
     let state = battle([traveller()]);
     const host = units.ref(get(state, 0));
-    const first = effects.install(state, host, createAttract([0, 0]), effectInitial);
+    const first = effects.install(state, host, createAttract([0, 0]), inducedInitial);
     const context = first.value.get(first.state).state.context;
-    const second = effects.install(first.state, host, createAttract([4, 0]), effectInitial);
+    const second = effects.install(first.state, host, createAttract([4, 0]), inducedInitial);
     state = second.state;
     assert.equal(host.get(state).route.overrides.length, 1);
     assert.equal(first.value.get(state).state.context, null);
@@ -211,7 +214,7 @@ test("a release hook that ends the incoming fear cannot leave a controller or bl
     const source = units.ref(get(state, 1));
     state = blocking.search(state, source);
     assert.equal(blocking.blockerOf(state, host), source);
-    state = effects.install(state, host, fear, { ...effectInitial, source }).state;
+    state = effects.install(state, host, fear, { ...inducedInitial, source }).state;
     assert.equal(effects.forHost(state, host).some(effect => effect.definition === fear), false);
     assert.equal(host.get(state).route.overrides.length, 0);
     assert.equal(host.get(state).blockable.restrictions.length, 0);
@@ -224,7 +227,7 @@ test("fear snapshots candidates at install, preserving them and discarded target
     const host = units.ref(get(state, 0));
     const source = units.ref(get(state, 1));
     const initial = effects.install(state, host, createFear((_battle, p) => p[0] !== 2), {
-        ...effectInitial, source, enabled: false,
+        ...inducedInitial, source, enabled: false,
     });
     state = initial.state;
     assert.deepEqual(initial.value.get(state).state.candidates, [[2, 0]]);
@@ -260,7 +263,7 @@ test("induced movement also releases outgoing blocks for a moving blocker", () =
     const target = units.ref(get(state, 1));
     state = blocking.search(state, host);
     assert.equal(blocking.blockerOf(state, target), host);
-    const installed = effects.install(state, host, createAttract([0, 0]), effectInitial);
+    const installed = effects.install(state, host, createAttract([0, 0]), inducedInitial);
     state = installed.state;
     assert.equal(blocking.blockerOf(state, target), undefined);
     state = blocking.search(state, host);
@@ -290,7 +293,7 @@ test("fear snapshots the radius-ten, inclusive 45-degree sector excluding END an
     const source = units.ref(get(state, 1));
     const installed = effects.install(state, host, createFear((battle, position) =>
         getTile(battle.battlefield.map, position, hole) !== undefined
-    ), { ...effectInitial, source, enabled: false });
+    ), { ...inducedInitial, source, enabled: false });
     state = installed.state;
     const candidates = installed.value.get(state).state.candidates;
     const expected = [];
@@ -334,6 +337,29 @@ test("expired simultaneous fears do not generate another route when the first en
     assert.equal(host.get(state).route.overrides.length, 0);
 });
 
+test("resistance shortens fear and attraction duration without an extra route update", () => {
+    for (const family of ["fear", "attract"]) {
+        let state = battle([traveller(), owner([0, 0])], { rows: 1 });
+        const host = units.ref(get(state, 0));
+        const source = units.ref(get(state, 1));
+        const definition = family === "fear" ? createFear(() => false) : createAttract([0, 0]);
+        const effect = effects.install(state, host, definition, {
+            ...inducedInitial, source,
+            expiration: { type: "DURATION", duration: 4, remaining: 4, rate: [] },
+        });
+        state = effects.advance({ ...effect.state, tick: 1 });
+        assert.equal(effect.value.get(state).expiration.remaining, 3);
+        const provider = effects.install(state, host, resistance(0.5), effectInitial);
+        state = effects.advance({ ...provider.state, tick: 2 });
+        assert.equal(effect.value.get(state).expiration.remaining, 1);
+        assert.equal(host.get(state).route.overrides.length, 1);
+        state = effects.advance({ ...state, tick: 3 });
+        assert.equal(effect.value.get(state), undefined);
+        assert.equal(host.get(state).route.overrides.length, 0);
+        assert.notEqual(provider.value.get(state), undefined);
+    }
+});
+
 test("forced fear/attract refresh off-map preserves the previously generated context route", () => {
     for (const family of ["fear", "attract"]) {
         let state = battle([traveller(), owner([0, 0])], { rows: 1 });
@@ -341,7 +367,7 @@ test("forced fear/attract refresh off-map preserves the previously generated con
         const source = units.ref(get(state, 1));
         const first = effects.install(state, host,
             family === "fear" ? createFear((_battle, p) => p[0] !== 2) : createAttract([2, 0]),
-            { ...effectInitial, source },
+            { ...inducedInitial, source },
         );
         state = first.state;
         const context = first.value.get(state).state.context;
@@ -350,7 +376,7 @@ test("forced fear/attract refresh off-map preserves the previously generated con
         state = units.update(state, host, createChange(self => ({ ...self, position: [-2, 0] })));
         const second = effects.install(state, host,
             family === "fear" ? createFear(() => false) : createAttract([3, 0]),
-            { ...effectInitial, source },
+            { ...inducedInitial, source },
         );
         state = second.state;
         assert.equal(context.get(state), previous);
@@ -361,7 +387,7 @@ test("forced fear/attract refresh off-map preserves the previously generated con
 test("an initially off-map controller waits for host return before generating its first route", () => {
     let state = battle([traveller([-2, 0])], { rows: 1 });
     const host = units.ref(get(state, 0));
-    const installed = effects.install(state, host, createAttract([3, 0]), effectInitial);
+    const installed = effects.install(state, host, createAttract([3, 0]), inducedInitial);
     state = installed.state;
     const context = installed.value.get(state).state.context;
     assert.deepEqual(context.get(state).plan.checkpoints, []);

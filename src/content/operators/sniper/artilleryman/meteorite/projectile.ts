@@ -94,6 +94,7 @@ function explode(shell: Shell) {
                       source: source.get(battle) === undefined ? null : source,
                       scopes: [],
                       enabled: true,
+                      resistable: false,
                       expiration: { type: "DEADLINE", tick: battle.tick + debuff.ticks },
                   }).state;
 

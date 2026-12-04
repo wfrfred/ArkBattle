@@ -1,8 +1,8 @@
 import type { State as BattleState } from "../battle/state.js";
 import { assertNonnegativeSafeInteger } from "../common/assert.js";
 import type { Ref } from "../common/ref.js";
-import { install, type Definition } from "../effect/index.js";
-import { end } from "../lifetime/index.js";
+import { allowsEnable, install, type Definition } from "../effect/index.js";
+import { available, end } from "../lifetime/index.js";
 import type { Restriction } from "../restriction.js";
 import { compose, optional, ref, update, type Change, type Unit } from "../unit/index.js";
 import { blockable } from "../unit/capability/blocking/index.js";
@@ -36,9 +36,18 @@ export const levitate: Definition<object, Host> = {
     onEnable(battle, self) {
         const host = self.ref.host;
         const reference = ref(self);
-        const active = (current: BattleState) =>
-            reference.get(current)?.lifecycle === "ACTIVE" &&
-            host.get(current)?.lifecycle === "ACTIVE";
+
+        const active = (current: BattleState) => {
+            const effect = reference.get(current);
+
+            return (
+                effect?.lifecycle === "ACTIVE" &&
+                host.get(current)?.lifecycle === "ACTIVE" &&
+                available(current, reference) &&
+                allowsEnable(current, { self: effect })
+            );
+        };
+
         battle = update(
             battle,
             host,
@@ -89,7 +98,8 @@ export function applyLevitate(
     return install(battle, ref(unit), levitate, {
         source,
         scopes: [],
-        expiration: { type: "DURATION", duration, remaining: duration, rate: 1 },
+        resistable: false,
+        expiration: { type: "DURATION", duration, remaining: duration, rate: [] },
         enabled: true,
     }).state;
 }
