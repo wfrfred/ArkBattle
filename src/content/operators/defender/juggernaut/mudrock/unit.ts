@@ -36,7 +36,7 @@ export function create(parameters: Parameters): Definition {
             }),
         },
         skill: { definition: createSkill(parameters.s2Skill, normal, special) },
-        hooks: talent.hooks(parameters.shield).merge(trait.hooks()),
+        hooks: talent.hooks(parameters.shield).merge(trait.hooks(parameters.blockedDamageScale)),
     } satisfies Definition;
 }
 

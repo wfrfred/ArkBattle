@@ -215,7 +215,7 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 `disarm` 限制及中断带有 ATTACK_BEHAVIOR 标记的行动（包括普通攻击相关的储能、普通治疗及替代普攻），不禁用独立行动、阻挡或移动。无敌生效时暂停普通缴械，失去最后一项无敌时剩余缴械重新生效。无敌不是隐匿或普通受选限制。
 
-`tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制带 ATTACK_BEHAVIOR 标记的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及 Combat Ability 身份判断），由 Content 显式组合，不放进基础异常限制。普通战栗免疫匹配 `tremble` 的实际机制 ID；标准 disarmed_combat 不可抵抗。其他反制按实际需要接入。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
+`tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制带 ATTACK_BEHAVIOR 标记的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及 Combat Ability 身份判断），由 Content 显式组合，不放进基础异常限制。普通战栗免疫匹配 `tremble` 的实际机制 ID；标准 disarmed_combat 不可抵抗，折桠开场使用其独立固定期限。其他反制按实际需要接入。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
 [sleep](../../src/core/effects/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 按有效标准无敌或沉睡 Definition 身份查询，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 

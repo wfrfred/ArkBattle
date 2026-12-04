@@ -103,7 +103,7 @@ test("operator tables retain native fields and default content ignores unselecte
     assert.equal(resolveMudrock(configuration, source).shield.healRatio, 0.22);
     const withModule = resolveMudrock({ ...configuration, module: { id: moduleX, level: 3 } }, source);
     assert.equal(withModule.shield.healRatio, 0.25);
-    assert.equal(withModule.shield.blockedDamageScale, 0.85);
+    assert.equal(withModule.blockedDamageScale, 0.85);
 
     const ammoConfiguration = { ...configuration, skillLevel: 10 };
     assert.throws(() => select(mudrock, ammoConfiguration, source), /does not support AMMO/);
@@ -230,7 +230,7 @@ test("consumed skill and talent blackboards require numeric entries", () => {
 test("Mudrock requires the numeric X-module fields only at the stages that use them", () => {
     const configuration = level => ({ ...base, trust: 100, module: { id: moduleX, level } });
     assert.equal(resolveMudrock(base, tables).shield.extraSp, 0);
-    assert.equal(resolveMudrock(base, tables).shield.blockedDamageScale, 1);
+    assert.equal(resolveMudrock(base, tables).blockedDamageScale, 1);
     assert.deepEqual([1, 2, 3].map(level => resolveMudrock(configuration(level), tables).shield.extraSp), [0, 1, 2]);
 
     for (const [level, target, key] of [[1, "TRAIT", "damage_scale"], [2, "TALENT", "sp"]]) {

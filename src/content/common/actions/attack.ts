@@ -72,14 +72,41 @@ export type PreparedDefinition<P extends object, E extends object, H extends obj
     readonly prepare: ActionCallback<P, State<E>, H, Result<Prepared<E> | null>>;
 };
 
-export interface State<S extends object = object> {
-    readonly targets: readonly [Ref<Unit>, ...Ref<Unit>[]];
+export interface TimedState<S extends object = object> {
     readonly timing: TimingSample;
     readonly released: boolean;
     readonly previousReadyAtTick: number;
     readonly cooldownAdjusted: boolean;
     readonly data: S;
 }
+
+export interface State<S extends object = object> extends TimedState<S> {
+    readonly targets: readonly [Ref<Unit>, ...Ref<Unit>[]];
+}
+
+type TimedDefinition<P extends object, S extends TimedState, H extends object> = Omit<
+    ActionDefinition<P, S, H>,
+    "onTick" | "onEnd"
+> & {
+    readonly onEnd?: ActionDefinition<P, S, H>["onEnd"];
+    readonly onStart?: ExecutionCallback<P, S, H>;
+    readonly onRelease?: ExecutionCallback<P, S, H>;
+    readonly output: ExecutionCallback<P, S, H>;
+    readonly afterOutput?: ExecutionCallback<P, S, H>;
+};
+
+export type TargetlessPreparedDefinition<
+    P extends object,
+    E extends object,
+    H extends object,
+> = Omit<TimedDefinition<P, TimedState<E>, H>, "prepare"> & {
+    readonly prepare: ActionCallback<
+        P,
+        TimedState<E>,
+        H,
+        Result<Omit<Prepared<E>, "targets"> | null>
+    >;
+};
 
 export type Attack<
     P extends object = object,
@@ -228,6 +255,31 @@ export function createPrepared<P extends object, E extends object, H extends obj
     });
 }
 
+/** A timed attack release that does not lock or require any target at its start. */
+export function createTargetlessPrepared<P extends object, E extends object, H extends object>(
+    definition: TargetlessPreparedDefinition<P, E, H>,
+): ActionDefinition<P, TimedState<E>, H> {
+    return createTimedAttack<P, TimedState<E>, H>({
+        ...definition,
+        prepare(battle, host, self) {
+            const prepared = definition.prepare(battle, host, self);
+            const current = ref(self).get(prepared.state);
+            const unit = host.get(prepared.state);
+            if (prepared.value === null || current === undefined || unit === undefined) {
+                return { state: prepared.state, value: null };
+            }
+
+            const { timing: input, data } = prepared.value;
+            timing.validate(input);
+
+            return {
+                state: prepared.state,
+                value: initialTimingState(prepared.state, unit, current, input, data),
+            };
+        },
+    });
+}
+
 function initialState<E extends object>(
     battle: BattleState,
     unit: Unit & ActionCapability,
@@ -236,8 +288,17 @@ function initialState<E extends object>(
     input: Timing,
     data: E,
 ): State<E> {
+    return { targets, ...initialTimingState(battle, unit, action, input, data) };
+}
+
+function initialTimingState<E extends object>(
+    battle: BattleState,
+    unit: Unit & ActionCapability,
+    action: actions.Action,
+    input: Timing,
+    data: E,
+): TimedState<E> {
     return {
-        targets,
         timing: timing.sample(input, resolveAttackPeriod(unit), battle.tick),
         released: false,
         previousReadyAtTick: action.cooldown.readyAtTick,
@@ -249,7 +310,23 @@ function initialState<E extends object>(
 function createAttack<P extends object, E extends object, H extends object>(
     definition: Omit<PreparedDefinition<P, E, H>, "prepare"> & Pick<Attack<P, E, H>, "prepare">,
 ): Attack<P, E, H> {
-    const attack: Attack<P, E, H> = {
+    return createTimedAttack<P, State<E>, H>({
+        ...definition,
+        onStart(battle, host, self, action) {
+            battle = emitEvent(battle, attackStarted, {
+                sourceUnitId: host.id,
+                targetUnitId: self.state.targets[0].id,
+            });
+
+            return definition.onStart?.(battle, host, self, action) ?? battle;
+        },
+    });
+}
+
+function createTimedAttack<P extends object, S extends TimedState, H extends object>(
+    definition: TimedDefinition<P, S, H>,
+): ActionDefinition<P, S, H> {
+    const attack: ActionDefinition<P, S, H> = {
         id: definition.id,
         tags: definition.tags,
         applyWay: definition.applyWay,
@@ -275,10 +352,6 @@ function createAttack<P extends object, E extends object, H extends object>(
                 });
                 self = identity.get(battle)!;
 
-                battle = emitEvent(battle, attackStarted, {
-                    sourceUnitId: host.id,
-                    targetUnitId: self.state.targets[0].id,
-                });
                 battle = definition.onStart?.(battle, host, self, action) ?? battle;
 
                 const current = identity.get(battle);

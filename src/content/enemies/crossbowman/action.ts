@@ -1,3 +1,4 @@
+import { ENEMY_COMBAT } from "../combat.js";
 import { ATTACK_BEHAVIOR } from "../../../core/effects/control.js";
 import { selectBlocker } from "../targeting.js";
 import { hatred, rangeDamageCandidates } from "../../common/targeting.js";
@@ -25,7 +26,7 @@ export type Attack = BaseAttack<object, object, Host>;
 export function createMelee(): Attack {
     return createAttack<Host>({
         id: "melee",
-        tags: [ATTACK_BEHAVIOR],
+        tags: [ATTACK_BEHAVIOR, ENEMY_COMBAT],
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {

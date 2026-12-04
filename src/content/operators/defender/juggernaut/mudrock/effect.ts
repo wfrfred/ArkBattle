@@ -4,8 +4,6 @@ import {
     hasFilterTag,
 } from "../../../../../core/unit/capability/classification/index.js";
 import { update as updateUnit, ref as unitRef, type Unit } from "../../../../../core/unit/index.js";
-import { blocked } from "../../../../../core/battle/blocking/index.js";
-import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import { hasSkill, modify } from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { cancel, receiving } from "../../../../../core/battle/resource/hp/decrease.js";
@@ -30,7 +28,6 @@ export interface ShieldParameters {
     readonly healRatio: number;
     readonly extraSp: number;
     readonly sarkazResistance: number;
-    readonly blockedDamageScale: number;
 }
 
 export const SHIELD = "mudrock/shield";
@@ -50,7 +47,6 @@ export function shieldEffect({
     healRatio,
     extraSp,
     sarkazResistance,
-    blockedDamageScale,
 }: ShieldParameters): EffectDefinition<ShieldState, Unit & Vitality> {
     const definition: EffectDefinition<ShieldState, Unit & Vitality> = {
         id: SHIELD,
@@ -103,22 +99,15 @@ export function shieldEffect({
                         }
 
                         const source = context.request.source;
-                        const host = self.ref.host.get(state)!;
                         const sarkazScale = hasSarkazTag(source?.get(state))
                             ? 1 - sarkazResistance
                             : 1;
-                        const blockingScale =
-                            source !== null &&
-                            blocker.hasBlocker(host) &&
-                            blocked(state, unitRef(host)).some((ref) => ref === source)
-                                ? blockedDamageScale
-                                : 1;
 
                         return {
                             state,
                             value: {
                                 ...pending,
-                                amount: pending.amount * sarkazScale * blockingScale,
+                                amount: pending.amount * sarkazScale,
                             },
                         };
                     },

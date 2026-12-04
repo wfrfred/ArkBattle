@@ -58,6 +58,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             stunChance: value(blackboard, "buff_prob"),
             stunTicks: secondsToTicks(value(blackboard, "stun")),
         },
+        blockedDamageScale: stage === null ? 1 : value(trait, "damage_scale"),
         shield: {
             interval: secondsToTicks(value(shield, "interval")),
             initialLayers: value(shield, "times"),
@@ -65,7 +66,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             healRatio: value(shield, "hp_ratio"),
             extraSp: stage !== null && stage.level >= 2 ? value(shield, "sp") : 0,
             sarkazResistance: sarkaz === undefined ? 0 : value(sarkaz, "damage_resistance"),
-            blockedDamageScale: stage === null ? 1 : value(trait, "damage_scale"),
         },
     };
 }

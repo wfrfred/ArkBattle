@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-- 支持普通攻击、绝食特性、天赋简易包扎与 S1 绝境抵抗；S2、生效模组明确拒绝。按原表解析精英、等级、潜能、信赖与技能等级。
+- 支持普通攻击、绝食特性、天赋简易包扎、S1 绝境抵抗、S2 生存决心及 UNY-X 模组三阶段。按原表解析精英、等级、潜能、信赖与技能等级。
 - 见[实现](../../../../../src/content/operators/defender/juggernaut/branch)及[测试](../../../../../test/content/operators/defender/juggernaut/branch.test.js)。
 
 ## 关键机制与依据
@@ -12,13 +12,7 @@
 - 天赋键 `hp_ratio`：精英 1 为 40%、精英 2 为 50%，潜能 5 各多 10%；精英 0 不安装天赋 Hook。技能结束时按当时有效 MaxHP 计算一次自疗，且仍需宿主存活并 ACTIVE。绝食特性屏蔽普通治疗选敌，而非自疗本身。
 - 默认正反面 Spine `Attack`（本地资源 `assets/spine/assets/spine/op/char_4207_branch/{front,back}/char_4207_branch.skel`）通过 AUE `readSkeleton`、`animationTimes` 核对：主段长度 46/30 秒，`OnAttack` 位于 22/30 秒。原表基础攻击周期 1.6 秒，沿用公共近战攻击时序和阻挡优先目标选择。
 
-## 取舍与未核实项
-
-- 现有普攻缩放边界为 0.1～2；2026-12-04 补核实际普通 Attack 的字段为 `_maxAnimScale=1`（见下），现有实现需要修正。
-- 普通抵抗目前缩减 Core 效果期限，尚不处理原生普通麻痹层数的单独递减计时器。
-- S2 特殊开场攻击和模组强化未接入，不将其行为近似为 S1。
-
-## S2 与模组补核（2026-12-04，仅调查）
+### S2 与模组补核（2026-12-04）
 
 固定原表镜像 `17759cc8cdf37388414145d16262a3a06f3ab25e` 与本机客户端的静态配置。[PRTS 折桠](https://prts.wiki/w/折桠) 是社区互证，不作为原生指令路径证据；本节未运行客户端或核实 XLua 特化。
 
@@ -28,7 +22,7 @@
 - 真实技能配置安装 `branch_s_2`，其开始模板建立依附于技能 Buff 的无限期一次性标记 `branch_s_2[first]` 再切换到 mode 1，结束切回 mode 0；并非激活时直接对周围施加战栗。mode 1 的复合攻击选择器先提供 FirstAttack，再提供普通群攻；FirstAttack 的资格依赖前述标记，允许无目标发起。该标记在 FirstAttack 的 ON_CAST_START（配置事件 2，参见[既有事件取证](../../../../research/evidence/skill-parameter-formulas-20261029/duration-native.json)）清除，故前摇中断不应重新获得一次机会（静态普通分支推断）。
 - FirstAttack 等待 `Skill_2_Begin` 的攻击事件，再触发额外 Ability `SpAttack`。实际 SpAttack 使用范围选择器、敌方＋地面＋普通对象、无目标数限制，加载 BuffDB 的 `disarmed_combat`，而非造成 HP 损伤。原生 [Case 08 §9](../../../../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核) 已区分战栗的持续启动限制和施加时的阻挡攻击中断；这里确认了实际内容引用链。
 - 后续攻击使用 `Skill_2_Loop`，目标选择为阻挡优先并按范围补足，目标数上限支持当前有效阻挡数、至少 1（`_limitTargetNum=false`、`_limitedMaxTargetNumToBlockedCnt=true`、`_allowZeroBlockCntLimit=false`、`_postFilter=4`，沿用 [Case 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md) 已核对的选择器政策）。不应把效果解释为只允许伤害已被自身阻挡的目标。
-- 本地默认 Spine 正反面均为 30fps：普通 Attack 46 帧、释放 22；S2 开头 30 帧、释放 18；S2 持续攻击 46 帧、释放 24。三个实际攻击组件均设置 `_maxAnimScale=1`、`_preDelay=0`，现有普通攻击的上限 2 不符合该配置。复合 Ability 配置 `_coolDownAbilityIndex=0`、`_clearInternalCooldownWhenFinish=true`、`_resetSubAbilityCooldown=true`；因此开头与后续攻击不是两个各自可以无条件立即开始的攻击周期。具体项目时序遵循已有 [Action timing](../../../../research/cases/07-action-timing-and-animation.md) 与模式切换契约，不追查同帧差异。
+- 本地默认 Spine 正反面均为 30fps：普通 Attack 46 帧、释放 22；S2 开头 30 帧、释放 18；S2 持续攻击 46 帧、释放 24。三个实际攻击组件均设置 `_maxAnimScale=1`、`_preDelay=0`，普通攻击现采用相应上限 1。复合 Ability 配置 `_coolDownAbilityIndex=0`、`_clearInternalCooldownWhenFinish=true`、`_resetSubAbilityCooldown=true`；因此开头与后续攻击不是两个各自可以无条件立即开始的攻击周期。具体项目时序遵循已有 [Action timing](../../../../research/cases/07-action-timing-and-animation.md) 与模式切换契约，不追查同帧差异。
 
 ### UNY-X 模组
 
@@ -43,11 +37,11 @@
 - 模组特性 `branch_e_002_tr` 在 ON_TAKE_DAMAGE 检查本次 Modifier source 是否正被自己阻挡，再执行 DamageScale，未设置伤害类型／途径条件。按受伤时关系判断，不是阻挡数大于零即全局减伤；不另创固定／实际 HP 变化的结算规则。
 - 技能期 DEF 不是改写原天赋的 `hp_ratio` 或 S1/S2 黑板；阶段 2/3 另有隐藏天赋 `10_root`，由 `branch_e_002_skill` 在 ON_SKILL_START 创建 DEF MULTIPLIER 派生项并在 ON_SKILL_FINISH 清除。普通天赋仍由 `TALENT_DATA_ONLY` 候选覆盖，采用相应潜能增量。现有 `selectTrait`、`selectTalents`、属性解析及生命值接收 Hook 足以承载。
 
-### 后续实现范围（尚未改代码）
+### 实现与验收
 
-- S1/S2 用构造期判别分派。S2 专属攻击程序显式拥有一次性机会与替代群攻的生命周期、共享攻击周期；Special Attack 允许无目标启动、释放时再做 3×3 选择，不虚构占位目标，不污染常规普攻。不要求 Core 的 Action 定义存在目标；目前只有 Content 攻击 helper 按非空 targets 建模，可使用专属 Action（是否提取共享 targetless 辅助函数由实际复用决定）。
-- 战栗普通免疫须通过宿主 enable 规则；实际 `disarmed_combat` 的施加中断应在已被阻挡且免疫未抑制时，按目标 Combat Ability 对应 Action 身份取消。现有猎狗的唯一攻击和弩手的独立 melee/ranged 已有足够区分；不能用 ATTACK_BEHAVIOR 一律取消弩手的远程攻击。该中断是 Content 程序，不改基础 tremble。
-- 模组阶段1 的阻挡来源减伤与泥岩同类，可在不耦合泥岩护盾业务的前提下提取不屈者共享规则；阶段2/3 用独立技能期 DEF 贡献和已覆盖的自疗数值。无需增加 Core Capability。
+- S1/S2 用构造期判别分派。S2 开场 Action 复用公共目标无关的时序／释放程序，允许无目标启动，释放时再做 3×3 选择，不虚构占位目标；群攻沿用普通攻击范围、阻挡优先并补足选敌。
+- 战栗普通免疫通过宿主 enable 规则；战栗不属于状态抵抗的默认期限缩短标志，使用 150 Tick 的固定期限。实际 `disarmed_combat` 的施加中断应在已被阻挡且免疫未抑制时，按目标 Combat Ability 对应 Action 身份取消。现有猎狗的唯一攻击和弩手的独立 melee/ranged 已有足够区分；不能用 ATTACK_BEHAVIOR 一律取消弩手的远程攻击。该中断是 Content 程序，不改基础 tremble。
+- 模组阶段1 的阻挡来源减伤与泥岩同类，独立于泥岩护盾业务，由不屈者共享的接收 Hook 表达；阶段2/3 用独立技能期 DEF 贡献和已覆盖的自疗数值。无需增加 Core Capability。
 - 验收重点：无敌人时开头仍执行；释放前进入/离开范围；战栗免疫与被阻挡资格；开头被打断不重试；群攻与两阶段周期协调；技能结束清理；三个模组阶段数值、潜能及不同来源减伤。
 
 ### 配置定位
@@ -62,3 +56,8 @@
 | `config/buff_template_holder.53b453.ab` (`68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d`) | CAB-7983df61b3ae63c96fb4e076fc3d80af / 6070581171229484677：模板 6136、6137、6138 |
 
 复查按 [配置调查脚本](../../../../../.agents/skills/arkbattle-native-research/references/configuration-workflow.md) 对上述对象提取，再用既有 `attack-addon-order-20261102/content/decode_content.py` 的树读取器解析目标字段。技能表 SHA256 `b6559b845efea6042e23f1d976185f12e13de3d749464543f5c2c17a7d2fa280`，范围表 `4d974598394630a1ad465b954321254397f514c7fb26cba944d320ac18b874d0`，战斗模组表 `991ce1a8cd76682704b7e95fb71de8c726fd9ff62038a2da31b8a3870dc48055`。
+
+## 取舍与未核实项
+
+- 普通抵抗的期限扣减及麻痹专用掉层时钟均由标准机制统一处理；首周期的原生静态采样边界见 [Case 25](../../../../research/cases/25-elemental-burst-recovery-timing.md)。
+- S2 开场与持续攻击使用独立 Action 定义，开场 Action 消耗本次 Activation 的单次机会，结束或打断时将攻击周期（包含中断追加的恢复时间）交给持续群攻；技能开始／结束切换模式并重置对应攻击时钟。
