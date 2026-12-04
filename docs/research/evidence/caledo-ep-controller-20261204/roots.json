@@ -1,0 +1,513 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-04",
+    "holder": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "bytes": 2255782,
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    },
+    "treeReader": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/attack-addon-order-20261102/content/decode_content.py",
+      "bytes": 8161,
+      "sha256": "d17abeee072576a29ca060884dcc0dd770fe0f8194ca7eed7b5c13b99b41e14e"
+    },
+    "mirrorSources": [
+      {
+        "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+        "path": "zh_CN/gamedata/battle/ep_breakbuff_table.json",
+        "bytes": 709,
+        "sha256": "5d2df31b72546fe0b320173311b44231473080a788a0ac9575eeec58f1c7e8a4"
+      },
+      {
+        "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+        "path": "zh_CN/gamedata/buff_table.json",
+        "bytes": 181081,
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      }
+    ],
+    "scope": "Installed Holder action structure; separate fixed mirror rows, not a live runtime observation."
+  },
+  "result": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+    "templates": [
+      {
+        "index": 576,
+        "key": "ep_break_water_char",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateEffect",
+                "_targetType": "BUFF_OWNER",
+                "_sourceType": "SOURCE"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                "_isDerivedBuff": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_buff": {
+                  "buffKey": "ep_water_def_down",
+                  "loadFromDB": false,
+                  "templateKey": "empty",
+                  "lifeTimeType": "INFINITY",
+                  "durationKey": null,
+                  "lifeTime": 0.0,
+                  "triggerInterval": -1.0,
+                  "overrideType": "STACK"
+                }
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage",
+                "_damageType": "PHYSICAL",
+                "_damageKey": "ep_water_damage",
+                "_modifierKey": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1162,
+        "key": "ep_break_water",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfElse",
+                "_conditionNode": {
+                  "$type": "Torappu.Battle.Action.Nodes+IsCharacterOrTokenOrTrap",
+                  "_targetType": "BUFF_OWNER"
+                },
+                "_succeedNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse",
+                    "_conditionNode": {
+                      "$type": "Torappu.Battle.Action.Nodes+IfTargetSide",
+                      "_targetType": "BUFF_OWNER",
+                      "_sideMask": "ALLY"
+                    },
+                    "_succeedNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                        "_isDerivedBuff": true,
+                        "_finishDerivedBuffIfParentFinish": true,
+                        "_buff": {
+                          "buffKey": "ep_break_water_char",
+                          "loadFromDB": true,
+                          "templateKey": "empty",
+                          "lifeTimeType": "LIMITED",
+                          "durationKey": null,
+                          "lifeTime": 0.0,
+                          "triggerInterval": -1.0,
+                          "overrideType": "DEFAULT"
+                        }
+                      }
+                    ],
+                    "_failNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                        "_isDerivedBuff": false,
+                        "_finishDerivedBuffIfParentFinish": false,
+                        "_buff": {
+                          "buffKey": "ep_break_water_enemy",
+                          "loadFromDB": true,
+                          "templateKey": "empty",
+                          "lifeTimeType": "LIMITED",
+                          "durationKey": null,
+                          "lifeTime": 0.0,
+                          "triggerInterval": -1.0,
+                          "overrideType": "DEFAULT"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                    "_isDerivedBuff": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_buff": {
+                      "buffKey": "ep_break_water_enemy",
+                      "loadFromDB": true,
+                      "templateKey": "empty",
+                      "lifeTimeType": "LIMITED",
+                      "durationKey": null,
+                      "lifeTime": 0.0,
+                      "triggerInterval": -1.0,
+                      "overrideType": "DEFAULT"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1163,
+        "key": "ep_break_fire",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfElse",
+                "_conditionNode": {
+                  "$type": "Torappu.Battle.Action.Nodes+IsCharacterOrTokenOrTrap",
+                  "_targetType": "BUFF_OWNER"
+                },
+                "_succeedNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse",
+                    "_conditionNode": {
+                      "$type": "Torappu.Battle.Action.Nodes+IfTargetSide",
+                      "_targetType": "BUFF_OWNER",
+                      "_sideMask": "ALLY"
+                    },
+                    "_succeedNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                        "_isDerivedBuff": true,
+                        "_finishDerivedBuffIfParentFinish": true,
+                        "_buff": {
+                          "buffKey": "ep_break_fire_char",
+                          "loadFromDB": true,
+                          "templateKey": "empty",
+                          "lifeTimeType": "LIMITED",
+                          "durationKey": null,
+                          "lifeTime": 0.0,
+                          "triggerInterval": -1.0,
+                          "overrideType": "DEFAULT"
+                        }
+                      }
+                    ],
+                    "_failNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                        "_isDerivedBuff": true,
+                        "_finishDerivedBuffIfParentFinish": true,
+                        "_buff": {
+                          "buffKey": "ep_break_fire_enemy",
+                          "loadFromDB": true,
+                          "templateKey": "empty",
+                          "lifeTimeType": "LIMITED",
+                          "durationKey": null,
+                          "lifeTime": 0.0,
+                          "triggerInterval": -1.0,
+                          "overrideType": "DEFAULT"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                    "_isDerivedBuff": true,
+                    "_finishDerivedBuffIfParentFinish": true,
+                    "_buff": {
+                      "buffKey": "ep_break_fire_enemy",
+                      "loadFromDB": true,
+                      "templateKey": "empty",
+                      "lifeTimeType": "LIMITED",
+                      "durationKey": null,
+                      "lifeTime": 0.0,
+                      "triggerInterval": -1.0,
+                      "overrideType": "DEFAULT"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1165,
+        "key": "ep_break_fire_char",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                "_isDerivedBuff": true,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_buff": {
+                  "buffKey": "ep_fire_magic_res_down",
+                  "loadFromDB": false,
+                  "templateKey": "empty",
+                  "lifeTimeType": "INFINITY",
+                  "durationKey": null,
+                  "lifeTime": 0.0,
+                  "triggerInterval": -1.0,
+                  "overrideType": "STACK"
+                }
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage",
+                "_damageType": "MAGICAL",
+                "_damageKey": "ep_fire_damage",
+                "_modifierKey": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6891,
+        "key": "ep_break_anger",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfElse",
+                "_conditionNode": {
+                  "$type": "Torappu.Battle.Action.Nodes+IsCharacterOrTokenOrTrap",
+                  "_targetType": "BUFF_OWNER"
+                },
+                "_succeedNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse",
+                    "_conditionNode": {
+                      "$type": "Torappu.Battle.Action.Nodes+IfTargetSide",
+                      "_targetType": "BUFF_OWNER",
+                      "_sideMask": "ALLY"
+                    },
+                    "_succeedNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                        "_isDerivedBuff": false,
+                        "_finishDerivedBuffIfParentFinish": false,
+                        "_buff": {
+                          "buffKey": "ep_break_anger_char",
+                          "loadFromDB": true,
+                          "templateKey": "empty",
+                          "lifeTimeType": "LIMITED",
+                          "durationKey": null,
+                          "lifeTime": 0.0,
+                          "triggerInterval": -1.0,
+                          "overrideType": "DEFAULT"
+                        }
+                      }
+                    ],
+                    "_failNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                        "_isDerivedBuff": true,
+                        "_finishDerivedBuffIfParentFinish": true,
+                        "_buff": {
+                          "buffKey": "ep_break_anger_enemy",
+                          "loadFromDB": true,
+                          "templateKey": "empty",
+                          "lifeTimeType": "LIMITED",
+                          "durationKey": null,
+                          "lifeTime": 0.0,
+                          "triggerInterval": -1.0,
+                          "overrideType": "DEFAULT"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                    "_isDerivedBuff": true,
+                    "_finishDerivedBuffIfParentFinish": true,
+                    "_buff": {
+                      "buffKey": "ep_break_anger_enemy",
+                      "loadFromDB": true,
+                      "templateKey": "empty",
+                      "lifeTimeType": "LIMITED",
+                      "durationKey": null,
+                      "lifeTime": 0.0,
+                      "triggerInterval": -1.0,
+                      "overrideType": "DEFAULT"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6892,
+        "key": "ep_break_anger_char",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage",
+                "_damageType": "PURE",
+                "_damageKey": "value",
+                "_modifierKey": "ep_break_damage_char_anger"
+              }
+            ]
+          },
+          {
+            "event": 0,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff",
+                "_isDerivedBuff": true,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_buff": {
+                  "buffKey": "ep_break_anger_char[attack_speed]",
+                  "loadFromDB": false,
+                  "templateKey": "empty",
+                  "lifeTimeType": "INFINITY",
+                  "durationKey": null,
+                  "lifeTime": 0.0,
+                  "triggerInterval": -1.0,
+                  "overrideType": "STACK"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "breakData": {
+      "WATER": {
+        "elementBreakDuration": 10.0,
+        "enemyElementBreakDuration": 8.0,
+        "elementBuffs": [
+          "ep_break_water"
+        ]
+      },
+      "FIRE": {
+        "elementBreakDuration": 10.0,
+        "enemyElementBreakDuration": 10.0,
+        "elementBuffs": [
+          "ep_break_fire"
+        ]
+      },
+      "ANGER": {
+        "elementBreakDuration": 15.0,
+        "enemyElementBreakDuration": 15.0,
+        "elementBuffs": [
+          "ep_break_anger"
+        ]
+      }
+    },
+    "buffData": {
+      "ep_break_water": {
+        "templateKey": "ep_break_water",
+        "lifeTimeType": "LIMITED",
+        "durationKey": "ep_break_duration",
+        "lifeTime": 0.0,
+        "triggerInterval": -1.0,
+        "triggerCnt": 0,
+        "overrideType": "DEFAULT",
+        "disableOverride": false,
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        }
+      },
+      "ep_break_water_char": {
+        "templateKey": "ep_break_water_char",
+        "lifeTimeType": "LIMITED",
+        "durationKey": "ep_break_duration",
+        "lifeTime": 0.0,
+        "triggerInterval": -1.0,
+        "triggerCnt": 0,
+        "overrideType": "DEFAULT",
+        "disableOverride": false,
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        }
+      },
+      "ep_break_fire": {
+        "templateKey": "ep_break_fire",
+        "lifeTimeType": "LIMITED",
+        "durationKey": "ep_break_duration",
+        "lifeTime": 0.0,
+        "triggerInterval": -1.0,
+        "triggerCnt": 0,
+        "overrideType": "DEFAULT",
+        "disableOverride": false,
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        }
+      },
+      "ep_break_fire_char": {
+        "templateKey": "ep_break_fire_char",
+        "lifeTimeType": "INFINITY",
+        "durationKey": null,
+        "lifeTime": 0.0,
+        "triggerInterval": -1.0,
+        "triggerCnt": 0,
+        "overrideType": "DEFAULT",
+        "disableOverride": false,
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        }
+      },
+      "ep_break_anger": {
+        "templateKey": "ep_break_anger",
+        "lifeTimeType": "LIMITED",
+        "durationKey": "ep_break_duration",
+        "lifeTime": 0.0,
+        "triggerInterval": -1.0,
+        "triggerCnt": 0,
+        "overrideType": "DEFAULT",
+        "disableOverride": false,
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        }
+      },
+      "ep_break_anger_char": {
+        "templateKey": "ep_break_anger_char",
+        "lifeTimeType": "LIMITED",
+        "durationKey": "ep_break_duration",
+        "lifeTime": 0.0,
+        "triggerInterval": 1.0,
+        "triggerCnt": 0,
+        "overrideType": "DEFAULT",
+        "disableOverride": false,
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        }
+      }
+    }
+  }
+}

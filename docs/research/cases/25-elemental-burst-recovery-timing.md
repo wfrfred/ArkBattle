@@ -197,7 +197,7 @@ EP不只有ATK附带：固定量、按HP伤害量、AOE及是否经过公式各�
 
 实际调用参数也已追到：ApplyElementDamage／ApplyFixedElementDamage传force=false；ApplyElementHeal把自身`m_ignoreHealFree`传作ApplyModifier的force，固定EP回复及按MaxHP回复节点也有对应字段。其序列化名字不能证明能绕过后续EPFreeAll提交检查。skip是shared flag0x80，改变事件分支，也不自动绕过该提交检查。
 
-`OnElementBreak` #67763在`0x18074e141..154`检查`m_isInBreakRecovery`；已经恢复时直接返回。强制直接写零不会因此在已恢复状态下再建第二轮或重置控制器。本批未找到普通实际Content要求并存多轮爆发；开始程序／BeforeStart早于恢复状态建立的静态重入窗口仍保留，不把未找到实例写成原生绝不可能重入，也不据该假设推翻项目已有单Burst选择。
+`OnElementBreak` #67763在`0x18074e141..154`检查`m_isInBreakRecovery`；已经恢复时直接返回。强制直接写零不会因此在已恢复状态下再建第二轮或重置控制器。本批未找到普通实际Content要求并存多轮爆发；开始程序／BeforeStart早于恢复状态建立的静态重入窗口仍保留，不把未找到实例写成原生绝不可能重入，也不据该假设推翻当时项目已有单Burst选择。2026-12-04 镜匠的具体同步重入反例已闭合，见第13节。
 
 2026-11-22 补核红丝绒 AD-8、AD-EX-8 实际出场的“酒神”。三种模式的 `GlobalAuraAbility` 分别装配 `enemy_dirctr_t[aura]`、`[aura2]`、`[aura3]`。它们在神经爆发的 `ON_BEFORE_EP_BREAK_START` 发射后续造成法术伤害与神经损伤的弹道。节点将 `_dealHitTargetAfterCreate` 设为 false，原生在登记完弹道程序后直接返回成功。另一个 true 的 `_forceDealHitTarget` 参数只有立即命中分支才会使用。两个实际弹道的延迟参数均为 2 秒。 [配置、资源与指令](../evidence/resource-observers-20261122/README.md#爆发前置实际发射的是延迟弹道)
 
@@ -315,3 +315,68 @@ Touch 的普通关卡SPAWN与非零攻击狂躁链见第6节。敌方承受狂�
 **P**：在已有 Effect 架构内，宿主有效普通抵抗的独立查询／贡献值、层状态以及独立的采样 deadline（无 timer 时为空）足以表达普通掉层，可在麻痹自身 onTick 以当前条件启动／重采样，或以有麻痹父作用域的独立 timer Effect 表达；不需要增加通用 STACK 到期模式或给 Action 加自然掉层逻辑。保留 timer 时不要随层数重置；消耗最后一层和结束麻痹同步撤销相关 timer。当前 `resistance(ratio)` 只注册 RateRule，且仅适用于 resistable DURATION，原来的 `durationRate` 本身不能表达「存在普通抵抗键」与「采样的倍率」这两个不同事实；若统一专属抵抗，建议提供明确可查询的贡献语义而非试造 dummy Effect 反算 rate。具体 API、抗性获得事件对接、是否接入专项反制和行动 2 秒资格属后续范围选择。当前 `paralysis.resistable=false` 与 AUTOMATIC 默认可抵抗掩码不包括 PALSY 一致。自然掉层是专用时钟消费抵抗，不是普通 DURATION 可抵抗资格，也不是被 ANTI_STATUS_RESISTABLE 拒绝的充分理由。
 
 **补核后的项目接入**：标准抗性模块统一查询实际比例，并通过标准 `acquired` 宿主 Hook 在普通 START 和实际 ENABLED 通知麻痹。麻痹以自有 `decayAt` 保存离散采样期限，按前述普通安装顺序执行后获抵抗的早期采样；后续周期仅在有效抵抗仍存在时消耗一层并重新计算。原生首次采样推断未实机验证，长前摇两秒攻击触发仍独立暂缓。见 [Elemental](../../architecture/elemental.md) 及[掉层测试](../../../test/core/effects/paralysis.test.js)。
+
+
+## 13. 镜匠 S2 的爆发同步重入与唯一恢复控制器（2026-12-04）
+
+本轮只核实 EP-03 的实际反例，不改变项目实现。当前安装 DLL（SHA-256 `814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81`）、metadata v29（`b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084`）均已重新定位，旧方法编号 #67763／#67762 对应当前 #68304／#68303。证据分别归档：[恢复控制器与 Buff 时钟](../evidence/caledo-ep-controller-20261204/README.md)、[转伤 EP 准入](../evidence/caledo-ep-admission-20261204/README.md)、[镜匠实际绑定、伤害值与天赋](../evidence/caledo-s2-damage-talent-20261204/README.md)。
+
+当前安装的技能 Prefab 与 Holder（索引 5928、5932）实际装载 `caledo_s_2[damage_convert]`／`caledo_t_1`，不是未绑定的模板。配表数字通过本机镜像独立提交 `9a71210244df6a1db918b9637a43418c4727a5fd` 只读提取（项目固定子模块 `17759cc8` 尚无镜匠条目，未变更子模块）。镜像与安装资源来源区分保存；[PRTS 镜匠](https://prts.wiki/w/镜匠) 提供多型爆发观察说明，不代替静态原体。本节以下 **N** 为已核实的普通 native／实际配置，**D** 为固定镜像资料，**I** 为该组合路径推导，**G** 为证据或项目决策边界；未运行客户端、未核实活跃 XLua 与特殊 GameMode。
+
+### 13.1 精确同步顺序
+
+| 顺序 | 当前直接证据及实际效果（N） |
+| --- | --- |
+| 1 | `Entity.SetEpInternal` #68167 先写本型 EP（0x1807404de；耗尽路径 0x180740565 写零），0x1807405c2 同步调用 `OnElementBreak`。其他型不在此清零。 |
+| 2 | `OnElementBreak` #68304 检查已有恢复 flag，未恢复则选择本次时长，0x18075d073 写唯一 recoveryType，d094 派发 BeforeStart。此时 recovery flag 仍为 false。 |
+| 3 | d0a7 调 `_CreateBrokenBuff` #68302：清追踪列表，再同步 AddBuffById→NewBuff→OnStart→RunActions(event0)。安装、一次性输出、可能的嵌套业务全部返回后才追加得到的根 Buff 引用。 |
+| 4 | d0b5 调 `_StartEPRecovery` #68303：正时长的普通路径先写本栈帧 total／elapsed=0（0x18075dddf、dded），再置 isInBreakRecovery=true（ddf6）；setter #68296 发布 flag、登记提供 EPFreeAll（异常21）的自身 modifier、派发 OnEPBreakStart。 |
+| 5 | setter 返回后，0x18075de1d 才执行 `SetAllEpInternal(0,true)`，其各型触底回调因已恢复被拒绝再次建立。 |
+
+所以顺序是 **本型清零 → 安装爆发及 ON_START 输出 → 建立 EPFreeAll／开始恢复通知 → 全型清零**，不是全型归零后再执行 Buff。旧案例的先创建后启动在当前版得到复证；具体方法、选中指令及分段入口见控制器证据。
+
+[当前 Holder 和两张固定表的定向投影](../evidence/caledo-ep-controller-20261204/roots.json) 进一步闭合实际输出：我方 Character 的侵蚀（WATER）根创建派生 char 子项，其 ON_START 先加永久减防再施加物理 HP 伤害；灼燃（FIRE）char 子项先装减抗派生再施加法术 HP 伤害。两者在步骤3内同步发生。ANGER 根在同一分流创建独立的 `ep_break_anger_char`，该子项不绑定根结束，周期真实伤害；不是步骤3内新的一次物法 HP 输出。
+
+### 13.2 场景 A／B 的实际准入
+
+`ApplyElementDamageBasedOnDamageValue.Execute` #100496 解析 BUFF_OWNER 为来源、MODIFIER_TARGET 为目标，检查原 HP Modifier 未取消、工作值为正、目标 alive 和物法分类，按当前工作值×黑板比例计算 EP。构造 #73052 新建普通 EP/MINUS Modifier（ANGER），sharedFlagMask=0，不继承原 HP 的忽略限制标志；构造阵营验证只排除 NEUTRAL。0x18116afa2 同步调用 `Entity.ApplyModifier` #68202，force=false、非 skip，调用后节点返回 true，不以 EP 实际成功为条件。
+
+普通接收 `_OnApplyingModifier` #68204 内联 OnTakeEPDamage 普通分支，force=false 时检查 EPFreeAll／不可伤并取消，仍可通知 EP 接收程序；返回 ApplyModifier 后检查取消。实际提交 #68220 的 EP 分支 0x180735aaa..ab1 再无条件检查 EPFreeAll，未命中才调用 #68221 读本型当前 EP 加 finalDelta 并写回。没有镜匠专属准入、force、skip 或按元素型相异判定的恢复豁免。详见[准入证据](../evidence/caledo-ep-admission-20261204/README.md)。
+
+- **场景 A（I）**：侵蚀／灼燃的开始输出位于步骤3，若其他许可仍成立，转出狂躁通过正常准入；此时实际 ANGER EP 尚未被外层清零，只有这次转换足以耗尽它时才重入狂躁爆发。普通不足量转换不会自动使第二型爆发，外层随后清零的是恢复写入。
+- **场景 B（N/I）**：已经建立 EPFreeAll 后，普通物法伤害转出的狂躁 EP 被拒收，不修改本型 EP、不新建恢复轮次。转换节点仍返回 true，故原来的 HP 减伤节点不会仅因 EP 拒收而被跳过。
+
+同型边界（G）：#68167 检查的是本次新值是否 ≤0，不先比较旧值正负；#68221 普通加法写回也未见 oldEP>0 守卫。未建立恢复期间，同型零值写入也不能仅凭型别或旧零值宣布绝对不可能再入。这里没有验证可使该内容递归同型的实际配置，不从静态入口推导无限重入，也不在本轮决定项目已有正实际损失才触发的守卫是否修改。
+
+### 13.3 两个爆发效果，只有一个恢复状态
+
+当前 EPController 的实例字段只有一份 recoveryType (+0x10)、flag (+0x20)、追踪列表 (+0x28)、total (+0x30)、elapsed (+0x38)，另有 owner。没有各型独立恢复预算。#68304 在创建根前写 type，#68303 **不写 type**，只写本次预算；#68296 相同 bool 的 setter 提前返回。这几个写点在普通嵌套中产生下表结果（I，假设两次均成功安装、正预算且宿主存活）：
+
+| 调用节点 | recoveryType | flag | total | 追踪列表 |
+| --- | --- | --- | --- | --- |
+| 外 A 进入创建 | A | false | 尚未写本次 | 清空 |
+| 内 ANGER 创建完成、启动恢复 | ANGER | true | ANGER 预算 | [ANGER] |
+| 外 A 创建返回、启动恢复 | **ANGER** | **true** | **A 预算** | **[ANGER, A]** |
+
+内层 true 首次登记 EPFreeAll，开始通知只派发一次；外层 setter 同值短路，但仍覆写 total／elapsed 并清五型 EP。故最终**恢复类型取内层狂躁、时间取外层爆发**，不是先或后普通意义上的整槽覆盖，也不是两个恢复时钟并行。
+
+两个根 Buff 的期限在各自安装时由对应黑板写入；#66875 BuffContainer.Tick 调各自 #66647 OnTick，按该 Buff 的预处理时间步长扣寿命、独立到期。普通 Entity.OnBuffFinish #68226 只完成自身结束通知等，不写 EPController。控制器 #68299 独立按恢复速度推进 elapsed；到期写满五型 EP，再清计时、setter false、撤自产 EPFreeAll、发当前 type 的结束通知并清**引用列表**，不逐项结束仍存活的根 Buff。具体 Buff 的派生 Lifetime、特殊事件监听另行生效，不从恢复或根的先后结束推导统一清场。
+
+现行镜像 WATER／FIRE 对我方角色各10秒、ANGER 15秒（标准速度），ANGER char 周期1秒且非派生。故该正常重入例的恢复窗口是10秒，期间判定为狂躁恢复；窗口结束后可正常接收 EP，而仍有自有寿命的狂躁输出可以继续。该结论是当前普通静态调用及独立配置的组合推断，未实机观测。
+
+另一个实际消费者是控制器 `ReduceEpBreakCooldownDuration` #68300：遍历其追踪列表、对有效 Buff 调 SubtractRemainingTime、删失效引用；再减**唯一控制器** total 并立即刷新 EP，达到预算则执行正常恢复结束。它不是任选一个爆发根的私有恢复时钟。恢复结束后的独立输出不应再因新一轮的缩时被一律处理；当前这份追踪关联系列不是宿主全部存活爆发效果的同义词。
+
+### 13.4 镜匠转伤、取消与天赋
+
+- **伤害基数（N）**：实际 S2 模板 event10 依次筛选未取消的物理／法术伤害、ApplyElementDamageBasedOnDamageValue、DamageScale。#100496 读取当前 Modifier.value（#73027）乘比例，再走 EP 公式；#100394 最后读同一工作值、按 `damage_resistance` 执行 one-minus 乘法。当前固定镜像 S2 各等级比例均为 .15／.3。因此普通可修改的工作伤害 D 先尝试 D×.15 狂躁损伤（再计算正常 EP 抗性／来源增益），然后本笔 HP 工作值降为 D×.7。不是原始攻击力、最终扣除 HP 或 D×.7×.15。
+- **取消／护盾（N/I）**：#68246 的普通接收在无敌／免伤／miss 取消后才通知 Buff；FilterDamageModifer #102696 检查取消，转换节点也检查有效正值。先前已取消或将工作值归零则不转换；先前减伤后的工作值作为基数。已经执行的同步 EP 不因后来接收钩子取消或最终 HP／ES 结算全吸收而回滚。普通 ES 应用发生在 #68220 的最终提交，不是此前工作值。具体屏障或次数盾优先级看实际接收顺序，不能把所有盾一概视为先于转换或全部事后免伤。证据不涵盖全部特殊保护 flags 与热修。
+- **天赋（N）**：实际 `caledo_t_1` event24 晚启用检查是否恢复中，再按类型分流；event69（恢复开始）使用 `IsTargetInEPBreakRecovery` 的 typed ANGER 查询选择值，event70（恢复结束）／event25（禁用）清零。#103090 先读 active，再当 checkRecoveryType=true 时读取控制器 +0x10 的单一 type 比较配置的 ANGER。贡献为最大生命值比例的自然回复属性，不是普通治疗或检查尚存狂躁 Buff。
+- **倍率（D/I）**：本轮固定镜像非狂躁恢复均为最大 HP 的2%/秒；狂躁恢复精一3%（潜能5为5%）、精二6%（潜能5为8%）。上述双爆发例内层开启恢复时类型已经是 ANGER，故取狂躁倍率；外层不重播开始事件，仍保留该贡献；恢复结束时清零，即使独立狂躁 Buff 尚存也不因此继续回复。其他特殊类型改写而未产生对应事件的情形，不从当前类型自动推定已登记属性必然刷新。
+
+### 13.5 项目差距与待决架构（不修改契约）
+
+现有 `commitDamage` 在安装根前先将五型 EP 归零；`burst.create.registerBurst` 又在根 onInstall 的一次性业务之前抢占唯一槽。两者分别与上述两个原生写点冲突。如果只移除接收的槽位检查，其他型已经归零而不会表达本次实际 EP 损失。若只增加多型 Burst 槽，又会错误地产生多份恢复时钟、重复清零／回填、错误读取天赋类型或某个非控制根结束时提前解除免疫。
+
+**待审建议**：保留一个恢复控制器，将恢复状态（资格、当前类型、预算、进度及本轮缩时追踪关联）与独立爆发 Effect 生命周期分开。开始中的普通接收仍遵守所有原有许可；只有恢复实际建立才开启 EPFreeAll 等价拒收，不能因根已登记自动拒绝。每次触发型写入与根的同步安装保留真实报告；外层恢复启动读取最新同步状态，按已核实的写点更新预算而不覆盖内层类型。实际爆发效果的到期／输出独立于唯一恢复时钟。是否以显式 STARTING／ACTIVE 联合、独立 Recovery Ref 或其他等价最小结构表达，由下一轮设计共同确认，不在本案提前定 API。
+
+需同时评估 `getCurrentBurst/currentType`、EP 损伤／治疗与 Targeting 的拒收条件、`burstStarted/burstEnded` 和恢复开始／结束通知的实际时点、`reduceDuration` 的控制器归属、Web 单 EP 条投影及褐果等已有消费者。验收应能区分真实内层耗尽、不足量的转换被后续全型清零、已恢复的普通 HP 转伤仍减伤但不扣 EP、两个根按各自时钟结束、恢复按外层预算起止而类型为内层、接收取消前／后的转换、普通 ES 最终吸收、缩时只处理本轮追踪实例。保持项目既定 Tick 调度，不为 ±1 Tick 或未证明的特殊递归扩大模型。

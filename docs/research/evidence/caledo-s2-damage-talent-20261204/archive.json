@@ -1,0 +1,334 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-04"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-04",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "actions-native.json#/provenance/client/dll",
+          "damage-native.json#/provenance/client/dll",
+          "damage-values.json#/provenance/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "actions-native.json#/provenance/client/metadata",
+          "damage-native.json#/provenance/client/metadata",
+          "damage-values.json#/provenance/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "actions-native.json",
+      "content.json",
+      "damage-native.json",
+      "damage-values.json",
+      "tables.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.14.10 (main, Nov  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "actions-native.json",
+        "kind": "record",
+        "bytes": 51719,
+        "sha256": "ba42db2485566ac1225177dc7b203cac660ca4c9c408ec7213f4ec51c0b7cb64"
+      },
+      {
+        "path": "content.json",
+        "kind": "record",
+        "bytes": 21240,
+        "sha256": "6e0ce11c235fb9350aac877155e2f6ef0d0977be4527e97df9deac1b9e99a444"
+      },
+      {
+        "path": "damage-native.json",
+        "kind": "record",
+        "bytes": 475672,
+        "sha256": "fe132c83ce3735da80d285b3680c981bd9c0905423e3c0646c943ceb5fefa63a"
+      },
+      {
+        "path": "damage-values.json",
+        "kind": "record",
+        "bytes": 1073,
+        "sha256": "e1080fb759bc5c9dc32224d100c46216854bca9a078b3888f4822a61e59ff9c1"
+      },
+      {
+        "path": "extract_content.py",
+        "kind": "historical-script",
+        "bytes": 5093,
+        "sha256": "b75568fe52168f4874f81b541a976a59d5b3072b0b3f49f804a9b585fe7e5b9b"
+      },
+      {
+        "path": "extract_tables.py",
+        "kind": "historical-script",
+        "bytes": 2015,
+        "sha256": "8fb45018834b5712872ed2ee9e12e63b53a5f7d2b5d753f435e1494abc8c34a3"
+      },
+      {
+        "path": "extract_values.py",
+        "kind": "historical-script",
+        "bytes": 1704,
+        "sha256": "2ac7d68a6b57bd61380431c3f0cc5be00e663e87ccb76bff7bcbc7247bbbe853"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 19688,
+        "sha256": "1f1aecf38f814843d64840ffeaf7cc22e148cfb3e9090d0b7e835f4330802f71"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 66673,
+          "mode": "disasm",
+          "records": [
+            "actions-native.json#/result/methods/0",
+            "actions-native.json#/result/bodies/0",
+            "actions-native.json#/result/bodies/0/fragments/0",
+            "actions-native.json#/result/bodies/0/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTakeDamage",
+          "address": "0x1806c7170"
+        },
+        {
+          "index": 66909,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/0",
+            "damage-native.json#/result/bodies/0",
+            "damage-native.json#/result/bodies/0/fragments/0",
+            "damage-native.json#/result/bodies/0/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnTakeDamage",
+          "address": "0x1806ebed0"
+        },
+        {
+          "index": 67891,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/1",
+            "damage-native.json#/result/bodies/1",
+            "damage-native.json#/result/bodies/1/fragments/0",
+            "damage-native.json#/result/bodies/1/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isInEpBreakRecovery",
+          "address": "0x1807496d0"
+        },
+        {
+          "index": 67919,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/2",
+            "damage-native.json#/result/bodies/2",
+            "damage-native.json#/result/bodies/2/fragments/0",
+            "damage-native.json#/result/bodies/2/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_epController",
+          "address": "0x180746d40"
+        },
+        {
+          "index": 68246,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/3",
+            "damage-native.json#/result/bodies/3",
+            "damage-native.json#/result/bodies/3/fragments/0",
+            "damage-native.json#/result/bodies/3/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnTakeDamage",
+          "address": "0x18073db90"
+        },
+        {
+          "index": 73027,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/4",
+            "damage-native.json#/result/bodies/4",
+            "damage-native.json#/result/bodies/4/fragments/0",
+            "damage-native.json#/result/bodies/4/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_value",
+          "address": "0x180955cc0"
+        },
+        {
+          "index": 73028,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/5",
+            "damage-native.json#/result/bodies/5",
+            "damage-native.json#/result/bodies/5/fragments/0",
+            "damage-native.json#/result/bodies/5/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_value",
+          "address": "0x180956850"
+        },
+        {
+          "index": 98441,
+          "mode": "disasm",
+          "records": [
+            "actions-native.json#/result/methods/1",
+            "actions-native.json#/result/bodies/1",
+            "actions-native.json#/result/bodies/1/fragments/0",
+            "actions-native.json#/result/bodies/1/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionNode.get_executeCondition",
+          "address": "0x181095430"
+        },
+        {
+          "index": 100394,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/6",
+            "damage-native.json#/result/bodies/6",
+            "damage-native.json#/result/bodies/6/fragments/0",
+            "damage-native.json#/result/bodies/6/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/DamageScale.Execute",
+          "address": "0x1811735c0"
+        },
+        {
+          "index": 102696,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/7",
+            "damage-native.json#/result/bodies/7",
+            "damage-native.json#/result/bodies/7/fragments/0",
+            "damage-native.json#/result/bodies/7/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/FilterDamageModifer.Execute",
+          "address": "0x181217210"
+        },
+        {
+          "index": 103090,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/8",
+            "damage-native.json#/result/bodies/8",
+            "damage-native.json#/result/bodies/8/fragments/0",
+            "damage-native.json#/result/bodies/8/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/IsTargetInEPBreakRecovery.Execute",
+          "address": "0x18122d290"
+        },
+        {
+          "index": 104170,
+          "mode": "disasm",
+          "records": [
+            "actions-native.json#/result/methods/2",
+            "actions-native.json#/result/bodies/2",
+            "actions-native.json#/result/bodies/2/fragments/0",
+            "actions-native.json#/result/bodies/2/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.CheckExecute",
+          "address": "0x181298d70"
+        },
+        {
+          "index": 104171,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/9",
+            "damage-native.json#/result/bodies/9",
+            "damage-native.json#/result/bodies/9/fragments/0",
+            "damage-native.json#/result/bodies/9/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x181299800"
+        },
+        {
+          "index": 104172,
+          "mode": "disasm",
+          "records": [
+            "damage-native.json#/result/methods/10",
+            "damage-native.json#/result/bodies/10",
+            "damage-native.json#/result/bodies/10/fragments/0",
+            "damage-native.json#/result/bodies/10/fragments/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x1812995c0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.Nodes/DamageScale",
+          "records": [
+            "damage-native.json#/result/fieldOwners/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/IsTargetInEPBreakRecovery",
+          "records": [
+            "damage-native.json#/result/fieldOwners/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier",
+          "records": [
+            "damage-native.json#/result/fieldOwners/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4169_caledo.f57596.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4169_caledo.f57596.ab",
+          "sha256": "176bc2658174a3ba0f0b7a86b6df3b5fd77c56a4a7ed6aa25406f698051238b5",
+          "records": [
+            "content.json#/provenance/sources/0"
+          ],
+          "bytes": 21755
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "content.json#/provenance/sources/1"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "content.json#/provenance/sources/2"
+          ],
+          "bytes": 2255782
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

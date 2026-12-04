@@ -1,0 +1,617 @@
+{
+  "provenance": {
+    "mirror": "https://github.com/Kengxxiao/ArknightsGameData/tree/9a71210244df6a1db918b9637a43418c4727a5fd",
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "revisionSubject": "2026-12-02 [CN UPDATE] Client:2.8.01 Data:26-11-27-15-06-12-14016618",
+    "sources": {
+      "excel/character_table.json": {
+        "path": "zh_CN/gamedata/excel/character_table.json",
+        "bytes": 15698022,
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+        "pointers": [
+          "/char_4169_caledo"
+        ]
+      },
+      "excel/skill_table.json": {
+        "path": "zh_CN/gamedata/excel/skill_table.json",
+        "bytes": 11916803,
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+        "pointers": [
+          "/skchr_caledo_2"
+        ]
+      },
+      "battle/buff_template_data.json": {
+        "path": "zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+        "pointers": [
+          "/caledo_s_2[damage_convert]",
+          "/caledo_t_1"
+        ]
+      }
+    },
+    "scope": "Separate fixed mirror source, not the installed-client files. Selected talent records, S2 level blackboards (ordered 1 through M3), and full two templates. Submodule checkout unchanged."
+  },
+  "result": {
+    "excel/character_table.json": {
+      "char_4169_caledo": {
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "工匠的素养",
+                "description": "自身处于元素损伤爆发期间，每秒回复自身2%的最大生命值，若为<$ba.dt.rampage>狂躁损伤</>爆发，则改为3%的最大生命值",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_1",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_2",
+                    "value": 0.03,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "工匠的素养",
+                "description": "自身处于元素损伤爆发期间，每秒回复自身2%的最大生命值，若为<$ba.dt.rampage>狂躁损伤</>爆发，则改为5%<@ba.talpu>（+2%）</>的最大生命值",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_1",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_2",
+                    "value": 0.05,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "工匠的素养",
+                "description": "自身处于元素损伤爆发期间，每秒回复自身2%的最大生命值，若为<$ba.dt.rampage>狂躁损伤</>爆发，则改为6%的最大生命值",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_1",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_2",
+                    "value": 0.06,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "工匠的素养",
+                "description": "自身处于元素损伤爆发期间，每秒回复自身2%的最大生命值，若为<$ba.dt.rampage>狂躁损伤</>爆发，则改为8%<@ba.talpu>（+2%）</>的最大生命值",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_1",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_ratio_2",
+                    "value": 0.08,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "excel/skill_table.json": {
+      "skchr_caledo_2": {
+        "levels": [
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.65,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.75,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "max_hp",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "battle/buff_template_data.json": {
+      "caledo_s_2[damage_convert]": {
+        "templateKey": "caledo_s_2[damage_convert]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_TAKE_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer, Assembly-CSharp",
+              "_filterAttackType": false,
+              "_attackTypeFilter": "NONE",
+              "_filterDamageType": true,
+              "_damageMask": "PHYSICAL_AND_MAGICAL",
+              "_filterSharedMask": false,
+              "_sharedFlag": "IS_CONTINUOUS",
+              "_filterModifierSource": false,
+              "_source": "BUFF_OWNER",
+              "_filterBySourceId": false,
+              "_sourceId": null,
+              "_checkHasScource": false,
+              "_isNoSource": false,
+              "_filterModifierCancelled": true,
+              "_filterApplyWay": false,
+              "_applyWay": "NONE"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ApplyElementDamageBasedOnDamageValue, Assembly-CSharp",
+              "_elementType": "ANGER",
+              "_sourceType": "BUFF_OWNER",
+              "_targetType": "MODIFIER_TARGET",
+              "_filterDamageType": true,
+              "_damageMask": "PHYSICAL_AND_MAGICAL"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+              "_filterDamageType": true,
+              "_damageMask": "PHYSICAL_AND_MAGICAL",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_filterModifierKey": false,
+              "_modifierKey": "",
+              "_isOneMinus": true,
+              "_isStackable": false,
+              "_isValidStackCnt": false,
+              "_cachedDeltaValueToBBKey": "",
+              "_customKey": ""
+            }
+          ]
+        }
+      },
+      "caledo_t_1": {
+        "templateKey": "caledo_t_1",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_ENABLE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery, Assembly-CSharp",
+                "_target": "BUFF_OWNER",
+                "_checkRecoveryType": false,
+                "_elementType": "NONE"
+              },
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery, Assembly-CSharp",
+                    "_target": "BUFF_OWNER",
+                    "_checkRecoveryType": true,
+                    "_elementType": "ANGER"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                      "_targetType": "BUFF_OWNER",
+                      "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                      "_valueKey": "hp_ratio_2",
+                      "_formulaType": "ADDITION"
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                      "_targetType": "BUFF_OWNER",
+                      "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                      "_valueKey": "hp_ratio_1",
+                      "_formulaType": "ADDITION"
+                    }
+                  ]
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier, Assembly-CSharp",
+                  "_value": 0.0,
+                  "_useBlackboard": false,
+                  "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                  "_formulaType": "ADDITION"
+                }
+              ]
+            }
+          ],
+          "ON_EP_BREAK_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery, Assembly-CSharp",
+                "_target": "BUFF_OWNER",
+                "_checkRecoveryType": true,
+                "_elementType": "ANGER"
+              },
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                  "_targetType": "BUFF_OWNER",
+                  "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                  "_valueKey": "hp_ratio_2",
+                  "_formulaType": "ADDITION"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                  "_targetType": "BUFF_OWNER",
+                  "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                  "_valueKey": "hp_ratio_1",
+                  "_formulaType": "ADDITION"
+                }
+              ]
+            }
+          ],
+          "ON_EP_BREAK_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier, Assembly-CSharp",
+              "_value": 0.0,
+              "_useBlackboard": false,
+              "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+              "_formulaType": "ADDITION"
+            }
+          ],
+          "ON_BUFF_DISABLE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier, Assembly-CSharp",
+              "_value": 0.0,
+              "_useBlackboard": false,
+              "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+              "_formulaType": "ADDITION"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

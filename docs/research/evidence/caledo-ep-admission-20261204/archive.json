@@ -1,0 +1,402 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-04"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-04",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "gate-constructor.json#/provenance/client/dll",
+          "gate-dispatch.json#/provenance/client/dll",
+          "gate-native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "gate-constructor.json#/provenance/client/metadata",
+          "gate-dispatch.json#/provenance/client/metadata",
+          "gate-native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "gate-constructor.json",
+      "gate-dispatch.json",
+      "gate-native.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.14.10 (main, Nov  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "gate-constructor.json",
+        "kind": "record",
+        "bytes": 62900,
+        "sha256": "ce28ebc5a09ded9042c87260c38ad5f48023b4f9c680c7bc977d4e68297152c0"
+      },
+      {
+        "path": "gate-dispatch.json",
+        "kind": "record",
+        "bytes": 100336,
+        "sha256": "56c0f25ec6d9d1dd7f76b060cc16d7007b6a86549aa55a909fa4e97135203515"
+      },
+      {
+        "path": "gate-native.json",
+        "kind": "record",
+        "bytes": 244934,
+        "sha256": "cc2dd1e3ae6d1b7e49d3f2f45105f006653bdc508099df1ab3e397bb4002c60c"
+      },
+      {
+        "path": "project.py",
+        "kind": "historical-script",
+        "bytes": 5052,
+        "sha256": "6dde04c2a7b6a7d92b175453dc1f5c3eb64a0c6a537c15f1a44c24443c578b00"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 66425,
+          "mode": "metadata",
+          "records": [
+            "gate-constructor.json#/result/methods/0"
+          ],
+          "fullname": "Torappu.Battle.BattleFormula.CalculateElementDamage",
+          "address": "0x1806ba420"
+        },
+        {
+          "index": 66674,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTakeEPDamage",
+          "address": "0x1806c7320"
+        },
+        {
+          "index": 66910,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/1",
+            "gate-dispatch.json#/result/bodies/0"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnTakeEPDamage",
+          "address": "0x1806ec280"
+        },
+        {
+          "index": 67884,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/2",
+            "gate-native.json#/result/methods/0",
+            "gate-native.json#/result/bodies/0"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_alive",
+          "address": "0x180745360"
+        },
+        {
+          "index": 68053,
+          "mode": "disasm",
+          "records": [
+            "gate-native.json#/result/methods/1",
+            "gate-native.json#/result/bodies/1"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isEPFreeAll",
+          "address": "0x1807491e0"
+        },
+        {
+          "index": 68201,
+          "mode": "metadata",
+          "records": [
+            "gate-native.json#/result/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Entity.IsUnhurtableWithModifier",
+          "address": "0x1807398b0"
+        },
+        {
+          "index": 68202,
+          "mode": "disasm",
+          "records": [
+            "gate-native.json#/result/methods/3",
+            "gate-native.json#/result/bodies/2"
+          ],
+          "fullname": "Torappu.Battle.Entity.ApplyModifier",
+          "address": "0x180733590"
+        },
+        {
+          "index": 68204,
+          "mode": "disasm",
+          "records": [
+            "gate-native.json#/result/methods/4",
+            "gate-native.json#/result/bodies/3"
+          ],
+          "fullname": "Torappu.Battle.Entity._OnApplyingModifier",
+          "address": "0x1807437f0"
+        },
+        {
+          "index": 68220,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/3",
+            "gate-native.json#/result/methods/5",
+            "gate-native.json#/result/bodies/4"
+          ],
+          "fullname": "Torappu.Battle.Entity.DoApplyModifier",
+          "address": "0x1807353d0"
+        },
+        {
+          "index": 68221,
+          "mode": "disasm",
+          "records": [
+            "gate-native.json#/result/methods/6",
+            "gate-native.json#/result/bodies/5"
+          ],
+          "fullname": "Torappu.Battle.Entity._DoApplyEPModifierInternal",
+          "address": "0x180742f30"
+        },
+        {
+          "index": 68248,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/4",
+            "gate-native.json#/result/methods/7",
+            "gate-native.json#/result/bodies/6"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnTakeEPDamage",
+          "address": "0x18073dfa0"
+        },
+        {
+          "index": 73005,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/5",
+            "gate-dispatch.json#/result/bodies/1"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isDamage",
+          "address": "0x1809550f0"
+        },
+        {
+          "index": 73007,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/6",
+            "gate-dispatch.json#/result/bodies/2"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isElementDamage",
+          "address": "0x180955250"
+        },
+        {
+          "index": 73031,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/7",
+            "gate-dispatch.json#/result/bodies/3"
+          ],
+          "fullname": "Torappu.Battle.Modifier.Cancel",
+          "address": "0x180951610"
+        },
+        {
+          "index": 73043,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/8",
+            "gate-dispatch.json#/result/bodies/4"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckSharedFlag",
+          "address": "0x180951b70"
+        },
+        {
+          "index": 73048,
+          "mode": "disasm",
+          "records": [
+            "gate-constructor.json#/result/methods/1",
+            "gate-constructor.json#/result/bodies/0"
+          ],
+          "fullname": "Torappu.Battle.Modifier..ctor",
+          "address": "0x180954390"
+        },
+        {
+          "index": 73049,
+          "mode": "disasm",
+          "records": [
+            "gate-constructor.json#/result/methods/2",
+            "gate-constructor.json#/result/bodies/1"
+          ],
+          "fullname": "Torappu.Battle.Modifier..ctor",
+          "address": "0x180954200"
+        },
+        {
+          "index": 73052,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/9",
+            "gate-dispatch.json#/result/bodies/5"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewElementDamageModifierAfterCalculate",
+          "address": "0x180952500"
+        },
+        {
+          "index": 78073,
+          "mode": "disasm",
+          "records": [
+            "gate-constructor.json#/result/methods/3",
+            "gate-constructor.json#/result/bodies/2",
+            "gate-dispatch.json#/result/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Character.get_alive",
+          "address": "0x180ac9ba0"
+        },
+        {
+          "index": 79539,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/11"
+          ],
+          "fullname": "Torappu.Battle.PropLikeEnemy.DoApplyModifier",
+          "address": "0x180b29570"
+        },
+        {
+          "index": 79550,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/12"
+          ],
+          "fullname": "Torappu.Battle.PropLikeStaticBlockToken.DoApplyModifier",
+          "address": "0x180b29fe0"
+        },
+        {
+          "index": 79568,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/13"
+          ],
+          "fullname": "Torappu.Battle.PropLikeTrap.DoApplyModifier",
+          "address": "0x180b2af80"
+        },
+        {
+          "index": 79631,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/14"
+          ],
+          "fullname": "Torappu.Battle.SandboxV3ResTrap.DoApplyModifier",
+          "address": "0x180b2d8d0"
+        },
+        {
+          "index": 79661,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/15"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.DoApplyModifier",
+          "address": "0x180b2e250"
+        },
+        {
+          "index": 80573,
+          "mode": "disasm",
+          "records": [
+            "gate-constructor.json#/result/methods/4",
+            "gate-constructor.json#/result/bodies/3"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.CheckElementModifierValid",
+          "address": "0x180b6d940"
+        },
+        {
+          "index": 85112,
+          "mode": "disasm",
+          "records": [
+            "gate-dispatch.json#/result/methods/16",
+            "gate-dispatch.json#/result/bodies/6"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.OnEntityApplyModifier",
+          "address": "0x180ce7ae0"
+        },
+        {
+          "index": 98446,
+          "mode": "metadata",
+          "records": [
+            "gate-dispatch.json#/result/methods/17"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes.GetActionTarget",
+          "address": "0x18109d720"
+        },
+        {
+          "index": 100496,
+          "mode": "disasm",
+          "records": [
+            "gate-native.json#/result/methods/8",
+            "gate-native.json#/result/bodies/7"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ApplyElementDamageBasedOnDamageValue.Execute",
+          "address": "0x18116ab70"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.Nodes/ApplyElementDamageBasedOnDamageValue",
+          "records": [
+            "gate-native.json#/result/fieldOwners/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier",
+          "records": [
+            "gate-native.json#/result/fieldOwners/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier/CancelReason",
+          "records": [
+            "gate-dispatch.json#/result/fieldOwners/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier/DeltaType",
+          "records": [
+            "gate-dispatch.json#/result/fieldOwners/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier/SharedFlagIndex",
+          "records": [
+            "gate-constructor.json#/result/fieldOwners/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier/TargetType",
+          "records": [
+            "gate-dispatch.json#/result/fieldOwners/1"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

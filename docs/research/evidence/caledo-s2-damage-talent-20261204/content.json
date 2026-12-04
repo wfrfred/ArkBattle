@@ -1,0 +1,587 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-04",
+    "extractor": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/caledo-s2-damage-talent-20261204/extract_content.py",
+      "bytes": 5093,
+      "sha256": "b75568fe52168f4874f81b541a976a59d5b3072b0b3f49f804a9b585fe7e5b9b"
+    },
+    "decoder": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/targeting-pipeline-20261109/content/extract_content.py",
+      "bytes": 12906,
+      "sha256": "37504c156e11e55c9c06174980fb1617281690ab3b01db9caa9dfd28937f5faa"
+    },
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4169_caledo.f57596.ab",
+        "bytes": 21755,
+        "sha256": "176bc2658174a3ba0f0b7a86b6df3b5fd77c56a4a7ed6aa25406f698051238b5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+        "bytes": 2255782,
+        "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+      }
+    ],
+    "selection": {
+      "charpack/char_4169_caledo.*.ab": "char_4169_caledo",
+      "battle/prefabs/[[]uc]skills.*.ab": "skchr_caledo_2"
+    },
+    "templateKeys": [
+      "caledo_s_2[damage_convert]",
+      "caledo_t_1"
+    ]
+  },
+  "result": {
+    "components": [
+      {
+        "file": "CAB-75afdcd7954c0cebcd5d8f81edf4c07a",
+        "pathId": "-2719042870566673428",
+        "hierarchy": [
+          "char_4169_caledo",
+          "Others",
+          "Direction",
+          "Talents",
+          "1"
+        ],
+        "objectSha256": "9d1a054520d5c941bb7301dbae8ad89960ce8ad979853371e64b8646579dc5fb",
+        "scriptPPtr": {
+          "m_FileID": 1,
+          "m_PathID": 3800760148018415462
+        },
+        "scriptFile": "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a",
+        "value": {
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_metadata": {
+            "namedAsAlias": "",
+            "blackboardPrefix": ""
+          },
+          "_overrideSignalId": "",
+          "_interruptAbilityOnDetach": 1,
+          "_attachPassiveBuffsOnDummy": 1,
+          "_ignoreIfOwnerDead": 0,
+          "_forceAsDmgOrHealAbility": 0,
+          "_buffs": {
+            "Array": [
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": []
+                  }
+                },
+                "buffKey": "caledo_t_1",
+                "loadFromDB": 0,
+                "isDurableBuff": 0,
+                "isDamageMissable": 0,
+                "isSilenceable": 0,
+                "isStunnable": 0,
+                "isFreezable": 0,
+                "isLevitatable": 0,
+                "isGroundBoundable": 0,
+                "statusResistable": 2,
+                "templateKey": "caledo_t_1",
+                "disableOverride": 0,
+                "overrideKey": "",
+                "overrideType": 0,
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": 0,
+                "clearAllStackCntWhenTimeUp": 0,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": 0,
+                "overrideEffectKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0,
+                "audioSignal": "",
+                "lifeTimeType": 2,
+                "takeSnapshotWhenExtend": 0,
+                "durationKey": "duration",
+                "remainingTimeKey": "",
+                "lifeTime": 0.0,
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": {
+                  "Array": []
+                },
+                "stripBlackboardParamsWithBuffKey": 0,
+                "blackboard": {
+                  "Array": []
+                },
+                "enableInitDirectionFromSource": 0
+              },
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 0,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "buffKey": "caledo_t_1[max_hp]",
+                "loadFromDB": 0,
+                "isDurableBuff": 0,
+                "isDamageMissable": 0,
+                "isSilenceable": 0,
+                "isStunnable": 0,
+                "isFreezable": 0,
+                "isLevitatable": 0,
+                "isGroundBoundable": 0,
+                "statusResistable": 2,
+                "templateKey": "empty",
+                "disableOverride": 0,
+                "overrideKey": "",
+                "overrideType": 0,
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": 0,
+                "clearAllStackCntWhenTimeUp": 0,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": 0,
+                "overrideEffectKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0,
+                "audioSignal": "",
+                "lifeTimeType": 2,
+                "takeSnapshotWhenExtend": 0,
+                "durationKey": "duration",
+                "remainingTimeKey": "",
+                "lifeTime": 0.0,
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": {
+                  "Array": []
+                },
+                "stripBlackboardParamsWithBuffKey": 0,
+                "blackboard": {
+                  "Array": []
+                },
+                "enableInitDirectionFromSource": 0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "1376236928491366592",
+        "hierarchy": [
+          "skchr_caledo_2"
+        ],
+        "objectSha256": "770e126ce42786d5703e2ccc9206ccbf3aa58449a92837701df397f211a5696e",
+        "scriptPPtr": {
+          "m_FileID": 1,
+          "m_PathID": -4234909118878081699
+        },
+        "scriptFile": "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a",
+        "value": {
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_metadata": {
+            "namedAsAlias": "",
+            "blackboardPrefix": ""
+          },
+          "_overrideSignalId": "",
+          "_interruptAbilityOnDetach": 1,
+          "_attachPassiveBuffsOnDummy": 1,
+          "_ignoreIfOwnerDead": 0,
+          "_forceAsDmgOrHealAbility": 0,
+          "_waitForAttackEvent": 1,
+          "_interuptIfTargetDead": 0,
+          "_resetCdStrategy": 1,
+          "_buffs": {
+            "Array": [
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 1,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      },
+                      {
+                        "attributeType": 0,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "buffKey": "caledo_s_2[switch_mode]",
+                "loadFromDB": 0,
+                "isDurableBuff": 0,
+                "isDamageMissable": 0,
+                "isSilenceable": 0,
+                "isStunnable": 0,
+                "isFreezable": 0,
+                "isLevitatable": 0,
+                "isGroundBoundable": 0,
+                "statusResistable": 2,
+                "templateKey": "switch_mode_restart_fsm",
+                "disableOverride": 0,
+                "overrideKey": "",
+                "overrideType": 0,
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": 0,
+                "clearAllStackCntWhenTimeUp": 0,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": 0,
+                "overrideEffectKey": "caledo_skill_02_buff_01",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0,
+                "audioSignal": "",
+                "lifeTimeType": 1,
+                "takeSnapshotWhenExtend": 0,
+                "durationKey": "duration",
+                "remainingTimeKey": "",
+                "lifeTime": 0.0,
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": {
+                  "Array": []
+                },
+                "stripBlackboardParamsWithBuffKey": 0,
+                "blackboard": {
+                  "Array": [
+                    {
+                      "key": "mode",
+                      "value": 1.0,
+                      "valueStr": ""
+                    }
+                  ]
+                },
+                "enableInitDirectionFromSource": 0
+              },
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": []
+                  }
+                },
+                "buffKey": "caledo_s_2[damage_convert]",
+                "loadFromDB": 0,
+                "isDurableBuff": 0,
+                "isDamageMissable": 0,
+                "isSilenceable": 0,
+                "isStunnable": 0,
+                "isFreezable": 0,
+                "isLevitatable": 0,
+                "isGroundBoundable": 0,
+                "statusResistable": 2,
+                "templateKey": "caledo_s_2[damage_convert]",
+                "disableOverride": 0,
+                "overrideKey": "",
+                "overrideType": 0,
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": 0,
+                "clearAllStackCntWhenTimeUp": 0,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": 0,
+                "overrideEffectKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0,
+                "audioSignal": "",
+                "lifeTimeType": 1,
+                "takeSnapshotWhenExtend": 0,
+                "durationKey": "duration",
+                "remainingTimeKey": "",
+                "lifeTime": 0.0,
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": {
+                  "Array": []
+                },
+                "stripBlackboardParamsWithBuffKey": 0,
+                "blackboard": {
+                  "Array": []
+                },
+                "enableInitDirectionFromSource": 0
+              }
+            ]
+          },
+          "_waitForCasting": 0,
+          "_updateLifetimeWhenSpellStart": 0,
+          "_preDelay": 0.0,
+          "_escapeTime": 0.0,
+          "_checkBuffEarlyFinish": 0,
+          "_passiveBuffs": {
+            "Array": []
+          },
+          "_ignoreInfiniteBuffCooldown": 0,
+          "_enableUpdateCooldown": 0
+        }
+      }
+    ],
+    "templates": [
+      {
+        "templateKey": "caledo_s_2[damage_convert]",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 5928,
+        "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+        "pathId": "6070581171229484677",
+        "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+        "events": [
+          {
+            "event": 10,
+            "actions": [
+              {
+                "_filterAttackType": false,
+                "_attackTypeFilter": "NONE",
+                "_filterDamageType": true,
+                "_damageMask": "PHYSICAL_AND_MAGICAL",
+                "_filterSharedMask": false,
+                "_sharedFlag": "IS_CONTINUOUS",
+                "_filterModifierSource": false,
+                "_source": "BUFF_OWNER",
+                "_filterBySourceId": false,
+                "_sourceId": null,
+                "_checkHasScource": false,
+                "_isNoSource": false,
+                "_filterModifierCancelled": true,
+                "_filterApplyWay": false,
+                "_applyWay": "NONE",
+                "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer"
+              },
+              {
+                "_elementType": "ANGER",
+                "_sourceType": "BUFF_OWNER",
+                "_targetType": "MODIFIER_TARGET",
+                "_filterDamageType": true,
+                "_damageMask": "PHYSICAL_AND_MAGICAL",
+                "$type": "Torappu.Battle.Action.Nodes+ApplyElementDamageBasedOnDamageValue"
+              },
+              {
+                "_filterDamageType": true,
+                "_damageMask": "PHYSICAL_AND_MAGICAL",
+                "_filterApplyWay": false,
+                "_applyWayFilter": "NONE",
+                "_filterModifierKey": false,
+                "_modifierKey": "",
+                "_isOneMinus": true,
+                "_isStackable": false,
+                "_isValidStackCnt": false,
+                "_cachedDeltaValueToBBKey": "",
+                "_customKey": "",
+                "$type": "Torappu.Battle.Action.Nodes+DamageScale"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "templateKey": "caledo_t_1",
+        "effectKey": "",
+        "onEventPriority": 0,
+        "templateIndex": 5932,
+        "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+        "pathId": "6070581171229484677",
+        "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+        "events": [
+          {
+            "event": 24,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_target": "BUFF_OWNER",
+                  "_checkRecoveryType": false,
+                  "_elementType": "NONE",
+                  "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery"
+                },
+                "_succeedNodes": [
+                  {
+                    "_conditionNode": {
+                      "_target": "BUFF_OWNER",
+                      "_checkRecoveryType": true,
+                      "_elementType": "ANGER",
+                      "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery"
+                    },
+                    "_succeedNodes": [
+                      {
+                        "_targetType": "BUFF_OWNER",
+                        "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                        "_valueKey": "hp_ratio_2",
+                        "_formulaType": "ADDITION",
+                        "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB"
+                      }
+                    ],
+                    "_failNodes": [
+                      {
+                        "_targetType": "BUFF_OWNER",
+                        "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                        "_valueKey": "hp_ratio_1",
+                        "_formulaType": "ADDITION",
+                        "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB"
+                      }
+                    ],
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_value": 0.0,
+                    "_useBlackboard": false,
+                    "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                    "_formulaType": "ADDITION",
+                    "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          },
+          {
+            "event": 69,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_target": "BUFF_OWNER",
+                  "_checkRecoveryType": true,
+                  "_elementType": "ANGER",
+                  "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery"
+                },
+                "_succeedNodes": [
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                    "_valueKey": "hp_ratio_2",
+                    "_formulaType": "ADDITION",
+                    "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                    "_valueKey": "hp_ratio_1",
+                    "_formulaType": "ADDITION",
+                    "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          },
+          {
+            "event": 70,
+            "actions": [
+              {
+                "_value": 0.0,
+                "_useBlackboard": false,
+                "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                "_formulaType": "ADDITION",
+                "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier"
+              }
+            ]
+          },
+          {
+            "event": 25,
+            "actions": [
+              {
+                "_value": 0.0,
+                "_useBlackboard": false,
+                "_attributeType": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+                "_formulaType": "ADDITION",
+                "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

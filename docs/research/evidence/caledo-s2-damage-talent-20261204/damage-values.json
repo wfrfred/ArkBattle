@@ -1,0 +1,34 @@
+{
+  "provenance": {
+    "dll": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    }
+  },
+  "result": {
+    "literals": [
+      {
+        "instructionVA": "0x181173a53",
+        "usageSlotVA": "0x188d68690",
+        "encodedUsage": "0xa000de67",
+        "literalIndex": 28467,
+        "value": "damage_resistance"
+      }
+    ],
+    "constant": {
+      "instructionVA": "0x181173a6f",
+      "address": "0x1871b7be0",
+      "bytes": "0000803f",
+      "format": "<f",
+      "values": [
+        1.0
+      ]
+    }
+  }
+}
