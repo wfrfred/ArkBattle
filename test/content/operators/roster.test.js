@@ -63,6 +63,8 @@ import * as eyjafjalla from "../../../dist/content/operators/caster/core-caster/
 import * as eyjafjallaUnit from "../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import * as mudrock from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import * as mudrockUnit from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import * as branch from "../../../dist/content/operators/defender/juggernaut/branch/parameters.js";
+import * as branchUnit from "../../../dist/content/operators/defender/juggernaut/branch/unit.js";
 import * as melantha from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import * as melanthaUnit from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 
@@ -103,6 +105,7 @@ const fiveStarRoster = [
 ];
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1);
 const mud = entry(mudrock, mudrockUnit, 0);
+const br = entry(branch, branchUnit, 0);
 const mel = entry(melantha, melanthaUnit, 0);
 
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
@@ -242,6 +245,7 @@ const skillCases = [
     }))),
     ...[0, 1, 2].map(skillIndex => ({ entry: eyja, configuration: { ...base, skillIndex, module: null } })),
     { entry: mud, configuration: { ...base, skillIndex: 1, module: null } },
+    { entry: br, configuration: { ...base, level: 80, skillIndex: 0, module: null } },
     { entry: mel, configuration: { ...base, elite: 1, level: 55, skillLevel: 7, skillIndex: 0, module: null } },
 ];
 
@@ -261,7 +265,7 @@ test("all supported skills declare their scheduling independently of the native 
         char_4166_varkis: ["CONTENT", "MANUAL"],
         char_219_meteo: ["CONTENT", "MANUAL"],
     };
-    assert.equal(skillCases.length, 55);
+    assert.equal(skillCases.length, 56);
     for (const { entry, configuration } of skillCases) {
         const { id, column } = entry;
         const { skillIndex, skillLevel } = configuration;
@@ -281,7 +285,7 @@ test("all supported skills declare their scheduling independently of the native 
 
 
 test("every multi-skill operator uses a skill slot discriminator", () => {
-    const cases = skillCases.filter(({ entry }) => entry !== mel && entry !== mud);
+    const cases = skillCases.filter(({ entry }) => entry !== mel && entry !== mud && entry !== br);
     assert.equal(cases.length, 53);
     for (const { entry, configuration } of cases) {
         const parameters = entry.resolve(configuration, tables);
@@ -297,6 +301,7 @@ const recoveryExceptions = {
     char_367_swllow: ["TIME", "ACTION"],
     char_219_meteo: ["ACTION", "TIME"],
     char_311_mudrok: [null, "HIT"],
+    char_4207_branch: ["HIT"],
     char_127_estell: ["TIME", "HIT"],
     char_237_gravel: [null, null],
     char_4165_ctrail: [null, "TIME"],
@@ -356,7 +361,7 @@ function assertSp(entry, configuration, source = tables) {
     }
 }
 
-test("all 547 supported skill levels use declared recovery modes and selected SP values", () => {
+test("all 557 supported skill levels use declared recovery modes and selected SP values", () => {
     let levels = 0;
     for (const { entry, configuration } of skillCases) {
         for (let skillLevel = 1; skillLevel <= configuration.skillLevel; skillLevel++) {
@@ -364,7 +369,7 @@ test("all 547 supported skill levels use declared recovery modes and selected SP
             levels++;
         }
     }
-    assert.equal(levels, 547);
+    assert.equal(levels, 557);
 });
 
 test("declared skill SP modes validate raw aliases, reject wrong sources, and preserve numerical inputs", () => {
@@ -408,7 +413,7 @@ test("declared skill SP modes validate raw aliases, reject wrong sources, and pr
         }));
         assertSp(entry, configuration, unselected);
     }
-    assert.deepEqual(counts, { TIME: 42, ACTION: 5, HIT: 2, NONE: 6 });
+    assert.deepEqual(counts, { TIME: 42, ACTION: 5, HIT: 3, NONE: 6 });
 });
 
 
