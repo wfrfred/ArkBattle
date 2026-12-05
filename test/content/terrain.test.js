@@ -197,13 +197,16 @@ test("mire preserves its stacking clock across adjacent tiles and uses effective
         },
     };
     const configured = setup([patch, patch, terrain.normal.create({})], [
-        unit(0, enemy),
-        unit(0, enemy),
+        unit(2, enemy),
+        unit(2, enemy),
     ], [terrain.mire]);
     let battle = update(configured.battle, units.ref(current(configured.battle)), shiftable.setMassLevelContribution({
         id: "extra-weight", group: null, value: [createModifier({ addition: 1 })],
     }));
-    battle = until(battle, 2);
+    battle = step(battle, []);
+    battle = step(move(move(battle, 0, 0), 1, 0), []);
+    assert.deepEqual([0, 1].map(id => attackSpeed(battle, id)), [100, 100]);
+    battle = step(battle, []);
     assert.deepEqual([0, 1].map(id => attackSpeed(battle, id)), [90, 95]);
     const mire = effects.ref(effects.forHost(battle, units.ref(current(battle))).find(
         effect => effect.definition.id === "terrain/mire",
@@ -212,12 +215,52 @@ test("mire preserves its stacking clock across adjacent tiles and uses effective
     assert.equal(attackSpeed(battle), 100);
     battle = effects.setEnabled(battle, mire, true);
     assert.equal(attackSpeed(battle), 90);
-    battle = until(move(battle, 0, 1), 31);
+    battle = until(move(battle, 0, 1), 32);
     assert.equal(attackSpeed(battle), 90);
+    assert.ok(mire.get(battle));
     battle = step(battle, []);
     assert.deepEqual([0, 1].map(id => attackSpeed(battle, id)), [80, 90]);
-    battle = until(move(battle, 0, 2), 34);
+    battle = step(battle, []);
+    battle = step(move(battle, 0, 2), []);
     assert.equal(attackSpeed(battle), 100);
+    assert.equal(mire.get(battle), undefined);
+    battle = step(move(battle, 0, 0), []);
+    assert.equal(attackSpeed(battle), 100);
+    battle = step(battle, []);
+    assert.equal(attackSpeed(battle), 90);
+});
+
+test("deepsea checks contact every tick while damage keeps its one-second cycle", () => {
+    const configured = setup([terrain.normal.create({}), terrain.deepsea.create(deepseaParams)], [
+        unit(0, {
+            ...combat,
+            classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" },
+            layer: { type: "GROUND" },
+        }),
+    ], [terrain.deepsea]);
+    const hp = battle => current(battle).vitality.health.hp;
+    let battle = step(configured.battle, []);
+    battle = step(move(battle, 0, 1), []);
+    assert.equal(attackSpeed(battle), 40);
+    assert.equal(hp(battle), 1000);
+    battle = step(battle, []);
+    assert.equal(hp(battle), 960);
+    battle = until(battle, 32);
+    assert.equal(hp(battle), 960);
+    battle = step(battle, []);
+    assert.equal(hp(battle), 920);
+    battle = step(move(battle, 0, 0), []);
+    assert.equal(attackSpeed(battle), 100);
+    battle = step(move(battle, 0, 1), []);
+    assert.equal(attackSpeed(battle), 40);
+    assert.equal(hp(battle), 920);
+    battle = step(battle, []);
+    assert.equal(hp(battle), 880);
+    battle = step(battle, []);
+    battle = step(update(battle, units.ref(current(battle)), setType("AIR")), []);
+    assert.equal(attackSpeed(battle), 100);
+    battle = until(battle, 67);
+    assert.equal(hp(battle), 880);
 });
 
 test("deepsea and holes affect ground enemies, including a unit pushed into a hole", () => {

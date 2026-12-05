@@ -26,13 +26,11 @@ export interface Contact {
 
 export interface ContactState {
     readonly indices: readonly number[] | null;
-    readonly scanTick: number;
     readonly contacts: ReadonlyMap<Ref<Unit>, Contact>;
 }
 
 interface Behaviour<P extends object> {
     readonly id: string;
-    readonly intervalTicks: number;
     readonly retainOnLeave: boolean;
     readonly accepts: (unit: Unit) => boolean;
     readonly enter: (
@@ -55,12 +53,8 @@ function create<P extends object>(
     return {
         id: behaviour.id,
         group: null,
-        initialize: () => ({ indices, scanTick: 0, contacts: new Map() }),
+        initialize: () => ({ indices, contacts: new Map() }),
         onTick(battle, self) {
-            if (battle.tick < self.state.scanTick) {
-                return battle;
-            }
-
             const reference = effects.ref(self);
             const map = battle.battlefield.map;
             const selected =
@@ -70,11 +64,9 @@ function create<P extends object>(
                 );
             const selectedSet = new Set(selected);
             const candidates = units.all(battle);
-            battle = effects.setState(battle, reference, {
-                ...self.state,
-                indices: selected,
-                scanTick: battle.tick + behaviour.intervalTicks,
-            });
+            if (self.state.indices === null) {
+                battle = effects.setState(battle, reference, { ...self.state, indices: selected });
+            }
 
             function setContact(
                 state: BattleState,
@@ -232,7 +224,6 @@ export function createTerrainEffect(
     if (definition === terrain.infection) {
         return create(terrain.infection, indices, {
             id: "terrain/infection/controller",
-            intervalTicks: 1,
             retainOnLeave: true,
             accepts: onGround,
             enter: (battle, unit, params) =>
@@ -248,7 +239,6 @@ export function createTerrainEffect(
     if (definition === terrain.mire) {
         return create(terrain.mire, indices, {
             id: "terrain/mire/controller",
-            intervalTicks: 3,
             retainOnLeave: false,
             accepts: onGround,
             enter: (battle, unit, params, scopes) =>
@@ -264,7 +254,6 @@ export function createTerrainEffect(
     if (definition === terrain.deepsea) {
         return create(terrain.deepsea, indices, {
             id: "terrain/deepsea/controller",
-            intervalTicks: 6,
             retainOnLeave: false,
             accepts: (unit) =>
                 onGround(unit) &&
@@ -285,7 +274,6 @@ export function createTerrainEffect(
 
         return create(terrain.smog, indices, {
             id: "terrain/smog/controller",
-            intervalTicks: 1,
             retainOnLeave: false,
             accepts: (unit) =>
                 hasClassification(unit) &&
@@ -307,7 +295,6 @@ export function createTerrainEffect(
     if (definition === terrain.hole) {
         return create(terrain.hole, indices, {
             id: "terrain/hole/controller",
-            intervalTicks: 1,
             retainOnLeave: false,
             accepts: (unit) =>
                 onGround(unit) &&
