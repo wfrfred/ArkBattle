@@ -55,6 +55,8 @@ import * as quercus from "../../../dist/content/operators/supporter/abjurer/quer
 import * as quercusUnit from "../../../dist/content/operators/supporter/abjurer/quercus/unit.js";
 import * as bison from "../../../dist/content/operators/defender/protector/bison/parameters.js";
 import * as bisonUnit from "../../../dist/content/operators/defender/protector/bison/unit.js";
+import * as lappland from "../../../dist/content/operators/guard/lord/lappland/parameters.js";
+import * as lapplandUnit from "../../../dist/content/operators/guard/lord/lappland/unit.js";
 import * as leto from "../../../dist/content/operators/guard/lord/leto/parameters.js";
 import * as letoUnit from "../../../dist/content/operators/guard/lord/leto/unit.js";
 import * as meteorite from "../../../dist/content/operators/sniper/artilleryman/meteorite/parameters.js";
@@ -103,6 +105,7 @@ const fiveStarRoster = [
     entry(quercus, quercusUnit, 1),
     entry(bison, bisonUnit, 0),
     entry(leto, letoUnit, 0),
+    entry(lappland, lapplandUnit, 0),
     entry(meteorite, meteoriteUnit, 1),
     entry(branch, branchUnit, 0),
     entry(caleido, caleidoUnit, 0),
@@ -258,6 +261,7 @@ test("all supported skills declare their scheduling independently of the native 
         char_185_frncat: [null, "MANUAL"],
         char_347_jaksel: ["CONTENT", "MANUAL"],
         char_193_frostl: ["CONTENT", "MANUAL"],
+        char_140_whitew: ["AUTO", "AUTO"],
         char_237_gravel: ["PASSIVE", "PASSIVE"],
         char_4165_ctrail: ["PASSIVE", "MANUAL"],
         char_337_utage: ["MANUAL", "PASSIVE"],
@@ -268,7 +272,7 @@ test("all supported skills declare their scheduling independently of the native 
         char_4169_caledo: ["CONTENT", "MANUAL"],
         char_219_meteo: ["CONTENT", "MANUAL"],
     };
-    assert.equal(skillCases.length, 61);
+    assert.equal(skillCases.length, 63);
     for (const { entry, configuration } of skillCases) {
         const { id, column } = entry;
         const { skillIndex, skillLevel } = configuration;
@@ -289,7 +293,7 @@ test("all supported skills declare their scheduling independently of the native 
 
 test("every multi-skill operator uses a skill slot discriminator", () => {
     const cases = skillCases.filter(({ entry }) => entry !== mel);
-    assert.equal(cases.length, 60);
+    assert.equal(cases.length, 62);
     for (const { entry, configuration } of cases) {
         const parameters = entry.resolve(configuration, tables);
         assert.equal(parameters.skill.type, `S${configuration.skillIndex + 1}`, entry.id);
@@ -299,6 +303,7 @@ test("every multi-skill operator uses a skill slot discriminator", () => {
 
 const recoveryExceptions = {
     char_185_frncat: ["ACTION", "TIME"],
+    char_140_whitew: ["ACTION", "ACTION"],
     char_347_jaksel: ["ACTION", "TIME"],
     char_4166_varkis: ["ACTION", "TIME"],
     char_4169_caledo: ["HIT", "TIME"],
@@ -365,7 +370,7 @@ function assertSp(entry, configuration, source = tables) {
     }
 }
 
-test("all 607 supported skill levels use declared recovery modes and selected SP values", () => {
+test("all 627 supported skill levels use declared recovery modes and selected SP values", () => {
     let levels = 0;
     for (const { entry, configuration } of skillCases) {
         for (let skillLevel = 1; skillLevel <= configuration.skillLevel; skillLevel++) {
@@ -373,7 +378,7 @@ test("all 607 supported skill levels use declared recovery modes and selected SP
             levels++;
         }
     }
-    assert.equal(levels, 607);
+    assert.equal(levels, 627);
 });
 
 test("declared skill SP modes validate raw aliases, reject wrong sources, and preserve numerical inputs", () => {
@@ -417,7 +422,7 @@ test("declared skill SP modes validate raw aliases, reject wrong sources, and pr
         }));
         assertSp(entry, configuration, unselected);
     }
-    assert.deepEqual(counts, { TIME: 46, ACTION: 5, HIT: 4, NONE: 6 });
+    assert.deepEqual(counts, { TIME: 46, ACTION: 7, HIT: 4, NONE: 6 });
 });
 
 
