@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 已接入两个技能、天赋及 `uniequip_002_frostl` 的三个阶段，并支持标准编队装配。
-- 参数解析统一使用 `resolveStandard` 的模组白名单，寒冷调用统一为实际我方模板 `applyC2eCold`。
+- 参数解析统一使用 `resolveStandard` 的模组白名单，寒冷调用统一为标准对敌模板 `applyColdForEnemy`。
 
 ## 关键机制与依据
 

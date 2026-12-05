@@ -494,7 +494,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const effects = await import("arkbattle/core/effect/index.js");
-    const { bind, stun, applyC2eCold } = await import("arkbattle/core/effects/abnormal/index.js");
+    const { bind, stun, applyColdForEnemy } = await import("arkbattle/core/effects/abnormal/index.js");
     const { coldImmunity, frozenImmunity } = await import("arkbattle/core/effects/abnormal/index.js");
     const { barrier } = await import("arkbattle/core/effects/protection.js");
     const { projectBattleSnapshot } = await import("arkbattle-web/integration");
@@ -554,8 +554,8 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.deepEqual(readStatuses().filter((status) => status.kind === "SHIELD"), [],
         "an exhausted Mudrock shield and an inactive Makeup Machine do not show shield presence");
     assert.deepEqual(readStatuses().filter((status) => status.kind === "BARRIER"), [{ kind: "BARRIER", amount: 18 }]);
-    state = applyC2eCold(state, mudrock, null, 100);
-    state = applyC2eCold(state, mudrock, null, 100);
+    state = applyColdForEnemy(state, mudrock, null, 100);
+    state = applyColdForEnemy(state, mudrock, null, 100);
     assert.equal(readStatuses().some(status => status.kind === "COLD"), true);
     assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
     const coldImmune = effects.install(state, mudrock, coldImmunity, initial);

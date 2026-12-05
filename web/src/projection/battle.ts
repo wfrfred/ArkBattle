@@ -25,10 +25,10 @@ import { hasHitbox } from "arkbattle/core/unit/capability/hitbox/capability.js";
 import { forHost } from "arkbattle/core/effect/index.js";
 import {
     bind,
-    c2eCold,
-    e2cCold,
-    c2eFrozen,
-    e2cFrozen,
+    coldForEnemy,
+    coldForAlly,
+    frozenForEnemy,
+    frozenForAlly,
     disarm,
     silence,
     sluggish,
@@ -192,14 +192,14 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
             case sluggish.id:
                 flags.add("SLUGGISH");
                 break;
-            case c2eCold.id:
-            case e2cCold.id:
+            case coldForEnemy.id:
+            case coldForAlly.id:
                 if (!hasImmunity(battle, unitRef(unit), coldImmunity)) {
                     flags.add("COLD");
                 }
                 break;
-            case c2eFrozen.id:
-            case e2cFrozen.id:
+            case frozenForEnemy.id:
+            case frozenForAlly.id:
                 flags.add("FROZEN");
                 break;
             case silence.id:

@@ -17,7 +17,7 @@ import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/in
 import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
 import { advance as advanceEffects, forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
-import { stun, e2cFrozen, silence } from "../../../../../dist/core/effects/abnormal/index.js";
+import { stun, frozenForAlly, silence } from "../../../../../dist/core/effects/abnormal/index.js";
 import { isInvincible } from "../../../../../dist/core/effects/protection.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 import { advance as advanceSkill, activate, activationStarted, cancel as cancelSkill, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -449,7 +449,7 @@ test("S3 closes for ten seconds: interrupts a pending attack, releases blocking,
         id: "apply-conditions-at-activation",
         priority: 0,
         invoke(state) {
-            for (const effect of [stun, e2cFrozen, silence]) {
+            for (const effect of [stun, frozenForAlly, silence]) {
                 state = install(state, host, effect, effectInitial).state;
             }
             return { state, value: undefined };
@@ -471,7 +471,7 @@ test("S3 closes for ten seconds: interrupts a pending attack, releases blocking,
     assert.equal(host.get(incoming.state).vitality.health.hp, baseMaxHp);
     assert.deepEqual(readShield(incoming.state, host), shieldBefore);
     battle = incoming.state;
-    for (const condition of [stun, e2cFrozen, silence]) {
+    for (const condition of [stun, frozenForAlly, silence]) {
         assert.equal(forHost(battle, host).some(effect => effect.definition === condition), false);
         assert.equal(install(battle, host, condition, effectInitial).value, null);
     }
@@ -510,7 +510,7 @@ test("S3 closes for ten seconds: interrupts a pending attack, releases blocking,
         assert.equal(canMove(battle, getUnit(battle, id)), false);
     }
     for (const id of [2, 3]) assert.equal(forHost(battle, ref(getUnit(battle, id))).some(effect => effect.definition === stun), false);
-    for (const condition of [stun, e2cFrozen, silence]) assert.notEqual(install(battle, host, condition, effectInitial).value, null);
+    for (const condition of [stun, frozenForAlly, silence]) assert.notEqual(install(battle, host, condition, effectInitial).value, null);
     battle = advanceBlocking(battle);
     assert.equal(host.get(battle).blocker.relations.length, 1);
     assert.equal(host.get(battle).skill.sp.value, 0);

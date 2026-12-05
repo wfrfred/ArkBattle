@@ -215,11 +215,11 @@ stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限
 
 bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的每个实例独立计时，以同组速度 Contribution 提供 0.2 的最终乘区；同组只有一个有效贡献，与其他速度修正正常结算。
 
-[cold](../../src/core/effects/abnormal/cold.ts) 按实际施加模板分别提供 `c2eCold`、`e2cCold`、`c2eFrozen`、`e2cFrozen`，以及 `applyC2eCold(battle, target, source, durationTicks)`、`applyE2cCold(...)` 两个标准可抵抗 DURATION 施加入口（零时长及已离场宿主不处理）。同名机制的具体模板由施加者决定，不按宿主阵营或来源 Ref 在运行时倒推出属性效果。寒冷的 ASPD −30 同组贡献不叠加；两套冻结共享限制和中断行为，只有 c2e Frozen 提供同组 RES −15。
+[cold](../../src/core/effects/abnormal/cold.ts) 按常规目标预设分别提供 `coldForEnemy`、`coldForAlly`、`frozenForEnemy`、`frozenForAlly`，以及 `applyColdForEnemy(battle, target, source, durationTicks)`、`applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口（零时长及已离场宿主不处理）。ForEnemy／ForAlly 指标准对敌／对我方施加预设，并不是运行时目标阵营校验；同名机制的具体模板由施加者决定，不按宿主阵营或来源 Ref 在运行时倒推出属性效果。寒冷的 ASPD −30 同组贡献不叠加；两套冻结共享限制和中断行为，只有 `frozenForEnemy` 提供同组 RES −15。
 
-- e2c Cold 本身携带攻速减益，普通 COLD Immune 不撤销属性。升格查有效独立 Cold/Freeze，FROZEN Immune 阻止转换；已有冻结刷新名义剩余期限，Frozen Anti 拒绝新冻结／刷新仍结束旧寒冷。未升格的同模板寒冷保留非缩短刷新政策。
-- c2e Cold 保留各自独立的可抵抗根、期限及一次触发资格。接受配对后先登记两根的触发已消费，再各自创建独立 INFINITE、resistable=true 的冻结 Holder 并绑定各自父 Lifetime；不是同一份复合 Buff 的内部组件，也不是合成单一最大期限的冻结。Holder 安装产生中断回调后检查父的最新资格，父普通停用同时停用其派生控制、结束攻速派生。Cold Anti 清父带走对应 Holder，Frozen Anti 只清冻结；两根依 raw Cold 机制的抗性扣时。
-- COLD Immune 仅撤去 c2e Cold 受有效 COLD 控制的独立 ASPD 派生，不删除其 raw 根或阻止配对；Frozen Immune 则通过宿主 enable 限制停用两种冻结输出。c2e Cold 的攻速派生按已有 Holder 和有效冻结的历史维护：创建 Holder 时有效冻结可结束攻速派生，已有 Holder 后才获得冻结免疫不会无条件重建攻速。恢复免疫后只保留仍存续的派生实例；Frozen Anti 单独清除 Holder 后的攻速重建时点仍有研究边界，本项目不在该次清除程序额外重建。直接时限 c2e Frozen 与 Holder 共用控制 Definition，不绑定虚构父 Cold。
+- `coldForAlly` 本身携带攻速减益，普通 COLD Immune 不撤销属性。升格查有效独立 Cold/Freeze，FROZEN Immune 阻止转换；已有冻结刷新名义剩余期限，Frozen Anti 拒绝新冻结／刷新仍结束旧寒冷。未升格的同模板寒冷保留非缩短刷新政策。
+- `coldForEnemy` 保留各自独立的可抵抗根、期限及一次触发资格。接受配对后先登记两根的触发已消费，再各自创建独立 INFINITE、resistable=true 的派生冻结并绑定各自父 Lifetime；不是同一份复合 Buff 的内部组件，也不是合成单一最大期限的冻结。派生冻结安装产生中断回调后检查父的最新资格，父普通停用同时停用其派生控制、结束攻速派生。Cold Anti 清父带走对应派生冻结，Frozen Anti 只清冻结；两根依 raw Cold 机制的抗性扣时。
+- COLD Immune 仅撤去 `coldForEnemy` 受有效 COLD 控制的独立 ASPD 派生，不删除其 raw 根或阻止配对；Frozen Immune 则通过宿主 enable 限制停用两种冻结输出。`coldForEnemy` 的攻速派生按已有派生冻结和有效冻结的历史维护：创建派生冻结时有效冻结可结束攻速派生，已有派生冻结后才获得冻结免疫不会无条件重建攻速。恢复免疫后只保留仍存续的派生实例；Frozen Anti 单独清除派生冻结后的攻速重建时点仍有研究边界，本项目不在该次清除程序额外重建。直接时限 `frozenForEnemy` 与派生冻结共用控制 Definition，不绑定虚构父 Cold。
 
 详见 [Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核)。
 

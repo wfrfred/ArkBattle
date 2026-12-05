@@ -53,8 +53,8 @@ const coldSpeed: Pick<Definition<object, Unit>, "onEnable" | "onDisable"> = {
         ),
 };
 
-const c2eColdDebuff: Definition<object, Unit> = {
-    id: "control/cold/c2e/debuff",
+const coldSpeedDebuff: Definition<object, Unit> = {
+    id: "control/cold/for-enemy/speed-debuff",
     group: null,
     initialize: () => ({}),
     ...coldSpeed,
@@ -97,47 +97,43 @@ function createFrozen(
     };
 }
 
-// The same c2e Frozen behavior applies to a direct timed root and to an
-// independent infinite root scoped to a particular Cold instance.
-export const c2eFrozen = createFrozen("control/frozen/c2e", frozenWithResistance);
+export const frozenForEnemy = createFrozen("control/frozen/for-enemy", frozenWithResistance);
 
-export const e2cFrozen = createFrozen("control/frozen/e2c", frozenControl);
+export const frozenForAlly = createFrozen("control/frozen/for-ally", frozenControl);
 
-interface C2eColdState {
+interface ColdForEnemyState {
     readonly triggered: boolean;
-    readonly holder: Ref<Effect> | null;
-    readonly debuff: Ref<Effect> | null;
+    readonly derivedFreeze: Ref<Effect> | null;
+    readonly speedDebuff: Ref<Effect> | null;
 }
 
-function isC2eCold(effect: Effect): effect is Effect<C2eColdState, Unit> {
-    return effect.definition.id === c2eCold.id;
+function isColdForEnemy(effect: Effect): effect is Effect<ColdForEnemyState, Unit> {
+    return effect.definition.id === coldForEnemy.id;
 }
 
 function live(battle: BattleState, reference: Ref<Effect> | null): reference is Ref<Effect> {
     return reference !== null && available(battle, reference);
 }
 
-// The debuff is created/ended, not toggled by a stateless cold/frozen formula.
-// If a Holder exists but FROZEN is immune, preserve whether the debuff was
-// already present; once ended it is not recreated while that Holder remains.
-function refreshColdOutput(battle: BattleState, self: Effect<C2eColdState, Unit>): BattleState {
+// Frozen immunity does not recreate an ended speed debuff while its derived freeze survives.
+function syncColdSpeed(battle: BattleState, self: Effect<ColdForEnemyState, Unit>): BattleState {
     const reference = ref(self);
     if (self.lifecycle !== "ACTIVE" || !available(battle, reference)) {
         return battle;
     }
 
-    const { holder, debuff } = self.state;
+    const { derivedFreeze, speedDebuff } = self.state;
     if (
         hasImmunity(battle, self.ref.host, coldImmunity) ||
-        (live(battle, holder) && holder.get(battle)?.lifecycle === "ACTIVE")
+        (live(battle, derivedFreeze) && derivedFreeze.get(battle)?.lifecycle === "ACTIVE")
     ) {
-        return live(battle, debuff) ? remove(battle, debuff, "SUPPRESSED") : battle;
+        return live(battle, speedDebuff) ? remove(battle, speedDebuff, "SUPPRESSED") : battle;
     }
-    if (live(battle, holder) || live(battle, debuff)) {
+    if (live(battle, derivedFreeze) || live(battle, speedDebuff)) {
         return battle;
     }
 
-    const result = install(battle, self.ref.host, c2eColdDebuff, {
+    const result = install(battle, self.ref.host, coldSpeedDebuff, {
         source: self.source,
         scopes: [reference],
         expiration: { type: "INFINITE" },
@@ -148,34 +144,34 @@ function refreshColdOutput(battle: BattleState, self: Effect<C2eColdState, Unit>
 
     return current === undefined || current.lifecycle === "ENDING"
         ? result.state
-        : setState(result.state, reference, { ...current.state, debuff: result.value });
+        : setState(result.state, reference, { ...current.state, speedDebuff: result.value });
 }
 
-function refreshColdOutputs(battle: BattleState, host: Ref<Unit>): BattleState {
-    for (const candidate of forHost(battle, host).filter(isC2eCold)) {
+function syncColdSpeeds(battle: BattleState, host: Ref<Unit>): BattleState {
+    for (const candidate of forHost(battle, host).filter(isColdForEnemy)) {
         const current = ref(candidate).get(battle);
         if (current !== undefined) {
-            battle = refreshColdOutput(battle, current);
+            battle = syncColdSpeed(battle, current);
         }
     }
 
     return battle;
 }
 
-function triggerable(effect: Effect<C2eColdState, Unit>): boolean {
+function triggerable(effect: Effect<ColdForEnemyState, Unit>): boolean {
     return effect.lifecycle === "ACTIVE" && effect.componentOf === null && !effect.state.triggered;
 }
 
-function installHolder(
+function installDerivedFreeze(
     battle: BattleState,
-    reference: Ref<Effect<C2eColdState, Unit>>,
+    reference: Ref<Effect<ColdForEnemyState, Unit>>,
 ): BattleState {
     const self = reference.get(battle);
     if (self?.lifecycle !== "ACTIVE" || !available(battle, reference)) {
         return battle;
     }
 
-    const result = install(battle, self.ref.host, c2eFrozen, {
+    const result = install(battle, self.ref.host, frozenForEnemy, {
         source: self.source,
         scopes: [reference],
         expiration: { type: "INFINITE" },
@@ -187,27 +183,24 @@ function installHolder(
         return result.state;
     }
 
-    const next = { ...current.state, holder: result.value };
+    const next = { ...current.state, derivedFreeze: result.value };
     battle = setState(result.state, reference, next);
 
-    // Installing a Holder interrupts actions. The parent's output can have
-    // been disabled by an interruption callback before it knew this Ref.
+    // Interruption can disable the parent before the derived freeze Ref is published.
     if (current.lifecycle !== "ACTIVE" || !available(battle, reference)) {
         return live(battle, result.value) ? setEnabled(battle, result.value, false) : battle;
     }
 
-    return refreshColdOutput(battle, { ...current, state: next });
+    return syncColdSpeed(battle, { ...current, state: next });
 }
 
-export const c2eCold: Definition<C2eColdState, Unit> = {
-    id: "control/cold/c2e",
+export const coldForEnemy: Definition<ColdForEnemyState, Unit> = {
+    id: "control/cold/for-enemy",
     group: null,
-    initialize: () => ({ triggered: false, holder: null, debuff: null }),
+    initialize: () => ({ triggered: false, derivedFreeze: null, speedDebuff: null }),
     onEnable(battle, self) {
-        // A manually disabled raw instance does not participate in pairing.
-        // Its independently derived output follows that ordinary enablement.
-        if (live(battle, self.state.holder)) {
-            battle = setEnabled(battle, self.state.holder, true);
+        if (live(battle, self.state.derivedFreeze)) {
+            battle = setEnabled(battle, self.state.derivedFreeze, true);
         }
 
         const reference = ref(self);
@@ -216,35 +209,34 @@ export const c2eCold: Definition<C2eColdState, Unit> = {
             return battle;
         }
 
-        battle = refreshColdOutput(battle, current);
+        battle = syncColdSpeed(battle, current);
         const refreshed = reference.get(battle);
         if (refreshed === undefined || !triggerable(refreshed)) {
             return battle;
         }
 
         const other = forHost(battle, current.ref.host)
-            .filter(isC2eCold)
+            .filter(isColdForEnemy)
             .find((candidate) => candidate.ref !== reference && triggerable(candidate));
         if (other === undefined) {
             return battle;
         }
 
-        // Consume the accepted pair before either Holder can trigger a
-        // reentrant action cancellation or a new Cold application.
+        // A reentrant interruption must not let a new Cold steal either trigger.
         const first = ref(other);
         battle = setState(battle, first, { ...other.state, triggered: true });
         battle = setState(battle, reference, { ...refreshed.state, triggered: true });
-        battle = installHolder(battle, first);
+        battle = installDerivedFreeze(battle, first);
 
-        return installHolder(battle, reference);
+        return installDerivedFreeze(battle, reference);
     },
     onDisable(battle, self) {
-        if (live(battle, self.state.debuff)) {
-            battle = remove(battle, self.state.debuff, "SUPPRESSED");
+        if (live(battle, self.state.speedDebuff)) {
+            battle = remove(battle, self.state.speedDebuff, "SUPPRESSED");
         }
 
-        return live(battle, self.state.holder)
-            ? setEnabled(battle, self.state.holder, false)
+        return live(battle, self.state.derivedFreeze)
+            ? setEnabled(battle, self.state.derivedFreeze, false)
             : battle;
     },
 };
@@ -259,8 +251,59 @@ function activeRoot(battle: BattleState, host: Ref<Unit>, definition: Effect["de
     );
 }
 
-export const e2cCold: Definition<object, Unit> = {
-    id: "control/cold/e2c",
+function refreshFromCold(battle: BattleState, existing: Effect, incoming: Effect): BattleState {
+    return setExpiration(
+        battle,
+        ref(existing),
+        refreshTime(
+            existing.expiration,
+            fullDuration(incoming.expiration, battle.tick),
+            battle.tick,
+        ),
+    );
+}
+
+function convertColdForAlly(
+    battle: BattleState,
+    incoming: Effect<object, Unit>,
+    freeze: Effect | undefined,
+): BattleState {
+    const host = incoming.ref.host;
+    if (freeze === undefined) {
+        battle = install(battle, host, frozenForAlly, {
+            source: incoming.source,
+            scopes: [],
+            expiration: incoming.expiration,
+            resistable: incoming.resistable,
+            enabled: true,
+        }).state;
+    } else if (
+        allowsAdmission(battle, {
+            host,
+            source: incoming.source,
+            definition: frozenForAlly,
+            resistable: incoming.resistable,
+        })
+    ) {
+        battle = refreshFromCold(battle, freeze, incoming);
+    }
+
+    // Native FinishBuffsById runs even when Frozen Anti rejects the conversion.
+    for (const effect of forHost(battle, host)) {
+        if (
+            effect.componentOf === null &&
+            effect.definition.id === coldForAlly.id &&
+            available(battle, ref(effect))
+        ) {
+            battle = remove(battle, ref(effect), "CONVERTED");
+        }
+    }
+
+    return battle;
+}
+
+export const coldForAlly: Definition<object, Unit> = {
+    id: "control/cold/for-ally",
     group: null,
     initialize: () => ({}),
     ...coldSpeed,
@@ -270,63 +313,18 @@ export const e2cCold: Definition<object, Unit> = {
         }
 
         const host = self.ref.host;
-        const previous = activeRoot(battle, host, e2cCold);
-        const freeze = activeRoot(battle, host, e2cFrozen);
+        const previous = activeRoot(battle, host, coldForAlly);
+        const freeze = activeRoot(battle, host, frozenForAlly);
         if (
             (previous !== undefined || freeze !== undefined) &&
             !hasImmunity(battle, host, frozenImmunity)
         ) {
-            if (freeze === undefined) {
-                battle = install(battle, host, e2cFrozen, {
-                    source: self.source,
-                    scopes: [],
-                    expiration: self.expiration,
-                    resistable: self.resistable,
-                    enabled: true,
-                }).state;
-            } else if (
-                allowsAdmission(battle, {
-                    host,
-                    source: self.source,
-                    definition: e2cFrozen,
-                    resistable: self.resistable,
-                })
-            ) {
-                battle = setExpiration(
-                    battle,
-                    ref(freeze),
-                    refreshTime(
-                        freeze.expiration,
-                        fullDuration(self.expiration, battle.tick),
-                        battle.tick,
-                    ),
-                );
-            }
+            return convertColdForAlly(battle, self, freeze);
+        }
+        if (previous !== undefined) {
+            battle = refreshFromCold(battle, previous, self);
 
-            // The native creation node proceeds to FinishBuffsById even if
-            // Frozen Anti rejects the attempted installation.
-            for (const effect of forHost(battle, host)) {
-                if (
-                    effect.componentOf === null &&
-                    effect.definition.id === e2cCold.id &&
-                    available(battle, ref(effect))
-                ) {
-                    battle = remove(battle, ref(effect), "CONVERTED");
-                }
-            }
-        } else if (previous !== undefined) {
-            // With Frozen Immune the conversion is skipped; Cold applies its
-            // own non-shortening refresh policy.
-            battle = setExpiration(
-                battle,
-                ref(previous),
-                refreshTime(
-                    previous.expiration,
-                    fullDuration(self.expiration, battle.tick),
-                    battle.tick,
-                ),
-            );
-            battle = remove(battle, ref(self), "OVERRIDDEN");
+            return remove(battle, ref(self), "OVERRIDDEN");
         }
 
         return battle;
@@ -337,8 +335,8 @@ export const coldImmunity: Definition<object, Unit> = {
     id: "immunity/cold",
     group: null,
     initialize: () => ({}),
-    onEnable: (battle, self) => refreshColdOutputs(battle, self.ref.host),
-    onDisable: (battle, self) => refreshColdOutputs(battle, self.ref.host),
+    onEnable: (battle, self) => syncColdSpeeds(battle, self.ref.host),
+    onDisable: (battle, self) => syncColdSpeeds(battle, self.ref.host),
 };
 
 export const frozenImmunity: Definition<object, Unit> = {
@@ -346,8 +344,11 @@ export const frozenImmunity: Definition<object, Unit> = {
     group: null,
     initialize: () => ({}),
     onEnable: (battle, self) =>
-        refreshColdOutputs(setImmunity(battle, self, [c2eFrozen.id, e2cFrozen.id]), self.ref.host),
-    onDisable: (battle, self) => refreshColdOutputs(removeImmunity(battle, self), self.ref.host),
+        syncColdSpeeds(
+            setImmunity(battle, self, [frozenForEnemy.id, frozenForAlly.id]),
+            self.ref.host,
+        ),
+    onDisable: (battle, self) => syncColdSpeeds(removeImmunity(battle, self), self.ref.host),
 };
 
 function apply<S extends object>(
@@ -374,24 +375,24 @@ function apply<S extends object>(
     }).state;
 }
 
-export function applyC2eCold(
+export function applyColdForEnemy(
     battle: BattleState,
     target: Ref<Unit>,
     source: Ref<Unit> | null,
     durationTicks: number,
 ): BattleState {
-    return apply(battle, target, source, durationTicks, c2eCold);
+    return apply(battle, target, source, durationTicks, coldForEnemy);
 }
 
-export function applyE2cCold(
+export function applyColdForAlly(
     battle: BattleState,
     target: Ref<Unit>,
     source: Ref<Unit> | null,
     durationTicks: number,
 ): BattleState {
-    return apply(battle, target, source, durationTicks, e2cCold);
+    return apply(battle, target, source, durationTicks, coldForAlly);
 }
 
-export const coldAnti = anti("anti/cold", [c2eCold.id, e2cCold.id]);
+export const coldAnti = anti("anti/cold", [coldForEnemy.id, coldForAlly.id]);
 
-export const frozenAnti = anti("anti/frozen", [c2eFrozen.id, e2cFrozen.id]);
+export const frozenAnti = anti("anti/frozen", [frozenForEnemy.id, frozenForAlly.id]);
