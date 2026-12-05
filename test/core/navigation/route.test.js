@@ -16,6 +16,7 @@ import { calculateOffset, search } from "../../../dist/core/battle/blocking/inde
 import { blockable, blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { get as getTile } from "../../../dist/core/battlefield/map/map.js";
 import { updateTile } from "../../../dist/core/battle/battlefield.js";
+import * as rng from "../../../dist/core/common/rng.js";
 
 const plan = (checkpoints = [], extra = {}) => ({
     startPosition: [0, 0], destination: null,
@@ -320,7 +321,7 @@ test("Main EXIT ends the Unit lifetime once independently of both other route la
 });
 
 test("spatial instructions publish consumption before hooks and resume the latest Context", () => {
-    for (const operation of ["reassign", "override"]) {
+    for (const operation of ["reassign", "reassign-cycle", "override", "override-wait", "remove"]) {
         let state = battle([
             creation(plan([wait(20)]), {
                 layer: { type: "GROUND" }, blockable: { volume: 1, restrictions: [] },
@@ -330,7 +331,10 @@ test("spatial instructions publish consumption before hooks and resume the lates
             }, hooks: Hooks.empty(), initial: {}, position: [0, 0] },
         ]);
         const host = units.ref(get(state, 0));
-        const replacement = plan([wait(9), move([2, 0])]);
+        const replacement = operation === "reassign-cycle"
+            ? plan([{ ...move([0, 0]), offset: [0.01, 0.02], randomizeOffset: true }, { type: "GOTO", index: 0 }])
+            : plan([wait(9), move([2, 0])]);
+        let seed = state.execution.rngState;
         let released = 0;
         state = update(state, host, units.setHook(blockable.released, {
             id: "change-route", priority: 0, invoke: (state) => {
@@ -338,34 +342,137 @@ test("spatial instructions publish consumption before hooks and resume the lates
                 assert.equal(current(state).index, 1);
                 assert.equal(current(state).current, null);
                 assert.equal(get(state, 0).presence.present, false);
-                state = operation === "reassign"
-                    ? update(state, host, route.reassign(route.ref(current(state)), replacement))
-                    : route.addOverride(state, host, {
+                seed = state.execution.rngState;
+                if (operation === "reassign" || operation === "reassign-cycle") {
+                    state = update(state, host, route.reassign(route.ref(current(state)), replacement));
+                } else if (operation === "remove") {
+                    state = units.remove(state, host, { reason: "EXIT" });
+                } else {
+                    state = route.addOverride(state, host, {
                         plan: plan([wait(9)]), offset: [0, 0], alwaysCheckCurrentPoint: false, priority: 1,
                     }).state;
+                }
                 return { state, value: undefined };
             },
         }));
         state = search(state, units.ref(get(state, 1)));
         assert.notEqual(get(state, 0).blockable.relation, null);
+        const next = operation === "override-wait"
+            ? wait(4)
+            : { type: "APPEAR", position: [6, 0], offset: [0, 0] };
         state = update(state, host, route.reassign(route.ref(current(state)), plan([
-            { type: "DISAPPEAR" }, { type: "APPEAR", position: [6, 0], offset: [0, 0] }, wait(4),
+            { type: "DISAPPEAR" }, next, wait(4),
         ])));
         assert.equal(released, 1);
         if (operation === "reassign") {
             assert.equal(current(state).plan, replacement);
             assert.equal(current(state).current.timer, 9);
             assert.deepEqual(get(state, 0).position, [0, 0]);
+        } else if (operation === "reassign-cycle") {
+            assert.equal(current(state).plan, replacement);
+            assert.equal(current(state).index, 0);
+            assert.equal(current(state).current, null);
+            // Nested reassign enters once; the outer interpretation yields after another cycle of the new Plan.
+            for (let i = 0; i < 4; i++) seed = rng.next(seed).state;
+            assert.equal(state.execution.rngState, seed);
+        } else if (operation === "remove") {
+            assert.equal(host.get(state), undefined);
         } else {
             assert.equal(current(state).index, 1);
             assert.equal(current(state).current, null);
             assert.equal(get(state, 0).presence.present, false);
             state = update(state, host, route.removeContext(route.ref(route.activeContext(get(state, 0)))));
             state = step(state, []);
-            assert.equal(current(state).index, 2);
             assert.equal(current(state).current.timer, 4);
-            assert.equal(get(state, 0).presence.present, true);
-            assert.deepEqual(get(state, 0).position, [6, 0]);
+            if (operation === "override-wait") {
+                assert.equal(current(state).index, 1);
+                assert.equal(get(state, 0).presence.present, false);
+            } else {
+                assert.equal(current(state).index, 2);
+                assert.equal(get(state, 0).presence.present, true);
+                assert.deepEqual(get(state, 0).position, [6, 0]);
+            }
         }
     }
+});
+
+test("inactive Contexts initialize sustained instructions without consuming them or executing immediate ones", () => {
+    let state = battle([creation(plan([wait(999)]))]);
+    const host = units.ref(get(state, 0));
+    const input = program => ({ plan: program, offset: [0, 0], alwaysCheckCurrentPoint: false });
+    const high = route.addOverride(state, host, { ...input(plan([wait(999)])), priority: 10 });
+    state = high.state;
+
+    const alternative = route.setAlternative(state, host, input(plan([wait(0), move([0, 0])])));
+    state = alternative.state;
+    assert.equal(alternative.value.get(state).current.timer, 0);
+    assert.equal(alternative.value.get(state).index, 0);
+    state = update(state, host, route.skipWait(alternative.value));
+    assert.equal(alternative.value.get(state).index, 1);
+    assert.equal(alternative.value.get(state).current, null);
+
+    const trace = { type: "TRACE", position: [0, 0], reached: true };
+    state = update(state, host, route.reassign(alternative.value, plan([trace])));
+    assert.equal(alternative.value.get(state).current.reached, false);
+
+    const fixed = move([0, 0]);
+    state = update(state, host, route.reassign(alternative.value, plan([fixed])));
+    assert.deepEqual(alternative.value.get(state).current, fixed);
+
+    for (const immediate of [
+        { type: "GOTO", index: 1 },
+        { type: "DISAPPEAR" },
+        { type: "APPEAR", position: [3, 0], offset: [0, 0] },
+    ]) {
+        state = update(state, host, route.reassign(alternative.value, plan([immediate, wait(1)])));
+        assert.equal(alternative.value.get(state).index, 0);
+        assert.equal(alternative.value.get(state).current, null);
+        assert.equal(get(state, 0).presence.present, true);
+        assert.deepEqual(get(state, 0).position, [0, 0]);
+    }
+
+    state = update(state, host, route.removeContext(high.value));
+    state = route.advance(state, host);
+    assert.equal(alternative.value.get(state).index, 1);
+    assert.equal(alternative.value.get(state).current.timer, 1);
+    assert.deepEqual(get(state, 0).position, [3, 0]);
+});
+
+test("random MOVE entry draws each axis exactly once even on entering an inactive Context", () => {
+    let state = battle([creation(plan([wait(999)]))]);
+    const host = units.ref(get(state, 0));
+    const high = route.addOverride(state, host, {
+        plan: plan([wait(999)]), offset: [0, 0], alwaysCheckCurrentPoint: false, priority: 10,
+    });
+    state = high.state;
+    const instruction = { ...move([0, 0]), offset: [0.01, 0.02], randomizeOffset: true };
+    const program = plan([instruction, { type: "GOTO", index: 0 }]);
+    const x = rng.next(state.execution.rngState);
+    const y = rng.next(x.state);
+    const alternative = route.setAlternative(state, host, {
+        plan: program, offset: [0, 0], alwaysCheckCurrentPoint: true,
+    });
+    state = alternative.state;
+
+    assert.equal(state.execution.rngState, y.state);
+    assert.deepEqual(alternative.value.get(state).current.offset, [
+        (x.value * 2 - 1) * instruction.offset[0],
+        (y.value * 2 - 1) * instruction.offset[1],
+    ]);
+    assert.equal(alternative.value.get(state).current.randomizeOffset, false);
+    assert.equal(instruction.randomizeOffset, true);
+    state = route.advance(state, host);
+    assert.equal(state.execution.rngState, y.state);
+    assert.equal(alternative.value.get(state).index, 0);
+
+    state = update(state, host, route.removeContext(high.value));
+    state = route.advance(state, host);
+    assert.equal(alternative.value.get(state).current, null);
+    assert.equal(state.execution.rngState, y.state);
+
+    const nextX = rng.next(y.state);
+    const nextY = rng.next(nextX.state);
+    state = route.advance(state, host);
+    assert.equal(alternative.value.get(state).current, null);
+    assert.equal(state.execution.rngState, nextY.state);
 });

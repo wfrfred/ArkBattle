@@ -166,7 +166,7 @@ export function skipWait(reference: Ref<Context>): Change<Unit & Route> {
                     ? context
                     : { ...context, index: context.index + 1, current: null },
             ),
-        (battle) => interpret(battle, reference, false),
+        (battle) => interpret(battle, reference),
     );
 }
 
@@ -213,24 +213,112 @@ function atTarget(self: Unit, context: Context, position: WorldPosition): boolea
 }
 
 export function enter(battle: BattleState, reference: Ref<Context>): BattleState {
-    const context = reference.get(battle);
+    const self = reference.host.get(battle);
+    if (self?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
 
-    return context?.current === null ? interpret(battle, reference, true) : battle;
+    const context = contextFor(self, reference);
+    if (context?.current !== null || context.index === context.plan.checkpoints.length) {
+        return battle;
+    }
+
+    return activeContext(self).ref === reference
+        ? interpret(battle, reference)
+        : enterCheckpoint(battle, self, context, false);
 }
 
-function interpret(battle: BattleState, reference: Ref<Context>, enterFirst: boolean): BattleState {
+function enterCheckpoint(
+    battle: BattleState,
+    self: Unit & Route,
+    context: Context,
+    active: boolean,
+): BattleState {
+    const checkpoint = context.plan.checkpoints[context.index]!;
+
+    switch (checkpoint.type) {
+        case "MOVE": {
+            if (!checkpoint.randomizeOffset) {
+                return publish(battle, self, { ...context, current: checkpoint });
+            }
+
+            const x = rng.next(battle);
+            const y = rng.next(x.state);
+
+            return publish(y.state, self, {
+                ...context,
+                current: {
+                    ...checkpoint,
+                    offset: [
+                        (x.value * 2 - 1) * checkpoint.offset[0],
+                        (y.value * 2 - 1) * checkpoint.offset[1],
+                    ],
+                    randomizeOffset: false,
+                },
+            });
+        }
+
+        case "WAIT":
+            return publish(battle, self, {
+                ...context,
+                current: {
+                    ...checkpoint,
+                    timer: checkpoint.anchor === "ENTER" ? checkpoint.tick : null,
+                },
+            });
+
+        case "TRACE":
+            return publish(battle, self, {
+                ...context,
+                current: { ...checkpoint, reached: false },
+            });
+
+        case "GOTO":
+            return active ? publish(battle, self, { ...context, index: checkpoint.index }) : battle;
+
+        case "DISAPPEAR":
+        case "APPEAR":
+            if (!active) {
+                return battle;
+            }
+
+            battle = publish(battle, self, { ...context, index: context.index + 1 });
+
+            return executeSpatial(battle, self, checkpoint);
+    }
+}
+
+function canSkipUnreachableMove(
+    battle: BattleState,
+    self: Unit & Route,
+    context: Context,
+    tile: TilePosition,
+): boolean {
+    const state = battle.battlefield.navigation;
+    const mode = self.locomotion.mode;
+    const map = navigation.effectiveMap(state, mode);
+    const locator = World.toTile(Vec2.sub(self.position, context.offset));
+
+    return (
+        !context.alwaysCheckCurrentPoint &&
+        map.get(World.toTile(self.position))?.passable === true &&
+        map.contains(locator) &&
+        navigation.nextTile(state, mode, locator, tile) === null
+    );
+}
+
+function interpret(battle: BattleState, reference: Ref<Context>): BattleState {
     const visited = new Set<number>();
     let plan: Plan | undefined;
 
     for (;;) {
         const self = reference.host.get(battle);
-        const context = self === undefined ? undefined : contextFor(self, reference);
-        if (self?.lifecycle !== "ACTIVE" || context === undefined) {
+        if (self?.lifecycle !== "ACTIVE") {
             return battle;
         }
 
-        const active = activeContext(self).ref === reference;
-        if (!active && (!enterFirst || context.current !== null)) {
+        const context = activeContext(self);
+        if (context.ref !== reference) {
             return battle;
         }
         if (plan !== context.plan) {
@@ -245,81 +333,35 @@ function interpret(battle: BattleState, reference: Ref<Context>, enterFirst: boo
             }
 
             visited.add(context.index);
-            enterFirst = false;
-            const checkpoint = plan.checkpoints[context.index]!;
-            if (
-                !active &&
-                (checkpoint.type === "GOTO" ||
-                    checkpoint.type === "DISAPPEAR" ||
-                    checkpoint.type === "APPEAR")
-            ) {
-                return battle;
-            }
-            if (checkpoint.type === "GOTO") {
-                battle = publish(battle, self, { ...context, index: checkpoint.index });
-            } else if (checkpoint.type === "DISAPPEAR" || checkpoint.type === "APPEAR") {
-                battle = publish(battle, self, { ...context, index: context.index + 1 });
-                battle = executeSpatial(battle, self, checkpoint);
-            } else {
-                let entered: ActiveCheckpoint = checkpoint;
-                if (checkpoint.type === "MOVE" && checkpoint.randomizeOffset) {
-                    const x = rng.next(battle);
-                    const y = rng.next(x.state);
-                    battle = y.state;
-                    entered = {
-                        ...checkpoint,
-                        offset: [
-                            (x.value * 2 - 1) * checkpoint.offset[0],
-                            (y.value * 2 - 1) * checkpoint.offset[1],
-                        ],
-                        randomizeOffset: false,
-                    };
-                } else if (checkpoint.type === "WAIT") {
-                    entered = {
-                        ...checkpoint,
-                        timer: checkpoint.anchor === "ENTER" ? checkpoint.tick : null,
-                    };
-                } else if (checkpoint.type === "TRACE") {
-                    entered = { ...checkpoint, reached: false };
-                }
-
-                battle = publish(battle, self, { ...context, current: entered });
-            }
-
+            battle = enterCheckpoint(battle, self, context, true);
             continue;
         }
 
-        enterFirst = false;
         visited.add(context.index);
 
-        if (current.type === "TRACE") {
-            return !current.reached && atTarget(self, context, Tile.center(current.position))
-                ? publish(battle, self, { ...context, current: { ...current, reached: true } })
-                : battle;
-        }
-        if (current.type === "WAIT") {
-            if (!waitSatisfied(battle, self, current)) {
-                return battle;
-            }
-        } else {
-            const goal = target(context)!;
-            if (!atTarget(self, context, goal.position)) {
-                const locator = Vec2.sub(self.position, context.offset);
-                const state = battle.battlefield.navigation;
-                const map = navigation.effectiveMap(state, self.locomotion.mode);
+        switch (current.type) {
+            case "TRACE":
+                return !current.reached && atTarget(self, context, Tile.center(current.position))
+                    ? publish(battle, self, { ...context, current: { ...current, reached: true } })
+                    : battle;
+
+            case "WAIT":
+                if (!waitSatisfied(battle, self, current)) {
+                    return battle;
+                }
+
+                break;
+
+            case "MOVE": {
+                const goal = target(context)!;
                 if (
-                    context.alwaysCheckCurrentPoint ||
-                    map.get(World.toTile(self.position))?.passable !== true ||
-                    !map.contains(World.toTile(locator)) ||
-                    navigation.nextTile(
-                        state,
-                        self.locomotion.mode,
-                        World.toTile(locator),
-                        goal.tile,
-                    ) !== null
+                    !atTarget(self, context, goal.position) &&
+                    !canSkipUnreachableMove(battle, self, context, goal.tile)
                 ) {
                     return battle;
                 }
+
+                break;
             }
         }
 
@@ -388,7 +430,7 @@ export function advance(battle: BattleState, reference: Ref<Unit & Route>): Batt
         ]);
     }
 
-    battle = interpret(battle, ref(activeContext(self)), false);
+    battle = interpret(battle, ref(activeContext(self)));
     const latest = reference.get(battle);
     if (latest?.lifecycle !== "ACTIVE") {
         return battle;
