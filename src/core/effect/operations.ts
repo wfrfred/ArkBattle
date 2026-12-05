@@ -147,7 +147,7 @@ function installInstance(
 
     const id = battle.execution.nextEffectId;
     const reference = createEffectRef(host);
-    const instance: Effect = {
+    const self: Effect = {
         id,
         ref: reference,
         config,
@@ -163,9 +163,9 @@ function installInstance(
         ...(group?.type === "STACK" ? { stackCount: 1 } : {}),
     };
     battle = replaceIn(battle, ["execution", "nextEffectId"], id + 1);
-    battle = replaceIn(battle, ["effects"], battle.effects.add(instance));
+    battle = replaceIn(battle, ["effects"], battle.effects.add(self));
     battle = register(battle, reference, host === null ? scopes : [host, ...scopes]);
-    battle = (definition as Definition).onInstall?.(battle, instance) ?? battle;
+    battle = (definition as Definition).onInstall?.(battle, self) ?? battle;
 
     if (isComposite(definition)) {
         for (const component of definition.components) {
@@ -193,14 +193,14 @@ function installInstance(
     }
     if (reference.get(battle)?.lifecycle === "INSTALLING") {
         battle = settleExpiration(battle, reference);
-        const current = reference.get(battle);
-        if (current?.lifecycle === "INSTALLING") {
-            battle = replaceEffect(battle, { ...current, lifecycle: "INACTIVE" });
+        const latest = reference.get(battle);
+        if (latest?.lifecycle === "INSTALLING") {
+            battle = replaceEffect(battle, { ...latest, lifecycle: "INACTIVE" });
 
-            if (!expired(current.expiration, battle.tick)) {
+            if (!expired(latest.expiration, battle.tick)) {
                 battle =
                     group?.type === "DEFAULT"
-                        ? reconcileGroupActivity(battle, current)
+                        ? reconcileGroupActivity(battle, latest)
                         : updateLifecycle(battle, reference);
             }
         }
@@ -258,12 +258,12 @@ export function setEnabled(
     reference: Ref<Effect>,
     enabled: boolean,
 ): BattleState {
-    const instance = reference.get(battle);
-    if (instance === undefined || instance.lifecycle === "ENDING" || instance.enabled === enabled) {
+    const self = reference.get(battle);
+    if (self === undefined || self.lifecycle === "ENDING" || self.enabled === enabled) {
         return battle;
     }
 
-    battle = replaceEffect(battle, { ...instance, enabled });
+    battle = replaceEffect(battle, { ...self, enabled });
 
     return updateLifecycle(battle, reference);
 }
@@ -396,17 +396,17 @@ export function advance(battle: BattleState): BattleState {
 
     for (const candidate of candidates) {
         const reference = effectRef(candidate);
-        let instance = reference.get(battle);
-        if (instance?.lifecycle === "ACTIVE" || instance?.lifecycle === "INACTIVE") {
-            const previous = instance.expiration;
-            const expiration = elapse(previous, durationRate(battle, instance));
-            if (expiration !== previous) {
-                instance = { ...instance, expiration };
-                battle = replaceEffect(battle, instance);
+        let self = reference.get(battle);
+        if (self?.lifecycle === "ACTIVE" || self?.lifecycle === "INACTIVE") {
+            const previousExpiration = self.expiration;
+            const expiration = elapse(previousExpiration, durationRate(battle, self));
+            if (expiration !== previousExpiration) {
+                self = { ...self, expiration };
+                battle = replaceEffect(battle, self);
             }
-            if (instance.lifecycle === "ACTIVE") {
+            if (self.lifecycle === "ACTIVE") {
                 battle =
-                    (instance.definition as Definition).onTick?.(battle, instance, previous) ??
+                    (self.definition as Definition).onTick?.(battle, self, previousExpiration) ??
                     battle;
             }
 
@@ -459,38 +459,34 @@ function settleExpiration(battle: BattleState, reference: Ref<Effect>): BattleSt
 }
 
 function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleState {
-    const instance = reference.get(battle);
-    if (
-        instance === undefined ||
-        instance.lifecycle === "ENDING" ||
-        instance.lifecycle === "INSTALLING"
-    ) {
+    const self = reference.get(battle);
+    if (self === undefined || self.lifecycle === "ENDING" || self.lifecycle === "INSTALLING") {
         return battle;
     }
 
-    const definition = instance.definition as Definition;
+    const definition = self.definition as Definition;
     const active =
-        instance.enabled &&
+        self.enabled &&
         available(battle, reference) &&
-        structurallyEligible(battle, instance) &&
-        wins(battle, instance) &&
-        allowsEnable(battle, { self: instance }) &&
-        (definition.canEnable?.(battle, instance) ?? true);
-    if (active === (instance.lifecycle === "ACTIVE")) {
+        structurallyEligible(battle, self) &&
+        wins(battle, self) &&
+        allowsEnable(battle, { self }) &&
+        (definition.canEnable?.(battle, self) ?? true);
+    if (active === (self.lifecycle === "ACTIVE")) {
         return battle;
     }
-    if (active && expired(instance.expiration, battle.tick)) {
+    if (active && expired(self.expiration, battle.tick)) {
         battle = settleExpiration(battle, reference);
-        const current = reference.get(battle);
+        const latest = reference.get(battle);
 
-        return current !== undefined &&
-            current.lifecycle !== "ENDING" &&
-            !expired(current.expiration, battle.tick)
+        return latest !== undefined &&
+            latest.lifecycle !== "ENDING" &&
+            !expired(latest.expiration, battle.tick)
             ? updateLifecycle(battle, reference)
             : battle;
     }
 
-    const next: Effect = { ...instance, lifecycle: active ? "ACTIVE" : "INACTIVE" };
+    const next: Effect = { ...self, lifecycle: active ? "ACTIVE" : "INACTIVE" };
     battle = replaceEffect(battle, next);
     const callback = active ? definition.onEnable : definition.onDisable;
 
