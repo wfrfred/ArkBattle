@@ -10,7 +10,7 @@ import { silence, sluggish, INTERRUPT_ON_SILENCE } from "../../../../../dist/cor
 import { camouflage } from "../../../../../dist/core/effects/visibility.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { cancel as cancelAction, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
@@ -125,6 +125,40 @@ test("S2 selects in the current attack range but DEC-X retains its configured fi
     assert.equal(skill.canActivate(state, host.ref.get(state).skill.ref, null), true);
     state = activate(state, host.ref);
     assert.deepEqual(host.ref.get(state).action.actions.get("cast-spores").execution.state.targets, [target.ref]);
+});
+
+test("S2 tracks the locked target at release or uses its initial position if it has left", () => {
+    for (const departed of [false, true]) {
+        const host = podenco();
+        const target = enemy(host.state, [3, 1]);
+        let state = activate(target.state, host.ref);
+        const cast = host.ref.get(state).action.actions.get("cast-spores").execution;
+        assert.deepEqual(cast.state.targets, [target.ref]);
+        assert.deepEqual(cast.state.data.position, [3, 1]);
+        state = relocate(state, target.ref, [4, 1]);
+        if (departed) state = remove(state, target.ref, { reason: "DEATH", killer: null });
+
+        const cloud = current => projectiles.all(current).find(p => p.definition.id === "projectile_chr_podego_s2");
+        state = until(state, current => cloud(current) !== undefined);
+        assert.deepEqual(cloud(state).state.destination, departed ? [3, 1] : [4, 1]);
+    }
+});
+
+test("Cancelling either S2 cast or activation ends the paired instance before release", () => {
+    for (const cancelCast of [false, true]) {
+        const host = podenco();
+        const target = enemy(host.state, [3, 1]);
+        let state = activate(target.state, host.ref);
+        const unit = host.ref.get(state);
+        const execution = unit.action.actions.get("cast-spores").execution.ref;
+        const activation = unit.skill.activation.ref;
+        state = cancelCast
+            ? cancelAction(state, execution, "INTERRUPTED")
+            : skill.cancel(state, activation, "INTERRUPTED");
+        assert.equal(execution.get(state), undefined);
+        assert.equal(activation.get(state), undefined);
+        assert.ok(!projectiles.all(state).some(p => p.definition.id === "projectile_chr_podego_s2"));
+    }
 });
 
 test("S1 substitutes healing for attack and prefers lowest HP ratio", () => {

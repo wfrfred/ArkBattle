@@ -11,6 +11,7 @@ import {
 } from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
@@ -36,6 +37,7 @@ interface State {
 
 export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition<State, Unit> {
     const protection = shelter(parameters.ratio);
+    const checkInterval = secondsToTicks(0.1);
 
     function refresh(battle: BattleState, self: Effect<State, Unit>): BattleState {
         const source = self.ref.host.get(battle);
@@ -87,12 +89,12 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
         let nextTick = self.state.nextTick;
 
         const publish = (state: BattleState) => {
-            if (!dirty && nextTick === state.tick + 3) {
+            if (!dirty && nextTick === state.tick + checkInterval) {
                 return state;
             }
 
             dirty = false;
-            nextTick = state.tick + 3;
+            nextTick = state.tick + checkInterval;
 
             return setState(state, reference, { children: new Map(children), nextTick });
         };

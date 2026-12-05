@@ -1,5 +1,6 @@
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import {
     install,
     remove,
@@ -18,17 +19,18 @@ interface State<H extends Unit> {
     readonly child: Ref<Effect<object, H>> | null;
 }
 
-// The two module checkers run every 0.1 seconds, creating/removing their derived buff.
 export function belowHp<H extends Unit & vitality.Vitality>(
     threshold: number,
     child: Definition<object, H>,
 ): Definition<State<H>, H> {
+    const checkInterval = secondsToTicks(0.1);
+
     return {
         id: `utage/threshold/${child.id}`,
         group: null,
-        initialize: (battle) => ({ nextCheck: battle.tick + 3, child: null }),
+        initialize: (battle) => ({ nextCheck: battle.tick + checkInterval, child: null }),
         onEnable: (battle, self) =>
-            setState(battle, ref(self), { ...self.state, nextCheck: battle.tick + 3 }),
+            setState(battle, ref(self), { ...self.state, nextCheck: battle.tick + checkInterval }),
         onDisable(battle, self) {
             battle = setState(battle, ref(self), { ...self.state, child: null });
 
@@ -47,7 +49,10 @@ export function belowHp<H extends Unit & vitality.Vitality>(
             const reference = ref(self);
             const previous = self.state.child;
             const shouldApply = vitality.hpRatio(host) < threshold;
-            battle = setState(battle, reference, { ...self.state, nextCheck: battle.tick + 3 });
+            battle = setState(battle, reference, {
+                ...self.state,
+                nextCheck: battle.tick + checkInterval,
+            });
 
             if (shouldApply && previous?.get(battle) === undefined) {
                 const installed = install(battle, self.ref.host, child, {

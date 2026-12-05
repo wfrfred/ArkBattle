@@ -29,10 +29,10 @@ interface Lock {
     readonly nextAttackTick: number;
 }
 
-const body = attackBolt("projectile_chr_cammou", 10);
+const normalBody = attackBolt("projectile_chr_cammou", 10);
 const enhancedBody = attackBolt("projectile_chr_cammou_s1", 10);
 const remoteBody = attackBolt("projectile_chr_cammou_s2", 10);
-const droneBolt = attackBolt("projectile_chr_cammou_funnel", 10);
+const normalDrone = attackBolt("projectile_chr_cammou_funnel", 10);
 const enhancedDrone = attackBolt("projectile_chr_cammou_funnel_s1", 10);
 
 function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
@@ -86,30 +86,29 @@ function remoteDrone(parameters: Parameters, control: Control) {
     } satisfies projectiles.Definition<Lock>;
 }
 
-function paired(parameters: Parameters, enhanced: boolean) {
-    const skillBody = enhanced ? enhancedBody : body;
-    const skillDrone = enhanced ? enhancedDrone : droneBolt;
-
+function paired(
+    parameters: Parameters,
+    fireBody: typeof normalBody,
+    fireDrone: typeof normalDrone,
+) {
     return (
         battle: BattleState,
         unit: Click,
         target: Ref<Unit>,
-        active: boolean,
         action: Ref<actions.Action<Drone>>,
     ) => {
-        battle = (active ? skillBody : body)(battle, unit, target, 1, null);
+        battle = fireBody(battle, unit, target, 1, null);
         const advanced = advanceDrone(battle, action, target, parameters);
 
-        return (active ? skillDrone : droneBolt)(
-            advanced.state,
-            unit,
-            target,
-            advanced.value,
-            null,
-        );
+        return fireDrone(advanced.state, unit, target, advanced.value, null);
     };
 }
-function synchronized(parameters: Parameters, skill: Extract<Parameters["skill"], { type: "S2" }>) {
+
+function synchronized(
+    parameters: Parameters,
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    normal: ReturnType<typeof paired>,
+) {
     const control = {
         effect: stun,
         resistable: true,
@@ -117,7 +116,6 @@ function synchronized(parameters: Parameters, skill: Extract<Parameters["skill"]
         durationTicks: skill.stunTicks,
     };
     const remote = remoteDrone(parameters, control);
-    const fire = paired(parameters, false);
 
     return (
         battle: BattleState,
@@ -128,7 +126,7 @@ function synchronized(parameters: Parameters, skill: Extract<Parameters["skill"]
         const host = ref(unit);
         const active = unit.skill.activation;
         if (active === null) {
-            return fire(battle, unit, target, false, action);
+            return normal(battle, unit, target, action);
         }
 
         battle = remoteBody(battle, unit, target, 1, control);
@@ -181,18 +179,26 @@ function synchronized(parameters: Parameters, skill: Extract<Parameters["skill"]
         return projectiles.add(battle, initialized.value);
     };
 }
+
 export function create(parameters: Parameters) {
     const { skill } = parameters;
-    const normal = paired(parameters, true);
+    const normal = paired(parameters, normalBody, normalDrone);
+    const enhanced = paired(parameters, enhancedBody, enhancedDrone);
     const fire =
         skill.type === "S2"
-            ? synchronized(parameters, skill)
+            ? synchronized(parameters, skill, normal)
             : (
                   battle: BattleState,
                   unit: Click,
                   target: Ref<Unit>,
                   action: Ref<actions.Action<Drone>>,
-              ) => normal(battle, unit, target, unit.skill.activation !== null, action);
+              ) =>
+                  (unit.skill.activation === null ? normal : enhanced)(
+                      battle,
+                      unit,
+                      target,
+                      action,
+                  );
     const timing = {
         type: "ATTACK_SPEED",
         beginTicks: 0,

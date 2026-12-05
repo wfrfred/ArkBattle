@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
@@ -22,6 +23,8 @@ type Aura = ReadonlyMap<Ref<Unit & Vitality>, Exposure>;
 
 type Labyrinth = Extract<Parameters["skill"], { type: "S2" }>;
 
+const checkInterval = secondsToTicks(0.2);
+
 function advanceAura(
     battle: BattleState,
     host: Ref<Indigo>,
@@ -35,10 +38,10 @@ function advanceAura(
     for (const target of candidates(battle, unit, unit.range.tiles)) {
         const identity = ref(target);
         const previous = self.state.get(identity);
-        let nextCheckTick = previous?.nextCheckTick ?? battle.tick + 6;
+        let nextCheckTick = previous?.nextCheckTick ?? battle.tick + checkInterval;
         let nextDamageTick = previous?.nextDamageTick ?? null;
         if (battle.tick >= nextCheckTick) {
-            nextCheckTick += 6;
+            nextCheckTick += checkInterval;
             nextDamageTick = bound(battle, identity)
                 ? (nextDamageTick ?? battle.tick + skill.damageInterval)
                 : null;
