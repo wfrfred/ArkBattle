@@ -4,29 +4,49 @@ import {
     ref as actionRef,
     type ActionCapability,
 } from "../../../../../core/unit/capability/action/index.js";
-import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
-import type {
-    Definition as SkillDefinition,
-    SpDefinition,
-} from "../../../../../core/unit/capability/skill/index.js";
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
+import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
+import { update } from "../../../../../core/unit/index.js";
 import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
-import {
-    type AttackHost,
-    type createNormal,
-    type createSkill as createSkillAction,
-} from "./action.js";
+import { type AttackHost, type createNormal, type createS2 as createS2Action } from "./action.js";
+import type { Parameters } from "./parameters.js";
+import type { Mudrock } from "./unit.js";
 
-export interface SkillParameters {
-    readonly id: string;
-    readonly range: readonly TilePosition[];
-    readonly sp: SpDefinition;
-    readonly cost: number;
+export function createS1({
+    id,
+    sp,
+    cost,
+    durationTicks,
+    defense,
+}: Extract<Parameters["skill"], { type: "S1" }>) {
+    const bonus = vitality.setContribution("defense", {
+        id,
+        group: null,
+        value: [modifier({ multiplier: defense })],
+    });
+    const clear = vitality.removeContribution("defense", id);
+
+    return {
+        id,
+        sp,
+        initialize: (battle) => ({ state: battle, value: {} }),
+        activation: {
+            trigger: "MANUAL",
+            ignoreRestrictions: [],
+            requirement: cost,
+            cost,
+            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
+            onStart: (battle, host) => update(battle, host, bonus),
+            onEnd: (battle, host) => update(battle, host, clear),
+        },
+    } satisfies SkillDefinition<object, object, Mudrock>;
 }
 
-export function create(
-    { id, range, sp, cost }: SkillParameters,
+export function createS2(
+    { id, range, sp, cost }: Extract<Parameters["skill"], { type: "S2" }>,
     normalAttack: ReturnType<typeof createNormal>,
-    action: ReturnType<typeof createSkillAction>,
+    action: ReturnType<typeof createS2Action>,
 ) {
     return {
         id,

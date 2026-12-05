@@ -8,7 +8,7 @@ import { resolve } from "../../../../../dist/content/operators/defender/juggerna
 import { isMudrockShield } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/effect.js";
 import { initialize, getUnit } from "../../../../helpers/unit.js";
 import { fixtureBattlefieldState } from "../../../../helpers/battlefield.js";
-import { tables } from "../../../../helpers/operator.js";
+import { loadTables } from "../../../../../dist/data/load.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { createBattleState } from "../../../../helpers/battle.js";
 import { add, update } from "../../../../../dist/core/unit/operations.js";
@@ -25,12 +25,13 @@ import { start, advance as advanceAction, ref as actionRef } from "../../../../.
 import { advance as advanceLocomotion, setTarget } from "../../../../../dist/core/unit/capability/locomotion/index.js";
 import { setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
-import { setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
+import { resolveDefense, setContribution, setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { setType } from "../../../../../dist/core/unit/capability/layer/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { Vec2 } from "../../../../../dist/core/common/vector.js";
 import { turn } from "../../../../../dist/core/unit/capability/facing/index.js";
 
+const tables = await loadTables();
 const base = { module: null, elite: 2, level: 90, potential: 1, skillIndex: 1, skillLevel: 7, trust: 100 };
 const moduleX = "uniequip_002_mudrok";
 const baseMaxHp = 4428;
@@ -299,4 +300,99 @@ test("Mudrock S2 uses its independent area even with an empty ordinary attack ra
 
 test("Mudrock rejects the unimplemented module Y instead of applying module X behavior", () => {
     assert.throws(() => resolve({ ...base, module: { id: "uniequip_003_mudrok", level: 3 } }, tables), /only module X/);
+});
+
+test("Mudrock resolves distinct S1 and S2 parameters and rejects the deferred S3", () => {
+    const build = (overrides) => resolve({ ...base, ...overrides }, tables);
+    const low = build({ elite: 0, level: 1, skillIndex: 0, skillLevel: 1 }).skill;
+    assert.equal(low.type, "S1");
+    assert.equal(low.id, "skcom_def_up[3]");
+    assert.deepEqual(low.sp.recovery, { type: "TIME" });
+    assert.equal(low.cost, 45);
+    assert.equal(low.sp.initial, 0);
+    assert.equal(low.defense, 0.3);
+    assert.equal(low.durationTicks, 1200);
+    const mastery = build({ skillIndex: 0, skillLevel: 10, module: { id: moduleX, level: 3 } }).skill;
+    assert.equal(mastery.type, "S1");
+    assert.equal(mastery.defense, 1);
+    assert.equal(mastery.cost, 30);
+    assert.equal(mastery.sp.initial, 15);
+    const s2 = build({}).skill;
+    assert.equal(s2.type, "S2");
+    assert.deepEqual(s2.sp.recovery, { type: "HIT", amount: 1 });
+    assert.equal(s2.cost, 5);
+    assert.equal(s2.attackScale, 2.1);
+    assert.equal(s2.range.length, 9);
+    assert.throws(() => build({ elite: 0, level: 1, skillIndex: 1, skillLevel: 1 }), /locked/);
+    assert.throws(() => build({ elite: 1, level: 60, skillIndex: 0, skillLevel: 8 }), /higher elite/);
+    assert.throws(() => build({ skillIndex: 2 }), /unsupported Mudrock skill skchr_mudrok_3/);
+});
+
+test("S1 uses time-recovered SP and a temporary defense contribution without changing normal attack", () => {
+    const fixture = setup({ skillIndex: 0 }, [enemy(1, [1, 0])]);
+    const host = ref(fixture.unit);
+    let battle = update(fixture.battle, host, setContribution("defense", {
+        id: "other-defense", group: null, value: [modifier({ multiplier: 0.1 })],
+    }));
+    const normal = host.get(battle).action.actions.get("normal-attack");
+    assert.equal(host.get(battle).action.actions.size, 1);
+    assert.equal(host.get(battle).skill.definition.activation.trigger, "MANUAL");
+    approximate(resolveDefense(battle, host.get(battle)), 662 * 1.1);
+    assert.equal(host.get(battle).skill.sp.value, 10);
+    assert.equal(activate(battle, skillRef(host.get(battle)), null).value, null);
+    // Non-module shield cancels the hit, but S1 is TIME rather than HIT.
+    battle = hit(battle).state;
+    assert.equal(host.get(battle).skill.sp.value, 10);
+    for (let tick = 1; tick <= 30; tick++) {
+        battle = advanceSkill({ ...battle, tick }, host);
+    }
+    assert.equal(host.get(battle).skill.sp.value, 11);
+    battle = modify(battle, host, 24, false).state;
+    battle = advanceSkill(battle, host);
+    assert.equal(host.get(battle).skill.activation, null);
+
+    const begun = start(battle, actionRef(normal));
+    assert.notEqual(begun.value, null);
+    battle = begun.state;
+    for (let tick = 30; tick <= 35; tick++) battle = advanceAction({ ...battle, tick }, begun.value);
+    const cooldown = actionRef(normal).get(battle).cooldown;
+    const activated = activate(battle, skillRef(host.get(battle)), null);
+    assert.notEqual(activated.value, null);
+    battle = activated.state;
+    assert.equal(host.get(battle).skill.sp.value, 0);
+    assert.equal(begun.value.get(battle)?.lifecycle, "ACTIVE");
+    assert.deepEqual(actionRef(normal).get(battle).cooldown, cooldown);
+    approximate(resolveDefense(battle, host.get(battle)), 662 * 1.7);
+    const incoming = damage(battle, { source: null, target: host, parameters: parameters(2000) });
+    approximate(incoming.value.application.hpLoss, 2000 - 662 * 1.7);
+    battle = incoming.state;
+    for (let tick = 36; tick <= 65; tick++) {
+        battle = advanceSkill({ ...battle, tick }, host);
+        battle = advanceAction(battle, begun.value);
+    }
+    approximate(getUnit(battle, 1).vitality.health.hp, 10000 - baseAttack);
+    assert.equal(host.get(battle).skill.sp.value, 0);
+    battle = advanceSkill({ ...battle, tick: 1234 }, host);
+    assert.notEqual(host.get(battle).skill.activation, null);
+    battle = advanceSkill({ ...battle, tick: 1235 }, host);
+    assert.equal(host.get(battle).skill.activation, null);
+    approximate(resolveDefense(battle, host.get(battle)), 662 * 1.1);
+    approximate(damage(battle, { source: null, target: host, parameters: parameters(2000) }).value.application.hpLoss, 2000 - 662 * 1.1);
+    for (let tick = 1236; tick <= 1265; tick++) battle = advanceSkill({ ...battle, tick }, host);
+    assert.equal(host.get(battle).skill.sp.value, 1);
+});
+
+test("Mudrock S1 retains module X shield recovery, while the active skill blocks SP grants", () => {
+    const fixture = setup({ skillIndex: 0, module: { id: moduleX, level: 3 } });
+    const host = ref(fixture.unit);
+    let battle = hit(fixture.battle).state;
+    assert.equal(host.get(battle).skill.sp.value, 12);
+    battle = modify(battle, host, 23, false).state;
+    battle = activate(battle, skillRef(host.get(battle)), null).state;
+    assert.equal(host.get(battle).skill.sp.value, 0);
+    battle = advanceEffectsUntil(battle, 270);
+    const shielded = hit(battle);
+    assert.equal(shielded.value.received.reason, "BLOCKED");
+    assert.equal(host.get(shielded.state).skill.sp.value, 0);
+    assert.equal(readShield(shielded.state, host).layers, 0);
 });

@@ -97,7 +97,7 @@ export function createOperatorPool(): OperatorPool {
         standardEntry("玫兰莎", melanthaParams, melantha),
         {
             ...standardEntry("泥岩", mudrockParams, mudrock),
-            skillPreview: mudrockParams.s2Skill.range,
+            ...(mudrockParams.skill.type === "S2" ? { skillPreview: mudrockParams.skill.range } : {}),
         },
         standardEntry("砾", gravelParams, gravel),
         standardEntry("罗比菈塔", robertaParams, roberta),

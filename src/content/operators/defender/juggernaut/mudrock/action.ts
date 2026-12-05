@@ -32,7 +32,6 @@ import {
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Range } from "../../../../../core/unit/capability/range/index.js";
-import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { sort } from "../../../../../core/common/collection/order.js";
 
 import { createRng } from "../../../../../core/common/rng.js";
@@ -40,19 +39,12 @@ import { replaceIn } from "../../../../../core/common/object.js";
 import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/control.js";
 import { install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
+import type { Parameters } from "./parameters.js";
 
 export type AttackHost = Classification & Occupancy & Blocker & Offense & Range;
 
 interface SkillAttackState {
     readonly activation: ActivationRef | null;
-}
-
-export interface SkillActionParameters {
-    readonly range: readonly TilePosition[];
-    readonly attackScale: number;
-    readonly healRatio: number;
-    readonly stunChance: number;
-    readonly stunTicks: number;
 }
 
 const timing = {
@@ -88,13 +80,17 @@ export function createNormal(): Attack<object, object, AttackHost> {
     });
 }
 
-export function createSkill({
+export function createS2({
     range,
     attackScale,
     healRatio,
     stunChance,
     stunTicks,
-}: SkillActionParameters): Attack<object, SkillAttackState, AttackHost & SkillCapability> {
+}: Extract<Parameters["skill"], { type: "S2" }>): Attack<
+    object,
+    SkillAttackState,
+    AttackHost & SkillCapability
+> {
     return createWithState<object, SkillAttackState, AttackHost & SkillCapability>({
         id: "mudrock/s2",
         tags: [ATTACK_BEHAVIOR],

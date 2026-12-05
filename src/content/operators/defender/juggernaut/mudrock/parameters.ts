@@ -12,12 +12,49 @@ import { value } from "../../../common/parameters/blackboard.js";
 export const operatorId = "char_311_mudrok";
 
 const moduleX = "uniequip_002_mudrok";
-const secondSkillIndex = 1;
+
+function resolveSkill(
+    character: ReturnType<typeof record>,
+    configuration: Configuration & SkillSelection,
+    tables: Tables,
+) {
+    const { id, level } = selectSkill(character, tables, configuration);
+    const { range, cost, duration, blackboard } = level;
+
+    switch (id) {
+        case "skcom_def_up[3]":
+            return {
+                type: "S1" as const,
+                id,
+                sp: resolveSp(level, "TIME"),
+                cost,
+                durationTicks: secondsToTicks(duration),
+                defense: value(blackboard, "def"),
+            };
+
+        case "skchr_mudrok_2":
+            if (range === null) {
+                throw new TypeError("Mudrock content requires a range for her second skill");
+            }
+
+            return {
+                type: "S2" as const,
+                id,
+                range,
+                sp: resolveSp(level, "HIT"),
+                cost,
+                attackScale: value(blackboard, "atk_scale"),
+                healRatio: value(blackboard, "hp_ratio"),
+                stunChance: value(blackboard, "buff_prob"),
+                stunTicks: secondsToTicks(value(blackboard, "stun")),
+            };
+
+        default:
+            throw new TypeError(`unsupported Mudrock skill ${id}`);
+    }
+}
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    if (configuration.skillIndex !== secondSkillIndex) {
-        throw new TypeError("Mudrock content requires her second skill");
-    }
     if (configuration.module !== null && configuration.module.id !== moduleX) {
         throw new TypeError("Mudrock content supports only module X");
     }
@@ -28,14 +65,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const trustFrame = resolveTrust(tables.favor, configuration.trust);
     const stage = selectModule(operatorId, tables, configuration, trustFrame);
     const attributes = resolveAttributes(progression, configuration, stage, trustFrame);
-    const { id, level } = selectSkill(character, tables, configuration);
-    const { range, cost, blackboard } = level;
-    if (id !== "skchr_mudrok_2") {
-        throw new TypeError(`unsupported Mudrock skill ${id}`);
-    }
-    if (range === null) {
-        throw new TypeError("Mudrock content requires a range for her second skill");
-    }
+    const skill = resolveSkill(character, configuration, tables);
 
     const talents = selectTalents(character, configuration, stage);
     const shield = talents.find((talent) => talent.key === "1")?.blackboard;
@@ -50,14 +80,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags: parseGroupTags(character),
         attributes,
         normalAttack: { range: phase.range },
-        s2Skill: { id, range, sp: resolveSp(level, "HIT"), cost },
-        s2Action: {
-            range,
-            attackScale: value(blackboard, "atk_scale"),
-            healRatio: value(blackboard, "hp_ratio"),
-            stunChance: value(blackboard, "buff_prob"),
-            stunTicks: secondsToTicks(value(blackboard, "stun")),
-        },
+        skill,
         blockedDamageScale: stage === null ? 1 : value(trait, "damage_scale"),
         shield: {
             interval: secondsToTicks(value(shield, "interval")),

@@ -247,14 +247,14 @@ const skillCases = [
         entry, configuration: { ...base, skillIndex, module: null },
     }))),
     ...[0, 1, 2].map(skillIndex => ({ entry: eyja, configuration: { ...base, skillIndex, module: null } })),
-    { entry: mud, configuration: { ...base, skillIndex: 1, module: null } },
+    ...[0, 1].map(skillIndex => ({ entry: mud, configuration: { ...base, skillIndex, module: null } })),
     { entry: mel, configuration: { ...base, elite: 1, level: 55, skillLevel: 7, skillIndex: 0, module: null } },
 ];
 
 test("all supported skills declare their scheduling independently of the native skillType", () => {
     const exceptions = {
         char_180_amgoat: ["MANUAL", "CONTENT", "MANUAL"],
-        char_311_mudrok: [null, "AUTO"],
+        char_311_mudrok: ["MANUAL", "AUTO"],
         char_185_frncat: [null, "MANUAL"],
         char_347_jaksel: ["CONTENT", "MANUAL"],
         char_193_frostl: ["CONTENT", "MANUAL"],
@@ -268,7 +268,7 @@ test("all supported skills declare their scheduling independently of the native 
         char_4169_caledo: ["CONTENT", "MANUAL"],
         char_219_meteo: ["CONTENT", "MANUAL"],
     };
-    assert.equal(skillCases.length, 59);
+    assert.equal(skillCases.length, 60);
     for (const { entry, configuration } of skillCases) {
         const { id, column } = entry;
         const { skillIndex, skillLevel } = configuration;
@@ -288,8 +288,8 @@ test("all supported skills declare their scheduling independently of the native 
 
 
 test("every multi-skill operator uses a skill slot discriminator", () => {
-    const cases = skillCases.filter(({ entry }) => entry !== mel && entry !== mud);
-    assert.equal(cases.length, 57);
+    const cases = skillCases.filter(({ entry }) => entry !== mel);
+    assert.equal(cases.length, 59);
     for (const { entry, configuration } of cases) {
         const parameters = entry.resolve(configuration, tables);
         assert.equal(parameters.skill.type, `S${configuration.skillIndex + 1}`, entry.id);
@@ -304,7 +304,7 @@ const recoveryExceptions = {
     char_4169_caledo: ["HIT", "TIME"],
     char_367_swllow: ["TIME", "ACTION"],
     char_219_meteo: ["ACTION", "TIME"],
-    char_311_mudrok: [null, "HIT"],
+    char_311_mudrok: ["TIME", "HIT"],
     char_4207_branch: ["HIT", "TIME"],
     char_127_estell: ["TIME", "HIT"],
     char_237_gravel: [null, null],
@@ -365,7 +365,7 @@ function assertSp(entry, configuration, source = tables) {
     }
 }
 
-test("all 587 supported skill levels use declared recovery modes and selected SP values", () => {
+test("all 597 supported skill levels use declared recovery modes and selected SP values", () => {
     let levels = 0;
     for (const { entry, configuration } of skillCases) {
         for (let skillLevel = 1; skillLevel <= configuration.skillLevel; skillLevel++) {
@@ -373,7 +373,7 @@ test("all 587 supported skill levels use declared recovery modes and selected SP
             levels++;
         }
     }
-    assert.equal(levels, 587);
+    assert.equal(levels, 597);
 });
 
 test("declared skill SP modes validate raw aliases, reject wrong sources, and preserve numerical inputs", () => {
@@ -417,7 +417,7 @@ test("declared skill SP modes validate raw aliases, reject wrong sources, and pr
         }));
         assertSp(entry, configuration, unselected);
     }
-    assert.deepEqual(counts, { TIME: 44, ACTION: 5, HIT: 4, NONE: 6 });
+    assert.deepEqual(counts, { TIME: 45, ACTION: 5, HIT: 4, NONE: 6 });
 });
 
 

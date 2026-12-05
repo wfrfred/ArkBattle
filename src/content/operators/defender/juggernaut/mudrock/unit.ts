@@ -4,8 +4,8 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as trait from "../trait.js";
-import { createNormal, createSkill as createSkillAction } from "./action.js";
-import { create as createSkill } from "./skill.js";
+import { createNormal, createS2 as createS2Action } from "./action.js";
+import * as skill from "./skill.js";
 import * as talent from "./talent.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
@@ -16,9 +16,8 @@ export type Definition = Mudrock["definition"];
 export function create(parameters: Parameters): Definition {
     const { attributes } = parameters;
     const normal = createNormal();
-    const special = createSkillAction(parameters.s2Action);
-
-    return {
+    const actionBase = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+    const base = {
         ...baseUnit(
             operatorId,
             { profession: "DEFENDER", subProfession: "JUGGERNAUT" },
@@ -27,16 +26,29 @@ export function create(parameters: Parameters): Definition {
                 range: parameters.normalAttack.range,
             },
         ),
+        hooks: talent.hooks(parameters.shield).merge(trait.hooks(parameters.blockedDamageScale)),
+    };
+    if (parameters.skill.type === "S1") {
+        return {
+            ...base,
+            action: { ...actionBase, definitions: [normal] },
+            skill: { definition: skill.createS1(parameters.skill) },
+        } satisfies Definition;
+    }
+
+    const special = createS2Action(parameters.skill);
+
+    return {
+        ...base,
         action: {
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
+            ...actionBase,
             definitions: [normal, special],
             select: (battle, self) => ({
                 state: battle,
                 value: [self.skill.activation === null ? normal.id : special.id],
             }),
         },
-        skill: { definition: createSkill(parameters.s2Skill, normal, special) },
-        hooks: talent.hooks(parameters.shield).merge(trait.hooks(parameters.blockedDamageScale)),
+        skill: { definition: skill.createS2(parameters.skill, normal, special) },
     } satisfies Definition;
 }
 
