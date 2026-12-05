@@ -59,7 +59,6 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
             id,
             priority: 0,
             invoke(battle, { host }) {
-                // Higher-priority callbacks may have changed or finished recovery.
                 const self = host.get(battle);
                 const current = self === undefined ? null : elemental.getRecovery(self);
 

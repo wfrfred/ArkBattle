@@ -51,7 +51,6 @@ function strike(
                 nature: "DAMAGE",
                 parameters: { type: "MANIA", power: resolveAttack(battle, source) * maniaRatio },
             };
-            // The attack's active Buff applies EP on installation before its principal HP damage.
             battle = ep.applyDamage(request, ep.calculateDamage(battle, request, null), null).state;
 
             if (

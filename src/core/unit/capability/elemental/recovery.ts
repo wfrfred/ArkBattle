@@ -141,7 +141,7 @@ export const removing: RemovingHook = {
 
         return {
             state:
-                recovery == null
+                recovery === null || recovery === undefined
                     ? battle
                     : end(battle, host, recovery, { type: "CANCELLED", reason: departure.reason }),
             value: undefined,
@@ -156,10 +156,11 @@ export function reduceDuration(
 ): BattleState {
     assertNonnegativeSafeInteger(ticks, "elemental recovery duration reduction");
     const self = host.get(battle);
-    const recovery = self?.elemental.recovery;
-    if (self === undefined || !available(self) || recovery == null || ticks === 0) {
+    if (self === undefined || !available(self) || self.elemental.recovery === null || ticks === 0) {
         return battle;
     }
+
+    const recovery = self.elemental.recovery;
 
     for (const root of recovery.trackedRoots) {
         const current = root.get(battle);
