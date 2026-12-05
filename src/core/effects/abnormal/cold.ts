@@ -15,7 +15,7 @@ import {
     type Definition,
     type Effect,
 } from "../../effect/index.js";
-import { fullDuration, refreshTime, type Expiration } from "../../effect/expiration.js";
+import { duration, fullDuration, refreshTime, type Expiration } from "../../effect/expiration.js";
 import { available } from "../../lifetime/index.js";
 import * as action from "../../unit/capability/action/capability.js";
 import {
@@ -363,12 +363,7 @@ function apply<S extends object>(
         return battle;
     }
 
-    const expiration: Expiration = {
-        type: "DURATION",
-        duration: durationTicks,
-        remaining: durationTicks,
-        rate: [],
-    };
+    const expiration: Expiration = duration(durationTicks);
 
     return install(battle, target, definition, {
         source,

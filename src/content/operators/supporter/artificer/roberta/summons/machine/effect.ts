@@ -278,12 +278,7 @@ export function hooks(
             battle = effects.install(battle, host, healFree, initial).state;
             battle = effects.install(battle, host, protection, {
                 ...initial,
-                expiration: {
-                    type: "DURATION",
-                    duration: parameters.durationTicks,
-                    remaining: parameters.durationTicks,
-                    rate: [],
-                },
+                expiration: effects.duration(parameters.durationTicks),
             }).state;
 
             return { state: battle, value: undefined };

@@ -10,7 +10,13 @@ export type { Group } from "./group.js";
 
 export type { Effect, StackEffect, Id, Lifecycle, Initial, HostRef } from "./effect.js";
 
-export type { Expiration, Duration, Deadline, Infinite } from "./expiration.js";
+export {
+    duration,
+    type Expiration,
+    type Duration,
+    type Deadline,
+    type Infinite,
+} from "./expiration.js";
 
 export { ref } from "./effect.js";
 

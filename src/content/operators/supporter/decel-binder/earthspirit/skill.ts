@@ -1,3 +1,4 @@
+import { duration } from "../../../../../core/effect/index.js";
 import type { State } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -80,12 +81,7 @@ export function create(p: Parameters) {
                 break;
             }
             if (target.get(battle)?.lifecycle === "ACTIVE") {
-                battle = slow(battle, host, target, {
-                    type: "DURATION",
-                    duration: p.slowTicks,
-                    remaining: p.slowTicks,
-                    rate: [],
-                });
+                battle = slow(battle, host, target, duration(p.slowTicks));
             }
         }
 

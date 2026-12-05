@@ -19,6 +19,10 @@ export interface Infinite {
 
 export type Expiration = Duration | Deadline | Infinite;
 
+export function duration(ticks: number): Duration {
+    return { type: "DURATION", duration: ticks, remaining: ticks, rate: [] };
+}
+
 export function validate(expiration: Expiration): void {
     if (expiration.type === "DURATION") {
         assertNonnegativeNumber(expiration.duration, "effect duration");

@@ -1,3 +1,4 @@
+import { duration } from "../../../effect/expiration.js";
 import { replace as replaceUnits } from "../../operations.js";
 import type { Ref } from "../../../common/ref.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
@@ -188,7 +189,7 @@ function startBurst(
     }
 
     const definition = self.definition.elemental.bursts[type];
-    const duration = definition.durationTicks;
+    const durationTicks = definition.durationTicks;
     const installed = effects.install(
         battle,
         target,
@@ -197,19 +198,14 @@ function startBurst(
             source,
             scopes: [],
             resistable: false,
-            expiration: {
-                type: "DURATION",
-                duration,
-                remaining: duration,
-                rate: [],
-            },
+            expiration: duration(durationTicks),
             enabled: true,
         },
     );
     const reference = installed.value as Ref<Burst> | null;
 
     return {
-        state: recovery.start(installed.state, target, duration, reference),
+        state: recovery.start(installed.state, target, durationTicks, reference),
         value: reference,
     };
 }

@@ -30,12 +30,7 @@ export function createStun(parameters: StunParameters): burst.Definition {
             battle = effects.install(battle, self.ref.host, stun, {
                 source: null,
                 scopes: [],
-                expiration: {
-                    type: "DURATION",
-                    duration: parameters.stunDurationTicks,
-                    remaining: parameters.stunDurationTicks,
-                    rate: [],
-                },
+                expiration: effects.duration(parameters.stunDurationTicks),
                 resistable: true,
                 enabled: true,
             }).state;

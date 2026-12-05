@@ -1,5 +1,5 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { install } from "../../../../../core/effect/index.js";
+import { duration, install } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
@@ -76,12 +76,7 @@ export function createSkill(
                           source: host,
                           scopes: [],
                           resistable: true,
-                          expiration: {
-                              type: "DURATION",
-                              duration: stunTicks,
-                              remaining: stunTicks,
-                              rate: [],
-                          },
+                          expiration: duration(stunTicks),
                           enabled: true,
                       }).state
                     : battle;

@@ -2,6 +2,7 @@ import type { Ref } from "../../../../../core/common/ref.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import {
+    duration,
     install,
     ref,
     type Definition,
@@ -97,12 +98,7 @@ function timedEffect<S extends object>(
             source: host,
             scopes: [],
             resistable: false,
-            expiration: {
-                type: "DURATION",
-                duration: durationTicks,
-                remaining: durationTicks,
-                rate: [],
-            },
+            expiration: duration(durationTicks),
             enabled: true,
         }).state;
 }

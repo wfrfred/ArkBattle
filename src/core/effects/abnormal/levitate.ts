@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeSafeInteger } from "../../common/assert.js";
 import type { Ref } from "../../common/ref.js";
-import { allowsEnable, install, type Definition } from "../../effect/index.js";
+import { duration, allowsEnable, install, type Definition } from "../../effect/index.js";
 import { available, end } from "../../lifetime/index.js";
 import type { Restriction } from "../../restriction.js";
 import { compose, optional, ref, update, type Change, type Unit } from "../../unit/index.js";
@@ -92,14 +92,14 @@ export function applyLevitate(
         return battle;
     }
 
-    const duration =
+    const effectiveTicks =
         shiftable.resolveMassLevel(battle, unit) > 3 ? durationTicks / 2 : durationTicks;
 
     return install(battle, ref(unit), levitate, {
         source,
         scopes: [],
         resistable: false,
-        expiration: { type: "DURATION", duration, remaining: duration, rate: [] },
+        expiration: duration(effectiveTicks),
         enabled: true,
     }).state;
 }

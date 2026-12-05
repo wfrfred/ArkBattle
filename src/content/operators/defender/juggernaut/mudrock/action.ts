@@ -37,7 +37,7 @@ import { sort } from "../../../../../core/common/collection/order.js";
 import { createRng } from "../../../../../core/common/rng.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/abnormal/index.js";
-import { install } from "../../../../../core/effect/index.js";
+import { duration, install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
 import type { Parameters } from "./parameters.js";
 
@@ -169,12 +169,7 @@ export function createS2({
                         source: unitRef(source),
                         scopes: [],
                         resistable: true,
-                        expiration: {
-                            type: "DURATION",
-                            duration: stunTicks,
-                            remaining: stunTicks,
-                            rate: [],
-                        },
+                        expiration: duration(stunTicks),
                         enabled: true,
                     }).state;
                 }

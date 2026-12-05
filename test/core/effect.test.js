@@ -851,3 +851,11 @@ test("host membership includes installing and ending effects until final removal
     assert.equal(dependent.value.get(state), undefined);
     assert.equal(captured.find(() => true), dependent.value.get(dependent.state));
 });
+
+test("duration constructs an ordinary duration without rounding or sharing rate storage", () => {
+    const zero = effects.duration(0);
+    const fractional = effects.duration(2.5);
+    assert.deepEqual(zero, { type: "DURATION", duration: 0, remaining: 0, rate: [] });
+    assert.deepEqual(fractional, { type: "DURATION", duration: 2.5, remaining: 2.5, rate: [] });
+    assert.notEqual(zero.rate, fractional.rate);
+});

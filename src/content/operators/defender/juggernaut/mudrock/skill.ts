@@ -6,7 +6,7 @@ import {
     type ActionCapability,
 } from "../../../../../core/unit/capability/action/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { install, remove, type Effect } from "../../../../../core/effect/index.js";
+import { duration, install, remove, type Effect } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import {
@@ -233,12 +233,7 @@ export function createS3(
                         source: host,
                         scopes: [],
                         resistable: true,
-                        expiration: {
-                            type: "DURATION",
-                            duration: stunTicks,
-                            remaining: stunTicks,
-                            rate: [],
-                        },
+                        expiration: duration(stunTicks),
                         enabled: true,
                     }).state;
                 }

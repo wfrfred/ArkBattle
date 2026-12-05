@@ -35,7 +35,7 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 `Definition.id` 是稳定的机制标识，不同机制不得共用 ID。同一机制的不同工厂产物或配置可以共用 ID，但必须遵守同一 State 和宿主类型契约。需要从异构 Effect 查询结果恢复具体类型时，由机制声明处提供基于其 ID 的类型守卫，调用者不自行以字符串和类型断言恢复私有 State。精确匹配某份 Definition 仍使用对象身份；机制 ID 不替代运行实例 Ref、数字 ID 或分组 ID。
 
-`Expiration` 不再携带叠层政策泛型。DECAY 叠层及 `resistable` 实例只允许 DURATION／INFINITE，不能使用绝对 DEADLINE。其他普通效果与 END 叠层允许全部时间形式。安装和 `setExpiration` 在实际输入边界检查约束。
+`Expiration` 不再携带叠层政策泛型。DECAY 叠层及 `resistable` 实例只允许 DURATION／INFINITE，不能使用绝对 DEADLINE。其他普通效果与 END 叠层允许全部时间形式。普通初始期限由 `duration(ticks)` 创建，duration 与 remaining 均为 ticks，rate 初始为空；安装和 `setExpiration` 在实际输入边界检查约束。
 
 ### 存储与查询
 

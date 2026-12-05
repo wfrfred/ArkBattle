@@ -2,7 +2,11 @@ import type { State as BattleState } from "../../../core/battle/index.js";
 import { replaceIn } from "../../../core/common/object.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
 import { createRng } from "../../../core/common/rng.js";
-import { install, type Definition as EffectDefinition } from "../../../core/effect/index.js";
+import {
+    duration,
+    install,
+    type Definition as EffectDefinition,
+} from "../../../core/effect/index.js";
 import type { TilePosition } from "../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../core/geometry/range.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
@@ -55,12 +59,7 @@ export function strike(
                 enabled: true,
                 resistable: control.resistable,
                 expiration: control.resistable
-                    ? {
-                          type: "DURATION",
-                          duration: control.durationTicks,
-                          remaining: control.durationTicks,
-                          rate: [],
-                      }
+                    ? duration(control.durationTicks)
                     : { type: "DEADLINE", tick: battle.tick + control.durationTicks },
             }).state;
         }
