@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import {

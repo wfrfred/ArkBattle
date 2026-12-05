@@ -6,7 +6,7 @@ import { create } from "../../../../../dist/content/operators/supporter/decel-bi
 import { resolve } from "../../../../../dist/content/operators/supporter/decel-binder/podenco/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost, install } from "../../../../../dist/core/effect/index.js";
-import { silence, sluggish, INTERRUPT_ON_SILENCE } from "../../../../../dist/core/effects/control.js";
+import { silence, sluggish, INTERRUPT_ON_SILENCE } from "../../../../../dist/core/effects/abnormal/index.js";
 import { camouflage } from "../../../../../dist/core/effects/visibility.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";

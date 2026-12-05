@@ -7,7 +7,7 @@ import { resolve } from "../../../../../dist/content/operators/specialist/skyran
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { liftoff } from "../../../../../dist/core/effects/liftoff.js";
-import { sluggish, stun } from "../../../../../dist/core/effects/control.js";
+import { sluggish, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";

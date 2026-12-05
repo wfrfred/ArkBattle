@@ -2,7 +2,7 @@ import { type State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { allowsEnable, install } from "../../../../../core/effect/index.js";
 import { available } from "../../../../../core/lifetime/index.js";
-import { ATTACK_BEHAVIOR, tremble } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, tremble } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { blockable, blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";

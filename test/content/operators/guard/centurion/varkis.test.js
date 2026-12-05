@@ -10,7 +10,7 @@ import * as damage from "../../../../../dist/core/battle/resource/hp/damage/inde
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { forHost, install } from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/control.js";
+import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { isBarrier } from "../../../../../dist/core/effects/protection.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";

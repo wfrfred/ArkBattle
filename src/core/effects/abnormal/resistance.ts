@@ -1,7 +1,9 @@
-import type { State as BattleState } from "../battle/state.js";
-import { assertNonnegativeNumber } from "../common/assert.js";
+import type { State as BattleState } from "../../battle/state.js";
+import { assertNonnegativeNumber } from "../../common/assert.js";
 import {
     allowsEnable,
+    removeAdmissionRestriction,
+    setAdmissionRestriction,
     containsDefinition,
     forHost,
     hasStack,
@@ -12,11 +14,13 @@ import {
     type Effect,
     type HostRef,
     type RateRule,
-} from "../effect/index.js";
-import type { Unit } from "../unit/unit.js";
-import { available } from "../lifetime/index.js";
-import { dispatch, key, type Hook } from "../hook.js";
-import type { Ref } from "../common/ref.js";
+} from "../../effect/index.js";
+import type { Unit } from "../../unit/unit.js";
+import { available } from "../../lifetime/index.js";
+import { dispatch, key, type Hook } from "../../hook.js";
+import type { Ref } from "../../common/ref.js";
+
+import { clear } from "./rules.js";
 
 const ORDINARY = "status/resistance";
 const ABNORMAL = "status/abnormal-resistance";
@@ -151,3 +155,32 @@ export function abnormalResistance(
         onDisable: disable,
     };
 }
+
+export const resistablePurification: Definition<object, Unit> = {
+    id: "purification/status-resistable",
+    group: null,
+    initialize: () => ({}),
+    onInstall: (battle, self) =>
+        clear(
+            battle,
+            self.ref.host,
+            (effect) => effect.resistable,
+            () => true,
+        ),
+};
+
+// The explicit purification program and the persistent admission denial are
+// different mechanisms; the latter does not clear existing instances.
+export const resistableAnti: Definition<object, Unit> = {
+    id: "anti/status-resistable",
+    group: null,
+    initialize: () => ({}),
+    onEnable: (battle, self) =>
+        setAdmissionRestriction(battle, self.ref.host, {
+            id: `@effect/${self.id}/anti-resistable`,
+            group: null,
+            value: { allows: (_battle, { resistable }) => !resistable },
+        }),
+    onDisable: (battle, self) =>
+        removeAdmissionRestriction(battle, self.ref.host, `@effect/${self.id}/anti-resistable`),
+};

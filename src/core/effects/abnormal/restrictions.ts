@@ -74,3 +74,5 @@ export function controlRestrictions(
         ),
     ].reduce(compose);
 }
+
+export const ATTACK_BEHAVIOR = Symbol("attack-behavior");

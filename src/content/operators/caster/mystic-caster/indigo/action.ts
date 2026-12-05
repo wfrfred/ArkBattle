@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { forHost } from "../../../../../core/effect/index.js";
-import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";

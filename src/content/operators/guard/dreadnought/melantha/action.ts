@@ -1,4 +1,4 @@
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../common/targeting.js";
 import * as output from "../../../../common/output.js";
 import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";

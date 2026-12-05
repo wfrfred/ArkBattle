@@ -1,4 +1,4 @@
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     create as createAttack,
     faceTarget,

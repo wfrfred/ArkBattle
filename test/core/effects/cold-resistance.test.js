@@ -8,13 +8,7 @@ import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import {
-    c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold,
-} from "../../../dist/core/effects/control.js";
-import { resistance, abnormalResistance } from "../../../dist/core/effects/resistance.js";
-import {
-    coldImmunity, frozenAnti, resistablePurification,
-} from "../../../dist/core/effects/immunity.js";
+import { c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold, resistance, abnormalResistance, coldImmunity, frozenAnti, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
 
 function fixture() {
     const state = battle([{

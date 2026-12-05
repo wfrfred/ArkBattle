@@ -6,7 +6,7 @@ import { create } from "../../../../../dist/content/operators/supporter/decel-bi
 import { resolve } from "../../../../../dist/content/operators/supporter/decel-binder/earthspirit/parameters.js";
 import { step } from "../../../../../dist/core/battle/step.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
-import { sluggish } from "../../../../../dist/core/effects/control.js";
+import { sluggish } from "../../../../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";

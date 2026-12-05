@@ -12,7 +12,7 @@ import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
-import { silence } from "../../../../../dist/core/effects/control.js";
+import { silence } from "../../../../../dist/core/effects/abnormal/index.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 

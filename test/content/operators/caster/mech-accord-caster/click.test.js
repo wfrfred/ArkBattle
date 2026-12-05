@@ -10,7 +10,7 @@ import { appear } from "../../../../../dist/core/unit/capability/presence/index.
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { install, forHost } from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/control.js";
+import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";

@@ -1,4 +1,4 @@
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

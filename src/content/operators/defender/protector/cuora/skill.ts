@@ -1,6 +1,6 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install } from "../../../../../core/effect/index.js";
-import { disarm } from "../../../../../core/effects/control.js";
+import { disarm } from "../../../../../core/effects/abnormal/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { hasElemental } from "../../../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { Direction } from "../../../../../core/geometry/direction.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as action from "../../../../../core/unit/capability/action/index.js";
 import { push, shiftable } from "../../../../../core/unit/capability/shifting/index.js";
 import { ref, type Unit } from "../../../../../core/unit/index.js";

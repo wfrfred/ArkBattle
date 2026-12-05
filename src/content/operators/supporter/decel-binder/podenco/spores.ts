@@ -3,7 +3,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { install, remove, type Effect } from "../../../../../core/effect/index.js";
-import { silence, sluggish } from "../../../../../core/effects/control.js";
+import { silence, sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import type { Range } from "../../../../../core/geometry/range.js";

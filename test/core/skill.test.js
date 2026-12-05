@@ -1,5 +1,5 @@
 // Contract: [skill](../../docs/architecture/skill.md).
-import { ATTACK_BEHAVIOR } from "../../dist/core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";

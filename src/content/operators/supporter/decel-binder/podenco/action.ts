@@ -1,6 +1,6 @@
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";

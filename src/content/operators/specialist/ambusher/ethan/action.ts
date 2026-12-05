@@ -3,7 +3,7 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { createRng } from "../../../../../core/common/rng.js";
 import { install } from "../../../../../core/effect/index.js";
-import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/abnormal/index.js";
 import {
     hasVitality,
     isAlive,

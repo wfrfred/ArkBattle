@@ -1,4 +1,4 @@
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";

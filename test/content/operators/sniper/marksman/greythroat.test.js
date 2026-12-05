@@ -6,7 +6,7 @@ import { resolve } from "../../../../../dist/content/operators/sniper/marksman/g
 import { step } from "../../../../../dist/core/battle/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { install } from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/control.js";
+import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";

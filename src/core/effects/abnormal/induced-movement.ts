@@ -1,22 +1,22 @@
-import type { State as BattleState } from "../battle/state.js";
-import * as navigation from "../battlefield/navigation/query.js";
-import { replaceIn } from "../common/object.js";
-import { createRng } from "../common/rng.js";
-import { Vec2 } from "../common/vector.js";
-import type { Ref } from "../common/ref.js";
+import type { State as BattleState } from "../../battle/state.js";
+import * as navigation from "../../battlefield/navigation/query.js";
+import { replaceIn } from "../../common/object.js";
+import { createRng } from "../../common/rng.js";
+import { Vec2 } from "../../common/vector.js";
+import type { Ref } from "../../common/ref.js";
 import {
     forHost,
     ref as effectRef,
     setState,
     type Definition,
     type Effect,
-} from "../effect/index.js";
-import { expired } from "../effect/expiration.js";
-import { Tile, World, type TilePosition, type WorldPosition } from "../geometry/coordinate.js";
-import { allows } from "../restriction.js";
-import { compose, optional, ref as unitRef, update, type Unit } from "../unit/index.js";
-import { blockable, blocker } from "../unit/capability/blocking/index.js";
-import * as route from "../unit/capability/route/index.js";
+} from "../../effect/index.js";
+import { expired } from "../../effect/expiration.js";
+import { Tile, World, type TilePosition, type WorldPosition } from "../../geometry/coordinate.js";
+import { allows } from "../../restriction.js";
+import { compose, optional, ref as unitRef, update, type Unit } from "../../unit/index.js";
+import { blockable, blocker } from "../../unit/capability/blocking/index.js";
+import * as route from "../../unit/capability/route/index.js";
 
 type Host = Unit & route.Route;
 

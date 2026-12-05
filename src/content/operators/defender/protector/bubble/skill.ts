@@ -1,7 +1,7 @@
 import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install } from "../../../../../core/effect/index.js";
-import { disarm } from "../../../../../core/effects/control.js";
+import { disarm } from "../../../../../core/effects/abnormal/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as targetable from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";

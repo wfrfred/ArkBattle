@@ -7,7 +7,7 @@ import { create } from "../../../../../dist/content/operators/specialist/ambushe
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
-import { bind } from "../../../../../dist/core/effects/control.js";
+import { bind } from "../../../../../dist/core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";

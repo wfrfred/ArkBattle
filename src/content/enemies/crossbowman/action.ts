@@ -1,5 +1,5 @@
 import { ENEMY_COMBAT } from "../combat.js";
-import { ATTACK_BEHAVIOR } from "../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { selectBlocker } from "../targeting.js";
 import { hatred, rangeDamageCandidates } from "../../common/targeting.js";
 import * as output from "../../common/output.js";

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { damage } from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/abnormal/index.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { ActivationRef } from "../../../../../core/unit/capability/skill/index.js";

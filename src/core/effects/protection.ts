@@ -10,7 +10,7 @@ import * as shiftable from "../unit/capability/shifting/shiftable.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 import type { Unit } from "../unit/index.js";
 import { untargetableRestriction } from "./visibility.js";
-import { sleep } from "./sleep.js";
+import { sleep } from "./abnormal/sleep.js";
 
 export {
     BARRIER,

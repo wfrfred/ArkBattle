@@ -6,7 +6,7 @@ import { effectInitial } from "../../helpers/effect.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
-import { resistance, abnormalResistance, resolveResistance } from "../../../dist/core/effects/resistance.js";
+import { resistance, abnormalResistance, resolveResistance } from "../../../dist/core/effects/abnormal/index.js";
 
 const plain = id => ({ id, group: null, initialize: () => ({}) });
 const timed = (duration, resistable = true) => ({

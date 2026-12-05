@@ -16,8 +16,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold, disarm, tremble, ATTACK_BEHAVIOR, SILENCEABLE, INTERRUPT_ON_SILENCE } from "../../../dist/core/effects/control.js";
-import { coldImmunity, frozenImmunity, coldAnti, frozenAnti } from "../../../dist/core/effects/immunity.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold, disarm, tremble, ATTACK_BEHAVIOR, SILENCEABLE, INTERRUPT_ON_SILENCE, coldImmunity, frozenImmunity, coldAnti, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import { effectInitial } from "../../helpers/effect.js";
 

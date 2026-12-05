@@ -18,8 +18,7 @@ import { create as createTile } from "../../../dist/core/battlefield/map/tile.js
 import { Tiles } from "../../../dist/core/battlefield/map/tiles.js";
 import { hole } from "../../../dist/content/terrain/definition.js";
 import { createRng } from "../../../dist/core/common/rng.js";
-import { createFear, createAttract } from "../../../dist/core/effects/induced-movement.js";
-import { resistance } from "../../../dist/core/effects/resistance.js";
+import { createFear, createAttract, resistance } from "../../../dist/core/effects/abnormal/index.js";
 
 const inducedInitial = { ...effectInitial, resistable: true };
 

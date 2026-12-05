@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as action from "../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

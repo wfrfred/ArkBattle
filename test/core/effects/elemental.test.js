@@ -21,7 +21,7 @@ import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import { elementValues, setContribution } from "../../../dist/core/unit/capability/elemental/index.js";
 import { allyBursts, enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { stun, ATTACK_BEHAVIOR, silenceable, isSilenced } from "../../../dist/core/effects/control.js";
+import { stun, ATTACK_BEHAVIOR, silenceable, isSilenced } from "../../../dist/core/effects/abnormal/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as hpDecrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";

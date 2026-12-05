@@ -15,7 +15,7 @@ import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as locomotion from "../../dist/core/unit/capability/locomotion/index.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
-import { blockSkillActivation, blockSpRecovery, isSilenced } from "../../dist/core/effects/control.js";
+import { blockSkillActivation, blockSpRecovery, isSilenced } from "../../dist/core/effects/abnormal/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { elementHealing } from "../../dist/core/battle/targeting/index.js";
 import { hasTargetable } from "../../dist/core/unit/capability/targetable/capability.js";

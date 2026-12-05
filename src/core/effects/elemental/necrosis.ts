@@ -2,7 +2,7 @@ import { update } from "../../unit/operations.js";
 import { TICKS_PER_SECOND } from "../../tick.js";
 import { assertPositiveSafeInteger } from "../../common/assert.js";
 import type { State as BattleState } from "../../battle/state.js";
-import { blockSkillActivation, blockSpRecovery } from "../control.js";
+import { blockSkillActivation, blockSpRecovery } from "../abnormal/skill-restrictions.js";
 import * as modifier from "../../common/modifier.js";
 import * as effects from "../../effect/operations.js";
 import * as units from "../../unit/query.js";

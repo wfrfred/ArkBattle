@@ -1,5 +1,5 @@
 // Contract: [action](../../docs/architecture/action.md).
-import { ATTACK_BEHAVIOR } from "../../dist/core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../dist/core/effects/abnormal/index.js";
 import { defer } from "../../dist/core/lifetime/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";

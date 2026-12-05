@@ -11,7 +11,7 @@ import * as actions from "../../../../../dist/core/unit/capability/action/index.
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
 import { install, forHost } from "../../../../../dist/core/effect/index.js";
-import { bind } from "../../../../../dist/core/effects/control.js";
+import { bind } from "../../../../../dist/core/effects/abnormal/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
 const tables = await loadTables();

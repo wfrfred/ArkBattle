@@ -1,5 +1,5 @@
 import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { replaceIn } from "../../../../../core/common/object.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { createRng, type Rng } from "../../../../../core/common/rng.js";

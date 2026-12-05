@@ -1,14 +1,14 @@
-import type { Ref } from "../common/ref.js";
-import type { State as BattleState } from "../battle/state.js";
-import type { Restriction } from "../restriction.js";
-import { forHost, reconcile, type Definition } from "../effect/index.js";
-import { compose, optional, update, type Change, type Unit } from "../unit/index.js";
-import * as blockable from "../unit/capability/blocking/blockable/blockable.js";
-import * as elemental from "../unit/capability/elemental/index.js";
-import * as targetable from "../unit/capability/targetable/capability.js";
-import * as vitality from "../unit/capability/vitality/index.js";
-import { controlRestrictions, interruptActions } from "./control/restrictions.js";
-import { untargetableRestriction } from "./visibility.js";
+import type { Ref } from "../../common/ref.js";
+import type { State as BattleState } from "../../battle/state.js";
+import type { Restriction } from "../../restriction.js";
+import { forHost, reconcile, type Definition } from "../../effect/index.js";
+import { compose, optional, update, type Change, type Unit } from "../../unit/index.js";
+import * as blockable from "../../unit/capability/blocking/blockable/blockable.js";
+import * as elemental from "../../unit/capability/elemental/index.js";
+import * as targetable from "../../unit/capability/targetable/capability.js";
+import * as vitality from "../../unit/capability/vitality/index.js";
+import { controlRestrictions, interruptActions } from "./restrictions.js";
+import { untargetableRestriction } from "../visibility.js";
 
 export const sleepRestriction: Restriction<unknown> = { allows: () => false };
 

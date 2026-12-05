@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
-import { sluggish } from "../../../../../core/effects/control.js";
+import { sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";

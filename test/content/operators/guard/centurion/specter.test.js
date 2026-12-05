@@ -8,7 +8,7 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
-import { stun } from "../../../../../dist/core/effects/control.js";
+import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";

@@ -1,4 +1,4 @@
-import { ATTACK_BEHAVIOR } from "../../dist/core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../dist/core/effects/abnormal/index.js";
 import { attribute, vitality } from "./attribute.js";
 import { Hooks } from "../../dist/core/hook.js";
 import { tiles as tileEntries } from './tiles.js';

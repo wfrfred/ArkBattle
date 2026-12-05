@@ -8,7 +8,7 @@ import { isContentEvent, step } from "../../../../../dist/core/battle/index.js";
 import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
-import * as control from "../../../../../dist/core/effects/control.js";
+import * as control from "../../../../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as projectile from "../../../../../dist/core/projectile/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";

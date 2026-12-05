@@ -26,7 +26,7 @@ import * as vitality from "../../unit/capability/vitality/index.js";
 import { compose, optional, type Change } from "../../unit/change.js";
 import { update as updateUnit } from "../../unit/operations.js";
 import type { Unit } from "../../unit/unit.js";
-import { hasImmunity, setImmunity, removeImmunity } from "../immunity/ordinary.js";
+import { hasImmunity, setImmunity, removeImmunity, anti } from "./rules.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
 
 export const frozenRestriction: Restriction<unknown> = { allows: () => false };
@@ -396,3 +396,7 @@ export function applyE2cCold(
 ): BattleState {
     return apply(battle, target, source, durationTicks, e2cCold);
 }
+
+export const coldAnti = anti("anti/cold", [c2eCold.id, e2cCold.id]);
+
+export const frozenAnti = anti("anti/frozen", [c2eFrozen.id, e2cFrozen.id]);

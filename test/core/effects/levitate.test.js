@@ -15,9 +15,7 @@ import * as skills from "../../../dist/core/unit/capability/skill/index.js";
 import { blocker, blockable } from "../../../dist/core/unit/capability/blocking/index.js";
 import { pull, shiftable, unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { applyLevitate, levitate } from "../../../dist/core/effects/levitate.js";
-import { stun } from "../../../dist/core/effects/control.js";
-import { levitateImmunity } from "../../../dist/core/effects/immunity.js";
+import { applyLevitate, levitate, stun, levitateImmunity } from "../../../dist/core/effects/abnormal/index.js";
 
 function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions = false } = {}) {
     const action = {

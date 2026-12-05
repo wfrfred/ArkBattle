@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { install } from "../../../../core/effect/index.js";
 import type { Expiration } from "../../../../core/effect/expiration.js";
-import { ATTACK_BEHAVIOR, sluggish } from "../../../../core/effects/control.js";
+import { ATTACK_BEHAVIOR, sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../common/actions/attack.js";

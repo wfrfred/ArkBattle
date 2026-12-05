@@ -15,7 +15,7 @@ import * as actions from "../../../../../dist/core/unit/capability/action/index.
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
-import { disarm } from "../../../../../dist/core/effects/control.js";
+import { disarm } from "../../../../../dist/core/effects/abnormal/index.js";
 import { isBarrier } from "../../../../../dist/core/effects/protection.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";

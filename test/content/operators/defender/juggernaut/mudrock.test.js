@@ -17,7 +17,7 @@ import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/in
 import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
 import { advance as advanceEffects, forHost, install } from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/control.js";
+import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 import { advance as advanceSkill, activate, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";

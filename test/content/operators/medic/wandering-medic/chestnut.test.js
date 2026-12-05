@@ -12,7 +12,7 @@ import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/control.js";
+import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { allyBursts } from "../../../../../dist/core/effects/elemental/index.js";
 import { elemental, attribute } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";

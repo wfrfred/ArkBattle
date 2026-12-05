@@ -20,12 +20,8 @@ import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js
 import * as hpHealing from "../../../dist/core/battle/resource/hp/healing/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import {
-    sleep, isSleeping, sleepRestriction, sleepTargetRestriction,
-    sleepHpDamageRestriction, sleepEpDamageRestriction,
-} from "../../../dist/core/effects/sleep.js";
+import { sleep, isSleeping, sleepRestriction, sleepTargetRestriction, sleepHpDamageRestriction, sleepEpDamageRestriction, stun, disarm, ATTACK_BEHAVIOR } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
-import { stun, disarm, ATTACK_BEHAVIOR } from "../../../dist/core/effects/control.js";
 
 function fixture(ignoreRestrictions = [], asBlocker = false, tags = [], actionOverrides = [{}]) {
     const action = {

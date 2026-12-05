@@ -7,13 +7,7 @@ import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { stun, c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold } from "../../../dist/core/effects/control.js";
-import {
-    stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity,
-    stunPurification, resistableAnti, resistablePurification,
-} from "../../../dist/core/effects/immunity.js";
-import { resistance } from "../../../dist/core/effects/resistance.js";
-import { palsying } from "../../../dist/core/effects/elemental/neural.js";
+import { stun, c2eCold, e2cCold, c2eFrozen, e2cFrozen, applyC2eCold, applyE2cCold, stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity, stunPurification, resistableAnti, resistablePurification, resistance, palsying } from "../../../dist/core/effects/abnormal/index.js";
 
 const initial = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true, resistable: false };
 const timed = (ticks, resistable = false) => ({ ...initial, resistable, expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] } });

@@ -494,8 +494,8 @@ test("projection classifies effects by definition ID, merges shield presence, an
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const effects = await import("arkbattle/core/effect/index.js");
-    const { bind, stun, applyC2eCold } = await import("arkbattle/core/effects/control.js");
-    const { coldImmunity, frozenImmunity } = await import("arkbattle/core/effects/immunity.js");
+    const { bind, stun, applyC2eCold } = await import("arkbattle/core/effects/abnormal/index.js");
+    const { coldImmunity, frozenImmunity } = await import("arkbattle/core/effects/abnormal/index.js");
     const { barrier } = await import("arkbattle/core/effects/protection.js");
     const { projectBattleSnapshot } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");

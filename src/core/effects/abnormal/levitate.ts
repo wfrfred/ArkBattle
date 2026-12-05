@@ -1,14 +1,16 @@
-import type { State as BattleState } from "../battle/state.js";
-import { assertNonnegativeSafeInteger } from "../common/assert.js";
-import type { Ref } from "../common/ref.js";
-import { allowsEnable, install, type Definition } from "../effect/index.js";
-import { available, end } from "../lifetime/index.js";
-import type { Restriction } from "../restriction.js";
-import { compose, optional, ref, update, type Change, type Unit } from "../unit/index.js";
-import { blockable } from "../unit/capability/blocking/index.js";
-import * as layer from "../unit/capability/layer/index.js";
-import { shiftable, type Shiftable } from "../unit/capability/shifting/index.js";
-import { controlRestrictions, interruptActions } from "./control/restrictions.js";
+import type { State as BattleState } from "../../battle/state.js";
+import { assertNonnegativeSafeInteger } from "../../common/assert.js";
+import type { Ref } from "../../common/ref.js";
+import { allowsEnable, install, type Definition } from "../../effect/index.js";
+import { available, end } from "../../lifetime/index.js";
+import type { Restriction } from "../../restriction.js";
+import { compose, optional, ref, update, type Change, type Unit } from "../../unit/index.js";
+import { blockable } from "../../unit/capability/blocking/index.js";
+import * as layer from "../../unit/capability/layer/index.js";
+import { shiftable, type Shiftable } from "../../unit/capability/shifting/index.js";
+import { controlRestrictions, interruptActions } from "./restrictions.js";
+
+import { immunity, anti } from "./rules.js";
 
 type Host = Unit & layer.Layer & Shiftable;
 
@@ -103,3 +105,7 @@ export function applyLevitate(
         enabled: true,
     }).state;
 }
+
+export const levitateImmunity = immunity("immunity/levitate", [levitate.id]);
+
+export const levitateAnti = anti("anti/levitate", [levitate.id]);

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTables } from "../../../dist/data/load.js";
-import { ATTACK_BEHAVIOR } from "../../../dist/core/effects/control.js";
+import { ATTACK_BEHAVIOR } from "../../../dist/core/effects/abnormal/index.js";
 import { create as attack } from "../../../dist/content/common/actions/attack.js";
 import { create as createChestnut } from "../../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
 import { resolve as resolveChestnut } from "../../../dist/content/operators/medic/wandering-medic/chestnut/parameters.js";
