@@ -5,7 +5,7 @@ import { fromTiles } from "../../../../core/geometry/range.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import { normalDamage } from "../../../common/output.js";
+import { normalDamage, projectileAttack } from "../../../common/output.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
 import { blockedMeleeCandidates } from "../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -59,20 +59,28 @@ export function impact(
     target: Ref<Unit & Vitality>,
     hit: Hit,
 ) {
+    if (hit.way === "RANGED") {
+        return projectileAttack(battle, {
+            source: host,
+            target,
+            type: hit.type,
+            cachedAttack: hit.power,
+            multiplier: hit.scale,
+        }).state;
+    }
+
     const source = host.get(battle);
-    if (hit.way === "MELEE" && source?.lifecycle !== "ACTIVE") {
+    if (source?.lifecycle !== "ACTIVE") {
         return battle;
     }
 
-    const current = source === undefined ? null : host;
-
     return normalDamage(battle, {
-        source: current,
-        killer: current,
+        source: host,
+        killer: host,
         target,
         type: hit.type,
         applyWay: hit.way,
-        power: source === undefined ? hit.power : resolveAttack(battle, source),
+        power: resolveAttack(battle, source),
         multiplier: hit.scale,
     }).state;
 }

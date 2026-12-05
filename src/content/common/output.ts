@@ -69,3 +69,36 @@ export function normalAttack(
         multiplier,
     });
 }
+
+export function resolveAttackSource(
+    battle: BattleState,
+    source: Ref<Unit & Offense> | null,
+    cachedAttack: number,
+): { readonly source: Ref<Unit & Offense> | null; readonly power: number } {
+    const attacker = source?.get(battle);
+
+    return attacker === undefined
+        ? { source: null, power: cachedAttack }
+        : { source, power: resolveAttack(battle, attacker) };
+}
+
+export function projectileAttack(
+    battle: BattleState,
+    input: {
+        readonly source: Ref<Unit & Offense>;
+        readonly target: Ref<Unit & Vitality>;
+        readonly type: DamageType;
+        readonly cachedAttack: number;
+        readonly multiplier?: number;
+    },
+): Result<Outcome> {
+    const { source, cachedAttack, ...hit } = input;
+    const attack = resolveAttackSource(battle, source, cachedAttack);
+
+    return normalDamage(battle, {
+        ...hit,
+        ...attack,
+        killer: attack.source,
+        applyWay: "RANGED",
+    });
+}

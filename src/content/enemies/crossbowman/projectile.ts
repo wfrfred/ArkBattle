@@ -3,11 +3,11 @@ import type { Ref } from "../../../core/common/ref.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import type { Projectile as ProjectileInstance } from "../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../core/tick.js";
-import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
+import type { Offense } from "../../../core/unit/capability/offense/index.js";
 import * as units from "../../../core/unit/index.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import * as hits from "../../common/projectiles/hit.js";
-import { normalDamage } from "../../common/output.js";
+import { normalDamage, resolveAttackSource } from "../../common/output.js";
 
 interface ArrowState extends tracking.State, hits.State {
     readonly source: Ref<units.Unit & Offense> | null;
@@ -25,16 +25,13 @@ export function createArrow(): tracking.Definition<ArrowState> {
     const hit = (battle: BattleState, self: ProjectileInstance<ArrowState>): BattleState =>
         hits.traceTargetOnce(battle, self, (state, current, target) => {
             const sourceRef = current.state.source;
-            const source = sourceRef === null ? undefined : sourceRef.get(state);
 
             return normalDamage(state, {
-                source: source === undefined ? null : sourceRef,
+                ...resolveAttackSource(state, sourceRef, current.state.cachedAtk),
                 killer: sourceRef,
                 target: units.ref(target),
                 applyWay: arrowApplyWay,
                 type: "PHYSICAL",
-                power:
-                    source === undefined ? current.state.cachedAtk : resolveAttack(state, source),
             }).state;
         });
 

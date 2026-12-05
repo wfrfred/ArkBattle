@@ -12,7 +12,7 @@ import {
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { allows } from "../../../../../core/restriction.js";
-import { normalDamage } from "../../../../common/output.js";
+import { projectileAttack } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 
 import { candidates, targets } from "../targeting.js";
@@ -60,19 +60,14 @@ const slot = {
 const launch = createBolt<Greythroat, { readonly power: number; readonly scale: number }>(
     "projectile_swllow",
     10,
-    (battle, host, target, snapshot) => {
-        const source = host.get(battle);
-
-        return normalDamage(battle, {
-            source: source === undefined ? null : host,
-            killer: source === undefined ? null : host,
+    (battle, host, target, snapshot) =>
+        projectileAttack(battle, {
+            source: host,
             target,
-            applyWay: "RANGED",
             type: "PHYSICAL",
-            power: source === undefined ? snapshot.power : offense.resolveAttack(battle, source),
+            cachedAttack: snapshot.power,
             multiplier: snapshot.scale,
-        }).state;
-    },
+        }).state,
 );
 
 function hasTarget(battle: BattleState, unit: Greythroat): boolean {

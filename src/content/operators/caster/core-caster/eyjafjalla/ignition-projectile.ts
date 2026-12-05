@@ -13,6 +13,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { all, update, type Unit } from "../../../../../core/unit/index.js";
+import { resolveAttackSource } from "../../../../common/output.js";
 import * as hits from "../../../../common/projectiles/hit.js";
 import type * as tracking from "../../../../common/projectiles/tracking.js";
 import { artsDamage } from "../../damage.js";
@@ -76,18 +77,17 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
         extra: boolean,
     ) {
         const { source: sourceRef, cachedAttack } = self.state;
-        const source = sourceRef.get(battle);
-        if (extra && source === undefined) {
+        const attack = resolveAttackSource(battle, sourceRef, cachedAttack);
+        if (extra && attack.source === null) {
             return battle;
         }
 
         return artsDamage(battle, {
-            source: source === undefined ? null : sourceRef,
+            ...attack,
             target: ref(target),
             attackType: "NORMAL",
             applyWay: "RANGED",
             hitRecovery: true,
-            power: source === undefined ? cachedAttack : resolveAttack(battle, source),
             multiplier: extra ? skill.secondaryAttackScale : skill.attackScale,
             penetration,
         }).state;

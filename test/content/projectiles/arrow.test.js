@@ -114,11 +114,13 @@ test('an arrow publishes its arrival before a damage response that stops it with
 
 test('an arrow reads current source attack and falls back to its launch sample after removal', () => {
   const sources = [];
+  const killers = [];
   const fixture = setup(Hooks.empty().set(targetApplied, {
     id: 'observe-source',
     priority: 0,
     invoke(battle, context) {
       sources.push(context.request.source);
+      killers.push(context.request.killer);
       return { state: battle, value: undefined };
     },
   }));
@@ -132,6 +134,7 @@ test('an arrow reads current source attack and falls back to its launch sample a
   const after = step(withoutSource, 1);
   assert.equal(getUnit(after, 1).vitality.health.hp, 960);
   assert.deepEqual(sources, [ref(fixture.source), null]);
+  assert.deepEqual(killers, [ref(fixture.source), ref(fixture.source)]);
 });
 
 test('an arrow continues toward the last locked position after its target goes away', () => {

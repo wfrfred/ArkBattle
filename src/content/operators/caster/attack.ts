@@ -11,6 +11,7 @@ import { fromTiles } from "../../../core/geometry/range.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
+import { resolveAttackSource } from "../../common/output.js";
 import { createBolt } from "../../common/projectiles/bolt.js";
 import { rangeDamageCandidates } from "../../common/targeting.js";
 import type { Operator } from "../common/unit.js";
@@ -63,15 +64,12 @@ export function strike(
         }
     }
 
-    const unit = host.get(battle);
-
     return artsDamage(battle, {
-        source: unit === undefined ? null : host,
+        ...resolveAttackSource(battle, host, snapshot.attack),
         target,
         attackType: "NORMAL",
         applyWay: "RANGED",
         hitRecovery: true,
-        power: unit === undefined ? snapshot.attack : resolveAttack(battle, unit),
         multiplier: snapshot.multiplier,
         penetration: snapshot.penetration ?? 0,
     }).state;

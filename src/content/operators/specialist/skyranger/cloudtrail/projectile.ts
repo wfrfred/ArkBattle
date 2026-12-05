@@ -3,10 +3,9 @@ import type { Ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { normalDamage } from "../../../../common/output.js";
+import { projectileAttack } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import type { Cloudtrail } from "./unit.js";
 
@@ -37,16 +36,11 @@ function impact(
         }).state;
     }
 
-    const source = host.get(battle);
-    const identity = source === undefined ? null : host;
-
-    return normalDamage(battle, {
-        source: identity,
-        killer: identity,
+    return projectileAttack(battle, {
+        source: host,
         target,
         type: "PHYSICAL",
-        applyWay: "RANGED",
-        power: source === undefined ? hit.attack : resolveAttack(battle, source),
+        cachedAttack: hit.attack,
     }).state;
 }
 
