@@ -322,6 +322,76 @@ function createAttack<P extends object, E extends object, H extends object>(
     });
 }
 
+function release<P extends object, S extends TimedState, H extends object>(
+    battle: BattleState,
+    host: Ref<Unit & ActionCapability & H>,
+    identity: Ref<Execution<S>>,
+    action: Ref<actions.Action<P, S>>,
+    definition: TimedDefinition<P, S, H>,
+): BattleState {
+    const permission = dispatchBeforeRelease(battle, identity);
+    battle = permission.state;
+    const current = identity.get(battle);
+    if (current?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+    if (!isSourceActive(battle, host)) {
+        return actions.cancel(battle, identity, "SOURCE_ABSENT");
+    }
+    if (permission.value.type === "INTERRUPT") {
+        const recoveryTicks = permission.value.recoveryTicks;
+        const { cooldown } = action.get(battle)!;
+        battle = actions.setCooldown(battle, action, {
+            ...cooldown,
+            readyAtTick: Math.max(cooldown.readyAtTick, battle.tick + recoveryTicks),
+        });
+
+        return actions.cancel(battle, identity, "INTERRUPTED");
+    }
+
+    if (definition.onRelease !== undefined) {
+        battle = definition.onRelease(battle, host, current, action);
+        const released = identity.get(battle);
+        if (released?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
+        if (!isSourceActive(battle, host)) {
+            return actions.cancel(battle, identity, "SOURCE_ABSENT");
+        }
+    }
+
+    battle = appendEvents(battle, [
+        {
+            type: "ACTION_RELEASED",
+            sourceUnitId: host.id,
+            tick: battle.tick,
+        },
+    ]);
+
+    battle = dispatchReleased(battle, identity);
+
+    const output = identity.get(battle);
+    if (output?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+    if (!isSourceActive(battle, host)) {
+        return actions.cancel(battle, identity, "SOURCE_ABSENT");
+    }
+
+    battle = definition.output(battle, host, output, action);
+
+    const completed = identity.get(battle);
+    if (completed?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+
+    if (definition.afterOutput !== undefined) {
+        battle = definition.afterOutput(battle, host, completed, action);
+    }
+
+    return battle;
+}
+
 function createTimedAttack<P extends object, S extends TimedState, H extends object>(
     definition: TimedDefinition<P, S, H>,
 ): ActionDefinition<P, S, H> {
@@ -393,66 +463,7 @@ function createTimedAttack<P extends object, S extends TimedState, H extends obj
                     released: true,
                     timing: timing.release(self.state.timing, self.startedAtTick, battle.tick),
                 });
-                const permission = dispatchBeforeRelease(battle, identity);
-                battle = permission.state;
-                const current = identity.get(battle);
-                if (current?.lifecycle !== "ACTIVE") {
-                    return battle;
-                }
-                if (!isSourceActive(battle, host)) {
-                    return actions.cancel(battle, identity, "SOURCE_ABSENT");
-                }
-                if (permission.value.type === "INTERRUPT") {
-                    const recoveryTicks = permission.value.recoveryTicks;
-                    const { cooldown } = action.get(battle)!;
-                    battle = actions.setCooldown(battle, action, {
-                        ...cooldown,
-                        readyAtTick: Math.max(cooldown.readyAtTick, battle.tick + recoveryTicks),
-                    });
-
-                    return actions.cancel(battle, identity, "INTERRUPTED");
-                }
-
-                // The release program runs after permission and before the released notification.
-                if (definition.onRelease !== undefined) {
-                    battle = definition.onRelease(battle, host, current, action);
-                    const released = identity.get(battle);
-                    if (released?.lifecycle !== "ACTIVE") {
-                        return battle;
-                    }
-                    if (!isSourceActive(battle, host)) {
-                        return actions.cancel(battle, identity, "SOURCE_ABSENT");
-                    }
-                }
-
-                battle = appendEvents(battle, [
-                    {
-                        type: "ACTION_RELEASED",
-                        sourceUnitId: host.id,
-                        tick: battle.tick,
-                    },
-                ]);
-
-                battle = dispatchReleased(battle, identity);
-
-                const output = identity.get(battle);
-                if (output?.lifecycle !== "ACTIVE") {
-                    return battle;
-                }
-                if (!isSourceActive(battle, host)) {
-                    return actions.cancel(battle, identity, "SOURCE_ABSENT");
-                }
-
-                battle = definition.output(battle, host, output, action);
-
-                const completed = identity.get(battle);
-                if (completed?.lifecycle !== "ACTIVE") {
-                    return battle;
-                }
-
-                if (definition.afterOutput !== undefined) {
-                    battle = definition.afterOutput(battle, host, completed, action);
-                }
+                battle = release(battle, host, identity, action, definition);
             }
 
             const current = identity.get(battle);
