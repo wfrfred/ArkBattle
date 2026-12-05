@@ -38,7 +38,7 @@ const melee: AttackSpeedTiming = {
     durationTicks: 35,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
 };
-const enhanced: AttackSpeedTiming = {
+const skillRanged: AttackSpeedTiming = {
     ...ranged,
     triggers: [{ type: "RELEASE", offsetTicks: 17 }],
 };
@@ -78,8 +78,8 @@ export function createAttack(parameters: Parameters) {
         return impact(battle, host, target, hit);
     }
 
-    const bolt = createBolt("projectile_lappland", 10, hitTarget);
-    const skillBolt = createBolt("projectile_lappland_s2", 10, hitTarget);
+    const bolt = createBolt("projectile_whitew_atk", 10, hitTarget);
+    const skillBolt = createBolt("projectile_whitew_s2", 6, hitTarget);
 
     return createPrepared<object, Swing, Lappland>({
         id: "normal-attack",
@@ -95,13 +95,13 @@ export function createAttack(parameters: Parameters) {
                 (relation) => relation.blocked === targets[0],
             );
 
-            const normalTiming = blocked ? melee : ranged;
+            const rangedTiming = skillActive ? skillRanged : ranged;
 
             return {
                 state: battle,
                 value: {
                     targets,
-                    timing: skillActive ? enhanced : normalTiming,
+                    timing: blocked ? melee : rangedTiming,
                     data: {
                         way: blocked ? "MELEE" : "RANGED",
                         type: skillActive ? "ARTS" : "PHYSICAL",

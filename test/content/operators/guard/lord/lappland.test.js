@@ -124,6 +124,10 @@ test("Normal ranged physical attack grants SP once at release, silence only on i
     assert.equal(host.ref.get(state).skill.sp.value, 1);
     assert.equal(isSilenced(state, target.ref), false);
     assert.equal(hp(state, target.ref), 100000);
+    const [bolt] = projectiles.all(state);
+    assert.equal(bolt.definition.id, "projectile_whitew_atk");
+    state = step(state, []);
+    near(bolt.ref.get(state).position[0] - bolt.position[0], 10 / 30);
     state = remove(state, host.ref, { reason: "RETREAT" });
     state = hit(state);
     near(damage(state)[0].amount, host.parameters.attributes.attack * 0.8 - 100);
@@ -150,7 +154,12 @@ test("S1 activates automatically at attack SP threshold, increases attack indefi
     const host = setup();
     const target = enemy(host.state, [4, 1]);
     let state = skill.modify(target.state, host.ref, host.parameters.skill.cost - 1, false).state;
-    state = until(state, current => host.ref.get(current).skill.activation !== null);
+    state = until(state, current => host.ref.get(current).skill.sp.value === host.parameters.skill.cost);
+    const before = host.ref.get(state).action.actions.get("normal-attack");
+    state = step(state, []);
+    const after = host.ref.get(state).action.actions.get("normal-attack");
+    assert.equal(after.execution.ref, before.execution.ref);
+    assert.equal(after.cooldown.readyAtTick, before.cooldown.readyAtTick);
     const activation = host.ref.get(state).skill.activation;
     assert.equal(activation.duration.type, "INFINITE");
     assert.equal(host.ref.get(state).skill.sp.value, 0);
@@ -173,6 +182,14 @@ test("S2 uses two distinct targets, Arts and full ranged power; mode ends after 
     let state = step(fill(third.state, host.ref), []);
     const activation = host.ref.get(state).skill.activation;
     const expiresAt = activation.startedAtTick + host.parameters.skill.durationTicks;
+    state = until(state, current => [...projectiles.all(current)].length === 2);
+    const bolts = [...projectiles.all(state)];
+    assert.ok(bolts.every(bolt => bolt.definition.id === "projectile_whitew_s2"));
+    state = step(state, []);
+    for (const bolt of bolts) {
+        const position = bolt.ref.get(state).position;
+        near(Math.hypot(position[0] - bolt.position[0], position[1] - bolt.position[1]), 6 / 30);
+    }
     state = until(state, current => [first, second, third].filter(target => hp(current, target.ref) < 100000).length === 2);
     const struck = [first, second, third].filter(target => hp(state, target.ref) < 100000);
     for (const target of struck) {
@@ -196,8 +213,10 @@ test("S2 chooses melee when a blocked target is selected, including its secondar
     const host = setup({ skillIndex: 1 });
     const air = enemy(host.state, [4, 1], { layer: "AIR" });
     const blocked = enemy(air.state, [2.5, 1], { blockable: true });
-    let state = fill(block(blocked.state), host.ref);
+    let state = step(fill(block(blocked.state), host.ref), []);
+    const execution = host.ref.get(state).action.actions.get("normal-attack").execution;
     state = hit(state);
+    assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - execution.startedAtTick, 14);
     assert.equal([...projectiles.all(state)].length, 0);
     assert.deepEqual(damage(state).map(event => event.damageType), ["ARTS", "ARTS"]);
     near(100000 - hp(state, blocked.ref), host.parameters.attributes.attack * 2.2 * 0.8);
