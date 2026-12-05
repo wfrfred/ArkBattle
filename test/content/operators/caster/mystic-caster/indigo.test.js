@@ -10,8 +10,8 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
-import { install, forHost } from "../../../../../dist/core/effect/index.js";
-import { bind } from "../../../../../dist/core/effects/abnormal/index.js";
+import { install, forHost, remove } from "../../../../../dist/core/effect/index.js";
+import { bind, disarm } from "../../../../../dist/core/effects/abnormal/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
 const tables = await loadTables();
@@ -90,6 +90,46 @@ test("Labyrinth damages another source's bound targets on their own 0.5s timers,
     const hp = held.ref.get(state).vitality.health.hp;
     for (let i = 0; i < 40; i++) state = step(state, []);
     assert.equal(held.ref.get(state).vitality.health.hp, hp);
+});
+
+test("Labyrinth checks binding every skill tick but waits one damage period per newly eligible target", () => {
+    const p = resolve({ ...profile, skillIndex: 1 }, tables);
+    const source = caster(create(p));
+    const first = enemy(source.state, [3, 1]);
+    const second = enemy(first.state, [2, 0]);
+    const effect = { source: null, scopes: [], resistable: false, enabled: true, expiration: { type: "INFINITE" } };
+    let state = install(second.state, source.ref, disarm, effect).state;
+    const held = install(state, first.ref, bind, effect);
+    state = activate(held.state, source.ref).state;
+    const start = state.tick;
+    const interval = p.skill.damageInterval;
+    const hp = target => target.get(state).vitality.health.hp;
+    const advanceTo = tick => {
+        while (state.tick < tick) state = step(state, []);
+    };
+
+    advanceTo(start + 5);
+    state = install(state, second.ref, bind, effect).state;
+    advanceTo(start + interval);
+    assert.equal(hp(first.ref), 100000);
+    assert.equal(hp(second.ref), 100000);
+    state = step(state, []);
+    assert.ok(hp(first.ref) < 100000);
+    assert.equal(hp(second.ref), 100000);
+    advanceTo(start + 5 + interval);
+    state = step(state, []);
+    assert.equal(hp(second.ref), hp(first.ref));
+
+    advanceTo(start + 2 * interval);
+    const before = hp(first.ref);
+    state = remove(state, held.value);
+    state = step(state, []);
+    assert.equal(hp(first.ref), before);
+    state = install(state, first.ref, bind, effect).state;
+    advanceTo(state.tick + interval);
+    assert.equal(hp(first.ref), before);
+    state = step(state, []);
+    assert.ok(hp(first.ref) < before);
 });
 
 test("elite zero Indigo stores three charges and can still shoot a bound enemy before the talent unlocks", () => {

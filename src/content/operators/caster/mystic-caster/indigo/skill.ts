@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
@@ -14,16 +13,9 @@ import { bound } from "./action.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-interface Exposure {
-    readonly nextCheckTick: number;
-    readonly nextDamageTick: number | null;
-}
-
-type Aura = ReadonlyMap<Ref<Unit & Vitality>, Exposure>;
+type Aura = ReadonlyMap<Ref<Unit & Vitality>, number>;
 
 type Labyrinth = Extract<Parameters["skill"], { type: "S2" }>;
-
-const checkInterval = secondsToTicks(0.2);
 
 function advanceAura(
     battle: BattleState,
@@ -32,26 +24,22 @@ function advanceAura(
     skill: Labyrinth,
 ) {
     const unit = host.get(battle)!;
-    const exposed = new Map<Ref<Unit & Vitality>, Exposure>();
+    const exposed = new Map<Ref<Unit & Vitality>, number>();
     const due: Ref<Unit & Vitality>[] = [];
 
     for (const target of candidates(battle, unit, unit.range.tiles)) {
         const identity = ref(target);
-        const previous = self.state.get(identity);
-        let nextCheckTick = previous?.nextCheckTick ?? battle.tick + checkInterval;
-        let nextDamageTick = previous?.nextDamageTick ?? null;
-        if (battle.tick >= nextCheckTick) {
-            nextCheckTick += checkInterval;
-            nextDamageTick = bound(battle, identity)
-                ? (nextDamageTick ?? battle.tick + skill.damageInterval)
-                : null;
+        if (!bound(battle, identity)) {
+            continue;
         }
-        if (nextDamageTick !== null && battle.tick >= nextDamageTick) {
+
+        let nextDamageTick = self.state.get(identity) ?? battle.tick + skill.damageInterval;
+        if (battle.tick >= nextDamageTick) {
             nextDamageTick += skill.damageInterval;
             due.push(identity);
         }
 
-        exposed.set(identity, { nextCheckTick, nextDamageTick });
+        exposed.set(identity, nextDamageTick);
     }
 
     battle = skills.setActivationState(battle, ref(self), exposed);
