@@ -494,7 +494,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const effects = await import("arkbattle/core/effect/index.js");
-    const { bind, stun, applyColdForEnemy } = await import("arkbattle/core/effects/abnormal/index.js");
+    const { bind, stun, applyColdForEnemy, applyColdForAlly } = await import("arkbattle/core/effects/abnormal/index.js");
     const { coldImmunity, frozenImmunity } = await import("arkbattle/core/effects/abnormal/index.js");
     const { barrier } = await import("arkbattle/core/effects/protection.js");
     const { projectBattleSnapshot } = await import("arkbattle-web/integration");
@@ -516,7 +516,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
         return result.value;
     };
     const mudrock = deploy("char_311_mudrok", [4, 2]);
-    deploy("char_484_robrta", [6, 4]);
+    const roberta = deploy("char_484_robrta", [6, 4]);
     const machine = deploy("token_10018_robrta_mach", [3, 2]);
 
     const mudrockShield = effects.forHost(state, mudrock).find((effect) => effect.definition.id === "mudrock/shield");
@@ -536,8 +536,8 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.equal(inactive.value.get(inactive.state).lifecycle, "INACTIVE");
     state = inactive.state;
 
-    const readStatuses = () => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
-        (unit) => unit.definitionId === "char_311_mudrok",
+    const readStatuses = (definitionId = "char_311_mudrok") => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
+        (unit) => unit.definitionId === definitionId,
     ).statuses;
     const statuses = readStatuses();
     assert.equal(statuses.filter((status) => status.kind === "STUN").length, 1);
@@ -569,6 +569,13 @@ test("projection classifies effects by definition ID, merges shield presence, an
     state = effects.remove(state, freezeImmune.value);
     assert.equal(readStatuses().some(status => status.kind === "COLD"), true);
     assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
+
+    state = applyColdForAlly(state, roberta, null, 100);
+    assert.equal(readStatuses("char_484_robrta").some(status => status.kind === "COLD"), true);
+    assert.equal(readStatuses("char_484_robrta").some(status => status.kind === "FROZEN"), false);
+    state = applyColdForAlly(state, roberta, null, 100);
+    assert.equal(readStatuses("char_484_robrta").some(status => status.kind === "COLD"), false);
+    assert.equal(readStatuses("char_484_robrta").some(status => status.kind === "FROZEN"), true);
 });
 
 test("TacticalUnitRenderer distinguishes co-tile SUPPORT platform and OCCUPANT operator via Three.js raycast and renders shield presence", async () => {
