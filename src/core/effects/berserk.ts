@@ -3,7 +3,6 @@ import { assertNonnegativeNumber } from "../common/assert.js";
 import type { Contribution } from "../common/contribution.js";
 import { create as modifier, type Modifier } from "../common/modifier.js";
 import { ref, setState, type Definition, type Effect } from "../effect/index.js";
-import { TICKS_PER_SECOND } from "../tick.js";
 import { update, type Change, type Unit } from "../unit/index.js";
 import * as action from "../unit/capability/action/index.js";
 import * as skill from "../unit/capability/skill/index.js";
@@ -44,12 +43,8 @@ export interface Parameters {
 }
 
 export interface State {
-    readonly remaining: number;
-    readonly lastTick: number;
     readonly bonus: number | null;
 }
-
-const interval = TICKS_PER_SECOND / 4;
 
 export function berserk<H extends Unit>(
     attribute: BerserkAttribute<H>,
@@ -80,39 +75,35 @@ export function berserk<H extends Unit>(
         );
     }
 
+    function refresh(battle: BattleState, self: Effect<State, H>): BattleState {
+        const unit = sample === "HOST" ? self.ref.host.get(battle) : self.source?.get(battle);
+        const bonus =
+            unit?.lifecycle === "ACTIVE" && vitality.hasVitality(unit)
+                ? maxBonus * Math.min(1, Math.max(0, 1 - vitality.hpRatio(unit)) / (1 - minHpRatio))
+                : null;
+        if (bonus === self.state.bonus) {
+            return battle;
+        }
+
+        battle = setState(battle, ref(self), { bonus });
+
+        return output(battle, self, bonus);
+    }
+
     return {
         id: group,
         group: { id: group, type: "DEFAULT", priority: 0 },
-        initialize: (battle) => ({ remaining: interval, lastTick: battle.tick, bonus: null }),
-        onEnable(battle, self) {
-            battle = setState(battle, ref(self), { ...self.state, lastTick: battle.tick });
-
-            return output(battle, self, self.state.bonus);
-        },
-        onDisable: (battle, self) => output(battle, self, null),
-        onTick(battle, self) {
-            const elapsed = battle.tick - self.state.lastTick;
-            if (elapsed <= 0) {
+        initialize: () => ({ bonus: null }),
+        onEnable: refresh,
+        onTick: refresh,
+        onDisable(battle, self) {
+            if (self.state.bonus === null) {
                 return battle;
             }
 
-            let remaining = self.state.remaining - elapsed;
-            let bonus = self.state.bonus;
-            if (remaining <= 0) {
-                remaining += (Math.floor(-remaining / interval) + 1) * interval;
-                const unit =
-                    sample === "HOST" ? self.ref.host.get(battle) : self.source?.get(battle);
-                if (unit?.lifecycle === "ACTIVE" && vitality.hasVitality(unit)) {
-                    const lost = Math.max(0, 1 - vitality.hpRatio(unit));
-                    bonus = maxBonus * Math.min(1, lost / (1 - minHpRatio));
-                } else {
-                    bonus = null;
-                }
-            }
+            battle = setState(battle, ref(self), { bonus: null });
 
-            battle = setState(battle, ref(self), { remaining, lastTick: battle.tick, bonus });
-
-            return self.state.bonus === bonus ? battle : output(battle, self, bonus);
+            return output(battle, self, null);
         },
     };
 }

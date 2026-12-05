@@ -251,6 +251,6 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 `liftoff` 组合空中阻挡规则和独立的 motionTargetFreeRestriction，一次提交变更再结算解除关系，自身 Layer 不变。对异阵营来源，普通单层阻挡规则比较其目标层与来源 Layer；缺少来源层不满足该规则，同阵营不受影响，选择器可以按 Restriction 身份豁免。多个独立起飞实例中只有最后一个 ACTIVE 实例结束／停用才恢复默认阻挡规则。外部地块独立覆盖 BlockMode 与混合阻挡规则的完整组合仍按真实内容接入。依据[空中阻挡研究](../research/cases/21-tippi-air-blocking.md)。
 
-`berserk(attribute, parameters)` 在同属性 DEFAULT 等优先级组内先到先得（零加成仍占组）。提供攻速、法抗与 SP 自然回复速度的类型化加值绑定（其他属性由实际配置声明求值乘区），参数显式声明 HOST 或 SOURCE 生命采样。以有效 HP 比例在线性区间计算加值并限于最大增益；首次等待 0.25 秒，之后按 7.5 Tick 周期保留余量。停用撤销贡献、恢复保留抽样进度与已有样本，不追补停用时间；采样对象不可用时撤销样本而非视为零生命，确需随来源结束的内容应显式绑定 scopes。原表 `limit_bonus[...]` 支持上述标准周期与竞争政策；宴专属首次触发、原生候补恢复相位不另作断言。攻击、防御的坚忍模板使用乘算，攻击模板另有 ON_ABILITY_SPELL_ON 采样，不将现有周期加算工厂的绑定直接冒充这些专属变体。
+`berserk(attribute, parameters)` 在同属性 DEFAULT 等优先级组内先到先得（零加成仍占组）。提供攻速、法抗与 SP 自然回复速度的类型化加值绑定（其他属性由实际配置声明求值乘区），参数显式声明 HOST 或 SOURCE 生命采样。以有效 HP 比例在线性区间计算加值并限于最大增益；项目在启用时及每个 Effect Tick 按当前生命刷新，只在贡献变化时提交，不复刻原生 0.25 秒查询间隔、首次等待或停用时的采样余量。停用撤销贡献，重新启用使用当前生命比例；采样对象不可用时撤销贡献而非视为零生命，确需随来源结束的内容应显式绑定 scopes。属性更新仍遵守各能力的冷却／回复计时契约。原表 `limit_bonus[...]` 的周期程序只按生命比例更新属性；攻击、防御的坚忍模板使用乘算，攻击模板另有 ON_ABILITY_SPELL_ON 采样，不将当前加算工厂的绑定直接冒充这些专属变体。
 
 healFree 按标准 Definition 身份及 ACTIVE 状态限制普通 HP 治疗选择，不登记通用受选贡献，也不禁止明确目标的 HP／EP 治疗接收。资源阶段、伤判和死亡通知统一见 [Resource](resource.md)。具体尚未闭合的机制集中列于 [Tactical 语义](tactical-semantics.md)。
