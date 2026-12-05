@@ -21,13 +21,11 @@ function restrictions(id: string, enabled: boolean): Change<Host> {
 
     return compose(
         controlRestrictions(id, enabled, levitateRestriction),
-        compose(
-            optional(
-                blockable.hasBlockable,
-                enabled ? blockable.setRestriction(entry) : blockable.removeRestriction(id),
-            ),
-            enabled ? shiftable.setRestriction(entry) : shiftable.removeRestriction(id),
+        optional(
+            blockable.hasBlockable,
+            enabled ? blockable.setRestriction(entry) : blockable.removeRestriction(id),
         ),
+        enabled ? shiftable.setRestriction(entry) : shiftable.removeRestriction(id),
     );
 }
 

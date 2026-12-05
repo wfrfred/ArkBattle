@@ -131,18 +131,16 @@ export function createS3(
     } = skill;
     const shelter = createShelter(skill);
     const bonus = compose(
-        compose(
-            offense.setAttackContribution({
-                id,
-                group: null,
-                value: [modifier({ multiplier: attack })],
-            }),
-            vitality.setContribution("defense", {
-                id,
-                group: null,
-                value: [modifier({ multiplier: defense })],
-            }),
-        ),
+        offense.setAttackContribution({
+            id,
+            group: null,
+            value: [modifier({ multiplier: attack })],
+        }),
+        vitality.setContribution("defense", {
+            id,
+            group: null,
+            value: [modifier({ multiplier: defense })],
+        }),
         actions.setIntervalContribution({
             id,
             group: null,
@@ -150,7 +148,8 @@ export function createS3(
         }),
     );
     const clear = compose(
-        compose(offense.removeAttackContribution(id), vitality.removeContribution("defense", id)),
+        offense.removeAttackContribution(id),
+        vitality.removeContribution("defense", id),
         actions.removeIntervalContribution(id),
     );
 

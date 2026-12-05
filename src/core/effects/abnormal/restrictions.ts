@@ -49,7 +49,7 @@ export function controlRestrictions(
 ): Change<Unit> {
     const entry = { id, value: restriction, group: null };
 
-    return [
+    return compose(
         optional(
             action.hasAction,
             enabled ? action.setRestriction(entry) : action.removeRestriction(id),
@@ -72,7 +72,7 @@ export function controlRestrictions(
             blocker.hasBlocker,
             enabled ? blocker.setRestriction(entry) : blocker.removeRestriction(id),
         ),
-    ].reduce(compose);
+    );
 }
 
 export const ATTACK_BEHAVIOR = Symbol("attack-behavior");

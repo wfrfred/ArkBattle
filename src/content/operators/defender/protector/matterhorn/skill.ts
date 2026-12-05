@@ -12,24 +12,30 @@ export function createSkill(skill: Parameters["skill"]) {
         group: null,
         value: [modifier.create(amount)],
     });
-    const apply = compose(
-        vitality.setMaxHpContribution(entry({ multiplier: maxHpBonus })),
+    const maxHp = vitality.setMaxHpContribution(entry({ multiplier: maxHpBonus }));
+    const apply =
         skill.type === "S1"
-            ? vitality.setContribution("recoverySpeed", entry({ addition: skill.recoverySpeed }))
+            ? compose(
+                  maxHp,
+                  vitality.setContribution(
+                      "recoverySpeed",
+                      entry({ addition: skill.recoverySpeed }),
+                  ),
+              )
             : compose(
+                  maxHp,
                   vitality.setContribution("defense", entry({ multiplier: skill.defense })),
                   vitality.setContribution("resistance", entry({ multiplier: skill.resistance })),
-              ),
-    );
-    const clear = compose(
-        vitality.removeMaxHpContribution(id),
+              );
+    const clearMaxHp = vitality.removeMaxHpContribution(id);
+    const clear =
         skill.type === "S1"
-            ? vitality.removeContribution("recoverySpeed", id)
+            ? compose(clearMaxHp, vitality.removeContribution("recoverySpeed", id))
             : compose(
+                  clearMaxHp,
                   vitality.removeContribution("defense", id),
                   vitality.removeContribution("resistance", id),
-              ),
-    );
+              );
 
     return {
         id,

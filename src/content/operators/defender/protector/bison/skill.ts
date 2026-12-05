@@ -51,17 +51,16 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
         () => true,
     );
     const start = compose(
-        compose(bonus, range.setTiles([])),
-        compose(
-            setTauntContribution({
-                id,
-                group: null,
-                value: [modifier({ addition: formation.taunt })],
-            }),
-            action.setRestriction({ id, group: null, value: { allows: () => false } }),
-        ),
+        bonus,
+        range.setTiles([]),
+        setTauntContribution({
+            id,
+            group: null,
+            value: [modifier({ addition: formation.taunt })],
+        }),
+        action.setRestriction({ id, group: null, value: { allows: () => false } }),
     );
-    const end = compose(clear, compose(removeTauntContribution(id), action.removeRestriction(id)));
+    const end = compose(clear, removeTauntContribution(id), action.removeRestriction(id));
 
     return {
         ...initial,

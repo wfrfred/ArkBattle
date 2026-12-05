@@ -80,21 +80,19 @@ export function create(parameters: Skill): skill.Definition<object, object, Robe
                     host,
                     compose(
                         defenseBonus,
-                        compose(
-                            blocker.setCapacityContribution({
-                                id,
-                                group: null,
-                                value: [{ type: "ADD", value: parameters.blockCapacity }],
-                            }),
-                            action.setRestriction({
-                                id,
-                                group: null,
-                                value: {
-                                    allows: (_battle, { definition }) =>
-                                        !definition.tags.includes(ATTACK_BEHAVIOR),
-                                },
-                            }),
-                        ),
+                        blocker.setCapacityContribution({
+                            id,
+                            group: null,
+                            value: [{ type: "ADD", value: parameters.blockCapacity }],
+                        }),
+                        action.setRestriction({
+                            id,
+                            group: null,
+                            value: {
+                                allows: (_battle, { definition }) =>
+                                    !definition.tags.includes(ATTACK_BEHAVIOR),
+                            },
+                        }),
                     ),
                 );
 
@@ -117,10 +115,8 @@ export function create(parameters: Skill): skill.Definition<object, object, Robe
                     host,
                     compose(
                         removeDefense,
-                        compose(
-                            blocker.removeCapacityContribution(id),
-                            action.removeRestriction(id),
-                        ),
+                        blocker.removeCapacityContribution(id),
+                        action.removeRestriction(id),
                     ),
                 );
                 battle = clearAttackCooldown(battle, host);

@@ -65,7 +65,7 @@ export function appear(position: WorldPosition): Change<Unit & Presence> {
 function restrictions(present: boolean): Change<Unit> {
     const entry = { id: restrictionId, group: null, value: restriction };
 
-    return [
+    return compose(
         optional(
             action.hasAction,
             present ? action.removeRestriction(restrictionId) : action.setRestriction(entry),
@@ -102,5 +102,5 @@ function restrictions(present: boolean): Change<Unit> {
                 ? elemental.removeRestriction("damageRestrictions", restrictionId)
                 : elemental.setRestriction("damageRestrictions", entry),
         ),
-    ].reduce(compose);
+    );
 }

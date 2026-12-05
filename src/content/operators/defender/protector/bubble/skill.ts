@@ -44,19 +44,14 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
 
     const start = compose(
         bonus,
-        compose(
-            targetable.setTauntContribution({
-                id,
-                group: null,
-                value: [modifier({ addition: reflect.taunt })],
-            }),
-            setHook(receiving, reflection(id, reflect.scale)),
-        ),
+        targetable.setTauntContribution({
+            id,
+            group: null,
+            value: [modifier({ addition: reflect.taunt })],
+        }),
+        setHook(receiving, reflection(id, reflect.scale)),
     );
-    const end = compose(
-        clear,
-        compose(targetable.removeTauntContribution(id), removeHook(receiving, id)),
-    );
+    const end = compose(clear, targetable.removeTauntContribution(id), removeHook(receiving, id));
 
     return {
         ...base,

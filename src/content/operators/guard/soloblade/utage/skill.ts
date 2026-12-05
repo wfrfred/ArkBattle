@@ -74,35 +74,30 @@ export function create(
     }
 
     const apply = compose(
-        compose(
-            vitality.setContribution("defense", {
-                id,
-                group: null,
-                value: [modifier({ multiplier: skill.defenseBonus })],
-            }),
-            vitality.setContribution("recoveryRatio", {
-                id,
-                group: null,
-                value: [modifier({ addition: skill.recoveryRatio })],
-            }),
-        ),
-        compose(
-            blocker.setCapacityContribution({ id, group: null, value: [{ type: "ZERO" }] }),
-            actions.setRestriction({
-                id,
-                group: null,
-                value: {
-                    allows: (_battle, { definition }) => !definition.tags.includes(ATTACK_BEHAVIOR),
-                },
-            }),
-        ),
+        vitality.setContribution("defense", {
+            id,
+            group: null,
+            value: [modifier({ multiplier: skill.defenseBonus })],
+        }),
+        vitality.setContribution("recoveryRatio", {
+            id,
+            group: null,
+            value: [modifier({ addition: skill.recoveryRatio })],
+        }),
+        blocker.setCapacityContribution({ id, group: null, value: [{ type: "ZERO" }] }),
+        actions.setRestriction({
+            id,
+            group: null,
+            value: {
+                allows: (_battle, { definition }) => !definition.tags.includes(ATTACK_BEHAVIOR),
+            },
+        }),
     );
     const clear = compose(
-        compose(
-            vitality.removeContribution("defense", id),
-            vitality.removeContribution("recoveryRatio", id),
-        ),
-        compose(blocker.removeCapacityContribution(id), actions.removeRestriction(id)),
+        vitality.removeContribution("defense", id),
+        vitality.removeContribution("recoveryRatio", id),
+        blocker.removeCapacityContribution(id),
+        actions.removeRestriction(id),
     );
 
     return {

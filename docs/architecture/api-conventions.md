@@ -139,7 +139,7 @@ type Change<in C extends Unit> =
 // Applied 保存 next 与有序 settlements。
 ```
 
-C 是最低宿主要求；compose 按顺序合并所需能力，满足结合律、不满足交换律。optional 通过能力守卫有条件地应用同一 Change，不另建组合树、绑定层或跨 Unit 批次协议。
+C 是最低宿主要求；compose 接收一个或多个 Change，按顺序合并全部宿主要求，满足结合律、不满足交换律。optional 通过能力守卫有条件地应用同一 Change，不另建组合树、绑定层或跨 Unit 批次协议。
 
 `update(battle, ref, change)` 只处理一个 Unit：
 

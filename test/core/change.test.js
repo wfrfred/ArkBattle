@@ -7,7 +7,7 @@ import * as units from "../../dist/core/unit/index.js";
 import { createChange } from "../../dist/core/unit/change.js";
 import { update } from "../../dist/core/unit/operations.js";
 
-test("composition associates without commuting, publishes the final Unit and preserves nested settlements", () => {
+test("variadic composition associates without commuting, publishes the final Unit and preserves nested settlements", () => {
     const before = battle([
         { definition: { id: "first", hooks: Hooks.empty() }, hooks: Hooks.empty(), initial: {}, position: [0, 0] },
         { definition: { id: "second", hooks: Hooks.empty() }, hooks: Hooks.empty(), initial: {}, position: [1, 0] },
@@ -55,15 +55,18 @@ test("composition associates without commuting, publishes the final Unit and pre
     const guardedScale = units.optional((self) => self.position[0] > 0, scale);
     const left = units.compose(units.compose(increment, guardedScale), offset);
     const right = units.compose(increment, units.compose(guardedScale, offset));
+    const flat = units.compose(increment, guardedScale, offset);
     const source = first.get(before);
     assert.deepEqual(left(source).next, right(source).next);
+    assert.deepEqual(flat(source).next, left(source).next);
+    assert.equal(units.compose(unchanged)(source).next, source);
     assert.notDeepEqual(
         units.compose(increment, scale)(source).next.position,
         units.compose(scale, increment)(source).next.position,
     );
     assert.deepEqual(order, []);
 
-    const after = update(before, first, units.compose(unchanged, left));
+    const after = update(before, first, units.compose(unchanged, increment, guardedScale, offset));
     assert.deepEqual(order, ["increment", "nested", "scale", "offset"]);
     assert.deepEqual(first.get(after).position, [5, 0]);
     assert.deepEqual(second.get(after).position, [1, 1]);

@@ -50,7 +50,7 @@ export function isSleeping(battle: BattleState, host: Ref<Unit>): boolean {
 }
 
 function restrictions(id: string, enabled: boolean): Change<Unit> {
-    return [
+    return compose(
         controlRestrictions(id, enabled, sleepRestriction),
         optional(
             blockable.hasBlockable,
@@ -80,7 +80,7 @@ function restrictions(id: string, enabled: boolean): Change<Unit> {
                   })
                 : elemental.removeRestriction("damageRestrictions", id),
         ),
-    ].reduce(compose);
+    );
 }
 
 export const sleepImmunity = immunity("immunity/sleep", [sleep.id]);

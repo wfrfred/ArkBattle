@@ -112,18 +112,16 @@ export function createSkill(
                             group: null,
                             value: [modifier.create({ multiplier: skill.attackBonus })],
                         }),
-                        compose(
-                            actions.setIntervalContribution({
-                                id: key,
-                                group: null,
-                                value: [
-                                    modifier.create({
-                                        addition: skill.baseAttackTimeDelta * TICKS_PER_SECOND,
-                                    }),
-                                ],
-                            }),
-                            setTiles(skill.range),
-                        ),
+                        actions.setIntervalContribution({
+                            id: key,
+                            group: null,
+                            value: [
+                                modifier.create({
+                                    addition: skill.baseAttackTimeDelta * TICKS_PER_SECOND,
+                                }),
+                            ],
+                        }),
+                        setTiles(skill.range),
                     ),
                 );
 
@@ -140,10 +138,8 @@ export function createSkill(
                     host,
                     compose(
                         removeAttackContribution(key),
-                        compose(
-                            actions.removeIntervalContribution(key),
-                            setTiles(unit.definition.range.tiles),
-                        ),
+                        actions.removeIntervalContribution(key),
+                        setTiles(unit.definition.range.tiles),
                     ),
                 );
 

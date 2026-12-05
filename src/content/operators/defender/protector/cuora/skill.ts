@@ -42,25 +42,21 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
 
     const start = compose(
         bonus,
-        compose(
-            blocker.setCapacityContribution({
-                id,
-                group: null,
-                value: [{ type: "ADD", value: shell.blockCapacity }],
-            }),
-            vitality.setContribution("recoveryRatio", {
-                id,
-                group: null,
-                value: [modifier({ addition: shell.recoveryRatio })],
-            }),
-        ),
+        blocker.setCapacityContribution({
+            id,
+            group: null,
+            value: [{ type: "ADD", value: shell.blockCapacity }],
+        }),
+        vitality.setContribution("recoveryRatio", {
+            id,
+            group: null,
+            value: [modifier({ addition: shell.recoveryRatio })],
+        }),
     );
     const end = compose(
         clear,
-        compose(
-            blocker.removeCapacityContribution(id),
-            vitality.removeContribution("recoveryRatio", id),
-        ),
+        blocker.removeCapacityContribution(id),
+        vitality.removeContribution("recoveryRatio", id),
     );
 
     return {

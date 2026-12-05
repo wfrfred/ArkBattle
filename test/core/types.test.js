@@ -15,7 +15,7 @@ import type { Ref } from ${module("common/ref")};
 import type { State } from ${module("battle/state")};
 import { end as endLifetime, type Lifetime } from ${module("lifetime/index")};
 import { Hooks, key, type Hook } from ${module("hook")};
-import { initialize, ref, all as allUnits, compose, optional, setHook, type Unit, type Input as UnitInput } from ${module("unit/index")};
+import { initialize, ref, all as allUnits, compose, optional, setHook, type Change, type Unit, type Input as UnitInput } from ${module("unit/index")};
 import { update, remove } from ${module("unit/operations")};
 import * as actions from ${module("unit/capability/action/index")};
 import * as skills from ${module("unit/capability/skill/index")};
@@ -166,13 +166,37 @@ for (const owner of candidates.filter(skills.hasSkill).filter(skills.hasSp)) {
 // @ts-expect-error selecting Skill alone does not prove that it has SP.
 skills.resolveRecoverySpeed(battle, armed);
 const actionRestriction = actions.setRestriction({ id: 'ready', group: null, value: { allows: () => true } });
-const combined = compose(setAttackContribution({ id: 'bonus', group: null, value: [] }), actionRestriction);
+const attackBonus = setAttackContribution({ id: 'bonus', group: null, value: [] });
+const skillRestriction = skills.setRestriction('activationRestrictions', { id: 'ready', group: null, value: { allows: () => true } });
+const whenCapable = optional(actions.hasAction, actionRestriction);
+const combined = compose(whenCapable, attackBonus, actionRestriction, skillRestriction);
 combined(armed).next satisfies Armed;
 update(battle, ref(armed), combined);
 declare const offenseOnly: Ref<Unit & Offense>;
-// @ts-expect-error composition must retain the requirements of both Changes.
+// @ts-expect-error composition must retain all required capabilities.
 update(battle, offenseOnly, combined);
-const whenCapable = optional(actions.hasAction, actionRestriction);
+declare const withoutSkill: Ref<Unit & Offense & actions.ActionCapability>;
+// @ts-expect-error composition must retain even the final Change's requirement.
+update(battle, withoutSkill, combined);
+declare const withoutAction: Ref<Unit & Offense & skills.SkillCapability>;
+// @ts-expect-error composition must retain intermediate requirements.
+update(battle, withoutAction, combined);
+declare const additional: readonly Change<Unit & skills.SkillCapability>[];
+const dynamic = compose(attackBonus, ...additional);
+update(battle, ref(armed), dynamic);
+// @ts-expect-error a variadic list of Changes retains the list's requirement.
+update(battle, offenseOnly, dynamic);
+declare const alternative: Change<Unit & (Offense | actions.ActionCapability)>;
+compose(alternative, skillRestriction)(withoutAction.get(battle)!);
+declare const selection: readonly [typeof attackBonus] | readonly [typeof actionRestriction];
+const selected = compose(...selection);
+update(battle, ref(armed), selected);
+// @ts-expect-error a dynamic selection can still choose a Change requiring Action.
+update(battle, offenseOnly, selected);
+// @ts-expect-error reduce passes its index and array as additional arguments.
+[whenCapable, whenCapable].reduce(compose);
+// @ts-expect-error composition must contain at least one Change.
+compose();
 update(battle, ref(bare), whenCapable);
 whenCapable(armed).next satisfies Armed;
 // @ts-expect-error the guard must establish the capability required by the conditional change.

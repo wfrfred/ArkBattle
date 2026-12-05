@@ -27,15 +27,24 @@ export function createChange<C extends Unit>(
     };
 }
 
-export function compose<A extends Unit, B extends Unit>(
-    first: Change<A>,
-    second: Change<B>,
-): Change<A & B> {
-    return (self) => {
-        const a = first(self);
-        const b = second(a.next);
+// Inferring through contravariant Change parameters preserves each Change's host requirement.
+type Requirements<C extends readonly Change<never>[]> =
+    C[number] extends Change<infer U> ? U : never;
 
-        return { next: b.next, settlements: [...a.settlements, ...b.settlements] };
+export function compose<const C extends readonly [Change<never>, ...Change<never>[]]>(
+    ...changes: C
+): Change<Requirements<C>> {
+    return (self) => {
+        let next = self;
+        const settlements: Settlement[] = [];
+
+        for (const change of changes) {
+            const applied = (change as Change<Requirements<C>>)(next);
+            next = applied.next;
+            settlements.push(...applied.settlements);
+        }
+
+        return { next, settlements };
     };
 }
 

@@ -64,22 +64,21 @@ export function createSkill(
 ): skills.Definition<object, object, Caleido> {
     const id = skill.id;
     const start = compose(
-        compose(
-            setAttackContribution({
-                id,
-                group: null,
-                value: [modifier({ multiplier: skill.attack })],
-            }),
-            vitality.setMaxHpContribution({
-                id,
-                group: null,
-                value: [modifier({ multiplier: skill.maxHp })],
-            }),
-        ),
+        setAttackContribution({
+            id,
+            group: null,
+            value: [modifier({ multiplier: skill.attack })],
+        }),
+        vitality.setMaxHpContribution({
+            id,
+            group: null,
+            value: [modifier({ multiplier: skill.maxHp })],
+        }),
         setHook(receiving, convertDamage(skill)),
     );
     const end = compose(
-        compose(removeAttackContribution(id), vitality.removeMaxHpContribution(id)),
+        removeAttackContribution(id),
+        vitality.removeMaxHpContribution(id),
         removeHook(receiving, id),
     );
 

@@ -51,7 +51,7 @@ function changeModifiers(
     return units.update(
         battle,
         host,
-        [
+        units.compose(
             units.optional(
                 offense.hasOffense,
                 modifiers.attack === null
@@ -78,7 +78,7 @@ function changeModifiers(
                           value: [modifiers.movementSpeed],
                       }),
             ),
-        ].reduce(units.compose),
+        ),
     );
 }
 
