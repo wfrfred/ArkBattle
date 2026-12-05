@@ -141,7 +141,6 @@ export function faceTarget<E extends object>(
     return direction === null ? battle : turn(battle, units.ref(unit), direction);
 }
 
-/** 切换攻击模式：目标 Action 必须已在宿主的固定 Definition 中登记。 */
 export function resetAttack(
     battle: BattleState,
     host: Ref<Unit & ActionCapability>,
