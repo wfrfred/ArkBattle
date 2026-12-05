@@ -70,5 +70,6 @@ export const enemyBursts: ElementalDefinition["bursts"] = {
         durationTicks: secondsToTicks(15),
         damagePerSecond: 800,
         attackReductionRatio: 0.5,
+        attackReductionDurationTicks: secondsToTicks(15),
     }),
 };

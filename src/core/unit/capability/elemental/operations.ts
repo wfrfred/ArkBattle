@@ -201,7 +201,7 @@ function startBurst(
                 type: "DURATION",
                 duration,
                 remaining: duration,
-                rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
+                rate: [],
             },
             enabled: true,
         },

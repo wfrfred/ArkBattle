@@ -118,7 +118,7 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
 
     state = elemental.reduceDuration(state, target, 150);
     assert.deepEqual(burst.get(state).expiration, {
-        type: "DURATION", duration: 300, remaining: 270, rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
+        type: "DURATION", duration: 450, remaining: 270, rate: [],
     });
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(200));
 
@@ -172,7 +172,7 @@ test("EP-06: immediate recovery completion retains independent stun and cannot o
     assert.deepEqual(get(state, 0).elemental.recovery.trackedRoots, [restarted]);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(0));
     assert.deepEqual(restarted.get(state).expiration, {
-        type: "DURATION", duration: 300, remaining: 300, rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
+        type: "DURATION", duration: 300, remaining: 300, rate: [],
     });
     assert.equal(originalRecovery.get(state), undefined);
 
@@ -619,4 +619,79 @@ test("EP-03: a pre-install nested burst may start recovery before the outer root
     assert.equal(recovery.durationTicks, 300);
     assert.deepEqual(recovery.trackedRoots, [outer]);
     assert.equal(inner.get(state).expiration.remaining, 450);
+});
+
+test("EP-06: shrink only current tracked roots, preserving independent periods and ordinary Effect clocks", () => {
+    let inner;
+    const hooks = Hooks.empty().set(hpDamage.beforeReceive, {
+        id: "nested-ep", priority: 0,
+        invoke(state, { request, calculated }, pending) {
+            if (calculated.type !== "ARTS") return { state, value: pending };
+            const incoming = injuryRequest(request.target, "MANIA", 1000);
+            const result = epDamage.applyDamage(incoming, epDamage.calculateDamage(state, incoming, null), null);
+            inner = result.value.application.burst;
+            return { state: result.state, value: pending };
+        },
+    });
+    let state = battle([{ definition: { ...elementalReceiver, hooks }, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const host = units.ref(get(state, 0));
+    const request = injuryRequest(host, "BURN", 1000);
+    const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+    state = result.state;
+    const outer = result.value.application.burst;
+    const independent = effects.forHost(state, host).find(effect => effect.definition.id === "elemental/mania/action-damage");
+    const independentRef = effects.ref(independent);
+    assert.equal(state.effects.rulesForHost(host).rate.length, 2);
+    state = advanceTick(state, 1);
+    assert.equal(inner.get(state).expiration.remaining, 449);
+    assert.equal(outer.get(state).expiration.remaining, 299);
+    state = elemental.reduceDuration(state, host, 299);
+    assert.equal(host.get(state).elemental.recovery, null);
+    assert.equal(outer.get(state), undefined);
+    assert.deepEqual(inner.get(state).expiration, { type: "DURATION", duration: 450, remaining: 150, rate: [] });
+    assert.deepEqual(independentRef.get(state).expiration, independent.expiration);
+    assert.equal(state.effects.rulesForHost(host).rate.length, 1);
+
+    // Another round cannot shorten the old root or its independent child.
+    const newRequest = injuryRequest(host, "NEURAL", 1000);
+    state = epDamage.applyDamage(newRequest, epDamage.calculateDamage(state, newRequest, null), null).state;
+    assert.equal(state.effects.rulesForHost(host).rate.length, 2);
+    state = elemental.reduceDuration(state, host, 300);
+    assert.equal(inner.get(state).expiration.remaining, 150);
+    assert.deepEqual(independentRef.get(state).expiration, independent.expiration);
+    assert.equal(state.effects.rulesForHost(host).rate.length, 1);
+
+    const ordinary = effects.install(state, host, {
+        id: "ordinary", group: null, initialize: () => ({}),
+    }, {
+        source: null, scopes: [], resistable: false, enabled: true,
+        expiration: { type: "DURATION", duration: 200, remaining: 200, rate: [] },
+    });
+    state = update(ordinary.state, host, elemental.setContribution("burstRecoverySpeed", {
+        id: "speed", group: null, value: [modifier({ finalScaler: 2 })],
+    }));
+    state = advanceTick(state, 2);
+    assert.equal(inner.get(state).expiration.remaining, 148);
+    assert.equal(ordinary.value.get(state).expiration.remaining, 199);
+    for (let tick = 3; tick <= 76; tick++) state = advanceTick(state, tick);
+    assert.equal(inner.get(state), undefined);
+    assert.ok(independentRef.get(state));
+    assert.equal(state.effects.rulesForHost(host).rate.length, 0);
+});
+
+test("EP-03: inactive burst root uses the ordinary duration clock without periodic business", () => {
+    let state = battle([{ definition: elementalReceiver, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const host = units.ref(get(state, 0));
+    const request = injuryRequest(host, "BURN", 1000);
+    const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+    const root = result.value.application.burst;
+    state = effects.setEnabled(result.state, root, false);
+    assert.equal(root.get(state).lifecycle, "INACTIVE");
+    state = update(state, host, elemental.setContribution("burstRecoverySpeed", {
+        id: "speed", group: null, value: [modifier({ finalScaler: 2 })],
+    }));
+    for (let tick = 1; tick <= 150; tick++) state = advanceTick(state, tick);
+    assert.equal(root.get(state), undefined);
+    assert.equal(host.get(state).elemental.recovery, null);
+    assert.equal(state.effects.rulesForHost(host).rate.length, 0);
 });

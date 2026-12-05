@@ -23,9 +23,13 @@ elementResistance 只用于 EP 损伤，damageResistance 只用于 HP 元素伤�
 
 标准库在 `core/effects/elemental/` 提供十种实际 Effect：神经眩晕／麻痹、物理／元素侵蚀、法术／元素灼燃、消耗 SP／恢复攻击力的凋亡，以及按行动／时间累加伤害的狂躁。[`core/effects/elemental/index.ts`](../../src/core/effects/elemental/index.ts) 统一导出 `presets.ts` 中的 `allyBursts` 与 `enemyBursts` 两套五型标准爆发表，以及五个爆发模块的参数化工厂。两套预设以通常适用的接收者命名。原生标准配置仍区分我方 Character 与其他接收者，不能以阵营或干员／敌人的分类直接替代（见[案例25第6节](../research/cases/25-elemental-burst-recovery-timing.md#6-五型配置接收者分流及实际来源)）。Content 显式绑定适用爆发表；Core 按元素类型读取已配置的爆发，不自行推断接收者。标准爆发 HP 输出均为 nature=DAMAGE；我方预设的狂躁周期允许 HIT 回复，其余标准输出不允许，不因 Effect 或周期身份变为 ENVIRONMENT，也不以全局阻回替代本笔许可。 我方凋亡的控制子项分别为 blockSkillActivation（静默）和 blockSpRecovery；不附加 SILENCED 沉默，不抑制可沉默天赋。
 
-Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 durationTicks 恢复预算，group 固定为 null。具体爆发通过 `burst.create(input)` 装配 Definition，Input 提供 id、durationTicks、initialize 和可选的 onInstall／onEnable／onDisable／onTick，不提供分组或结束程序。工厂统一处理爆发根的入场、扣时和结束通知；具体回调只实现爆发特有业务。EP 恢复由 Elemental 单独推进。Definition／Burst 的泛型保留具体私有 State 与回调配对，实例 Definition 和异构爆发表统一使用公共 `EraseCallbacks`；安装时恢复已经配对的程序。安装时直接提供 `duration = remaining = durationTicks`、本地零倍率 Contribution 的 DURATION。每个根使用自己的 Effect Ref；当前 Recovery 追踪本轮加入的实际根，不以 Effect 是否存活推断恢复资格；结束的根留下的失效 Ref 不再参与缩时。
+Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 durationTicks（根初始寿命与恢复初始预算），group 固定为 null。具体爆发通过 `burst.create(input)` 装配 Definition，Input 提供 id、durationTicks、initialize 和可选的 onInstall／onEnable／onDisable／onTick，不提供分组或结束程序。工厂统一处理爆发根的入场与结束通知，并按该根 Effect Ref 登记／撤销宿主扣时 RateRule；具体回调只实现爆发特有业务。EP 恢复由 Elemental 单独推进。Definition／Burst 的泛型保留具体私有 State 与回调配对，实例 Definition 和异构爆发表统一使用公共 `EraseCallbacks`；安装时恢复已经配对的程序。安装时提供普通 DURATION，`duration = remaining = durationTicks`，无需本地时钟覆盖。每个根使用自己的 Effect Ref；当前 Recovery 追踪本轮加入的实际根，不以 Effect 是否存活推断恢复资格；结束的根留下的失效 Ref 不再参与缩时。
 
-持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根本地零倍率使自动扣时暂停，由根自身按恢复速度推进独立寿命，不写 EP。永久侵蚀减防与尚未消费的麻痹独立保留，再次神经爆发按标准规则重置麻痹层数；麻痹消耗触发的半秒 `palsying` 是独立不可抵抗的控制 Definition，固定 DEADLINE 与动作恢复时间不因普通抵抗缩短。麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。重新施加补满层数而不重置时钟，自然掉层不触发震颤或行动恢复，全部消耗移除 Hook。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。长前摇攻击的独立两秒麻痹触发程序尚未接入。永久性由规则决定，不按数值正负推导。
+持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 仅使实际爆发根的 DURATION 乘当前 burstRecoverySpeed，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立保留，再次神经爆发按标准规则重置麻痹层数；麻痹消耗触发的半秒 `palsying` 是独立不可抵抗的控制 Definition，固定 DEADLINE 与动作恢复时间不因普通抵抗缩短。麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。重新施加补满层数而不重置时钟，自然掉层不触发震颤或行动恢复，全部消耗移除 Hook。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。长前摇攻击的独立两秒麻痹触发程序尚未接入。永久性由规则决定，不按数值正负推导。
+
+### 凋亡的普通周期与减攻
+
+凋亡的周期不消费恢复预算或根已推进寿命，而由各根私有的普通世界 Tick 计时，每 30 次 ACTIVE Tick 产生一脉冲。我方预设每脉冲扣 SP 并结算法术伤害，根结束清理封技与阻止 SP 回复；敌方预设结算元素伤害，并按实际经过的有效秒数从初始减攻比例逐秒线性恢复；`attackReductionDurationTicks` 配置独立曲线时长（标准 15 秒），不因根被缩时而加速。达到该时长时减攻贡献撤销，若低恢复速度令根继续存续，周期输出仍继续；根提前结束则当即清理持续减攻和未来周期。恢复预算或根寿命的暂停不会单独暂停有效周期。该实现以私有 elapsedTicks 及脉冲间隔表达原生非根 key 子程序的普通步长，不需额外创建专用定时 Effect，依据[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#141-恢复变速不等于所有爆发业务变速)。
 
 ### 狂躁的行动与时间累加
 
@@ -35,7 +39,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 ## 3. 查询、结算与资源提交
 
-公开入口为 [elemental/index.ts](../../src/core/unit/capability/elemental/index.ts)。available 只判断已知 Elemental 宿主的 ACTIVE 与生命资格，不含空间存在。实际接收还检查 Recovery 是否建立及相应 Restriction；当前中立阵营默认拒绝损伤。恢复期间拒收 EP 损伤与显式恢复，安装中的根和恢复结束后仍存活的根本身不构成拒收。公开 `getRecovery(self)` 与 `isRecovering(self)` 查询当前恢复；根身份查询使用实际 Effect Ref。
+公开入口为 [elemental/index.ts](../../src/core/unit/capability/elemental/index.ts)。available 只判断已知 Elemental 宿主的 ACTIVE 与生命资格，不含空间存在。实际接收还检查 Recovery 是否建立及相应 Restriction；当前中立阵营默认拒绝损伤。恢复期间拒收 EP 损伤与显式恢复，安装中的根和恢复结束后仍存活的根本身不构成拒收。公开 `getRecovery(self)` 与 `isRecovering(self)` 查询当前恢复；恢复型别读取 Recovery.type，`currentType` 仍只查询损伤最深的 EP 型别。根身份查询使用实际 Effect Ref。
 
 损伤规则读取 `{self,request,type}`，type 来自本次 Calculated；恢复规则读取 `{self,request}`。两者分别登记，不借用 HP 接收规则。无敌和 Presence 通过 EP 损伤限制表达；Presence 不直接限制明确恢复、自然回复或已有 Burst。Targeting 的 EP 谓词另检查目标侧限制、阵营与需要恢复的资源，不为候选查询伪造完整计算结果；HP 行动附加 EP 输出也不自动套用 EP 索敌条件。
 
@@ -94,7 +98,7 @@ elapsed' = min(durationTicks, elapsedTicks + 当前 burstRecoverySpeed)
 五型 EP = 当前有效 MaxEP × elapsed' / durationTicks
 ```
 
-达到预算时执行正常完成。速度为零时保持恢复进度、仍使用当前有效 MaxEP 回填；临时消失不影响已有恢复。爆发根单独按当前恢复速度推进自己的 DURATION；即使当前不在恢复，该根仍能按自身的时钟生效和结束。当前版本仍以根的前后寿命推进凋亡各周期，副作用发生后按实际根 Ref 判断是否继续；狂躁另存自己的 ACTIVE Tick 进度。根到期保留当次 Tick 业务，不补未来输出。周期与根绑定关系由具体标准程序规定，不据共享的默认时长合并时钟。
+达到预算时执行正常完成。速度为零时保持恢复进度、仍使用当前有效 MaxEP 回填；临时消失不影响已有恢复。爆发根在普通 Effect 阶段（Phase 5）独立扣时，宿主当前 burstRecoverySpeed 通过 HostRules.rate 应用到根 DURATION，不取决于 Recovery 是否存在或是否追踪该根。Effect 阶段固定候选，故该阶段内新建爆发可能在首 Tick 先推进恢复、次 Tick 才开始根寿命；不为此增加跳帧或共享进度。ACTIVE 根在扣时后执行一次普通 Tick 业务，INACTIVE 根只扣时不执行周期；正常到期在 onTick 返回后结算，保留到期 Tick 的周期输出。凋亡与狂躁周期独立于根扣时的倍率，不补未来输出。周期与根绑定关系由具体标准程序规定，不据共享的默认时长合并时钟。
 
 `reduceDuration(battle, host, ticks)` 操作宿主当前的 Recovery，ticks 为非负安全整数，0 保持原状态。操作保留已推进量：
 
@@ -103,13 +107,13 @@ duration' = max(0, durationTicks - ticks)
 elapsed' = elapsedTicks
 ```
 
-先处理本轮追踪的根，再复检同轮恢复，按当前有效 MaxEP 和恢复进度即时回填五型 EP；已推进量达到新预算则填满并正常结束恢复。操作只涉及本轮追踪的实际根，对已失效的引用不再操作，不遍历所有存活爆发；独立眩晕、独立狂躁、永久减防等不传播缩时。缩时不补周期业务，不派发 healed 或普通 Healing。相关真实依据见[珊比缩时与即时回填](../research/cases/25-elemental-burst-recovery-timing.md#9-恢复变速与直接缩时有不同语义)以及[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#133-两个爆发效果只有一个恢复状态)；具体内容自行限定元素类型和触发条件。
+先处理本轮追踪的根：`remaining' = max(0, remaining - ticks)`，根的 duration（及 Definition）不变；剩余量为零立即按到期规则结束根、清理其依赖，不执行额外 onTick。再复检同轮恢复，按当前有效 MaxEP 和恢复进度即时回填五型 EP；已推进量达到新预算则填满并正常结束恢复。操作只涉及本轮追踪的实际根，对已失效的引用不再操作，不遍历所有存活爆发；独立眩晕、独立狂躁、永久减防等不传播缩时。缩时不补周期业务，不派发 healed 或普通 Healing。相关真实依据见[珊比缩时与即时回填](../research/cases/25-elemental-burst-recovery-timing.md#9-恢复变速与直接缩时有不同语义)以及[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#133-两个爆发效果只有一个恢复状态)；具体内容自行限定元素类型和触发条件。
 
 无 Recovery 时由 Elemental.advance 自然恢复：通过当前生命和 healingRestrictions 后，每 Tick 增加 `recoverySpeed/TICKS_PER_SECOND`，同时按当前上限规范化。速度为零仍需处理上限降低；五型未变则保留原状态。不派发 healed、普通 Healing 或其 UI。阶段调度不增加创建 Tick 跳过／lastAdvancedTick；通用 Effect 的时间规则只在 [Effect](effect.md) 定义。
 
 ## 支持边界
 
-- 同一宿主只有一份 Recovery，实际爆发根可以独立并存；已接入[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04)所需的普通同步重入、恢复与根的生命周期分离。镜匠具体转伤与天赋由 Content 实现。当前仍待将根扣时纳入通用 Effect 时钟、将凋亡周期与攻击衰减移到普通子程序、精确处理追踪根的剩余时间缩减，见[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#14-2026-12-05-补核根时钟与同步恢复边界)。
+- 同一宿主只有一份 Recovery，实际爆发根可以独立并存；已接入[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04)所需的普通同步重入、恢复与根的生命周期分离。镜匠具体转伤与天赋由 Content 实现。爆发根采用通用时钟，周期与根寿命分离，缩时仅减少追踪根的剩余量及恢复预算；相关原生依据见[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#14-2026-12-05-补核根时钟与同步恢复边界)。
 - 狂躁的郁金香 S1 空施放例外暂缓接入：无目标时成功发动并扣除 SP，但原生空动画分支不增加狂躁。当前双监听保留，不据此增加通用分类或接口。原生天赋／通用程序由上述职责划分表达。具体依据见[案例25第11节](../research/cases/25-elemental-burst-recovery-timing.md#11-狂躁计数的原生排除范围)。
 - 环境 EP 分类已提供；齐尔查克的条件光环、深水我方损伤等具体 Content 仍需按原生配置接入，不由环境标签代替来源与免疫程序。
 - 酒神 S3 的神经恢复变速、珊比天赋的侵蚀缩时等具体触发内容尚未接入。

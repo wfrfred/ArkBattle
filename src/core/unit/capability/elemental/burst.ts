@@ -2,7 +2,7 @@ import type { EraseCallbacks } from "../../../common/callback.js";
 import type { Ref } from "../../../common/ref.js";
 import { appendEvents, type State as BattleState } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";
-import { setExpiration } from "../../../effect/operations.js";
+import { setRateContribution, removeRateContribution } from "../../../effect/operations.js";
 import { ref, type Effect } from "../../../effect/effect.js";
 import type { Callback, Definition as EffectDefinition } from "../../../effect/definition.js";
 import type { Duration } from "../../../effect/expiration.js";
@@ -21,7 +21,7 @@ export interface Input<S extends State> {
     readonly onInstall?: Callback<Burst<S>>;
     readonly onEnable?: Callback<Burst<S>>;
     readonly onDisable?: Callback<Burst<S>>;
-    readonly onTick?: (battle: BattleState, self: Burst<S>, previous: Duration) => BattleState;
+    readonly onTick?: Callback<Burst<S>>;
 }
 
 export interface Definition<
@@ -48,23 +48,20 @@ export function create<S extends State>(input: Input<S>): Definition<S> {
         group: null,
         onInstall(battle, self) {
             const reference = ref(self);
+            battle = setRateContribution(battle, self.ref.host, {
+                id: clockId(self),
+                group: null,
+                value: {
+                    applies: (_battle, effect) => effect.ref === reference,
+                    factor: (current) =>
+                        resolveBurstRecoverySpeed(current, reference.host.get(current)!),
+                },
+            });
             battle = registerBurst(battle, self);
 
             return availableHost(battle, reference) === undefined
                 ? battle
                 : (input.onInstall?.(battle, reference.get(battle)!) ?? battle);
-        },
-        onTick(battle, self) {
-            const reference = ref(self);
-            const host = availableHost(battle, reference);
-            if (host === undefined) {
-                return battle;
-            }
-
-            const previous = self.expiration;
-            battle = advanceClock(battle, self, host);
-
-            return input.onTick?.(battle, reference.get(battle)!, previous) ?? battle;
         },
         onEnd: endBurst,
     };
@@ -85,14 +82,12 @@ function registerBurst(battle: BattleState, self: Burst): BattleState {
     return dispatch(battle, self.ref.host, burstStarted, self);
 }
 
-function advanceClock(battle: BattleState, self: Burst, host: Unit & Elemental): BattleState {
-    const expiration = self.expiration;
-    const remaining = Math.max(0, expiration.remaining - resolveBurstRecoverySpeed(battle, host));
-
-    return setExpiration(battle, ref(self), { ...expiration, remaining });
+function clockId(self: Burst): string {
+    return `@effect/${self.id}/burst-clock`;
 }
 
 function endBurst(battle: BattleState, self: Burst, reason: string): BattleState {
+    battle = removeRateContribution(battle, self.ref.host, clockId(self));
     const end: End = reason === "EXPIRED" ? { type: "FINISHED" } : { type: "CANCELLED", reason };
 
     return dispatch(battle, self.ref.host, burstEnded, { burst: self, end });

@@ -113,7 +113,7 @@ test('elemental execution: ally necrosis settles fifteen magical pulses, drains 
   assert.notEqual(activateSkill(work, skillRef(getUnit(work, 0)), null).value, null);
 });
 
-test('elemental execution: necrosis shares its recovery budget with periodic damage and fading attack loss', () => {
+test('elemental execution: necrosis root lifetime follows recovery speed but periodic damage and fading attack loss follow world Ticks', () => {
   let work = element(receiverBattle('ENEMY'), 'NECROSIS').state;
   assert.equal(power(work), 50);
   work = advance(work, 150);
@@ -126,18 +126,32 @@ test('elemental execution: necrosis shares its recovery budget with periodic dam
   });
   work = applyUnitChanges(work, unitRef(getUnit(work, 0)), speed(0));
   work = advance(work, 210);
-  assert.equal(getUnit(work, 0).vitality.health.hp, 96000);
-  near(power(work), 100 * (1 - 0.5 * 10 / 15));
+  assert.equal(getUnit(work, 0).vitality.health.hp, 94400);
+  near(power(work), 100 * (1 - 0.5 * 8 / 15));
   work = applyUnitChanges(work, unitRef(getUnit(work, 0)), speed(2));
   work = advance(work, 285);
-  near(power(work), 100 * (1 - 0.5 * 5 / 15));
-  assert.equal(getUnit(work, 0).vitality.health.hp, 92000);
+  near(power(work), 100 * (1 - 0.5 * 6 / 15));
+  assert.equal(getUnit(work, 0).vitality.health.hp, 92800);
   work = advance(work, 360);
   assert.equal(power(work), 100);
-  assert.equal(getUnit(work, 0).vitality.health.hp, 88000);
+  assert.equal(getUnit(work, 0).vitality.health.hp, 90400);
   const damage = work.events.filter(event => event.type === 'DAMAGE');
-  assert.equal(damage.length, 15);
+  assert.equal(damage.length, 12);
   assert.equal(damage.every(event => event.amount === 800 && event.damageType === 'ELEMENTAL'), true);
+  assert.equal(getUnit(work, 0).elemental.recovery, null);
+
+  // Slow recovery prolongs the root's damage window, but not the independent attack reduction.
+  work = element(receiverBattle('ENEMY'), 'NECROSIS').state;
+  work = applyUnitChanges(work, unitRef(getUnit(work, 0)), speed(0.5));
+  work = advance(work, 420);
+  near(power(work), 100 * (1 - 0.5 / 15));
+  work = advance(work, 450);
+  assert.equal(power(work), 100);
+  assert.equal(getUnit(work, 0).vitality.health.hp, 88000);
+  assert.ok(getUnit(work, 0).elemental.recovery);
+  work = advance(work, 900);
+  assert.equal(getUnit(work, 0).vitality.health.hp, 76000);
+  assert.equal(getUnit(work, 0).elemental.recovery, null);
 
   const started = element(receiverBattle('ENEMY'), 'NECROSIS');
   const ended = effects.remove(advance(started.state, 29), started.value.application.burst, "CANCELLED");

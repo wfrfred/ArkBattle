@@ -168,10 +168,8 @@ export function reduceDuration(
         }
 
         const expiration = current.expiration;
-        const elapsed = expiration.duration - expiration.remaining;
-        const duration = Math.max(0, expiration.duration - ticks);
-        const remaining = Math.max(0, duration - elapsed);
-        battle = effects.setExpiration(battle, root, { ...expiration, duration, remaining });
+        const remaining = Math.max(0, expiration.remaining - ticks);
+        battle = effects.setExpiration(battle, root, { ...expiration, remaining });
 
         if (remaining === 0) {
             battle = effects.remove(battle, root, "EXPIRED");
@@ -190,7 +188,11 @@ export function reduceDuration(
 
     return refresh(battle, current, {
         ...period,
-        trackedRoots: period.trackedRoots.filter((root) => root.get(battle) !== undefined),
+        trackedRoots: period.trackedRoots.filter((root) => {
+            const current = root.get(battle);
+
+            return current !== undefined && current.lifecycle !== "ENDING";
+        }),
         durationTicks: Math.max(0, period.durationTicks - ticks),
     });
 }
