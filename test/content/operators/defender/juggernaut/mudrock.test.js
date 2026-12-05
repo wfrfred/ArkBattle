@@ -16,7 +16,7 @@ import { ref, setHook, removeHook } from "../../../../../dist/core/unit/index.js
 import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
-import { advance as advanceEffects, forHost, install } from "../../../../../dist/core/effect/index.js";
+import { advance as advanceEffects, forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { stun, e2cFrozen, silence } from "../../../../../dist/core/effects/abnormal/index.js";
 import { isInvincible } from "../../../../../dist/core/effects/protection.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
@@ -514,6 +514,39 @@ test("S3 closes for ten seconds: interrupts a pending attack, releases blocking,
     battle = advanceBlocking(battle);
     assert.equal(host.get(battle).blocker.relations.length, 1);
     assert.equal(host.get(battle).skill.sp.value, 0);
+});
+
+test("S3 shelter repairs lost slow effects without replacing retained children", () => {
+    const fixture = setup({ skillIndex: 2 }, [
+        enemy(1, [4, 0]), enemy(2, [1, 0]), enemy(3, [1, 0]), enemy(4, [0, 2]),
+    ]);
+    const host = ref(fixture.unit);
+    let battle = chargeS3(fixture.battle, host);
+    battle = activate(battle, skillRef(host.get(battle)), null).state;
+    const slow = (battle, id) => forHost(battle, ref(getUnit(battle, id))).find(effect => effect.definition.id === "mudrock/s3-slow");
+    const missing = slow(battle, 2);
+    const retained = slow(battle, 3);
+    const leaving = slow(battle, 4);
+    battle = removeEffect(battle, missing.ref);
+    battle = replace(battle, [
+        { ...getUnit(battle, 1), position: [1, 0] },
+        { ...getUnit(battle, 4), position: [4, 0] },
+    ]);
+
+    battle = advanceEffectsUntil(battle, 1);
+    const incoming = slow(battle, 1);
+    const repaired = slow(battle, 2);
+    assert.notEqual(repaired.ref, missing.ref);
+    assert.equal(slow(battle, 3).ref, retained.ref);
+    assert.equal(leaving.ref.get(battle), undefined);
+    assert.ok(incoming.id < repaired.id);
+
+    battle = advanceEffectsUntil(battle, 2);
+    for (const [id, expected] of [[1, incoming], [2, repaired], [3, retained]]) {
+        assert.equal(slow(battle, id).ref, expected.ref);
+        approximate(moveSpeed(battle, id), 0.04);
+    }
+    approximate(moveSpeed(battle, 4), 0.1);
 });
 
 test("S3 attacks the block-count limit with a blocked prefix and UID-ordered range fill, and restores ordinary attack on expiry", () => {

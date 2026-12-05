@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { diff } from "../../../../../core/common/collection/diff.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import {
@@ -62,25 +63,40 @@ export function createShelter({ range, moveSpeed }: S3) {
 
         const identity = ref(self);
         const { direction } = host.occupancy;
-        const targets = new Set<Ref<Target>>(
-            rangeDamageCandidates(battle, host, {
-                origin: host.position,
-                range: direction === null ? [] : fromTiles(range, direction),
-                layers: ["GROUND", "AIR"],
-                categories: ["DEFAULT"],
-            })
-                .filter(locomotion.hasLocomotion)
-                .map(ref),
-        );
+        const wanted = rangeDamageCandidates(battle, host, {
+            origin: host.position,
+            range: direction === null ? [] : fromTiles(range, direction),
+            layers: ["GROUND", "AIR"],
+            categories: ["DEFAULT"],
+        })
+            .filter(locomotion.hasLocomotion)
+            .map(ref);
 
-        for (const [target, child] of self.state.targets) {
-            if (targets.has(target) && child.get(battle) !== undefined) {
-                continue;
+        const previous = self.state.targets;
+        let live: Map<Ref<Target>, Child> | undefined;
+
+        for (const [target, child] of previous) {
+            if (child.get(battle) === undefined) {
+                live ??= new Map(previous);
+                live.delete(target);
             }
+        }
 
+        if (live !== undefined) {
+            battle = setState(battle, identity, { targets: live });
+        }
+
+        const { removed, added } = diff((live ?? previous).keys(), wanted);
+
+        for (const target of removed) {
             const current = identity.get(battle);
             if (current?.lifecycle !== "ACTIVE") {
                 return battle;
+            }
+
+            const child = current.state.targets.get(target);
+            if (child === undefined) {
+                continue;
             }
 
             const remaining = new Map(current.state.targets);
@@ -89,7 +105,7 @@ export function createShelter({ range, moveSpeed }: S3) {
             battle = remove(battle, child);
         }
 
-        for (const target of targets) {
+        for (const target of added) {
             const current = identity.get(battle);
             if (current?.lifecycle !== "ACTIVE") {
                 return battle;

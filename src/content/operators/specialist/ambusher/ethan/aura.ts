@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { diff } from "../../../../../core/common/collection/diff.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import {
@@ -55,20 +56,35 @@ export function create(scale: number): Definition<Aura, Host> {
         }
 
         const identity = ref(self);
-        const visible = new Set<Ref<Target>>(
-            groundDefaultRangeCandidates(battle, host, host.range.tiles)
-                .filter(locomotion.hasLocomotion)
-                .map(ref),
-        );
+        const wanted = groundDefaultRangeCandidates(battle, host, host.range.tiles)
+            .filter(locomotion.hasLocomotion)
+            .map(ref);
 
-        for (const [target, child] of self.state.targets) {
-            if (visible.has(target) && child.get(battle) !== undefined) {
-                continue;
+        const previous = self.state.targets;
+        let live: Map<Ref<Target>, Child> | undefined;
+
+        for (const [target, child] of previous) {
+            if (child.get(battle) === undefined) {
+                live ??= new Map(previous);
+                live.delete(target);
             }
+        }
 
+        if (live !== undefined) {
+            battle = setState(battle, identity, { targets: live });
+        }
+
+        const { removed, added } = diff((live ?? previous).keys(), wanted);
+
+        for (const target of removed) {
             const current = identity.get(battle);
             if (current?.lifecycle !== "ACTIVE") {
                 return battle;
+            }
+
+            const child = current.state.targets.get(target);
+            if (child === undefined) {
+                continue;
             }
 
             const targets = new Map(current.state.targets);
@@ -77,7 +93,7 @@ export function create(scale: number): Definition<Aura, Host> {
             battle = remove(battle, child);
         }
 
-        for (const target of visible) {
+        for (const target of added) {
             const current = identity.get(battle);
             if (current?.lifecycle !== "ACTIVE") {
                 return battle;

@@ -163,3 +163,37 @@ test("Ethan's ordinary attack and AMB-X aura follow the same current attack rang
     state = effects.advance({ ...state, tick: 2 });
     approximate(moveSpeed(state, target.ref), 1);
 });
+
+test("AMB-X repairs missing children without replacing retained ones and attaches in candidate order", () => {
+    const first = setup({ module: moduleX });
+    const incoming = enemy(first.state, [6,1]);
+    const missing = enemy(incoming.state, [2,1]);
+    const retained = enemy(missing.state, [3,1]);
+    const leaving = enemy(retained.state, [4,1]);
+    let state = effects.advance(leaving.state);
+    const child = (state, target) => effects.forHost(state, target).find(effect => effect.definition.id === "ethan/module-slow");
+    const missingChild = child(state, missing.ref);
+    const retainedChild = child(state, retained.ref);
+    const leavingChild = child(state, leaving.ref);
+
+    state = effects.remove(state, missingChild.ref);
+    state = update(state, incoming.ref, presence.disappear());
+    state = update(state, incoming.ref, presence.appear([2,1]));
+    state = update(state, leaving.ref, presence.disappear());
+    state = update(state, leaving.ref, presence.appear([6,1]));
+    state = effects.advance({ ...state, tick: 1 });
+
+    const incomingChild = child(state, incoming.ref);
+    const repairedChild = child(state, missing.ref);
+    assert.notEqual(repairedChild.ref, missingChild.ref);
+    assert.equal(child(state, retained.ref).ref, retainedChild.ref);
+    assert.equal(leavingChild.ref.get(state), undefined);
+    assert.ok(incomingChild.id < repairedChild.id);
+
+    state = effects.advance({ ...state, tick: 2 });
+    for (const [target, expected] of [[incoming.ref, incomingChild], [missing.ref, repairedChild], [retained.ref, retainedChild]]) {
+        assert.equal(child(state, target).ref, expected.ref);
+        approximate(moveSpeed(state, target), 0.8);
+    }
+    approximate(moveSpeed(state, leaving.ref), 1);
+});

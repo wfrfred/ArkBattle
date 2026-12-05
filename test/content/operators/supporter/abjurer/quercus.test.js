@@ -6,7 +6,7 @@ import { resolve } from "../../../../../dist/content/operators/supporter/abjurer
 import { step } from "../../../../../dist/core/battle/index.js";
 import { normalDamage } from "../../../../../dist/content/common/output.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { forHost } from "../../../../../dist/core/effect/index.js";
+import { forHost, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -67,6 +67,26 @@ test("Quercus refreshes shelter at HP >= threshold, withdraws it below threshold
     state = until(another.state, s => sheltered(s, another.ref));
     state = remove(state, host.ref, { reason: "RETREAT" });
     assert.equal(sheltered(state, another.ref), false);
+});
+test("Quercus retains existing shelter instances and restores a missing child when the targets change", () => {
+    const host = setup({ module: moduleX });
+    const kept = friend(host.state, [3,1]);
+    const removed = friend(kept.state, [3,2]);
+    const missing = friend(removed.state, [2,2]);
+    const shelter = (state, target) => forHost(state, target)
+        .find(e => e.definition.id === "protection/shelter" && e.lifecycle === "ACTIVE");
+    let state = until(missing.state, s => [kept, removed, missing].every(a => sheltered(s, a.ref)));
+    const keptChild = shelter(state, kept.ref).ref;
+    const missingChild = shelter(state, missing.ref).ref;
+
+    state = hurt(state, removed.ref, 500);
+    state = removeEffect(state, missingChild);
+    const added = friend(state, [2,0]);
+    state = until(added.state, s =>
+        !sheltered(s, removed.ref) && sheltered(s, added.ref) && sheltered(s, missing.ref),
+    );
+    assert.equal(shelter(state, kept.ref).ref, keptChild);
+    assert.notEqual(shelter(state, missing.ref).ref, missingChild);
 });
 test("Quercus S1 heals by trait multiplier and supports manual STOP", () => {
     const host = setup();

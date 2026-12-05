@@ -1,6 +1,7 @@
 import { Hooks } from "../../../../../core/hook.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { diff } from "../../../../../core/common/collection/diff.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import {
     install,
@@ -56,26 +57,23 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
             fromTiles(source.range.tiles, source.occupancy.direction),
         );
         const allows = allowsRestrictions(battle, source);
-        const wanted = new Set<Ref<Unit & Vitality>>(
-            all(battle)
-                .filter(hasClassification)
-                .filter(
-                    (target) =>
-                        target.lifecycle === "ACTIVE" &&
-                        isPresent(target) &&
-                        target.definition.classification.side ===
-                            source.definition.classification.side,
-                )
-                .filter(hasTargetable)
-                .filter(targeting.inCategories(["DEFAULT"]))
-                .filter(hasLayer)
-                .filter(allows)
-                .filter(hasVitality)
-                .filter((target) => isAlive(target) && hpRatio(target) >= parameters.threshold)
-                .filter(inRange)
-                .map(ref)
-                .toArray(),
-        );
+        const wanted = all(battle)
+            .filter(hasClassification)
+            .filter(
+                (target) =>
+                    target.lifecycle === "ACTIVE" &&
+                    isPresent(target) &&
+                    target.definition.classification.side === source.definition.classification.side,
+            )
+            .filter(hasTargetable)
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(hasLayer)
+            .filter(allows)
+            .filter(hasVitality)
+            .filter((target) => isAlive(target) && hpRatio(target) >= parameters.threshold)
+            .filter(inRange)
+            .map(ref)
+            .toArray();
         const children = new Map(self.state.children);
         const reference = ref(self);
 
@@ -98,11 +96,11 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
 
             return setState(state, reference, { children: new Map(children), nextTick });
         };
-        for (const [target, child] of children) {
-            if (wanted.has(target)) {
-                continue;
-            }
 
+        const { removed, added } = diff(children.keys(), wanted);
+
+        for (const target of removed) {
+            const child = children.get(target)!;
             children.delete(target);
             dirty = true;
 
@@ -115,11 +113,7 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
                 }
             }
         }
-        for (const target of wanted) {
-            if (children.has(target)) {
-                continue;
-            }
-
+        for (const target of added) {
             const unit = target.get(battle);
             if (unit?.lifecycle !== "ACTIVE" || !isAlive(unit)) {
                 continue;
