@@ -1,6 +1,5 @@
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import {
     install,
     remove,
@@ -15,7 +14,6 @@ import type { Unit } from "../../../../../core/unit/unit.js";
 import type { Parameters } from "./parameters.js";
 
 interface State<H extends Unit> {
-    readonly nextCheck: number;
     readonly child: Ref<Effect<object, H>> | null;
 }
 
@@ -23,24 +21,16 @@ export function belowHp<H extends Unit & vitality.Vitality>(
     threshold: number,
     child: Definition<object, H>,
 ): Definition<State<H>, H> {
-    const checkInterval = secondsToTicks(0.1);
-
     return {
         id: `utage/threshold/${child.id}`,
         group: null,
-        initialize: (battle) => ({ nextCheck: battle.tick + checkInterval, child: null }),
-        onEnable: (battle, self) =>
-            setState(battle, ref(self), { ...self.state, nextCheck: battle.tick + checkInterval }),
+        initialize: () => ({ child: null }),
         onDisable(battle, self) {
-            battle = setState(battle, ref(self), { ...self.state, child: null });
+            battle = setState(battle, ref(self), { child: null });
 
             return self.state.child === null ? battle : remove(battle, self.state.child);
         },
         onTick(battle, self) {
-            if (battle.tick < self.state.nextCheck) {
-                return battle;
-            }
-
             const host = self.ref.host.get(battle);
             if (host?.lifecycle !== "ACTIVE") {
                 return battle;
@@ -49,10 +39,6 @@ export function belowHp<H extends Unit & vitality.Vitality>(
             const reference = ref(self);
             const previous = self.state.child;
             const shouldApply = vitality.hpRatio(host) < threshold;
-            battle = setState(battle, reference, {
-                ...self.state,
-                nextCheck: battle.tick + checkInterval,
-            });
 
             if (shouldApply && previous?.get(battle) === undefined) {
                 const installed = install(battle, self.ref.host, child, {
@@ -65,17 +51,11 @@ export function belowHp<H extends Unit & vitality.Vitality>(
                 const current = reference.get(installed.state);
 
                 return current?.lifecycle === "ACTIVE"
-                    ? setState(installed.state, reference, {
-                          ...current.state,
-                          child: installed.value,
-                      })
+                    ? setState(installed.state, reference, { child: installed.value })
                     : installed.state;
             }
             if (!shouldApply && previous !== null) {
-                battle = setState(battle, reference, {
-                    ...reference.get(battle)!.state,
-                    child: null,
-                });
+                battle = setState(battle, reference, { child: null });
 
                 return remove(battle, previous);
             }

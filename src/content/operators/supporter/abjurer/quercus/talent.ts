@@ -12,7 +12,6 @@ import {
 } from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
@@ -33,12 +32,10 @@ import { hasRange } from "../../../../../core/unit/capability/range/index.js";
 
 interface State {
     readonly children: ReadonlyMap<Ref<Unit & Vitality>, Ref<Effect>>;
-    readonly nextTick: number;
 }
 
 export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition<State, Unit> {
     const protection = shelter(parameters.ratio);
-    const checkInterval = secondsToTicks(0.1);
 
     function refresh(battle: BattleState, self: Effect<State, Unit>): BattleState {
         const source = self.ref.host.get(battle);
@@ -84,17 +81,15 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
         }
 
         let dirty = children.size !== self.state.children.size;
-        let nextTick = self.state.nextTick;
 
         const publish = (state: BattleState) => {
-            if (!dirty && nextTick === state.tick + checkInterval) {
+            if (!dirty) {
                 return state;
             }
 
             dirty = false;
-            nextTick = state.tick + checkInterval;
 
-            return setState(state, reference, { children: new Map(children), nextTick });
+            return setState(state, reference, { children: new Map(children) });
         };
 
         const { removed, added } = diff(children.keys(), wanted);
@@ -146,12 +141,11 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
     return {
         id: "quercus/shelter-aura",
         group: null,
-        initialize: (battle) => ({ children: new Map(), nextTick: battle.tick }),
+        initialize: () => ({ children: new Map() }),
         onEnable: refresh,
-        onTick: (battle, self) =>
-            battle.tick >= self.state.nextTick ? refresh(battle, self) : battle,
+        onTick: refresh,
         onDisable(battle, self) {
-            battle = setState(battle, ref(self), { children: new Map(), nextTick: battle.tick });
+            battle = setState(battle, ref(self), { children: new Map() });
 
             for (const child of self.state.children.values()) {
                 battle = remove(battle, child);

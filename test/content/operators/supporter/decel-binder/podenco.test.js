@@ -5,7 +5,7 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/supporter/decel-binder/podenco/unit.js";
 import { resolve } from "../../../../../dist/content/operators/supporter/decel-binder/podenco/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { forHost, install } from "../../../../../dist/core/effect/index.js";
+import { forHost, install, ref as effectRef, setEnabled } from "../../../../../dist/core/effect/index.js";
 import { silence, sluggish, INTERRUPT_ON_SILENCE } from "../../../../../dist/core/effects/abnormal/index.js";
 import { camouflage } from "../../../../../dist/core/effects/visibility.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
@@ -50,10 +50,6 @@ function ally(state, position, profession = "SUPPORTER") {
         action: { speed: attribute(100), interval: attribute(30), definitions: [] },
     }, position);
 }
-function advance(state, ticks) {
-    for (let i=0; i<ticks; i++) state = step(state, []);
-    return state;
-}
 function until(state, predicate, max = 100) {
     for (let i=0; i<max; i++) {
         state = step(state, []);
@@ -86,7 +82,7 @@ test("Podenco resolves all module stages and both skills", () => {
     assert.throws(() => resolve({ ...config, elite: 0, level: 45, skillLevel: 1 }, tables), /locked/);
 });
 
-test("Gardener applies existing and new supporters, not other professions; module SP checks every 0.2 seconds", () => {
+test("Gardener applies existing and new supporters, not other professions; module SP recovery speed follows each Effect Tick", () => {
     const earlier = ally(battle(), [1, 1]);
     const host = podenco(earlier.state, { module: moduleX });
     const later = ally(host.state, [3, 1]);
@@ -99,12 +95,27 @@ test("Gardener applies existing and new supporters, not other professions; modul
     const target = enemy(state, [3, 1]);
     state = target.state;
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
-    state = advance(state, 7);
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+    assert.equal(host.ref.get(state).skill.sp.recovery.periodTicks, 25);
+    const module = effectRef(forHost(state, host.ref).find(effect => effect.definition.id === "podenco/module-recovery"));
+    state = setEnabled(state, module, false);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+    state = setEnabled(state, module, true);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+    state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
     state = relocate(state, target.ref, [7, 1]);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
-    state = advance(state, 6);
+    state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+    assert.equal(host.ref.get(state).skill.sp.recovery.periodTicks, 30);
+    state = relocate(state, target.ref, [3, 1]);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
     state = remove(state, host.ref, { reason: "RETREAT" });
     assert.equal(resolveAttack(state, earlier.ref.get(state)), 100);
     assert.equal(resolveAttack(state, later.ref.get(state)), 100);
@@ -117,7 +128,7 @@ test("S2 selects in the current attack range but DEC-X retains its configured fi
     let state = update(target.state, host.ref, setTiles([]));
     state = skill.modify(state, host.ref, 100, false).state;
     assert.equal(skill.canActivate(state, host.ref.get(state).skill.ref, null), false);
-    state = advance(state, 7);
+    state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
     assert.equal(host.ref.get(state).action.actions.get("normal-attack").execution, null);
 

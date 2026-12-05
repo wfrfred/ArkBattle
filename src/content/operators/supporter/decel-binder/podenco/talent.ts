@@ -11,7 +11,6 @@ import {
     forHost,
 } from "../../../../../core/effect/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
@@ -181,10 +180,8 @@ function gardener(talent: NonNullable<Parameters["gardener"]>): Definition<objec
 }
 
 const recoveryId = "podenco/module-recovery";
-const interval = secondsToTicks(0.2);
 
 interface Recovery {
-    readonly next: number;
     readonly present: boolean;
 }
 
@@ -194,14 +191,8 @@ function recovery(
     return {
         id: recoveryId,
         group: null,
-        initialize: (battle) => ({ next: battle.tick + interval, present: false }),
-        onEnable: (battle, self) =>
-            setState(battle, ref(self), { next: battle.tick + interval, present: false }),
+        initialize: () => ({ present: false }),
         onTick(battle, self) {
-            if (battle.tick < self.state.next) {
-                return battle;
-            }
-
             const owner = self.ref.host.get(battle);
             if (
                 owner?.lifecycle !== "ACTIVE" ||
@@ -230,11 +221,11 @@ function recovery(
                         isAlive(target) &&
                         inRange(target),
                 );
-            battle = setState(battle, ref(self), { next: battle.tick + interval, present });
-
             if (present === self.state.present) {
                 return battle;
             }
+
+            battle = setState(battle, ref(self), { present });
 
             return units.update(
                 battle,
@@ -248,12 +239,15 @@ function recovery(
                     : skills.removeSpContribution("recoverySpeed", recoveryId),
             );
         },
-        onDisable: (battle, self) =>
-            units.update(
+        onDisable(battle, self) {
+            battle = setState(battle, ref(self), { present: false });
+
+            return units.update(
                 battle,
                 self.ref.host,
                 skills.removeSpContribution("recoverySpeed", recoveryId),
-            ),
+            );
+        },
     };
 }
 

@@ -74,7 +74,7 @@ function advance(state, ticks) {
     return state;
 }
 
-test("Leto's S1 and talent combine attack and speed, module detects two enemies by tile", () => {
+test("Leto's S1 and talent combine attack and speed, module detects two enemies by tile on each Effect Tick", () => {
     const host = setup({ module: moduleY });
     const first = enemy(host.state, [3, 1]);
     // Hit circles overlap the range, but the center rounds outside it.
@@ -83,19 +83,31 @@ test("Leto's S1 and talent combine attack and speed, module detects two enemies 
     assert.equal(resolveSpeed(host.ref.get(state)), 180);
     assert.equal(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack * 1.45);
     const second = enemy(state, [4, 1], "AIR");
-    state = advance(second.state, 4);
+    assert.equal(resolveSpeed(host.ref.get(second.state)), 180);
+    state = step(second.state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 192);
     const module = effects.ref(effects.forHost(state, host.ref).find(effect => effect.definition.id === "leto/module-speed"));
     state = effects.setEnabled(state, module, false);
     assert.equal(resolveSpeed(host.ref.get(state)), 180);
     state = effects.setEnabled(state, module, true);
-    state = advance(state, 4);
+    assert.equal(resolveSpeed(host.ref.get(state)), 180);
+    state = step(state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 192);
     state = remove(state, second.ref, { reason: "RETREAT" });
-    state = advance(state, 4);
+    assert.equal(resolveSpeed(host.ref.get(state)), 192);
+    state = step(state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 180);
     state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
     assert.equal(resolveSpeed(host.ref.get(state)), 100);
+});
+
+test("Leto's module grants speed on the first Effect Tick with two enemies already in range", () => {
+    const host = setup({ module: moduleY });
+    const first = enemy(host.state, [3, 1]);
+    const second = enemy(first.state, [4, 1], "AIR");
+    assert.equal(resolveSpeed(host.ref.get(second.state)), 100);
+    const state = step(second.state, []);
+    assert.equal(resolveSpeed(host.ref.get(state)), 112);
 });
 
 test("Leto's S2 activates eligible students only and grants talent during the skill to newly deployed students", () => {

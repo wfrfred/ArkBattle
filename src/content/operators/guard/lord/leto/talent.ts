@@ -5,7 +5,6 @@ import { Vec2 } from "../../../../../core/common/vector.js";
 import { install, setState, type Definition } from "../../../../../core/effect/index.js";
 import { Tile, World } from "../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import {
@@ -73,10 +72,8 @@ export function studentAura(speed: number) {
 }
 
 const moduleId = "leto/module-speed";
-const interval = secondsToTicks(0.1);
 
 interface ModuleState {
-    readonly next: number;
     readonly accelerated: boolean;
 }
 
@@ -86,12 +83,8 @@ function moduleTalent(
     return {
         id: moduleId,
         group: null,
-        initialize: (battle) => ({ next: battle.tick, accelerated: false }),
+        initialize: () => ({ accelerated: false }),
         onTick(battle, self) {
-            if (battle.tick < self.state.next) {
-                return battle;
-            }
-
             const host = self.ref.host.get(battle);
             if (host === undefined) {
                 return battle;
@@ -118,11 +111,11 @@ function moduleTalent(
                     )
                     .take(parameters.count)
                     .toArray().length === parameters.count;
-            battle = setState(battle, ref(self), { next: battle.tick + interval, accelerated });
-
             if (accelerated === self.state.accelerated) {
                 return battle;
             }
+
+            battle = setState(battle, ref(self), { accelerated });
 
             return units.update(
                 battle,
@@ -137,7 +130,7 @@ function moduleTalent(
             );
         },
         onDisable(battle, self) {
-            battle = setState(battle, ref(self), { ...self.state, accelerated: false });
+            battle = setState(battle, ref(self), { accelerated: false });
 
             return units.update(battle, self.ref.host, actions.removeSpeedContribution(moduleId));
         },
