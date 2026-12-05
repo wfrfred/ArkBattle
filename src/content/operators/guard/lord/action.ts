@@ -48,6 +48,7 @@ export function selectTargets(battle: BattleState, unit: Operator, count: number
 
 export interface Hit {
     readonly way: "MELEE" | "RANGED";
+    readonly type: "PHYSICAL" | "ARTS";
     readonly power: number;
     readonly scale: number;
 }
@@ -69,7 +70,7 @@ export function impact(
         source: current,
         killer: current,
         target,
-        type: "PHYSICAL",
+        type: hit.type,
         applyWay: hit.way,
         power: source === undefined ? hit.power : resolveAttack(battle, source),
         multiplier: hit.scale,

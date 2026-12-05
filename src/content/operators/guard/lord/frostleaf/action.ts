@@ -126,6 +126,7 @@ export function createAttack(parameters: Parameters) {
             const coldRoll = rollCold(bindRoll.state);
             const hit: Hit = {
                 way,
+                type: "PHYSICAL",
                 power,
                 scale,
                 slow: skillActive,

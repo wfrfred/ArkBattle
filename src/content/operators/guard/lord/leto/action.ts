@@ -92,7 +92,8 @@ export function createAttack(parameters: Parameters) {
                     continue;
                 }
 
-                const hit = {
+                const hit: Hit = {
+                    type: "PHYSICAL",
                     power: resolveAttack(battle, source),
                     way,
                     scale: way === "MELEE" || skillActive ? 1 : rangedScale,

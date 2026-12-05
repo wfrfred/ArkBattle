@@ -1,6 +1,6 @@
-import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { Hooks } from "../../../../../core/hook.js";
-import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
+import { Hooks } from "../../../../core/hook.js";
+import { hasOffense, resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 
 export function artsDamage(scale: number) {
     if (scale === 0) {
@@ -8,7 +8,7 @@ export function artsDamage(scale: number) {
     }
 
     return Hooks.empty().set(damage.sourceFormula, {
-        id: "frostleaf/module-arts",
+        id: "lord/module-arts",
         priority: 0,
         invoke(battle, { request }, parameters) {
             const source = request.source?.get(battle);

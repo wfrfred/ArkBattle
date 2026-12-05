@@ -4,7 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "./action.js";
-import { artsDamage } from "./module.js";
+import { artsDamage } from "../module.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
 export type Frostleaf = Operator &
