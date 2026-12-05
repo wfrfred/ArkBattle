@@ -1,10 +1,10 @@
 # 内容接入
 
-Core 提供通用机制并保存模拟状态，Content 解释具体内容的静态配置并提供行为，Data 负责静态资料的通用读取和格式转换。结构以可观察玩法语义为依据，不照搬原生类和字段布局。
+Core 提供通用机制并保存模拟状态，Content 解释具体内容的静态配置并提供行为，Data 负责静态资料的通用读取和格式转换。
 
 ## 数据与行为
 
-[Data](data.md)提供原表、通用读取、等级层选择、覆写和换算等工具，不选择具体内容或装配关卡；具体单位的 Content 解析自身需要的参数，通过 ESM 明确组合 Capability、Effect、Hook 和 Action，提供完整 Definition。Core 使用 Definition／Initial 创建和推进实例。
+[Data](data.md)提供原表、通用读取、等级层选择、覆写和换算等工具，不选择具体内容或装配关卡。Content 消费调用方传入的资料，不自行读取文件；具体单位解析自身所需参数，通过 ESM 组合 Capability、Effect、Hook 和 Action，提供完整 Definition。Core 使用 Definition／Initial 创建和推进实例。
 
 Unit Definition 保存实际消费者读取的配置。具体单位先通过 `resolve` 读取资料与本次配置得到 `Parameters`，再用 `create(parameters)` 组装完整 Unit Definition。已经确认的固定行为和配置直接在对应 Content 中声明，不作为场景必须传入的数据。 Skill 的调度策略由具体技能构造分支声明，不从原表 `skillType` 透传；回复模式由具体技能解析分支显式选择，`resolveSp(level, recovery)` 校验原表 `spType` 并由所选等级的数值构造 SP Definition。无 SP 的分支传 null 校验零资源字段，不构造虚假 SP 槽；原表费用、充能、回复增量和时长等真实数值继续按本次配置解析。行动配置集中在 `action.definitions`。
 
@@ -38,7 +38,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 
-共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。已核实的子职业共性在首个干员接入时即归对应子职业，不以已有多个调用者为条件。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 优先使用 Core 的公开领域入口。
+共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。已核实的子职业共性在首个干员接入时即归对应子职业，不以已有多个调用者为条件。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 通过 Core 的公开领域入口操作战斗状态。
 
 具体单位遵循以下装配原则：
 
@@ -69,7 +69,21 @@ Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与�
 
 Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。`content/common/output.ts` 提供独立于 Action／Projectile 的普通伤害输出与直接攻击采样，返回完整伤害结算结果，不另建 Action。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
+公开契约无法表达已确认的共享机制时，应在所属层明确缺口并调整共享抽象；不得在调用端改写模板私有状态、替换已构造 Definition 的内部程序或绕过领域操作以伪造支持。专属行为可以直接使用合法 Definition，公开接口支持的组合不受此限。
+
 `content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, taunt)` 要求显式指定受选类别和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。干员类别的 Blocker、Deployable 及普通 Unit 基型装配归 `content/operators/common/unit.ts`。
+
+常用共享入口如下，接口声明以源码为准，具体机制遵循对应领域契约。
+
+| 目的 | 入口 | 契约 |
+| --- | --- | --- |
+| 同宿主变更 | [core/unit/index.ts](../../src/core/unit/index.ts)（变参 compose、optional、update） | [批量变更](api-conventions.md#51-unit-完整操作与批量变更) |
+| Effect 构造与时间 | [core/effect/index.ts](../../src/core/effect/index.ts)（composeEffect、duration）、[expiration.ts](../../src/core/effect/expiration.ts)（remainingTime） | [Effect](effect.md) |
+| 标准效果 | [abnormal/index.ts](../../src/core/effects/abnormal/index.ts)、[protection.ts](../../src/core/effects/protection.ts)、[elemental/](../../src/core/effects/elemental/) | [Effect](effect.md)、[Elemental](elemental.md) |
+| 随机操作 | [core/battle/rng.ts](../../src/core/battle/rng.ts)（BattleState）、[core/common/rng.ts](../../src/core/common/rng.ts)（Seed） | [查询与局部计算](functional-core.md#查询与局部计算) |
+| 集合查询 | [collection/diff.ts](../../src/core/common/collection/diff.ts)、[order.ts](../../src/core/common/collection/order.ts) | [查询与候选](api-conventions.md#查询与候选) |
+| 行动与输出 | [actions/](../../src/content/common/actions/)（含 timing、replacement）、[targeting.ts](../../src/content/common/targeting.ts)、[output.ts](../../src/content/common/output.ts)、[projectiles/](../../src/content/common/projectiles/) | [Action](action.md)、[Targeting](targeting.md)、[Resource](resource.md)、[Projectile](projectile.md) |
+| 数据读取与换算 | [data/](../../src/data/)、[core/tick.ts](../../src/core/tick.ts) | [共享读取与换算](data.md#共享读取与换算) |
 
 干员 Definition 保留已解析的 `baseDeploymentCost`，供依赖基础部署费用的内容使用。共享 `resolveBaseDeploymentCost(battle, unit)` 优先读取该单位关联 Card 当前基础费用，无关联 Card 时使用 Definition 中的基础费用；不以本次实付费用、再部署倍率或最终费用折算代替基础费用。没有费用配置的非部署单位按 0 处理。
 
@@ -93,9 +107,11 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## 语义证据与项目政策
 
+原生资料、Prefab 与客户端实现是玩法语义的证据，不是 Content 的实现模板。Content 提炼影响战术结果的行为、状态及时间关系，以 ArkBattle 自身的领域原语表达，不照搬客户端的工程妥协、内部命名与实现结构。区分派生数值、动态资格和真实状态推进，保留机制本身的业务时钟与已确认的项目取舍。
+
 具体内容依据实际机制选择时序、资格与后继。例如技能取代普攻必须明确取消及冷却处理；抵挡类效果须判定实际接收类型、性质与许可，只有取消成功后才执行耗盾、治疗或额外 SP 等后继，普通 HIT 资格仍独立。通用运行协议见 [Action](action.md)、[Resource](resource.md) 与 [Effect](effect.md)。
 
-具体内容必须区分原生证据、已经确认的项目选择及尚未核实的差异。已确认的具体项目政策见 [Tactical](tactical-semantics.md#已确认的项目政策)；公开玩法与原生运行证据不能互相冒充。未实现的技能、模组与其他选项由具体内容入口拒绝，而非维护中心化角色支持目录。
+具体内容必须区分原生证据、已经确认的项目选择及尚未核实的差异。已确认的空间、调度及查询策略见 [Tactical](tactical-semantics.md#已确认的项目政策)。随机机制核实生效资格、概率及抽样独立性，固定种子的随机序列和消费方式沿用项目实现，不将客户端随机序列作为独立战术要求。公开玩法与原生运行证据不能互相冒充；未支持的配置由具体内容入口明确拒绝。
 
 ## Unit 与 Capability 的类型约束
 
