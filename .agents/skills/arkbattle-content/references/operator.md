@@ -1,12 +1,12 @@
 # 干员接入
 
-按 [Unit 与 Capability 的类型约束](../../../../docs/architecture/content.md#unit-与-capability-的类型约束) 和[内容归属](../../../../docs/architecture/content.md#单位内容的归属) 装配干员及专属召唤物。文件拆分与行为职责以上述契约为准，优先按普攻、天赋、各技能等实际机制纵向组织，不另设统一文件清单。
+按 [Unit 与 Capability 的类型约束](../../../../docs/architecture/content.md#unit-与-capability-的类型约束) 和[内容归属](../../../../docs/architecture/content.md#单位内容的归属) 装配干员及专属召唤物。按上述契约的干员文件入口与行为归属组织。技能入口统一按槽位命名；`skill.ts` 与按槽拆分互斥，复杂技能按需使用 `sN/`，不为对称建空文件。
 
 ## 决策步骤
 
 1. **身份与目录**：从 `character_table.json` 确认 ID、基础职业与子职业，按本地 Classification 标识命名 `src/content/operators/{profession}/{subprofession}/{unit}/`。原表标识与本地标识不同时以后者为准，额外职业不改变目录归属。
 2. **配置与参数**：`resolve(configuration, tables)` 仅解析实际行为所需的属性、技能、天赋、模组及召唤物参数。核对养成和所选配置的实际生效范围；Configuration 与 SkillSelection 分开，无技能者不要求技能选择，无模组用 `null`。Parameters 是版本内纯数据中间值，不是逐干员的序列化协议。详见[干员静态资料](../../../../docs/architecture/data.md#干员静态资料)。
-3. **分支与能力**：确认子职业共同特性、选敌、部署及返费规则，已核实共性从首名接入即归所属分支。选择适用的基型、能力配置及元素爆发预设，高台及零阻挡干员仍有 Blocker。显式装配实际所需的行为，保留各干员的真实差异。
+3. **分支与能力**：核对原表／PRTS 基础特性及 X／Y 一级模组特性（包括隐藏天赋载体），已核实行为共性从首名接入即归子职业；直接标准配置不另包装。选择适用的基型、能力配置及元素爆发预设，高台及零阻挡干员仍有 Blocker。显式装配实际所需的行为，保留各干员的真实差异。
 4. **技能**：多技能的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 判别实际分支，`unit.ts` 按技能槽显式选择行为工厂，不以可空字段反推技能身份。调度由技能构造声明；解析分支通过 `resolveSp(level, recovery)` 校验原表 spType，无 SP 用 `null` 校验零资源，保留实际等级数值。明确持续时间／弹药及结束条件。
 5. **行动与输出**：按[普通攻击与技能切换](../../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动) 判断独立行动与替代行为。专属攻击形态内聚于技能模块，普攻不反向读取技能激活状态；共享同一攻击时钟的常规强力击选用替代型攻击组合器。明确锁定、释放、命中及成功结算的区别、伤害请求分类与 [Resource](../../../../docs/architecture/resource.md) 的接收和归属规则，按实际机制选择工厂。
 6. **生命周期**：明确跨宿主 Effect 的分组、来源与依赖，核对切招、效果结束、撤退、死亡及再部署时的状态留存与清理。

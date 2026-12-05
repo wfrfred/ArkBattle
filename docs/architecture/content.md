@@ -38,7 +38,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 
-共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。已核实的子职业共性在首个干员接入时即归对应子职业，不以已有多个调用者为条件。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 通过 Core 的公开领域入口操作战斗状态。
+共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。以子职业基础特性和 X／Y 模组一级特性核对行为归属（含原表以隐藏天赋表达的特性）；自首名接入即归对应子职业，不以已有多个调用者为条件。具体数值由参数解析提供，个体差异归所属机制，跨职业通用结算归 `content/common/`。标准 Capability、Effect 或资源请求能直接表达的配置无需额外包装。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 通过 Core 的公开领域入口操作战斗状态。
 
 具体单位遵循以下装配原则：
 
@@ -49,17 +49,22 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 新增内容先确认子职业职责并核对已有实现，收敛实际相同的语义，保留真实差异；共享行为由共同模块负责，不复制后再分别维护。按机制职责而非技术类型、行数或形式对称拆分文件，小型单位可单文件实现。以下文件名为组织示例，不要求将专属行为按技术类型拆散。独立 Card Definition 与 Unit Definition 的职责仍须区分。
 
+干员内部采用以下入口约定；除必需入口外，没有对应职责就不建文件。
+
 | 文件 | 职责 |
 | --- | --- |
-| `unit.ts` | 声明具体 Unit 类型，组合 Capability 配置和完整 Definition；普通 Card 的简短构造入口亦在此声明。Core 根据这些配置装配实例。 |
-| `normal.ts` / `action.ts` | 定义普攻或实际共享的攻击程序。技能专属的攻击形态归对应技能模块。 |
-| `skill.ts` / 机制命名模块 | 定义 Skill、Activation、专属 SP 规则，以及该技能拥有的 Action、Effect、弹道和状态。简单技能可同文件组织。 |
-| `talent.ts` | 装配天赋、模组相关 Hook 及专属行为；必要时提供编队级初始效果。 |
-| `effect.ts` | 组织单位内实际共享或职责独立的 Effect；技能、天赋专属 Effect 优先归所属机制。 |
-| `parameters.ts` | 读取原始资料和本次配置，校验所选内容，解析各工厂所需的具名参数。 |
-| `card.ts` | 仅在 Card 有专属规则或 Hook 时单独组织其 Definition。 |
-| `projectile.ts` | 组织单位内实际共享或职责独立的弹道及命中程序。 |
-| `summons/` | 组织专属召唤物自身的 Unit、Action、Skill 等程序。 |
+| `parameters.ts` | 必需。读取原始资料与本次配置，校验并解析具名参数。 |
+| `unit.ts` | 必需。声明具体 Unit，按技能槽显式分派并组合完整 Definition，普通 Card 构造入口亦在此声明。 |
+| `attack.ts` | 普攻（`createNormal`）与该干员实际共享的攻击程序；直接复用分支程序时可省略，不另设 `normal.ts`。 |
+| `talent.ts` | 天赋、天赋的模组升级及编队初始效果。 |
+| `module.ts` | 独立于天赋与攻击的专属模组机制。 |
+| `skill.ts` | 各技能均简单时同文件组织，分别显式导出 `createS1`、`createS2`、`createS3`。 |
+| `s1.ts` / `s2.ts` / `s3.ts` | 任一技能需要独立维护专属攻击、状态机、弹道或光环等机制时，全部已实现技能按槽拆分，与 `skill.ts` 互斥。 |
+| `sN/` | 大型技能可用目录替代同名文件，`index.ts` 提供该槽构造入口，内部按实际子机制组织。不同时保留 `sN.ts` 与 `sN/`。 |
+| `card.ts` | 仅在 Card 有专属规则或 Hook 时独立组织。 |
+| `summons/{name}/` | 专属召唤物及其自身行为。 |
+
+技能专属的 Action、Effect、弹道及私有状态留在所属技能内部；真实跨机制共享的程序仍可使用职责明确的独立模块，不因文件约定重复实现或增加空壳。单纯安装标准 Effect 不构成独立复杂技能。旧内容在涉及相应职责的修改时对齐，不为目录形式改变战斗语义。
 
 ### Core 标准机制与 Content 共享工厂
 
@@ -154,7 +159,7 @@ type Device = Unit & Classification<"DEVICE">;
 
 干员先通过 `resolve(configuration, tables)` 得到 `Parameters`，再通过 `create(parameters)` 构造 Unit Definition。配置使用 `operators/common/parameters/configuration.ts` 中的 `Configuration`，无模组时 module 为 null，有技能的干员同时要求 `SkillSelection`。`tables` 是 Data 提供的完整原表。该干员的 `resolve(configuration, tables)` 选择自己使用的角色记录、技能等级和模组阶段，解释相应字段并返回属性、普攻、技能和效果的具名参数。Action、Skill 和 Effect 的工厂声明自己需要的参数，由 `unit.ts` 调用并组装。常规养成、解锁和普通天赋候选选择由 `operators/common/parameters/` 的养成、技能、模组与天赋选择模块共享。[干员静态资料](data.md#干员静态资料)
 
-多技能干员的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 区分已实现技能，分支仅保留相应行为所需的配置；不以可空参数或固定机制布尔值反推技能身份。原表 SkillID 保留具名身份，独立行为模块、工厂及分支类型别名可按机制命名。仅实现单一技能的干员不必添加冗余判别字段。
+多技能干员的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 区分已实现技能，分支仅保留相应行为所需的配置；不以可空参数或固定机制布尔值反推技能身份。原表 SkillID 保留具名身份；技能模块及对外构造入口按槽位命名，私有程序、状态及参数类型可按机制命名。仅实现单一技能的干员不必添加冗余判别字段。
 
 在 `content/operators/guard/dreadnought/melantha/unit.ts` 中声明具体单位的能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。
 
