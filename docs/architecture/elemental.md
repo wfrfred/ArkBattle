@@ -113,7 +113,7 @@ elapsed' = elapsedTicks
 
 ## 支持边界
 
-- 同一宿主只有一份 Recovery，实际爆发根可以独立并存；已接入[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04)所需的普通同步重入、恢复与根的生命周期分离。镜匠具体转伤与天赋由 Content 实现。爆发根采用通用时钟，周期与根寿命分离，缩时仅减少追踪根的剩余量及恢复预算；相关原生依据见[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#14-2026-12-05-补核根时钟与同步恢复边界)。
+- 同一宿主只有一份 Recovery，实际爆发根可以独立并存；已接入[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04)所需的普通同步重入、恢复与根的生命周期分离。镜匠 S2 转伤及恢复天赋已由 [Content](../content/operators/defender/primal-protector/caleido.md) 接入，并使用恢复开始／结束通知。爆发根采用通用时钟，周期与根寿命分离，缩时仅减少追踪根的剩余量及恢复预算；相关原生依据见[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#14-2026-12-05-补核根时钟与同步恢复边界)。
 - 狂躁的郁金香 S1 空施放例外暂缓接入：无目标时成功发动并扣除 SP，但原生空动画分支不增加狂躁。当前双监听保留，不据此增加通用分类或接口。原生天赋／通用程序由上述职责划分表达。具体依据见[案例25第11节](../research/cases/25-elemental-burst-recovery-timing.md#11-狂躁计数的原生排除范围)。
 - 环境 EP 分类已提供；齐尔查克的条件光环、深水我方损伤等具体 Content 仍需按原生配置接入，不由环境标签代替来源与免疫程序。
 - 酒神 S3 的神经恢复变速、珊比天赋的侵蚀缩时等具体触发内容尚未接入。
