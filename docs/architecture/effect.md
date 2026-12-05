@@ -161,7 +161,7 @@ Contribution 选择与计算见[属性与贡献](capability.md#属性与贡献)�
 
 ## 8. Aura 的支持边界
 
-Core 没有通用 Aura 成品，具体光环尚未完整接入。现有组合边界是：宿主 Effect 保存目标登记、精确子 Ref 和刷新进度，通过 Targeting 选择接收者并安装普通 Effect。进出、替换样本、停用及恢复是否保留身份由具体内容决定。
+Core 没有通用 Aura 成品；已有具体全局光环及[泥岩 S3 闭锁动态减速光环](../content/operators/defender/juggernaut/mudrock.md)，不为不同刷新与残留政策提前引入通用工厂。现有组合边界是：宿主 Effect 保存目标登记、精确子 Ref 和刷新进度，通过 Targeting 选择接收者并安装普通 Effect。进出、替换样本、停用及恢复是否保留身份由具体内容决定。
 
 子效果必须随 Aura 结束时绑定其 Effect Ref；允许残留时不绑定。依赖关系负责生命周期，不代替具体刷新或残留政策。未实现范围集中见 [Tactical 语义](tactical-semantics.md)。
 

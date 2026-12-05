@@ -29,7 +29,7 @@ import {
     type Request as DamageRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 
-import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Range } from "../../../../../core/unit/capability/range/index.js";
 import { sort } from "../../../../../core/common/collection/order.js";
@@ -186,6 +186,57 @@ export function createS2({
             return self.state.data.activation === null
                 ? state
                 : finish(state, self.state.data.activation);
+        },
+    });
+}
+
+export function createS3(): Attack<object, object, AttackHost> {
+    return createAttack<AttackHost>({
+        id: "mudrock/s3",
+        tags: [ATTACK_BEHAVIOR],
+        period: { type: "ATTACK_SPEED" },
+        timing: {
+            type: "ATTACK_SPEED",
+            beginTicks: 0,
+            durationTicks: 34,
+            releaseTicks: 17,
+            minScale: 0.1,
+            maxScale: null,
+        },
+        onStart: faceTarget,
+        applyWay: "MELEE",
+        select(battle, source) {
+            const self = source.get(battle);
+            if (self === undefined) {
+                return { state: battle, value: [] };
+            }
+
+            return {
+                state: battle,
+                value: selectNormalMeleeTargets(
+                    battle,
+                    self,
+                    self.range.tiles,
+                    Math.max(1, blocker.resolveCapacity(self.definition.blocker, self.blocker)),
+                    (left, right) => left.ref.id - right.ref.id,
+                ),
+            };
+        },
+        output(battle, host, self) {
+            const execution = executionRef(self);
+
+            for (const target of self.state.targets) {
+                if (
+                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
+                    host.get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    break;
+                }
+
+                battle = output.normalAttack(battle, host, target, "MELEE", "PHYSICAL").state;
+            }
+
+            return battle;
         },
     });
 }

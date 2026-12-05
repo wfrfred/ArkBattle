@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- 支持普攻、两项天赋、绝食特性、S1 防御力强化·γ型、S2 岩崩锤与 X 模组 `uniequip_002_mudrok`；S3 秽壤的血脉暂缓接入、Y 模组未实现，均明确拒绝，不套用其他配置的行为。
-- 各养成参数及模组阶段来自表；S2 技能范围独立于普攻范围，不覆盖宿主当前 Range，其发动资格和技能选敌均读取同一独立区域。见[实现](../../../../../src/content/operators/defender/juggernaut/mudrock)及[测试](../../../../../test/content/operators/defender/juggernaut/mudrock.test.js)。
+- 支持普攻、两项天赋、绝食特性、S1 防御力强化·γ型、S2 岩崩锤、S3 秽壤的血脉与 X 模组 `uniequip_002_mudrok`；Y 模组尚未实现，明确拒绝，不套用其他配置的行为。
+- 各养成参数及模组阶段来自表。S2 技能选敌、S3 闭锁光环与醒来晕眩读取各自独立的技能区域，不覆盖宿主当前 Range。S3 强化普攻沿用普通攻击区域。见[实现](../../../../../src/content/operators/defender/juggernaut/mudrock)及[测试](../../../../../test/content/operators/defender/juggernaut/mudrock.test.js)。
 
 ## 关键机制与依据
 
@@ -13,11 +13,13 @@
 - **范围反击而非普通溅射。** `RollAttack` 的实际组件为 NORMAL／MELEE（[案例 38](../../../../research/cases/38-damage-classification-and-permissions.md)）。项目按 S2 范围绑定全部合格对地 DEFAULT 目标，不请求转向；输出先采样一次攻击力并自疗，再按绑定名单逐个计算物理伤害及眩晕。`RollAttack` 的零前摇子程序与根的自疗先后依据见[案例 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md#64-普通攻击与泥岩-s2-的实际绑定和等待)。
 - **绝食不阻止自疗。** 入场安装 `healFree`，屏蔽普通治疗选择；盾回复和 S2 自疗走自身输出，不受普通治疗目标选择资格约束。
 - **S1 为常规防御属性强化。** `character_table` 指向技能 `skcom_def_up[3]`（专属 Prefab 键 `skchr_mudrok_1`）；`skill_table` 对应各等级 `def`，自然回复 SP、手动发动、持续40秒。按一般防御直接乘算贡献处理，发动与结束均不切换或重置普攻；X 模组的额外 SP 仍沿用普通 SP 回复许可。
+- **S3 闭锁。** 原表 `skchr_mudrok_3` 为自然回复、手动发动，前10秒闭锁、后20秒强化。[PRTS](https://prts.wiki/w/泥岩#技能)与本机资源 `battle/prefabs/[uc]skills.9ad938.ab`（SHA-256 `7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0`）的 `SleepAura`（PathID `1027297612833877500`）及其 `Aura`（`-5653823425127780868`）一致：被动 `mudrok_s_3[sheltering]` 带闭锁组合与晕眩／冻结／沉默反制；以独立强制行动限制和禁挡配合标准无敌、三项 Anti 实现，清除既有相应异常并拒绝再次施加。闭锁不卸载天赋护盾；无敌拒绝可受保护的伤害，因此不消耗护盾。光环的目标验证器 `-430259048260768260` 为敌方、地面加空中、DEFAULT，子效果离开范围或光环结束时撤销，移动速度按 Prefab `formulaItem=3` 最终乘算贡献（系数 0.4）。
+- **S3 醒来。** `Awake`（PathID `-8463938475081667076`）绑定 `atk`、`def`、`base_attack_time` 直接乘算及 mode=1；`buff_template_data.mudrok_s_3` 的 ON_BUFF_START 先 SwitchMode，再 TriggerAbility(Stun)，ON_BUFF_FINISH 恢复默认 mode。`Stun`（`-2267729391941652996`）选择全量合格地面目标，使用原表13格 `x-1` 区域，以普通可抵抗晕眩独立施加，来源撤退不取消；闭锁解除后一次执行。采用独立强化普攻，攻防增益和攻击间隔变化只在后20秒有效。
+- **S3 攻击选择与时序。** [S3 Mode Prefab 原件](../../../../research/evidence/targeting-selector-followup-20261129/mudrock-character.json)的 `BlockedOrAdvancedSelector`（PathID `-5524318107746545488`）启用阻挡数限额、至少1个目标、`postFilter=0`。按[案例 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md#5-排序限额与作用顺序)，先取合格实际阻挡对象，再于普攻范围按创建时间补足当前阻挡数限额；输出为近战物理普通伤害。Mode MeleeAttack（`1146739745186468016`）等待攻击动画事件、未设最长拉伸限制；[动作时间原件](../../../../research/evidence/action-timing-20261014/records.json)的 `Skill_2_Attack` 原长34帧、释放17帧，authoredSpeed=1；由标准攻速时序模板采样。
 
 ## 取舍与未核实项
 
 - 护盾满层持续推进充能、当前受击回复时点不因后续成功盾抵挡回滚；S2 对实际结算目标独立抽样眩晕，均为[已确认项目政策](../../../../architecture/tactical-semantics.md#已确认的项目政策)。
 - S2 当前为零前摇/恢复的独立行动，FIXED(0) 周期，不复现原生根动画与子协程的全部时间链；原生静态证据支持先自疗后伤害，零等待恢复的具体逻辑帧尚无实机验证（[案例 07](../../../../research/cases/07-action-timing-and-animation.md)、[案例 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md)）。
 - UID 升序是原生创建时间排序的近似；绑定后只复验身份、ACTIVE 和正生命，不重新筛选层级、范围、隐匿或补选目标。见[Targeting](../../../../architecture/targeting.md)。
-- S3 的原表 `skchr_mudrok_3` 明确前10秒闭锁、后20秒强化攻击；独立 `x-1` 区域（13格）内前期减速、醒来时眩晕地面敌人。[PRTS](https://prts.wiki/w/泥岩#技能)确认闭锁包含强制缴械、无敌、禁挡以及晕眩／冻结／沉默反制，减速也能作用空中目标。现有 Core 尚无清除并拒绝沉默的反制效果（沉默免疫并非同义），因此遵照本轮决定不进行不完整的 S3 接入。
-- 已有[S3 Mode Prefab 原件](../../../../research/evidence/targeting-selector-followup-20261129/mudrock-character.json)中的 `BlockedOrAdvancedSelector`（PathID `-5524318107746545488`）启用阻挡数限额，至少1个目标、`postFilter=0`。按[案例 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md#5-排序限额与作用顺序)及归档 `DoFindTargets_DISPOSE`，阻挡优先后在普攻范围按创建时间顺序补足限额，不只攻击已阻挡目标。后续实现可复用该已有证据；闭锁光环实际绑定及切换时序的专属配置尚未补核。
+- S3 阶段边界按 Skill 的 30 Hz Tick 处理，闭锁进入时中断普攻，醒来及技能结束时重置新攻击形态，醒来晕眩先于该 Tick 的行动。范围光环于生效及 Effect 推进时核对范围成员；不追查官方协程与动画边界的 ±1～2 帧差异。未将静态配置推断冒充实机时序观测。

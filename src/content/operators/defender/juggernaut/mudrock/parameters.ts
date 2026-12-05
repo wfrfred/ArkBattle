@@ -49,6 +49,33 @@ function resolveSkill(
                 stunTicks: secondsToTicks(value(blackboard, "stun")),
             };
 
+        case "skchr_mudrok_3": {
+            if (range === null) {
+                throw new TypeError("Mudrock content requires a range for her third skill");
+            }
+
+            const shelterTicks = secondsToTicks(value(blackboard, "sleep"));
+            const durationTicks = secondsToTicks(duration);
+            if (shelterTicks + secondsToTicks(value(blackboard, "awake")) !== durationTicks) {
+                throw new TypeError("Mudrock S3 phases must cover the skill duration");
+            }
+
+            return {
+                type: "S3" as const,
+                id,
+                range,
+                sp: resolveSp(level, "TIME"),
+                cost,
+                durationTicks,
+                shelterTicks,
+                moveSpeed: value(blackboard, "move_speed"),
+                attack: value(blackboard, "atk"),
+                defense: value(blackboard, "def"),
+                interval: value(blackboard, "base_attack_time"),
+                stunTicks: secondsToTicks(value(blackboard, "stun")),
+            };
+        }
+
         default:
             throw new TypeError(`unsupported Mudrock skill ${id}`);
     }

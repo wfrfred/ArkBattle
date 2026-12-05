@@ -11,19 +11,21 @@ import { fixtureBattlefieldState } from "../../../../helpers/battlefield.js";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { createBattleState } from "../../../../helpers/battle.js";
-import { add, update } from "../../../../../dist/core/unit/operations.js";
+import { add, remove, replace, update } from "../../../../../dist/core/unit/operations.js";
 import { ref, setHook, removeHook } from "../../../../../dist/core/unit/index.js";
 import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
 import { advance as advanceEffects, forHost, install } from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
+import { stun, e2cFrozen, silence } from "../../../../../dist/core/effects/abnormal/index.js";
+import { isInvincible } from "../../../../../dist/core/effects/protection.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
-import { advance as advanceSkill, activate, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { advance as advanceSkill, activate, activationStarted, cancel as cancelSkill, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";
-import { start, advance as advanceAction, ref as actionRef } from "../../../../../dist/core/unit/capability/action/index.js";
+import { start, advance as advanceAction, ref as actionRef, resolveAttackPeriod } from "../../../../../dist/core/unit/capability/action/index.js";
 import { advance as advanceLocomotion, setTarget } from "../../../../../dist/core/unit/capability/locomotion/index.js";
-import { setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { resolveDefense, setContribution, setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { setType } from "../../../../../dist/core/unit/capability/layer/index.js";
@@ -302,7 +304,7 @@ test("Mudrock rejects the unimplemented module Y instead of applying module X be
     assert.throws(() => resolve({ ...base, module: { id: "uniequip_003_mudrok", level: 3 } }, tables), /only module X/);
 });
 
-test("Mudrock resolves distinct S1 and S2 parameters and rejects the deferred S3", () => {
+test("Mudrock resolves distinct S1, S2 and S3 parameters at their unlock and mastery boundaries", () => {
     const build = (overrides) => resolve({ ...base, ...overrides }, tables);
     const low = build({ elite: 0, level: 1, skillIndex: 0, skillLevel: 1 }).skill;
     assert.equal(low.type, "S1");
@@ -325,7 +327,27 @@ test("Mudrock resolves distinct S1 and S2 parameters and rejects the deferred S3
     assert.equal(s2.range.length, 9);
     assert.throws(() => build({ elite: 0, level: 1, skillIndex: 1, skillLevel: 1 }), /locked/);
     assert.throws(() => build({ elite: 1, level: 60, skillIndex: 0, skillLevel: 8 }), /higher elite/);
-    assert.throws(() => build({ skillIndex: 2 }), /unsupported Mudrock skill skchr_mudrok_3/);
+    assert.throws(() => build({ elite: 1, level: 80, skillIndex: 2, skillLevel: 7 }), /locked/);
+    const lowS3 = build({ skillIndex: 2, skillLevel: 1 }).skill;
+    assert.equal(lowS3.type, "S3");
+    assert.deepEqual(lowS3.sp.recovery, { type: "TIME" });
+    assert.equal(lowS3.cost, 35);
+    assert.equal(lowS3.sp.initial, 10);
+    assert.equal(lowS3.attack, 0.7);
+    assert.equal(lowS3.defense, 0.3);
+    assert.equal(lowS3.stunTicks, 90);
+    const masteryS3 = build({ skillIndex: 2, skillLevel: 10, module: { id: moduleX, level: 3 } }).skill;
+    assert.equal(masteryS3.type, "S3");
+    assert.equal(masteryS3.cost, 25);
+    assert.equal(masteryS3.sp.initial, 15);
+    assert.equal(masteryS3.durationTicks, 900);
+    assert.equal(masteryS3.shelterTicks, 300);
+    assert.equal(masteryS3.range.length, 13);
+    assert.equal(masteryS3.moveSpeed, -0.6);
+    assert.equal(masteryS3.attack, 1.4);
+    assert.equal(masteryS3.defense, 0.8);
+    assert.equal(masteryS3.interval, -0.3);
+    assert.equal(masteryS3.stunTicks, 150);
 });
 
 test("S1 uses time-recovered SP and a temporary defense contribution without changing normal attack", () => {
@@ -395,4 +417,172 @@ test("Mudrock S1 retains module X shield recovery, while the active skill blocks
     assert.equal(shielded.value.received.reason, "BLOCKED");
     assert.equal(host.get(shielded.state).skill.sp.value, 0);
     assert.equal(readShield(shielded.state, host).layers, 0);
+});
+
+function moveSpeed(battle, id) {
+    const self = getUnit(battle, id);
+    return resolveAttribute(self.definition.locomotion.speed, self.locomotion.speed, battle, self);
+}
+const chooseAction = (battle, host) => host.get(battle).definition.action.select(battle, host.get(battle)).value;
+function chargeS3(battle, host) {
+    return modify(battle, host, host.get(battle).skill.definition.activation.cost, false).state;
+}
+
+test("S3 closes for ten seconds: interrupts a pending attack, releases blocking, protects HP and rejects the three abnormal effects", () => {
+    const fixture = setup({ skillIndex: 2 }, [
+        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] } }),
+        enemy(2, [1, 0], { layer: { type: "AIR" } }),
+        enemy(3, [0, 2]),
+        enemy(4, [4, 0]),
+    ]);
+    const host = ref(fixture.unit);
+    let battle = fixture.battle;
+    assert.equal(host.get(battle).blocker.relations.length, 1);
+    const ordinary = start(battle, actionRef(host.get(battle).action.actions.get("normal-attack")));
+    assert.notEqual(ordinary.value, null);
+    battle = ordinary.state;
+    battle = advanceAction(battle, ordinary.value);
+    battle = update(battle, host, setTiles([]));
+    // Conditions applied by a nested start notification before onStart must
+    // be purified by the anti components, not merely muted until awakening.
+    battle = update(battle, host, setHook(activationStarted, {
+        id: "apply-conditions-at-activation",
+        priority: 0,
+        invoke(state) {
+            for (const effect of [stun, e2cFrozen, silence]) {
+                state = install(state, host, effect, effectInitial).state;
+            }
+            return { state, value: undefined };
+        },
+    }));
+    const ready = chargeS3(battle, host);
+    const started = activate(ready, skillRef(host.get(ready)), null);
+    assert.notEqual(started.value, null);
+    battle = started.state;
+    assert.deepEqual(chooseAction(battle, host), []);
+    assert.equal(host.get(battle).blocker.relations.length, 0);
+    assert.equal(ordinary.value.get(battle), undefined);
+    assert.equal(start(battle, actionRef(host.get(battle).action.actions.get("normal-attack"))).value, null);
+    assert.equal(start(battle, actionRef(host.get(battle).action.actions.get("mudrock/s3"))).value, null);
+    assert.equal(isInvincible(battle, host), true);
+    const shieldBefore = readShield(battle, host);
+    const incoming = hit(battle);
+    assert.equal(incoming.value.type, "REJECTED");
+    assert.equal(host.get(incoming.state).vitality.health.hp, baseMaxHp);
+    assert.deepEqual(readShield(incoming.state, host), shieldBefore);
+    battle = incoming.state;
+    for (const condition of [stun, e2cFrozen, silence]) {
+        assert.equal(forHost(battle, host).some(effect => effect.definition === condition), false);
+        assert.equal(install(battle, host, condition, effectInitial).value, null);
+    }
+    approximate(resolveAttack(battle, host.get(battle)), baseAttack);
+    approximate(resolveDefense(battle, host.get(battle)), 662);
+    approximate(resolveAttackPeriod(host.get(battle)), 48);
+    for (const id of [1, 2, 3]) approximate(moveSpeed(battle, id), 0.04);
+    approximate(moveSpeed(battle, 4), 0.1);
+    battle = advanceBlocking(battle);
+    assert.equal(host.get(battle).blocker.relations.length, 0);
+    // The ongoing aura follows membership, rather than the initial target list.
+    battle = replace(battle, [
+        { ...getUnit(battle, 3), position: [4, 0] },
+        { ...getUnit(battle, 4), position: [0, 2] },
+    ]);
+    battle = advanceEffectsUntil(battle, 1);
+    approximate(moveSpeed(battle, 3), 0.1);
+    approximate(moveSpeed(battle, 4), 0.04);
+    battle = advanceEffectsUntil(battle, 299);
+    battle = advanceSkill(battle, host);
+    assert.equal(isInvincible(battle, host), true);
+    assert.deepEqual(chooseAction(battle, host), []);
+    assert.equal(getUnit(battle, 1).vitality.health.hp, 10000);
+    battle = advanceSkill(advanceEffectsUntil(battle, 300), host);
+    assert.equal(isInvincible(battle, host), false);
+    assert.deepEqual(chooseAction(battle, host), ["mudrock/s3"]);
+    approximate(resolveAttack(battle, host.get(battle)), baseAttack * 2);
+    approximate(resolveDefense(battle, host.get(battle)), 662 * 1.5);
+    approximate(resolveAttackPeriod(host.get(battle)), 48 * 0.7);
+    for (const id of [1, 2, 3, 4]) approximate(moveSpeed(battle, id), 0.1);
+    for (const id of [1, 4]) {
+        const target = ref(getUnit(battle, id));
+        const applied = forHost(battle, target).find(effect => effect.definition === stun);
+        assert.equal(applied.resistable, true);
+        assert.equal(applied.expiration.remaining, 105);
+        assert.equal(canMove(battle, getUnit(battle, id)), false);
+    }
+    for (const id of [2, 3]) assert.equal(forHost(battle, ref(getUnit(battle, id))).some(effect => effect.definition === stun), false);
+    for (const condition of [stun, e2cFrozen, silence]) assert.notEqual(install(battle, host, condition, effectInitial).value, null);
+    battle = advanceBlocking(battle);
+    assert.equal(host.get(battle).blocker.relations.length, 1);
+    assert.equal(host.get(battle).skill.sp.value, 0);
+});
+
+test("S3 attacks the block-count limit with a blocked prefix and UID-ordered range fill, and restores ordinary attack on expiry", () => {
+    const fixture = setup({ skillIndex: 2 }, [
+        enemy(1, [1, 0]),
+        enemy(2, [1, 0]),
+        enemy(3, [1, 0], { targetable: { category: "DEFAULT", taunt: attribute(2, -2, 2), restrictions: [] } }),
+        enemy(4, [0, 2]),
+        enemy(8, [0.6, 0], { blockable: { volume: 1, restrictions: [] } }),
+    ]);
+    const host = ref(fixture.unit);
+    const originalRange = host.get(fixture.battle).range.tiles;
+    let battle = chargeS3(fixture.battle, host);
+    battle = activate(battle, skillRef(host.get(battle)), null).state;
+    battle = advanceEffectsUntil(battle, 300);
+    assert.deepEqual(chooseAction(battle, host), []);
+    battle = advanceSkill(battle, host);
+    assert.deepEqual(chooseAction(battle, host), ["mudrock/s3"]);
+    battle = advanceBlocking(battle);
+    assert.deepEqual(host.get(battle).range.tiles, originalRange);
+    const special = actionRef(host.get(battle).action.actions.get("mudrock/s3"));
+    const started = start(battle, special);
+    assert.notEqual(started.value, null);
+    assert.deepEqual(started.value.get(started.state).state.targets.map(target => target.id), [8, 1, 2]);
+    battle = started.state;
+    for (let tick = 300; tick <= 316; tick++) battle = advanceAction({ ...battle, tick }, started.value);
+    assert.equal(getUnit(battle, 8).vitality.health.hp, 10000);
+    battle = advanceAction({ ...battle, tick: 317 }, started.value);
+    for (const id of [1, 2, 8]) approximate(getUnit(battle, id).vitality.health.hp, 10000 - baseAttack * 2);
+    for (const id of [3, 4]) assert.equal(getUnit(battle, id).vitality.health.hp, 10000);
+    assert.deepEqual(host.get(battle).range.tiles, originalRange);
+    battle = advanceAction({ ...battle, tick: 899 }, started.value);
+    battle = advanceSkill(battle, host);
+    assert.notEqual(host.get(battle).skill.activation, null);
+    const late = start(battle, special);
+    assert.notEqual(late.value, null);
+    battle = advanceSkill({ ...late.state, tick: 900 }, host);
+    assert.equal(late.value.get(battle), undefined);
+    assert.equal(host.get(battle).skill.activation, null);
+    assert.deepEqual(chooseAction(battle, host), ["normal-attack"]);
+    approximate(resolveAttack(battle, host.get(battle)), baseAttack);
+    approximate(resolveDefense(battle, host.get(battle)), 662);
+    approximate(resolveAttackPeriod(host.get(battle)), 48);
+    assert.equal(host.get(battle).action.actions.get("normal-attack").cooldown.readyAtTick, 900);
+    battle = advanceSkill({ ...battle, tick: 901 }, host);
+    assert.equal(host.get(battle).skill.sp.value, 0);
+});
+
+test("S3 cancellation and retreat during shelter remove protection, blocking restrictions and every aura child without waking or stunning", () => {
+    const fixture = setup({ skillIndex: 2 }, [enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] } })]);
+    const host = ref(fixture.unit);
+    const pending = start(fixture.battle, actionRef(host.get(fixture.battle).action.actions.get("normal-attack")));
+    assert.notEqual(pending.value, null);
+    const ready = chargeS3(pending.state, host);
+    const activated = activate(ready, skillRef(host.get(ready)), null);
+    assert.equal(pending.value.get(activated.state), undefined);
+    approximate(moveSpeed(activated.state, 1), 0.04);
+    let battle = cancelSkill(activated.state, activated.value, "TEST");
+    assert.equal(host.get(battle).skill.activation, null);
+    assert.equal(isInvincible(battle, host), false);
+    assert.deepEqual(chooseAction(battle, host), ["normal-attack"]);
+    approximate(moveSpeed(battle, 1), 0.1);
+    assert.equal(forHost(battle, ref(getUnit(battle, 1))).some(effect => effect.definition === stun), false);
+    assert.notEqual(install(battle, host, silence, effectInitial).value, null);
+    battle = advanceBlocking(battle);
+    assert.equal(host.get(battle).blocker.relations.length, 1);
+    // The same original activation, ending because the source retreats.
+    const departed = remove(activated.state, host, { reason: "RETREAT" });
+    assert.equal(host.get(departed), undefined);
+    approximate(moveSpeed(departed, 1), 0.1);
+    assert.equal(forHost(departed, ref(getUnit(departed, 1))).some(effect => effect.definition.id.startsWith("mudrock/s3")), false);
 });
