@@ -4,24 +4,50 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { artsDamage } from "../module.js";
-import { createAttack } from "./action.js";
+import { createNormal } from "./normal.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1 } from "./sundial.js";
+import { createTalent } from "./talent.js";
+import { createS2 } from "./wolf-soul.js";
 
 export type Lappland = Operator & ActionCapability<Lappland> & SkillCapability<Lappland>;
 
-export function create(parameters: Parameters): Lappland["definition"] {
-    const { attributes, artsScale } = parameters;
-    const attack = createAttack(parameters);
+function combat(parameters: Parameters): Pick<Lappland["definition"], "action" | "skill"> {
+    const { attributes, skill } = parameters;
+    const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+    const talent = createTalent(parameters);
+    const normal = createNormal(parameters.rangedScale, talent);
 
+    switch (skill.type) {
+        case "S1":
+            return {
+                action: { ...period, definitions: [normal] },
+                skill: { definition: createS1(skill) },
+            };
+
+        case "S2": {
+            const wolves = createS2(skill, normal, talent);
+
+            return {
+                action: {
+                    ...period,
+                    definitions: [normal, wolves.attack],
+                    select: (battle, self) => ({
+                        state: battle,
+                        value: [self.skill.activation === null ? normal.id : wolves.attack.id],
+                    }),
+                },
+                skill: { definition: wolves.skill },
+            };
+        }
+    }
+}
+
+export function create(parameters: Parameters): Lappland["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
-        action: {
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [attack],
-        },
-        skill: { definition: createSkill(parameters.skill, attack) },
-        hooks: artsDamage(artsScale),
+        ...combat(parameters),
+        hooks: artsDamage(parameters.artsScale),
     } satisfies Lappland["definition"];
 }
 

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/guard/lord/lappland/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/lord/lappland/unit.js";
+import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { normalDamage } from "../../../../../dist/content/common/output.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
@@ -33,9 +34,9 @@ function setup(config = {}, rngState = 7) {
     };
 }
 
-function enemy(state, position, { blockable = false, layer = "GROUND" } = {}) {
+function enemy(state, position, { blockable = false, layer = "GROUND", hooks = Hooks.empty() } = {}) {
     return spawn(state, {
-        id: "enemy", hooks: Hooks.empty(),
+        id: "enemy", hooks,
         classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
         targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
         vitality: vitality(100000, { defense: attribute(100), resistance: attribute(20) }),
@@ -120,7 +121,10 @@ test("Lappland resolves all talent and module tiers and rejects unavailable sele
 test("Normal ranged physical attack grants SP once at release, silence only on impact and after source retreat", () => {
     const host = setup();
     const target = enemy(host.state, [4, 1], { layer: "AIR" });
-    let state = until(target.state, current => [...projectiles.all(current)].length === 1);
+    let state = step(target.state, []);
+    const execution = host.ref.get(state).action.actions.get("normal-attack").execution;
+    state = until(state, current => [...projectiles.all(current)].length === 1);
+    assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - execution.startedAtTick, 18);
     assert.equal(host.ref.get(state).skill.sp.value, 1);
     assert.equal(isSilenced(state, target.ref), false);
     assert.equal(hp(state, target.ref), 100000);
@@ -152,6 +156,7 @@ test("Normal melee prioritizes blocked target and does not apply ranged penalty"
 
 test("S1 activates automatically at attack SP threshold, increases attack indefinitely and dodges only physical damage", () => {
     const host = setup();
+    assert.deepEqual(host.ref.get(host.state).definition.action.definitions.map(action => action.id), ["normal-attack"]);
     const target = enemy(host.state, [4, 1]);
     let state = skill.modify(target.state, host.ref, host.parameters.skill.cost - 1, false).state;
     state = until(state, current => host.ref.get(current).skill.sp.value === host.parameters.skill.cost);
@@ -182,9 +187,12 @@ test("S2 uses two distinct targets, Arts and full ranged power; mode ends after 
     let state = step(fill(third.state, host.ref), []);
     const activation = host.ref.get(state).skill.activation;
     const expiresAt = activation.startedAtTick + host.parameters.skill.durationTicks;
+    const execution = host.ref.get(state).action.actions.get("lappland/wolf-soul").execution;
     state = until(state, current => [...projectiles.all(current)].length === 2);
+    assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - execution.startedAtTick, 17);
     const bolts = [...projectiles.all(state)];
-    assert.ok(bolts.every(bolt => bolt.definition.id === "projectile_whitew_s2"));
+    assert.ok(bolts.every(bolt => bolt.definition.id === "projectile_whitew_s2" && bolt.state.snapshot.way === "RANGED"));
+    assert.equal(new Set(bolts.map(bolt => bolt.state.target)).size, 2);
     state = step(state, []);
     for (const bolt of bolts) {
         const position = bolt.ref.get(state).position;
@@ -209,15 +217,26 @@ test("S2 uses two distinct targets, Arts and full ranged power; mode ends after 
     near(damage(state)[0].amount, host.parameters.attributes.attack * 0.8 - 100);
 });
 
-test("S2 chooses melee when a blocked target is selected, including its secondary target", () => {
+test("S2 Combat directly hits both the blocked primary and the unblocked ranged target with MELEE", () => {
+    const ways = [];
+    const hooks = Hooks.empty().set(targetFormula, {
+        id: "observe-way", priority: 0,
+        invoke(state, { request }, value) {
+            ways.push([request.target, request.applyWay]);
+            return { state, value };
+        },
+    });
     const host = setup({ skillIndex: 1 });
-    const air = enemy(host.state, [4, 1], { layer: "AIR" });
-    const blocked = enemy(air.state, [2.5, 1], { blockable: true });
-    let state = step(fill(block(blocked.state), host.ref), []);
-    const execution = host.ref.get(state).action.actions.get("normal-attack").execution;
+    const air = enemy(host.state, [4, 1], { layer: "AIR", hooks });
+    const blocked = enemy(air.state, [2.5, 1], { blockable: true, hooks });
+    let state = block(blocked.state);
+    assert.deepEqual(host.ref.get(state).blocker.relations.map(relation => relation.blocked), [blocked.ref]);
+    state = step(fill(state, host.ref), []);
+    const execution = host.ref.get(state).action.actions.get("lappland/wolf-soul").execution;
     state = hit(state);
     assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - execution.startedAtTick, 14);
     assert.equal([...projectiles.all(state)].length, 0);
+    assert.deepEqual(ways, [[blocked.ref, "MELEE"], [air.ref, "MELEE"]]);
     assert.deepEqual(damage(state).map(event => event.damageType), ["ARTS", "ARTS"]);
     near(100000 - hp(state, blocked.ref), host.parameters.attributes.attack * 2.2 * 0.8);
     near(100000 - hp(state, air.ref), host.parameters.attributes.attack * 2.2 * 0.8);
@@ -252,22 +271,38 @@ test("Mode switching cancels an unreleased normal swing but preserves released S
     const first = enemy(host.state, [4, 1]);
     const second = enemy(first.state, [3, 2]);
     let state = step(second.state, []);
-    const normal = host.ref.get(state).action.actions.get("normal-attack").execution;
-    assert.equal(normal.state.data.type, "PHYSICAL");
+    const before = host.ref.get(state).action.actions;
+    const normal = before.get("normal-attack").execution;
+    assert.equal(before.get("lappland/wolf-soul").execution, null);
     state = step(fill(state, host.ref), []);
-    assert.notEqual(host.ref.get(state).action.actions.get("normal-attack").execution.ref, normal.ref);
+    const after = host.ref.get(state).action.actions;
+    const wolves = after.get("lappland/wolf-soul").execution;
+    assert.ok(wolves);
+    assert.equal(after.get("normal-attack").execution, null);
     assert.equal(normal.ref.get(state), undefined);
     state = until(state, current => [...projectiles.all(current)].length === 2);
     assert.ok([...projectiles.all(state)].every(projectile => projectile.state.snapshot.type === "ARTS"));
     const activation = skill.ref(host.ref.get(state).skill.activation);
     state = skill.finish(state, activation);
+    assert.equal(wolves.ref.get(state), undefined);
+    assert.equal(host.ref.get(state).action.actions.get("normal-attack").cooldown.readyAtTick, state.tick);
     assert.equal([...projectiles.all(state)].length, 2);
     near(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack);
+    state = step(state, []);
+    assert.ok(host.ref.get(state).action.actions.get("normal-attack").execution);
+    assert.equal(host.ref.get(state).action.actions.get("lappland/wolf-soul").execution, null);
     state = until(state, current => hp(current, first.ref) < 100000);
     assert.deepEqual(damage(state).map(event => event.damageType), ["ARTS", "ARTS"]);
     near(damage(state)[0].amount, host.parameters.attributes.attack * 0.1 * 0.8);
     // Damage classification belongs to the released attack; live power follows the Lord impact contract.
     near(damage(state)[1].amount, host.parameters.attributes.attack * 0.8);
+
+    const inactive = host.ref.get(state).action.actions.get("lappland/wolf-soul");
+    assert.ok(inactive.cooldown.readyAtTick > state.tick);
+    state = step(fill(state, host.ref), []);
+    const reactivated = host.ref.get(state).action.actions;
+    assert.ok(reactivated.get("lappland/wolf-soul").execution);
+    assert.equal(reactivated.get("normal-attack").execution, null);
 });
 
 test("Repeated hits preserve silence until the latest hit's deadline", () => {
