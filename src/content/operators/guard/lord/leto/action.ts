@@ -14,11 +14,14 @@ const ranged: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 39,
-    releaseTicks: 10,
+    triggers: [{ type: "RELEASE", offsetTicks: 10 }],
     minScale: 0.1,
     maxScale: null,
 };
-const meleeOrSkill: AttackSpeedTiming = { ...ranged, releaseTicks: 14 };
+const meleeOrSkill: AttackSpeedTiming = {
+    ...ranged,
+    triggers: [{ type: "RELEASE", offsetTicks: 14 }],
+};
 
 interface Swing {
     readonly way: "MELEE" | "RANGED";

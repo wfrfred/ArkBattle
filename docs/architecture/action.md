@@ -88,11 +88,13 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 单位自身持续的格状攻击范围由 [Range Capability](capability.md#range) 保存，具体程序可以在模式切换时写入，并在普通选择中读取；单次行动的特殊选取或作用范围仍由内容单独提供。当前范围并非所有 Action 范围的并集，不随执行占位、攻击许可或技能槽位自动生灭，Action 不拥有该单位事实。
 
-时序程序归 Content，只消费静态业务参数，不把 Animator、Spine 或渲染状态引入 Core。FIXED 使用明确的前摇与恢复 Tick；ATTACK_SPEED 使用起手段、主段长度、主段内释放位置与缩放范围，作者帧换算归 [timing.ts](../../src/content/common/actions/timing.ts)。
+时序程序归 Content，只消费静态业务参数，不把 Animator、Spine 或渲染状态引入 Core。FIXED 使用明确的前摇与恢复 Tick；ATTACK_SPEED 使用起手段、主段长度、主段内 Trigger 序列与缩放范围，作者帧换算归 [timing.ts](../../src/content/common/actions/timing.ts)。
 
-设宿主有效普通攻击周期为 T、起手段长为 B、主段长为 L，缩放量为 `a = clamp(T / (B + L), minScale, maxScale)`，无上限时只限制下限。T独立读取宿主属性，不以本 Action 的 FIXED 冷却代替。开始时缓存动作预算 `(B + L) × a`；起手段的等待进入后固定，进入后续主段时可以用最新周期重新求释放时间。已经进入的等待与释放截止时间不随后来的改速重新缩放，冷却仍按自身契约更新。
+设宿主有效普通攻击周期为 T、起手段长为 B、主段长为 L，缩放量为 `a = clamp(T / (B + L), minScale, maxScale)`，无上限时只限制下限。T 独立读取宿主属性，不以本 Action 的 FIXED 冷却代替。开始时缓存动作预算 `(B + L) × a`；起手段的等待进入后固定，进入主段时用最新周期一次计算整个 Schedule。已经生成的排期与截止时间不随后来的改速重新缩放，冷却仍按自身契约更新。
 
-事件等待最晚在 `startedAtTick + max(1, RoundToEven(cachedDuration))` 超时释放，后继主段改速不延后该缓存期限。释放后等待缓存预算扣除已用时间的余量，不再加一个完整恢复段或攻击周期。
+各触发点最晚在 `startedAtTick + max(1, RoundToEven(budgetTicks))` 到期，主段改速不延后缓存期限。最后一个触发点到期时一次确定恢复结束时间，等待缓存预算扣除已用时间的余量，不再加一个完整恢复段或攻击周期。
+
+Trigger 是主段内有序的 RELEASE 或 OUTPUT 触发点。序列非空且首先 RELEASE；其后或者全部 RELEASE（多次完整攻击），或者全部 OUTPUT（一次攻击的多次输出）。普通单段为单个 RELEASE；FIXED 也编译成单点 Schedule。排期保留连续 Tick 及作者顺序，同 Tick 到期的各点按序全部处理，最后判断执行完成。每段先推进 nextTrigger，再执行相应程序，段间重读同一执行及宿主。取消或离场停止后续段。
 
 分段固定等待和事件等待超时均按取偶舍入、最少一个 Tick，依据原生等待器；初次 yield 已计入等待，不再额外增加一个 Tick。本项目在 30 Hz 推进中，于首个达到标称事件时间或量化期限的整数 Tick 处理，不复刻官方动画事件与协程的帧内调度，也不称为实测官方释放帧，依据见[计时调查](../research/cases/07-action-timing-and-animation.md)。
 
@@ -104,9 +106,11 @@ beforeRelease 返回继续或中断及恢复时长；released 表示已到达成
 
 攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按其实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。共享 `common/output.ts` 的 normalAttack 处理一笔已绑定目标的普通直接攻击，逐目标调用时每笔读取最新 ATK；normalDamage 接收已确定的威力、来源、归属、途径和伤害类型，构造标准普通伤害并返回完整结算结果。具体输出可以绕过此工厂声明其他性质或采样政策。
 
+output 接收当前从零开始的段序。RELEASE 每次完整执行释放许可、onRelease、释放事件与通知、output、afterOutput；OUTPUT 仅调用 output，不重复释放通知、ACTION 回复或 afterOutput。
+
 afterOutput 只在对应执行仍 ACTIVE 时进入，不是无条件清理回调；它自身也可取消执行或结束技能。回调后重新读取同一身份，避免重复完成。已经发生的输出、耗弹与后继责任由具体内容的消费时序决定。
 
-[弹药行动组合器](../../src/content/common/actions/ammo.ts)在启动时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，正常 afterOutput 清除后检查，若本轮先结束则由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
+[弹药行动组合器](../../src/content/common/actions/ammo.ts)仅接收单释放点 SingleTiming，在启动时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，正常 afterOutput 清除后检查，若本轮先结束则由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
 
 Locomotion 的移动许可独立判断当前状态；敌人可登记 casting 限制。Action 字段发布不自动维护 Blocking，改变阻挡资格的内容须显式复核关系。
 

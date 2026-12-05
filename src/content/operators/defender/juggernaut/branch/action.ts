@@ -31,7 +31,7 @@ const attackTiming = (durationTicks: number, releaseTicks: number): timing.Attac
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks,
-    releaseTicks,
+    triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],
     minScale: 0.1,
     maxScale: 1,
 });

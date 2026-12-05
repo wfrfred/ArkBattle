@@ -6,7 +6,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
+import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Gravel } from "./unit.js";
@@ -15,14 +15,13 @@ const attackTiming: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 29,
-    releaseTicks: 12,
+    triggers: [
+        { type: "RELEASE", offsetTicks: 12 },
+        { type: "RELEASE", offsetTicks: 18 },
+    ],
     minScale: 0.1,
     maxScale: 1.1,
 };
-
-interface Hits {
-    readonly firstHit: boolean;
-}
 
 function hit(
     battle: BattleState,
@@ -73,14 +72,13 @@ function hit(
 }
 
 export function create() {
-    return createWithState<object, Hits, Gravel>({
+    return createAttack<Gravel>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: attackTiming,
         onStart: faceTarget,
-        initialize: (battle) => ({ state: battle, value: {} }),
         select(battle, host) {
             const unit = host.get(battle);
 
@@ -92,26 +90,7 @@ export function create() {
                         : selectNormalMeleeTargets(battle, unit, unit.range.tiles, 1),
             };
         },
-        prepare: (battle) => ({ state: battle, value: { firstHit: true } }),
-        output: (battle, host, self) =>
-            hit(battle, host, self.state.targets[0], self.state.data.firstHit),
-        afterOutput(battle, _host, self) {
-            if (!self.state.data.firstHit) {
-                return battle;
-            }
-
-            // The second hit is the second OnAttack event of the same animation.
-            const timing = self.state.timing;
-
-            return actions.setExecutionState(battle, actions.ref(self), {
-                ...self.state,
-                released: false,
-                timing: {
-                    ...timing,
-                    releaseAtTick: self.startedAtTick + (timing.durationTicks * 18) / 29,
-                },
-                data: { firstHit: false },
-            });
-        },
+        output: (battle, host, self, _action, segmentIndex) =>
+            hit(battle, host, self.state.targets[0], segmentIndex === 0),
     });
 }

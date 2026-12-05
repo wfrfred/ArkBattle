@@ -23,7 +23,7 @@ export function normal(parameters: Parameters) {
             type: "ATTACK_SPEED",
             beginTicks: 0,
             durationTicks: 70,
-            releaseTicks: 25,
+            triggers: [{ type: "RELEASE", offsetTicks: 25 }],
             minScale: 0.1,
             maxScale: 1,
         },
@@ -66,7 +66,7 @@ export function focused(
                 type: "ATTACK_SPEED",
                 beginTicks: 0,
                 durationTicks: focus ? 30 : 70,
-                releaseTicks: focus ? 19 : 25,
+                triggers: [{ type: "RELEASE", offsetTicks: focus ? 19 : 25 }],
                 minScale: 0.1,
                 maxScale: 1,
             };

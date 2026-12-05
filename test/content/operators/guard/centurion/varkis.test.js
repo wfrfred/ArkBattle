@@ -15,7 +15,8 @@ import { isBarrier } from "../../../../../dist/core/effects/protection.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { setSpeedRange } from "../../../../../dist/core/unit/capability/action/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -139,6 +140,22 @@ test("Varkis S1 binds its own hatred-priority targets before attack-start, unlik
     ]);
     assert.deepEqual(releaseTicks, [14, 15, 16]);
     assert.equal(first.ref.get(state).vitality.health.hp, 10000);
+});
+
+test("Varkis drains every due S1 release in one high-speed tick against the bound targets", () => {
+    const host = setup();
+    const first = enemy(host.state, [3, 1]);
+    const second = enemy(first.state, [3.1, 1]);
+    let state = update(second.state, host.ref, setSpeedRange({ min: 600, max: 600 }));
+    state = skill.modify(state, host.ref, 4, false).state;
+    state = step(state, []);
+    for (let i = 0; i < 5 && !state.events.some(e => e.type === "DAMAGE"); i++) state = step(state, []);
+    const events = state.events.filter(e => e.type === "ACTION_RELEASED" || e.type === "DAMAGE");
+    assert.deepEqual(events.map(e => e.type === "DAMAGE" ? e.targetUnitId : e.type),
+        Array(3).fill(["ACTION_RELEASED", first.ref.id, second.ref.id]).flat());
+    assert.ok(events.every(e => e.tick === events[0].tick));
+    assert.notEqual(host.ref.get(state).skill.activation, null);
+    assert.equal(host.ref.get(state).skill.sp.value, 0);
 });
 
 test("Varkis's interrupted three-hit S1 stops pending hits and releases the activation", () => {

@@ -50,7 +50,7 @@ const timing = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 48,
-    releaseTicks: 19,
+    triggers: [{ type: "RELEASE", offsetTicks: 19 }],
     minScale: 0.1,
     maxScale: 1,
 } satisfies AttackSpeedTiming;
@@ -192,7 +192,7 @@ export function createS3(): Attack<object, object, AttackHost> {
             type: "ATTACK_SPEED",
             beginTicks: 0,
             durationTicks: 34,
-            releaseTicks: 17,
+            triggers: [{ type: "RELEASE", offsetTicks: 17 }],
             minScale: 0.1,
             maxScale: null,
         },

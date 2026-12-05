@@ -203,11 +203,15 @@ export function create(parameters: Parameters) {
         type: "ATTACK_SPEED",
         beginTicks: 0,
         durationTicks: 45,
-        releaseTicks: 17,
+        triggers: [{ type: "RELEASE", offsetTicks: 17 }],
         minScale: 0.1,
         maxScale: 1,
     } as const;
-    const activeTiming = { ...timing, durationTicks: 34, releaseTicks: 15 };
+    const activeTiming = {
+        ...timing,
+        durationTicks: 34,
+        triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+    } as const;
 
     return createWithState<Drone, object, Click>({
         id: "normal-attack",

@@ -18,7 +18,12 @@ export function create(parameters: Parameters): Bison["definition"] {
         ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [normalAttack({ durationTicks: 35, releaseTicks: 16 })],
+            definitions: [
+                normalAttack({
+                    durationTicks: 35,
+                    triggers: [{ type: "RELEASE", offsetTicks: 16 }],
+                }),
+            ],
         },
         skill: { definition: createSkill(parameters.skill) },
         hooks: talent(parameters.talent).merge(

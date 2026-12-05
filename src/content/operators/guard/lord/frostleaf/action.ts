@@ -33,16 +33,20 @@ const ranged: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 40,
-    releaseTicks: 16,
+    triggers: [{ type: "RELEASE", offsetTicks: 16 }],
     minScale: 0.1,
     maxScale: 1,
 };
-const melee: AttackSpeedTiming = { ...ranged, durationTicks: 35, releaseTicks: 15 };
+const melee: AttackSpeedTiming = {
+    ...ranged,
+    durationTicks: 35,
+    triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+};
 const s1Timing: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 40,
-    releaseTicks: 16,
+    triggers: [{ type: "RELEASE", offsetTicks: 16 }],
     minScale: 0.1,
     maxScale: 1,
 };

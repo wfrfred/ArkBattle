@@ -20,7 +20,7 @@ const timing: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 46,
-    releaseTicks: 13,
+    triggers: [{ type: "RELEASE", offsetTicks: 13 }],
     minScale: 0.1,
     maxScale: 1,
 };

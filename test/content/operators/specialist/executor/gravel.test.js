@@ -131,7 +131,25 @@ test("Gravel's two timed hits halve calculated damage individually and only the 
     near(hits[0].amount, (config.attributes.attack - 100) * 0.5);
     near(hits[1].amount, hits[0].amount);
     assert.equal(enemy.ref.get(state).skill.sp.value, 1);
+    assert.deepEqual(state.events.filter(event => event.type === "ACTION_RELEASED").map(event => event.tick), hits.map(hit => hit.tick));
     assert.equal(actions.hasExecution(state, host, "normal-attack"), true);
+});
+
+test("Gravel drains both due releases in the same tick, preserving each damage and first HIT SP", () => {
+    const { state: initial, host, config } = setup();
+    const enemy = enemyWithHitSp(initial);
+    let state = units.update(enemy.state, host, actions.setIntervalRange({ min: 1, max: 1 }));
+    state = advanceActions(state);
+    for (let tick = 1; tick <= 2; tick++) state = advanceActions({ ...state, tick });
+    const events = state.events.filter(event => event.type === "ACTION_RELEASED" || event.type === "DAMAGE");
+    assert.deepEqual(events.map(event => [event.type, event.tick]), [
+        ["ACTION_RELEASED", 2], ["DAMAGE", 2],
+        ["ACTION_RELEASED", 2], ["DAMAGE", 2],
+    ]);
+    for (const hit of events.filter(event => event.type === "DAMAGE")) {
+        near(hit.amount, (config.attributes.attack - 100) * 0.5);
+    }
+    assert.equal(enemy.ref.get(state).skill.sp.value, 1);
 });
 
 test("Gravel's second hit is cancelled if disarm intervenes between the two release events", () => {
@@ -143,6 +161,8 @@ test("Gravel's second hit is cancelled if disarm intervenes between the two rele
     state = effects.install(state, host, disarm, effectInitial).state;
     for (let tick = 14; tick <= 22; tick++) state = advanceActions({ ...state, tick });
     assert.equal(state.events.filter(event => event.type === "DAMAGE").length, 1);
+    assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, 1);
+    assert.equal(enemy.ref.get(state).skill.sp.value, 1);
 });
 
 function ally(state, id, cost, category = "DEFAULT") {

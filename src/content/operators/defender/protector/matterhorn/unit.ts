@@ -12,7 +12,10 @@ export type Matterhorn = Operator & ActionCapability<Matterhorn> & SkillCapabili
 
 export function create(parameters: Parameters) {
     const { attributes, resistanceBonus } = parameters;
-    const normal = normalAttack({ durationTicks: 40, releaseTicks: 15 });
+    const normal = normalAttack({
+        durationTicks: 40,
+        triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+    });
 
     return {
         ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fromFrames, schedule, validateTriggers } from "../../../dist/content/common/actions/timing.js";
+import { advance, enterRecovery, fromFrames, sample, schedule, validateTriggers } from "../../../dist/content/common/actions/timing.js";
 
 const timing = JSON.parse(readFileSync(
     new URL("../../fixtures/arknights/action_timing.json", import.meta.url),
@@ -14,7 +14,7 @@ test("authored attack timing preserves the beginning segment, unlimited scaling 
         type: "ATTACK_SPEED",
         beginTicks: 15,
         durationTicks: 30,
-        releaseTicks: 14,
+        triggers: [{ type: "RELEASE", offsetTicks: 14 }],
         minScale: 0,
         maxScale: null,
     });
@@ -22,7 +22,7 @@ test("authored attack timing preserves the beginning segment, unlimited scaling 
         type: "ATTACK_SPEED",
         beginTicks: 7.5,
         durationTicks: 15,
-        releaseTicks: 7,
+        triggers: [{ type: "RELEASE", offsetTicks: 7 }],
         minScale: 0,
         maxScale: null,
     });
@@ -93,4 +93,23 @@ test("the deadline caps every scheduled trigger without dropping simultaneous tr
         { type: "OUTPUT", atTick: 10 },
         { type: "OUTPUT", atTick: 10 },
     ]);
+});
+
+test("all main-segment triggers resample together and the final trigger enters recovery once", () => {
+    const definition = {
+        type: "ATTACK_SPEED", beginTicks: 10, durationTicks: 20,
+        triggers: [release(2), output(10), output(18)], minScale: 0, maxScale: null,
+    };
+    const initial = sample(definition, 30, 0);
+    assert.equal(initial.beginUntilTick, 10);
+    assert.equal(initial.schedule, null);
+    assert.equal(initial.budgetTicks, 30);
+    const fast = advance(initial, 15, 0, 10);
+    assert.deepEqual(fast.schedule.map(point => point.atTick), [11, 15, 19]);
+    assert.equal(advance(fast, 150, 0, 15), fast);
+    assert.equal(fast.finishAtTick, null);
+    assert.equal(enterRecovery(fast, 0, 19).finishAtTick, 30);
+    const slow = advance(initial, 150, 0, 10);
+    assert.deepEqual(slow.schedule.map(point => point.atTick), [20, 30, 30]);
+    assert.equal(enterRecovery(slow, 0, 30).finishAtTick, 31);
 });

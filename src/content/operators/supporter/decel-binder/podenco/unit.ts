@@ -18,7 +18,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
             type: "ATTACK_SPEED",
             beginTicks: 0,
             durationTicks: 30,
-            releaseTicks: 12,
+            triggers: [{ type: "RELEASE", offsetTicks: 12 }],
             minScale: 0.1,
             maxScale: 1,
         },

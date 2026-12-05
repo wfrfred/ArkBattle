@@ -202,7 +202,7 @@ test("enhanced preparation reads the persistent attack state after activation no
     }));
     state = step(state, []);
     assert.equal(startTarget(state), 2);
-    assert.equal(current(state, host).execution.state.timing.releaseAtTick, 3);
+    assert.equal(current(state, host).execution.state.timing.schedule[0].atTick, 3);
     state = step(step(state, []), []);
     assert.equal(get(state, 2).vitality.health.hp, 100);
     state = step(state, []);

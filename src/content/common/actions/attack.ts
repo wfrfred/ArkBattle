@@ -28,6 +28,10 @@ import { attackStarted } from "./event.js";
 import type { ApplyWay } from "../../../core/battle/resource/damage.js";
 import { hasFacing, fromVector, turn } from "../../../core/unit/capability/facing/index.js";
 
+export type OutputCallback<P extends object, E extends object, H extends object> = (
+    ...args: [...Parameters<ExecutionCallback<P, E, H>>, segmentIndex: number]
+) => BattleState;
+
 export interface Definition<
     P extends object = object,
     E extends object = object,
@@ -42,7 +46,7 @@ export interface Definition<
         battle: BattleState,
         source: Ref<Unit & ActionCapability & H>,
     ) => Result<readonly Ref<Unit>[]>;
-    readonly output: ExecutionCallback<P, State<E>, H>;
+    readonly output: OutputCallback<P, State<E>, H>;
     readonly onStart?: ExecutionCallback<P, State<E>, H>;
     readonly onRelease?: ExecutionCallback<P, State<E>, H>;
     readonly afterOutput?: ExecutionCallback<P, State<E>, H>;
@@ -74,7 +78,7 @@ export type PreparedDefinition<P extends object, E extends object, H extends obj
 
 export interface TimedState<S extends object = object> {
     readonly timing: TimingSample;
-    readonly released: boolean;
+    readonly nextTrigger: number;
     readonly previousReadyAtTick: number;
     readonly cooldownAdjusted: boolean;
     readonly data: S;
@@ -91,7 +95,7 @@ type TimedDefinition<P extends object, S extends TimedState, H extends object> =
     readonly onEnd?: ActionDefinition<P, S, H>["onEnd"];
     readonly onStart?: ExecutionCallback<P, S, H>;
     readonly onRelease?: ExecutionCallback<P, S, H>;
-    readonly output: ExecutionCallback<P, S, H>;
+    readonly output: OutputCallback<P, S, H>;
     readonly afterOutput?: ExecutionCallback<P, S, H>;
 };
 
@@ -299,7 +303,7 @@ function initialTimingState<E extends object>(
 ): TimedState<E> {
     return {
         timing: timing.sample(input, resolveAttackPeriod(unit), battle.tick),
-        released: false,
+        nextTrigger: 0,
         previousReadyAtTick: action.cooldown.readyAtTick,
         cooldownAdjusted: false,
         data,
@@ -328,6 +332,7 @@ function release<P extends object, S extends TimedState, H extends object>(
     identity: Ref<Execution<S>>,
     action: Ref<actions.Action<P, S>>,
     definition: TimedDefinition<P, S, H>,
+    segmentIndex: number,
 ): BattleState {
     const permission = dispatchBeforeRelease(battle, identity);
     battle = permission.state;
@@ -378,7 +383,7 @@ function release<P extends object, S extends TimedState, H extends object>(
         return actions.cancel(battle, identity, "SOURCE_ABSENT");
     }
 
-    battle = definition.output(battle, host, output, action);
+    battle = definition.output(battle, host, output, action, segmentIndex);
 
     const completed = identity.get(battle);
     if (completed?.lifecycle !== "ACTIVE") {
@@ -435,7 +440,7 @@ function createTimedAttack<P extends object, S extends TimedState, H extends obj
             }
 
             const beginUntilTick = self.state.timing.beginUntilTick;
-            if (!self.state.released && beginUntilTick !== null && battle.tick >= beginUntilTick) {
+            if (beginUntilTick !== null && battle.tick >= beginUntilTick) {
                 const unit = host.get(battle);
                 if (unit === undefined) {
                     return battle;
@@ -452,30 +457,56 @@ function createTimedAttack<P extends object, S extends TimedState, H extends obj
                         ...self.state,
                         timing: progressed,
                     });
-                    self = identity.get(battle)!;
                 }
             }
 
-            const releaseAtTick = self.state.timing.releaseAtTick;
-            if (!self.state.released && releaseAtTick !== null && battle.tick >= releaseAtTick) {
+            for (;;) {
+                const current = identity.get(battle);
+                if (current?.lifecycle !== "ACTIVE") {
+                    return battle;
+                }
+                if (!isSourceActive(battle, host)) {
+                    return actions.cancel(battle, identity, "SOURCE_ABSENT");
+                }
+
+                const { timing: sample, nextTrigger } = current.state;
+                const schedule = sample.schedule;
+                if (schedule === null) {
+                    return battle;
+                }
+
+                const trigger = schedule[nextTrigger];
+                if (trigger === undefined) {
+                    const { finishAtTick } = sample;
+
+                    return finishAtTick !== null && battle.tick >= finishAtTick
+                        ? actions.finish(battle, identity)
+                        : battle;
+                }
+                if (battle.tick < trigger.atTick) {
+                    return battle;
+                }
+
                 battle = actions.setExecutionState(battle, identity, {
-                    ...self.state,
-                    released: true,
-                    timing: timing.release(self.state.timing, self.startedAtTick, battle.tick),
+                    ...current.state,
+                    nextTrigger: nextTrigger + 1,
+                    timing:
+                        nextTrigger + 1 === schedule.length
+                            ? timing.enterRecovery(sample, current.startedAtTick, battle.tick)
+                            : sample,
                 });
-                battle = release(battle, host, identity, action, definition);
+
+                battle =
+                    trigger.type === "RELEASE"
+                        ? release(battle, host, identity, action, definition, nextTrigger)
+                        : definition.output(
+                              battle,
+                              host,
+                              identity.get(battle)!,
+                              action,
+                              nextTrigger,
+                          );
             }
-
-            const current = identity.get(battle);
-            if (current?.lifecycle !== "ACTIVE") {
-                return battle;
-            }
-
-            const { finishAtTick } = current.state.timing;
-
-            return finishAtTick !== null && battle.tick >= finishAtTick
-                ? actions.finish(battle, identity)
-                : battle;
         },
         ...(definition.onEnd === undefined ? {} : { onEnd: definition.onEnd }),
     };

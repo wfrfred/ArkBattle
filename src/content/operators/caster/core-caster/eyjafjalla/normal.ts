@@ -18,7 +18,7 @@ export const normalTiming: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 36,
-    releaseTicks: 20,
+    triggers: [{ type: "RELEASE", offsetTicks: 20 }],
     minScale: 0.1,
     maxScale: 1,
 };

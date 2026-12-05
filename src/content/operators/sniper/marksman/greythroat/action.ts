@@ -8,8 +8,8 @@ import {
     faceTarget,
     type Attack,
     type PreparedDefinition,
-    type State as AttackState,
 } from "../../../../common/actions/attack.js";
+import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { allows } from "../../../../../core/restriction.js";
 import { normalDamage } from "../../../../common/output.js";
@@ -24,19 +24,32 @@ interface Session {
 }
 
 interface Volley {
-    readonly offsets: readonly number[];
-    readonly next: number;
     readonly scale: number;
 }
 
-const timing = {
+const normalTiming: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 5,
     durationTicks: 30,
-    releaseTicks: 2,
+    triggers: [{ type: "RELEASE", offsetTicks: 2 }],
     minScale: 0.1,
     maxScale: 1,
-} as const;
+};
+const s1Timing: AttackSpeedTiming = {
+    ...normalTiming,
+    triggers: [
+        { type: "RELEASE", offsetTicks: 2 },
+        { type: "OUTPUT", offsetTicks: 8 },
+    ],
+};
+const s2Timing: AttackSpeedTiming = {
+    ...normalTiming,
+    triggers: [
+        { type: "RELEASE", offsetTicks: 2 },
+        { type: "OUTPUT", offsetTicks: 7 },
+        { type: "OUTPUT", offsetTicks: 12 },
+    ],
+};
 const slot = {
     id: "normal-attack",
     tags: [ATTACK_BEHAVIOR],
@@ -70,7 +83,7 @@ function prepare(
     battle: BattleState,
     unit: Greythroat,
     session: Session,
-    offsets: readonly number[],
+    timing: AttackSpeedTiming,
     scale: number,
 ) {
     return {
@@ -78,7 +91,7 @@ function prepare(
         value: {
             targets: targets(battle, unit),
             timing: session.inSession ? { ...timing, beginTicks: 0 } : timing,
-            data: { offsets, next: 0, scale },
+            data: { scale },
         },
     };
 }
@@ -114,90 +127,36 @@ export function createS1(s: Extract<Parameters["skill"], { type: "S1" }>) {
         skill: s,
         normal: {
             ...shared,
-            prepare: (battle, host, self) => prepare(battle, host.get(battle)!, self.state, [], 1),
+            prepare: (battle, host, self) =>
+                prepare(battle, host.get(battle)!, self.state, normalTiming, 1),
         },
         enhanced: {
             ...shared,
             hasTarget,
             prepare: (battle, host, self) =>
-                prepare(battle, host.get(battle)!, self.state, [6], s.scale),
+                prepare(battle, host.get(battle)!, self.state, s1Timing, s.scale),
         },
     });
 
-    return { action: configure(withVolleyTicks(result.action)), skill: result.skill };
+    return { action: configure(result.action), skill: result.skill };
 }
 
 export function createS2() {
-    return withVolleyTicks(
-        createPrepared<Session, Volley, Greythroat>({
-            ...slot,
-            ...callbacks<Volley>(),
-            prepare(battle, host, self) {
-                const unit = host.get(battle)!;
+    return createPrepared<Session, Volley, Greythroat>({
+        ...slot,
+        ...callbacks<Volley>(),
+        prepare(battle, host, self) {
+            const unit = host.get(battle)!;
 
-                return prepare(
-                    battle,
-                    unit,
-                    self.state,
-                    unit.skill.activation === null ? [] : [5, 10],
-                    1,
-                );
-            },
-        }),
-    );
-}
-
-function withVolleyTicks<E extends Volley>(
-    attack: Attack<Session, E, Greythroat>,
-): Attack<Session, E, Greythroat> {
-    return {
-        ...attack,
-        onTick(battle, host, self, action) {
-            battle = attack.onTick(battle, host, self, action);
-            const reference = ref(self);
-
-            // The remaining animation release events belong to the same attack,
-            // so ACTION SP is recovered only once via the first release hook.
-            for (;;) {
-                const current = reference.get(battle);
-                const source = host.get(battle);
-                if (
-                    current?.lifecycle !== "ACTIVE" ||
-                    source?.lifecycle !== "ACTIVE" ||
-                    !current.state.released
-                ) {
-                    return battle;
-                }
-
-                const { offsets, next, scale } = current.state.data;
-                const offset = offsets[next];
-                const at = current.state.timing.releaseAtTick;
-                if (
-                    offset === undefined ||
-                    at === null ||
-                    battle.tick <
-                        at +
-                            (offset * current.state.timing.durationTicks) /
-                                (current.state.timing.definition.type === "ATTACK_SPEED"
-                                    ? current.state.timing.definition.beginTicks +
-                                      current.state.timing.definition.durationTicks
-                                    : 30)
-                ) {
-                    return battle;
-                }
-
-                const progress: AttackState<E> = {
-                    ...current.state,
-                    data: { ...current.state.data, next: next + 1 },
-                };
-                battle = actions.setExecutionState(battle, reference, progress);
-                battle = launch(battle, host, current.state.targets[0], {
-                    power: offense.resolveAttack(battle, source),
-                    scale,
-                });
-            }
+            return prepare(
+                battle,
+                unit,
+                self.state,
+                unit.skill.activation === null ? normalTiming : s2Timing,
+                1,
+            );
         },
-    };
+    });
 }
 
 export function reset(

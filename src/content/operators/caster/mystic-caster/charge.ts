@@ -18,7 +18,7 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
     id: string,
     maxEnergy: number,
     hasTarget: (battle: BattleState, host: H) => boolean,
-    chargeTiming: (host: H) => timing.Timing,
+    chargeTiming: (host: H) => timing.SingleTiming,
 ): actions.Definition<Charge, Charging, H> {
     return {
         id,
@@ -47,12 +47,26 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
         onTick(battle, host, self, action) {
             const execution = ref(self);
             let sample = self.state.timing;
+            if (sample.beginUntilTick !== null && battle.tick >= sample.beginUntilTick) {
+                const unit = host.get(battle)!;
+                sample = timing.advance(
+                    sample,
+                    actions.resolveAttackPeriod(unit),
+                    self.startedAtTick,
+                    battle.tick,
+                );
+                battle = actions.setExecutionState(battle, execution, {
+                    ...self.state,
+                    timing: sample,
+                });
+            }
+
             if (
                 !self.state.released &&
-                sample.releaseAtTick !== null &&
-                battle.tick >= sample.releaseAtTick
+                sample.schedule !== null &&
+                battle.tick >= sample.schedule[0].atTick
             ) {
-                sample = timing.release(sample, self.startedAtTick, battle.tick);
+                sample = timing.enterRecovery(sample, self.startedAtTick, battle.tick);
                 battle = actions.setExecutionState(battle, execution, {
                     released: true,
                     timing: sample,

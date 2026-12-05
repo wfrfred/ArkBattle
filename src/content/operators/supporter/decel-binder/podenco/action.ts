@@ -37,7 +37,7 @@ export function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
         type: "ATTACK_SPEED",
         beginTicks: 0,
         durationTicks: 33,
-        releaseTicks: 21,
+        triggers: [{ type: "RELEASE", offsetTicks: 21 }],
         minScale: 0.1,
         maxScale: 1,
     };
@@ -84,7 +84,7 @@ export function createHeal() {
             type: "ATTACK_SPEED",
             beginTicks: 0,
             durationTicks: 33,
-            releaseTicks: 21,
+            triggers: [{ type: "RELEASE", offsetTicks: 21 }],
             minScale: 0.1,
             maxScale: 1,
         },

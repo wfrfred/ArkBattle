@@ -22,7 +22,7 @@ export function create(parameters: Parameters): Specter["definition"] {
                     type: "ATTACK_SPEED",
                     beginTicks: 0,
                     durationTicks: 30,
-                    releaseTicks: 13,
+                    triggers: [{ type: "RELEASE", offsetTicks: 13 }],
                     minScale: 0.1,
                     maxScale: 2,
                 }),

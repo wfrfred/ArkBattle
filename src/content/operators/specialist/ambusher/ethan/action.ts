@@ -78,7 +78,7 @@ export function create(parameters: Parameters) {
         timing: {
             type: "ATTACK_SPEED",
             beginTicks: 0,
-            releaseTicks: 19,
+            triggers: [{ type: "RELEASE", offsetTicks: 19 }],
             durationTicks: 105,
             minScale: 0,
             maxScale: 1,

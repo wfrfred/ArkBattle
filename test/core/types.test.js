@@ -35,10 +35,23 @@ import type { Spawn } from ${module("battle/schedule/index")};
 import { hasTargetable } from ${module("unit/capability/targetable/capability")};
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import { createWithState as attack, type StatefulDefinition } from ${module("../content/common/actions/attack")};
+import type { Triggers, SingleTiming } from ${module("../content/common/actions/timing")};
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
 import type { TilePosition } from ${module("geometry/coordinate")};
+
+const release = { type: 'RELEASE', offsetTicks: 0 } as const;
+const output = { type: 'OUTPUT', offsetTicks: 1 } as const;
+const single: Triggers = [release];
+const repeated: Triggers = [release, release];
+const volley: Triggers = [release, output, output];
+// @ts-expect-error the first trigger must release.
+const noRelease: Triggers = [output];
+// @ts-expect-error repeated releases and subsequent outputs are distinct policies.
+const mixed: Triggers = [release, release, output];
+// @ts-expect-error single-point adapters do not accept multi-point timings.
+const multi: SingleTiming = { type: 'ATTACK_SPEED', beginTicks: 0, durationTicks: 2, minScale: 0, maxScale: null, triggers: [release, output] };
 
 declare const battle: State;
 declare const erasedProtection: effects.Effect;

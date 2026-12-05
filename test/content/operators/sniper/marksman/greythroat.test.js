@@ -8,10 +8,10 @@ import { Hooks } from "../../../../../dist/core/hook.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
-import { resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { resolveAttackPeriod, resolveSpeed, setSpeedRange, clearSpeedRange } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { extendTime, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -74,6 +74,34 @@ test("Greythroat S1 releases two independent critical rolls at distinct times", 
     assert.ok(Math.abs(events[1].amount - damage * 1.5) < 1e-6);
     assert.equal(host.ref.get(state).skill.sp.value, 8);
 });
+test("Greythroat's startup speed resamples every shot once, and later speed changes leave the volley committed", () => {
+    const host = setup();
+    const target = enemy(host.state, [4, 1]);
+    const slot = host.ref.get(target.state).action.actions.get("normal-attack").ref;
+    let state = modify(target.state, host.ref, 12, false).state;
+    state = step(state, []);
+    const begin = slot.get(state).execution.state.timing.beginUntilTick;
+    assert.ok(begin > state.tick);
+    state = update(state, host.ref, setSpeedRange({ min: 600, max: 600 }));
+    const factor = Math.max(0.1, resolveAttackPeriod(host.ref.get(state)) / 35);
+    while (state.tick <= begin) state = step(state, []);
+    assert.equal(slot.get(state).execution.state.timing.beginUntilTick, null);
+    state = update(state, host.ref, clearSpeedRange());
+
+    const launched = new Map();
+    const releases = [];
+    for (let i = 0; i < 10 && launched.size < 2; i++) {
+        state = step(state, []);
+        for (const projectile of projectiles.all(state).filter(p => p.definition.id === "projectile_swllow")) {
+            launched.set(projectile.id, projectile.state.launchedAtTick);
+        }
+        releases.push(...state.events.filter(e => e.type === "ACTION_RELEASED"));
+    }
+    assert.deepEqual([...launched.values()], [2, 8].map(offset => Math.ceil(begin + offset * factor)));
+    assert.deepEqual(releases.map(e => e.tick), [Math.ceil(begin + 2 * factor)]);
+    assert.equal(host.ref.get(state).skill.sp.value, 8);
+});
+
 test("Greythroat S1 alternates ordinary and multicharge volleys in one continuous attack session", () => {
     const host = setup();
     const target = enemy(host.state, [4,1]);
@@ -100,7 +128,7 @@ test("Greythroat S1 alternates ordinary and multicharge volleys in one continuou
         assert.ok(Math.abs(round.startedAtTick - rounds[0].startedAtTick - index * period) < 1);
     }
     assert.deepEqual(rounds.map(r => r.state.timing.definition.beginTicks), [5, 0, 0, 0]);
-    assert.deepEqual(rounds.map(r => r.state.data.offsets), [[], [6], [6], []]);
+    assert.deepEqual(rounds.map(r => r.state.timing.definition.triggers.map(t => t.offsetTicks)), [[2], [2, 8], [2, 8], [2]]);
     assert.deepEqual(rounds.map(r => r.state.data.scale), [1, 1.4, 1.4, 1]);
     assert.notEqual(rounds[1].state.data.activation, null);
     assert.notEqual(rounds[2].state.data.activation, null);
@@ -191,13 +219,13 @@ test("Greythroat S2 mode changes reset the current volley and its session at bot
     const slot = host.ref.get(target.state).action.actions.get("normal-attack").ref;
     let state = step(target.state, []);
     const normal = slot.get(state).execution;
-    assert.deepEqual(normal.state.data.offsets, []);
+    assert.deepEqual(normal.state.timing.definition.triggers, [{ type: "RELEASE", offsetTicks: 2 }]);
     state = modify(state, host.ref, host.parameters.skill.cost, false).state;
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
     const enhanced = slot.get(state).execution;
     assert.equal(normal.ref.get(state), undefined);
     assert.equal(enhanced.state.timing.definition.beginTicks, 5);
-    assert.deepEqual(enhanced.state.data.offsets, [5, 10]);
+    assert.deepEqual(enhanced.state.timing.definition.triggers, [{ type: "RELEASE", offsetTicks: 2 }, { type: "OUTPUT", offsetTicks: 7 }, { type: "OUTPUT", offsetTicks: 12 }]);
     assert.ok(Math.abs(resolveAttack(state, host.ref.get(state)) - host.parameters.attributes.attack * 1.4) < 1e-6);
     const activation = host.ref.get(state).skill.activation;
     assert.notEqual(activation, null);
@@ -207,7 +235,7 @@ test("Greythroat S2 mode changes reset the current volley and its session at bot
     assert.equal(enhanced.ref.get(state), undefined);
     const resumed = slot.get(state).execution;
     assert.equal(resumed.state.timing.definition.beginTicks, 5);
-    assert.deepEqual(resumed.state.data.offsets, []);
+    assert.deepEqual(resumed.state.timing.definition.triggers, [{ type: "RELEASE", offsetTicks: 2 }]);
     assert.equal(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack);
     assert.equal(state.events.filter(e => e.type === "ACTION_CANCELLED").length, 1);
 });

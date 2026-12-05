@@ -36,18 +36,24 @@ export interface AttackSpeedTiming {
     readonly type: "ATTACK_SPEED";
     readonly beginTicks: number;
     readonly durationTicks: number;
-    readonly releaseTicks: number;
+    readonly triggers: Triggers;
     readonly minScale: number;
     readonly maxScale: number | null;
 }
+
+export type SingleAttackSpeedTiming = Omit<AttackSpeedTiming, "triggers"> & {
+    readonly triggers: readonly [Trigger<"RELEASE">];
+};
+
+export type SingleTiming = FixedTiming | SingleAttackSpeedTiming;
 
 export type Timing = FixedTiming | AttackSpeedTiming;
 
 export interface Sample {
     readonly definition: Timing;
-    readonly durationTicks: number;
+    readonly budgetTicks: number;
     readonly beginUntilTick: number | null;
-    readonly releaseAtTick: number | null;
+    readonly schedule: Schedule | null;
     readonly finishAtTick: number | null;
 }
 
@@ -113,10 +119,7 @@ export function validate(definition: Timing): void {
 
     assertNonnegativeNumber(definition.beginTicks, "attack beginning length");
     assertPositiveNumber(definition.durationTicks, "attack duration");
-    validateTriggers(
-        [{ type: "RELEASE", offsetTicks: definition.releaseTicks }],
-        definition.durationTicks,
-    );
+    validateTriggers(definition.triggers, definition.durationTicks);
     assertNonnegativeNumber(definition.minScale, "attack minimum scale");
 
     if (definition.maxScale !== null) {
@@ -139,39 +142,29 @@ function wait(ticks: number): number {
 
 export function sample(definition: Timing, periodTicks: number, tick: number): Sample {
     if (definition.type === "FIXED") {
-        const releaseAtTick = schedule(
-            [{ type: "RELEASE", offsetTicks: definition.windupTicks }],
-            1,
-            tick,
-            tick + definition.windupTicks + definition.recoveryTicks,
-        )[0].atTick;
+        const atTick = tick + definition.windupTicks;
 
         return {
             definition,
-            durationTicks: definition.windupTicks + definition.recoveryTicks,
+            budgetTicks: definition.windupTicks + definition.recoveryTicks,
             beginUntilTick: null,
-            releaseAtTick,
-            finishAtTick: releaseAtTick + definition.recoveryTicks,
+            schedule: [{ type: "RELEASE", atTick }],
+            finishAtTick: atTick + definition.recoveryTicks,
         };
     }
 
     const factor = scale(definition, periodTicks);
-    const durationTicks = (definition.beginTicks + definition.durationTicks) * factor;
+    const budgetTicks = (definition.beginTicks + definition.durationTicks) * factor;
     const beginUntilTick =
         definition.beginTicks === 0 ? null : tick + wait(definition.beginTicks * factor);
 
     return {
         definition,
-        durationTicks,
+        budgetTicks,
         beginUntilTick,
-        releaseAtTick:
+        schedule:
             beginUntilTick === null
-                ? schedule(
-                      [{ type: "RELEASE", offsetTicks: definition.releaseTicks }],
-                      factor,
-                      tick,
-                      tick + wait(durationTicks),
-                  )[0].atTick
+                ? schedule(definition.triggers, factor, tick, tick + wait(budgetTicks))
                 : null,
         finishAtTick: null,
     };
@@ -194,26 +187,25 @@ export function advance(
     return {
         ...current,
         beginUntilTick: null,
-        releaseAtTick: schedule(
-            [{ type: "RELEASE", offsetTicks: current.definition.releaseTicks }],
+        schedule: schedule(
+            current.definition.triggers,
             scale(current.definition, periodTicks),
             tick,
-            startedAtTick + wait(current.durationTicks),
-        )[0].atTick,
+            startedAtTick + wait(current.budgetTicks),
+        ),
     };
 }
 
-export function release(current: Sample, startedAtTick: number, tick: number): Sample {
+export function enterRecovery(current: Sample, startedAtTick: number, tick: number): Sample {
     return current.definition.type === "FIXED"
         ? current
         : {
               ...current,
-              finishAtTick:
-                  tick + wait(Math.max(0, current.durationTicks - (tick - startedAtTick))),
+              finishAtTick: tick + wait(Math.max(0, current.budgetTicks - (tick - startedAtTick))),
           };
 }
 
-export function fromFrames(value: unknown): AttackSpeedTiming {
+export function fromFrames(value: unknown): SingleAttackSpeedTiming {
     const source = record(value, "attack timing");
     const framesPerSecond = source.framesPerSecond;
     const beginFrames = source.beginFrames;
@@ -237,7 +229,7 @@ export function fromFrames(value: unknown): AttackSpeedTiming {
         type: "ATTACK_SPEED",
         beginTicks: beginFrames * ticksPerFrame,
         durationTicks: durationFrames * ticksPerFrame,
-        releaseTicks: releaseFrame * ticksPerFrame,
+        triggers: [{ type: "RELEASE", offsetTicks: releaseFrame * ticksPerFrame }],
         minScale: Math.max(0, minScale),
         maxScale: maxScale < 0 ? null : maxScale,
     };

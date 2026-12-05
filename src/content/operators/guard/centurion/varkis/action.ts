@@ -20,15 +20,18 @@ const normalTiming: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 36,
-    releaseTicks: 17,
+    triggers: [{ type: "RELEASE", offsetTicks: 17 }],
     minScale: 0.1,
     maxScale: 1,
 };
-const s1Timing: AttackSpeedTiming = { ...normalTiming, releaseTicks: 14 };
-
-interface MultiHit {
-    readonly hit: number;
-}
+const s1Timing: AttackSpeedTiming = {
+    ...normalTiming,
+    triggers: [
+        { type: "RELEASE", offsetTicks: 14 },
+        { type: "RELEASE", offsetTicks: 15 },
+        { type: "RELEASE", offsetTicks: 16 },
+    ],
+};
 
 function strikeTargets(
     battle: BattleState,
@@ -65,7 +68,7 @@ export function createAttack({ skill }: Parameters) {
     };
 
     if (skill.type === "S1") {
-        return replacement.create<object, MultiHit, Varkis>({
+        return replacement.create<object, object, Varkis>({
             ...slot,
             skill,
             normal: {
@@ -75,7 +78,7 @@ export function createAttack({ skill }: Parameters) {
                         value: {
                             targets: selectTargets(battle, host.get(battle)!),
                             timing: normalTiming,
-                            data: { hit: 0 },
+                            data: {},
                         },
                     };
                 },
@@ -90,32 +93,13 @@ export function createAttack({ skill }: Parameters) {
                         value: {
                             targets: selectTargets(battle, host.get(battle)!, hatred(battle)),
                             timing: s1Timing,
-                            data: { hit: 0 },
+                            data: {},
                         },
                     };
                 },
                 onStart: faceTarget,
                 output: (battle, host, self) =>
                     strikeTargets(battle, host, self, skill.attackScale),
-                afterOutput(battle, _host, self) {
-                    const data = self.state.data;
-                    if (data.hit === 2) {
-                        return battle;
-                    }
-
-                    const timing = self.state.timing;
-
-                    return actions.setExecutionState(battle, ref(self), {
-                        ...self.state,
-                        released: false,
-                        timing: {
-                            ...timing,
-                            releaseAtTick:
-                                self.startedAtTick + (timing.durationTicks * (15 + data.hit)) / 36,
-                        },
-                        data: { ...data, hit: data.hit + 1 },
-                    });
-                },
             },
         });
     }

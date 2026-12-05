@@ -1,23 +1,18 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { allows } from "../../../../../core/restriction.js";
-import {
-    type Execution,
-    resolveAttackPeriod,
-    setExecutionState,
-} from "../../../../../core/unit/capability/action/index.js";
+import { setExecutionState } from "../../../../../core/unit/capability/action/index.js";
 import { hasOffense } from "../../../../../core/unit/capability/offense/index.js";
 import { pay } from "../../../../../core/unit/capability/skill/index.js";
 import {
-    createWithState,
+    createPrepared,
     faceTarget,
-    type StatefulDefinition,
-    type State as AttackState,
+    type PreparedDefinition,
 } from "../../../../common/actions/attack.js";
-import { sample, type AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { normalAttack } from "../../../../common/output.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import { scratchDebuff, skillBonus } from "./effect.js";
@@ -25,7 +20,6 @@ import type { Parameters } from "./parameters.js";
 import type { Mousse } from "./unit.js";
 
 interface Swing {
-    readonly secondHit: boolean;
     readonly scratch: boolean;
 }
 
@@ -33,11 +27,17 @@ const normalTiming: AttackSpeedTiming = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 36,
-    releaseTicks: 14,
+    triggers: [{ type: "RELEASE", offsetTicks: 14 }],
     minScale: 0,
     maxScale: 1.1,
 };
-const doubleTiming: AttackSpeedTiming = { ...normalTiming, releaseTicks: 11 };
+const doubleTiming: AttackSpeedTiming = {
+    ...normalTiming,
+    triggers: [
+        { type: "RELEASE", offsetTicks: 11 },
+        { type: "RELEASE", offsetTicks: 19 },
+    ],
+};
 
 export function create({ skill, doubleChance }: Parameters) {
     const rollDouble =
@@ -45,77 +45,45 @@ export function create({ skill, doubleChance }: Parameters) {
             ? (state: BattleState) => ({ state, value: false })
             : (state: BattleState) => rng.chance(state, doubleChance);
 
-    function begin(state: BattleState, host: Ref<Mousse>, swing: Execution<AttackState<Swing>>) {
-        state = faceTarget(state, host, swing);
-        const unit = host.get(state)!;
-        const rolled = rollDouble(state);
-        state = rolled.state;
-        const secondHit = rolled.value;
-        const timing = secondHit
-            ? sample(doubleTiming, resolveAttackPeriod(unit), swing.startedAtTick)
-            : swing.state.timing;
-
-        return { state, timing, secondHit };
-    }
-
-    const base: StatefulDefinition<object, Swing, Mousse> = {
+    const base: PreparedDefinition<object, Swing, Mousse> = {
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
-        timing: normalTiming,
         initialize: (state) => ({ state, value: {} }),
-        select: (state, host) => {
-            const self = host.get(state);
-
-            return {
-                state,
-                value: self ? selectNormalMeleeTargets(state, self, self.range.tiles, 1) : [],
-            };
-        },
-        prepare: (state) => ({ state, value: { secondHit: false, scratch: false } }),
-        onStart(state, host, swing) {
-            const started = begin(state, host, swing);
-
-            return setExecutionState(started.state, ref(swing), {
-                ...swing.state,
-                timing: started.timing,
-                data: { secondHit: started.secondHit, scratch: false },
-            });
-        },
-        output: (state, host, swing) =>
-            normalAttack(state, host, swing.state.targets[0], "MELEE", "ARTS").state,
-        afterOutput(state, _host, swing) {
-            if (!swing.state.data.secondHit) {
-                return state;
+        prepare(state, host) {
+            const unit = host.get(state)!;
+            const targets = selectNormalMeleeTargets(state, unit, unit.range.tiles, 1);
+            if (targets.length === 0) {
+                return { state, value: null };
             }
 
-            // The replacement swing has two OnAttack events at frames 11 and 19 of the same 36-frame animation.
-            const timing = swing.state.timing;
+            const rolled = rollDouble(state);
 
-            return setExecutionState(state, ref(swing), {
-                ...swing.state,
-                released: false,
-                timing: {
-                    ...timing,
-                    releaseAtTick: swing.startedAtTick + (timing.durationTicks * 19) / 36,
+            return {
+                state: rolled.state,
+                value: {
+                    targets,
+                    timing: rolled.value ? doubleTiming : normalTiming,
+                    data: { scratch: false },
                 },
-                data: { ...swing.state.data, secondHit: false },
-            });
+            };
         },
+        onStart: faceTarget,
+        output: (state, host, swing) =>
+            normalAttack(state, host, swing.state.targets[0], "MELEE", "ARTS").state,
     };
     if (skill.type !== "S1") {
-        return createWithState(base);
+        return createPrepared(base);
     }
 
     const bonus = skillBonus(skill);
     const debuff = scratchDebuff(skill.reduction);
 
-    return createWithState({
+    return createPrepared({
         ...base,
         onStart(state, host, swing) {
-            const started = begin(state, host, swing);
-            state = started.state;
+            state = faceTarget(state, host, swing);
             const unit = host.get(state)!;
             let scratch = false;
             if (allows(state, { self: unit }, unit.skill.activationRestrictions)) {
@@ -131,8 +99,7 @@ export function create({ skill, doubleChance }: Parameters) {
 
             state = setExecutionState(state, ref(current), {
                 ...current.state,
-                timing: started.timing,
-                data: { secondHit: started.secondHit, scratch },
+                data: { scratch },
             });
 
             return scratch
@@ -145,7 +112,7 @@ export function create({ skill, doubleChance }: Parameters) {
                   }).state
                 : state;
         },
-        output(state, host, swing, action) {
+        output(state, host, swing, action, segmentIndex) {
             const target = swing.state.targets[0].get(state);
             if (swing.state.data.scratch && target?.lifecycle === "ACTIVE" && hasOffense(target)) {
                 state = install(state, ref(target), debuff, {
@@ -164,7 +131,7 @@ export function create({ skill, doubleChance }: Parameters) {
                 }
             }
 
-            return base.output(state, host, swing, action);
+            return base.output(state, host, swing, action, segmentIndex);
         },
     });
 }

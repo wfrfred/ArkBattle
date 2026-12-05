@@ -100,8 +100,14 @@ export function create<P extends object, E extends object, H extends skills.Skil
                 battle
             );
         },
-        output(battle, host, self, action) {
-            return behavior(self.state.data.activation).output(battle, host, self, action);
+        output(battle, host, self, action, segmentIndex) {
+            return behavior(self.state.data.activation).output(
+                battle,
+                host,
+                self,
+                action,
+                segmentIndex,
+            );
         },
         afterOutput(battle, host, self, action) {
             return (

@@ -13,7 +13,10 @@ export type Bubble = Operator & ActionCapability<Bubble> & SkillCapability<Bubbl
 
 export function create(parameters: Parameters) {
     const { attributes, blockedDefense } = parameters;
-    const normal = normalAttack({ durationTicks: 30, releaseTicks: 11 });
+    const normal = normalAttack({
+        durationTicks: 30,
+        triggers: [{ type: "RELEASE", offsetTicks: 11 }],
+    });
 
     return {
         ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),

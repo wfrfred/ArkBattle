@@ -6,7 +6,7 @@ const timing = {
     type: "ATTACK_SPEED",
     beginTicks: 0,
     durationTicks: 50,
-    releaseTicks: 27,
+    triggers: [{ type: "RELEASE", offsetTicks: 27 }],
     minScale: 0.1,
     maxScale: 1,
 } as const;
@@ -29,7 +29,7 @@ export function restore(healScale: number, releaseTicks: number, sp: number) {
     return abjurer.restore(
         "projectile_quercu_heal",
         5,
-        { ...timing, releaseTicks },
+        { ...timing, triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }] },
         healScale,
         onHealed,
     );

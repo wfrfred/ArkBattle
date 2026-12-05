@@ -10,9 +10,10 @@ import * as effects from "../../../../../dist/core/effect/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
+import * as rng from "../../../../../dist/core/battle/rng.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
-import { silence } from "../../../../../dist/core/effects/abnormal/index.js";
+import { silence, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 
@@ -63,6 +64,52 @@ test("Mousse's double strike releases twice, with two ordinary SP gains or one c
     }
 });
 
+test("Mousse rolls once when a targeted swing is prepared, but does not pay S1 until start", () => {
+    const { host, state: initial } = setup();
+    const fueled = skills.modify(initial, host, 4, false).state;
+    const action = host.get(fueled).action.actions.get("normal-attack").ref;
+    const rolled = rng.chance(fueled, resolve(profile, tables).doubleChance);
+    const started = actions.start(fueled, action);
+    assert.notEqual(started.value, null);
+    assert.equal(started.state.execution.rngState, rolled.state.execution.rngState);
+    assert.deepEqual(started.value.get(started.state).state.timing.definition.triggers.map(t => t.offsetTicks),
+        rolled.value ? [11, 19] : [14]);
+    assert.equal(host.get(started.state).skill.sp.value, 4);
+
+    const cancelled = actions.cancel(started.state, started.value, "INTERRUPTED");
+    assert.equal(cancelled.execution.rngState, rolled.state.execution.rngState);
+    assert.equal(host.get(cancelled).skill.sp.value, 4);
+    assert.equal(started.value.get(cancelled), undefined);
+
+    const advanced = actions.advance(started.state, started.value);
+    assert.equal(advanced.execution.rngState, rolled.state.execution.rngState);
+    assert.equal(host.get(advanced).skill.sp.value, 0);
+
+    const idle = setup(profile, [20, 0]);
+    const idleState = advanceActions(idle.state);
+    assert.equal(idleState.execution.rngState, idle.state.execution.rngState);
+    assert.equal(idle.host.get(idleState).action.actions.get("normal-attack").execution, null);
+
+    const noTalent = setup({ ...profile, module: null, elite: 0, level: 1, skillLevel: 1 });
+    const normal = advanceActions(noTalent.state);
+    assert.equal(normal.execution.rngState, noTalent.state.execution.rngState);
+    assert.deepEqual(noTalent.host.get(normal).action.actions.get("normal-attack").execution.state.timing.definition.triggers.map(t => t.offsetTicks), [14]);
+});
+
+test("Mousse loses the pending full release and its ACTION SP when stunned after the first hit", () => {
+    const { host, state: initial } = setup();
+    let state = through(advanceActions(initial), 14);
+    assert.equal(state.events.filter(e => e.type === "DAMAGE").length, 1);
+    assert.equal(host.get(state).skill.sp.value, 1);
+    state = effects.install(state, host, stun, {
+        source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true,
+    }).state;
+    state = through(state, 32);
+    assert.equal(state.events.filter(e => e.type === "DAMAGE").length, 1);
+    assert.equal(state.events.filter(e => e.type === "ACTION_RELEASED").length, 1);
+    assert.equal(host.get(state).skill.sp.value, 1);
+});
+
 test("silence prevents scratch from consuming SP and applying its debuff", () => {
     const {host, enemy, state: initial} = setup();
     let state = skills.modify(initial, host, 4, false).state;
@@ -75,11 +122,11 @@ test("silence prevents scratch from consuming SP and applying its debuff", () =>
 test("Mousse's X module follows block acquisition and release, while Feral restores both attributes on expiration", () => {
     const {host, enemy, state: initial} = setup({...profile, skillIndex: 1}, [0.5, 0]);
     let state = initial;
-    assert.equal(resolveSpeed(host.get(state)), 108);
+    assert.equal(actions.resolveSpeed(host.get(state)), 108);
     state = blocking.acquire(state, host, enemy);
-    assert.equal(resolveSpeed(host.get(state)), 100);
+    assert.equal(actions.resolveSpeed(host.get(state)), 100);
     state = blocking.release(state, blocking.relations(state));
-    assert.equal(resolveSpeed(host.get(state)), 108);
+    assert.equal(actions.resolveSpeed(host.get(state)), 108);
     const baseAtk = resolveAttack(state, host.get(state));
     const baseDef = resolveDefense(state, host.get(state));
     state = skills.modify(state, host, 80, false).state;

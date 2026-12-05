@@ -13,7 +13,10 @@ export type Cuora = Operator & ActionCapability<Cuora> & SkillCapability<Cuora>;
 
 export function create(parameters: Parameters) {
     const { attributes, blockedDefense, defenseSpecialization } = parameters;
-    const normal = normalAttack({ durationTicks: 30, releaseTicks: 13 });
+    const normal = normalAttack({
+        durationTicks: 30,
+        triggers: [{ type: "RELEASE", offsetTicks: 13 }],
+    });
 
     return {
         ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),

@@ -40,7 +40,7 @@ function punch(
                     timing: {
                         type: "ATTACK_SPEED",
                         beginTicks: 0,
-                        releaseTicks: 10,
+                        triggers: [{ type: "RELEASE", offsetTicks: 10 }],
                         durationTicks,
                         minScale: 0,
                         maxScale: null,

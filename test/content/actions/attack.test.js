@@ -11,7 +11,7 @@ import { attackStarted } from "../../../dist/content/common/actions/event.js";
 import { isContentEvent } from "../../../dist/core/battle/index.js";
 import * as targeting from "../../../dist/core/battle/targeting/index.js";
 import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
-import * as units from "../../../dist/core/unit/query.js";
+import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
@@ -211,7 +211,7 @@ function runTo(state, execution, untilTick) {
 
 test("animation scale bounds separate attack release, execution occupancy and cooldown", () => {
     const timing = {
-        type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 100, releaseTicks: 40,
+        type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 100, triggers: [{ type: "RELEASE", offsetTicks: 40 }],
         minScale: 0.1, maxScale: 1,
     };
     for (const { speed, release, finish, ready } of [
@@ -233,7 +233,7 @@ test("animation scale bounds separate attack release, execution occupancy and co
 
 test("speed changes update cooldown immediately while entered attack waits remain sampled and later rounds resample", () => {
     const started = begin(timedProgram({
-        type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 30, releaseTicks: 12,
+        type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 30, triggers: [{ type: "RELEASE", offsetTicks: 12 }],
         minScale: 0, maxScale: null,
     }));
     let state = runTo(started.state, started.execution, 5);
@@ -268,7 +268,7 @@ test("Begin retains its entered wait and cached budget while the later main segm
         { speedChange: -80, release: 30, finish: 31 },
     ]) {
         const started = begin(timedProgram({
-            type: "ATTACK_SPEED", beginTicks: 10, durationTicks: 20, releaseTicks: 10,
+            type: "ATTACK_SPEED", beginTicks: 10, durationTicks: 20, triggers: [{ type: "RELEASE", offsetTicks: 10 }],
             minScale: 0, maxScale: null,
         }));
         let state = runTo(started.state, started.execution, 5);
@@ -283,5 +283,83 @@ test("Begin retains its entered wait and cached budget while the later main segm
         assert.notEqual(started.execution.get(state), undefined);
         state = runTo(state, started.execution, finish);
         assert.equal(started.execution.get(state), undefined);
+    }
+});
+
+test("all due triggers drain in order, and only RELEASE runs the complete release pipeline", () => {
+    for (const tail of ["RELEASE", "OUTPUT"]) {
+        const log = [];
+        const program = create({
+            id: "multi-attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" },
+            timing: {
+                type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 1,
+                triggers: [{ type: "RELEASE", offsetTicks: 1 }, ...[0, 1].map(() => ({ type: tail, offsetTicks: 1 }))],
+                minScale: 0, maxScale: null,
+            },
+            applyWay: "MELEE", select,
+            onRelease(state) { log.push("release"); return state; },
+            output(state, host, self, action, segmentIndex) {
+                assert.equal(self.state.nextTrigger, segmentIndex + 1);
+                log.push(segmentIndex);
+                return output(state, host, self);
+            },
+            afterOutput(state) { log.push("after"); return state; },
+        });
+        const { state: initial, source, execution } = begin(program, 1);
+        let state = update(initial, source, units.setHook(actions.beforeRelease, {
+            id: "before", priority: 0,
+            invoke(state) { log.push("before"); return { state, value: { type: "CONTINUE" } }; },
+        }));
+        state = update(state, source, units.setHook(actions.released, {
+            id: "released", priority: 0,
+            invoke(state) {
+                log.push("released");
+                assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, log.filter(x => x === "released").length);
+                return { state, value: undefined };
+            },
+        }));
+        state = runTo(state, execution, 1);
+        const full = index => ["before", "release", "released", index, "after"];
+        assert.deepEqual(log, tail === "RELEASE" ? [...full(0), ...full(1), ...full(2)] : [...full(0), 1, 2]);
+        assert.equal(get(state, 1).vitality.health.hp, 79);
+        assert.equal(execution.get(state).state.timing.finishAtTick, 2);
+        assert.equal(execution.get(runTo(state, execution, 2)), undefined);
+    }
+});
+
+test("cancelling a due segment prevents the rest of the same-tick sequence", () => {
+    for (const stage of ["beforeRelease", "released", "output", "afterOutput"]) {
+        const log = [];
+        const program = create({
+            id: "interrupted-multi", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" },
+            timing: {
+                type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 1,
+                triggers: Array.from({ length: 3 }, () => ({ type: "RELEASE", offsetTicks: 1 })),
+                minScale: 0, maxScale: null,
+            },
+            applyWay: "MELEE", select,
+            output(state, host, self, action, index) {
+                log.push(index);
+                return stage === "output" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
+            },
+            afterOutput(state, host, self) {
+                log.push("after");
+                return stage === "afterOutput" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
+            },
+        });
+        const { state: initial, source, execution } = begin(program, 1);
+        let state = initial;
+        if (stage === "beforeRelease" || stage === "released") {
+            state = update(state, source, units.setHook(actions[stage], {
+                id: "cancel", priority: 0,
+                invoke(state, { execution }) {
+                    return { state: actions.cancel(state, execution, "INTERRUPTED"),
+                        value: stage === "beforeRelease" ? { type: "CONTINUE" } : undefined };
+                },
+            }));
+        }
+        state = runTo(state, execution, 1);
+        assert.equal(execution.get(state), undefined);
+        assert.deepEqual(log, stage === "output" ? [0] : stage === "afterOutput" ? [0, "after"] : []);
     }
 });

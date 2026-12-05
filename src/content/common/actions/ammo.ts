@@ -3,6 +3,7 @@ import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
 import {
     ref as executionRef,
     setExecutionState,
+    type ActionCallback,
     type Execution,
 } from "../../../core/unit/capability/action/index.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
@@ -20,17 +21,20 @@ import {
     type Definition as AttackDefinition,
     type State as AttackState,
 } from "./attack.js";
+import type { SingleTiming } from "./timing.js";
 
 export interface State {
     readonly activation: ActivationRef | null;
     readonly pendingCheck: boolean;
 }
 
-export type Definition<H extends object = object> = AttackDefinition<
-    object,
-    State,
-    H & SkillCapability
+export type Definition<H extends object = object> = Omit<
+    AttackDefinition<object, State, H & SkillCapability>,
+    "timing"
 > & {
+    readonly timing:
+        | SingleTiming
+        | ActionCallback<object, AttackState<State>, H & SkillCapability, SingleTiming>;
     readonly ammoPerAction: number;
     readonly consumeAt: "RELEASE" | "AFTER_OUTPUT";
 };

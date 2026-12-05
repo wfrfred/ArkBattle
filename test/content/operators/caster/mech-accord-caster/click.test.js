@@ -102,9 +102,9 @@ test("releasing a previous projectile can end the activation before a replacemen
         return (
             shot !== null &&
             shot.state.targets[0] === second.ref &&
-            !shot.state.released &&
-            shot.state.timing.releaseAtTick !== null &&
-            s.tick >= shot.state.timing.releaseAtTick
+            shot.state.nextTrigger === 0 &&
+            shot.state.timing.schedule !== null &&
+            s.tick >= shot.state.timing.schedule[0].atTick
         );
     });
     const drone = lock(state);

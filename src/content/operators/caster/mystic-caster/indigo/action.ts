@@ -20,14 +20,14 @@ export function bound(battle: BattleState, target: Ref<Unit>) {
     );
 }
 
-function attackTiming(active: boolean, charging: boolean): timing.Timing {
+function attackTiming(active: boolean, charging: boolean): timing.SingleTiming {
     return active
         ? { type: "FIXED", windupTicks: 12, recoveryTicks: 0 }
         : {
               type: "ATTACK_SPEED",
               beginTicks: 0,
               durationTicks: 55,
-              releaseTicks: charging ? 35 : 25,
+              triggers: [{ type: "RELEASE", offsetTicks: charging ? 35 : 25 }],
               minScale: 0.1,
               maxScale: 1,
           };

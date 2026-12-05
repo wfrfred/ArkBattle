@@ -77,7 +77,7 @@ function ranged(
             type: "ATTACK_SPEED",
             beginTicks: 0,
             durationTicks: 39,
-            releaseTicks: 16,
+            triggers: [{ type: "RELEASE", offsetTicks: 16 }],
             minScale: 0.1,
             maxScale: 1,
         },
