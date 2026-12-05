@@ -151,6 +151,16 @@ if (ranges.hasRangeDefinition(previewDefinition)) {
     previewDefinition.range.tiles satisfies readonly TilePosition[];
     previewDefinition satisfies cards.UnitDefinition;
 }
+if (classification.hasClassificationDefinition(previewDefinition)) {
+    previewDefinition.marker satisfies 'retained';
+    previewDefinition satisfies cards.UnitDefinition;
+    previewDefinition.classification satisfies classification.Definition;
+    if (previewDefinition.classification.type === 'OPERATOR') {
+        previewDefinition.classification.profession satisfies classification.Profession;
+    }
+    // @ts-expect-error a static Definition does not establish a runtime Unit capability.
+    classification.matchesProfession(previewDefinition, ['GUARD'], false);
+}
 for (const candidate of allUnits(battle).filter(actions.hasAction).filter(ranges.hasRange)) {
     candidate satisfies Unit & ranges.Range & actions.ActionCapability;
 }

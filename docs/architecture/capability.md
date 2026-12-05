@@ -46,7 +46,7 @@ OPERATOR 保存 groupTags、八职业之一、对应 subProfession 及 extraProf
 
 filterTags 是战斗筛选标签，groupTags 是组织归属，两者分别查询，类别没有对应字段时返回 false。标签由 [Content](data.md#静态配置与数值) 规范化并按类别绑定；干员档案种族不自动成为 filterTags，装置的筛选标签也不定义其索敌策略。职业匹配由调用者明确是否包含额外职业；子职业可匹配 OPERATOR 与 SUMMON，级别只匹配 ENEMY，类别不符则返回 false。
 
-hasClassification 与指定明确类别的 isType 提供结构／类别守卫，保留已有能力；isType 接收动态类别时只返回布尔值。matchesProfession／matchesSubProfession／matchesRank 也只返回布尔资格，不从匹配失败推断其他类别。需要类别字段时，先用 isType 收窄，再组合匹配条件。查询不检查存活、空间存在或受选资格，也不推进状态。泥岩等内容通过公共标签查询，不读取其他内容的完整 Profile。
+hasClassificationDefinition 守卫静态 Unit Definition（例如 Card 对应的单位），hasClassification 同时守卫活 Unit 的 Definition 与 State；指定明确类别的 isType 提供类别守卫，均保留已有类型信息；isType 接收动态类别时只返回布尔值。matchesProfession／matchesSubProfession／matchesRank 也只返回布尔资格，不从匹配失败推断其他类别。需要类别字段时，先用 isType 收窄，再组合匹配条件。查询不检查存活、空间存在或受选资格，也不推进状态。泥岩等内容通过公共标签查询，不读取其他内容的完整 Profile。
 
 普通敌对判定为一方 ENEMY、另一方非 ENEMY；ALLY 与 NEUTRAL 不因此敌对。阵营只作为具体业务输入，不自动决定索敌、受伤或阻挡资格。Blocking 的目标阵营由显式二元限制表达。空地身份、运动方式和本笔攻击途径继续由各自领域提供，不由分类或标签推导。
 

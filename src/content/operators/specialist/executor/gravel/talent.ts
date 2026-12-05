@@ -4,7 +4,10 @@ import { replace as replaceCard } from "../../../../../core/battle/deployment/de
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
+import {
+    hasClassification,
+    hasClassificationDefinition,
+} from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import {
     allowsRestrictions,
@@ -51,20 +54,11 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
 
 function kazimierz(card: cards.Card): boolean {
     const definition = card.unitDefinition;
-    if (!("classification" in definition)) {
-        return false;
-    }
-
-    const classification = definition.classification;
 
     return (
-        typeof classification === "object" &&
-        classification !== null &&
-        "type" in classification &&
-        classification.type === "OPERATOR" &&
-        "groupTags" in classification &&
-        Array.isArray(classification.groupTags) &&
-        classification.groupTags.includes("kazimierz")
+        hasClassificationDefinition(definition) &&
+        definition.classification.type === "OPERATOR" &&
+        definition.classification.groupTags.includes("kazimierz")
     );
 }
 

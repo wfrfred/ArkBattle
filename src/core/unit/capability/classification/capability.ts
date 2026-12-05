@@ -1,6 +1,6 @@
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import type { Side } from "../../../side.js";
-import type { Unit } from "../../unit.js";
+import type { Definition as UnitDefinition, Unit } from "../../unit.js";
 import type { Profession, ProfessionDefinition, SubProfession } from "./professions.js";
 
 export const RANKS = ["NORMAL", "ELITE", "BOSS"] as const;
@@ -43,8 +43,14 @@ export interface Classification<T extends Type = Type> {
     readonly classification: State;
 }
 
+export function hasClassificationDefinition<D extends UnitDefinition>(
+    definition: D,
+): definition is D & Classification["definition"] {
+    return "classification" in definition;
+}
+
 export function hasClassification<U extends Unit>(unit: U): unit is U & Classification {
-    return "classification" in unit && "classification" in unit.definition;
+    return "classification" in unit && hasClassificationDefinition(unit.definition);
 }
 
 export function initialize<U extends Unit & Pick<Classification, "definition">>(

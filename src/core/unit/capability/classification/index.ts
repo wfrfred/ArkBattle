@@ -1,5 +1,6 @@
 export {
     RANKS,
+    hasClassificationDefinition,
     hasClassification,
     initialize,
     type Rank,

@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../dist/core/hook.js";
-import { hasClassification } from "../../dist/core/unit/capability/classification/capability.js";
 import {
+    hasClassification,
+    hasClassificationDefinition,
     isType,
     areHostile,
     hasFilterTag,
@@ -11,7 +12,7 @@ import {
     matchesProfession,
     matchesSubProfession,
     matchesRank,
-} from "../../dist/core/unit/capability/classification/query.js";
+} from "../../dist/core/unit/capability/classification/index.js";
 import { battle, get } from "../helpers/battle.js";
 
 function creation(id, classification) {
@@ -20,6 +21,19 @@ function creation(id, classification) {
         position: [0, 0],
     };
 }
+
+test("Classification Definition can be queried independently of a constructed Unit", () => {
+    const bare = { definition: { id: "bare", hooks: Hooks.empty() }, hooks: Hooks.empty(), initial: {}, position: [0, 0] };
+    const classified = creation("operator", {
+        type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT",
+        extraProfessions: [], groupTags: [],
+    });
+    assert.equal(hasClassificationDefinition(bare.definition), false);
+    assert.equal(hasClassificationDefinition(classified.definition), true);
+    const state = battle([bare, classified]);
+    assert.equal(hasClassification(get(state, 0)), false);
+    assert.equal(hasClassification(get(state, 1)), true);
+});
 
 test("CLASSIFICATION-01: unit category does not determine side or hostility", () => {
     const state = battle([
