@@ -307,6 +307,9 @@ test("S2 installs contacts and hits in candidate order with live attack, reverti
         priority: 0,
         invoke(state, { request }) {
             assert.equal(request.attackType, "BUFF");
+            const cloud = projectiles.all(state).find(p => p.definition.id === "projectile_chr_podego_s2");
+            assert.equal(cloud.state.nextHit.get(first.ref), state.tick + 30);
+            assert.equal(cloud.state.contacts.get(first.ref).length, 2);
             const liveSource = host.ref.get(state) === undefined ? null : host.ref;
             assert.equal(request.source, liveSource);
             assert.equal(request.killer, liveSource);
@@ -337,4 +340,26 @@ test("S2 installs contacts and hits in candidate order with live attack, reverti
     state = until(state, current => hp(current, second.ref) < secondHP - 1);
     assert.ok(Math.abs(hp(state, first.ref) - (firstHP - launchAttack * scale)) < 1e-5);
     assert.ok(Math.abs(hp(state, second.ref) - (secondHP - launchAttack * scale)) < 1e-5);
+});
+
+test("S2 cloud removal during a damage callback cleans contacts and skips later targets", () => {
+    const host = podenco();
+    const first = enemy(host.state, [3,1], "GROUND", Hooks.empty().set(targetApplied, {
+        id: "remove-cloud",
+        priority: 0,
+        invoke(state, { request }) {
+            assert.equal(request.attackType, "BUFF");
+            const cloud = projectiles.all(state).find(p => p.definition.id === "projectile_chr_podego_s2");
+            assert.equal(cloud.state.nextHit.get(first.ref), state.tick + 30);
+            return { state: projectiles.remove(state, projectiles.ref(cloud), "ELIMINATED"), value: undefined };
+        },
+    }));
+    const second = enemy(first.state, [3.4,1]);
+    let state = activate(second.state, host.ref);
+    state = until(state, current => hp(current, first.ref) < 20000);
+    assert.equal(hp(state, second.ref), 20000);
+    assert.ok(!hasEffect(state, first.ref, silence));
+    assert.ok(!hasEffect(state, first.ref, sluggish));
+    assert.ok(!hasEffect(state, second.ref, silence));
+    assert.ok(!projectiles.all(state).some(p => p.definition.id === "projectile_chr_podego_s2"));
 });
