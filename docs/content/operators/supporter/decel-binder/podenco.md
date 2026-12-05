@@ -12,7 +12,7 @@
 - DEC-X 一级起的 `podego_e_trait` 持续 Buff 原生每0.2秒轮询一次（首次等待一个间隔），[uc]equips.ab 模组隐藏天赋的 PassiveBuffAbility PathID `2798689793903803462`（一级）、`-5432724428022005839`（二级）、`575653726412337534`（三级），黑板 `range_id=y-2`。它用 `CheckHasEnemyInRange` 检查敌人，条件满足则加自然回复速度0.2/秒，失败则清除；原表中该范围正好是所有精英等级的攻击范围。二／三级另升级园丁攻速 +3／+5。项目在每个 Effect Tick 判定当前资格，不复刻原生查询节流及首次等待。
 - DEC-X 按独立黑板 `range_id` 解析固定区域；普通攻击、S1 治疗与 S2 施法选敌改为共用宿主当前 Range，不因当前攻击范围变化改写 DEC-X 判定范围。
 - S2 为独立瞬发施法行动，需在正常攻击范围内存在可选敌人，前摇中丢失目标仍向输入位置发射（`[uc]skills.ab` 的 RangedAttack `-7387719100447463912`，`_emitToInputPosWhenTargetIsInvalid=1`），不是改变整段普攻或本地持续技能。Skill 动画33 tick／21 tick释放，受原有攻击速度动画缩放规则。施法频率仅由技能发动资格及执行占位限制，不额外等待普攻冷却周期；完成施法后恢复技力回复资格，若外源充能至所需技力，可立即再次施法。弹道飞行速度10，达到目标位置后固定中心、半径0.9，持续5～6秒。
-- S2 在范围内按当前候选检测（地／空、DEFAULT、忽略迷彩但非隐匿），每个目标首次进入即时结算并独立间隔1秒，连续停留共5～6段。原生 `projectile_chr_podego_s2` 的 MultiHitBehaviour `_hitAfterReached=1`、`_ignoreCamouflage=1`；SimpleProjectile PathID `4070806667917104369`，`_keepAlreadyHitTime=1`、`_detachBuffsWhenTargetLeave=1`、`_detachAllBuffsWhenStopped=1`、不随来源管理。伤害类型为 BUFF／RANGED／ARTS（`_attackType=4`，见 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)），同时持续施加停顿和沉默；离开范围或者弹道结束解除。投射物在来源退场后仍存在，保留候选选择所需来源身份样本和发射攻击力缓存。
+- S2 在范围内按当前候选检测（地／空、DEFAULT、忽略迷彩但非隐匿），每个目标首次进入即时结算并独立间隔1秒，连续停留共5～6段。原生 `projectile_chr_podego_s2` 的 MultiHitBehaviour `_hitAfterReached=1`、`_ignoreCamouflage=1`；SimpleProjectile PathID `4070806667917104369`，`_keepAlreadyHitTime=1`、`_detachBuffsWhenTargetLeave=1`、`_detachAllBuffsWhenStopped=1`、不随来源管理。伤害类型为 BUFF／RANGED／ARTS（`_attackType=4`，见 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)），同时持续施加停顿和沉默；离开范围或者弹道结束解除。投射物在来源退场后仍存在，保留候选选择所需来源身份样本和发射攻击力缓存；伤害在来源仍可读取时使用当前攻击力，离场后回退至发射攻击力。
 
 ## 取舍与未核实项
 

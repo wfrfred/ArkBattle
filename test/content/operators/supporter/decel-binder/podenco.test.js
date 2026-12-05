@@ -8,8 +8,10 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost, install, ref as effectRef, setEnabled } from "../../../../../dist/core/effect/index.js";
 import { silence, sluggish, INTERRUPT_ON_SILENCE } from "../../../../../dist/core/effects/abnormal/index.js";
 import { camouflage } from "../../../../../dist/core/effects/visibility.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { cancel as cancelAction, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -31,9 +33,9 @@ function podenco(state = battle(), override = {}) {
         occupancy: { tile: [2,1], direction: "RIGHT" }, facing: { direction: "RIGHT" },
     }) };
 }
-function enemy(state, position, layer = "GROUND") {
+function enemy(state, position, layer = "GROUND", hooks = Hooks.empty()) {
     return spawn(state, {
-        id: "enemy", hooks: Hooks.empty(), classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
+        id: "enemy", hooks, classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
         targetable, layer: { type: layer }, vitality: vitality(20000),
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
     }, position);
@@ -290,5 +292,49 @@ test("Silence may end an enemy action that removes the source; the same spore hi
     assert.equal(host.ref.get(state), undefined);
     assert.ok(hasEffect(state, target.ref, silence));
     assert.ok(hasEffect(state, target.ref, sluggish));
+    assert.equal(forHost(state, target.ref).find(effect => effect.definition === silence).source, host.ref);
+    assert.equal(forHost(state, target.ref).find(effect => effect.definition === sluggish).source, null);
     assert.ok(Math.abs(hp(state, target.ref) - (20000 - power * host.parameters.skill.attackScale)) < 1e-5);
+});
+
+test("S2 installs contacts and hits in candidate order with live attack, reverting to launch attack after retreat", () => {
+    const host = podenco();
+    const boost = amount => setAttackContribution({
+        id: "test/attack-boost", group: null, value: [modifier({ finalAddition: amount })],
+    });
+    const first = enemy(host.state, [3,1], "GROUND", Hooks.empty().set(targetApplied, {
+        id: "change-attack",
+        priority: 0,
+        invoke(state, { request }) {
+            assert.equal(request.attackType, "BUFF");
+            const liveSource = host.ref.get(state) === undefined ? null : host.ref;
+            assert.equal(request.source, liveSource);
+            assert.equal(request.killer, liveSource);
+            if (liveSource === null) {
+                return { state, value: undefined };
+            }
+            assert.ok(hasEffect(state, first.ref, silence));
+            assert.ok(hasEffect(state, first.ref, sluggish));
+            assert.ok(!hasEffect(state, second.ref, silence));
+            return { state: update(state, host.ref, boost(150)), value: undefined };
+        },
+    }));
+    const second = enemy(first.state, [3.4,1]);
+    let state = activate(second.state, host.ref);
+    state = until(state, current => projectiles.all(current).some(p => p.definition.id === "projectile_chr_podego_s2"));
+    const launchAttack = resolveAttack(state, host.ref.get(state));
+    state = update(state, host.ref, boost(50));
+    state = until(state, current => hp(current, second.ref) < 20000);
+
+    const scale = host.parameters.skill.attackScale;
+    const firstHP = 20000 - (launchAttack + 50) * scale;
+    const secondHP = 20000 - (launchAttack + 150) * scale;
+    assert.ok(Math.abs(hp(state, first.ref) - firstHP) < 1e-5);
+    assert.ok(Math.abs(hp(state, second.ref) - secondHP) < 1e-5);
+    assert.ok(hasEffect(state, second.ref, silence));
+
+    state = remove(state, host.ref, { reason: "RETREAT" });
+    state = until(state, current => hp(current, second.ref) < secondHP - 1);
+    assert.ok(Math.abs(hp(state, first.ref) - (firstHP - launchAttack * scale)) < 1e-5);
+    assert.ok(Math.abs(hp(state, second.ref) - (secondHP - launchAttack * scale)) < 1e-5);
 });

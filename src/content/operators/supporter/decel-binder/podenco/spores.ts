@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { diff } from "../../../../../core/common/collection/diff.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { install, remove, type Effect } from "../../../../../core/effect/index.js";
 import { silence, sluggish } from "../../../../../core/effects/abnormal/index.js";
@@ -11,7 +12,7 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import { isAlive, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as units from "../../../../../core/unit/index.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
@@ -21,15 +22,17 @@ import type { Podenco } from "./unit.js";
 
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
-type Contacts = ReadonlyMap<Ref<units.Unit>, readonly Ref<Effect>[]>;
+type Target = units.Unit & Vitality;
+
+type Contacts = ReadonlyMap<Ref<Target>, readonly Ref<Effect>[]>;
 
 interface Cloud extends tracking.State {
-    readonly owner: Podenco;
+    readonly launchSource: Podenco;
     readonly source: Ref<Podenco>;
-    readonly power: number;
+    readonly launchAttack: number;
     readonly expires: number | null;
     readonly contacts: Contacts;
-    readonly nextHit: ReadonlyMap<Ref<units.Unit>, number>;
+    readonly nextHit: ReadonlyMap<Ref<Target>, number>;
 }
 
 const radius: Range = [{ type: "CIRCLE", offset: [0, 0], radius: 0.9 }];
@@ -40,146 +43,190 @@ export function spores(skill: Skill) {
         readonly eliminatable: true;
     };
 
+    function installContact(
+        battle: BattleState,
+        self: projectiles.Projectile<Cloud>,
+        target: Ref<Target>,
+    ): BattleState {
+        const identity = ref(self);
+        let effects: readonly Ref<Effect>[] = [];
+        battle = projectiles.update(battle, identity, {
+            state: { ...self.state, contacts: new Map(self.state.contacts).set(target, effects) },
+        });
+
+        for (const definition of [silence, sluggish]) {
+            const receiver = target.get(battle);
+            if (
+                identity.get(battle)?.lifecycle !== "ACTIVE" ||
+                receiver?.lifecycle !== "ACTIVE" ||
+                !isAlive(receiver)
+            ) {
+                break;
+            }
+
+            const effectSource =
+                self.state.source.get(battle) === undefined ? null : self.state.source;
+            const applied = install(battle, target, definition, {
+                source: effectSource,
+                scopes: [identity],
+                enabled: true,
+                resistable: false,
+                expiration: { type: "INFINITE" },
+            });
+            battle = applied.state;
+            const current = identity.get(battle);
+            if (current?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
+            if (applied.value !== null) {
+                effects = [...effects, applied.value];
+                battle = projectiles.update(battle, identity, {
+                    state: {
+                        ...current.state,
+                        contacts: new Map(current.state.contacts).set(target, effects),
+                    },
+                });
+            }
+        }
+
+        return battle;
+    }
+
+    function hit(
+        battle: BattleState,
+        identity: Ref<projectiles.Projectile<Cloud>>,
+        target: Ref<Target>,
+    ): BattleState {
+        const current = identity.get(battle);
+        const receiver = target.get(battle);
+        if (
+            current?.lifecycle !== "ACTIVE" ||
+            (current.state.nextHit.get(target) ?? battle.tick) > battle.tick ||
+            receiver?.lifecycle !== "ACTIVE" ||
+            !isAlive(receiver)
+        ) {
+            return battle;
+        }
+
+        const liveSource = current.state.source.get(battle);
+        const damageSource = liveSource === undefined ? null : current.state.source;
+        // Commit recipient accounting before damage can re-enter lifetime teardown.
+        battle = projectiles.update(battle, identity, {
+            state: {
+                ...current.state,
+                nextHit: new Map(current.state.nextHit).set(target, battle.tick + interval),
+            },
+        });
+        const request: damage.Request = {
+            source: damageSource,
+            killer: damageSource,
+            target,
+            attackType: "BUFF",
+            applyWay: "RANGED",
+            hitRecovery: true,
+            nature: "DAMAGE",
+            parameters: {
+                type: "ARTS",
+                attack: {
+                    power:
+                        liveSource === undefined
+                            ? current.state.launchAttack
+                            : resolveAttack(battle, liveSource),
+                    multiplier: skill.attackScale,
+                    addition: 0,
+                },
+                penetration: { fixed: 0, proportional: 0 },
+            },
+        };
+
+        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+            .state;
+    }
+
     function affect(battle: BattleState, self: projectiles.Projectile<Cloud>) {
         const identity = ref(self);
-        const source = self.state.source.get(battle) ?? self.state.owner;
+        const targetingSource = self.state.source.get(battle) ?? self.state.launchSource;
         const candidates = units
             .all(battle)
             .filter(hasTargetable)
             .filter(
                 targeting.damage(
-                    source,
+                    targetingSource,
                     (restriction) => restriction === camouflageRestriction,
                 )(battle),
             )
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(hasLayer)
             .filter(targeting.inRange(self.position, radius))
+            .map(ref)
             .toArray();
-        const active = new Set<Ref<units.Unit>>(candidates.map(ref));
-        const contacts = new Map(self.state.contacts);
-        const nextHit = new Map(self.state.nextHit);
+        const { removed, added } = diff(self.state.contacts.keys(), candidates);
 
-        function commit(state: BattleState): BattleState {
-            const current = identity.get(state);
+        for (const target of removed) {
+            const current = identity.get(battle);
+            if (current?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
 
-            return current?.lifecycle !== "ACTIVE"
-                ? state
-                : projectiles.update(state, identity, {
-                      state: {
-                          ...current.state,
-                          contacts: new Map(contacts),
-                          nextHit: new Map(nextHit),
-                      },
-                  });
-        }
-
-        for (const [target, effects] of contacts) {
-            if (active.has(target)) {
+            const effects = current.state.contacts.get(target);
+            if (effects === undefined) {
                 continue;
             }
 
+            const contacts = new Map(current.state.contacts);
             contacts.delete(target);
-            battle = commit(battle);
+            battle = projectiles.update(battle, identity, {
+                state: { ...current.state, contacts },
+            });
 
             for (const effect of effects) {
                 battle = remove(battle, effect, "LEFT_AREA");
             }
         }
 
+        const current = identity.get(battle);
+        if (current?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
+
         // Retain the per-target hit cooldown across a brief exit/re-entry.
+        const active = new Set<Ref<Target>>(candidates);
+        const nextHit = new Map(current.state.nextHit);
+
         for (const [target, tick] of nextHit) {
             if (tick <= battle.tick && !active.has(target)) {
                 nextHit.delete(target);
             }
         }
-        for (const candidate of candidates) {
-            if (identity.get(battle)?.lifecycle !== "ACTIVE") {
+        if (nextHit.size !== current.state.nextHit.size) {
+            battle = projectiles.update(battle, identity, {
+                state: { ...current.state, nextHit },
+            });
+        }
+
+        const entering = new Set(added);
+
+        // Install and damage in candidate order: earlier hits can affect later contacts.
+        for (const target of candidates) {
+            const cloud = identity.get(battle);
+            if (cloud?.lifecycle !== "ACTIVE") {
                 return battle;
             }
 
-            const target = ref(candidate);
-            const initial = target.get(battle);
-            if (initial?.lifecycle !== "ACTIVE" || !isAlive(initial)) {
-                continue;
-            }
-
-            if (!contacts.has(target)) {
-                contacts.set(target, []);
-                battle = commit(battle);
-
-                for (const definition of [silence, sluggish]) {
-                    const receiver = target.get(battle);
-                    if (
-                        identity.get(battle)?.lifecycle !== "ACTIVE" ||
-                        receiver?.lifecycle !== "ACTIVE" ||
-                        !isAlive(receiver)
-                    ) {
-                        break;
-                    }
-
-                    const source =
-                        self.state.source.get(battle) === undefined ? null : self.state.source;
-                    const applied = install(battle, target, definition, {
-                        source,
-                        scopes: [identity],
-                        enabled: true,
-                        resistable: false,
-                        expiration: { type: "INFINITE" },
-                    });
-                    battle = applied.state;
-
-                    if (applied.value !== null) {
-                        contacts.set(target, [...contacts.get(target)!, applied.value]);
-                        battle = commit(battle);
-                    }
-                }
-            }
-
             const receiver = target.get(battle);
-            if (
-                (nextHit.get(target) ?? battle.tick) > battle.tick ||
-                identity.get(battle)?.lifecycle !== "ACTIVE" ||
-                receiver?.lifecycle !== "ACTIVE" ||
-                !isAlive(receiver)
-            ) {
+            if (receiver?.lifecycle !== "ACTIVE" || !isAlive(receiver)) {
                 continue;
             }
 
-            const liveSource = self.state.source.get(battle);
-            const owner = liveSource === undefined ? null : self.state.source;
-            nextHit.set(target, battle.tick + interval);
-            // Commit recipient accounting before damage can re-enter lifetime teardown.
-            battle = commit(battle);
-            const request: damage.Request = {
-                source: owner,
-                killer: owner,
-                target,
-                attackType: "BUFF",
-                applyWay: "RANGED",
-                hitRecovery: true,
-                nature: "DAMAGE",
-                parameters: {
-                    type: "ARTS",
-                    attack: {
-                        power:
-                            liveSource === undefined
-                                ? self.state.power
-                                : resolveAttack(battle, liveSource),
-                        multiplier: skill.attackScale,
-                        addition: 0,
-                    },
-                    penetration: { fixed: 0, proportional: 0 },
-                },
-            };
-            battle = damage.applyDamage(
-                request,
-                damage.calculateDamage(battle, request, null),
-                null,
-            ).state;
+            if (entering.has(target)) {
+                battle = installContact(battle, cloud, target);
+            }
+
+            battle = hit(battle, identity, target);
         }
 
-        return commit(battle);
+        return battle;
     }
 
     const definition: Definition = {
@@ -226,8 +273,8 @@ export function spores(skill: Skill) {
         target: Ref<units.Unit>,
         fallback: WorldPosition,
     ) => {
-        const owner = source.get(battle);
-        if (owner?.lifecycle !== "ACTIVE") {
+        const launchSource = source.get(battle);
+        if (launchSource?.lifecycle !== "ACTIVE") {
             return battle;
         }
 
@@ -235,16 +282,16 @@ export function spores(skill: Skill) {
             battle,
             {
                 definition,
-                side: owner.definition.classification.side,
-                position: owner.position,
+                side: launchSource.definition.classification.side,
+                position: launchSource.position,
                 move: { contributions: [] },
                 state: {
-                    owner,
+                    launchSource,
                     source,
                     target,
                     destination: target.get(battle)?.position ?? fallback,
                     launchedAtTick: battle.tick,
-                    power: resolveAttack(battle, owner),
+                    launchAttack: resolveAttack(battle, launchSource),
                     expires: null,
                     contacts: new Map(),
                     nextHit: new Map(),
