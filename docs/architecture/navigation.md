@@ -10,7 +10,7 @@ Navigation 仅接收格坐标并返回格图信息；Field 按显式目标格构
 
 ### Navigation 的关键语义
 
-通行、WALK／FLY 代价与有向出口共同决定结果。Overlay 只增加限制；撤销一项仍保留其他限制。查询使用传入版本，不污染旧状态；不可达返回 null，抵达和实际位移由消费方判断。
+通行、WALK／FLY 代价与有向出口共同决定结果。高阻代价阈值 `HIGH_COST_THRESHOLD = 1000` 由 [navigation/map.ts](../../src/core/battlefield/navigation/map.ts) 统一定义，供路线平滑、局部避障及诱导路径资格查询使用；具体比较的代价范围由各消费者决定。Overlay 只增加限制；撤销一项仍保留其他限制。查询使用传入版本，不污染旧状态；不可达返回 null，抵达和实际位移由消费方判断。
 
 ## State 与公共操作
 

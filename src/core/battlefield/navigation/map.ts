@@ -1,6 +1,8 @@
 import { Tile, type TilePosition } from "../../geometry/coordinate.js";
 import type { Direction } from "../../geometry/direction.js";
 
+export const HIGH_COST_THRESHOLD = 1000;
+
 export interface Cell {
     readonly passable: boolean;
     readonly cost: number;

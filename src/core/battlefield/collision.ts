@@ -41,10 +41,6 @@ function colliders(map: Map): Collider[] {
     return result;
 }
 
-function dot(left: Vec2, right: Vec2): number {
-    return left[0] * right[0] + left[1] * right[1];
-}
-
 function clipVelocity(velocity: Vec2, contacts: readonly Contact[]): Vec2 {
     const speed = Vec2.length(velocity);
     let best: Vec2 = [0, 0];
@@ -52,7 +48,7 @@ function clipVelocity(velocity: Vec2, contacts: readonly Contact[]): Vec2 {
 
     // In two dimensions the closest valid velocity is a face projection or zero.
     for (const { normal } of contacts) {
-        const inward = dot(velocity, normal);
+        const inward = Vec2.dot(velocity, normal);
         if (inward >= 0) {
             continue;
         }
@@ -61,7 +57,9 @@ function clipVelocity(velocity: Vec2, contacts: readonly Contact[]): Vec2 {
         const loss = inward * inward;
         if (
             loss < leastLoss &&
-            contacts.every((contact) => dot(tangent, contact.normal) >= -speed * normalTolerance)
+            contacts.every(
+                (contact) => Vec2.dot(tangent, contact.normal) >= -speed * normalTolerance,
+            )
         ) {
             best = tangent;
             leastLoss = loss;
@@ -98,7 +96,7 @@ export function advanceForcedMotion(
             }
 
             const hit = sweepAgainstBox(shape, position, destination, box, origin);
-            if (hit === null || dot(velocity, hit.normal) >= -tolerance) {
+            if (hit === null || Vec2.dot(velocity, hit.normal) >= -tolerance) {
                 continue;
             }
             if (hit.time < firstTime) {

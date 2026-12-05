@@ -117,8 +117,7 @@ function distance(
             const direction = Vec2.sub(following, position);
             const length = Vec2.length(direction);
             const displacement = Vec2.sub(current, position);
-            remaining =
-                length - (displacement[0] * direction[0] + displacement[1] * direction[1]) / length;
+            remaining = length - Vec2.dot(displacement, direction) / length;
             first = false;
         } else {
             remaining += Vec2.length(Vec2.sub(following, position));

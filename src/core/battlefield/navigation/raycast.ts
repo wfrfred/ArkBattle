@@ -1,7 +1,7 @@
 import type { TilePosition } from "../../geometry/coordinate.js";
 import { Direction } from "../../geometry/direction.js";
 import type { Node } from "./field.js";
-import type { Map } from "./map.js";
+import { HIGH_COST_THRESHOLD, type Map } from "./map.js";
 
 export function canSmooth(
     map: Map,
@@ -35,7 +35,7 @@ export function canSmooth(
         minor = Direction.opposite(minor);
     }
 
-    const position = (x: number, y: number): TilePosition => (steep ? [y, x] : [x, y]);
+    const tileAt = (x: number, y: number): TilePosition => (steep ? [y, x] : [x, y]);
 
     const clear = (position: TilePosition): boolean => {
         const cell = map.get(position);
@@ -44,7 +44,7 @@ export function canSmooth(
             cell !== undefined &&
             nodes[position[1] * map.columns + position[0]] !== null &&
             cell.passable &&
-            cell.cost < 1000
+            cell.cost < HIGH_COST_THRESHOLD
         );
     };
 
@@ -65,29 +65,29 @@ export function canSmooth(
     let y = y0;
 
     for (let x = x0; x <= x1; x++) {
-        if (!clear(position(x, y)) || !allows(position(x, y), major)) {
+        if (!clear(tileAt(x, y)) || !allows(tileAt(x, y), major)) {
             return false;
         }
 
         error += 2 * dy;
 
         if (x < x1 && error >= 0) {
-            if (!clear(position(x, y + step)) || !clear(position(x + 1, y))) {
+            if (!clear(tileAt(x, y + step)) || !clear(tileAt(x + 1, y))) {
                 return false;
             }
 
             if (reversed) {
                 if (
-                    !allows(position(x + 1, y + step), minor) ||
-                    !allows(position(x, y + step), minor) ||
-                    !allows(position(x + 1, y), major)
+                    !allows(tileAt(x + 1, y + step), minor) ||
+                    !allows(tileAt(x, y + step), minor) ||
+                    !allows(tileAt(x + 1, y), major)
                 ) {
                     return false;
                 }
             } else if (
-                !allows(position(x, y), minor) ||
-                !allows(position(x + 1, y), minor) ||
-                !allows(position(x, y + step), major)
+                !allows(tileAt(x, y), minor) ||
+                !allows(tileAt(x + 1, y), minor) ||
+                !allows(tileAt(x, y + step), major)
             ) {
                 return false;
             }

@@ -21,7 +21,7 @@ export function reflect(
     const magnitude = Vec2.length(normal);
     const unitNormal = Vec2.scale(normal, 1 / magnitude);
     const delta = Vec2.sub(nextPosition, position);
-    const dot = delta[0] * unitNormal[0] + delta[1] * unitNormal[1];
+    const dot = Vec2.dot(delta, unitNormal);
 
     return Vec2.add(position, Vec2.sub(delta, Vec2.scale(unitNormal, 2 * dot)));
 }

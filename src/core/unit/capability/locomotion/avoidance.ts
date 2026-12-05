@@ -1,5 +1,5 @@
 import { Vec2 } from "../../../common/vector.js";
-import type { Map } from "../../../battlefield/navigation/map.js";
+import { HIGH_COST_THRESHOLD, type Map } from "../../../battlefield/navigation/map.js";
 import type { MotionMode } from "../../../battlefield/navigation/state.js";
 import {
     Tile,
@@ -8,6 +8,11 @@ import {
     type WorldPosition,
 } from "../../../geometry/coordinate.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
+
+const PENETRATION_THRESHOLD = 0.25;
+const TERRAIN_FORCE_SCALE = 2;
+const NORMALIZATION_EPSILON = 0.00001;
+const MIN_VELOCITY_SCALE = 0.5;
 
 const NEIGHBORS: readonly TilePosition[] = [
     [0, 1],
@@ -70,29 +75,31 @@ function terrainForce(
         const neighbor = map.get(Vec2.add(tile, [col, row]));
         if (
             neighbor === undefined ||
-            (neighbor.passable && (mode === "FLY" || neighbor.cost < 1000))
+            (neighbor.passable && (mode === "FLY" || neighbor.cost < HIGH_COST_THRESHOLD))
         ) {
             continue;
         }
 
         const horizontal =
             Math.abs(col) *
-            (Math.max(0, (position[0] + col * halfBodyWidth - center[0]) * col) - 0.25);
-        const vertical = Math.abs(row) * (Math.max(0, (position[1] - center[1]) * row) - 0.25);
+            (Math.max(0, (position[0] + col * halfBodyWidth - center[0]) * col) -
+                PENETRATION_THRESHOLD);
+        const vertical =
+            Math.abs(row) * (Math.max(0, (position[1] - center[1]) * row) - PENETRATION_THRESHOLD);
         if (horizontal > 0 && vertical > 0) {
             const average = (horizontal + vertical) / 2;
 
-            x -= 2 * average * col;
-            y -= 2 * average * row;
+            x -= TERRAIN_FORCE_SCALE * average * col;
+            y -= TERRAIN_FORCE_SCALE * average * row;
         } else if (Math.abs(row) + Math.abs(col) === 1 && (horizontal > 0 || vertical > 0)) {
-            x -= 2 * horizontal * col;
-            y -= 2 * vertical * row;
+            x -= TERRAIN_FORCE_SCALE * horizontal * col;
+            y -= TERRAIN_FORCE_SCALE * vertical * row;
         }
     }
 
     const magnitude = Math.hypot(x, y);
 
-    return magnitude > 0.00001 ? [x / magnitude, y / magnitude] : [0, 0];
+    return magnitude > NORMALIZATION_EPSILON ? [x / magnitude, y / magnitude] : [0, 0];
 }
 
 export function calculate(
@@ -105,10 +112,11 @@ export function calculate(
     speed: number,
 ): WorldPosition {
     const magnitude = Vec2.length(direction);
-    const heading = magnitude > 0.00001 ? Vec2.scale(direction, 1 / magnitude) : [0, 0];
+    const heading: Vec2 =
+        magnitude > NORMALIZATION_EPSILON ? Vec2.scale(direction, 1 / magnitude) : [0, 0];
     const force = terrainForce(map, mode, position, halfBodyWidth);
-    const projection = force[0] * heading[0] + force[1] * heading[1];
-    const scale = Math.max(0.5, Vec2.length(velocity) / speed);
+    const projection = Vec2.dot(force, heading);
+    const scale = Math.max(MIN_VELOCITY_SCALE, Vec2.length(velocity) / speed);
 
     return [
         ((force[0] - projection * heading[0]) * scale) / TICKS_PER_SECOND ** 2,

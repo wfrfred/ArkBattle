@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../battle/state.js";
+import { HIGH_COST_THRESHOLD } from "../../battlefield/navigation/map.js";
 import * as navigation from "../../battlefield/navigation/query.js";
 import * as rng from "../../battle/rng.js";
 import { Vec2 } from "../../common/vector.js";
@@ -40,6 +41,10 @@ type InducedEffect = Effect<InducedState, Host>;
 const FEAR = "control/fear";
 const ATTRACT = "control/attract";
 const PRIORITIES = { [FEAR]: 2, [ATTRACT]: 1 } as const;
+const FEAR_RADIUS_SQUARED = 10 ** 2;
+const FEAR_CONE_RECIPROCAL_COS_SQUARED = 2;
+const FEAR_PATH_COST_LIMIT = 5;
+const FEAR_OFFSET_SPAN = 0.5;
 const BLOCK_RESTRICTION = { allows: () => false };
 
 function plan(start: TilePosition, target: TilePosition | null, offset: WorldPosition): route.Plan {
@@ -223,14 +228,15 @@ function fearCandidates(
     for (let row = 0; row < map.rows; row++) {
         for (let column = 0; column < map.columns; column++) {
             const position: TilePosition = [column, row];
-            const displacement = Vec2.sub(Tile.center(position), unit.position);
-            const distanceSquared = Vec2.distanceSquared(position, unit.position);
-            const dot = displacement[0] * away[0] + displacement[1] * away[1];
+            const center = Tile.center(position);
+            const displacement = Vec2.sub(center, unit.position);
+            const distanceSquared = Vec2.distanceSquared(center, unit.position);
+            const dot = Vec2.dot(displacement, away);
             if (
                 distanceSquared === 0 ||
-                distanceSquared > 100 ||
+                distanceSquared > FEAR_RADIUS_SQUARED ||
                 dot < 0 ||
-                2 * dot * dot < magnitudeSquared * distanceSquared ||
+                FEAR_CONE_RECIPROCAL_COS_SQUARED * dot * dot < magnitudeSquared * distanceSquared ||
                 map.markers.some(
                     (marker) => marker.type === "END" && Vec2.equal(marker.position, position),
                 ) ||
@@ -267,7 +273,10 @@ function refreshFear(battle: BattleState, self: Effect<FearState, Host>): Battle
     const x = rng.next(battle);
     const y = rng.next(x.state);
     battle = y.state;
-    const offset: WorldPosition = [(x.value - 0.5) * 0.5, (y.value - 0.5) * 0.5];
+    const offset: WorldPosition = [
+        (x.value - 0.5) * FEAR_OFFSET_SPAN,
+        (y.value - 0.5) * FEAR_OFFSET_SPAN,
+    ];
     const candidates = [...self.state.candidates];
     let target = start;
 
@@ -276,7 +285,7 @@ function refreshFear(battle: BattleState, self: Effect<FearState, Host>): Battle
         battle = state;
         const candidate = candidates[index]!;
         const distance = pathDistance(battle, unit, start, candidate);
-        if (distance !== null && distance <= 5) {
+        if (distance !== null && distance <= FEAR_PATH_COST_LIMIT) {
             target = candidate;
             break;
         }
@@ -352,7 +361,7 @@ function refreshAttract(battle: BattleState, self: Effect<AttractState, Host>): 
 
     const distance = pathDistance(battle, unit, start, self.state.target);
     // Ignore the start's contribution; attract can lead a host out of a high-cost tile.
-    const reachable = distance !== null && distance - map.get(start)!.cost < 1000;
+    const reachable = distance !== null && distance - map.get(start)!.cost < HIGH_COST_THRESHOLD;
     const target = reachable ? self.state.target : start;
 
     return update(battle, host, route.reassign(context, plan(start, target, [0, 0])));

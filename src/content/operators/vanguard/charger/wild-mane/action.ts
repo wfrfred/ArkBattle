@@ -59,7 +59,7 @@ function directionalPush(
     const radial = Vec2.sub(current.position, attacker.position);
     const direction = Direction.vector(attacker.occupancy.direction);
     const distance = Vec2.length(radial);
-    const projection = radial[0] * direction[0] + radial[1] * direction[1];
+    const projection = Vec2.dot(radial, direction);
     const aligned = distance > 0.25 && projection >= Math.SQRT1_2 * distance;
 
     return push(battle, host, ref(current), {
