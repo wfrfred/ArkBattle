@@ -119,7 +119,7 @@ test("mixed healing keeps HP or EP demand while only an ACTIVE healFree marker r
         return candidates(state).filter(target => hp(target) || ep(target));
     };
 
-    assert.ok(get(state, 4).elemental.burst);
+    assert.ok(elemental.isRecovering(get(state, 4)));
     assert.equal(vitality.hpRatio(get(state, 1)), 0.25);
     assert.deepEqual(ids(topK(hpRecipients(state), 3, targeting.hpRatio)), [1, 4]);
     assert.deepEqual(ids(recipients(state)), [1, 2, 4]);
@@ -170,8 +170,22 @@ test("EP selection checks current resource eligibility without executing recepti
     state = injure(state, target, 200).state;
     assert.deepEqual(ids(healingCandidates(state)), [1]);
     assert.equal(healingChecks, 0);
-    state = injure(state, target, 1000).state;
-    assert.ok(get(state, 1).elemental.burst);
+    const burst = injure(state, target, 1000);
+    state = burst.state;
+    assert.ok(elemental.isRecovering(get(state, 1)));
     assert.deepEqual(ids(damageCandidates(state)), []);
     assert.deepEqual(ids(healingCandidates(state)), []);
+    // Removing the actual burst effect does not end the independent recovery.
+    state = effects.remove(state, burst.value.application.burst);
+    assert.ok(elemental.isRecovering(get(state, 1)));
+    assert.deepEqual(ids(damageCandidates(state)), []);
+    assert.deepEqual(ids(healingCandidates(state)), []);
+
+    const recovery = elemental.getRecovery(get(state, 1));
+    state = elemental.reduceDuration(state, target, recovery.durationTicks);
+    assert.deepEqual(ids(damageCandidates(state)), [1]);
+    assert.deepEqual(ids(healingCandidates(state)), []);
+    state = injure(state, target, 200).state;
+    assert.deepEqual(ids(healingCandidates(state)), [1]);
+    assert.equal(healingChecks, 0);
 });

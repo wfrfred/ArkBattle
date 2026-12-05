@@ -1,4 +1,3 @@
-import type { Ref } from "../../../common/ref.js";
 import { type State as BattleState } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";
 import * as attribute from "../../attribute.js";
@@ -6,16 +5,18 @@ import { hasClassification } from "../classification/index.js";
 import { hasVitality } from "../vitality/capability.js";
 import { isAlive } from "../vitality/query.js";
 import { ELEMENT_TYPES, type Elemental, type Parameter, type Type } from "./capability.js";
-import type { Burst } from "./burst.js";
+import type { Recovery } from "./recovery.js";
 import type { Request as DamageRequest } from "../../../battle/resource/ep/damage/contract.js";
 import type { Request as HealingRequest } from "../../../battle/resource/ep/healing/contract.js";
 import { allows } from "../../../restriction.js";
 import type { DamageRestriction } from "./restriction.js";
 
-export function getCurrentBurst(battle: BattleState, reference: Ref<Burst>): Burst | undefined {
-    const host = reference.host.get(battle);
+export function getRecovery(self: Unit & Elemental): Recovery | null {
+    return self.elemental.recovery;
+}
 
-    return host?.elemental.burst === reference ? reference.get(battle) : undefined;
+export function isRecovering(self: Unit & Elemental): boolean {
+    return self.elemental.recovery !== null;
 }
 
 export function resolveMaxEp(battle: BattleState, self: Unit & Elemental): number {
@@ -62,7 +63,7 @@ export function canReceiveDamage(
     return (
         self !== undefined &&
         available(self) &&
-        self.elemental.burst === null &&
+        !isRecovering(self) &&
         (!hasClassification(self) || self.definition.classification.side !== "NEUTRAL") &&
         allows(battle, { self, request, type }, self.elemental.damageRestrictions, ignore)
     );
@@ -74,7 +75,7 @@ export function canReceiveHealing(battle: BattleState, request: HealingRequest):
     return (
         self !== undefined &&
         available(self) &&
-        self.elemental.burst === null &&
+        !isRecovering(self) &&
         allows(battle, { self, request }, self.elemental.healingRestrictions)
     );
 }

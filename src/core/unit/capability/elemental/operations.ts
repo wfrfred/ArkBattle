@@ -1,5 +1,4 @@
 import { replace as replaceUnits } from "../../operations.js";
-import { assertNonnegativeSafeInteger } from "../../../common/assert.js";
 import type { Ref } from "../../../common/ref.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
 import { appendEvents, type State as BattleState, type Result } from "../../../battle/state.js";
@@ -15,7 +14,8 @@ import {
     type Values,
 } from "./capability.js";
 import type { Burst, State as BurstState } from "./burst.js";
-import { dispatch, damaged, healed } from "./hook.js";
+import { dispatch, burstStarting, damaged, healed } from "./hook.js";
+import * as recovery from "./recovery.js";
 import * as query from "./query.js";
 import type * as damage from "../../../battle/resource/ep/damage/contract.js";
 import {
@@ -84,7 +84,7 @@ export function commitDamage(
     const epLoss = Math.min(epBefore, received.amount);
     const epAfter = epBefore - epLoss;
     const depleted = epAfter === 0;
-    const ep = epLoss > 0 && depleted ? elementValues(0) : normalizedEp(self, maximum);
+    const ep = normalizedEp(self, maximum);
     ep[type] = epAfter;
 
     if (ELEMENT_TYPES.some((type) => ep[type] !== self.elemental.ep[type])) {
@@ -110,27 +110,9 @@ export function commitDamage(
 
     let reference: Ref<Burst> | null = null;
     if (depleted) {
-        const definition = self.definition.elemental.bursts[type];
-        const duration = definition.durationTicks;
-        const installed = effects.install(
-            battle,
-            target,
-            definition as unknown as EffectDefinition<BurstState, Unit & Elemental>,
-            {
-                source: request.source,
-                scopes: [],
-                resistable: false,
-                expiration: {
-                    type: "DURATION",
-                    duration,
-                    remaining: duration,
-                    rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
-                },
-                enabled: true,
-            },
-        );
-        battle = installed.state;
-        reference = installed.value! as Ref<Burst>;
+        const burst = startBurst(battle, target, type, request.source);
+        battle = burst.state;
+        reference = burst.value;
     }
 
     const application: DamageApplication = { type, epBefore, epAfter, epLoss, burst: reference };
@@ -178,52 +160,58 @@ export function commitHealing(
     return { state: battle, value: application };
 }
 
-export function reduceDuration(
+function startBurst(
     battle: BattleState,
-    reference: Ref<Burst>,
-    ticks: number,
-): BattleState {
-    assertNonnegativeSafeInteger(ticks, "elemental recovery duration reduction");
+    target: Ref<Unit & Elemental>,
+    type: Type,
+    source: Ref<Unit> | null,
+): Result<Ref<Burst> | null> {
+    const initial = target.get(battle)!;
+    battle = replaceUnits(battle, [replaceIn(initial, ["elemental", "lastBurstType"], type)]);
+    battle = dispatch(battle, target, burstStarting, { type, source });
 
-    if (ticks === 0) {
-        return battle;
+    const self = target.get(battle);
+    if (self === undefined || !query.available(self)) {
+        return { state: battle, value: null };
     }
 
-    const host = reference.host.get(battle);
-    const self = query.getCurrentBurst(battle, reference);
-    if (
-        host === undefined ||
-        !query.available(host) ||
-        self === undefined ||
-        self.lifecycle === "ENDING"
-    ) {
-        return battle;
+    // Native clears the tracking list before creating the root. If the pre-start
+    // notification opened recovery, that list already belongs to an active period.
+    const current = self.elemental.recovery;
+    if (current !== null && current.trackedRoots.length !== 0) {
+        battle = replaceUnits(battle, [
+            replaceIn(self, ["elemental", "recovery"], {
+                ...current,
+                trackedRoots: [],
+            }),
+        ]);
     }
 
-    const expiration = self.expiration;
-    const elapsed = expiration.duration - expiration.remaining;
-    const duration = Math.max(0, expiration.duration - ticks);
-    const remaining = Math.max(0, duration - elapsed);
-    battle = effects.setExpiration(battle, reference, { ...expiration, duration, remaining });
+    const definition = self.definition.elemental.bursts[type];
+    const duration = definition.durationTicks;
+    const installed = effects.install(
+        battle,
+        target,
+        definition as unknown as EffectDefinition<BurstState, Unit & Elemental>,
+        {
+            source,
+            scopes: [],
+            resistable: false,
+            expiration: {
+                type: "DURATION",
+                duration,
+                remaining: duration,
+                rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
+            },
+            enabled: true,
+        },
+    );
+    const reference = installed.value as Ref<Burst> | null;
 
-    const current = reference.host.get(battle)!;
-    const maximum = query.resolveMaxEp(battle, current);
-    const ep = elementValues(remaining === 0 ? maximum : (maximum * elapsed) / duration);
-    battle = replaceUnits(battle, [replaceIn(current, ["elemental", "ep"], ep)]);
-
-    return remaining === 0 ? finish(battle, reference) : battle;
-}
-
-export function finish(battle: BattleState, reference: Ref<Burst>): BattleState {
-    return effects.remove(battle, reference, "ELEMENTAL_BURST_FINISHED");
-}
-
-export function cancel(
-    battle: BattleState,
-    reference: Ref<Burst>,
-    reason = "CANCELLED",
-): BattleState {
-    return effects.remove(battle, reference, reason);
+    return {
+        state: recovery.start(installed.state, target, duration, reference),
+        value: reference,
+    };
 }
 
 export function advance(battle: BattleState, host: Ref<Unit & Elemental>): BattleState {
@@ -232,8 +220,8 @@ export function advance(battle: BattleState, host: Ref<Unit & Elemental>): Battl
         return battle;
     }
 
-    if (self.elemental.burst !== null) {
-        return battle;
+    if (self.elemental.recovery !== null) {
+        return recovery.advance(battle, self, self.elemental.recovery);
     }
 
     const power = query.resolveRecoverySpeed(battle, self) / TICKS_PER_SECOND;

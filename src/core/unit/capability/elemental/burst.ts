@@ -1,16 +1,14 @@
 import type { EraseCallbacks } from "../../../common/callback.js";
 import type { Ref } from "../../../common/ref.js";
 import { appendEvents, type State as BattleState } from "../../../battle/state.js";
-import { replace } from "../../operations.js";
 import type { Unit } from "../../unit.js";
 import { setExpiration } from "../../../effect/operations.js";
 import { ref, type Effect } from "../../../effect/effect.js";
 import type { Callback, Definition as EffectDefinition } from "../../../effect/definition.js";
 import type { Duration } from "../../../effect/expiration.js";
-import { elementValues, type Elemental, type Type } from "./capability.js";
-import { available, resolveMaxEp, resolveBurstRecoverySpeed } from "./query.js";
+import type { Elemental, Type } from "./capability.js";
+import { available, resolveBurstRecoverySpeed } from "./query.js";
 import { dispatch, burstStarted, burstEnded } from "./hook.js";
-import { replaceIn } from "../../../common/object.js";
 
 export interface State {
     readonly type: Type;
@@ -64,7 +62,7 @@ export function create<S extends State>(input: Input<S>): Definition<S> {
             }
 
             const previous = self.expiration;
-            battle = recover(battle, self, host);
+            battle = advanceClock(battle, self, host);
 
             return input.onTick?.(battle, reference.get(battle)!, previous) ?? battle;
         },
@@ -74,7 +72,6 @@ export function create<S extends State>(input: Input<S>): Definition<S> {
 
 function registerBurst(battle: BattleState, self: Burst): BattleState {
     const host = self.ref.host.get(battle)!;
-    battle = replace(battle, [replaceIn(host, ["elemental", "burst"], ref(self))]);
     battle = appendEvents(battle, [
         {
             type: "ELEMENTAL_BURST",
@@ -88,33 +85,15 @@ function registerBurst(battle: BattleState, self: Burst): BattleState {
     return dispatch(battle, self.ref.host, burstStarted, self);
 }
 
-function recover(battle: BattleState, self: Burst, host: Unit & Elemental): BattleState {
+function advanceClock(battle: BattleState, self: Burst, host: Unit & Elemental): BattleState {
     const expiration = self.expiration;
     const remaining = Math.max(0, expiration.remaining - resolveBurstRecoverySpeed(battle, host));
-    const elapsed = expiration.duration - remaining;
-    const maximum = resolveMaxEp(battle, host);
-    const ep = elementValues((maximum * elapsed) / expiration.duration);
-    battle = replace(battle, [replaceIn(host, ["elemental", "ep"], ep)]);
 
     return setExpiration(battle, ref(self), { ...expiration, remaining });
 }
 
 function endBurst(battle: BattleState, self: Burst, reason: string): BattleState {
-    const host = self.ref.host.get(battle)!;
-    battle = replace(battle, [
-        {
-            ...host,
-            elemental: {
-                ...host.elemental,
-                ep: elementValues(resolveMaxEp(battle, host)),
-                burst: null,
-            },
-        },
-    ]);
-    const end: End =
-        reason === "EXPIRED" || reason === "ELEMENTAL_BURST_FINISHED"
-            ? { type: "FINISHED" }
-            : { type: "CANCELLED", reason };
+    const end: End = reason === "EXPIRED" ? { type: "FINISHED" } : { type: "CANCELLED", reason };
 
     return dispatch(battle, self.ref.host, burstEnded, { burst: self, end });
 }

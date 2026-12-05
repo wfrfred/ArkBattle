@@ -39,7 +39,7 @@ Key 以对象身份匹配，`id` 仅供诊断，不参与匹配。同名的不�
 
 ## 输出时点与业务独立
 
-Event 按事实发生时点追加，嵌套操作产生的输出保留其先后关系。普通 HP 伤害的 Health 与 DAMAGE Event 同一提交，再派发 lossCommitted；负向调整同样派发 lossCommitted，但不产生 DAMAGE。普通治疗写入后先输出 HEAL，再处理本次恢复触发的离场。EP 损伤先输出本次实际损失，再输出由其触发的爆发，之后才运行对应 Hook／内容程序。Unit 在物理注销时追加离场事实，随后派发 removed。Tick 结束时直接使用该事件队列及其顺序。
+Event 按事实发生时点追加，嵌套操作产生的输出保留其先后关系。普通 HP 伤害的 Health 与 DAMAGE Event 同一提交，再派发 lossCommitted；负向调整同样派发 lossCommitted，但不产生 DAMAGE。普通治疗写入后先输出 HEAL，再处理本次恢复触发的离场。EP 损伤先输出本次实际损失；由其触发的爆发先派发 burstStarting，在实际根安装时输出爆发 Event，再运行 burstStarted 和该根内容程序。Unit 在物理注销时追加离场事实，随后派发 removed。Tick 结束时直接使用该事件队列及其顺序。
 
 Tick 开始清空上一 Tick 的临时输出；保留旧 BattleState 仍可读取其原输出。初始化操作产生的输出也属于其返回状态。
 

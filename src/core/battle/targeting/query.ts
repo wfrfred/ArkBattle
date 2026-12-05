@@ -15,7 +15,11 @@ import {
 import { hasVitality, type Vitality } from "../../unit/capability/vitality/capability.js";
 import { isAlive, hpRatio } from "../../unit/capability/vitality/query.js";
 import { hasElemental, type Elemental } from "../../unit/capability/elemental/capability.js";
-import { available, resolveDamageRatio } from "../../unit/capability/elemental/query.js";
+import {
+    available,
+    isRecovering,
+    resolveDamageRatio,
+} from "../../unit/capability/elemental/query.js";
 import { healFree } from "../../effects/protection.js";
 import { overlaps } from "../../geometry/intersection.js";
 import type { WorldPosition } from "../../geometry/coordinate.js";
@@ -87,7 +91,7 @@ export function elementDamage(
             presence.isPresent(target) &&
             hasElemental(target) &&
             available(target) &&
-            target.elemental.burst === null &&
+            !isRecovering(target) &&
             hasClassification(target) &&
             target.definition.classification.side !== "NEUTRAL" &&
             areHostile(source, target) &&
@@ -108,7 +112,7 @@ export function elementHealing(
             presence.isPresent(target) &&
             hasElemental(target) &&
             available(target) &&
-            target.elemental.burst === null &&
+            !isRecovering(target) &&
             hasClassification(target) &&
             source.definition.classification.side === target.definition.classification.side &&
             resolveDamageRatio(battle, target) > 0 &&

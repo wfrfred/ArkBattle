@@ -16,7 +16,7 @@ import * as epDamage from "../../dist/core/battle/resource/ep/damage/index.js";
 import { allyBursts } from "../../dist/core/effects/elemental/index.js";
 import { effectInitial } from "../helpers/effect.js";
 
-test("Skill and Burst end notifications observe their cleared state while the owner is ENDING", () => {
+test("Skill and elemental recovery end notifications observe cleared state while the owner is ENDING", () => {
     const observed = [];
     const program = {
         id: "active-until-departure",
@@ -40,13 +40,16 @@ test("Skill and Burst end notifications observe their cleared state while the ow
                     return { state, value: undefined };
                 },
             })
-            .set(elemental.burstEnded, {
+            .set(elemental.recoveryEnded, {
                 priority: 0,
-                id: "burst-ended",
-                invoke(state, { host }) {
+                id: "recovery-ended",
+                invoke(state, { host, event }) {
                     const current = host.get(state);
-                    assert.equal(current.elemental.burst, null);
-                    observed.push(["burst", current.lifecycle]);
+                    assert.equal(current.elemental.recovery, null);
+                    assert.deepEqual(current.elemental.ep, elemental.elementValues(0));
+                    assert.deepEqual(event.end, { type: "CANCELLED", reason: "SCRIPT" });
+                    assert.equal(event.recovery.ref.get(state), undefined);
+                    observed.push(["recovery", current.lifecycle]);
                     return { state, value: undefined };
                 },
             }),
@@ -60,7 +63,7 @@ test("Skill and Burst end notifications observe their cleared state while the ow
     assert.notEqual(burst.value.application.burst, null);
     state = remove(burst.state, owner, { reason: "SCRIPT" });
     assert.equal(owner.get(state), undefined);
-    assert.deepEqual(observed.sort(), [["activation", "ENDING"], ["burst", "ENDING"]]);
+    assert.deepEqual(observed.sort(), [["activation", "ENDING"], ["recovery", "ENDING"]]);
 });
 
 test("a node waits for dependent finalizers and repeated requests preserve the first reason", () => {

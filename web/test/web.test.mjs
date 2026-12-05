@@ -287,12 +287,13 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     assert.equal(afterReset.floatingEvents.length, 0);
 });
 
-test("projection reports actual burst element type and selected-unit detail reflects dynamic block volume", async () => {
+test("projection reports elemental recovery independently of the root effect, and selected-unit detail reflects dynamic block volume", async () => {
     const blocking = await import("arkbattle/core/battle/blocking/index.js");
     const blockable = await import("arkbattle/core/unit/capability/blocking/blockable/index.js");
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const epDamage = await import("arkbattle/core/battle/resource/ep/damage/index.js");
     const elemental = await import("arkbattle/core/unit/capability/elemental/index.js");
+    const effects = await import("arkbattle/core/effect/index.js");
     const presence = await import("arkbattle/core/unit/capability/presence/index.js");
     const units = await import("arkbattle/core/unit/index.js");
     const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
@@ -347,7 +348,9 @@ test("projection reports actual burst element type and selected-unit detail refl
             nature: "DAMAGE",
             parameters: { type, power },
         };
-        state = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null).state;
+        const applied = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+        state = applied.state;
+        return applied.value.application.burst;
     };
     assert.equal(projectMelantha().ep, null, "full EP has no gauge");
     applyEp("NEURAL", 100);
@@ -357,7 +360,7 @@ test("projection reports actual burst element type and selected-unit detail refl
         phase: "INJURY", type: "BURN", current: injured.elemental.ep.BURN,
         max: elemental.resolveMaxEp(state, injured),
     });
-    applyEp("BURN", 1000);
+    const burst = applyEp("BURN", 1000);
 
     state = units.update(state, units.ref(houndUnit), presence.appear([4, 2]));
     state = blocking.acquire(state, units.ref(mudrockUnit), units.ref(houndUnit));
@@ -373,12 +376,21 @@ test("projection reports actual burst element type and selected-unit detail refl
 
     const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
     const melanthaSnap = snapshot.units.find((u) => u.definitionId === "char_208_melan");
-    const burst = elemental.getCurrentBurst(state, melantha.get(state).elemental.burst);
-    assert.ok(burst);
-    assert.deepEqual(melanthaSnap?.ep, {
-        phase: "BURST", type: "BURN", remaining: burst.expiration.remaining,
-        duration: burst.expiration.duration,
-    });
+    const recovery = elemental.getRecovery(melantha.get(state));
+    assert.ok(recovery);
+    const expectedRecovery = {
+        phase: "BURST", type: "BURN", remaining: recovery.durationTicks - recovery.elapsedTicks,
+        duration: recovery.durationTicks,
+    };
+    assert.deepEqual(melanthaSnap?.ep, expectedRecovery);
+    assert.ok(burst.get(state));
+    state = effects.remove(state, burst);
+    assert.equal(burst.get(state), undefined);
+    assert.deepEqual(projectMelantha()?.ep, expectedRecovery);
+    state = elemental.advance(state, melantha);
+    assert.deepEqual(projectMelantha()?.ep, { ...expectedRecovery, remaining: expectedRecovery.remaining - 1 });
+    state = elemental.reduceDuration(state, melantha, recovery.durationTicks);
+    assert.equal(projectMelantha()?.ep, null);
     const selected = selectUiSnapshot(
         new BattleRunner(state), scenario, unitKeyForId(mudrockUnit.ref.id), null, null,
     ).selectedUnit;

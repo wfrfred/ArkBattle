@@ -4,7 +4,8 @@ import type { Unit } from "../../unit.js";
 import type * as contribution from "../../../common/contribution.js";
 import * as attribute from "../../attribute.js";
 import type { Burst } from "./burst.js";
-import type { Ref } from "../../../common/ref.js";
+import { type Recovery, removing } from "./recovery.js";
+import { removing as removingKey } from "../../hook.js";
 import type { Restrictions } from "./restriction.js";
 import { createRegistrationOperations } from "../../registration.js";
 import { createChange, type Change } from "../../change.js";
@@ -46,7 +47,8 @@ export type Parameter = keyof Attributes;
 
 export interface State extends Restrictions, Attributes {
     readonly ep: Values;
-    readonly burst: Ref<Burst> | null;
+    readonly lastBurstType: Type | null;
+    readonly recovery: Recovery | null;
 }
 
 export interface Elemental {
@@ -87,9 +89,11 @@ export function initialize<U extends Unit & Pick<Elemental, "definition">>(
         state: battle,
         value: {
             ...unit,
+            hooks: unit.hooks.set(removingKey, removing),
             elemental: {
                 ep: elementValues(attribute.resolve(definition.maxEp, maxEp)),
-                burst: null,
+                lastBurstType: null,
+                recovery: null,
                 maxEp,
                 recoverySpeed: attribute.initialize<Input>(definition.recoverySpeed),
                 elementResistance: attribute.initialize<Input>(definition.elementResistance),

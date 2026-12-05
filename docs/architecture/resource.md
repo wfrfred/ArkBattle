@@ -19,7 +19,7 @@ Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与�
 → HP Damage 确认死亡 → HP Damage／Healing Completed → Outcome
 ```
 
-基础目标必须仍登记且 ACTIVE，HP 业务还要求 HP>0；EP 的 Burst 等固有前提由 Elemental 定义。BeforeReceive 位于接收 Restriction 前，能改变数值与准入状态；它不绕过基础前提。三次接收复检分别位于 BeforeReceive、Receiving、BeforeCommit 之后，读取最新有效规则。没有同步业务的连续步骤不重复校验。
+基础目标必须仍登记且 ACTIVE，HP 业务还要求 HP>0；EP 的恢复资格等固有前提由 Elemental 定义。BeforeReceive 位于接收 Restriction 前，能改变数值与准入状态；它不绕过基础前提。三次接收复检分别位于 BeforeReceive、Receiving、BeforeCommit 之后，读取最新有效规则。没有同步业务的连续步骤不重复校验。
 
 各业务区分计算输出、接收量和实际变化：
 
@@ -114,9 +114,9 @@ MISS 是目标成功闪避，HIT_FAILED 是来源未命中，BLOCKED 是抵挡�
 | ApplyOptions.forbidden | HP Damage、EP Damage、HP Healing 的取消权限；Apply 一次建立 ReceivingContext.forbidden，接收／提交／Applied 共用，Hook 显式传给 cancel |
 | ApplyOptions.ignore | HP／EP Damage 的接收 Restriction 豁免；每次复检解析最新有效贡献，再豁免匹配定义，不恢复竞争落败项 |
 
-Calculate 与 Apply 分别接受必填的 Options 或 ApplyOptions；`null` 表示本次没有额外策略。非 null 选项必须显式提供 exclude（无排除为空数组）；适用的 ApplyOptions 也必须显式提供 forbidden（无禁止原因为空集合），ignore 回调仍可省略。同键在本次多个宿主上使用时一致匹配。普通 HP 的方向 Receiving 接续 Apply 的选项。Vitality 内部 lossCommitting／lossCommitted、EP 资源／Burst 通知与其它生命周期不自动继承它；HP targetKilled 是下节规定的显式转发。
+Calculate 与 Apply 分别接受必填的 Options 或 ApplyOptions；`null` 表示本次没有额外策略。非 null 选项必须显式提供 exclude（无排除为空数组）；适用的 ApplyOptions 也必须显式提供 forbidden（无禁止原因为空集合），ignore 回调仍可省略。同键在本次多个宿主上使用时一致匹配。普通 HP 的方向 Receiving 接续 Apply 的选项。Vitality 内部 lossCommitting／lossCommitted、EP 资源／爆发／恢复通知与其它生命周期不自动继承它；HP targetKilled 是下节规定的显式转发。
 
-ignore 不绕过 ACTIVE、存活、Burst 或中立默认前提。HP Restriction 接收实际 ReceivingContext，EP 接收 `{self, request, type}`，实际 type 来自 Calculated；不为索敌伪造计算结果。HP Healing 没有接收限制数组，EP Healing 保留自己的 healingRestrictions，均不增加本次 ignore；EP Healing 也没有 forbidden。
+ignore 不绕过 ACTIVE、存活、元素恢复或中立默认前提。HP Restriction 接收实际 ReceivingContext，EP 接收 `{self, request, type}`，实际 type 来自 Calculated；不为索敌伪造计算结果。HP Healing 没有接收限制数组，EP Healing 保留自己的 healingRestrictions，均不增加本次 ignore；EP Healing 也没有 forbidden。
 
 Hook 的固定 Context、priority、候选快照与重入资格只在 [Hook](hook.md) 定义。sourceFormula／targetFormula、targetApplied／sourceApplied 是不同角色；同一 Unit 承担两个角色仍分别 Applied，HP Damage／Healing 的 Completed 对同一宿主只通知一次；EP Damage／Healing 不派发 Completed：正变化由 `damaged`／`healed` 通知，调用者直接取得最终 Outcome；没有独立业务需求时不为接口对称性增加失败、取消或完成通知。
 

@@ -27,14 +27,14 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 | --- | --- |
 | damage | ACTIVE、空间存在、正生命、敌对，受选限制允许。 |
 | healing | ACTIVE、空间存在、正生命、同阵营、有效 HP 未满，限制允许且无 ACTIVE healFree。 |
-| elementDamage | 空间存在、Elemental 可用、无 Burst、非中立敌对目标，限制允许。 |
-| elementHealing | 空间存在、Elemental 可用、无 Burst、同阵营且有恢复需求，限制允许。 |
+| elementDamage | 空间存在、Elemental 可用、未处于元素恢复、非中立敌对目标，限制允许。 |
+| elementHealing | 空间存在、Elemental 可用、未处于元素恢复、同阵营且有恢复需求，限制允许。 |
 
 生命和比例由 Vitality 解释；Elemental 不要求所有宿主都有 Vitality，具有时仍检查存活。EP 选择不伪造资源 Request 或执行完整接收限制，选中不保证后续作用成功，见 [Resource](resource.md)。
 
 职业、子职业、组织、战斗标签和敌人级别使用 [Classification](capability.md#classification) 的纯查询组合进 Query；阵营、出生方式和 Capability 组成不能替代这些事实。分类查询不承担选择资格，标准资格也不隐含职业或标签限制。
 
-联合治疗先判断 HP 或有效 EP 有需求，不能先排除满 HP 再补 EP 条件。Burst 不提供 EP 需求，但缺 HP 仍可入选；healFree 是否适用及混合排序由具体内容明确选择。
+联合治疗先判断 HP 或有效 EP 有需求，不能先排除满 HP 再补 EP 条件。元素恢复期间不提供 EP 需求，但缺 HP 仍可入选；healFree 是否适用及混合排序由具体内容明确选择。
 
 ## 空间与优先级
 

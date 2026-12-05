@@ -56,6 +56,7 @@ function element(work, type, tick = work.tick, power = 1000) {
 function advance(work, tick) {
   for (let next = work.tick + 1; next <= tick; next++) {
     work = effects.advance({ ...work, tick: next });
+    work = elemental.advance(work, unitRef(getUnit(work, 0)));
   }
   return work;
 }
@@ -74,7 +75,7 @@ test('elemental execution: erosion defense loss survives recovery and stacks on 
     firstState = element(firstState, 'EROSION').state;
     firstState = advance(firstState, duration);
     assert.equal(defense(firstState), 500 - reduction);
-    assert.equal(getUnit(firstState, 0).elemental.burst, null);
+    assert.equal(getUnit(firstState, 0).elemental.recovery, null);
     const recoveredHp = getUnit(firstState, 0).vitality.health.hp;
     firstState = element(firstState, 'EROSION', duration).state;
     assert.equal(defense(firstState), 500 - 2 * reduction);
@@ -139,9 +140,10 @@ test('elemental execution: necrosis shares its recovery budget with periodic dam
   assert.equal(damage.every(event => event.amount === 800 && event.damageType === 'ELEMENTAL'), true);
 
   const started = element(receiverBattle('ENEMY'), 'NECROSIS');
-  const ended = elemental.cancel(advance(started.state, 29), started.value.application.burst);
+  const ended = effects.remove(advance(started.state, 29), started.value.application.burst, "CANCELLED");
   assert.equal(getUnit(ended, 0).vitality.health.hp, 100000);
-  assert.deepEqual(getUnit(ended, 0).elemental.ep, elementValues(1000));
+  assert.deepEqual(getUnit(ended, 0).elemental.ep, elementValues(1000 * 29 / 450));
+  assert.ok(getUnit(ended, 0).elemental.recovery);
 });
 
 function battle(preset, type) {
@@ -177,7 +179,7 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
   }).state;
   const events = [];
   for (let tick = 0; tick <= 300; tick++) events.push(...(runtime = stepBattle(runtime, [])).events);
-  assert.equal(victim(runtime).elemental.burst, null);
+  assert.equal(victim(runtime).elemental.recovery, null);
   assert.equal(events.some(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1), false);
   events.push(...(runtime = stepBattle(runtime, [])).events);
   assert.equal(events.filter(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1).length, 1);
@@ -222,7 +224,6 @@ test('mania counts each released action once and each skill activation, caps sel
     } },
   ]);
   const started = element(work, 'MANIA');
-  const burst = started.value.application.burst;
   work = started.state;
   const speed = state => resolveSpeed(getUnit(state, 0));
   assert.equal(speed(work), 150);
@@ -240,8 +241,8 @@ test('mania counts each released action once and each skill activation, caps sel
   const activated = activateSkill(work, skillRef(getUnit(work, 0)), null);
   assert.notEqual(activated.value, null);
   work = activated.state;
-  work = elemental.cancel(work, burst);
-  assert.equal(getUnit(work, 0).elemental.burst, null);
+  work = elemental.reduceDuration(work, unitRef(getUnit(work, 0)), 450);
+  assert.equal(getUnit(work, 0).elemental.recovery, null);
   assert.deepEqual(getUnit(work, 0).elemental.ep, elementValues(1000));
   assert.equal(speed(work), 150);
   while (work.tick <= 450) next();
@@ -303,7 +304,7 @@ test('enemy mania ramps on its own Tick clock, stops with recovery and includes 
   work = advance(work, 90);
   assert.deepEqual(damage(work).map(event => event.amount), [290, 420, 550]);
   assert.equal(getUnit(work, 0).skill.sp.value, 0);
-  work = elemental.cancel(work, started.value.application.burst);
+  work = effects.remove(work, started.value.application.burst, "CANCELLED");
   assert.equal(speed(work), 100);
   work = advance(work, 120);
   assert.equal(damage(work).length, 3);
@@ -312,6 +313,6 @@ test('enemy mania ramps on its own Tick clock, stops with recovery and includes 
   assert.equal(damage(work).length, 15);
   assert.equal(damage(work).at(-1).amount, 2110);
   assert.equal(getUnit(work, 0).vitality.health.hp, 82000);
-  assert.equal(getUnit(work, 0).elemental.burst, null);
+  assert.equal(getUnit(work, 0).elemental.recovery, null);
   assert.equal(speed(work), 100);
 });

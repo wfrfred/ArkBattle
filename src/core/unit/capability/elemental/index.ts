@@ -18,22 +18,19 @@ export { ref } from "./burst.js";
 
 export type { End, Definition as BurstDefinition, State as BurstState, Burst } from "./burst.js";
 
-export {
-    receiveDamage,
-    commitDamage,
-    commitHealing,
-    reduceDuration,
-    finish,
-    cancel,
-    advance,
-} from "./operations.js";
+export { receiveDamage, commitDamage, commitHealing, advance } from "./operations.js";
+
+export { reduceDuration } from "./recovery.js";
+
+export type { Recovery, RecoveryRef } from "./recovery.js";
 
 export type { DamageApplication, HealingApplication } from "./operations.js";
 
 export type { Event } from "./event.js";
 
 export {
-    getCurrentBurst,
+    getRecovery,
+    isRecovering,
     resolveMaxEp,
     resolveRecoverySpeed,
     resolveElementResistance,
@@ -46,7 +43,15 @@ export {
     resolveDamageRatio,
 } from "./query.js";
 
-export { damaged, healed, burstStarted, burstEnded } from "./hook.js";
+export {
+    damaged,
+    healed,
+    burstStarting,
+    burstStarted,
+    burstEnded,
+    recoveryStarted,
+    recoveryEnded,
+} from "./hook.js";
 
 export type { DamageReceivingHook, Damaged, Healed, Context, Hook } from "./hook.js";
 

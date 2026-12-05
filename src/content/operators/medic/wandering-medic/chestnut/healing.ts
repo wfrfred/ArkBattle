@@ -7,7 +7,11 @@ import { forHost } from "../../../../../core/effect/index.js";
 import { healFree } from "../../../../../core/effects/protection.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { hasElemental, resolveMaxEp } from "../../../../../core/unit/capability/elemental/index.js";
+import {
+    hasElemental,
+    isRecovering,
+    resolveMaxEp,
+} from "../../../../../core/unit/capability/elemental/index.js";
 import { hasSkill } from "../../../../../core/unit/capability/skill/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
@@ -48,7 +52,7 @@ export function targets(
                     )),
         );
 
-    // Healing filters compare absolute available EP, with burst targets treated as full.
+    // Healing filters compare absolute available EP, with recovering targets treated as full.
     function effectiveEp(target: Unit) {
         if (!hasElemental(target)) {
             return Infinity;
@@ -56,9 +60,9 @@ export function targets(
 
         const maxEp = resolveMaxEp(battle, target);
 
-        return target.elemental.burst === null
-            ? Math.min(maxEp, ...Object.values(target.elemental.ep))
-            : maxEp;
+        return isRecovering(target)
+            ? maxEp
+            : Math.min(maxEp, ...Object.values(target.elemental.ep));
     }
 
     return topK(candidates, 1, (a, b) => {

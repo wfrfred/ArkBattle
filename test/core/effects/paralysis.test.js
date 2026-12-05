@@ -1,3 +1,4 @@
+import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 // Contract: [Elemental](../../../docs/architecture/elemental.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -46,6 +47,7 @@ function burst(state, host) {
 function advance(state, tick) {
     while (state.tick < tick) {
         state = effects.advance({ ...state, tick: state.tick + 1 });
+        state = elemental.advance(state, units.ref(get(state, 0)));
     }
     return state;
 }

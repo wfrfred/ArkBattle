@@ -13,7 +13,7 @@ import {
 } from "arkbattle/core/unit/capability/skill/index.js";
 import {
     currentType as currentElementType,
-    getCurrentBurst,
+    getRecovery,
     hasElemental,
     resolveMaxEp,
 } from "arkbattle/core/unit/capability/elemental/index.js";
@@ -327,16 +327,13 @@ export function projectBattleSnapshot(
 
         let ep: UnitSnapshot["ep"] = null;
         if (hasElemental(unit)) {
-            const burst =
-                unit.elemental.burst === null
-                    ? undefined
-                    : getCurrentBurst(battle, unit.elemental.burst);
-            if (burst?.lifecycle === "ACTIVE") {
+            const recovery = getRecovery(unit);
+            if (recovery !== null) {
                 ep = {
                     phase: "BURST",
-                    type: burst.state.type,
-                    remaining: burst.expiration.remaining,
-                    duration: burst.expiration.duration,
+                    type: recovery.type,
+                    remaining: Math.max(0, recovery.durationTicks - recovery.elapsedTicks),
+                    duration: recovery.durationTicks,
                 };
             } else {
                 const max = resolveMaxEp(battle, unit);

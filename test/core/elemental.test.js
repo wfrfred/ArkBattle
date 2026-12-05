@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle, get } from "../helpers/battle.js";
+import { step } from "../../dist/core/battle/index.js";
 import { attribute as defineAttribute, vitality as defineVitality, elemental as defineElemental } from "../helpers/attribute.js";
 import { Hooks } from "../../dist/core/hook.js";
 import * as units from "../../dist/core/unit/index.js";
@@ -36,6 +37,14 @@ function injuryRequest(target, type, power, source = null) {
     return { target, source, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type, power } };
 }
 
+function advanceTick(state, tick) {
+    state = effects.advance({ ...state, tick });
+    for (const unit of units.all(state).filter(elemental.hasElemental)) {
+        state = elemental.advance(state, units.ref(unit));
+    }
+    return state;
+}
+
 test("EP-03: Burst recovery continues while absent, refills EP with the current budget and releases its output", () => {
     let state = battle([{ definition: elementalReceiver, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
     const target = units.ref(get(state, 0));
@@ -48,7 +57,7 @@ test("EP-03: Burst recovery continues while absent, refills EP with the current 
     const heal = { target, source: null, parameters: { power: 100 } };
     assert.equal(epHealing.applyHealing(heal, epHealing.calculateHealing(state, heal, null), null).value.type, "REJECTED");
     state = update(state, target, presence.disappear());
-    state = effects.advance({ ...state, tick: 1 });
+    state = advanceTick(state, 1);
     for (const value of Object.values(get(state, 0).elemental.ep)) {
         assert.ok(Math.abs(value - 1000 / 300) < 1e-8);
     }
@@ -56,24 +65,24 @@ test("EP-03: Burst recovery continues while absent, refills EP with the current 
         id: "clock", group: null, value: [modifier({ finalScaler: 0 })],
     }));
     for (let tick = 2; tick <= 4; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
     state = update(state, target, units.compose(elemental.setContribution("burstRecoverySpeed", {
             id: "clock", group: null, value: [modifier({ finalScaler: 2 })],
         }), elemental.setRange("maxEp", { min: 2000, max: null })));
-    state = effects.advance({ ...state, tick: 5 });
+    state = advanceTick(state, 5);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(20));
     for (let tick = 6; tick <= 154; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(2000));
-    assert.equal(get(state, 0).elemental.burst, null);
-    assert.equal(elemental.getCurrentBurst(state, burst), undefined);
+    assert.equal(get(state, 0).elemental.recovery, null);
+    assert.equal(burst.get(state), undefined);
     assert.equal(vitality.resolveResistance(state, get(state, 0)), 50);
     state = update(state, target, presence.appear([0, 0]));
     const restart = { ...incoming, parameters: { ...incoming.parameters, power: 2000 } };
     const restarted = epDamage.applyDamage(restart, epDamage.calculateDamage(state, restart, null), null);
-    state = elemental.cancel(restarted.state, restarted.value.application.burst, "CONTENT");
+    state = elemental.reduceDuration(restarted.state, target, 300);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(2000));
     assert.equal(vitality.resolveResistance(state, get(state, 0)), 50);
     state = update(state, target, elemental.clearRange("maxEp"));
@@ -96,7 +105,7 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
     const burst = started.value.application.burst;
     state = started.state;
     for (let tick = 1; tick <= 30; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
     const hp = get(state, 0).vitality.health.hp;
     const damageEvents = state.events.filter(event => event.type === "DAMAGE");
@@ -107,15 +116,15 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
         id: "capacity", group: null, value: [modifier({ addition: 1000 })],
     }));
 
-    state = elemental.reduceDuration(state, burst, 150);
-    assert.deepEqual(elemental.getCurrentBurst(state, burst).expiration, {
+    state = elemental.reduceDuration(state, target, 150);
+    assert.deepEqual(burst.get(state).expiration, {
         type: "DURATION", duration: 300, remaining: 270, rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
     });
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(200));
 
-    state = elemental.reduceDuration(state, burst, 270);
-    assert.equal(get(state, 0).elemental.burst, null);
-    assert.equal(elemental.getCurrentBurst(state, burst), undefined);
+    state = elemental.reduceDuration(state, target, 270);
+    assert.equal(get(state, 0).elemental.recovery, null);
+    assert.equal(burst.get(state), undefined);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(2000));
     assert.equal(effects.forHost(state, units.ref(get(state, 0))).some(effect =>
         effect.definition === blockSkillActivation || effect.definition === blockSpRecovery), false);
@@ -126,12 +135,14 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
 
 test("EP-06: immediate recovery completion retains independent stun and cannot overwrite a reentrant Burst", () => {
     let original;
+    let originalRecovery;
     let restarted;
-    const hooks = Hooks.empty().set(elemental.burstEnded, {
+    const hooks = Hooks.empty().set(elemental.recoveryEnded, {
         id: "restart-recovery", priority: 0,
         invoke(state, { event }) {
-            if (effects.ref(event.burst) !== original) return { state, value: undefined };
-            const incoming = injuryRequest(event.burst.ref.host, "BURN", 1000);
+            if (event.recovery.ref !== originalRecovery) return { state, value: undefined };
+            assert.deepEqual(event.end, { type: "FINISHED" });
+            const incoming = injuryRequest(event.recovery.ref.host, "BURN", 1000);
             const result = epDamage.applyDamage(incoming, epDamage.calculateDamage(state, incoming, null), null);
             restarted = result.value.application.burst;
             return { state: result.state, value: undefined };
@@ -150,29 +161,30 @@ test("EP-06: immediate recovery completion retains independent stun and cannot o
     const started = epDamage.applyDamage(incoming, epDamage.calculateDamage(state, incoming, null), null);
     original = started.value.application.burst;
     state = started.state;
+    originalRecovery = get(state, 0).elemental.recovery.ref;
     for (let tick = 1; tick <= 30; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
 
-    state = elemental.reduceDuration(state, original, 270);
-    assert.equal(elemental.getCurrentBurst(state, original), undefined);
+    state = elemental.reduceDuration(state, target, 270);
+    assert.equal(original.get(state), undefined);
     assert.notEqual(restarted, original);
-    assert.deepEqual(get(state, 0).elemental.burst, restarted);
+    assert.deepEqual(get(state, 0).elemental.recovery.trackedRoots, [restarted]);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(0));
-    assert.deepEqual(elemental.getCurrentBurst(state, restarted).expiration, {
+    assert.deepEqual(restarted.get(state).expiration, {
         type: "DURATION", duration: 300, remaining: 300, rate: [{ id: "elemental/burst/manual-recovery", group: null, value: 0 }],
     });
-    assert.equal(elemental.reduceDuration(state, original, 1), state);
+    assert.equal(originalRecovery.get(state), undefined);
 
     for (let tick = 31; tick < 300; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
     const goal = { nextPoint: [0.5, 0], goal: [0.5, 0] };
     state = units.update(state, target, locomotion.setTarget(goal));
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, [0, 0]);
     for (let tick = state.tick + 1; tick <= 300; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, goal.goal);
@@ -200,30 +212,48 @@ test("EP-03: zero recovery budgets keep installation output and independent stun
     const result = epDamage.applyDamage(neural, epDamage.calculateDamage(state, neural, null), null);
     state = result.state;
     assert.equal(get(state, 0).vitality.health.hp, 9000);
-    assert.equal(elemental.getCurrentBurst(state, result.value.application.burst), undefined);
-    assert.equal(get(state, 0).elemental.burst, null);
+    assert.equal(result.value.application.burst.get(state), undefined);
+    assert.equal(get(state, 0).elemental.recovery, null);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(1000));
     const goal = { nextPoint: [0.5, 0], goal: [0.5, 0] };
     state = units.update(state, target, locomotion.setTarget(goal));
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, [0, 0]);
     for (let tick = state.tick + 1; tick <= 300; tick++) {
-        state = effects.advance({ ...state, tick });
+        state = advanceTick(state, tick);
     }
     state = locomotion.advance(state, target);
     assert.deepEqual(get(state, 0).position, goal.goal);
 
     const necrosis = { target, source: null, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NECROSIS", power: 1000 } };
     state = epDamage.applyDamage(necrosis, epDamage.calculateDamage(state, necrosis, null), null).state;
-    state = effects.advance({ ...state, tick: 750 });
+    state = advanceTick(state, 750);
     assert.equal(get(state, 0).vitality.health.hp, 9000);
-    assert.equal(get(state, 0).elemental.burst, null);
+    assert.equal(get(state, 0).elemental.recovery, null);
     assert.equal(state.events.filter(event => event.type === "DAMAGE").length, 1);
 });
 
 test("EP-02: depletion registers the Burst and completes standard output before resource notifications and Applied", () => {
     const order = [];
     const hooks = Hooks.empty()
+        .set(elemental.burstStarting, {
+            id: "before-root", priority: 0, invoke(current, { host, event }) {
+                order.push("starting");
+                assert.equal(event.type, "BURN");
+                assert.equal(host.get(current).elemental.lastBurstType, "BURN");
+                assert.equal(elemental.isRecovering(host.get(current)), false);
+                assert.deepEqual(host.get(current).elemental.ep, { ...elemental.elementValues(1000), NEURAL: 800, BURN: 0 });
+                return { state: current, value: undefined };
+            },
+        })
+        .set(elemental.recoveryStarted, {
+            id: "recovery", priority: 0, invoke(current, { host, event }) {
+                order.push("recovery");
+                assert.equal(host.get(current).elemental.recovery, event);
+                assert.equal(host.get(current).elemental.ep.NEURAL, 800);
+                return { state: current, value: undefined };
+            },
+        })
         .set(hpDamage.beforeReceive, {
             id: "standard-output", priority: 0, invoke: (current, _context, pending) => {
                 order.push("program");
@@ -246,7 +276,9 @@ test("EP-02: depletion registers the Burst and completes standard output before 
             id: "creation", priority: 0, invoke(current, { event }) {
                 order.push("started");
                 const reference = effects.ref(event);
-                assert.equal(get(current, 0).elemental.burst, reference);
+                assert.equal(reference.get(current).lifecycle, "INSTALLING");
+                assert.equal(elemental.isRecovering(get(current, 0)), false);
+                assert.deepEqual(get(current, 0).elemental.ep, { ...elemental.elementValues(1000), NEURAL: 800, BURN: 0 });
                 return { state: current, value: undefined };
             },
         }), units.setHook(elemental.damaged, {
@@ -257,15 +289,15 @@ test("EP-02: depletion registers the Burst and completes standard output before 
     order.length = 0;
     const incoming = injuryRequest(target, "BURN", 1000, source);
     const result = epDamage.applyDamage(incoming, epDamage.calculateDamage(state, incoming, null), null);
-    assert.deepEqual(order, ["started", "program", "damaged", "applied"]);
+    assert.deepEqual(order, ["starting", "started", "program", "recovery", "damaged", "applied"]);
     assert.deepEqual(get(result.state, 0).elemental.ep, elemental.elementValues(0));
     assert.equal(get(result.state, 0).vitality.health.hp, 9160);
     assert.equal(vitality.resolveResistance(result.state, get(result.state, 0)), 30);
-    assert.deepEqual(elemental.getCurrentBurst(result.state, result.value.application.burst).source, source);
+    assert.deepEqual(result.value.application.burst.get(result.state).source, source);
 
 });
 
-test("EP-02: cancelling a newly registered Burst suppresses standard output without rewriting the loss report", () => {
+test("EP-02: cancelling a newly registered Burst suppresses output but not recovery or the loss report", () => {
     const order = [];
     const hooks = Hooks.empty()
         .set(hpDamage.beforeReceive, {
@@ -284,7 +316,7 @@ test("EP-02: cancelling a newly registered Burst suppresses standard output with
     state = update(state, target, units.compose(units.compose(units.setHook(elemental.burstStarted, {
             id: "cancel", priority: 0, invoke(current, { event }) {
                 order.push("started");
-                return { state: elemental.cancel(current, effects.ref(event), "CONTENT"), value: undefined };
+                return { state: effects.remove(current, effects.ref(event), "CONTENT"), value: undefined };
             },
         }), units.setHook(elemental.burstEnded, {
             id: "end", priority: 0, invoke(current) { order.push("ended"); return { state: current, value: undefined }; },
@@ -299,8 +331,10 @@ test("EP-02: cancelling a newly registered Burst suppresses standard output with
     const result = epDamage.applyDamage(incoming, epDamage.calculateDamage(state, incoming, null), null);
     assert.deepEqual(order, ["started", "ended", "damaged", "applied"]);
     assert.equal(result.value.application.epAfter, 0);
-    assert.deepEqual(get(result.state, 0).elemental.ep, elemental.elementValues(1000));
-    assert.equal(get(result.state, 0).elemental.burst, null);
+    assert.deepEqual(get(result.state, 0).elemental.ep, elemental.elementValues(0));
+    assert.equal(get(result.state, 0).elemental.recovery.durationTicks, 300);
+    assert.deepEqual(get(result.state, 0).elemental.recovery.trackedRoots, []);
+    assert.equal(result.value.application.burst.get(result.state), undefined);
     assert.equal(get(result.state, 0).vitality.health.hp, 10000);
     assert.equal(vitality.resolveResistance(result.state, get(result.state, 0)), 50);
 });
@@ -393,4 +427,196 @@ test("EP-01/03: losses stay per element, healing gives every bar the full amount
         elemental.elementValues(500), elemental.elementValues(500),
     ]);
     assert.equal(resourceNotices, 2);
+});
+
+test("EP-03: synchronous HP output can trigger another type before recovery, outer budget wins and inner type survives", () => {
+    for (const outerDuration of [300, 0]) {
+        const starts = [];
+        const ends = [];
+        let inner;
+        const hooks = Hooks.empty()
+            .set(hpDamage.beforeReceive, {
+                id: "nested-ep", priority: 0,
+                invoke(state, { request, calculated }, pending) {
+                    if (calculated.type !== "ARTS") return { state, value: pending };
+                    assert.equal(elemental.isRecovering(request.target.get(state)), false);
+                    assert.equal(request.target.get(state).elemental.ep.BURN, 0);
+                    assert.equal(request.target.get(state).elemental.ep.MANIA, 1000);
+                    const incoming = injuryRequest(request.target, "MANIA", 1000);
+                    const result = epDamage.applyDamage(incoming, epDamage.calculateDamage(state, incoming, null), null);
+                    assert.equal(result.value.type, "APPLIED");
+                    inner = result.value.application.burst;
+                    return { state: result.state, value: pending };
+                },
+            })
+            .set(elemental.recoveryStarted, {
+                id: "started", priority: 0,
+                invoke(state, { event }) {
+                    starts.push(event);
+                    return { state, value: undefined };
+                },
+            })
+            .set(elemental.recoveryEnded, {
+                id: "ended", priority: 0,
+                invoke(state, { host, event }) {
+                    assert.equal(host.get(state).elemental.recovery, null);
+                    assert.deepEqual(host.get(state).elemental.ep, elemental.elementValues(1000));
+                    ends.push(event);
+                    return { state, value: undefined };
+                },
+            });
+        const definition = {
+            ...elementalReceiver, hooks,
+            elemental: {
+                ...elementalReceiver.elemental,
+                bursts: { ...allyBursts, BURN: { ...allyBursts.BURN, durationTicks: outerDuration } },
+            },
+        };
+        let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+        const host = units.ref(get(state, 0));
+        const request = injuryRequest(host, "BURN", 1000);
+        const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+        state = result.state;
+        const outer = result.value.application.burst;
+        assert.equal(starts.length, 1);
+        assert.equal(starts[0].type, "MANIA");
+        assert.equal(starts[0].durationTicks, 450);
+        assert.equal(inner.get(state).expiration.remaining, 450);
+        assert.equal(host.get(state).elemental.lastBurstType, "MANIA");
+        if (outerDuration === 0) {
+            assert.equal(outer.get(state), undefined);
+            assert.equal(host.get(state).elemental.recovery, null);
+            assert.equal(ends.length, 1);
+            assert.equal(ends[0].recovery.ref, starts[0].ref);
+            assert.deepEqual(ends[0].end, { type: "FINISHED" });
+            continue;
+        }
+        const recovery = host.get(state).elemental.recovery;
+        assert.equal(recovery.ref, starts[0].ref);
+        assert.equal(recovery.type, "MANIA");
+        assert.equal(recovery.durationTicks, 300);
+        assert.deepEqual(recovery.trackedRoots, [inner, outer]);
+        assert.deepEqual(host.get(state).elemental.ep, elemental.elementValues(0));
+        const rejected = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+        assert.equal(rejected.value.type, "REJECTED");
+        for (let tick = 1; tick <= 300; tick++) state = advanceTick(state, tick);
+        assert.equal(host.get(state).elemental.recovery, null);
+        assert.equal(inner.get(state).expiration.remaining, 150);
+        assert.equal(outer.get(state), undefined);
+        assert.equal(ends.length, 1);
+    }
+});
+
+test("EP-03: synchronous lethal burst output never creates recovery for a departed host", () => {
+    let started = 0;
+    const hooks = Hooks.empty().set(elemental.recoveryStarted, {
+        id: "no-recovery", priority: 0,
+        invoke(state) { started++; return { state, value: undefined }; },
+    });
+    const definition = { ...elementalReceiver, hooks, vitality: defineVitality(100) };
+    const state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const host = units.ref(get(state, 0));
+    const request = injuryRequest(host, "BURN", 1000);
+    const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+    assert.equal(result.value.type, "APPLIED");
+    assert.ok(result.value.application.burst);
+    assert.equal(result.value.application.burst.get(result.state), undefined);
+    assert.equal(host.get(result.state), undefined);
+    assert.equal(started, 0);
+});
+
+test("EP-03: Phase 5-created recovery advances in Phase 6 before its newly created root ticks", () => {
+    const definition = {
+        ...elementalReceiver,
+        elemental: {
+            ...elementalReceiver.elemental,
+            bursts: { ...allyBursts, BURN: { ...allyBursts.BURN, durationTicks: 2 } },
+        },
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const host = units.ref(get(state, 0));
+    const request = injuryRequest(host, "BURN", 1000);
+    let root;
+    const rejected = [];
+    state = effects.install(state, host, {
+        id: "phase-five-injury", group: null, initialize: () => ({}),
+        onTick(current) {
+            const applied = epDamage.applyDamage(request, epDamage.calculateDamage(current, request, null), null);
+            if (root === undefined) root = applied.value.application.burst;
+            else rejected.push(applied.value.type);
+            return applied.state;
+        },
+    }, {
+        source: null, scopes: [], resistable: false, enabled: true,
+        expiration: { type: "DURATION", duration: 2, remaining: 2, rate: [] },
+    }).state;
+    state = step(state, []);
+    assert.equal(host.get(state).elemental.recovery.elapsedTicks, 1);
+    assert.equal(root.get(state).expiration.remaining, 2);
+    state = step(state, []);
+    assert.deepEqual(rejected, ["REJECTED"]);
+    assert.equal(host.get(state).elemental.recovery, null);
+    assert.equal(root.get(state).expiration.remaining, 1);
+    assert.deepEqual(host.get(state).elemental.ep, elemental.elementValues(1000));
+    state = step(state, []);
+    assert.equal(root.get(state), undefined);
+});
+
+test("EP-06: ending a tracked root during shrink cannot discard a new round started by callbacks", () => {
+    let old;
+    let newRoot;
+    const hooks = Hooks.empty()
+        .set(elemental.burstEnded, {
+            id: "shorten-again", priority: 0,
+            invoke(state, { host, event }) {
+                return { state: event.burst.state.type === "BURN" ? elemental.reduceDuration(state, host, 300) : state, value: undefined };
+            },
+        })
+        .set(elemental.recoveryEnded, {
+            id: "new-round", priority: 0,
+            invoke(state, { host, event }) {
+                if (event.recovery.ref !== old) return { state, value: undefined };
+                const request = injuryRequest(host, "MANIA", 1000);
+                const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+                newRoot = result.value.application.burst;
+                return { state: result.state, value: undefined };
+            },
+        });
+    let state = battle([{ definition: { ...elementalReceiver, hooks }, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const host = units.ref(get(state, 0));
+    const request = injuryRequest(host, "BURN", 1000);
+    state = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null).state;
+    old = host.get(state).elemental.recovery.ref;
+    state = elemental.reduceDuration(state, host, 300);
+    assert.equal(old.get(state), undefined);
+    const recovery = host.get(state).elemental.recovery;
+    assert.equal(recovery.type, "MANIA");
+    assert.equal(recovery.durationTicks, 450);
+    assert.deepEqual(recovery.trackedRoots, [newRoot]);
+    assert.equal(newRoot.get(state).expiration.remaining, 450);
+});
+
+test("EP-03: a pre-install nested burst may start recovery before the outer root clears its tracking list", () => {
+    let inner;
+    const hooks = Hooks.empty().set(elemental.burstStarting, {
+        id: "before-root-nested", priority: 0,
+        invoke(state, { host, event }) {
+            if (event.type !== "BURN") return { state, value: undefined };
+            const request = injuryRequest(host, "MANIA", 1000);
+            const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+            inner = result.value.application.burst;
+            return { state: result.state, value: undefined };
+        },
+    });
+    let state = battle([{ definition: { ...elementalReceiver, hooks }, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const host = units.ref(get(state, 0));
+    const request = injuryRequest(host, "BURN", 1000);
+    const result = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+    state = result.state;
+    const outer = result.value.application.burst;
+    const recovery = host.get(state).elemental.recovery;
+    assert.equal(recovery.type, "MANIA");
+    assert.equal(recovery.durationTicks, 300);
+    assert.deepEqual(recovery.trackedRoots, [outer]);
+    assert.equal(inner.get(state).expiration.remaining, 450);
 });
