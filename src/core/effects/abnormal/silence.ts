@@ -10,7 +10,7 @@ import type { ActivationRestriction } from "../../unit/capability/skill/restrict
 import { compose, optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
 import { interruptActions } from "./restrictions.js";
-import { hasActiveEffect } from "./rules.js";
+import { hasEffectiveEffect, immunity, anti } from "./rules.js";
 
 export const SILENCEABLE = Symbol("silenceable");
 
@@ -26,9 +26,7 @@ const silenceActionRestriction: action.Restriction = {
 };
 
 export function isSilenced(battle: BattleState, host: Ref<Unit>): boolean {
-    return (
-        hasActiveEffect(battle, host, silence) && !hasActiveEffect(battle, host, silenceImmunity)
-    );
+    return hasEffectiveEffect(battle, host, silence);
 }
 
 export function silenceable<S extends object, H extends Unit, Self extends StackEffect<S, H>>(
@@ -47,19 +45,10 @@ export function silenceable<S extends object, H extends Unit, Self extends Effec
     };
 }
 
-export const silenceImmunity: Definition<object, Unit> = {
-    id: "control/silence-immunity",
-    group: null,
-    initialize: () => ({}),
-    onEnable: (state, self) => reconcile(state, self.ref.host),
-    onDisable: (state, self) => reconcile(state, self.ref.host),
-};
-
 export const silence: Definition<object, Unit> = {
     id: "control/silence",
     group: null,
     initialize: () => ({}),
-    canEnable: (battle, self) => !hasActiveEffect(battle, self.ref.host, silenceImmunity),
     onEnable(state, self) {
         const host = self.ref.host;
         const id = `@effect/${self.id}/silence`;
@@ -107,3 +96,7 @@ export const silence: Definition<object, Unit> = {
         return reconcile(state, host);
     },
 };
+
+export const silenceImmunity = immunity("immunity/silence", [silence.id]);
+
+export const silenceAnti = anti("anti/silence", [silence.id]);

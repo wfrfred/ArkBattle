@@ -10,7 +10,7 @@ import * as shiftable from "../unit/capability/shifting/shiftable.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 import type { Unit } from "../unit/index.js";
 import { untargetableRestriction } from "./visibility.js";
-import { sleep } from "./abnormal/sleep.js";
+import { isSleeping } from "./abnormal/sleep.js";
 
 export {
     BARRIER,
@@ -93,10 +93,11 @@ export const invincible: Definition<object, Unit & targetable.Targetable> = {
 };
 
 export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
-    return forHost(battle, host).some(
-        (effect) =>
-            (effect.definition === invincible || effect.definition === sleep) &&
-            effect.lifecycle === "ACTIVE",
+    return (
+        isSleeping(battle, host) ||
+        forHost(battle, host).some(
+            (effect) => effect.definition === invincible && effect.lifecycle === "ACTIVE",
+        )
     );
 }
 

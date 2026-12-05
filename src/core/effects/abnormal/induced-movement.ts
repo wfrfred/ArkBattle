@@ -18,6 +18,8 @@ import { compose, optional, ref as unitRef, update, type Unit } from "../../unit
 import { blockable, blocker } from "../../unit/capability/blocking/index.js";
 import * as route from "../../unit/capability/route/index.js";
 
+import { anti, immunity, isEffectiveEffect } from "./rules.js";
+
 type Host = Unit & route.Route;
 
 interface RouteState {
@@ -61,6 +63,12 @@ function restrict(
     const unit = host.get(battle);
     if (unit?.lifecycle !== "ACTIVE") {
         return battle;
+    }
+    if (enabled) {
+        const current = effectRef(self).get(battle);
+        if (current === undefined || !isEffectiveEffect(battle, current)) {
+            return battle;
+        }
     }
 
     const id = `@effect/${self.id}/induced-movement`;
@@ -125,7 +133,7 @@ function reconcileController(
         .toArray();
     const owner = family.find((self) => self.state.context !== null);
     const active = family.filter(
-        (self) => self.lifecycle === "ACTIVE" && !expired(self.expiration, battle.tick),
+        (self) => isEffectiveEffect(battle, self) && !expired(self.expiration, battle.tick),
     );
     const selected = id === FEAR ? active[0] : active.at(-1);
     let context = owner?.state.context ?? null;
@@ -386,3 +394,11 @@ export function createAttract(target: TilePosition): Definition<AttractState, Ho
         },
     };
 }
+
+export const fearImmunity = immunity("immunity/fear", [FEAR]);
+
+export const fearAnti = anti("anti/fear", [FEAR]);
+
+export const attractImmunity = immunity("immunity/attract", [ATTRACT]);
+
+export const attractAnti = anti("anti/attract", [ATTRACT]);

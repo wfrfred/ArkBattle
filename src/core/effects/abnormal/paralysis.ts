@@ -14,6 +14,8 @@ import { acquired, remainingResistance, resolveResistance, type Resistance } fro
 import { compose } from "../../unit/change.js";
 import type { State as BattleState } from "../../battle/state.js";
 
+import { immunity, anti, hasImmunity, hasEffectiveEffect } from "./rules.js";
+
 const palsyingRestriction: Restriction<unknown> = { allows: () => false };
 
 export const palsying: EffectDefinition<object, Unit> = {
@@ -38,6 +40,18 @@ export const palsying: EffectDefinition<object, Unit> = {
 };
 
 export const paralysisMechanism = { id: "elemental/neural/paralysis" } as const;
+
+export const paralysisImmunity: EffectDefinition<object, Unit> = {
+    id: "immunity/paralysis",
+    group: null,
+    initialize: () => ({}),
+};
+
+export const paralysisAnti = anti("anti/paralysis", [paralysisMechanism.id]);
+
+export const palsyingImmunity = immunity("immunity/palsying", [palsying.id]);
+
+export const palsyingAnti = anti("anti/palsying", [palsying.id]);
 
 interface ParalysisState {
     readonly used: number;
@@ -90,8 +104,6 @@ export function createParalysisEffect(
             const resistance = resolveResistance(battle, self.ref.host, self.definition);
             const next = canDecay(resistance) ? nextDecay(battle, resistance) : null;
 
-            // Expiry consumes a charge only if resistance still qualifies.
-            // Natural decay never emits the attack interruption or PALSYING.
             const consumed = next === null ? used : used + 1;
 
             return consumed === paralysisStacks
@@ -134,7 +146,8 @@ export function createParalysisEffect(
 
                             return (
                                 active?.lifecycle === "ACTIVE" &&
-                                active.state.used < paralysisStacks
+                                active.state.used < paralysisStacks &&
+                                !hasImmunity(current, self.ref.host, paralysisImmunity)
                             );
                         },
                         invoke(current) {
@@ -164,7 +177,12 @@ export function createParalysisEffect(
                                 }).state;
                             }
 
-                            return { state: current, value: { type: "INTERRUPT", recoveryTicks } };
+                            return {
+                                state: current,
+                                value: hasEffectiveEffect(current, self.ref.host, palsying)
+                                    ? { type: "INTERRUPT", recoveryTicks }
+                                    : { type: "CONTINUE" },
+                            };
                         },
                     }),
                 ),
@@ -187,18 +205,31 @@ export function applyParalysis(
     host: Ref<Unit & Action>,
     paralysis: EffectDefinition<ParalysisState, Unit & Action>,
 ): BattleState {
+    if (hasImmunity(battle, host, paralysisImmunity)) {
+        return battle;
+    }
+
     const existing = effects
         .forHost(battle, host)
         .map((effect) => effects.get(battle, ref(effect), paralysis))
         .find((effect) => effect !== undefined && effect.lifecycle !== "ENDING");
 
-    return existing === undefined
-        ? effects.install(battle, host, paralysis, {
-              source: null,
-              scopes: [],
-              expiration: { type: "INFINITE" },
-              resistable: false,
-              enabled: true,
-          }).state
-        : effects.setState(battle, ref(existing), { ...existing.state, used: 0 });
+    if (existing !== undefined) {
+        return effects.allowsAdmission(battle, {
+            host,
+            source: null,
+            definition: paralysis,
+            resistable: false,
+        })
+            ? effects.setState(battle, ref(existing), { ...existing.state, used: 0 })
+            : battle;
+    }
+
+    return effects.install(battle, host, paralysis, {
+        source: null,
+        scopes: [],
+        expiration: { type: "INFINITE" },
+        resistable: false,
+        enabled: true,
+    }).state;
 }

@@ -1,7 +1,7 @@
 import type { Ref } from "../../common/ref.js";
 import type { State as BattleState } from "../../battle/state.js";
 import type { Restriction } from "../../restriction.js";
-import { forHost, reconcile, type Definition } from "../../effect/index.js";
+import { reconcile, type Definition } from "../../effect/index.js";
 import { compose, optional, update, type Change, type Unit } from "../../unit/index.js";
 import * as blockable from "../../unit/capability/blocking/blockable/blockable.js";
 import * as elemental from "../../unit/capability/elemental/index.js";
@@ -9,6 +9,7 @@ import * as targetable from "../../unit/capability/targetable/capability.js";
 import * as vitality from "../../unit/capability/vitality/index.js";
 import { controlRestrictions, interruptActions } from "./restrictions.js";
 import { untargetableRestriction } from "../visibility.js";
+import { immunity, hasEffectiveEffect } from "./rules.js";
 
 export const sleepRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -45,9 +46,7 @@ export const sleep: Definition<object, Unit> = {
 };
 
 export function isSleeping(battle: BattleState, host: Ref<Unit>): boolean {
-    return forHost(battle, host).some(
-        (effect) => effect.definition === sleep && effect.lifecycle === "ACTIVE",
-    );
+    return hasEffectiveEffect(battle, host, sleep);
 }
 
 function restrictions(id: string, enabled: boolean): Change<Unit> {
@@ -83,3 +82,5 @@ function restrictions(id: string, enabled: boolean): Change<Unit> {
         ),
     ].reduce(compose);
 }
+
+export const sleepImmunity = immunity("immunity/sleep", [sleep.id]);

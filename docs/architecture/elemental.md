@@ -27,6 +27,8 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 仅使实际爆发根的 DURATION 乘当前 burstRecoverySpeed，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立保留，再次神经爆发按标准规则重置麻痹层数；麻痹消耗触发的半秒 `palsying` 是独立不可抵抗的控制 Definition，固定 DEADLINE 与动作恢复时间不因普通抵抗缩短。麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。重新施加补满层数而不重置时钟，自然掉层不触发震颤或行动恢复，全部消耗移除 Hook。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。长前摇攻击的独立两秒麻痹触发程序尚未接入。永久性由规则决定，不按数值正负推导。
 
+麻痹层与独立震颤的行为位于 [abnormal/paralysis.ts](../../src/core/effects/abnormal/paralysis.ts)，神经爆发只调用标准施加程序。`paralysisImmunity` 拒绝标准加层／补满及当前 beforeRelease 层消耗，但不暂停已有层的自然衰减；`paralysisAnti` 拒绝并结束麻痹层实例。二者均不直接处理既有独立震颤。`palsyingImmunity` 与 `palsyingAnti` 仅作用于 PALSYING：普通麻痹消耗仍成立，若没有有效震颤则不发出攻击中断及固定恢复指令。已武装的原生独立延迟程序仍在上述支持边界外，见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md)。
+
 ### 凋亡的普通周期与减攻
 
 凋亡的周期不消费恢复预算或根已推进寿命，而由各根私有的普通世界 Tick 计时，每 30 次 ACTIVE Tick 产生一脉冲。我方预设每脉冲扣 SP 并结算法术伤害，根结束清理封技与阻止 SP 回复；敌方预设结算元素伤害，并按实际经过的有效秒数从初始减攻比例逐秒线性恢复；`attackReductionDurationTicks` 配置独立曲线时长（标准 15 秒），不因根被缩时而加速。达到该时长时减攻贡献撤销，若低恢复速度令根继续存续，周期输出仍继续；根提前结束则当即清理持续减攻和未来周期。恢复预算或根寿命的暂停不会单独暂停有效周期。该实现以私有 elapsedTicks 及脉冲间隔表达原生非根 key 子程序的普通步长，不需额外创建专用定时 Effect，依据[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#141-恢复变速不等于所有爆发业务变速)。

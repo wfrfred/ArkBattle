@@ -5,7 +5,7 @@ import * as action from "../../unit/capability/action/capability.js";
 import { hasBlockable } from "../../unit/capability/blocking/blockable/blockable.js";
 import { optional } from "../../unit/change.js";
 import { ATTACK_BEHAVIOR } from "./restrictions.js";
-import { immunity } from "./rules.js";
+import { immunity, anti } from "./rules.js";
 
 export const trembleRestriction: action.Restriction = {
     allows: (_battle, { self, definition }) =>
@@ -40,3 +40,5 @@ export const tremble: Definition<object, Unit> = {
 };
 
 export const trembleImmunity = immunity("immunity/tremble", [tremble.id]);
+
+export const trembleAnti = anti("anti/tremble", [tremble.id]);

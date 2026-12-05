@@ -22,13 +22,7 @@ export function hasImmunity(
     provider: Definition<object, Unit>,
 ): boolean {
     return forHost(battle, host).some(
-        (effect) =>
-            effect.definition.id === provider.id &&
-            effect.lifecycle === "ACTIVE" &&
-            available(battle, ref(effect)) &&
-            (effect.componentOf === null ||
-                effect.componentOf.get(battle)?.lifecycle === "ACTIVE") &&
-            allowsEnable(battle, { self: effect }),
+        (effect) => effect.definition.id === provider.id && isEffectiveEffect(battle, effect),
     );
 }
 
@@ -121,13 +115,7 @@ export function anti(id: string, mechanisms: readonly string[]): Definition<obje
                 (current) => {
                     const provider = reference.get(current);
 
-                    return (
-                        provider?.lifecycle === "ACTIVE" &&
-                        available(current, reference) &&
-                        (provider.componentOf === null ||
-                            provider.componentOf.get(current)?.lifecycle === "ACTIVE") &&
-                        allowsEnable(current, { self: provider })
-                    );
+                    return provider !== undefined && isEffectiveEffect(current, provider);
                 },
             );
         },
@@ -136,12 +124,21 @@ export function anti(id: string, mechanisms: readonly string[]): Definition<obje
     };
 }
 
-export function hasActiveEffect(
+export function isEffectiveEffect(battle: BattleState, effect: Effect): boolean {
+    return (
+        effect.lifecycle === "ACTIVE" &&
+        available(battle, ref(effect)) &&
+        (effect.componentOf === null || effect.componentOf.get(battle)?.lifecycle === "ACTIVE") &&
+        allowsEnable(battle, { self: effect })
+    );
+}
+
+export function hasEffectiveEffect(
     battle: BattleState,
     host: Ref<Unit>,
     definition: Effect["definition"],
 ): boolean {
     return forHost(battle, host).some(
-        (effect) => effect.lifecycle === "ACTIVE" && effect.definition === definition,
+        (effect) => effect.definition === definition && isEffectiveEffect(battle, effect),
     );
 }

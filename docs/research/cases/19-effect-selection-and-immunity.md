@@ -158,3 +158,27 @@ R_b = max(0, 各 raw flag 的 S_f)
 ### 补核后的项目接入
 
 以上项目差距描述针对补核前的实现。后续已按两套模板区分真实 Definition、c2e Cold 的独立父期限与冻结 Holder、普通免疫和 Anti、独立可抵抗状态净化、普通／专属抗性统一求值。详细现行契约见 [Effect](../../architecture/effect.md)，回归见 [control](../../../test/core/effects/control.test.js)、[interventions](../../../test/core/effects/interventions.test.js)、[cold-resistance](../../../test/core/effects/cold-resistance.test.js) 与 [resistance](../../../test/core/effects/resistance.test.js)。单独 flag30 逐帧清除、Frozen Anti 清除 Holder 后的攻速恢复仍保留取证边界。
+
+## 9. 标准异常身份与免疫范围（2026-12-05 补核）
+
+本轮使用[固定镜像配置、单点原生证据及复跑说明](../evidence/standard-abnormal-immunity-20261205/README.md)，以及 [AbnormalFlag 枚举](../evidence/projectile-lifecycle-20261021/presence/abnormal-enum.json)、§3 的普通 Immune／Anti 算法、[PRTS 异常效果](https://prts.wiki/w/异常效果)。本次镜像为 `9a712102`，非昨日所见 `17759cc8`；当前读取的 DLL/metadata 与昨日单点研究同指纹。下表仅针对标准异常单独实例，不以 Buff 名称、效果文案或状态抗性布尔配置作为全部异常资格。
+
+| 项目机制 | 原生身份及配置（直接证实） | 普通免疫与反制范围（算法应用） |
+| --- | --- | --- |
+| silence 沉默 | SILENCED 12，`silence` | 普通 Immune 只抑制沉默；Anti 拒装/结束含 SILENCED 的实例。内容可沉默天赋按有效沉默判断。 |
+| tremble 战栗 | DISARMED_COMBAT 31，`disarmed_combat`；非 PALSYING | 普通 Immune 抑制持续攻击限制，Anti 拒装/结束。标准 Buff START 另有 CheckBlocked + CheckAbnormalImmune(DISARMED_COMBAT, unset) 后 InterruptEnemyCombat；并非持续 flag 或免疫撤销时自动执行的中断（Case08 §9）。 |
+| bind 束缚 | UNMOVABLE 13（自缚另为 UNMOVABLE_PRIVATE 22）；例如 `glacus_s2_frozen` 仅 UNMOVABLE | 普通 Immune 和 Anti 针对显式 UNMOVABLE，不抹除此替代路径的自缚，也不构成强制位移免疫。 |
+| sleep 沉睡 | SLEEPING，AbnormalCombo 0，`sleep` 只有 combo、无 ordinary flag | ComboImmune(SLEEPING) 使整个组合不贡献有效异常；不删除睡眠实例，普通 Immune/Anti 不因组合贡献相同 flag 就匹配它。普通 Anti 没有 combo 输入或 combo 净化路径，不能以 sleepAnti 宣称原生普通反制。 |
+| sluggish 停顿 | 两份 `sluggish` / `sluggish[inf]` 都只有 MOVE_SPEED FINAL_SCALER −0.8，**没有普通异常身份** | 原生普通 Immune/Anti 对标准停顿不具适用身份；实际停顿免疫使用同覆盖组的高优先级空项（见下）。 |
+| fear 恐惧 | FEARED 33（自惧 FEARED_PRIVATE 42 独立），`fear` | 普通 Immune 抑制有效恐惧的阻挡限制、替代路线的选择；Anti 拒装/结束相交实例。候选格快照由 START 注册，普通免疫不等于清除该注册；撤销免疫不应按新来源位置重采快照，精确 Cursor 重启内部历史不在本轮范围。 |
+| attract 诱导 | ATTRACTED 41，例如 `abnormal_buff[attracted]` | 普通 Immune 抑制有效诱导的阻挡限制和路线选择；Anti 拒装/结束相交实例。目标格按具体施加时固定注册。 |
+| paralysis 麻痹层 | PALSY 39，`palsy[stack]` | 普通 Immune 除抑制有效 flag，标准内容还在神经爆发加层和行动 START 创建触发时显式检查该免疫。Anti 拒绝或结束整个麻痹层实例。 |
+| palsying 麻痹震颤 | PALSYING 40，`palsying` 为独立 0.5s，非麻痹父作用域内派生项 | 普通 Immune 抑制震颤控制，Anti 拒装/结束该实例；两者不等于 PALSY 免疫或反制。 |
+
+**停顿例外（D/I）**：镜像 `immune_by_respawn_cnt` 中检查 `sluggish_immune=1` 后创建无限期、无属性或异常的 `common_sluggish_immune`，DEFAULT，overrideKey=sluggish，通过黑板 priority_flag=10 设置高优先级；标准停顿同 key DEFAULT，默认 priority=-1。危机词条 `enemy_patrt_5` 实际配置要求行军姿态爱国者获得该机制（相关危机路径未另核 Prefab）。结合 Case01 的覆盖队列，正常停顿免疫应通过该组的无减速高优先级贡献表达，而不是一种假造的 AbnormalFlag 或清除停顿的 Anti。与该词条同时配置的移动速度下限等其他内容机制独立。
+
+**麻痹的两个身份及显式程序（D/N/I）**：镜像 `common_palsy_immune` 显式列出 PALSY 与 PALSYING；`enemy_stmkgt_t[reborn_bomb]` 只含后者，`enemy_tjgly_dive` 对前后二者同时列出普通 Immune 和 Anti。不能把它们合并为一个解释为「禁止/删除一切麻痹现象」的开关。Case25 §12 已确认标准神经爆发在 PALSY Immune 条件下跳过加层但仍结算伤害；已存在层不因该条件执行重置或清除，既有独立抵抗落层时钟亦没有免疫门槛。
+
+普通 `palsy[stack]` 的 ON_ABILITY_START 检查 PALSY Immune，再按合格 ATTACK_OR_COMBAT 安装独立触发项；ON_BUFF_TRIGGER 先尝试创建 `palsying`（允许 AddBuff 失败），再消费层数，最后 TriggerPalsy。当前原生 Enemy.OnTriggerPalsy #78796 在 0x180aecda2 调用有效 PALSYING getter（0x180749db9 查询 flag 40），为 false 于 0x180aecda9 跳到 0x180aece46 直接返回；有效震颤才进入 0x180aece09 的 DoFinish 和状态机切换。故只具有 PALSYING Immune／Anti 而可被 PALSY 触发时，标准剩余层仍被消费，但在无其他有效 PALSYING 时本次震颤不取消攻击，不产生该控制状态。反过来 PALSY Immune 或 Anti 不自动停用或结束已经独立存在的震颤。实际 `palsy_trigger` 有两秒延迟和多个独立事件，普通模板的已置入触发和强制 ON_BUFF_TRIGGER 路径没有显式重新检查 PALSY Immune；这不等价于持续轮询免疫，已有触发项与后置获得免疫的精确时序尚不穷尽。项目目前简化在 beforeRelease 处观察麻痹触发，若沿用该建模选择，需在此检查 PALSY Immune 并保留已有层及其自然掉层，不能因此宣称已复刻独立延迟触发。直接赋予 PALSYING 的 0.5s 控制仍依附其自身身份。
+
+以上为标准模板及已核普通原生分支的静态结论，未运行客户端、未确认热更新。不会把原生具体配置的额外回调强制推广到所有同类 Effect／复合实例，也不将逐 flag 语义机械地扩张为每个 Definition 的全件免疫。

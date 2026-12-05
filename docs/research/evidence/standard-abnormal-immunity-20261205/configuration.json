@@ -1,0 +1,1595 @@
+{
+  "provenance": {
+    "scope": "Selected excerpts from repository-pinned third-party mirror, not installed Holder.",
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "collectedOn": "2026-12-05"
+  },
+  "files": [
+    {
+      "source": {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "sourceUrl": "https://github.com/Kengxxiao/ArknightsGameData/blob/9a71210244df6a1db918b9637a43418c4727a5fd/zh_CN/gamedata/buff_table.json",
+        "bytes": 181081,
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      },
+      "result": {
+        "/silence": {
+          "attributes": {
+            "abnormalFlags": [
+              "SILENCED"
+            ],
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "silence",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "buff_silence",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "silence",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        },
+        "/disarmed_combat": {
+          "attributes": {
+            "abnormalFlags": [
+              "DISARMED_COMBAT"
+            ],
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "disarmed_combat",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "disarmed_combat",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "common_buff_thrill",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "not_combat",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        },
+        "/sleep": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": [
+              "SLEEPING"
+            ],
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "sleep",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "buff_sleep",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "sleep",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        },
+        "/sluggish": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": [
+              {
+                "attributeType": "MOVE_SPEED",
+                "formulaItem": "FINAL_SCALER",
+                "value": -0.8,
+                "loadFromBlackboard": false,
+                "fetchBaseValueFromSourceEntity": false
+              }
+            ]
+          },
+          "buffKey": "sluggish",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "buff_sluggish",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "sluggish",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        },
+        "/sluggish[inf]": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": [
+              {
+                "attributeType": "MOVE_SPEED",
+                "formulaItem": "FINAL_SCALER",
+                "value": -0.8,
+                "loadFromBlackboard": false,
+                "fetchBaseValueFromSourceEntity": false
+              }
+            ]
+          },
+          "buffKey": "sluggish",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "buff_sluggish",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "INFINITY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": null,
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        },
+        "/fear": {
+          "attributes": {
+            "abnormalFlags": [
+              "FEARED"
+            ],
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "fear",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "YES",
+          "templateKey": "fear_buff",
+          "disableOverride": true,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "common_buff_fear",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "fear",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        },
+        "/palsy[stack]": {
+          "attributes": {
+            "abnormalFlags": [
+              "PALSY"
+            ],
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "palsy[stack]",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "palsy[stack]",
+          "disableOverride": false,
+          "overrideKey": "palsy[stack]",
+          "overrideType": "STACK",
+          "maxStackCnt": 3,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "common_061_numb_01",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "INFINITY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": null,
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [
+            {
+              "key": "palsy_resistance_timer.interval",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ],
+          "enableInitDirectionFromSource": false
+        },
+        "/palsying": {
+          "attributes": {
+            "abnormalFlags": [
+              "PALSYING"
+            ],
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "palsying",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": true,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "common_061_numb_hit_01",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": "palsy_break_audio",
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "duration",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [
+            {
+              "key": "duration",
+              "value": 0.5,
+              "valueStr": null
+            }
+          ],
+          "enableInitDirectionFromSource": false
+        },
+        "/palsy_trigger": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": null
+          },
+          "buffKey": "palsy_trigger",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "palsy_delay_trigger",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "INFINITY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "duration",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "LIMITED",
+          "triggerCnt": 1,
+          "triggerInterval": 2.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": null,
+          "enableInitDirectionFromSource": false
+        }
+      }
+    },
+    {
+      "source": {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/crisis_v2_table.json",
+        "sourceUrl": "https://github.com/Kengxxiao/ArknightsGameData/blob/9a71210244df6a1db918b9637a43418c4727a5fd/zh_CN/gamedata/excel/crisis_v2_table.json",
+        "bytes": 599608,
+        "sha256": "bb4b88df2c4660b3fc82ee8b6c3b338253605ad83728b0b89aaa77fa6a57b4e1"
+      },
+      "result": {
+        "/recalRuneData/seasons/recalRune_season_1/stages/level_recalrune_01-01/runes/enemy_patrt_5": {
+          "runeId": "enemy_patrt_5",
+          "score": 5,
+          "sortId": 3,
+          "essential": false,
+          "exclusiveGroupId": null,
+          "runeIcon": "r_enemy_patrt_5",
+          "packedRune": {
+            "id": "enemy_patrt_5",
+            "points": 5.0,
+            "mutexGroupKey": "enemy_patrt",
+            "description": "<爱国者>生命值<@recalrune.nag>+200%</>，行军姿态下<@recalrune.nag>免疫</>停顿、晕眩、束缚、寒冷、冻结、战栗、沉睡、恐惧、浮空、诱导，且移动速度不会低于基础值，<爱国者>在场时我方所有主动撤退的单位再部署时间延长<@recalrune.nag>100%</>",
+            "runes": [
+              {
+                "key": "enemy_attribute_additive_mul",
+                "selector": {
+                  "professionMask": "NONE",
+                  "buildableMask": "NONE",
+                  "playerSideMask": "ALL",
+                  "mapLayerMask": "ALL",
+                  "sideType": "ALL",
+                  "charIdFilter": null,
+                  "charIdExcludeFilter": null,
+                  "enemyIdFilter": null,
+                  "enemyIdExcludeFilter": null,
+                  "enemyLevelTypeFilter": null,
+                  "enemyActionHiddenGroupFilter": null,
+                  "skillIdFilter": null,
+                  "tileKeyFilter": null,
+                  "groupTagFilter": null,
+                  "filterTagFilter": null,
+                  "filterTagExcludeFilter": null,
+                  "subProfessionExcludeFilter": null,
+                  "mapTagFilter": null,
+                  "heightTypeMask": "ALL"
+                },
+                "blackboard": [
+                  {
+                    "key": "enemy",
+                    "value": 0.0,
+                    "valueStr": "enemy_1506_patrt"
+                  },
+                  {
+                    "key": "max_hp",
+                    "value": 2.0,
+                    "valueStr": null
+                  }
+                ]
+              },
+              {
+                "key": "env_gbuff_new_with_verify",
+                "selector": {
+                  "professionMask": "NONE",
+                  "buildableMask": "NONE",
+                  "playerSideMask": "ALL",
+                  "mapLayerMask": "ALL",
+                  "sideType": "ALL",
+                  "charIdFilter": null,
+                  "charIdExcludeFilter": null,
+                  "enemyIdFilter": null,
+                  "enemyIdExcludeFilter": null,
+                  "enemyLevelTypeFilter": null,
+                  "enemyActionHiddenGroupFilter": null,
+                  "skillIdFilter": null,
+                  "tileKeyFilter": null,
+                  "groupTagFilter": null,
+                  "filterTagFilter": null,
+                  "filterTagExcludeFilter": null,
+                  "subProfessionExcludeFilter": null,
+                  "mapTagFilter": null,
+                  "heightTypeMask": "ALL"
+                },
+                "blackboard": [
+                  {
+                    "key": "enemy",
+                    "value": 0.0,
+                    "valueStr": "enemy_1506_patrt"
+                  },
+                  {
+                    "key": "key",
+                    "value": 0.0,
+                    "valueStr": "enemy_immune_by_respawn_cnt"
+                  },
+                  {
+                    "key": "respawn_cnt",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cold_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "disarmed_combat_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "feared_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "levitate_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "stun_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "unmovable_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "sluggish_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attracted_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "sleep_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "frozen_immune",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ]
+              },
+              {
+                "key": "enemy_dynamic_ability_new",
+                "selector": {
+                  "professionMask": "NONE",
+                  "buildableMask": "ALL",
+                  "playerSideMask": "ALL",
+                  "mapLayerMask": "ALL",
+                  "sideType": "ALL",
+                  "charIdFilter": null,
+                  "charIdExcludeFilter": null,
+                  "enemyIdFilter": null,
+                  "enemyIdExcludeFilter": null,
+                  "enemyLevelTypeFilter": null,
+                  "enemyActionHiddenGroupFilter": null,
+                  "skillIdFilter": null,
+                  "tileKeyFilter": null,
+                  "groupTagFilter": null,
+                  "filterTagFilter": null,
+                  "filterTagExcludeFilter": null,
+                  "subProfessionExcludeFilter": null,
+                  "mapTagFilter": null,
+                  "heightTypeMask": "ALL"
+                },
+                "blackboard": [
+                  {
+                    "key": "enemy",
+                    "value": 0.0,
+                    "valueStr": "enemy_1506_patrt"
+                  },
+                  {
+                    "key": "key",
+                    "value": 0.0,
+                    "valueStr": "withdraw_respawn_buff"
+                  },
+                  {
+                    "key": "respawn_time",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "show_toast",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ]
+              },
+              {
+                "key": "env_gbuff_new_with_verify",
+                "selector": {
+                  "professionMask": "NONE",
+                  "buildableMask": "ALL",
+                  "playerSideMask": "ALL",
+                  "mapLayerMask": "ALL",
+                  "sideType": "ALL",
+                  "charIdFilter": null,
+                  "charIdExcludeFilter": null,
+                  "enemyIdFilter": null,
+                  "enemyIdExcludeFilter": null,
+                  "enemyLevelTypeFilter": null,
+                  "enemyActionHiddenGroupFilter": null,
+                  "skillIdFilter": null,
+                  "tileKeyFilter": null,
+                  "groupTagFilter": null,
+                  "filterTagFilter": null,
+                  "filterTagExcludeFilter": null,
+                  "subProfessionExcludeFilter": null,
+                  "mapTagFilter": null,
+                  "heightTypeMask": "ALL"
+                },
+                "blackboard": [
+                  {
+                    "key": "key",
+                    "value": 0.0,
+                    "valueStr": "move_speed_range_override"
+                  },
+                  {
+                    "key": "enemy",
+                    "value": 0.0,
+                    "valueStr": "enemy_1506_patrt"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "source": {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "sourceUrl": "https://github.com/Kengxxiao/ArknightsGameData/blob/9a71210244df6a1db918b9637a43418c4727a5fd/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      },
+      "result": {
+        "/disarmed_combat/eventToActions/ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_checkBlockedBySource": false,
+            "_checkBlockedBySourceToken": false,
+            "_sourceType": "BUFF_OWNER",
+            "_checkBlockedCount": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalImmune, Assembly-CSharp",
+            "_abnormalFlag": "DISARMED_COMBAT",
+            "_targetType": "BUFF_OWNER",
+            "_isUnset": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+InterruptEnemyCombat, Assembly-CSharp",
+            "_ownerType": "BUFF_OWNER"
+          }
+        ],
+        "/fear_buff/eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AddFearTargetTiles, Assembly-CSharp",
+              "_sourceType": "BUFF_SOURCE",
+              "_targetType": "BUFF_OWNER",
+              "_rangeRadius": 10.0,
+              "_maxDegree": 45.0
+            }
+          ],
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+RemoveFearTargetTiles, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER"
+            }
+          ]
+        },
+        "/abnormal_buff[attracted]/eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AddAttractToTargetRootTile, Assembly-CSharp",
+              "_sourceType": "BUFF_SOURCE",
+              "_targetType": "BUFF_OWNER"
+            }
+          ],
+          "ON_BEFORE_DISAPPEAR": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true
+            }
+          ]
+        },
+        "/abnormal_buff[creator]/eventToActions/ON_BUFF_START/6/_succeedNodes/0/_buff": {
+          "attributes": {
+            "abnormalFlags": [
+              "ATTRACTED"
+            ],
+            "abnormalImmunes": [],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [],
+            "attributeModifiers": []
+          },
+          "buffKey": "abnormal_buff[attracted]",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "YES",
+          "templateKey": "abnormal_buff[attracted]",
+          "disableOverride": true,
+          "overrideKey": "",
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "ab_buff_duration",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+        },
+        "/glacus_s_2[normal]/eventToActions/ON_BUFF_FINISH/2/_buff": {
+          "attributes": {
+            "abnormalFlags": [
+              "UNMOVABLE"
+            ],
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": []
+          },
+          "buffKey": "glacus_s2_frozen",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "glacus_skill_02_buff",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "frozen",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": null,
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+        },
+        "/palsy[stack]/eventToActions/ON_BUFF_TRIGGER": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero, Assembly-CSharp",
+            "_var": "lock",
+            "_noVarShowWarning": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+            "_blackboardKey": "lock",
+            "_blackboardSource": "CURRENT",
+            "_keySource": "CONSTANT",
+            "_keyTargetType": "TARGET",
+            "_value": 1.0,
+            "_copyFromKey": null,
+            "_assignString": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuffById, Assembly-CSharp",
+            "_buffKey": "palsying",
+            "_buffOwner": "BUFF_OWNER",
+            "_isDerivedBuff": false,
+            "_loadFromBlackboard": false,
+            "_finishDerivedBuffIfParentFinish": false,
+            "_failIfNotAdded": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_buffKeys": [
+                "palsy_prob_retain"
+              ],
+              "isAND": true,
+              "_loadFromBlackboard": false,
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE",
+              "_checkSourceHost": false
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+DiceByBuffKeys, Assembly-CSharp",
+                "_buffKey": "palsy_prob_retain",
+                "_probKey": "prob",
+                "_isReverseProb": true,
+                "_targetType": "BUFF_OWNER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                "_decCntIfStack": true,
+                "_updateOverrideMap": true
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                "_decCntIfStack": true,
+                "_updateOverrideMap": true
+              }
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerPalsy, Assembly-CSharp",
+            "_target": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+            "_blackboardKey": "lock",
+            "_blackboardSource": "CURRENT",
+            "_keySource": "CONSTANT",
+            "_keyTargetType": "TARGET",
+            "_value": 0.0,
+            "_copyFromKey": null,
+            "_assignString": false
+          }
+        ],
+        "/palsy[stack]/eventToActions/ON_ABILITY_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalImmune, Assembly-CSharp",
+            "_abnormalFlag": "PALSY",
+            "_targetType": "BUFF_OWNER",
+            "_isUnset": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterAbilityFamily, Assembly-CSharp",
+            "_familyGroupMask": "ATTACK_OR_COMBAT"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterByAbilityIgnorePalsyInterrupt, Assembly-CSharp",
+            "_unset": true,
+            "_skipUnitCheck": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuffById, Assembly-CSharp",
+            "_buffKey": "palsy_trigger",
+            "_buffOwner": "BUFF_OWNER",
+            "_isDerivedBuff": false,
+            "_loadFromBlackboard": false,
+            "_finishDerivedBuffIfParentFinish": false,
+            "_failIfNotAdded": false
+          }
+        ],
+        "/palsy[stack]/eventToActions/ON_ABILITY_FINISH": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterByAbilityFinishReason, Assembly-CSharp",
+            "_finishReason": "PALSY",
+            "_useBuffAbility": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerBuff, Assembly-CSharp",
+            "_force": true,
+            "_triggerDerivedBuffs": false
+          }
+        ],
+        "/palsy_delay_trigger/eventToActions": {
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "palsy[stack]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false
+            }
+          ],
+          "ON_ABNORMAL_FLAG_DIRTY": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag, Assembly-CSharp",
+              "_abnormalFlag": "PALSYING",
+              "_targetType": "BUFF_OWNER",
+              "_isUnset": false,
+              "_abnormalFlagKey": ""
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true
+            }
+          ],
+          "ON_ABILITY_INTERRUPTED": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FilterAbilityFamily, Assembly-CSharp",
+              "_familyGroupMask": "ATTACK_OR_COMBAT"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FilterByAbilityFinishReason, Assembly-CSharp",
+              "_finishReason": "PALSY",
+              "_useBuffAbility": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfNot, Assembly-CSharp"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true
+            }
+          ]
+        },
+        "/ep_break_sanity_enemy/eventToActions/ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CheckUnitAlive, Assembly-CSharp",
+                "_ownerType": "BUFF_OWNER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+                "_conditionsNode": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalImmune, Assembly-CSharp",
+                    "_abnormalFlag": "PALSY",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": true
+                  }
+                ],
+                "_succeedNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuffStacked, Assembly-CSharp",
+                    "_buff": {
+                      "attributes": {
+                        "abnormalFlags": null,
+                        "abnormalImmunes": null,
+                        "abnormalAntis": null,
+                        "abnormalCombos": null,
+                        "abnormalComboImmunes": null,
+                        "attributeModifiers": null
+                      },
+                      "buffKey": "palsy[stack]",
+                      "loadFromDB": true,
+                      "isDurableBuff": false,
+                      "isDamageMissable": false,
+                      "isSilenceable": false,
+                      "isStunnable": false,
+                      "isFreezable": false,
+                      "isLevitatable": false,
+                      "isGroundBoundable": false,
+                      "statusResistable": "AUTOMATIC",
+                      "templateKey": "empty",
+                      "disableOverride": false,
+                      "overrideKey": null,
+                      "overrideType": "STACK",
+                      "maxStackCnt": 1,
+                      "refreshRemainingTimeWhenStackMax": false,
+                      "clearAllStackCntWhenTimeUp": false,
+                      "maxValidStackCnt": -1,
+                      "independentCharacterSource": false,
+                      "overrideEffectKey": null,
+                      "overrideOnEventPriority": false,
+                      "onEventPriority": "DEFAULT",
+                      "audioSignal": null,
+                      "lifeTimeType": "LIMITED",
+                      "takeSnapshotWhenExtend": false,
+                      "durationKey": null,
+                      "remainingTimeKey": null,
+                      "lifeTime": 0.0,
+                      "triggerLifeType": "IMMEDIATELY",
+                      "triggerCnt": 0,
+                      "triggerInterval": -1.0,
+                      "waitFirstTriggerInterval": true,
+                      "firstTriggerInterval": -1.0,
+                      "priority": -1,
+                      "priorityBBKeys": [],
+                      "stripBlackboardParamsWithBuffKey": false,
+                      "blackboard": [],
+                      "enableInitDirectionFromSource": false
+                    },
+                    "_buffOwner": "BUFF_OWNER",
+                    "_isDerivedBuff": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_stackCntKey": "palsy_stack_cnt",
+                    "_stackCnt": 1,
+                    "_isDisableOverrideBuff": false
+                  }
+                ],
+                "_failNodes": null,
+                "_isAnd": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+              }
+            ],
+            "_failNodes": null
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage, Assembly-CSharp",
+            "_damageType": "ELEMENT",
+            "_damageKey": "ep_sanity_damage",
+            "_ignoreForSp": false,
+            "_damageWithoutModify": false,
+            "_attackType": "NORMAL",
+            "_isEnvDamage": false,
+            "_isUndeadable": false,
+            "_ignoreCancelReasonMask": "NONE",
+            "_instantKillLikeDamage": false,
+            "_isNotChangeableValue": false,
+            "_multiplierByKey": false,
+            "_multiplierKey": "cnt",
+            "_modifierKey": "ep_break_damage_enemy_sanity",
+            "_setOriginalSource": false,
+            "_originalSourceType": "SOURCE"
+          }
+        ],
+        "/immune_common/eventToActions/ON_BUFF_START/0/_buff": {
+          "attributes": {
+            "abnormalFlags": [],
+            "abnormalImmunes": [
+              "STUNNED",
+              "FROZEN",
+              "SILENCED",
+              "LEVITATE"
+            ],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [
+              "SLEEPING"
+            ],
+            "attributeModifiers": []
+          },
+          "buffKey": "immune_common[derived]",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "INFINITY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": null,
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+        },
+        "/immune_by_respawn_cnt/eventToActions/ON_BUFF_START/0/_succeedNodes/1/_succeedNodes/10": {
+          "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+          "_conditionNode": {
+            "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_anotherBuff": false,
+            "_buffKey": null,
+            "_blackboardKey": "unmovable_immune",
+            "_blackboardKeyFromBb": null,
+            "_valueToCompare": 1,
+            "_anotherKeyToCompare": null,
+            "_condType": "EQUALS"
+          },
+          "_succeedNodes": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [
+                    "UNMOVABLE"
+                  ],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "common_unmovable_immune",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "UNIQUE",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            }
+          ],
+          "_failNodes": null
+        },
+        "/immune_by_respawn_cnt/eventToActions/ON_BUFF_START/0/_succeedNodes/1/_succeedNodes/12": {
+          "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+          "_conditionNode": {
+            "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_anotherBuff": false,
+            "_buffKey": null,
+            "_blackboardKey": "sluggish_immune",
+            "_blackboardKeyFromBb": null,
+            "_valueToCompare": 1,
+            "_anotherKeyToCompare": null,
+            "_condType": "EQUALS"
+          },
+          "_succeedNodes": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "common_sluggish_immune",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": "sluggish",
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [
+                  "priority_flag"
+                ],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [
+                  {
+                    "key": "priority_flag",
+                    "value": 10.0,
+                    "valueStr": ""
+                  }
+                ],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            }
+          ],
+          "_failNodes": null
+        },
+        "/immune_by_respawn_cnt/eventToActions/ON_BUFF_START/0/_succeedNodes/1/_succeedNodes/20": {
+          "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+          "_conditionNode": {
+            "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_anotherBuff": false,
+            "_buffKey": null,
+            "_blackboardKey": "palsy_immune",
+            "_blackboardKeyFromBb": null,
+            "_valueToCompare": 1,
+            "_anotherKeyToCompare": null,
+            "_condType": "EQUALS"
+          },
+          "_succeedNodes": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [
+                    "PALSY",
+                    "PALSYING"
+                  ],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "common_palsy_immune",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "UNIQUE",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            }
+          ],
+          "_failNodes": null
+        },
+        "/enemy_tjgly_dive/eventToActions/ON_BUFF_FINISH/0/_buff": {
+          "attributes": {
+            "abnormalFlags": [
+              "INVINCIBLE",
+              "UNBALANCE_IMMUNE",
+              "BLOCK_FREE",
+              "UNMOVABLE_PRIVATE",
+              "UNDEADABLE"
+            ],
+            "abnormalImmunes": [
+              "STUNNED",
+              "COLD",
+              "FROZEN",
+              "DISARMED",
+              "SILENCED",
+              "LEVITATE",
+              "FEARED",
+              "PALSY",
+              "PALSYING",
+              "ATTRACTED",
+              "DOZE"
+            ],
+            "abnormalAntis": [
+              "STUNNED",
+              "COLD",
+              "FROZEN",
+              "DISARMED",
+              "SILENCED",
+              "LEVITATE",
+              "FEARED",
+              "PALSY",
+              "PALSYING",
+              "ATTRACTED",
+              "DOZE"
+            ],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [
+              "SLEEPING"
+            ],
+            "attributeModifiers": []
+          },
+          "buffKey": "enemy_tjgly_diving",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "enemy_tjgly_diving",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "INFINITY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": null,
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "INFINITY",
+          "triggerCnt": 0,
+          "triggerInterval": 5.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": true,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+        },
+        "/enemy_stmkgt_t[reborn_bomb]/eventToActions/ON_BUFF_TRIGGER/1/_buff": {
+          "attributes": {
+            "abnormalFlags": [
+              "INVINCIBLE",
+              "UNMOVABLE",
+              "OUT_OF_GROUND"
+            ],
+            "abnormalImmunes": [
+              "STUNNED",
+              "SILENCED",
+              "FROZEN",
+              "LEVITATE",
+              "PALSYING"
+            ],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [
+              "SLEEPING"
+            ],
+            "attributeModifiers": []
+          },
+          "buffKey": "stmkgt_invincible[hero_bomb]",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "INFINITY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": null,
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+        }
+      }
+    }
+  ]
+}
