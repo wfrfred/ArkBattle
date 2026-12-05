@@ -59,16 +59,16 @@ export function start(
         battle = dispatch(battle, host, recoveryStarted, next);
     }
 
-    const current = host.get(battle);
-    const pending = current?.elemental.recovery;
-    if (current === undefined || !available(current) || pending?.ref !== next.ref) {
+    const latestHost = host.get(battle);
+    const pending = latestHost?.elemental.recovery;
+    if (latestHost === undefined || !available(latestHost) || pending?.ref !== next.ref) {
         return battle;
     }
 
     battle = replace(battle, [
         {
-            ...current,
-            elemental: { ...current.elemental, ep: elementValues(0) },
+            ...latestHost,
+            elemental: { ...latestHost.elemental, ep: elementValues(0) },
         },
     ]);
 
@@ -163,12 +163,12 @@ export function reduceDuration(
     const recovery = self.elemental.recovery;
 
     for (const root of recovery.trackedRoots) {
-        const current = root.get(battle);
-        if (current === undefined || current.lifecycle === "ENDING") {
+        const burst = root.get(battle);
+        if (burst === undefined || burst.lifecycle === "ENDING") {
             continue;
         }
 
-        const expiration = current.expiration;
+        const expiration = burst.expiration;
         const remaining = Math.max(0, expiration.remaining - ticks);
         battle = effects.setExpiration(battle, root, { ...expiration, remaining });
 
@@ -181,19 +181,23 @@ export function reduceDuration(
         }
     }
 
-    const current = host.get(battle);
-    const period = current?.elemental.recovery;
-    if (current === undefined || !available(current) || period?.ref !== recovery.ref) {
+    const latestHost = host.get(battle);
+    const latestRecovery = latestHost?.elemental.recovery;
+    if (
+        latestHost === undefined ||
+        !available(latestHost) ||
+        latestRecovery?.ref !== recovery.ref
+    ) {
         return battle;
     }
 
-    return refresh(battle, current, {
-        ...period,
-        trackedRoots: period.trackedRoots.filter((root) => {
-            const current = root.get(battle);
+    return refresh(battle, latestHost, {
+        ...latestRecovery,
+        trackedRoots: latestRecovery.trackedRoots.filter((root) => {
+            const burst = root.get(battle);
 
-            return current !== undefined && current.lifecycle !== "ENDING";
+            return burst !== undefined && burst.lifecycle !== "ENDING";
         }),
-        durationTicks: Math.max(0, period.durationTicks - ticks),
+        durationTicks: Math.max(0, latestRecovery.durationTicks - ticks),
     });
 }

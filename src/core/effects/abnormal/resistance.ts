@@ -1,13 +1,11 @@
 import type { State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeNumber } from "../../common/assert.js";
 import {
-    allowsEnable,
     removeAdmissionRestriction,
     setAdmissionRestriction,
     containsDefinition,
     forHost,
     hasStack,
-    ref,
     removeRateContribution,
     setRateContribution,
     type Definition,
@@ -16,11 +14,10 @@ import {
     type RateRule,
 } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
-import { available } from "../../lifetime/index.js";
 import { dispatch, key, type Hook } from "../../hook.js";
 import type { Ref } from "../../common/ref.js";
 
-import { clear } from "./rules.js";
+import { clear, isEffectiveEffect } from "./rules.js";
 
 const ORDINARY = "status/resistance";
 const ABNORMAL = "status/abnormal-resistance";
@@ -58,11 +55,8 @@ export function resolveResistance(
 
     for (const self of forHost(battle, host)) {
         if (
-            self.lifecycle !== "ACTIVE" ||
             (self.definition.id !== ORDINARY && self.definition.id !== ABNORMAL) ||
-            !available(battle, ref(self)) ||
-            (self.componentOf !== null && self.componentOf.get(battle)?.lifecycle !== "ACTIVE") ||
-            !allowsEnable(battle, { self })
+            !isEffectiveEffect(battle, self)
         ) {
             continue;
         }
@@ -82,8 +76,8 @@ export function resolveResistance(
     return { ordinary, abnormal: Math.max(0, ...abnormal.values()) };
 }
 
-export function remainingResistance(resistance: Resistance): number {
-    return Math.max(0.001, (1 - (resistance.ordinary ?? 0)) * (1 - resistance.abnormal));
+export function remainingResistance(ratios: Resistance): number {
+    return Math.max(0.001, (1 - (ratios.ordinary ?? 0)) * (1 - ratios.abnormal));
 }
 
 const rateRule: RateRule = {

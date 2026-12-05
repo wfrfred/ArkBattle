@@ -90,10 +90,10 @@ function distance(
     state: NavigationState,
     mode: MotionMode,
     current: WorldPosition,
-    target: Target,
+    goal: Target,
 ): number | null {
     const origin = World.toTile(current);
-    const path = navigation.path(state, mode, origin, target.tile);
+    const path = navigation.path(state, mode, origin, goal.tile);
     if (path === null) {
         return null;
     }
@@ -107,11 +107,11 @@ function distance(
             continue;
         }
 
-        const final = Vec2.equal(tile, target.tile);
-        const following = final ? target.position : Tile.center(tile);
+        const final = Vec2.equal(tile, goal.tile);
+        const following = final ? goal.position : Tile.center(tile);
         if (first) {
             if (final) {
-                return Vec2.length(Vec2.sub(target.position, current));
+                return Vec2.length(Vec2.sub(goal.position, current));
             }
 
             const direction = Vec2.sub(following, position);
@@ -127,7 +127,7 @@ function distance(
         position = following;
     }
 
-    return first ? Vec2.length(Vec2.sub(target.position, current)) : remaining;
+    return first ? Vec2.length(Vec2.sub(goal.position, current)) : remaining;
 }
 
 export function remainingDistance(battle: BattleState, self: Unit & Route): number | undefined {

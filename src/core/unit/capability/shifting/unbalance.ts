@@ -102,11 +102,11 @@ export function prepare(battle: BattleState, unit: Host): Unbalance | null {
         return null;
     }
 
-    const active = unit.shiftable.unbalance;
+    const current = unit.shiftable.unbalance;
     const protectedUntil = battle.tick + PROTECTION_TICKS;
 
-    if (active?.lifecycle === "ACTIVE") {
-        return { ...active, protectedUntil };
+    if (current?.lifecycle === "ACTIVE") {
+        return { ...current, protectedUntil };
     }
 
     return {

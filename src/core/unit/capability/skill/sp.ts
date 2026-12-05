@@ -355,9 +355,9 @@ export function advance(battle: BattleState, ref: Ref<Unit & Skill>): BattleStat
             remainingTicks -= 1;
 
             if (remainingTicks <= 1e-8) {
-                const available = Math.floor((-remainingTicks + 1e-8) / periodTicks) + 1;
+                const duePulses = Math.floor((-remainingTicks + 1e-8) / periodTicks) + 1;
                 const capacityRemaining = capacity - state.value;
-                pulses = Math.min(available, capacityRemaining);
+                pulses = Math.min(duePulses, capacityRemaining);
                 remainingTicks =
                     pulses === capacityRemaining
                         ? periodTicks

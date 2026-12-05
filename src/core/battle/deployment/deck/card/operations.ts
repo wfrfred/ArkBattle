@@ -52,12 +52,12 @@ export function deploy(
     }
 
     battle = slot.occupy(battle, quote.slots);
-    let next = consume(self, quote.stock);
+    let consumedCard = consume(self, quote.stock);
     if (self.policy === "DEFAULT") {
-        next = setCooldown(next, resolveCooldown(self));
+        consumedCard = setCooldown(consumedCard, resolveCooldown(self));
     }
 
-    battle = replace(battle, next);
+    battle = replace(battle, consumedCard);
     const prepared = prepareDeployment(battle, request, {
         definition: self.unitDefinition,
         position: Tile.center(request.tilePosition),
@@ -76,20 +76,20 @@ export function deploy(
         hooks: prepared.value.hooks.set(removed, {
             id: "@card/settle-departure",
             priority: 0,
-            invoke: (battle, departure) => {
-                const unit = unitRef(departure.unit);
-                const current = card.get(battle)!;
-                let next = replaceIn(
-                    current,
+            invoke: (current, departure) => {
+                const departingUnit = unitRef(departure.unit);
+                const cardAtDeparture = card.get(current)!;
+                let detachedCard = replaceIn(
+                    cardAtDeparture,
                     ["units"],
-                    current.units.filter((candidate) => candidate !== unit),
+                    cardAtDeparture.units.filter((candidate) => candidate !== departingUnit),
                 );
                 const { reason } = departure;
                 if (reason === "RETREAT" || reason === "DEATH" || reason === "REDEPLOY_EXTERNAL") {
-                    next = recycle(next);
+                    detachedCard = recycle(detachedCard);
                 }
 
-                return { state: replace(battle, next), value: undefined };
+                return { state: replace(current, detachedCard), value: undefined };
             },
         }),
     });
@@ -101,8 +101,8 @@ export function deploy(
     });
     const reference = unitRef(unit);
     battle = initialized.state;
-    const current = request.card.get(battle)!;
-    battle = replace(battle, replaceIn(current, ["units"], [...current.units, reference]));
+    const latestCard = request.card.get(battle)!;
+    battle = replace(battle, replaceIn(latestCard, ["units"], [...latestCard.units, reference]));
     battle = replaceIn(
         battle,
         ["deployment", "history"],

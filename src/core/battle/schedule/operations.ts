@@ -230,7 +230,7 @@ export function triggerBranch(battle: BattleState, id: string, loop: boolean): B
         return battle;
     }
 
-    const entries: Entry[] = [];
+    const phaseEntries: Entry[] = [];
 
     for (const entry of definition.entries) {
         if ("options" in entry) {
@@ -241,14 +241,19 @@ export function triggerBranch(battle: BattleState, id: string, loop: boolean): B
             ]);
             battle = selected.state;
 
-            entries.push(...selected.value);
+            phaseEntries.push(...selected.value);
         } else {
-            entries.push(entry);
+            phaseEntries.push(entry);
         }
     }
 
-    entries.sort((first, second) => first.atTick - second.atTick);
-    const phase: ActivePhase = { phase: definition, startTick: battle.tick, entries, nextEntry: 0 };
+    phaseEntries.sort((first, second) => first.atTick - second.atTick);
+    const phase: ActivePhase = {
+        phase: definition,
+        startTick: battle.tick,
+        entries: phaseEntries,
+        nextEntry: 0,
+    };
     battle = {
         ...battle,
         schedule: {

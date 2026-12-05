@@ -20,7 +20,7 @@ import { resolveAttack } from "../../../dist/core/unit/capability/offense/index.
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import { elementValues, setContribution } from "../../../dist/core/unit/capability/elemental/index.js";
-import { allyBursts, enemyBursts } from "../../../dist/core/effects/elemental/index.js";
+import { allyBursts, enemyBursts, necrosis } from "../../../dist/core/effects/elemental/index.js";
 import { stun, ATTACK_BEHAVIOR, silenceable, isSilenced } from "../../../dist/core/effects/abnormal/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as hpDecrease from "../../../dist/core/battle/resource/hp/decrease.js";
@@ -158,6 +158,40 @@ test('elemental execution: necrosis root lifetime follows recovery speed but per
   assert.equal(getUnit(ended, 0).vitality.health.hp, 100000);
   assert.deepEqual(getUnit(ended, 0).elemental.ep, elementValues(1000 * 29 / 450));
   assert.ok(getUnit(ended, 0).elemental.recovery);
+});
+
+test('necrosis removes attack reduction at a non-second boundary but continues damage pulses', () => {
+  const burst = necrosis.createAttackReduction({
+    durationTicks: 90, damagePerSecond: 10,
+    attackReductionRatio: 0.5, attackReductionDurationTicks: 45,
+  });
+  let work = element(receiverBattle('ENEMY', {
+    elemental: defineElemental({ ...enemyBursts, NECROSIS: burst }),
+  }), 'NECROSIS').state;
+
+  assert.equal(power(work), 50);
+  work = advance(work, 30);
+  near(power(work), 100 * (1 - 0.5 * (1 - 30 / 45)));
+  work = advance(work, 44);
+  near(power(work), 100 * (1 - 0.5 * (1 - 30 / 45)));
+  work = advance(work, 45);
+  assert.equal(power(work), 100);
+  assert.equal(getUnit(work, 0).vitality.health.hp, 99990);
+  work = advance(work, 90);
+  assert.equal(power(work), 100);
+  assert.equal(getUnit(work, 0).vitality.health.hp, 99970);
+});
+
+test('necrosis does not update attack reduction after a lethal damage pulse', () => {
+  const initial = receiverBattle('ENEMY', { vitality: defineVitality(100) });
+  const host = unitRef(getUnit(initial, 0));
+  const accepted = element(initial, 'NECROSIS');
+  const root = accepted.value.application.burst;
+  const beforePulse = advance(accepted.state, 29);
+  assert.equal(power(beforePulse), 50);
+  const ended = effects.advance({ ...beforePulse, tick: 30 });
+  assert.equal(host.get(ended), undefined);
+  assert.equal(root.get(ended), undefined);
 });
 
 function battle(preset, type) {

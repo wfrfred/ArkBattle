@@ -1,8 +1,8 @@
 import type { State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeSafeInteger } from "../../common/assert.js";
 import type { Ref } from "../../common/ref.js";
-import { duration, allowsEnable, install, type Definition } from "../../effect/index.js";
-import { available, end } from "../../lifetime/index.js";
+import { duration, install, type Definition } from "../../effect/index.js";
+import { end } from "../../lifetime/index.js";
 import type { Restriction } from "../../restriction.js";
 import { compose, optional, ref, update, type Change, type Unit } from "../../unit/index.js";
 import { blockable } from "../../unit/capability/blocking/index.js";
@@ -10,7 +10,7 @@ import * as layer from "../../unit/capability/layer/index.js";
 import { shiftable, type Shiftable } from "../../unit/capability/shifting/index.js";
 import { controlRestrictions, interruptActions } from "./restrictions.js";
 
-import { immunity, anti } from "./rules.js";
+import { immunity, anti, isEffectiveEffect } from "./rules.js";
 
 type Host = Unit & layer.Layer & Shiftable;
 
@@ -41,10 +41,9 @@ export const levitate: Definition<object, Host> = {
             const effect = reference.get(current);
 
             return (
-                effect?.lifecycle === "ACTIVE" &&
+                effect !== undefined &&
                 host.get(current)?.lifecycle === "ACTIVE" &&
-                available(current, reference) &&
-                allowsEnable(current, { self: effect })
+                isEffectiveEffect(current, effect)
             );
         };
 

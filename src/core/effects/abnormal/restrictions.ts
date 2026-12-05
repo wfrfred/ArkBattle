@@ -1,8 +1,7 @@
 import type { State as BattleState } from "../../battle/state.js";
 import type { Ref } from "../../common/ref.js";
 import type { Restriction } from "../../restriction.js";
-import { allowsEnable, ref as effectRef, type Effect } from "../../effect/index.js";
-import { available } from "../../lifetime/index.js";
+import { ref as effectRef, type Effect } from "../../effect/index.js";
 import * as action from "../../unit/capability/action/capability.js";
 import { cancelForUnit } from "../../unit/capability/action/operations.js";
 import * as blocker from "../../unit/capability/blocking/blocker/blocker.js";
@@ -12,6 +11,7 @@ import * as skill from "../../unit/capability/skill/capability.js";
 import { compose, optional, type Change } from "../../unit/change.js";
 import { ref } from "../../unit/query.js";
 import type { Unit } from "../../unit/unit.js";
+import { isEffectiveEffect } from "./rules.js";
 
 export function interruptActions(
     state: BattleState,
@@ -28,16 +28,11 @@ export function interruptActions(
 export function interruptForEffect(state: BattleState, self: Effect<object, Unit>): BattleState {
     const reference = effectRef(self);
 
-    return interruptActions(state, self.ref.host, (battle, { self: current }) => {
+    return interruptActions(state, self.ref.host, (battle, { self: unit }) => {
         const effect = reference.get(battle);
 
         return (
-            current.lifecycle === "ACTIVE" &&
-            effect?.lifecycle === "ACTIVE" &&
-            available(battle, reference) &&
-            (effect.componentOf === null ||
-                effect.componentOf.get(battle)?.lifecycle === "ACTIVE") &&
-            allowsEnable(battle, { self: effect })
+            unit.lifecycle === "ACTIVE" && effect !== undefined && isEffectiveEffect(battle, effect)
         );
     });
 }

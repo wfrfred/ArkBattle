@@ -165,11 +165,13 @@ export function createAttackReduction(
                 );
             }
 
-            if (
-                self.state.elapsedTicks >= parameters.attackReductionDurationTicks ||
-                (!pulse && elapsedTicks < parameters.attackReductionDurationTicks) ||
-                (pulse && availableHost(battle, reference) === undefined)
-            ) {
+            const wasReducingAttack =
+                self.state.elapsedTicks < parameters.attackReductionDurationTicks;
+            const reachedReductionEnd = elapsedTicks >= parameters.attackReductionDurationTicks;
+            if (!wasReducingAttack || (!pulse && !reachedReductionEnd)) {
+                return battle;
+            }
+            if (pulse && availableHost(battle, reference) === undefined) {
                 return battle;
             }
 

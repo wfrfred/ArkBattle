@@ -170,17 +170,22 @@ export const config: Execution["config"] = {
             );
         },
         finalize(battle, reference, _initial, result) {
-            const host = reference.host.get(battle)!;
-            const current = host.action.actions.getByExecution(reference)!;
-            const definition = current.definition as Definition;
-            const action = ref(current);
+            const endingHost = reference.host.get(battle)!;
+            const endingAction = endingHost.action.actions.getByExecution(reference)!;
+            const definition = endingAction.definition as Definition;
+            const actionRef = ref(endingAction);
             battle =
-                definition.onEnd?.(battle, reference.host, current.execution, action, result) ??
-                battle;
+                definition.onEnd?.(
+                    battle,
+                    reference.host,
+                    endingAction.execution,
+                    actionRef,
+                    result,
+                ) ?? battle;
 
-            const latest = reference.host.get(battle)!;
-            const previous = latest.action.actions.get(action)!;
-            battle = replaceAction(battle, latest, { ...previous, execution: null });
+            const latestHost = reference.host.get(battle)!;
+            const latestAction = latestHost.action.actions.get(actionRef)!;
+            battle = replaceAction(battle, latestHost, { ...latestAction, execution: null });
 
             return appendEvents(battle, [
                 {
@@ -218,12 +223,12 @@ export function cancelForUnit(
     }
 
     for (const reference of executionRefs(unit)) {
-        const current = source.get(battle);
-        const action = current?.action.actions.getByExecution(reference);
+        const latestHost = source.get(battle);
+        const action = latestHost?.action.actions.getByExecution(reference);
         if (
-            current === undefined ||
+            latestHost === undefined ||
             action?.execution.lifecycle !== "ACTIVE" ||
-            filter?.(battle, { self: current, definition: action.definition }) === false
+            filter?.(battle, { self: latestHost, definition: action.definition }) === false
         ) {
             continue;
         }

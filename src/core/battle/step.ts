@@ -175,21 +175,21 @@ export function advanceMovement(battle: State): State {
     }
 
     for (const initial of candidates) {
-        const ref = units.ref(initial);
+        const reference = units.ref(initial);
         if (hasRoute(initial)) {
             battle = route.advance(battle, units.ref(initial));
         }
 
-        const unit = ref.get(battle);
+        const unit = reference.get(battle);
         if (unit?.lifecycle !== "ACTIVE" || !hasLocomotion(unit)) {
             continue;
         }
 
-        const current = hasShiftable(unit) ? unit.shiftable.unbalance : null;
+        const pendingUnbalance = hasShiftable(unit) ? unit.shiftable.unbalance : null;
         battle = locomotion.advance(battle, units.ref(unit));
 
-        if (current?.lifecycle === "ACTIVE") {
-            battle = unbalance.advance(battle, unbalance.ref(current));
+        if (pendingUnbalance?.lifecycle === "ACTIVE") {
+            battle = unbalance.advance(battle, unbalance.ref(pendingUnbalance));
         }
     }
 
