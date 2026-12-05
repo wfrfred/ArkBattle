@@ -78,18 +78,21 @@ test("Quercus retains existing shelter instances and restores a missing child wh
     const missing = friend(removed.state, [2,2]);
     const shelter = (state, target) => forHost(state, target)
         .find(e => e.definition.id === "protection/shelter" && e.lifecycle === "ACTIVE");
-    let state = until(missing.state, s => [kept, removed, missing].every(a => sheltered(s, a.ref)));
+    let state = step(missing.state, []);
+    assert.ok([kept, removed, missing].every(ally => sheltered(state, ally.ref)));
     const keptChild = shelter(state, kept.ref).ref;
     const missingChild = shelter(state, missing.ref).ref;
 
     state = hurt(state, removed.ref, 500);
     state = removeEffect(state, missingChild);
     const added = friend(state, [2,0]);
-    state = until(added.state, s =>
-        !sheltered(s, removed.ref) && sheltered(s, added.ref) && sheltered(s, missing.ref),
-    );
+    state = step(added.state, []);
+    assert.equal(sheltered(state, removed.ref), false);
     assert.equal(shelter(state, kept.ref).ref, keptChild);
-    assert.notEqual(shelter(state, missing.ref).ref, missingChild);
+    const repaired = shelter(state, missing.ref);
+    const incoming = shelter(state, added.ref);
+    assert.notEqual(repaired.ref, missingChild);
+    assert.ok(repaired.id < incoming.id);
 });
 test("Quercus S1 heals by trait multiplier and supports manual STOP", () => {
     const host = setup();
