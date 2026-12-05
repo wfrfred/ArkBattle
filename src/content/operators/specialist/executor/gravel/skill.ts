@@ -21,7 +21,7 @@ import { update, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Gravel } from "./unit.js";
 
-function remainingRatio(
+function remainingBarrierRatio(
     battle: BattleState,
     expiration: Expiration,
     durationTicks: number,
@@ -38,34 +38,36 @@ function fadingDefense(
     durationTicks: number,
 ): Definition<object, Unit & vitality.Vitality> {
     const id = "gravel/shadow-strike";
-    const updateDefense: NonNullable<Definition<object, Unit & vitality.Vitality>["onEnable"]> = (
-        battle,
-        self,
-    ) =>
-        update(
-            battle,
-            self.ref.host,
-            vitality.setContribution("defense", {
-                id,
-                group: null,
-                value: [
-                    modifier({
-                        multiplier: scale * remainingRatio(battle, self.expiration, durationTicks),
-                    }),
-                ],
-            }),
-        );
 
     return {
         id,
         group: null,
         initialize: () => ({}),
-        onEnable: updateDefense,
-        onTick(battle, self, previous) {
-            return remainingRatio(battle, previous, durationTicks) ===
-                remainingRatio(battle, self.expiration, durationTicks)
-                ? battle
-                : updateDefense(battle, self);
+        onEnable(battle, self) {
+            const identity = ref(self);
+
+            return update(
+                battle,
+                self.ref.host,
+                vitality.setContribution("defense", {
+                    id,
+                    group: null,
+                    value: (state) => {
+                        const current = identity.get(state);
+                        if (current?.lifecycle !== "ACTIVE") {
+                            return [];
+                        }
+
+                        return [
+                            modifier({
+                                multiplier:
+                                    (scale * remainingTime(current.expiration, state.tick)) /
+                                    durationTicks,
+                            }),
+                        ];
+                    },
+                }),
+            );
         },
         onDisable: (battle, self) =>
             update(battle, self.ref.host, vitality.removeContribution("defense", id)),
@@ -79,8 +81,8 @@ function fadingBarrier(
     return {
         ...barrier(amount),
         onTick(battle, self, previous) {
-            const from = remainingRatio(battle, previous, durationTicks);
-            const to = remainingRatio(battle, self.expiration, durationTicks);
+            const from = remainingBarrierRatio(battle, previous, durationTicks);
+            const to = remainingBarrierRatio(battle, self.expiration, durationTicks);
 
             return from === to
                 ? battle

@@ -62,17 +62,30 @@ test("Gravel resolves cost talent, passive skill levels, potential bonus and all
     assert.throws(() => build({ module: moduleX, trust: 99 }), /trust/);
 });
 
-test("Gravel S1 immediately gains defense, decays once per second and ends without losing the talent aura", () => {
+test("Gravel S1 immediately gains defense, follows the current effect duration and ends without losing the talent aura", () => {
     const { state: initial, host, config } = setup();
     const base = config.attributes.defense;
     near(resolveDefense(initial, host.get(initial)), base * 5.06);
-    let state = until(initial, 29);
-    near(resolveDefense(state, host.get(state)), base * 5.06);
+    let state = until(initial, 1);
+    near(resolveDefense(state, host.get(state)), base * (1.06 + 4 * 359 / 360));
+    state = until(state, 29);
+    near(resolveDefense(state, host.get(state)), base * (1.06 + 4 * 331 / 360));
     state = until(state, 30);
     near(resolveDefense(state, host.get(state)), base * (1.06 + 4 * 11 / 12));
     state = until(state, 360);
     near(resolveDefense(state, host.get(state)), base * 1.06);
     assert.equal(effects.forHost(state, host).some(effect => effect.definition.id === "gravel/shadow-strike"), false);
+});
+
+test("Gravel S1 resolves the latest expiration without a tick or changing an older battle state", () => {
+    const { state: initial, host, config } = setup();
+    const base = config.attributes.defense;
+    const defense = effects.forHost(initial, host).find(effect => effect.definition.id === "gravel/shadow-strike");
+    let state = effects.setExpiration(initial, effects.ref(defense), { ...defense.expiration, remaining: 180 });
+    near(resolveDefense(state, host.get(state)), base * 3.06);
+    near(resolveDefense(initial, host.get(initial)), base * 5.06);
+    state = effects.remove(state, effects.ref(defense));
+    near(resolveDefense(state, host.get(state)), base * 1.06);
 });
 
 test("Gravel S2 snapshots maximum HP, proportionally decays the remaining barrier and absorbs before HP", () => {
