@@ -3,9 +3,8 @@ import type { DamageType } from "../../battle/resource/hp/damage/index.js";
 import * as decrease from "../../battle/resource/hp/decrease.js";
 import type { State as PendingState, Pending, Next } from "../../battle/resource/receiving.js";
 import { assert, assertNonnegativeNumber } from "../../common/assert.js";
-import { replaceIn } from "../../common/object.js";
 import type { Ref } from "../../common/ref.js";
-import { createRng } from "../../common/rng.js";
+import * as rng from "../../battle/rng.js";
 import {
     ref,
     remove,
@@ -102,12 +101,12 @@ export function dodge(
                 return { state: battle, value: pending };
             }
 
-            const rng = createRng(battle.execution.rngState);
-            const value = rng.chance(chance)
-                ? decrease.cancel(pending, "MISS", context.forbidden)
-                : pending;
+            const rolled = rng.chance(battle, chance);
 
-            return { state: replaceIn(battle, ["execution", "rngState"], rng.state()), value };
+            return {
+                state: rolled.state,
+                value: rolled.value ? decrease.cancel(pending, "MISS", context.forbidden) : pending,
+            };
         },
     );
 }

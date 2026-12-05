@@ -6,8 +6,7 @@ import {
 import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { replaceIn } from "../../../../../core/common/object.js";
-import { createRng } from "../../../../../core/common/rng.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
@@ -174,11 +173,11 @@ function hasElite(
 
 function wildFire(fire: NonNullable<Parameters["wildFire"]>) {
     const sampleSpeed = fire.maximizeOnElite
-        ? (rng: ReturnType<typeof createRng>, guaranteed: boolean) =>
+        ? (battle: BattleState, guaranteed: boolean) =>
               guaranteed
-                  ? fire.attackSpeedMax - fire.factor
-                  : rng.int(fire.attackSpeedMin, fire.attackSpeedMax)
-        : () => 0;
+                  ? { state: battle, value: fire.attackSpeedMax - fire.factor }
+                  : rng.int(battle, fire.attackSpeedMin, fire.attackSpeedMax)
+        : (battle: BattleState) => ({ state: battle, value: 0 });
     const sampleElite = fire.maximizeOnElite ? hasElite : () => false;
 
     return (battle: BattleState, host: units.Unit): BattleState => {
@@ -187,15 +186,15 @@ function wildFire(fire: NonNullable<Parameters["wildFire"]>) {
         }
 
         const guaranteed = sampleElite(battle, host);
-        const rng = createRng(battle.execution.rngState);
-        const sp = guaranteed ? fire.spMax - fire.factor : rng.int(fire.spMin, fire.spMax);
-        const speed = sampleSpeed(rng, guaranteed);
+        const sp = guaranteed
+            ? { state: battle, value: fire.spMax - fire.factor }
+            : rng.int(battle, fire.spMin, fire.spMax);
+        const speed = sampleSpeed(sp.state, guaranteed);
 
-        battle = replaceIn(battle, ["execution", "rngState"], rng.state());
         const reference = units.ref(host);
-        battle = modify(battle, reference, sp, false).state;
+        battle = modify(speed.state, reference, sp.value, false).state;
 
-        if (speed === 0 || reference.get(battle)?.lifecycle !== "ACTIVE") {
+        if (speed.value === 0 || reference.get(battle)?.lifecycle !== "ACTIVE") {
             return battle;
         }
 
@@ -205,7 +204,7 @@ function wildFire(fire: NonNullable<Parameters["wildFire"]>) {
             setSpeedContribution({
                 id: "eyjafjalla/wild-fire",
                 group: null,
-                value: [modifier({ addition: speed })],
+                value: [modifier({ addition: speed.value })],
             }),
         );
     };

@@ -10,7 +10,8 @@ import * as actions from "../../dist/core/unit/capability/action/index.js";
 import { createActionRef } from "../../dist/core/unit/capability/action/action.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
-import { createRng } from "../../dist/core/common/rng.js";
+import * as rng from "../../dist/core/common/rng.js";
+import * as battleRng from "../../dist/core/battle/rng.js";
 import { attribute, vitality } from "../helpers/attribute.js";
 import { actionCapability } from "../helpers/actions.js";
 import { update } from "../../dist/core/unit/operations.js";
@@ -24,12 +25,8 @@ import { lossCommitted } from "../../dist/core/unit/capability/vitality/index.js
 test("capabilities initialize declared programs in order and carry their battle state forward", () => {
     const seed = 7;
     const initialize = (state) => {
-        const rng = createRng(state.execution.rngState);
-        const sample = rng.next();
-        return {
-            state: { ...state, execution: { ...state.execution, rngState: rng.state() } },
-            value: { sample },
-        };
+        const { state: next, value: sample } = battleRng.next(state);
+        return { state: next, value: { sample } };
     };
     const first = {
         id: "first",
@@ -50,12 +47,14 @@ test("capabilities initialize declared programs in order and carry their battle 
     };
     const state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }], { rngState: seed });
     const host = units.ref(get(state, 0));
-    const rng = createRng(seed);
+    const firstDraw = rng.next(seed);
+    const secondDraw = rng.next(firstDraw.state);
+    const skillDraw = rng.next(secondDraw.state);
 
-    assert.equal(host.get(state).action.actions.get(first).state.sample, rng.next());
-    assert.equal(host.get(state).action.actions.get(second).state.sample, rng.next());
-    assert.equal(host.get(state).skill.state.sample, rng.next());
-    assert.equal(state.execution.rngState, rng.state());
+    assert.equal(host.get(state).action.actions.get(first).state.sample, firstDraw.value);
+    assert.equal(host.get(state).action.actions.get(second).state.sample, secondDraw.value);
+    assert.equal(host.get(state).skill.state.sample, skillDraw.value);
+    assert.equal(state.execution.rngState, skillDraw.state);
 });
 
 test("prepare can reject without allocating a round; ending preserves the latest persistent state", () => {

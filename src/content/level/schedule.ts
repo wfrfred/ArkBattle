@@ -3,7 +3,7 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "../../core/common/assert.js";
-import { createRng, type Rng, type Seed } from "../../core/common/rng.js";
+import * as rng from "../../core/common/rng.js";
 import type {
     Branch,
     BranchPhase,
@@ -49,7 +49,7 @@ type RouteResolver = (raw: unknown) => Route;
 
 export interface Compilation {
     readonly schedule: Definition;
-    readonly rngState: Seed;
+    readonly rngState: rng.Seed;
     readonly omittedActions: readonly string[];
     readonly inactiveBranches: readonly string[];
 }
@@ -315,7 +315,10 @@ function compileBranchEntries(
     return entries;
 }
 
-function selectActions(actions: readonly SpawnAction[], rng: Rng): readonly SpawnAction[] {
+function selectActions(
+    actions: readonly SpawnAction[],
+    seed: rng.Seed,
+): rng.Result<readonly SpawnAction[]> {
     const groups = new Map<string, SpawnAction[]>();
 
     for (const action of actions) {
@@ -330,22 +333,27 @@ function selectActions(actions: readonly SpawnAction[], rng: Rng): readonly Spaw
 
     for (const group of groups.values()) {
         const [first, ...rest] = group;
-        selected.add(
-            rng.weighted([
-                [first!, first!.weight],
-                ...rest.map((action) => [action, action.weight] as const),
-            ]),
-        );
+        const choice = rng.weighted(seed, [
+            [first!, first!.weight],
+            ...rest.map((action) => [action, action.weight] as const),
+        ]);
+        seed = choice.state;
+        selected.add(choice.value);
     }
 
-    return actions.filter((action) => action.randomSpawnGroupKey === null || selected.has(action));
+    return {
+        state: seed,
+        value: actions.filter(
+            (action) => action.randomSpawnGroupKey === null || selected.has(action),
+        ),
+    };
 }
 
 export function compileSpawnSchedule(
     level: JsonObject,
     selection: Selection,
     resolveEnemy: EnemyResolver,
-    rngState: Seed,
+    rngState: rng.Seed,
     resolveRoute: RouteResolver = parseRouteDefinition,
 ): Compilation {
     const waveRecords = denseArray(level.waves, "level.waves");
@@ -377,7 +385,7 @@ export function compileSpawnSchedule(
         selectedBranches.add(id);
     }
 
-    const rng = createRng(rngState);
+    rngState = rng.normalizeSeed(rngState);
     const omittedActions: string[] = [];
     const waves = waveRecords.map((value, waveIndex) => {
         const path = `waves[${waveIndex}]`;
@@ -419,9 +427,13 @@ export function compileSpawnSchedule(
                         }
                     }
 
+                    const preDelayTicks = secondsToTicks(preDelay);
+                    const choice = selectActions(selectedActions, rngState);
+                    rngState = choice.state;
+
                     return {
-                        preDelayTicks: secondsToTicks(preDelay),
-                        entries: selectActions(selectedActions, rng).flatMap((action) =>
+                        preDelayTicks,
+                        entries: choice.value.flatMap((action) =>
                             compileAction(
                                 level,
                                 action,
@@ -469,7 +481,7 @@ export function compileSpawnSchedule(
 
     return {
         schedule: { waves, branches: Object.fromEntries(branches) },
-        rngState: rng.state(),
+        rngState,
         omittedActions,
         inactiveBranches: Object.keys(branchRecords).filter((id) => !selectedBranches.has(id)),
     };

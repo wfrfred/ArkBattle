@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../battle/state.js";
 import * as navigation from "../../battlefield/navigation/query.js";
-import { replaceIn } from "../../common/object.js";
-import { createRng } from "../../common/rng.js";
+import * as rng from "../../battle/rng.js";
 import { Vec2 } from "../../common/vector.js";
 import type { Ref } from "../../common/ref.js";
 import {
@@ -265,13 +264,16 @@ function refreshFear(battle: BattleState, self: Effect<FearState, Host>): Battle
     }
 
     // The native controller samples the checkpoint offset before attempting target selection.
-    const rng = createRng(battle.execution.rngState);
-    const offset: WorldPosition = [(rng.next() - 0.5) * 0.5, (rng.next() - 0.5) * 0.5];
+    const x = rng.next(battle);
+    const y = rng.next(x.state);
+    battle = y.state;
+    const offset: WorldPosition = [(x.value - 0.5) * 0.5, (y.value - 0.5) * 0.5];
     const candidates = [...self.state.candidates];
     let target = start;
 
     while (candidates.length > 0) {
-        const index = rng.int(candidates.length);
+        const { state, value: index } = rng.int(battle, candidates.length);
+        battle = state;
         const candidate = candidates[index]!;
         const distance = pathDistance(battle, unit, start, candidate);
         if (distance !== null && distance <= 5) {
@@ -283,7 +285,6 @@ function refreshFear(battle: BattleState, self: Effect<FearState, Host>): Battle
         candidates.splice(index, 1);
     }
 
-    battle = replaceIn(battle, ["execution", "rngState"], rng.state());
     battle = setState(battle, effectRef(self), { ...self.state, candidates });
 
     return update(battle, host, route.reassign(context, plan(start, target, offset)));

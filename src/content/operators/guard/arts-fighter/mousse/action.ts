@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-import { createRng } from "../../../../../core/common/rng.js";
-import { replaceIn } from "../../../../../core/common/object.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { allows } from "../../../../../core/restriction.js";
@@ -44,12 +43,7 @@ export function create({ skill, doubleChance }: Parameters) {
     const rollDouble =
         doubleChance === 0
             ? (state: BattleState) => ({ state, value: false })
-            : (state: BattleState) => {
-                  const rng = createRng(state.execution.rngState);
-                  const value = rng.chance(doubleChance);
-
-                  return { state: replaceIn(state, ["execution", "rngState"], rng.state()), value };
-              };
+            : (state: BattleState) => rng.chance(state, doubleChance);
 
     function begin(state: BattleState, host: Ref<Mousse>, swing: Execution<AttackState<Swing>>) {
         state = faceTarget(state, host, swing);

@@ -31,7 +31,7 @@
 | [接口约定 · 持久化集合](api-conventions.md#持久化集合) | [原生和平行数组的对象身份、空值、顺序和旧版本](../../test/common/persistent-map.test.js#L10)<br>[Radix 的键值边界、随机历史分叉与长期槽位更替](../../test/common/radix.test.js#L16)<br>[三个 Store 后端共用键校验、无变化身份与惰性查询契约](../../test/common/store.test.js#L26) |
 | [Attribute](attribute.md) | [四项修正依公式组合，乘区下限为零，结果保留小数](../../test/common/modifier.test.js#L6) |
 | [Capability · 属性与贡献](capability.md#属性与贡献) | [独立来源叠加，同组只采用最高优先级，同级由明确的登记 ID 决胜](../../test/common/contribution.test.js#L6)<br>[零项／单项直接保留原登记数组，仍不执行动态载荷](../../test/common/contribution.test.js#L15) |
-| [函数式内核 · 查询与局部计算](functional-core.md#查询与局部计算) | [同种子重放结果与推进状态一致，有效抽样不放回，空抽样不消耗随机数](../../test/common/rng.test.js#L6) |
+| [函数式内核 · 查询与局部计算](functional-core.md#查询与局部计算) | [同种子重放与显式推进保留原随机序列](../../test/common/rng.test.js#L6)<br>[单一结果仍推进、无放回抽样和空抽样不消费](../../test/common/rng.test.js#L16)<br>[非法随机输入拒绝](../../test/common/rng.test.js#L52)<br>[BattleState 包装仅推进 RNG，保留历史状态；无消费保持原引用](../../test/core/rng.test.js#L8) |
 | [Geometry · 通用二维向量](geometry.md#通用二维向量) | [欧氏限长保留位移方向，已有长度未超限时维持原位移](../../test/common/vector.test.js#L6) |
 | [Geometry · 坐标语义与转换](geometry.md#坐标语义与转换) | [正负半整数均取最近偶数，为坐标与需要该规则的消费者集中验证舍入](../../test/common/math.test.js#L6)<br>[格心换轴、连续位置中点取偶、四向偏移旋转保持各自几何语义](../../test/core/geometry/coordinate.test.js#L6) |
 | [接口约定 · 5. 数值输入、查询与字段写回](api-conventions.md#5-数值输入查询与字段写回) | [字段改写建立新版本并共享未修改的兄弟引用，相同值保留旧引用](../../test/core/common/object.test.js#L6) |
@@ -229,7 +229,7 @@
 | [Data · 静态配置与数值](data.md#静态配置与数值) | [真实预置保留别名、隐藏和登记坐标，具体装置声明固定分类、战斗筛选标签及受选类别，并读取可变的角色组织标签、生命、回血与嘲讽](../../test/content/level/predefined.test.js#L28)<br>[未选中潜能的未支持公式不影响通常装配，选中才在内容配置入口拒绝](../../test/content/operators/parameters.test.js#L304)<br>[标签转换保留大小写和首次出现顺序，重复项去除，缺源和无效成员在入口拒绝](../../test/content/common/tags.test.js#L6) |
 | [Navigation · Checkpoint 与进入](navigation.md#checkpoint-与进入) | [原始运动方式独立于 Plan 保存，原生巡逻解析成 MOVE 与 GOTO，四类 WAIT 各保留其时间基准并换算为 Tick；普通原始终点转换为 EXIT 并保留完成要求，无终点转换为 null](../../test/content/level/route-schedule.test.js#L56) |
 | [Navigation · 施力入口](navigation.md#施力入口) | [关卡可设推击倍率，显式零不会被默认值覆盖](../../test/content/level/create.test.js#L81) |
-| [Schedule · 静态计划](schedule.md#静态计划) | [主线加权组先选 Action，按原顺序展开选中组的 count/interval、传递运动方式、独立计数资格和无害扣血量，预处理拒绝不支持的 Pack](../../test/content/level/route-schedule.test.js#L126)<br>[仅接受数据库引用、同步出生，规范化引用不透传 useDb](../../test/content/level/route-schedule.test.js#L100) |
+| [Schedule · 静态计划](schedule.md#静态计划) | [主线加权组先选 Action，按原顺序展开选中组的 count/interval、传递运动方式、独立计数资格和无害扣血量，预处理拒绝不支持的 Pack](../../test/content/level/route-schedule.test.js#L126)<br>[主线各组、Fragment 和 Wave 接续同一 Seed](../../test/content/level/route-schedule.test.js#L262)<br>[仅接受数据库引用、同步出生，规范化引用不透传 useDb](../../test/content/level/route-schedule.test.js#L100) |
 | [Data · 路线静态资料](data.md#路线静态资料) | [真实 dragon Branch 的敌人未定义扣血量时使用原生默认值 1，不受 Branch 计数资格影响](../../test/content/level/route-schedule.test.js#L80) |
 | [Schedule · Branch 抽选与同步重入](schedule.md#branch-抽选与同步重入) | [Branch 保持完整候选组和来源顺序，把抽选和随机状态消耗留给 Runtime](../../test/content/level/route-schedule.test.js#L180) |
 | [Schedule · 等待关系与生命周期](schedule.md#等待关系与生命周期) | [关卡 Action 与敌人数据库的统计豁免转换为独立的出生资格和 Wait，普通计数与等待及实际离场相互区分；未计数敌人仍按关卡覆写的损失量扣血](../../test/content/level/route-schedule.test.js#L198) |

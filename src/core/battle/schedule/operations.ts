@@ -1,4 +1,4 @@
-import { createRng } from "../../common/rng.js";
+import * as rng from "../rng.js";
 import { replaceIn } from "../../common/object.js";
 import { Vec2 } from "../../common/vector.js";
 import { ref, type Ref } from "../../common/ref.js";
@@ -15,14 +15,14 @@ import { register as registerStatistics } from "../statistics.js";
 import { register as registerLifePoints } from "../life-points.js";
 
 function spawn(battle: BattleState, entry: Spawn): BattleState {
-    const rng = createRng(battle.execution.rngState);
+    const x = rng.next(battle);
+    const y = rng.next(x.state);
     const offset: WorldPosition = [
-        entry.offset[0] + (rng.next() * 2 - 1) * entry.randomRange[0],
-        entry.offset[1] + (rng.next() * 2 - 1) * entry.randomRange[1],
+        entry.offset[0] + (x.value * 2 - 1) * entry.randomRange[0],
+        entry.offset[1] + (y.value * 2 - 1) * entry.randomRange[1],
     ];
 
-    battle = replaceIn(battle, ["execution", "rngState"], rng.state());
-    const created = initializeUnit(battle, {
+    const created = initializeUnit(y.state, {
         definition: entry.definition,
         hooks: Hooks.empty(),
         position: Vec2.add(Tile.center(entry.plan.startPosition), offset),
@@ -230,18 +230,18 @@ export function triggerBranch(battle: BattleState, id: string, loop: boolean): B
         return battle;
     }
 
-    const rng = createRng(battle.execution.rngState);
     const entries: Entry[] = [];
 
     for (const entry of definition.entries) {
         if ("options" in entry) {
             const [first, ...rest] = entry.options;
-            const selected = rng.weighted([
+            const selected = rng.weighted(battle, [
                 [first!.entries, first!.weight],
                 ...rest.map(({ entries, weight }) => [entries, weight] as const),
             ]);
+            battle = selected.state;
 
-            entries.push(...selected);
+            entries.push(...selected.value);
         } else {
             entries.push(entry);
         }
@@ -251,7 +251,6 @@ export function triggerBranch(battle: BattleState, id: string, loop: boolean): B
     const phase: ActivePhase = { phase: definition, startTick: battle.tick, entries, nextEntry: 0 };
     battle = {
         ...battle,
-        execution: { ...battle.execution, rngState: rng.state() },
         schedule: {
             ...schedule,
             nextPhaseIndices: { ...schedule.nextPhaseIndices, [id]: index + 1 },

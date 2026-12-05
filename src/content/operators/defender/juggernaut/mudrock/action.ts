@@ -34,8 +34,7 @@ import type { Occupancy } from "../../../../../core/unit/capability/occupancy/in
 import type { Range } from "../../../../../core/unit/capability/range/index.js";
 import { sort } from "../../../../../core/common/collection/order.js";
 
-import { createRng } from "../../../../../core/common/rng.js";
-import { replaceIn } from "../../../../../core/common/object.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/abnormal/index.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./common.js";
@@ -160,9 +159,8 @@ export function createS2({
                     },
                 };
                 state = applyDamage(request, calculateDamage(state, request, null), null).state;
-                const rng = createRng(state.execution.rngState);
-                const applyStun = rng.chance(stunChance);
-                state = replaceIn(state, ["execution", "rngState"], rng.state());
+                const { state: nextState, value: applyStun } = rng.chance(state, stunChance);
+                state = nextState;
                 const survivor = unitRef(target).get(state);
                 if (applyStun && survivor !== undefined) {
                     state = install(state, unitRef(survivor), stun, {

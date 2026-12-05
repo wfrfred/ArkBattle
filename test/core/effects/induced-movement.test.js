@@ -17,7 +17,7 @@ import { create as createMap, get as getTile } from "../../../dist/core/battlefi
 import { create as createTile } from "../../../dist/core/battlefield/map/tile.js";
 import { Tiles } from "../../../dist/core/battlefield/map/tiles.js";
 import { hole } from "../../../dist/content/terrain/definition.js";
-import { createRng } from "../../../dist/core/common/rng.js";
+import * as rng from "../../../dist/core/common/rng.js";
 import { createFear, createAttract, resistance } from "../../../dist/core/effects/abnormal/index.js";
 
 const inducedInitial = { ...effectInitial, resistable: true };
@@ -106,10 +106,11 @@ test("fear samples offset before candidates, prunes over-distance cells, and ret
         ...inducedInitial, source,
     });
     state = feared.state;
-    const rng = createRng(17);
-    const offset = [(rng.next() - 0.5) * 0.5, (rng.next() - 0.5) * 0.5];
-    rng.int(1);
-    assert.equal(state.execution.rngState, rng.state());
+    const x = rng.next(17);
+    const y = rng.next(x.state);
+    const offset = [(x.value - 0.5) * 0.5, (y.value - 0.5) * 0.5];
+    const targetDraw = rng.int(y.state, 1);
+    assert.equal(state.execution.rngState, targetDraw.state);
     assert.deepEqual(target(state, host), [1 + offset[0], offset[1]]);
     assert.deepEqual(feared.value.get(state).state.candidates, []);
     state = units.remove(state, source, { reason: "EXPLICIT" });

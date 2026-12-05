@@ -8,7 +8,7 @@ import { create as createMap, type Marker } from "arkbattle/core/battlefield/map
 import { create as createTile, type Elevation, type Placement } from "arkbattle/core/battlefield/map/tile.js";
 import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
-import { createRng } from "arkbattle/core/common/rng.js";
+import { shuffle } from "arkbattle/core/common/rng.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Hooks } from "arkbattle/core/hook.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
@@ -169,16 +169,8 @@ function selectSquad(
 
     const remaining = pool.filter((entry) => !chosenIds.has(entry.id));
     const seed = options?.squadSeed ?? Math.floor(Math.random() * 0x7ffffffe) + 1;
-    const rng = createRng(seed);
 
-    for (let i = remaining.length - 1; i > 0; i--) {
-        const j = Math.floor(rng.next() * (i + 1));
-        const temp = remaining[i]!;
-        remaining[i] = remaining[j]!;
-        remaining[j] = temp;
-    }
-
-    for (const entry of remaining) {
+    for (const entry of shuffle(seed, remaining).value) {
         if (selected.length >= MAX_SQUAD_SIZE) {
             break;
         }

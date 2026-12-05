@@ -8,7 +8,7 @@ import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { createCardDefinition } from "../../../../helpers/deployable.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { createRng } from "../../../../../dist/core/common/rng.js";
+import * as rng from "../../../../../dist/core/common/rng.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -127,10 +127,11 @@ test("Wild Fire checks enemy grid positions once at deployment and draws SP befo
     assert.equal(resolveSpeed(within.ref.get(within.state)), 115);
     assert.equal(within.state.execution.rngState, 7);
     for (const { ref, state } of [setup(4.51), setup(4.49, null)]) {
-        const rng = createRng(7);
-        assert.equal(ref.get(state).skill.sp.value, initial + rng.int(10, 20));
-        assert.equal(resolveSpeed(ref.get(state)), 100 + rng.int(6, 16));
-        assert.equal(state.execution.rngState, rng.state());
+        const sp = rng.int(7, 10, 20);
+        const speed = rng.int(sp.state, 6, 16);
+        assert.equal(ref.get(state).skill.sp.value, initial + sp.value);
+        assert.equal(resolveSpeed(ref.get(state)), 100 + speed.value);
+        assert.equal(state.execution.rngState, speed.state);
     }
 });
 

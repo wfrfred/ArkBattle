@@ -4,7 +4,7 @@ import { ATTACK_BEHAVIOR } from "../../../dist/core/effects/abnormal/index.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
-import { createRng } from "../../../dist/core/common/rng.js";
+import * as rng from "../../../dist/core/battle/rng.js";
 import { topK } from "../../../dist/core/common/collection/order.js";
 import { create, createWithState, faceTarget } from "../../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
@@ -28,13 +28,12 @@ import * as healing from "../../../dist/core/battle/resource/hp/healing/index.js
 import { effectInitial } from "../../helpers/effect.js";
 
 function select(state, source, count = 1) {
-    const rng = createRng(state.execution.rngState);
     const candidates = units.all(state).filter(hasTargetable)
         .filter(target => target.ref !== source);
-    const selected = rng.sample(candidates, count).map(units.ref);
+    const selected = rng.sample(state, candidates, count);
     return {
-        state: { ...state, execution: { ...state.execution, rngState: rng.state() } },
-        value: selected,
+        state: selected.state,
+        value: selected.value.map(units.ref),
     };
 }
 

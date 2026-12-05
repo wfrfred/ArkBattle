@@ -1,8 +1,7 @@
 import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-import { replaceIn } from "../../../../../core/common/object.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { createRng, type Rng } from "../../../../../core/common/rng.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { hasVitality, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
@@ -55,9 +54,13 @@ export function createAttack(parameters: Parameters) {
         skill.type === "S2" ? (unit: Frostleaf) => unit.skill.activation !== null : () => false;
     const rollBind =
         skill.type === "S2"
-            ? (rng: Rng, active: boolean) => active && rng.chance(skill.bindChance)
-            : () => false;
-    const rollCold = cold === null ? () => false : (rng: Rng) => rng.chance(cold.chance);
+            ? (state: BattleState, skillActive: boolean) =>
+                  skillActive ? rng.chance(state, skill.bindChance) : { state, value: false }
+            : (state: BattleState) => ({ state, value: false });
+    const rollCold =
+        cold === null
+            ? (state: BattleState) => ({ state, value: false })
+            : (state: BattleState) => rng.chance(state, cold.chance);
 
     function hitTarget(
         state: BattleState,
@@ -114,16 +117,18 @@ export function createAttack(parameters: Parameters) {
                 return state;
             }
 
-            const rng = createRng(state.execution.rngState);
+            const power = resolveAttack(state, source);
+            const bindRoll = rollBind(state, skillActive);
+            const coldRoll = rollCold(bindRoll.state);
             const hit: Hit = {
                 way,
-                power: resolveAttack(state, source),
+                power,
                 scale,
                 slow: skillActive,
-                bind: rollBind(rng, skillActive),
-                cold: rollCold(rng),
+                bind: bindRoll.value,
+                cold: coldRoll.value,
             };
-            state = replaceIn(state, ["execution", "rngState"], rng.state());
+            state = coldRoll.state;
 
             if (way === "MELEE") {
                 return hitTarget(state, host, ref(receiver), hit);

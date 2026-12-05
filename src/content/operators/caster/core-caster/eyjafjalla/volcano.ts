@@ -2,9 +2,8 @@ import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import { replaceIn } from "../../../../../core/common/object.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { createRng } from "../../../../../core/common/rng.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
@@ -25,12 +24,15 @@ export function createAction(parameters: Parameters, skill: Volcano) {
     function sample(battle: BattleState, host: Ref<Eyjafjalla>) {
         const unit = host.get(battle)!;
 
-        const rng = createRng(battle.execution.rngState);
-        const targets = rng.sample(candidates(battle, unit, unit.range.tiles), skill.maxTargets);
+        const targets = rng.sample(
+            battle,
+            candidates(battle, unit, unit.range.tiles),
+            skill.maxTargets,
+        );
 
         return {
-            state: replaceIn(battle, ["execution", "rngState"], rng.state()),
-            value: targets.map(ref),
+            state: targets.state,
+            value: targets.value.map(ref),
         };
     }
 

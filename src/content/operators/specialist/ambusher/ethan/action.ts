@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { replaceIn } from "../../../../../core/common/object.js";
-import { createRng } from "../../../../../core/common/rng.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { install } from "../../../../../core/effect/index.js";
 import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/abnormal/index.js";
 import {
@@ -37,9 +36,11 @@ function bindAttachment(
     chance: (source: Ethan) => number,
 ): Attachment {
     return (battle, source, target) => {
-        const rng = createRng(battle.execution.rngState);
-        const triggered = rng.chance(Math.min(1, chance(source)));
-        battle = replaceIn(battle, ["execution", "rngState"], rng.state());
+        const { state: nextState, value: triggered } = rng.chance(
+            battle,
+            Math.min(1, chance(source)),
+        );
+        battle = nextState;
 
         return triggered
             ? install(battle, target, bind, {

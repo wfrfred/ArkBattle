@@ -1,7 +1,6 @@
 import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { replaceIn } from "../../../../../core/common/object.js";
-import { createRng } from "../../../../../core/common/rng.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -41,12 +40,11 @@ export function hooks({ talent, groundSpeed }: Parameters) {
                 id: "greythroat/critical",
                 priority: 0,
                 invoke(battle, _context, parameters) {
-                    const rng = createRng(battle.execution.rngState);
-                    const critical = rng.chance(talent.chance);
+                    const critical = rng.chance(battle, talent.chance);
 
                     return {
-                        state: replaceIn(battle, ["execution", "rngState"], rng.state()),
-                        value: critical
+                        state: critical.state,
+                        value: critical.value
                             ? {
                                   ...parameters,
                                   attack: {

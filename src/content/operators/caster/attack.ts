@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import { replaceIn } from "../../../core/common/object.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
-import { createRng } from "../../../core/common/rng.js";
+import * as rng from "../../../core/battle/rng.js";
 import {
     duration,
     install,
@@ -48,9 +47,8 @@ export function strike(
 ) {
     const { control } = snapshot;
     if (control !== null) {
-        const rng = createRng(battle.execution.rngState);
-        const triggered = rng.chance(control.chance);
-        battle = replaceIn(battle, ["execution", "rngState"], rng.state());
+        const { state: nextState, value: triggered } = rng.chance(battle, control.chance);
+        battle = nextState;
 
         if (triggered) {
             battle = install(battle, target, control.effect, {

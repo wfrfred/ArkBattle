@@ -16,7 +16,8 @@ import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import { advanceMovement } from "../../dist/core/battle/step.js";
 import { Vec2 } from "../../dist/core/common/vector.js";
 import { create as createModifier } from "../../dist/core/common/modifier.js";
-import { createRng } from "../../dist/core/common/rng.js";
+import * as rng from "../../dist/core/common/rng.js";
+import * as battleRng from "../../dist/core/battle/rng.js";
 
 const blocker = {
     id: "guard",
@@ -442,10 +443,10 @@ test("a blocker-defined offset determines the destination reached by Movement", 
                 blocker: {
                     ...blocker.blocker,
                     calculateOffset(current, owner, target) {
-                        const rng = createRng(current.execution.rngState);
-                        const to = [owner.position[0] + rng.next() * 0.2, owner.position[1]];
+                        const draw = battleRng.next(current);
+                        const to = [owner.position[0] + draw.value * 0.2, owner.position[1]];
                         return {
-                            state: { ...current, execution: { ...current.execution, rngState: rng.state() } },
+                            state: draw.state,
                             value: {
                                 from: target.position,
                                 to,
@@ -458,11 +459,11 @@ test("a blocker-defined offset determines the destination reached by Movement", 
         },
         { definition: enemy, hooks: Hooks.empty(), initial: {}, position: [2.25, 1] },
     ]);
-    const rng = createRng(state.execution.rngState);
-    const to = 2 + rng.next() * 0.2;
+    const draw = rng.next(state.execution.rngState);
+    const to = 2 + draw.value * 0.2;
     state = blocking.acquire(state, units.ref(get(state, 0)), units.ref(get(state, 1)));
     assert.deepEqual(get(state, 1).position, [2.25, 1]);
-    assert.equal(state.execution.rngState, rng.state());
+    assert.equal(state.execution.rngState, draw.state);
 
     state = advanceMovement({ ...state, tick: 3 });
     assert.deepEqual(get(state, 1).position, [(2.25 + to) / 2, 1]);

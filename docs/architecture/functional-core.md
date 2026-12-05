@@ -30,7 +30,7 @@
 
 查询读取明确输入版本，不推进状态。局部数值转换返回结果值；Change 工厂描述待应用变更，不自行发布。查询可以返回惰性 Query，但回调必须绑定同一不可变版本，不能借遍历推进 RNG 或世界。
 
-排序、筛选和目标资格是查询；随机选择显式返回下一 RNG，由调用者接续。具体边界见[Targeting](targeting.md)与[查询约定](api-conventions.md#查询与候选)。
+排序、筛选和目标资格是查询；[common/rng](../../src/core/common/rng.ts) 按 Seed 返回 `{ state: Seed, value }`，[battle/rng](../../src/core/battle/rng.ts) 按 BattleState 返回 `Result<T>`，调用者显式接续返回的状态。具体边界见[Targeting](targeting.md)与[查询约定](api-conventions.md#查询与候选)。
 
 ### 领域结算与具体内容程序
 

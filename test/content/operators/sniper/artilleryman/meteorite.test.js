@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/sniper/artilleryman/meteorite/unit.js";
 import { resolve } from "../../../../../dist/content/operators/sniper/artilleryman/meteorite/parameters.js";
-import { createRng } from "../../../../../dist/core/common/rng.js";
+import * as rng from "../../../../../dist/core/common/rng.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
@@ -59,9 +59,9 @@ test("Meteorite S1 expands radius and samples one ATK bonus across all struck ta
     assert.equal(damage[0].amount, damage[1].amount);
     const expected = host.parameters.attributes.attack * 2.15;
     assert.ok(Math.abs(damage[0].amount - (expected * 1.6 - 100)) < 1e-6);
-    const rng = createRng(8);
-    assert.equal(rng.chance(host.parameters.talent.chance), true);
-    assert.equal(state.execution.rngState, rng.state());
+    const draw = rng.chance(8, host.parameters.talent.chance);
+    assert.equal(draw.value, true);
+    assert.equal(state.execution.rngState, draw.state);
     assert.equal(distant.ref.get(state).vitality.health.hp, 10000);
 });
 test("Meteorite's charged S1 waits for a target, then selects it after activation hooks", () => {

@@ -258,3 +258,31 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
     state = remove(state, ref(get(state, 2)), { reason: "EXIT" });
     assert.equal(state.lifePoints.balance, Math.max(0, raw.options.maxLifePoint - 3));
 });
+
+test("main random groups thread one seed across groups, fragments and waves", () => {
+    const { level, resolve, actions } = source();
+    const group = key => [actions[0], actions[2]].map(action => ({
+        ...action, count: 1, weight: 1, randomSpawnGroupKey: key,
+    }));
+    const fragment = actions => ({ preDelay: 0, actions });
+    const wave = fragments => ({ ...level.waves[0], fragments });
+    const waves = [
+        wave([fragment([...group("first"), ...group("second")]), fragment(group("third"))]),
+        wave([fragment(group("fourth"))]),
+    ];
+    const selection = {
+        actions: waves.flatMap((wave, waveIndex) => wave.fragments.flatMap((fragment, fragmentIndex) =>
+            fragment.actions.map((_, actionIndex) => ({ waveIndex, fragmentIndex, actionIndex }))
+        )),
+        branches: [],
+    };
+    const input = { ...level, waves };
+    const compiled = compileSpawnSchedule(input, selection, resolve, 17);
+
+    assert.deepEqual(compiled.schedule.waves.map(wave => wave.fragments.map(fragment =>
+        fragment.entries.map(entry => entry.definition.id)
+    )), [[["B", "A"], ["B"]], [["A"]]]);
+    assert.equal(compiled.rngState, 3031295973);
+    assert.deepEqual(compileSpawnSchedule(input, selection, resolve, 17), compiled);
+    assert.throws(() => compileSpawnSchedule(input, { actions: [], branches: [] }, resolve, -1), /seed must be an unsigned 32-bit integer/);
+});

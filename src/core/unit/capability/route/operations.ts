@@ -4,7 +4,7 @@ import {
     assertFiniteNumber,
     assertNonnegativeSafeInteger,
 } from "../../../common/assert.js";
-import { createRng } from "../../../common/rng.js";
+import * as rng from "../../../battle/rng.js";
 import { remove as removeUnit, replace as replaceUnit, update } from "../../operations.js";
 import type { Ref } from "../../../common/ref.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
@@ -263,18 +263,16 @@ function interpret(battle: BattleState, reference: Ref<Context>, enterFirst: boo
             } else {
                 let entered: ActiveCheckpoint = checkpoint;
                 if (checkpoint.type === "MOVE" && checkpoint.randomizeOffset) {
-                    const rng = createRng(battle.execution.rngState);
+                    const x = rng.next(battle);
+                    const y = rng.next(x.state);
+                    battle = y.state;
                     entered = {
                         ...checkpoint,
                         offset: [
-                            (rng.next() * 2 - 1) * checkpoint.offset[0],
-                            (rng.next() * 2 - 1) * checkpoint.offset[1],
+                            (x.value * 2 - 1) * checkpoint.offset[0],
+                            (y.value * 2 - 1) * checkpoint.offset[1],
                         ],
                         randomizeOffset: false,
-                    };
-                    battle = {
-                        ...battle,
-                        execution: { ...battle.execution, rngState: rng.state() },
                     };
                 } else if (checkpoint.type === "WAIT") {
                     entered = {

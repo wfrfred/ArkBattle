@@ -2,9 +2,8 @@ import type { State } from "../../../../../core/battle/index.js";
 import { cancel, receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { completed } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import { replaceIn } from "../../../../../core/common/object.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { createRng } from "../../../../../core/common/rng.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { compose, entered, setHook, update, type Unit } from "../../../../../core/unit/index.js";
 import { Hooks } from "../../../../../core/hook.js";
@@ -102,32 +101,25 @@ export function createHooks(
                             context.calculated.type === "PHYSICAL" &&
                             pending.type !== "CANCELLED",
                         invoke(state, context, pending) {
-                            const rng = createRng(state.execution.rngState);
-
                             for (const chance of [
                                 talent?.evadeChance ?? 0,
                                 moduleEvadeChance,
                                 focusedChance(state, host),
                             ]) {
-                                if (chance > 0 && rng.chance(chance)) {
-                                    const result = cancel(pending, "MISS", context.forbidden);
-                                    if (result.type === "CANCELLED") {
-                                        return {
-                                            state: replaceIn(
-                                                state,
-                                                ["execution", "rngState"],
-                                                rng.state(),
-                                            ),
-                                            value: result,
-                                        };
+                                if (chance > 0) {
+                                    const rolled = rng.chance(state, chance);
+                                    state = rolled.state;
+
+                                    if (rolled.value) {
+                                        const result = cancel(pending, "MISS", context.forbidden);
+                                        if (result.type === "CANCELLED") {
+                                            return { state, value: result };
+                                        }
                                     }
                                 }
                             }
 
-                            return {
-                                state: replaceIn(state, ["execution", "rngState"], rng.state()),
-                                value: pending,
-                            };
+                            return { state, value: pending };
                         },
                     }),
                     setHook(completed, {

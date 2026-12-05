@@ -11,7 +11,7 @@ import * as effects from "../../../dist/core/effect/index.js";
 import * as damage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as decrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustment/index.js";
-import { createRng } from "../../../dist/core/common/rng.js";
+import * as rng from "../../../dist/core/common/rng.js";
 import { barrier, dodge, fragile, invincible, isBarrier, isInvincible, setBarrierAmount, shelter } from "../../../dist/core/effects/protection.js";
 
 function fixture(overrides = {}) {
@@ -66,25 +66,25 @@ test("dodge samples eligible sources independently and honors cancellation, dama
     const never = effects.install(state, first, dodge(0, ["PHYSICAL"]), effectInitial);
     const low = effects.install(never.state, first, dodge(0.01, ["PHYSICAL"]), effectInitial);
     const high = effects.install(low.state, first, dodge(0.1, ["PHYSICAL", "ARTS"]), effectInitial);
-    const rng = createRng(state.execution.rngState);
-    assert.equal(rng.chance(0.01), false);
-    assert.equal(rng.chance(0.1), true);
+    const firstDraw = rng.chance(state.execution.rngState, 0.01);
+    const secondDraw = rng.chance(firstDraw.state, 0.1);
+    assert.equal(firstDraw.value, false);
+    assert.equal(secondDraw.value, true);
     const dodged = hit(high.state, first);
     assert.equal(dodged.value.received.reason, "MISS");
-    assert.equal(dodged.state.execution.rngState, rng.state());
+    assert.equal(dodged.state.execution.rngState, secondDraw.state);
     assert.equal(hp(dodged.state, first), 1000);
 
     const sure = effects.install(state, first, dodge(1, ["PHYSICAL", "ARTS"]), effectInitial);
     const following = effects.install(sure.state, first, dodge(1, ["PHYSICAL", "ARTS"]), effectInitial);
-    const once = createRng(state.execution.rngState);
-    once.chance(1);
+    const once = rng.chance(state.execution.rngState, 1);
     const simple = hit(following.state, first, 50, "ARTS");
     assert.equal(simple.value.received.reason, "MISS");
-    assert.equal(simple.state.execution.rngState, once.state());
+    assert.equal(simple.state.execution.rngState, once.state);
     assert.equal(hit(fixed(sure.state, first), first).value.received.reason, "MISS");
     const forbidden = hit(sure.state, first, 50, "PHYSICAL", { forbidden: ["MISS"] });
     assert.equal(forbidden.value.application.hpLoss, 50);
-    assert.equal(forbidden.state.execution.rngState, once.state());
+    assert.equal(forbidden.state.execution.rngState, once.state);
     const trueDamage = hit(sure.state, first, 50, "TRUE");
     assert.equal(trueDamage.value.application.hpLoss, 50);
     assert.equal(trueDamage.state.execution.rngState, state.execution.rngState);
