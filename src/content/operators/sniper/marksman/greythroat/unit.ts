@@ -4,8 +4,8 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { groundSpeed } from "../module.js";
-import * as action from "./action.js";
-import * as skill from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { hooks } from "./talent.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
@@ -13,12 +13,10 @@ export type Greythroat = Operator & ActionCapability<Greythroat> & SkillCapabili
 
 function createPrograms(parameters: Parameters["skill"]) {
     if (parameters.type === "S1") {
-        return action.createS1(parameters);
+        return createS1(parameters);
     }
 
-    const attack = action.createS2();
-
-    return { action: action.configure(attack), skill: skill.createS2(parameters, attack) };
+    return createS2(parameters);
 }
 
 export function create(parameters: Parameters): Greythroat["definition"] {
