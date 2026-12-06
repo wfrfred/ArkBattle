@@ -2,9 +2,12 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import {
+    canReceiveHp,
+    isAlive,
+    type Vitality,
+} from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
     create as createAttack,
@@ -30,24 +33,17 @@ const attackTiming: ScaledAttackTiming = {
 function hit(
     battle: BattleState,
     host: Ref<Gravel>,
-    target: Ref<Unit>,
+    target: Ref<Unit & Vitality>,
     hitRecovery: boolean,
 ): BattleState {
     const source = host.get(battle);
-    const receiver = target.get(battle);
-    if (
-        source?.lifecycle !== "ACTIVE" ||
-        !isAlive(source) ||
-        receiver?.lifecycle !== "ACTIVE" ||
-        !hasVitality(receiver) ||
-        !isAlive(receiver)
-    ) {
+    if (source?.lifecycle !== "ACTIVE" || !isAlive(source) || !canReceiveHp(battle, target)) {
         return battle;
     }
 
     const request = damage.createRequest({
         source: host,
-        target: actions.ref(receiver),
+        target,
         applyWay: "MELEE",
         hitRecovery,
         parameters: {

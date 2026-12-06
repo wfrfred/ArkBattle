@@ -16,7 +16,7 @@ import {
     calculateDamage,
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Parameters } from "./parameters.js";
 import type { WildMane } from "./unit.js";
 
@@ -83,14 +83,13 @@ function chargeAttack(force: number) {
                 return battle;
             }
 
-            const receiver = target.get(battle);
-            if (receiver === undefined || !living(receiver)) {
+            if (!canReceiveHp(battle, target)) {
                 return battle;
             }
 
             const request = createRequest({
                 source: host,
-                target: ref(receiver),
+                target,
                 applyWay: "MELEE",
                 parameters: {
                     type: "PHYSICAL",

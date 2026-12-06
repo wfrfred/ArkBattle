@@ -4,8 +4,7 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { living } from "../../../../../core/unit/capability/vitality/index.js";
-import { ref } from "../../../../../core/unit/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     createPrepared,
@@ -56,15 +55,15 @@ export function punch(
         },
         onStart: faceTarget,
         output: (state, host, self) => {
-            const receiver = self.state.round.targets[0].get(state);
-            if (receiver === undefined || !living(receiver)) {
+            const target = self.state.round.targets[0];
+            if (!canReceiveHp(state, target)) {
                 return state;
             }
 
             const source = host.get(state)!;
             const request = createRequest({
                 source: host,
-                target: ref(receiver),
+                target,
                 applyWay: "MELEE",
                 parameters: {
                     type: "PHYSICAL",

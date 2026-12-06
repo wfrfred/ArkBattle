@@ -17,7 +17,7 @@ import {
     calculateDamage,
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { selectTarget } from "../action.js";
 import type { Caleido } from "./unit.js";
 
@@ -45,8 +45,8 @@ export function strike(
             break;
         }
 
-        let receiver = target.get(battle);
-        if (maniaRatio !== 0 && receiver?.lifecycle === "ACTIVE" && hasElemental(receiver)) {
+        const receiver = maniaRatio === 0 ? undefined : target.get(battle);
+        if (receiver?.lifecycle === "ACTIVE" && hasElemental(receiver)) {
             const request: ep.Request = {
                 source: host,
                 target: ref(receiver),
@@ -62,17 +62,15 @@ export function strike(
             if (execution.get(battle)?.lifecycle !== "ACTIVE" || source?.lifecycle !== "ACTIVE") {
                 break;
             }
-
-            receiver = target.get(battle);
         }
 
-        if (receiver === undefined || !living(receiver)) {
+        if (!canReceiveHp(battle, target)) {
             continue;
         }
 
         const request = createRequest({
             source: host,
-            target: ref(receiver),
+            target,
             applyWay: "MELEE",
             parameters: {
                 type: "PHYSICAL",

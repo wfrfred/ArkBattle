@@ -4,8 +4,7 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { living } from "../../../../../core/unit/capability/vitality/index.js";
-import { ref } from "../../../../../core/unit/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -70,15 +69,15 @@ export function swing<S extends object>(
         },
         onStart: faceTarget,
         output: (state, host, swing) => {
-            const receiver = swing.state.round.targets[0].get(state);
-            if (receiver === undefined || !living(receiver)) {
+            const target = swing.state.round.targets[0];
+            if (!canReceiveHp(state, target)) {
                 return state;
             }
 
             const source = host.get(state)!;
             const request = createRequest({
                 source: host,
-                target: ref(receiver),
+                target,
                 applyWay: "MELEE",
                 parameters: { type: "ARTS", attack: { power: resolveAttack(state, source) } },
             });

@@ -117,14 +117,13 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
                     break;
                 }
 
-                const receiver = target.get(battle);
-                if (receiver === undefined || !vitality.living(receiver)) {
+                if (!vitality.canReceiveHp(battle, target)) {
                     continue;
                 }
 
                 const request = createRequest({
                     source: host,
-                    target: ref(receiver),
+                    target,
                     applyWay: "MELEE",
                     parameters: {
                         type: "PHYSICAL",

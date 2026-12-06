@@ -36,6 +36,7 @@ import { hasTargetable } from ${module("unit/capability/targetable/capability")}
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import * as attack from ${module("../content/common/actions/attack")};
 import * as timed from ${module("../content/common/actions/timed")};
+import * as replacement from ${module("../content/common/actions/replacement")};
 import type * as timeline from ${module("../content/common/actions/timeline")};
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
@@ -300,6 +301,7 @@ skills.activate(battle, skillRef, { requirement: 0 });
 // Definition shape controls policies that span multiple fields.
 declare const vitalTarget: Ref<Unit & vitality.Vitality>;
 declare const elementalTarget: Ref<Unit & vitality.Vitality & elemental.Elemental>;
+declare const elementalOnly: Ref<Unit & elemental.Elemental>;
 const attackInput = {
     id: 'timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     initialize: (state: State) => ({ state, value: { uses: 0 } }),
@@ -359,6 +361,34 @@ const specialized = attack.create<object, Unit & vitality.Vitality & elemental.E
     },
 });
 specialized satisfies attack.Attack<object, object, object, Unit & vitality.Vitality & elemental.Elemental>;
+const elementalAttack = attack.create<object, Unit & elemental.Elemental>({
+    ...simpleAttack,
+    select: state => ({ state, value: [elementalOnly] }),
+    output(state, _host, self) {
+        self.state.round.targets[0] satisfies typeof elementalOnly;
+        // @ts-expect-error Elemental targets do not imply HP capability.
+        self.state.round.targets[0].get(state)!.vitality;
+        return state;
+    },
+});
+elementalAttack satisfies attack.Attack<object, object, object, Unit & elemental.Elemental>;
+const elementalBehavior = {
+    prepare: (state: State) => ({ state, value: { timing: fixedAttack, targets: [elementalOnly], data: { hits: 0 } } }),
+    output(state, _host, self) {
+        self.state.round.targets[0] satisfies typeof elementalOnly;
+        self.state.round.data.activation satisfies skills.ActivationRef | null;
+        return state;
+    },
+} satisfies replacement.ReplacementBehavior<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>;
+declare const replacementSp: skills.SpDefinition;
+const elementalReplacement = replacement.create<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>({
+    id: 'elemental-replacement', tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'NONE',
+    initialize: state => ({ state, value: {} }),
+    normal: elementalBehavior,
+    enhanced: { ...elementalBehavior, hasTarget: () => true },
+    skill: { id: 'replacement-skill', cost: 1, sp: replacementSp },
+});
+elementalReplacement.action satisfies attack.Attack<object, replacement.Round<{ hits: number }>, skills.SkillCapability, Unit & elemental.Elemental>;
 const inferredAttack = attack.create({
     ...simpleAttack,
     select: state => ({ state, value: [elementalTarget] }),

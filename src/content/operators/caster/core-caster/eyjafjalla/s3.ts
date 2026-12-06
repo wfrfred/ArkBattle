@@ -12,6 +12,7 @@ import {
 } from "../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
+import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
 import { candidates } from "../../attack.js";
@@ -38,52 +39,56 @@ function createAction(parameters: Parameters, skill: Volcano) {
         };
     }
 
-    return createPrepared<object, { readonly volley: readonly Ref<Unit>[] }, Eyjafjalla>({
-        id: "eyjafjalla/volcano",
-        tags: [ATTACK_BEHAVIOR],
-        applyWay: "RANGED",
-        period: { type: "ATTACK_SPEED" },
-        initialize: (state) => ({ state, value: {} }),
-        prepare(battle, host) {
-            const trigger = sample(battle, host);
-            const targets = trigger.value.slice(0, 1);
-            if (targets.length === 0) {
-                return { state: trigger.state, value: null };
-            }
+    return createPrepared<object, { readonly volley: readonly Ref<Unit & Vitality>[] }, Eyjafjalla>(
+        {
+            id: "eyjafjalla/volcano",
+            tags: [ATTACK_BEHAVIOR],
+            applyWay: "RANGED",
+            period: { type: "ATTACK_SPEED" },
+            initialize: (state) => ({ state, value: {} }),
+            prepare(battle, host) {
+                const trigger = sample(battle, host);
+                const targets = trigger.value.slice(0, 1);
+                if (targets.length === 0) {
+                    return { state: trigger.state, value: null };
+                }
 
-            const cast = sample(trigger.state, host);
-            // The mode has an empty animation key. Its OnAttack wait expires at the cached period.
-            const windupTicks = Math.max(
-                1,
-                roundToEven(actions.resolveAttackPeriod(host.get(cast.state)!)),
-            );
+                const cast = sample(trigger.state, host);
+                // The mode has an empty animation key. Its OnAttack wait expires at the cached period.
+                const windupTicks = Math.max(
+                    1,
+                    roundToEven(actions.resolveAttackPeriod(host.get(cast.state)!)),
+                );
 
-            return {
-                state: cast.state,
-                value: {
-                    targets,
-                    timing: {
-                        type: "FIXED",
-                        durationTicks: windupTicks + 1,
-                        triggers: [{ type: "RELEASE", offsetTicks: windupTicks }],
+                return {
+                    state: cast.state,
+                    value: {
+                        targets,
+                        timing: {
+                            type: "FIXED",
+                            durationTicks: windupTicks + 1,
+                            triggers: [{ type: "RELEASE", offsetTicks: windupTicks }],
+                        },
+                        data: { volley: cast.value },
                     },
-                    data: { volley: cast.value },
-                },
-            };
-        },
-        output(battle, host, self) {
-            const [primary] = self.state.round.targets;
-            const { volley } = self.state.round.data;
-            // The cast preserves its original input when the independent selector misses it.
-            const targets = volley.includes(primary) ? volley : [...volley.slice(0, -1), primary];
+                };
+            },
+            output(battle, host, self) {
+                const [primary] = self.state.round.targets;
+                const { volley } = self.state.round.data;
+                // The cast preserves its original input when the independent selector misses it.
+                const targets = volley.includes(primary)
+                    ? volley
+                    : [...volley.slice(0, -1), primary];
 
-            for (const target of targets) {
-                battle = releaseVolcano(battle, host, target, parameters);
-            }
+                for (const target of targets) {
+                    battle = releaseVolcano(battle, host, target, parameters);
+                }
 
-            return battle;
+                return battle;
+            },
         },
-    });
+    );
 }
 
 function switchMode(battle: BattleState, host: Ref<Eyjafjalla>, previous: string, next: string) {

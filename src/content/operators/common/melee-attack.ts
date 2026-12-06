@@ -4,12 +4,12 @@ import {
     createRequest,
 } from "../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
-import { living, type Vitality } from "../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { ref as executionRef } from "../../../core/unit/capability/action/index.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
 import type { Ref } from "../../../core/common/ref.js";
-import { ref, type Unit } from "../../../core/unit/index.js";
+import type { Unit } from "../../../core/unit/index.js";
 import {
     create as createAttack,
     faceTarget,
@@ -46,14 +46,13 @@ export function createMeleeAttack(
                     break;
                 }
 
-                const receiver = target.get(battle);
-                if (receiver === undefined || !living(receiver)) {
+                if (!canReceiveHp(battle, target)) {
                     continue;
                 }
 
                 const request = createRequest({
                     source: host,
-                    target: ref(receiver),
+                    target,
                     applyWay: "MELEE",
                     parameters: {
                         type: "PHYSICAL",

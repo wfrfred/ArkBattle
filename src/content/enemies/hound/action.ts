@@ -3,8 +3,7 @@ import {
     calculateDamage,
     createRequest,
 } from "../../../core/battle/resource/hp/damage/index.js";
-import { living } from "../../../core/unit/capability/vitality/index.js";
-import { ref } from "../../../core/unit/index.js";
+import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { ENEMY_COMBAT } from "../combat.js";
 import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { selectBlocker } from "../targeting.js";
@@ -38,15 +37,15 @@ export function create(): Attack {
         applyWay: "MELEE",
         select: selectBlocker,
         output: (battle, host, self) => {
-            const receiver = self.state.round.targets[0].get(battle);
-            if (receiver === undefined || !living(receiver)) {
+            const target = self.state.round.targets[0];
+            if (!canReceiveHp(battle, target)) {
                 return battle;
             }
 
             const source = host.get(battle)!;
             const request = createRequest({
                 source: host,
-                target: ref(receiver),
+                target,
                 applyWay: "MELEE",
                 parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
             });

@@ -7,7 +7,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { isAlive, living } from "../../../../../core/unit/capability/vitality/index.js";
+import { isAlive, canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import {
@@ -54,14 +54,13 @@ export function strikeTargets(
             break;
         }
 
-        const receiver = target.get(battle);
-        if (receiver === undefined || !living(receiver)) {
+        if (!canReceiveHp(battle, target)) {
             continue;
         }
 
         const request = createRequest({
             source: host,
-            target: ref(receiver),
+            target,
             applyWay: "MELEE",
             parameters: {
                 type: "PHYSICAL",

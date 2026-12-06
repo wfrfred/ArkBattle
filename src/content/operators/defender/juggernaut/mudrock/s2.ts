@@ -18,7 +18,7 @@ import {
     type Definition as SkillDefinition,
 } from "../../../../../core/unit/capability/skill/index.js";
 
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
     calculateDamage,
     applyDamage,
@@ -91,26 +91,25 @@ function createAttackS2({
             const power = resolveAttack(state, source);
             state = healSelf(state, host, healRatio);
 
-            for (const targetRef of self.state.round.targets) {
+            for (const target of self.state.round.targets) {
                 if (executionRef(self).get(state)?.lifecycle !== "ACTIVE") {
                     return state;
                 }
 
                 const currentSource = host.get(state);
-                const target = targetRef.get(state);
 
                 if (currentSource?.lifecycle !== "ACTIVE") {
                     return state;
                 }
 
-                if (target?.lifecycle !== "ACTIVE" || !hasVitality(target) || !isAlive(target)) {
+                if (!canReceiveHp(state, target)) {
                     continue;
                 }
 
                 const request = createRequest({
                     applyWay,
-                    source: unitRef(source),
-                    target: unitRef(target),
+                    source: host,
+                    target,
                     parameters: {
                         type: "PHYSICAL",
                         attack: { power, multiplier: attackScale },
@@ -119,10 +118,10 @@ function createAttackS2({
                 state = applyDamage(request, calculateDamage(state, request, null), null).state;
                 const { state: nextState, value: applyStun } = rng.chance(state, stunChance);
                 state = nextState;
-                const survivor = unitRef(target).get(state);
+                const survivor = target.get(state);
                 if (applyStun && survivor !== undefined) {
-                    state = install(state, unitRef(survivor), stun, {
-                        source: unitRef(source),
+                    state = install(state, target, stun, {
+                        source: host,
                         scopes: [],
                         resistable: true,
                         expiration: duration(stunTicks),

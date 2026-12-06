@@ -4,7 +4,7 @@ import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
-import { hasVitality, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
 import {
@@ -146,14 +146,13 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
 
             for (const target of execution.state.round.targets) {
                 const source = host.get(battle);
-                const receiver = target.get(battle);
                 if (
                     source?.lifecycle !== "ACTIVE" ||
                     ref(execution).get(battle)?.lifecycle !== "ACTIVE"
                 ) {
                     break;
                 }
-                if (receiver?.lifecycle !== "ACTIVE" || !hasVitality(receiver)) {
+                if (target.get(battle)?.lifecycle !== "ACTIVE") {
                     continue;
                 }
 
@@ -165,8 +164,8 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
                 });
                 battle =
                     swing.way === "MELEE"
-                        ? input.impact(sampled.state, host, ref(receiver), sampled.value)
-                        : input.launch(sampled.state, host, ref(receiver), sampled.value);
+                        ? input.impact(sampled.state, host, target, sampled.value)
+                        : input.launch(sampled.state, host, target, sampled.value);
             }
 
             return battle;

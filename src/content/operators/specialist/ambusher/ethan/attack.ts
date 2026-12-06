@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-import { living, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
 import {
@@ -53,24 +53,22 @@ export function createNormal(attachments: readonly Attachment[]) {
                     break;
                 }
 
-                const unit = target.get(battle);
-                if (unit === undefined || !living(unit)) {
+                if (!canReceiveHp(battle, target)) {
                     continue;
                 }
                 // The poison and bind attachments only update the target's Effect and movement facts.
                 for (const attach of attachments) {
-                    battle = attach(battle, source, ref(unit));
+                    battle = attach(battle, source, target);
                 }
 
-                const receiver = target.get(battle);
                 const attacker = host.get(battle);
-                if (receiver === undefined || !living(receiver) || attacker === undefined) {
+                if (!canReceiveHp(battle, target) || attacker === undefined) {
                     continue;
                 }
 
                 const request = createRequest({
                     source: host,
-                    target: ref(receiver),
+                    target,
                     applyWay: "MELEE",
                     parameters: {
                         type: "PHYSICAL",

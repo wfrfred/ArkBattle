@@ -3,7 +3,7 @@ import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
     createPrepared,
@@ -95,8 +95,7 @@ export function createAttack<P extends DroneStacks>(
         output(battle, host, self, action) {
             const unit = host.get(battle)!;
             const target = self.state.round.targets[0];
-            const receiver = target.get(battle);
-            if (receiver?.lifecycle !== "ACTIVE" || !hasVitality(receiver) || !isAlive(receiver)) {
+            if (!canReceiveHp(battle, target)) {
                 return battle;
             }
 

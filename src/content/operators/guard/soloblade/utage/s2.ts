@@ -4,11 +4,11 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, update } from "../../../../../core/unit/index.js";
+import { update } from "../../../../../core/unit/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
-import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { createNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
@@ -16,15 +16,15 @@ import type { Utage } from "./unit.js";
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const { id } = skill;
     const attack = createNormal((battle, host, self) => {
-        const target = self.state.round.targets[0].get(battle);
-        if (target === undefined || !living(target)) {
+        const target = self.state.round.targets[0];
+        if (!canReceiveHp(battle, target)) {
             return battle;
         }
 
         const source = host.get(battle)!;
         const request = createRequest({
             source: host,
-            target: ref(target),
+            target,
             applyWay: "MELEE",
             parameters: {
                 type: source.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",

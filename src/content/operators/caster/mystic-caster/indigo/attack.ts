@@ -3,9 +3,12 @@ import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR, isBound } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import type * as timing from "../../../../common/actions/attack.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import {
+    create as createAttack,
+    faceTarget,
+    type SingleAttackTiming,
+} from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import { attackBolt, candidates, type Control } from "../../attack.js";
 import { chargeAction } from "../charge.js";
@@ -27,7 +30,7 @@ export interface Mode {
     readonly launch: ReturnType<typeof attackBolt>;
     readonly multiplier: number;
     readonly control: Control | null;
-    readonly timing: (charging: boolean) => timing.SingleAttackTiming;
+    readonly timing: (charging: boolean) => SingleAttackTiming;
 }
 
 const normalBolt = attackBolt("projectile_chr_indigo", 20);
@@ -74,8 +77,7 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
         output(battle, host, self) {
             const unit = host.get(battle)!;
             const target = self.state.round.targets[0];
-            const receiver = target.get(battle);
-            if (receiver?.lifecycle !== "ACTIVE" || !hasVitality(receiver) || !isAlive(receiver)) {
+            if (!canReceiveHp(battle, target)) {
                 return battle;
             }
 

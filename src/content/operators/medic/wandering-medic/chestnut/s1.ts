@@ -2,7 +2,6 @@ import { ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
 import { receive } from "../healing.js";
@@ -37,11 +36,11 @@ export function createS1(
         },
         onStart: faceTarget,
         output(battle, host, cast) {
-            const target = cast.state.round.targets[0].get(battle);
+            const target = cast.state.round.targets[0];
             const source = host.get(battle)!;
 
-            return target?.lifecycle === "ACTIVE" && hasVitality(target)
-                ? receive(battle, host, ref(target), {
+            return target.get(battle)?.lifecycle === "ACTIVE"
+                ? receive(battle, host, target, {
                       attack: resolveAttack(battle, source),
                       ratio: parameters.ratio,
                       scale: 1,

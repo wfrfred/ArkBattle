@@ -17,7 +17,7 @@ import { perSecondToPerTick } from "../../../core/tick.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 
-import { hasVitality, isAlive, living } from "../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, isAlive } from "../../../core/unit/capability/vitality/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
 import type { Classification } from "../../../core/unit/capability/classification/index.js";
 import { topK } from "../../../core/common/collection/order.js";
@@ -44,15 +44,15 @@ export function createMelee(): Attack {
         applyWay: "MELEE",
         select: selectBlocker,
         output: (battle, host, self) => {
-            const receiver = self.state.round.targets[0].get(battle);
-            if (receiver === undefined || !living(receiver)) {
+            const target = self.state.round.targets[0];
+            if (!canReceiveHp(battle, target)) {
                 return battle;
             }
 
             const source = host.get(battle)!;
             const request = createRequest({
                 source: host,
-                target: units.ref(receiver),
+                target,
                 applyWay: "MELEE",
                 parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
             });
@@ -99,13 +99,9 @@ export function createRanged(rangeRadius: number): Attack {
         },
         output: (state, host, self) => {
             const source = host.get(state);
-            const target = self.state.round.targets[0].get(state);
-            if (
-                source === undefined ||
-                target?.lifecycle !== "ACTIVE" ||
-                !hasVitality(target) ||
-                !isAlive(target)
-            ) {
+            const targetRef = self.state.round.targets[0];
+            const target = targetRef.get(state);
+            if (source === undefined || target?.lifecycle !== "ACTIVE" || !isAlive(target)) {
                 return state;
             }
 
@@ -115,7 +111,7 @@ export function createRanged(rangeRadius: number): Attack {
                 position: source.position,
                 state: {
                     source: units.ref(source),
-                    target: units.ref(target),
+                    target: targetRef,
                     destination: target.position,
                     cachedAtk: resolveAttack(state, source),
                     speedPerTick: perSecondToPerTick(10),
