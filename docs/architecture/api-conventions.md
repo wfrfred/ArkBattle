@@ -100,7 +100,7 @@ filter 保留类型收窄，map／flatMap／take 组合候选；some／find／re
 
 Query 回调只读同一版本，不捕获持续变化的 battle；完整业务通过显式循环逐项接续最新状态。不可变 Query 本身足以固定候选，不要求先转数组或 Ref 列表。
 
-sort／topK 接受 Iterable，同分保留来源顺序；topK 扫描全体候选，不能用 take 代替。 [diff](../../src/core/common/collection/diff.ts) 对两个 Iterable 按集合成员身份三分为 removed、kept、added；前两者保留 previous 首次出现顺序，added 保留 next 首次出现顺序。结果仅描述输入版本的成员关系，不执行进入／离开业务，也不代替完整操作后的资格重读。随机抽样显式接续 RNG，不放入谓词或比较器。领域可以采用登记顺序作为有意义的同分政策，但不能把它误作跨领域通用优先级。
+sort／topK 接受 Iterable，同分保留来源顺序；topK 扫描全体候选，不能用 take 代替。prioritize 将匹配项按原顺序交换到前缀，非匹配项不保证稳定，不修改输入。 [diff](../../src/core/common/collection/diff.ts) 对两个 Iterable 按集合成员身份三分为 removed、kept、added；前两者保留 previous 首次出现顺序，added 保留 next 首次出现顺序。结果仅描述输入版本的成员关系，不执行进入／离开业务，也不代替完整操作后的资格重读。随机抽样显式接续 RNG，不放入谓词或比较器。领域可以采用登记顺序作为有意义的同分政策，但不能把它误作跨领域通用优先级。
 
 ## 3. 固定 Hook Context 与状态接续
 

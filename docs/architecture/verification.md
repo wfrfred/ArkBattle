@@ -27,7 +27,7 @@
 
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
-| [接口约定 · 查询与候选](api-conventions.md#查询与候选) | [排序和 TopK 同分保留候选原序，TopK 扫描全体，输入顺序不变](../../test/common/order.test.js#L6)<br>[集合三分去重，按首次出现顺序输出差集及交集](../../test/common/diff.test.js)<br>[惰性筛选保持源顺序，重复遍历及并行迭代各自持有游标](../../test/common/query.test.js#L6)<br>[展开遵守内外层顺序，有限消费提前停止并关闭源迭代器](../../test/common/query.test.js#L26)<br>[替换不改登记位置，删除保持其余顺序，历史候选固定在原版本](../../test/common/store.test.js#L9) |
+| [接口约定 · 查询与候选](api-conventions.md#查询与候选) | [排序和 TopK 同分保留候选原序，TopK 扫描全体，输入顺序不变](../../test/common/order.test.js#L6)<br>[匹配项按原顺序交换到前缀，非匹配项不保证稳定](../../test/common/order.test.js#L22)<br>[集合三分去重，按首次出现顺序输出差集及交集](../../test/common/diff.test.js)<br>[惰性筛选保持源顺序，重复遍历及并行迭代各自持有游标](../../test/common/query.test.js#L6)<br>[展开遵守内外层顺序，有限消费提前停止并关闭源迭代器](../../test/common/query.test.js#L26)<br>[替换不改登记位置，删除保持其余顺序，历史候选固定在原版本](../../test/common/store.test.js#L9) |
 | [接口约定 · 持久化集合](api-conventions.md#持久化集合) | [原生和平行数组的对象身份、空值、顺序和旧版本](../../test/common/persistent-map.test.js#L10)<br>[Radix 的键值边界、随机历史分叉与长期槽位更替](../../test/common/radix.test.js#L16)<br>[三个 Store 后端共用键校验、无变化身份与惰性查询契约](../../test/common/store.test.js#L26) |
 | [Attribute](attribute.md) | [四项修正依公式组合，乘区下限为零，结果保留小数](../../test/common/modifier.test.js#L6) |
 | [Capability · 属性与贡献](capability.md#属性与贡献) | [独立来源叠加，同组只采用最高优先级，同级由明确的登记 ID 决胜](../../test/common/contribution.test.js#L6)<br>[零项／单项直接保留原登记数组，仍不执行动态载荷](../../test/common/contribution.test.js#L15) |
@@ -143,7 +143,7 @@
 | [Navigation · 单步结算](navigation.md#单步结算) | [发布位移与通知后才清速，近停保留牵引实例，手动结束后失衡由后续推进结算](../../test/core/navigation/unbalance.test.js#L218)<br>[摩擦修正每步读取，后续失衡段同样使用该值，撤销后恢复配置底值](../../test/core/navigation/unbalance.test.js#L273)<br>[强制移动以实际 Shape 与障碍首次接触并滑动，通知读取已提交位置](../../test/core/navigation/unbalance.test.js#L305) |
 | [Targeting · 查询组合](targeting.md#查询组合) | [同一绑定来源的伤害谓词在不同 BattleState 上读取当前受选限制](../../test/core/targeting/eligibility.test.js#L73) |
 | [Targeting · 标准资格](targeting.md#标准资格) | [混合治疗接受 HP 或 EP 任一有效需求，仅 ACTIVE healFree 影响 HP 选敌](../../test/core/targeting/eligibility.test.js#L89)<br>[EP 选择用当前资源需求和恢复资格，移除实际 Burst 根不解除拒收；未执行实际接收 Restriction](../../test/core/targeting/eligibility.test.js#L135)<br>[不同阵营与真正敌对关系分开，以调用者传入来源为基准判断](../../test/core/targeting/targetable.test.js#L59) |
-| [Targeting · 空间与优先级](targeting.md#空间与优先级) | [HP 资格与显式原点及 Hitbox 几何分离，消失不再候选，变更受选类别立即影响同范围筛选](../../test/core/targeting/eligibility.test.js#L45)<br>[根格、占用格、Hitbox 和空间存在相互独立](../../test/core/targeting/tiles.test.js)<br>[嘲讽比较读取带符号的有效属性及取偶舍入，动态贡献可改变排序](../../test/core/targeting/targetable.test.js#L74)<br>[普通仇恨按实体类别的权重竞争，剩余路线而非距攻击者排序，不随阵营改变](../../test/content/common/targeting.test.js#L48)<br>[无有效路线距离按零，跨桶按权重排序、同桶按 UID 升序](../../test/content/common/targeting.test.js#L61)<br>[二次优先将匹配项按原顺序交换到前缀，非匹配项不保证稳定](../../test/content/common/targeting.test.js#L76) |
+| [Targeting · 空间与优先级](targeting.md#空间与优先级) | [HP 资格与显式原点及 Hitbox 几何分离，消失不再候选，变更受选类别立即影响同范围筛选](../../test/core/targeting/eligibility.test.js#L45)<br>[根格、占用格、Hitbox 和空间存在相互独立](../../test/core/targeting/tiles.test.js)<br>[嘲讽比较读取带符号的有效属性及取偶舍入，动态贡献可改变排序](../../test/core/targeting/targetable.test.js#L74)<br>[普通仇恨按实体类别的权重竞争，剩余路线而非距攻击者排序，不随阵营改变](../../test/content/common/targeting.test.js#L48)<br>[无有效路线距离按零，跨桶按权重排序、同桶按 UID 升序](../../test/content/common/targeting.test.js#L61) |
 | [Targeting · Targetable](targeting.md#targetable) | [按定义身份豁免时先选有效贡献，同函数不同定义保留独立，豁免胜出项不会恢复败项](../../test/core/targeting/targetable.test.js#L27) |
 
 ## Deployment

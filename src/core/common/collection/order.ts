@@ -64,3 +64,18 @@ export function topK<T>(
 
     return heap.sort(order).map((entry) => entry.value);
 }
+
+// Matching elements retain their relative order; nonmatching elements may be reordered.
+export function prioritize<T>(ordered: Iterable<T>, matches: (value: T) => boolean): readonly T[] {
+    const result = [...ordered];
+    let prefix = 0;
+
+    for (let index = 0; index < result.length; index++) {
+        if (matches(result[index]!)) {
+            [result[prefix], result[index]] = [result[index]!, result[prefix]!];
+            prefix++;
+        }
+    }
+
+    return result;
+}

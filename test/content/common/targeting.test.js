@@ -1,7 +1,7 @@
 // Contract: [targeting](../../../docs/architecture/targeting.md#空间与优先级).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hatred, prioritize } from "../../../dist/content/common/targeting.js";
+import { hatred } from "../../../dist/content/common/targeting.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import { all } from "../../../dist/core/unit/query.js";
 import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
@@ -71,9 +71,4 @@ test("ordinary hatred treats unavailable route distance as zero and uses weight 
     // to distinguish the UID tie-break from stable sorting. The closest route
     // is in a different bucket even though the distance difference is < 0.1.
     assert.deepEqual(ids(sort(candidates(state).toArray().reverse(), hatred(state))), [0, 2, 4, 1, 3]);
-});
-
-test("secondary priority swaps matching targets into the prefix before the final limit", () => {
-    const ordered = ["G1", "G2", "G3", "F1", "F2"];
-    assert.deepEqual(prioritize(ordered, target => target.startsWith("F")), ["F1", "F2", "G3", "G1", "G2"]);
 });

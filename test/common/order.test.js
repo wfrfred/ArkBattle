@@ -1,7 +1,7 @@
 // Contract: [api-conventions](../../docs/architecture/api-conventions.md#查询与候选).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sort, topK } from "../../dist/core/common/collection/order.js";
+import { prioritize, sort, topK } from "../../dist/core/common/collection/order.js";
 
 test("sorting and TopK preserve earlier candidates when priorities are equal", () => {
     const candidates = [
@@ -17,4 +17,13 @@ test("sorting and TopK preserve earlier candidates when priorities are equal", (
     assert.deepEqual(topK(candidates, 3, compare).map(value => value.id),
         ["best", "middle", "first"]);
     assert.deepEqual(candidates.map(value => value.id), ["first", "best", "second", "middle"]);
+});
+
+test("prioritize preserves the matching prefix order without stabilizing nonmatches", () => {
+    const ordered = ["G1", "G2", "G3", "F1", "F2"];
+    assert.deepEqual(prioritize(ordered, value => value.startsWith("F")), ["F1", "F2", "G3", "G1", "G2"]);
+    assert.deepEqual(ordered, ["G1", "G2", "G3", "F1", "F2"]);
+    assert.deepEqual(prioritize(ordered.values(), () => true), ordered);
+    assert.deepEqual(prioritize(ordered, () => false), ordered);
+    assert.deepEqual(prioritize([], () => true), []);
 });
