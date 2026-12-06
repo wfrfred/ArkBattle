@@ -171,7 +171,7 @@ test("AMB-X repairs missing children without replacing retained ones and attache
     const retained = enemy(missing.state, [3,1]);
     const leaving = enemy(retained.state, [4,1]);
     let state = effects.advance(leaving.state);
-    const child = (state, target) => effects.forHost(state, target).find(effect => effect.definition.id === "ethan/module-slow");
+    const child = (state, target) => effects.forHost(state, target).find(effect => effect.definition.id === "ambusher/module-slow");
     const missingChild = child(state, missing.ref);
     const retainedChild = child(state, retained.ref);
     const leavingChild = child(state, leaving.ref);

@@ -1,20 +1,24 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { diff } from "../../../../../core/common/collection/diff.js";
-import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import type { State as BattleState } from "../../../../core/battle/index.js";
+import { diff } from "../../../../core/common/collection/diff.js";
+import { create as modifier } from "../../../../core/common/modifier.js";
+import { ref, type Ref } from "../../../../core/common/ref.js";
 import {
     install,
     remove,
     setState,
     type Definition,
     type Effect,
-} from "../../../../../core/effect/index.js";
-import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
-import { update, type Unit } from "../../../../../core/unit/index.js";
-import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
-import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
-import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import type { Range } from "../../../../../core/unit/capability/range/index.js";
+} from "../../../../core/effect/index.js";
+import { Hooks } from "../../../../core/hook.js";
+import {
+    hasClassification,
+    type Classification,
+} from "../../../../core/unit/capability/classification/index.js";
+import * as locomotion from "../../../../core/unit/capability/locomotion/index.js";
+import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
+import { hasRange, type Range } from "../../../../core/unit/capability/range/index.js";
+import { entered, update, type Unit } from "../../../../core/unit/index.js";
+import { candidates } from "./targeting.js";
 
 type Host = Unit & Classification & Occupancy & Range;
 
@@ -26,9 +30,9 @@ interface Aura {
     readonly targets: ReadonlyMap<Ref<Target>, Child>;
 }
 
-export function create(scale: number): Definition<Aura, Host> {
+function createAura(scale: number): Definition<Aura, Host> {
     const slow: Definition<object, Target> = {
-        id: "ethan/module-slow",
+        id: "ambusher/module-slow",
         group: null,
         initialize: () => ({}),
         onEnable: (battle, self) =>
@@ -36,7 +40,7 @@ export function create(scale: number): Definition<Aura, Host> {
                 battle,
                 self.ref.host,
                 locomotion.setSpeedContribution({
-                    id: `@effect/${self.id}/ethan-slow`,
+                    id: `@effect/${self.id}/ambusher-slow`,
                     group: null,
                     value: [modifier({ finalScaler: scale })],
                 }),
@@ -45,7 +49,7 @@ export function create(scale: number): Definition<Aura, Host> {
             update(
                 battle,
                 self.ref.host,
-                locomotion.removeSpeedContribution(`@effect/${self.id}/ethan-slow`),
+                locomotion.removeSpeedContribution(`@effect/${self.id}/ambusher-slow`),
             ),
     };
 
@@ -56,9 +60,7 @@ export function create(scale: number): Definition<Aura, Host> {
         }
 
         const identity = ref(self);
-        const wanted = groundDefaultRangeCandidates(battle, host, host.range.tiles)
-            .filter(locomotion.hasLocomotion)
-            .map(ref);
+        const wanted = candidates(battle, host).filter(locomotion.hasLocomotion).map(ref);
 
         const previous = self.state.targets;
         let live: Map<Ref<Target>, Child> | undefined;
@@ -127,7 +129,7 @@ export function create(scale: number): Definition<Aura, Host> {
     }
 
     return {
-        id: "ethan/module-aura",
+        id: "ambusher/module-aura",
         group: null,
         initialize: () => ({ targets: new Map() }),
         onEnable: refresh,
@@ -142,4 +144,35 @@ export function create(scale: number): Definition<Aura, Host> {
             return battle;
         },
     };
+}
+
+export function moduleHooks(scale: number | null): Hooks {
+    if (scale === null) {
+        return Hooks.empty();
+    }
+
+    const aura = createAura(scale);
+
+    return Hooks.empty().set(entered, {
+        id: "ambusher/module-aura",
+        priority: 0,
+        invoke(battle, self) {
+            if (!hasClassification(self) || !hasOccupancy(self) || !hasRange(self)) {
+                return { state: battle, value: undefined };
+            }
+
+            const host = ref(self);
+
+            return {
+                state: install(battle, host, aura, {
+                    source: host,
+                    scopes: [],
+                    resistable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
+                value: undefined,
+            };
+        },
+    });
 }

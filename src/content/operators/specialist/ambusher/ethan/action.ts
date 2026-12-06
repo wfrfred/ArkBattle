@@ -11,7 +11,7 @@ import {
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
-import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
+import { targets } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
 import { poison } from "./poison.js";
 import type { Ethan } from "./unit.js";
@@ -88,9 +88,7 @@ export function create(parameters: Parameters) {
 
             return {
                 state: battle,
-                value: [...groundDefaultRangeCandidates(battle, self, self.range.tiles)]
-                    .sort((a, b) => a.ref.id - b.ref.id)
-                    .map(ref),
+                value: targets(battle, self),
             };
         },
         output(battle, host, self) {

@@ -7,7 +7,7 @@ import { evasion } from "../trait.js";
 import * as attack from "./action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import * as skill from "./skill.js";
-import { moduleHooks } from "./talent.js";
+import { moduleHooks } from "../module.js";
 
 export type Ethan = Operator & ActionCapability<Ethan> & SkillCapability<Ethan>;
 
