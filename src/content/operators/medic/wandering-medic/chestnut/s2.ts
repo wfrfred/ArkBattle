@@ -7,7 +7,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
+import { createWithState, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { receive, type Snapshot } from "../healing.js";
@@ -93,7 +93,7 @@ function focusSkill(selected: Extract<Parameters["skill"], { type: "S2" }>) {
                 duration: { type: "TIME", durationTicks: selected.durationTicks },
             }),
             onStart(battle, host, self) {
-                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+                battle = resetAttack(battle, host, "normal-heal");
                 const current = host.get(battle);
                 if (
                     current?.lifecycle !== "ACTIVE" ||
@@ -128,7 +128,7 @@ function focusSkill(selected: Extract<Parameters["skill"], { type: "S2" }>) {
                 );
             },
             onEnd(battle, host) {
-                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+                battle = resetAttack(battle, host, "normal-heal");
 
                 const current = host.get(battle);
 

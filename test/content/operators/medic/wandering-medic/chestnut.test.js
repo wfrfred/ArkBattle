@@ -10,7 +10,7 @@ import { get as tileAt } from "../../../../../dist/core/battlefield/map/map.js";
 import { update as changeTile } from "../../../../../dist/core/battlefield/tile.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { resolveSpeed, start } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { allyBursts } from "../../../../../dist/core/effects/elemental/index.js";
@@ -172,4 +172,25 @@ test("stun before Chestnut's S1 release cancels the cast and preserves her other
     assert.equal(medic.get(state).skill.sp.value, 10);
     for (let i = 0; i < 32; i++) state = step(state, []);
     assert.equal(ground.get(state).elemental.ep.BURN, 3500);
+});
+
+test("Chestnut S2 clears the shared healing cooldown on both mode transitions", () => {
+    const {state: initial, medic, ground} = setup(1);
+    let state = skills.modify(wound(initial, ground, 7000), medic, 70, false).state;
+    const slot = medic.get(state).action.actions.get("normal-heal").ref;
+    const ordinary = start(state, slot);
+    assert.ok(ordinary.value);
+    assert.ok(slot.get(ordinary.state).cooldown.readyAtTick > ordinary.state.tick);
+
+    state = cast(ordinary.state, medic);
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(slot.get(state).cooldown.readyAtTick, state.tick);
+    const focused = start(state, slot);
+    assert.ok(focused.value);
+    assert.ok(slot.get(focused.state).cooldown.readyAtTick > focused.state.tick);
+
+    state = skills.finish(focused.state, skills.ref(medic.get(focused.state).skill.activation));
+    assert.equal(slot.get(state).execution, null);
+    assert.equal(slot.get(state).cooldown.readyAtTick, state.tick);
+    assert.ok(start(state, slot).value);
 });
