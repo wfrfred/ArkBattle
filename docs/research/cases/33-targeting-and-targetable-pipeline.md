@@ -102,6 +102,10 @@ PRTS 的[选择器](https://prts.wiki/w/选择器)、[仇恨](https://prts.wiki/
 
 证据：[范围与物理查询](../evidence/targeting-pipeline-20261109/range.json)。普通范围、全场和输入身份是不同候选来源，不能把它们的条件堆成一个所有选择都必须执行的默认 Filter。
 
+#### 3.2.1 不经过 Selector 的范围计数节点
+
+2026-12-06 对波登可 DEC-X 与烈夏 LOR-Y 的共同节点 `CheckHasEnemyInRange` [定向补核](../evidence/enemy-in-range-20261206/README.md)：两者均使用 `_checkRadius=false`，遍历敌方阵营集合中的 Enemy 类实例，要求身份有效且 alive，按来源朝向与根格变换范围，检查敌人根格（原生另查适用的多部位根格）。它不检查碰撞形状、空地层、目标类别、普通禁选、隐匿、迷彩或消失标志。通常暂时消失若仍保留有效存活身份，且根格命中，仍计入；不推广至其它 Aura 或普通攻击范围选择。项目在 Content 共用根格计数筛选，不模拟原生多根格与查询节流。
+
 ### 3.3 触发层先决定输入，能力再组织作用名单
 
 当前普通上游已闭合到[触发与状态机原体](../evidence/targeting-pipeline-20261109/binding/upstream/bodies.json)：

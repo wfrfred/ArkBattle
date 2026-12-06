@@ -12,7 +12,8 @@ import * as skill from "../../../../../dist/core/unit/capability/skill/index.js"
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -182,4 +183,39 @@ test("Leto's legal elite, module and potential combinations resolve actual talen
     assert.equal(stage3.module.count, 2);
     assert.throws(() => resolve({ ...base, elite: 1, level: 70, skillLevel: 7, module: moduleY }, tables));
     assert.throws(() => resolve({ ...base, elite: 0, level: 50, skillLevel: 4, skillIndex: 1 }, tables));
+});
+
+test("LOR-Y requires a living enemy-class, enemy-side unit but ignores presence and attack eligibility", () => {
+    const host = setup({ module: moduleY });
+    const first = enemy(host.state, [3, 1]);
+    const definition = {
+        id: "enemy-marker", hooks: Hooks.empty(),
+        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+    };
+    const marker = spawn(first.state, definition, [4, 1]);
+    const friendlyEnemy = spawn(marker.state, {
+        ...definition, vitality: vitality(1000),
+        classification: { ...definition.classification, side: "ALLY" },
+    }, [4, 1]);
+    const hostileOperator = spawn(friendlyEnemy.state, {
+        ...definition, vitality: vitality(1000),
+        classification: {
+            type: "OPERATOR", side: "ENEMY", profession: "GUARD", subProfession: "LORD",
+            extraProfessions: [], groupTags: [],
+        },
+    }, [4, 1]);
+    let state = step(hostileOperator.state, []);
+    assert.equal(resolveSpeed(host.ref.get(state)), 100);
+
+    const hidden = spawn(state, {
+        ...definition, vitality: vitality(1000), presence: {},
+        targetable: { category: "OBSTACLE", taunt: attribute(0), restrictions: [] },
+    }, [4, 1]);
+    state = update(hidden.state, hidden.ref, disappear());
+    state = step(state, []);
+    assert.equal(resolveSpeed(host.ref.get(state)), 112);
+
+    state = remove(state, hidden.ref, { reason: "RETREAT" });
+    state = step(state, []);
+    assert.equal(resolveSpeed(host.ref.get(state)), 100);
 });

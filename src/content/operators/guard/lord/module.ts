@@ -2,16 +2,13 @@ import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { ref } from "../../../../core/common/ref.js";
-import { Vec2 } from "../../../../core/common/vector.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
-import { Tile, World, type TilePosition } from "../../../../core/geometry/coordinate.js";
+import type { TilePosition } from "../../../../core/geometry/coordinate.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
-import { hasClassification } from "../../../../core/unit/capability/classification/index.js";
 import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
-import { isPresent } from "../../../../core/unit/capability/presence/capability.js";
-import { hasVitality, isAlive } from "../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../core/unit/index.js";
 import { hasOffense, resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import { enemiesInTileRange } from "../../../common/targeting.js";
 
 export function artsDamage(scale: number) {
     if (scale === 0) {
@@ -82,27 +79,9 @@ function moduleTalent(
                 return battle;
             }
 
-            const direction = host.occupancy.direction;
-            const tiles =
-                direction === null
-                    ? []
-                    : parameters.range.map((tile) =>
-                          Vec2.add(World.toTile(host.position), Tile.rotate(tile, direction)),
-                      );
             const accelerated =
-                units
-                    .all(battle)
-                    .filter(
-                        (unit) =>
-                            unit.lifecycle === "ACTIVE" &&
-                            isPresent(unit) &&
-                            hasClassification(unit) &&
-                            unit.definition.classification.side === "ENEMY" &&
-                            (!hasVitality(unit) || isAlive(unit)) &&
-                            tiles.some((tile) => Vec2.equal(tile, World.toTile(unit.position))),
-                    )
-                    .take(parameters.count)
-                    .toArray().length === parameters.count;
+                enemiesInTileRange(battle, host, parameters.range).take(parameters.count).toArray()
+                    .length === parameters.count;
             if (accelerated === self.state.accelerated) {
                 return battle;
             }

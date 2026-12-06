@@ -14,6 +14,7 @@ import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { cancel as cancelAction, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
+import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { createChange } from "../../../../../dist/core/unit/change.js";
@@ -368,4 +369,34 @@ test("S2 cloud removal during a damage callback cleans contacts and skips later 
     assert.ok(!hasEffect(state, first.ref, sluggish));
     assert.ok(!hasEffect(state, second.ref, silence));
     assert.ok(!projectiles.all(state).some(p => p.definition.id === "projectile_chr_podego_s2"));
+});
+
+test("DEC-X counts living enemy-side entities by grid even when not eligible for attack", () => {
+    const host = podenco(battle(), { module: moduleX });
+    const fringe = enemy(host.state, [4.55, 1]);
+    let state = step(fringe.state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+
+    state = relocate(state, fringe.ref, [4.49, 1]);
+    state = install(state, fringe.ref, camouflage, {
+        source: null, scopes: [], resistable: false,
+        expiration: { type: "INFINITE" }, enabled: true,
+    }).state;
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+    state = remove(state, fringe.ref, { reason: "RETREAT" });
+
+    const hidden = spawn(state, {
+        id: "hidden-enemy", hooks: Hooks.empty(),
+        classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
+        vitality: vitality(1000), presence: {},
+        targetable: { ...targetable, category: "DEVICE" },
+    }, [4, 1]);
+    state = update(hidden.state, hidden.ref, disappear());
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+
+    state = remove(state, hidden.ref, { reason: "RETREAT" });
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
 });

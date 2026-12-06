@@ -1,0 +1,50 @@
+{
+  "collectedOn": "2026-12-06",
+  "source": {
+    "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+    "bytes": 31640923,
+    "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+  },
+  "result": [
+    {
+      "path": "/leto_e_002_tr/eventToActions/ON_BUFF_TRIGGER/0/_conditionNode",
+      "value": {
+        "$type": "Torappu.Battle.Action.Nodes+CheckHasEnemyInRange, Assembly-CSharp",
+        "_soureceType": "BUFF_OWNER",
+        "_rangeId": "3-12",
+        "_useAttackRange": false,
+        "_needCheckCount": true,
+        "_assignToBB": false,
+        "_assignBBKey": "value",
+        "_condType": "GE",
+        "_countKey": "cnt",
+        "_checkRadius": false,
+        "_rangeRadius": 0.0,
+        "_excludeSource": false,
+        "_checkId": false,
+        "_includedBuffIds": null,
+        "_excludedBuffIds": null
+      }
+    },
+    {
+      "path": "/podego_e_trait/eventToActions/ON_BUFF_TRIGGER/0/_conditionNode",
+      "value": {
+        "$type": "Torappu.Battle.Action.Nodes+CheckHasEnemyInRange, Assembly-CSharp",
+        "_soureceType": "BUFF_OWNER",
+        "_rangeId": "",
+        "_useAttackRange": false,
+        "_needCheckCount": false,
+        "_assignToBB": false,
+        "_assignBBKey": "value",
+        "_condType": "GE",
+        "_countKey": "cnt",
+        "_checkRadius": false,
+        "_rangeRadius": 0.0,
+        "_excludeSource": false,
+        "_checkId": false,
+        "_includedBuffIds": null,
+        "_excludedBuffIds": null
+      }
+    }
+  ]
+}

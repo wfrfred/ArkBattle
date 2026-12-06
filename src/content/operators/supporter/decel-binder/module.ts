@@ -1,18 +1,12 @@
-import * as targeting from "../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
-import { hasClassification } from "../../../../core/unit/capability/classification/index.js";
-import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
-import { isPresent } from "../../../../core/unit/capability/presence/capability.js";
-import { hasTargetable } from "../../../../core/unit/capability/targetable/capability.js";
-import { hasVitality, isAlive } from "../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../core/unit/index.js";
+import { enemiesInTileRange } from "../../../common/targeting.js";
 
 const recoveryId = "decel-binder/module-recovery";
 
@@ -38,25 +32,7 @@ function recovery(
                 return battle;
             }
 
-            const inRange = targeting.inRange(
-                owner.position,
-                fromTiles(range, owner.occupancy.direction),
-            );
-            const present = units
-                .all(battle)
-                .some(
-                    (target) =>
-                        target.lifecycle === "ACTIVE" &&
-                        isPresent(target) &&
-                        hasClassification(target) &&
-                        target.definition.classification.side === "ENEMY" &&
-                        hasLayer(target) &&
-                        hasTargetable(target) &&
-                        target.targetable.category === "DEFAULT" &&
-                        hasVitality(target) &&
-                        isAlive(target) &&
-                        inRange(target),
-                );
+            const present = enemiesInTileRange(battle, owner, range).some(() => true);
             if (present === self.state.present) {
                 return battle;
             }
