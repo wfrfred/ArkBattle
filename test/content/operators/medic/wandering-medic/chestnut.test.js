@@ -6,6 +6,9 @@ import { resolve } from "../../../../../dist/content/operators/medic/wandering-m
 import { create } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
 import { targets } from "../../../../../dist/content/operators/medic/wandering-medic/targeting.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { setTauntContribution } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { get as tileAt } from "../../../../../dist/core/battlefield/map/map.js";
 import { update as changeTile } from "../../../../../dist/core/battlefield/tile.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
@@ -207,4 +210,17 @@ test("Chestnut's ground heal scale is selected by talent identity rather than sl
     const source = { ...tables, characters: { ...tables.characters, [id]: character } };
     const profile = { ...base, module: null };
     assert.deepEqual(resolve(profile, source), resolve(profile, tables));
+});
+
+test("Chestnut resolves equal HP and EP by UID without a late taunt comparison", () => {
+    const {state: initial, medic, ground, high} = setup(0);
+    let state = wound(wound(initial, ground, 1000), high, 1000);
+    state = injure(injure(state, ground, 1000), high, 1000);
+    state = update(state, high, setTauntContribution({
+        id: "taunt", group: null, value: [modifier({addition: 2})],
+    }));
+    const {range} = resolve(base, tables);
+    for (const epFirst of [false, true]) {
+        assert.deepEqual(targets(state, medic.get(state), range, epFirst), [ground]);
+    }
 });
