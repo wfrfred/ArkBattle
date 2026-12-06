@@ -1,0 +1,137 @@
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as modifier from "../../../../../core/common/modifier.js";
+import * as actions from "../../../../../core/unit/capability/action/index.js";
+import {
+    setAttackContribution,
+    removeAttackContribution,
+    resolveAttack,
+} from "../../../../../core/unit/capability/offense/index.js";
+import { update } from "../../../../../core/unit/index.js";
+import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
+import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
+import { createBolt } from "../../../../common/projectiles/bolt.js";
+import { healTargets } from "../../common/targeting.js";
+import type { Parameters } from "./parameters.js";
+import type { Podenco } from "./unit.js";
+
+const heal = createBolt<Podenco, { readonly power: number }>(
+    "projectile_chr_podego_s1",
+    5,
+    (battle, host, target, data) => {
+        const source = host.get(battle);
+        const request = {
+            source: source === undefined ? null : host,
+            target,
+            parameters: {
+                power: source === undefined ? data.power : resolveAttack(battle, source),
+                multiplier: 1,
+            },
+        };
+
+        return healing.applyHealing(request, healing.calculateHealing(battle, request, null), null)
+            .state;
+    },
+);
+
+function createHeal() {
+    return attack<Podenco>({
+        id: "normal-heal",
+        tags: [ATTACK_BEHAVIOR],
+        applyWay: "RANGED",
+        period: { type: "ATTACK_SPEED" },
+        timing: {
+            type: "ATTACK_SPEED",
+            beginTicks: 0,
+            durationTicks: 33,
+            triggers: [{ type: "RELEASE", offsetTicks: 21 }],
+            minScale: 0.1,
+            maxScale: 1,
+        },
+        select: (battle, host) => ({
+            state: battle,
+            value: healTargets(battle, host.get(battle)!),
+        }),
+        onStart: faceTarget,
+        output: (battle, host, shot) =>
+            heal(battle, host, shot.state.targets[0], {
+                power: resolveAttack(battle, host.get(battle)!),
+            }),
+    });
+}
+
+function clear(battle: BattleState, host: Ref<Podenco>, definition: { readonly id: string }) {
+    return actions.clearCooldown(battle, ref(host.get(battle)!.action.actions.get(definition.id)!));
+}
+
+function healSkill(
+    s: Extract<Parameters["skill"], { type: "S1" }>,
+    normal: { readonly id: string },
+    restore: ReturnType<typeof createHeal>,
+) {
+    const base = {
+        id: s.id,
+        sp: s.sp,
+        initialize: (state: BattleState) => ({ state, value: {} }),
+        activation: {
+            trigger: "MANUAL" as const,
+            cost: s.cost,
+            requirement: s.cost,
+            ignoreRestrictions: [],
+        },
+    };
+
+    return {
+        ...base,
+        activation: {
+            ...base.activation,
+            initialize: () => ({
+                state: {},
+                duration: { type: "TIME", durationTicks: s.durationTicks },
+            }),
+            onStart(battle, host, active) {
+                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+
+                if (
+                    host.get(battle)?.lifecycle !== "ACTIVE" ||
+                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    return battle;
+                }
+
+                battle = update(
+                    battle,
+                    host,
+                    setAttackContribution({
+                        id: s.id,
+                        group: null,
+                        value: [modifier.create({ multiplier: s.attackBonus })],
+                    }),
+                );
+
+                return host.get(battle)?.lifecycle === "ACTIVE"
+                    ? clear(battle, host, restore)
+                    : battle;
+            },
+            onEnd(battle, host) {
+                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+                battle = update(battle, host, removeAttackContribution(s.id));
+
+                return host.get(battle)?.lifecycle === "ACTIVE"
+                    ? clear(battle, host, normal)
+                    : battle;
+            },
+        },
+    } satisfies skills.Definition<object, object, Podenco>;
+}
+
+export function createS1(
+    s: Extract<Parameters["skill"], { type: "S1" }>,
+    normal: { readonly id: string },
+) {
+    const action = createHeal();
+
+    return { action, skill: healSkill(s, normal, action) };
+}

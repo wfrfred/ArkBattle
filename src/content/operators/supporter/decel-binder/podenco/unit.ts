@@ -5,8 +5,8 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { normal } from "../action.js";
 import { recoverySpeed } from "../module.js";
-import * as action from "./action.js";
-import * as skill from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2/index.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { hooks } from "./talent.js";
 
@@ -31,33 +31,33 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
     );
     const selected = parameters.skill;
     if (selected.type === "S1") {
-        const restore = action.createHeal();
+        const restore = createS1(selected, attack);
 
         return {
             action: {
                 ...period,
-                definitions: [attack, restore],
+                definitions: [attack, restore.action],
                 select: (state, self) => ({
                     state,
-                    value: self.skill.activation === null ? [attack.id] : [restore.id],
+                    value: self.skill.activation === null ? [attack.id] : [restore.action.id],
                 }),
             },
-            skill: { definition: skill.heal(selected, attack, restore) },
+            skill: { definition: restore.skill },
         };
     }
 
-    const cast = action.createCast(selected);
+    const cast = createS2(selected);
 
     return {
         action: {
             ...period,
-            definitions: [attack, cast],
+            definitions: [attack, cast.action],
             select: (state, self) => ({
                 state,
                 value: self.skill.activation === null ? [attack.id] : [],
             }),
         },
-        skill: { definition: skill.spores(selected, cast) },
+        skill: { definition: cast.skill },
     };
 }
 
