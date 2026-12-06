@@ -5,9 +5,10 @@ import { normalAttack } from "../action.js";
 import { blockedDefense as blockedDefenseHooks } from "../trait.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { talent } from "./effect.js";
+import { talent } from "./talent.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 
 export type Bubble = Operator & ActionCapability<Bubble> & SkillCapability<Bubble>;
 
@@ -24,7 +25,12 @@ export function create(parameters: Parameters) {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [normal],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: {
+            definition:
+                parameters.skill.type === "S1"
+                    ? createS1(parameters.skill)
+                    : createS2(parameters.skill),
+        },
         hooks: talent(parameters.talent).merge(
             blockedDefenseHooks("bubble/blocked-defense", blockedDefense),
         ),

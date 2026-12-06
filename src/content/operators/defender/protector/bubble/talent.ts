@@ -1,5 +1,4 @@
-import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { receiving, type ReceivingHook } from "../../../../../core/battle/resource/hp/decrease.js";
+import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { damage as damageTarget } from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
@@ -7,7 +6,6 @@ import { Hooks } from "../../../../../core/hook.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
-import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { ref, update, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
@@ -78,57 +76,4 @@ export function talent(parameters: Parameters["talent"]): Hooks {
             };
         },
     });
-}
-
-export function reflection(id: string, scale: number): ReceivingHook {
-    return {
-        id,
-        priority: 0,
-        invoke(battle, context, pending) {
-            if (context.type !== "DAMAGE" || context.request.nature === "LOSS") {
-                return { state: battle, value: pending };
-            }
-
-            const host = context.request.target.get(battle);
-            const source = context.request.source?.get(battle);
-            if (
-                host?.lifecycle !== "ACTIVE" ||
-                source?.lifecycle !== "ACTIVE" ||
-                !vitality.hasVitality(source) ||
-                !vitality.isAlive(source) ||
-                !hasClassification(source) ||
-                source.definition.classification.side !== "ENEMY"
-            ) {
-                return { state: battle, value: pending };
-            }
-
-            const request: damage.Request = {
-                source: context.request.target,
-                killer: context.request.target,
-                target: ref(source),
-                attackType: "NORMAL",
-                applyWay: "NONE",
-                nature: "DAMAGE",
-                hitRecovery: true,
-                parameters: {
-                    type: "PHYSICAL",
-                    attack: {
-                        power: vitality.resolveDefense(battle, host),
-                        multiplier: scale,
-                        addition: 0,
-                    },
-                    penetration: { fixed: 0, proportional: 0 },
-                },
-            };
-            // DamageViaAttr preserves the source identity but omits source calculation modifiers.
-            const calculated = damage.calculateDamage(battle, request, {
-                exclude: [[damage.sourceFormula, null]],
-            });
-
-            return {
-                state: damage.applyDamage(request, calculated, null).state,
-                value: pending,
-            };
-        },
-    };
 }
