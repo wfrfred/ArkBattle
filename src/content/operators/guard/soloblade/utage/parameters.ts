@@ -1,8 +1,6 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
-import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../../../data/blackboard.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
@@ -53,9 +51,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         tables,
         [moduleX],
     );
-    // This module's hidden trait talent uses talentIndex=0 but does not replace the original prefab talent.
-    const character = record(tables.characters[operatorId], "Utage character record");
-    const talent = selectTalents(character, configuration, null).find((entry) => entry.key === "1");
+    const talent = talents.find((entry) => entry.key === "1");
     if (talent === undefined) {
         throw new TypeError("missing Utage berserk talent");
     }

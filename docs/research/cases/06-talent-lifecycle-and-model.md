@@ -51,7 +51,7 @@
 
 编队由 Meta 提供，但本场战斗的编队效果、待部署状态及部署参数仍应由 Tactical 的对应规则落实。把天赋标成 Meta 内容，不能替代这些战斗内转换。
 
-原表的天赋候选承载解锁条件、潜能要求、prefabKey 和黑板等；模组可替换指定 talentIndex，也可新增隐藏候选。槽位用于选型，不直接证明玩家可动态选择天赋或需要固定运行槽数。表中未提供统一运行状态，不等于 prefab／代码没有专门状态；RebornTalent 的次数计数是直接例子。统一冷却规则仍未证实。
+原表的天赋候选承载解锁条件、潜能要求、prefabKey 和黑板等；模组的 talentIndex 指向显示槽位，也可新增隐藏候选。显示槽位不能直接作为战斗天赋身份，见后文的模组身份补核。表中未提供统一运行状态，不等于 prefab／代码没有专门状态；RebornTalent 的次数计数是直接例子。统一冷却规则仍未证实。
 
 ## 未闭合的事项
 
@@ -115,3 +115,10 @@
 普通二／三层上限模板中，最后一层盾开始时结束 recharge，最后一层结束时重新建立并等待首个周期（9 秒）。充能 Buff 自身停用时暂停触发器；单独停用盾层不暂停 recharge，且有效盾层查询排除停用实例。普通沉默、晕眩、冻结、浮空及束缚不使这些实际模板停用。基础和热更新 Holder 一致，尚无运行时 XLua 或实战复测。
 
 这一静态结果推翻了此前满层持续充能的项目取舍。经确认，项目采用满层破盾后重新开始完整周期，以单一 Effect 持有盾层与剩余充能时间，不复制原生模板拆分。
+
+
+## 模组显示槽位与战斗天赋身份（2026-12-06）
+
+复核既有[原生配置证据](../evidence/unit-audit-20261110/operator-config/native.json)：`DataConvertUtil.TryGetValidTalentWithOverride #34420` 在 `0x1827987c1` 比较 `EquipTalentData.talentIndex`（偏移 0x68），随后调用 CheckIfCharTalentHideOnUI；`UniEquipUtil.AddEquipTalentData #91564` 在 `0x180f033b8` 比较已有与新增候选的 prefabKey（偏移 0x20）并检查重复，不以显示槽位作为该检查的身份。该 Add 路径本身不证明原生完整覆盖流程。
+
+固定原表中，宴 X 的 talentIndex 0、prefabKey 10 和野鬃 X2／X3 的 talentIndex 0、prefabKey 11 均为与原 key 1 共存的程序。当前支持范围采用按 prefabKey 同 key 覆盖、异 key 追加，消除按显示槽位替换后重新读取基础天赋的绕行；不将这一项目解析规则推广至所有未来未核实的特殊模组覆盖。

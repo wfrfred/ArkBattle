@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
+import { loadTables } from "../../../dist/data/load.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
 import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve as resolveMelantha } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
@@ -11,7 +12,8 @@ import { selectTrust } from "../../../dist/content/operators/common/parameters/t
 import { selectRange } from "../../../dist/content/operators/common/parameters/range.js";
 import { selectModule } from "../../../dist/content/operators/common/parameters/module.js";
 import { selectSkill } from "../../../dist/content/operators/common/parameters/skill.js";
-import { selectTalents, selectTrait } from "../../../dist/content/operators/common/parameters/talent.js";
+import { resolveTalents } from "../../../dist/content/operators/common/parameters/talent.js";
+import { resolveTrait } from "../../../dist/content/operators/common/parameters/trait.js";
 import { tables } from "../../helpers/operator.js";
 
 const mudrock = "char_311_mudrok";
@@ -29,8 +31,8 @@ function select(id = mudrock, configuration = base, source = tables) {
         attributes: resolveAttributes(character, configuration, trustFrame, stage?.attributes ?? null),
         range: selectRange(character, source.ranges, configuration.elite),
         skill: selectSkill(character, source, configuration),
-        talents: selectTalents(character, configuration, stage),
-        moduleTrait: selectTrait(configuration, stage),
+        talents: resolveTalents(character, configuration, stage, "OPERATOR"),
+        moduleTrait: resolveTrait(null, configuration, stage),
     };
 }
 
@@ -282,24 +284,31 @@ test("module stages use their total attributes, trust gates and potential-aware 
     assert.equal(talent(y, "2").damage_resistance, 0.35);
 });
 
-test("module data-only replacements preserve talent keys and string blackboards", () => {
-    const battle = structuredClone(tables.battleEquipment[moduleX]);
-    const phase = battle.phases[2];
-    phase.parts[1].target = "TALENT_DATA_ONLY";
-    const addition = structuredClone(phase.parts[1]);
-    addition.addOrOverrideTalentDataBundle.candidates = [{
-        ...addition.addOrOverrideTalentDataBundle.candidates[0],
-        talentIndex: -1, prefabKey: "extra", blackboard: [{ key: "description_key", value: 0, valueStr: "preserved" }],
-    }];
-    phase.parts.push(addition);
-    const configuration = { ...base, trust: 100, module: { id: moduleX, level: 3 } };
-    const source = {
-        ...tables,
-        battleEquipment: { ...tables.battleEquipment, [moduleX]: battle },
-    };
-    const selected = select(mudrock, configuration, source);
-    assert.deepEqual(selected.talents.map(talent => talent.key), ["1", "2", "extra"]);
-    assert.equal(selected.talents[2].blackboard[0].valueStr, "preserved");
+test("hidden module talents append by prefab identity without replacing the displayed base slot", async () => {
+    const source = await loadTables();
+    for (const [id, moduleId, level] of [
+        ["char_337_utage", "uniequip_002_utage", 70],
+        ["char_496_wildmn", "uniequip_002_wildmn", 80],
+    ]) {
+        const configuration = { ...base, level, trust: 100 };
+        const original = select(id, configuration, source);
+        const equipped = select(id, { ...configuration, module: { id: moduleId, level: 3 } }, source);
+        assert.deepEqual(equipped.talents.map(talent => talent.key), ["1", "10", "11"]);
+        assert.deepEqual(talent(equipped, "1"), talent(original, "1"));
+    }
+});
+
+test("Shu's actual data-only module preserves the talent identity and string range parameter", async () => {
+    const source = await loadTables();
+    const id = "char_2025_shu";
+    const configuration = { ...base, trust: 100, module: { id: "uniequip_002_shu", level: 3 } };
+    const character = record(source.characters[id], "operator character record");
+    const stage = selectModule(id, source, configuration, selectTrust(source.favor, configuration.trust));
+    const talents = resolveTalents(character, configuration, stage, "OPERATOR");
+    assert.deepEqual(talents.map(talent => talent.key), ["1", "2"]);
+    assert.deepEqual(talents[0].blackboard.find(entry => entry.key === "born_range_id"), {
+        key: "born_range_id", value: 0, valueStr: "0-1",
+    });
 });
 
 test("unsupported potential formulas are rejected when selected", () => {

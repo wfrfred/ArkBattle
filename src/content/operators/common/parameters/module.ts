@@ -94,3 +94,25 @@ export function selectModule(
         tokenAttributeBlackboard: record(stage.tokenAttributeBlackboard, "module token attributes"),
     };
 }
+
+export function selectParts(
+    module: ModuleStage | null,
+    target: "TALENT" | "TRAIT",
+    recipient: "OPERATOR" | "TOKEN",
+): readonly JsonObject[] {
+    const parts: JsonObject[] = [];
+
+    for (const value of module?.parts ?? []) {
+        const part = record(value, "module part");
+        if (
+            (part.isToken === true) === (recipient === "TOKEN") &&
+            part.validInGameTag == null &&
+            part.validInMapTag == null &&
+            (part.target === target || part.target === `${target}_DATA_ONLY`)
+        ) {
+            parts.push(part);
+        }
+    }
+
+    return parts;
+}

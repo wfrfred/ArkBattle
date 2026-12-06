@@ -54,7 +54,7 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 干员通用的 `Configuration` 表达精英阶段、等级、潜能、信赖和模组；`SkillSelection` 独立表达技能序号及等级，有技能的干员接受两者的组合。它们是调用者可持久化的轻量配置，结合固定版本的原表重新解析。各干员的 Parameters 则是 resolve 到 create／createCard 的版本内纯数据中间值，按实际消费者设计，不包含原表引用或行为回调。同版本的构建流程可据此传递预解析值（如 Web Sandbox），但不承诺跨版本协议、不要求逐干员编写反序列化器。Data 的原始资料及索引仍按自身读取职责组织，不要求全部转为可传输结构。
 
-`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [面板属性](../../src/content/operators/common/parameters/attributes.ts)、[阶段范围](../../src/content/operators/common/parameters/range.ts)、[技能读取](../../src/content/operators/common/parameters/skill.ts)、[模组](../../src/content/operators/common/parameters/module.ts) 和 [天赋／特性](../../src/content/operators/common/parameters/talent.ts)，也可以直接读专属机制需要的字段。[信赖](../../src/content/operators/common/parameters/trust.ts) 从同一数据版本的 `favor_table.json` 选择。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
+`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [面板属性](../../src/content/operators/common/parameters/attributes.ts)、[阶段范围](../../src/content/operators/common/parameters/range.ts)、[技能读取](../../src/content/operators/common/parameters/skill.ts)、[模组](../../src/content/operators/common/parameters/module.ts) 和 [天赋](../../src/content/operators/common/parameters/talent.ts) 与[特性](../../src/content/operators/common/parameters/trait.ts)，也可以直接读专属机制需要的字段。[信赖](../../src/content/operators/common/parameters/trust.ts) 从同一数据版本的 `favor_table.json` 选择。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
 
 原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SkillLevel` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
 
@@ -64,7 +64,7 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 本次出战配置选择精英阶段、等级、潜能、信赖、技能等级及模组阶段。面板属性一次选择并计算，不对外暴露已选择的关键帧；攻击范围独立读取精英阶段，信赖选择结果供属性插值及模组解锁共同消费。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
 
-常规天赋选择默认只应用非召唤物模组部件；解析专属召唤物的天赋时，调用方可以显式选择 `isToken` 部件，以持有者精英阶段、等级和潜能选候选，不将干员本体的属性或模组属性直接赋给召唤物。罗比菈塔造型仪即分别读取本体和召唤物的成长与天赋。所选模组阶段通过 `tokenAttributeBlackboard` 按具体召唤物 ID 取实际属性调整；工匠支援装置的费用及库存上限据此解析，不与仅用于显示的特性数值重复叠加。
+常规天赋按选定的 prefabKey 合并：同 key 使用模组数据，异 key 追加；不以显示槽位 talentIndex 删除战斗天赋。宴、野鬃的隐藏模组天赋是实际正例，见[案例 06](../research/cases/06-talent-lifecycle-and-model.md)。特性独立按黑板 key 合并。模组部件显式选择 OPERATOR 或 TOKEN，排除其他模式／地图专属部件；解析专属召唤物的天赋时，以持有者精英阶段、等级和潜能选候选，不将干员本体的属性或模组属性直接赋给召唤物。罗比菈塔造型仪即分别读取本体和召唤物的成长与天赋。所选模组阶段通过 `tokenAttributeBlackboard` 按具体召唤物 ID 取实际属性调整；工匠支援装置的费用及库存上限据此解析，不与仅用于显示的特性数值重复叠加。
 
 ## 敌人静态资料
 

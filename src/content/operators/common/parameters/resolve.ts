@@ -7,7 +7,8 @@ import { selectTrust } from "./trust.js";
 import { selectRange } from "./range.js";
 import { selectModule } from "./module.js";
 import { selectSkill } from "./skill.js";
-import { selectTalents, selectTrait } from "./talent.js";
+import { resolveTalents } from "./talent.js";
+import { resolveTrait } from "./trait.js";
 
 export function resolveStandard(
     operatorId: string,
@@ -29,8 +30,8 @@ export function resolveStandard(
         groupTags: parseGroupTags(character),
         range: selectRange(character, tables.ranges, configuration.elite),
         skill: selectSkill(character, tables, configuration),
-        talents: selectTalents(character, configuration, module),
-        trait: selectTrait(configuration, module, character.trait),
+        talents: resolveTalents(character, configuration, module, "OPERATOR"),
+        trait: resolveTrait(character.trait ?? null, configuration, module),
         module,
     };
 }

@@ -1,8 +1,6 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
-import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../../../data/blackboard.js";
@@ -17,13 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         tables,
         ["uniequip_002_wildmn"],
     );
-    // X2/X3 replaces the displayed talent slot with the extra cooldown modifier;
-    // the original talent program and its data remain active.
-    const talent = selectTalents(
-        record(tables.characters[operatorId], "Wild Mane record"),
-        configuration,
-        null,
-    ).find((candidate) => candidate.key === "1");
+    const talent = talents.find((entry) => entry.key === "1");
     const cooldown = talents.find((candidate) => candidate.key === "11");
     const refundLimit: RefundLimit = module === null ? "BASE_COST" : "DEPLOYMENT_COST";
     if (module !== null) {

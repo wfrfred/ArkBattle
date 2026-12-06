@@ -12,7 +12,7 @@ import {
 import { resolveAttributes, type Attributes } from "../../../common/parameters/attributes.js";
 import { selectRange } from "../../../common/parameters/range.js";
 import { selectTrust } from "../../../common/parameters/trust.js";
-import { selectTalents } from "../../../common/parameters/talent.js";
+import { resolveTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../../../data/blackboard.js";
@@ -66,7 +66,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         selectTrust(tables.favor, 0),
         null,
     );
-    const talent = selectTalents(token, configuration, standard.module, true).find(
+    const talent = resolveTalents(token, configuration, standard.module, "TOKEN").find(
         (talent) => talent.key === "1" || talent.key === "1+",
     );
     const ownerTalent = standard.talents.find((talent) => talent.key === "1");
