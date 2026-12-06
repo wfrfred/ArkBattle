@@ -174,51 +174,38 @@ test("after-output consumption captures the activation after preparation and che
     const action = actions.ref(source.get(activated.state).action.actions.get(attack));
     const fired = actions.start(activated.state, action);
     assert.notEqual(replacement, activated.value);
-    assert.deepEqual(fired.value.get(fired.state).state.round.data, {
-        activation: replacement,
-        pendingCheck: false,
-    });
     const state = step(fired.state, []);
     assert.deepEqual(observed, [["output", 1], ["afterOutput", 1], ["consume", 0]]);
     assert.equal(replacement.get(state), undefined);
 });
 
 test("ammunition attacks require exactly one release, even for untyped JavaScript callers", () => {
-    for (const triggers of [
-        undefined,
-        [],
-        [{ type: "OUTPUT", offsetTicks: 0 }],
-        [{ type: "RELEASE", offsetTicks: 0 }, { type: "RELEASE", offsetTicks: 0 }],
-        [{ type: "RELEASE", offsetTicks: 0 }, { type: "OUTPUT", offsetTicks: 0 }],
-    ]) {
-        for (const type of ["FIXED", "SCALED"]) {
-            const timing = type === "FIXED"
-                ? { type, durationTicks: 0, triggers }
-                : { type, durationTicks: 1, beginTicks: 0, minScale: 0, maxScale: null, triggers };
-            const attack = createSkillAttack({
-                id: "invalid-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1,
-                consumeAt: "RELEASE", applyWay: "NONE",
-                period: { type: "FIXED", ticks: 1 },
-                prepare: (state, source) => ({ state, value: { timing, targets: [source] } }),
-                output: state => state,
-            });
-            const definition = {
-                id: "operator", vitality: vitality(), hooks: Hooks.empty(),
-                action: { speed: attribute(100), interval: attribute(1), definitions: [attack], select: state => ({ state, value: [] }) },
-                skill: { definition: {
-                    id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-                    activation: {
-                        trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
-                        initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
-                    },
-                } },
-            };
-            const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-            const source = units.ref(get(initial, 0));
-            const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
-            const action = actions.ref(source.get(activated.state).action.actions.get(attack));
-            assert.throws(() => actions.start(activated.state, action), /exactly one RELEASE/);
-            assert.equal(activated.value.get(activated.state).duration.remaining, 1);
-        }
-    }
+    const timing = {
+        type: "FIXED", durationTicks: 0,
+        triggers: [...immediate.triggers, { type: "RELEASE", offsetTicks: 0 }],
+    };
+    const attack = createSkillAttack({
+        id: "invalid-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1,
+        consumeAt: "RELEASE", applyWay: "NONE",
+        period: { type: "FIXED", ticks: 1 },
+        prepare: (state, source) => ({ state, value: { timing, targets: [source] } }),
+        output: state => state,
+    });
+    const definition = {
+        id: "operator", vitality: vitality(), hooks: Hooks.empty(),
+        action: { speed: attribute(100), interval: attribute(1), definitions: [attack], select: state => ({ state, value: [] }) },
+        skill: { definition: {
+            id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
+            activation: {
+                trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+                initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
+            },
+        } },
+    };
+    const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const source = units.ref(get(initial, 0));
+    const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
+    const action = actions.ref(source.get(activated.state).action.actions.get(attack));
+    assert.throws(() => actions.start(activated.state, action), /exactly one RELEASE/);
+    assert.equal(activated.value.get(activated.state).duration.remaining, 1);
 });

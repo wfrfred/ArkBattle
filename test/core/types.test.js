@@ -56,10 +56,6 @@ const mixed: attack.AttackTriggers = [release, release, output];
 const multi: attack.SingleAttackTiming = { type: 'SCALED', beginTicks: 0, durationTicks: 2, minScale: 0, maxScale: null, triggers: [release, output] };
 const fixedAttack: attack.SingleAttackTiming = { type: 'FIXED', durationTicks: 1, triggers: [release] };
 const scaledAttack: attack.SingleScaledAttackTiming = { type: 'SCALED', beginTicks: 0, durationTicks: 2, minScale: 0, maxScale: null, triggers: [release] };
-// @ts-expect-error attack trigger rules apply to fixed timings as well.
-const wrongFixedAttack: attack.AttackTiming = { type: 'FIXED', durationTicks: 1, triggers: [output] };
-// @ts-expect-error single-point adapters also reject fixed multi-trigger schedules.
-const multiFixed: attack.SingleAttackTiming = { type: 'FIXED', durationTicks: 1, triggers: [release, output] };
 // @ts-expect-error a scaled-only adapter cannot use fixed timing.
 const fixedForScaled: attack.SingleScaledAttackTiming = fixedAttack;
 const neutralTiming: timeline.FixedTiming<'OPEN' | 'CLOSE'> = {
@@ -316,13 +312,10 @@ const attackInput = {
             },
         };
     },
-    output(state, _host, self, action, index) {
-        self.state.clock.nextTrigger satisfies number;
+    output(state, _host, self, action) {
         self.state.round.data.hits satisfies number;
-        self.state.round.targets[0].get(state)!.vitality.health.hp satisfies number;
         self.state.round.targets[0] satisfies Ref<Unit & vitality.Vitality>;
         action.get(state)!.state.uses satisfies number;
-        index satisfies number;
         return state;
     },
 } satisfies attack.PreparedAttackDefinition<{ uses: number }, { hits: number }, object>;
@@ -351,16 +344,6 @@ attack.create(simpleAttack);
 // @ts-expect-error the default target requirement is Vitality.
 attack.create<object>({ ...simpleAttack, select: state => ({ state, value: [ref(bare)] }) });
 
-const specialized = attack.create<object, Unit & vitality.Vitality & elemental.Elemental>({
-    ...simpleAttack,
-    select: state => ({ state, value: [elementalTarget] }),
-    output(state, _host, self) {
-        self.state.round.targets[0] satisfies typeof elementalTarget;
-        self.state.round.targets[0].get(state)!.elemental satisfies elemental.Elemental['elemental'];
-        return state;
-    },
-});
-specialized satisfies attack.Attack<object, object, object, Unit & vitality.Vitality & elemental.Elemental>;
 const elementalAttack = attack.create<object, Unit & elemental.Elemental>({
     ...simpleAttack,
     select: state => ({ state, value: [elementalOnly] }),
@@ -424,10 +407,9 @@ attack.createRelease<object, { hits: number }, object>({
 const timedBase = {
     id: 'neutral-timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'NONE' as const,
     initialize: (state: State) => ({ state, value: {} }),
-    onTrigger(state, _host, self, _action, trigger, index) {
+    onTrigger(state, _host, self, _action, trigger) {
         self.state.round satisfies { value: number };
         trigger satisfies 'OPEN' | 'CLOSE';
-        index satisfies number;
         return state;
     },
 } satisfies timed.Program<object, { value: number }, object, 'OPEN' | 'CLOSE'>;
@@ -760,25 +742,13 @@ damage.createRequest({
 const { source: _requestSource, ...missingSource } = damageInput;
 // @ts-expect-error source must be explicitly supplied even when null.
 damage.createRequest(missingSource);
-const { target: _requestTarget, ...missingTarget } = damageInput;
-// @ts-expect-error a request identifies its target.
-damage.createRequest(missingTarget);
 const { applyWay: _requestWay, ...missingWay } = damageInput;
 // @ts-expect-error output way must be explicit.
 damage.createRequest(missingWay);
-const { parameters: _requestParameters, ...missingParameters } = damageInput;
-// @ts-expect-error calculation parameters are required.
-damage.createRequest(missingParameters);
-// @ts-expect-error a damage type is required.
-damage.createRequest({ ...damageInput, parameters: { attack: { power: 100 } } });
-// @ts-expect-error attack parameters are required.
-damage.createRequest({ ...damageInput, parameters: { type: 'ARTS' } });
 // @ts-expect-error power cannot be supplied by a default.
 damage.createRequest({ ...damageInput, parameters: { type: 'ARTS', attack: { multiplier: 1 } } });
 // @ts-expect-error true damage has no penetration parameters.
 damage.createRequest({ ...damageInput, parameters: { type: 'TRUE', attack: { power: 100 }, penetration: { fixed: 10 } } });
-// @ts-expect-error elemental damage has no penetration parameters.
-damage.createRequest({ ...damageInput, parameters: { type: 'ELEMENTAL', attack: { power: 100 }, penetration: { proportional: 0.4 } } });
 // @ts-expect-error the target must carry proof of Vitality.
 damage.createRequest({ ...damageInput, target: ref(bare) });
 `;

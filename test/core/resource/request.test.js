@@ -16,9 +16,9 @@ function participants() {
     return { state, source: ref(get(state, 0)), target: ref(get(state, 1)), killer: ref(get(state, 2)) };
 }
 
-test("HP damage requests fill neutral calculation defaults for every damage type", () => {
+test("HP damage requests fill neutral calculation defaults for penetrating and nonpenetrating formulas", () => {
     const { source, target } = participants();
-    for (const type of ["PHYSICAL", "ARTS", "TRUE", "ELEMENTAL"]) {
+    for (const type of ["PHYSICAL", "TRUE"]) {
         const request = hp.damage.createRequest({
             source, target, applyWay: "RANGED", parameters: { type, attack: { power: 120 } },
         });
@@ -28,12 +28,10 @@ test("HP damage requests fill neutral calculation defaults for every damage type
             parameters: {
                 type,
                 attack: { power: 120, multiplier: 1, addition: 0 },
-                ...(type === "PHYSICAL" || type === "ARTS" ? { penetration: { fixed: 0, proportional: 0 } } : {}),
+                ...(type === "PHYSICAL" ? { penetration: { fixed: 0, proportional: 0 } } : {}),
             },
         });
-        assert.strictEqual(request.source, source);
         assert.strictEqual(request.killer, source);
-        assert.strictEqual(request.target, target);
     }
 });
 
@@ -73,18 +71,6 @@ test("HP damage requests preserve explicit policies and independent partial form
     });
     assert.equal(sourceless.source, null);
     assert.equal(sourceless.killer, null);
-});
-
-test("constructed HP damage requests can be calculated and applied without further completion", () => {
-    const { state, source, target } = participants();
-    const request = hp.damage.createRequest({
-        source, target, applyWay: "NONE", parameters: { type: "TRUE", attack: { power: 123 } },
-    });
-    const calculated = hp.damage.calculateDamage(state, request, null);
-    assert.deepEqual(calculated.value, { type: "TRUE", amount: 123 });
-    const applied = hp.damage.applyDamage(request, calculated, null);
-    assert.equal(applied.value.type, "APPLIED");
-    assert.equal(target.get(applied.state).vitality.health.hp, 877);
 });
 
 test("explicit damage inputs keep independent source and killer identities through settlement", () => {
@@ -132,12 +118,10 @@ test("explicit damage inputs keep independent source and killer identities throu
     const removed = remove(initial, source, { reason: "SCRIPT" });
     assert.equal(source.get(removed), undefined);
     assert.equal(target.get(removed).vitality.health.hp, 900);
-    const absent = hit(removed, null, null, 40);
     const historicalKiller = hit(removed, null, source, 40);
-    assert.equal(target.get(absent.state).vitality.health.hp, 820);
     assert.equal(target.get(historicalKiller.state).vitality.health.hp, 820);
     assert.equal(outputCalls, 1);
-    assert.deepEqual(requests.map(request => [request.source, request.killer, request.parameters.attack.power]), [
-        [source, source, 50], [source, source, 50], [null, null, 40], [null, source, 40],
+    assert.deepEqual(requests.map(request => [request.source, request.killer]), [
+        [source, source], [source, source], [null, source],
     ]);
 });

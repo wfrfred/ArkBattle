@@ -38,7 +38,7 @@ test/
 | [类型约束](../docs/architecture/api-conventions.md#统一-typed-ref-与类型恢复) | [types](core/types.test.js) |
 | [Unit 构造](../docs/architecture/capability.md)、[状态接续](../docs/architecture/functional-core.md)、[Change](../docs/architecture/api-conventions.md#51-unit-完整操作与批量变更) | [unit](core/unit.test.js)、[runtime](core/runtime.test.js)、[change](core/change.test.js) |
 | [Hook](../docs/architecture/hook.md)、[Lifetime](../docs/architecture/lifetime.md) | [hook](core/hook.test.js)、[lifetime](core/lifetime.test.js) |
-| [Resource](../docs/architecture/resource.md) | [Calculate](core/resource/calculation.test.js)、[Apply](core/resource/application.test.js) |
+| [Resource](../docs/architecture/resource.md) | [HP Request](core/resource/request.test.js)、[Calculate](core/resource/calculation.test.js)、[Apply](core/resource/application.test.js) |
 | [Vitality](../docs/architecture/vitality.md)、[Elemental](../docs/architecture/elemental.md) | [vitality](core/vitality.test.js)、[elemental](core/elemental.test.js) |
 | [Action](../docs/architecture/action.md)、[Skill](../docs/architecture/skill.md) | [action](core/action.test.js)、[skill](core/skill.test.js) |
 | [Effect 与标准效果](../docs/architecture/effect.md) | [引擎](core/effect.test.js)、[控制](core/effects/control.test.js)、[沉睡](core/effects/sleep.test.js)、[伤判保护](core/effects/protection.test.js)、[起飞](core/effects/liftoff.test.js)、[浮空](core/effects/levitate.test.js)、[恐惧／诱导](core/effects/induced-movement.test.js)、[坚忍](core/effects/berserk.test.js)、[元素爆发](core/effects/elemental.test.js) |
