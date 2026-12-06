@@ -49,7 +49,13 @@ export function punch(
         },
         onStart: faceTarget,
         output: (state, host, self) =>
-            normalAttack(state, host, self.state.targets[0], "MELEE", "PHYSICAL", scale).state,
+            normalAttack(state, {
+                source: host,
+                target: self.state.targets[0],
+                applyWay: "MELEE",
+                type: "PHYSICAL",
+                multiplier: scale,
+            }).state,
     } satisfies Pick<PreparedDefinition<object, object, Jackie>, "prepare" | "onStart" | "output">;
 }
 

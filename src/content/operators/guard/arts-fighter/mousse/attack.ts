@@ -62,7 +62,12 @@ export function swing<S extends object>(
         },
         onStart: faceTarget,
         output: (state, host, swing) =>
-            normalAttack(state, host, swing.state.targets[0], "MELEE", "ARTS").state,
+            normalAttack(state, {
+                source: host,
+                target: swing.state.targets[0],
+                applyWay: "MELEE",
+                type: "ARTS",
+            }).state,
     };
 }
 

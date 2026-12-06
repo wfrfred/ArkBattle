@@ -72,7 +72,12 @@ function chargeAttack(force: number) {
 
             return host.get(battle)?.lifecycle === "ACTIVE" &&
                 action.ref(execution).get(battle)?.lifecycle === "ACTIVE"
-                ? normalAttack(battle, host, target, "MELEE", "PHYSICAL").state
+                ? normalAttack(battle, {
+                      source: host,
+                      target,
+                      applyWay: "MELEE",
+                      type: "PHYSICAL",
+                  }).state
                 : battle;
         },
     });

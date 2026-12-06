@@ -32,6 +32,11 @@ export function create(): Attack {
         applyWay: "MELEE",
         select: selectBlocker,
         output: (battle, host, self) =>
-            output.normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
+            output.normalAttack(battle, {
+                source: host,
+                target: self.state.targets[0],
+                applyWay: "MELEE",
+                type: "PHYSICAL",
+            }).state,
     });
 }

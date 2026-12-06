@@ -112,7 +112,12 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
                     break;
                 }
 
-                battle = normalAttack(battle, host, target, "MELEE", "PHYSICAL").state;
+                battle = normalAttack(battle, {
+                    source: host,
+                    target,
+                    applyWay: "MELEE",
+                    type: "PHYSICAL",
+                }).state;
             }
 
             return battle;

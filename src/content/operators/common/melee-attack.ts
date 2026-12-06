@@ -35,7 +35,12 @@ export function createMeleeAttack(
                     break;
                 }
 
-                battle = normalAttack(battle, host, target, "MELEE", "PHYSICAL").state;
+                battle = normalAttack(battle, {
+                    source: host,
+                    target,
+                    applyWay: "MELEE",
+                    type: "PHYSICAL",
+                }).state;
             }
 
             return battle;

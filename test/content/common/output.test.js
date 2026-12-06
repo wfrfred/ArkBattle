@@ -1,8 +1,8 @@
 // Contract: [Action](../../../docs/architecture/action.md), [Resource](../../../docs/architecture/resource.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalDamage } from "../../../dist/content/common/output.js";
-import { output, targetApplied } from "../../../dist/core/battle/resource/hp/damage/index.js";
+import { normalAttack, normalDamage } from "../../../dist/content/common/output.js";
+import { completed, output, targetApplied } from "../../../dist/core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
@@ -77,4 +77,48 @@ test("normalDamage preserves explicit source, power and killer while resource ho
         { source: null, killer: null, power: 40, multiplier: 2, attackType: "NORMAL", nature: "DAMAGE", applyWay: "RANGED", hitRecovery: true },
         { source: null, killer: source, power: 40, multiplier: 2, attackType: "NORMAL", nature: "DAMAGE", applyWay: "RANGED", hitRecovery: true },
     ]);
+});
+
+test("normalAttack samples current ATK and rejects unavailable sources or non-Vitality targets before settlement", () => {
+    const requests = [];
+    const attacker = initialize({
+        id: 0, position: [0, 0],
+        definition: { id: "attacker", offense: { attack: attribute(40) }, hooks: Hooks.empty() },
+    });
+    const target = initialize({
+        id: 1, position: [1, 0],
+        definition: { id: "target", vitality: vitality(1000), hooks: Hooks.empty().set(completed, {
+            id: "observe-completed", priority: 0,
+            invoke(state, context) {
+                requests.push(context.request);
+                return { state, value: undefined };
+            },
+        }) },
+    });
+    const bare = initialize({
+        id: 2, position: [2, 0],
+        definition: { id: "bare", hooks: Hooks.empty() },
+    });
+    const input = {
+        source: units.ref(attacker), target: units.ref(target), applyWay: "MELEE", type: "ARTS",
+    };
+    const initial = units.add(units.add(units.add(fixtureBattle(), attacker), target), bare);
+    const boosted = units.update(initial, input.source, setAttackContribution({
+        id: "attack", group: null, value: [modifier({ addition: 20 })],
+    }));
+    const hit = normalAttack(boosted, input);
+    assert.equal(hit.value.type, "APPLIED");
+    assert.equal(input.target.get(hit.state).vitality.health.hp, 940);
+    assert.deepEqual(requests[0].parameters.attack, { power: 60, multiplier: 1, addition: 0 });
+    assert.equal(requests[0].killer, input.source);
+    assert.equal(requests[0].applyWay, "MELEE");
+
+    const withdrawn = units.remove(boosted, input.source, { reason: "RETREAT" });
+    const missingSource = normalAttack(withdrawn, input);
+    assert.equal(missingSource.value.type, "REJECTED");
+    assert.equal(missingSource.state, withdrawn);
+    const invalidTarget = normalAttack(boosted, { ...input, target: units.ref(bare) });
+    assert.equal(invalidTarget.value.type, "REJECTED");
+    assert.equal(invalidTarget.state, boosted);
+    assert.equal(requests.length, 1);
 });

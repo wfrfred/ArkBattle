@@ -10,7 +10,12 @@ import type { Utage } from "./unit.js";
 
 export function createNormal(
     output: Definition<object, object, Utage>["output"] = (battle, host, self) =>
-        normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
+        normalAttack(battle, {
+            source: host,
+            target: self.state.targets[0],
+            applyWay: "MELEE",
+            type: "PHYSICAL",
+        }).state,
 ) {
     return createAttack<Utage>({
         id: "normal-attack",

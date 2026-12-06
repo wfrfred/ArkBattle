@@ -56,7 +56,13 @@ export function strike(
             }
         }
 
-        battle = normalAttack(battle, host, target, "MELEE", "PHYSICAL", scale).state;
+        battle = normalAttack(battle, {
+            source: host,
+            target,
+            applyWay: "MELEE",
+            type: "PHYSICAL",
+            multiplier: scale,
+        }).state;
     }
 
     return battle;

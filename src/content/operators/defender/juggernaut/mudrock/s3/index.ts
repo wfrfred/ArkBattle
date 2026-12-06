@@ -77,7 +77,12 @@ function createAttackS3(): Attack<object, object, AttackHost> {
                     break;
                 }
 
-                battle = output.normalAttack(battle, host, target, "MELEE", "PHYSICAL").state;
+                battle = output.normalAttack(battle, {
+                    source: host,
+                    target,
+                    applyWay: "MELEE",
+                    type: "PHYSICAL",
+                }).state;
             }
 
             return battle;

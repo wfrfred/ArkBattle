@@ -13,13 +13,15 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const { id } = skill;
     const attack = createNormal(
         (battle, host, self) =>
-            normalAttack(
-                battle,
-                host,
-                self.state.targets[0],
-                "MELEE",
-                host.get(battle)!.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",
-            ).state,
+            normalAttack(battle, {
+                source: host,
+                target: self.state.targets[0],
+                applyWay: "MELEE",
+                type:
+                    host.get(battle)!.skill.activation?.lifecycle === "ACTIVE"
+                        ? "ARTS"
+                        : "PHYSICAL",
+            }).state,
     );
     const apply = offense.setAttackContribution({
         id,
