@@ -1,0 +1,42 @@
+{
+  "provenance": {
+    "dll": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "script": {
+      "path": "/home/wfrfred/workspace/ArkBattle/.cache/native-research/mudrock-disable-audit/decode-literals.py",
+      "bytes": 1568,
+      "sha256": "7091f46d74a5ca46c590ba10041d8309a9c8a14152da23a72a33c9db97094633"
+    }
+  },
+  "result": [
+    {
+      "instruction": "0x1806c8873",
+      "slot": "0x188d2f180",
+      "encodedUsage": "0xa000f0a3",
+      "literalIndex": 30801,
+      "value": "interval"
+    },
+    {
+      "instruction": "0x1806c88aa",
+      "slot": "0x188d6d788",
+      "encodedUsage": "0xa0011ead",
+      "literalIndex": 36694,
+      "value": "trig_cnt"
+    },
+    {
+      "instruction": "0x1806c891d",
+      "slot": "0x188c939b0",
+      "encodedUsage": "0xa000e843",
+      "literalIndex": 29729,
+      "value": "first_trigger_interval"
+    }
+  ]
+}

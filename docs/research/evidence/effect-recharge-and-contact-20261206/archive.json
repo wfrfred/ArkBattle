@@ -1,0 +1,572 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-06"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-06",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "buff/enable-branch.json#/provenance/client/dll",
+          "buff/enabled-paths.json#/provenance/client/dll",
+          "buff/fields.json#/provenance/client/dll",
+          "buff/reenable-branch.json#/provenance/client/dll",
+          "mudrock/interval-literals.json#/provenance/dll",
+          "mudrock/native-compact.json#/provenance/client/dll",
+          "roberta/native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "buff/enable-branch.json#/provenance/client/metadata",
+          "buff/enabled-paths.json#/provenance/client/metadata",
+          "buff/fields.json#/provenance/client/metadata",
+          "buff/reenable-branch.json#/provenance/client/metadata",
+          "mudrock/interval-literals.json#/provenance/metadata",
+          "mudrock/native-compact.json#/provenance/client/metadata",
+          "roberta/native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "buff/enable-branch.json",
+      "buff/enabled-paths.json",
+      "buff/fields.json",
+      "buff/reenable-branch.json",
+      "mudrock/configuration-compact.json",
+      "mudrock/interval-literals.json",
+      "mudrock/native-compact.json",
+      "roberta/config.json",
+      "roberta/native.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "buff/enable-branch.json",
+        "kind": "record",
+        "bytes": 46997,
+        "sha256": "bf42e57713b02db8086f3954aa77ac3820c3c48b4fe5e8275fb3423f6cb4d201"
+      },
+      {
+        "path": "buff/enabled-paths.json",
+        "kind": "record",
+        "bytes": 83420,
+        "sha256": "1c53fa74e48af7cef00caf27e859695bacb41b79dd1838fc8c430ed591dbcd50"
+      },
+      {
+        "path": "buff/fields.json",
+        "kind": "record",
+        "bytes": 19452,
+        "sha256": "37521414a5a9752fd659d2ded40998bb24f6c34bc1648df4227ae8bae55bbe5e"
+      },
+      {
+        "path": "buff/reenable-branch.json",
+        "kind": "record",
+        "bytes": 27510,
+        "sha256": "a9dbd56dcdf8b92bd84b954a1667636cd1f860e4dffeb364fb8a4c37e1a5d043"
+      },
+      {
+        "path": "mudrock/configuration-compact.json",
+        "kind": "record",
+        "bytes": 129803,
+        "sha256": "3198c00ac45dee40d94e26add5f58418a46cd389db41d5865971970493a43d6a"
+      },
+      {
+        "path": "mudrock/decode-literals.py",
+        "kind": "historical-script",
+        "bytes": 1568,
+        "sha256": "7091f46d74a5ca46c590ba10041d8309a9c8a14152da23a72a33c9db97094633"
+      },
+      {
+        "path": "mudrock/extract-compact-config.py",
+        "kind": "historical-script",
+        "bytes": 5514,
+        "sha256": "f022a04796382ec0689531d28d3d4b74c6aed56d21f2c3160b595d3711e6efe8"
+      },
+      {
+        "path": "mudrock/extract-compact-native.py",
+        "kind": "historical-script",
+        "bytes": 2319,
+        "sha256": "16926f10eed5e627adef1f2cf8a1aaa5986fc30743ff8617ffea62a20d7788a1"
+      },
+      {
+        "path": "mudrock/interval-literals.json",
+        "kind": "record",
+        "bytes": 1428,
+        "sha256": "65c388e730670c979ae5d168a69c2c53d6b00a1c1ab0978224a52ce71ae0774e"
+      },
+      {
+        "path": "mudrock/native-compact.json",
+        "kind": "record",
+        "bytes": 201136,
+        "sha256": "89051ac0dcdace7a5195965f9c228ffbd9de41bbd42206735bfb5c8f7ae11f99"
+      },
+      {
+        "path": "roberta/config.json",
+        "kind": "record",
+        "bytes": 58884,
+        "sha256": "30eb070b357de8c5b72becd8f6b5c99ac43687000695dfe5a88ffd388666af9f"
+      },
+      {
+        "path": "roberta/extract.py",
+        "kind": "historical-script",
+        "bytes": 7590,
+        "sha256": "52afe96118a7507072f5300afc225a681f8e8582a26f8c71bf6279f638501c8a"
+      },
+      {
+        "path": "roberta/native.json",
+        "kind": "record",
+        "bytes": 171984,
+        "sha256": "5888837e077b1f1021882a44124ccb505f0faebf94c1ebc101663f32372019af"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 31799,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/12/method"
+          ],
+          "fullname": "Torappu.BuffData.GetOverrideKey",
+          "address": "0x18237c110"
+        },
+        {
+          "index": 64495,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/64495"
+          ],
+          "fullname": "Torappu.Battle.Ability.DoDetach",
+          "address": "0x18060adf0"
+        },
+        {
+          "index": 66544,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/66544"
+          ],
+          "fullname": "Torappu.Battle.BObject.OnDisappearChanged",
+          "address": "0x1806b6310"
+        },
+        {
+          "index": 66600,
+          "mode": "disasm",
+          "records": [
+            "buff/enabled-paths.json#/result/0",
+            "buff/enabled-paths.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.set_isEnabled",
+          "address": "0x1806d1410"
+        },
+        {
+          "index": 66613,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/0/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.Reset",
+          "address": "0x1806c7cb0"
+        },
+        {
+          "index": 66642,
+          "mode": "disasm",
+          "records": [
+            "buff/enabled-paths.json#/result/1",
+            "buff/enabled-paths.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnEnable",
+          "address": "0x1806c4270"
+        },
+        {
+          "index": 66643,
+          "mode": "disasm",
+          "records": [
+            "buff/enabled-paths.json#/result/2",
+            "buff/enabled-paths.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnDisable",
+          "address": "0x1806c4000"
+        },
+        {
+          "index": 66644,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/6/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnStart",
+          "address": "0x1806c7090"
+        },
+        {
+          "index": 66645,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/7/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnFinish",
+          "address": "0x1806c4a00"
+        },
+        {
+          "index": 66647,
+          "mode": "disasm",
+          "records": [
+            "buff/enabled-paths.json#/result/3",
+            "buff/enabled-paths.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTick",
+          "address": "0x1806c75a0"
+        },
+        {
+          "index": 66771,
+          "mode": "disasm",
+          "records": [
+            "buff/enabled-paths.json#/result/4",
+            "buff/enabled-paths.json#/result/4/method",
+            "mudrock/native-compact.json#/result/methods/1/method"
+          ],
+          "fullname": "Torappu.Battle.Buff._UpdateIsEnabledIfNotFinished",
+          "address": "0x1806cec30"
+        },
+        {
+          "index": 66855,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/5/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.ContainsBuff",
+          "address": "0x1806d79d0"
+        },
+        {
+          "index": 66862,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/4/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.TryGetFirstBuffStackCount",
+          "address": "0x1806f0aa0"
+        },
+        {
+          "index": 66889,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/8/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer._FinishBuff",
+          "address": "0x1806f2a30"
+        },
+        {
+          "index": 67884,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/67884"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_alive",
+          "address": "0x180745360"
+        },
+        {
+          "index": 68087,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/10/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.RemoveBuffs",
+          "address": "0x18073f670"
+        },
+        {
+          "index": 68104,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/3/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.GetBuffStackCount",
+          "address": "0x180737bc0"
+        },
+        {
+          "index": 68193,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/68193"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnDisappearChanged",
+          "address": "0x18073bed0"
+        },
+        {
+          "index": 75457,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/11/method"
+          ],
+          "fullname": "Torappu.Battle.BasicTalent.DoDetach",
+          "address": "0x1809dd020"
+        },
+        {
+          "index": 78073,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/78073"
+          ],
+          "fullname": "Torappu.Battle.Character.get_alive",
+          "address": "0x180ac9ba0"
+        },
+        {
+          "index": 78287,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/78287"
+          ],
+          "fullname": "Torappu.Battle.Character.OnDisappearChanged",
+          "address": "0x180abe1a0"
+        },
+        {
+          "index": 95029,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95029"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.DoAttach",
+          "address": "0x180fc4290"
+        },
+        {
+          "index": 95030,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95030"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.DoDetach",
+          "address": "0x180fc4910"
+        },
+        {
+          "index": 95034,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95034"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.DealTargetTouched",
+          "address": "0x180fc4140"
+        },
+        {
+          "index": 95035,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95035"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.DealTargetLeft",
+          "address": "0x180fc4070"
+        },
+        {
+          "index": 95037,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95037"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility._DoTargetCheckAndEnter",
+          "address": "0x180fc63a0"
+        },
+        {
+          "index": 95038,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95038"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility._DoTargetExit",
+          "address": "0x180fc6600"
+        },
+        {
+          "index": 95039,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95039"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.VerifyTarget",
+          "address": "0x180fc6060"
+        },
+        {
+          "index": 95040,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95040"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.OnTriggerEnter2D",
+          "address": "0x180fc5600"
+        },
+        {
+          "index": 95041,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95041"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.OnTriggerExit2D",
+          "address": "0x180fc5940"
+        },
+        {
+          "index": 95043,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95043"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility.OnTick",
+          "address": "0x180fc5440"
+        },
+        {
+          "index": 95065,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95065"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility/TargetEnterExitHandler.OnTick",
+          "address": "0x180fcc7b0"
+        },
+        {
+          "index": 95066,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95066"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility/TargetEnterExitHandler.OnRealEnter",
+          "address": "0x180fcc520"
+        },
+        {
+          "index": 95067,
+          "mode": "disasm",
+          "records": [
+            "roberta/native.json#/result/methods/95067"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AuraAbility/TargetEnterExitHandler.OnRealExit",
+          "address": "0x180fcc5d0"
+        },
+        {
+          "index": 99495,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/9/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/FinishBuffsById.Execute",
+          "address": "0x1810ff690"
+        },
+        {
+          "index": 102638,
+          "mode": "metadata",
+          "records": [
+            "mudrock/native-compact.json#/result/methods/2/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/FilterByBuffStackCount.Execute",
+          "address": "0x181215d20"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Abilities.AuraAbility",
+          "records": [
+            "roberta/native.json#/result/types/Torappu.Battle.Abilities.AuraAbility"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.AuraAbility/TargetEnterExitHandler",
+          "records": [
+            "roberta/native.json#/result/types/Torappu.Battle.Abilities.AuraAbility~1TargetEnterExitHandler"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.AuraAbility/TargetMeta",
+          "records": [
+            "roberta/native.json#/result/types/Torappu.Battle.Abilities.AuraAbility~1TargetMeta"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Ability",
+          "records": [
+            "roberta/native.json#/result/types/Torappu.Battle.Ability"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Buff",
+          "records": [
+            "buff/fields.json#/result/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_311_mudrok.19df37.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_311_mudrok.19df37.ab",
+          "sha256": "ce39d2d697ea1d335be3a57c08e793cb2c43f00bbc596e238f7f43abfd68cb38",
+          "records": [
+            "mudrock/configuration-compact.json#/provenance/sources/character"
+          ],
+          "bytes": 22139
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "mudrock/configuration-compact.json#/provenance/sources/baseHolder",
+            "roberta/config.json#/provenance/holders/0"
+          ],
+          "bytes": 2255782
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+          "records": [
+            "mudrock/configuration-compact.json#/provenance/sources/hotHolder",
+            "roberta/config.json#/provenance/holders/1"
+          ],
+          "bytes": 2255959
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a",
+          "records": [
+            "roberta/config.json#/provenance/prefab"
+          ],
+          "bytes": 5092044
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "roberta/config.json#/provenance/scriptBundle"
+          ],
+          "bytes": 487229
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
