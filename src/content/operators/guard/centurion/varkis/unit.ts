@@ -3,25 +3,37 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createAttack } from "./action.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2/index.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import * as talent from "./talent.js";
-import * as shield from "./shield.js";
 
 export type Varkis = Operator & ActionCapability<Varkis> & SkillCapability<Varkis>;
 
+function combat(parameters: Parameters) {
+    const { skill } = parameters;
+    const hooks = talent.createHooks(parameters);
+    if (skill.type === "S1") {
+        return { ...createS1(skill), hooks };
+    }
+
+    const selected = createS2(skill);
+
+    return { ...selected, hooks: hooks.merge(selected.hooks) };
+}
+
 export function create(parameters: Parameters): Varkis["definition"] {
     const { attributes } = parameters;
-    const { action: attack, skill } = createAttack(parameters);
+    const selected = combat(parameters);
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "CENTURION" }, parameters),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [attack],
+            definitions: [selected.action],
         },
-        skill: { definition: skill },
-        hooks: talent.createHooks(parameters).merge(shield.createHooks(parameters.skill)),
+        skill: { definition: selected.skill },
+        hooks: selected.hooks,
     };
 }
 

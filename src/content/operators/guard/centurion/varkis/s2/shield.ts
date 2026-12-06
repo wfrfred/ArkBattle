@@ -1,27 +1,30 @@
-import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import * as healing from "../../../../../../core/battle/resource/hp/healing/index.js";
+import { ref, type Ref } from "../../../../../../core/common/ref.js";
 import {
     install,
     get,
     setState,
     type Definition,
     type Effect,
-} from "../../../../../core/effect/index.js";
+} from "../../../../../../core/effect/index.js";
 import {
     barrier,
     setBarrierAmount,
     type BarrierState,
-} from "../../../../../core/effects/protection.js";
-import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
-import { Hooks } from "../../../../../core/hook.js";
-import { hasSkill, type SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
+} from "../../../../../../core/effects/protection.js";
+import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
+import { Hooks } from "../../../../../../core/hook.js";
+import {
+    hasSkill,
+    type SkillCapability,
+} from "../../../../../../core/unit/capability/skill/index.js";
 import {
     hasVitality,
     resolveMaxHp,
     type Vitality,
-} from "../../../../../core/unit/capability/vitality/index.js";
-import * as units from "../../../../../core/unit/index.js";
-import type { Parameters } from "./parameters.js";
+} from "../../../../../../core/unit/capability/vitality/index.js";
+import * as units from "../../../../../../core/unit/index.js";
+import type { Parameters } from "../parameters.js";
 
 type Host = units.Unit & Vitality & SkillCapability;
 
@@ -119,11 +122,7 @@ function shieldController(
     };
 }
 
-export function createHooks(skill: Parameters["skill"]) {
-    if (skill.type !== "S2") {
-        return Hooks.empty();
-    }
-
+export function createHooks(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const shield = shieldController(skill);
 
     return Hooks.empty().set(units.entered, {
