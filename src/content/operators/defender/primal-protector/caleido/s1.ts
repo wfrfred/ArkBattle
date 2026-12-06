@@ -1,0 +1,26 @@
+import { faceTarget } from "../../../../common/actions/attack.js";
+import * as replacement from "../../../../common/actions/replacement.js";
+import { hasNormalMeleeTarget } from "../../../common/targeting.js";
+import { selectTargets } from "../action.js";
+import type { Parameters } from "./parameters.js";
+import type { Caleido } from "./unit.js";
+
+import { createNormal, slot, strike, timing } from "./attack.js";
+
+export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
+    return replacement.create<object, object, Caleido>({
+        ...slot,
+        skill,
+        normal: createNormal(),
+        enhanced: {
+            hasTarget: (battle, unit) => hasNormalMeleeTarget(battle, unit, unit.range.tiles),
+            prepare: (battle, host) => ({
+                state: battle,
+                value: { targets: selectTargets(battle, host.get(battle)!), timing, data: {} },
+            }),
+            onStart: faceTarget,
+            output: (battle, host, self) =>
+                strike(battle, host, self, skill.attackScale, skill.maniaRatio),
+        },
+    });
+}

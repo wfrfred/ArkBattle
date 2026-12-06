@@ -10,7 +10,9 @@ import {
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, setHook, removeHook, update, ref } from "../../../../../core/unit/index.js";
-import { resetAttack } from "../../../../common/actions/attack.js";
+import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
+import { selectTargets } from "../action.js";
+import { createNormal, slot, strike, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Caleido } from "./unit.js";
 
@@ -58,7 +60,7 @@ function convertDamage(skill: Skill): ReceivingHook {
     };
 }
 
-export function createSkill(
+function createSkill(
     skill: Skill,
     attack: Pick<ActionDefinition, "id">,
 ): skills.Definition<object, object, Caleido> {
@@ -99,4 +101,43 @@ export function createSkill(
             onEnd: (battle, host) => resetAttack(update(battle, host, end), host, attack),
         },
     };
+}
+
+const s2BeginTicks = 15;
+
+export function createS2(skill: Skill) {
+    const normal = createNormal();
+    const action = createPrepared<object, { readonly maniaRatio: number }, Caleido>({
+        ...slot,
+        onStart: faceTarget,
+        prepare(battle, host) {
+            const self = host.get(battle)!;
+            const activation = self.skill.activation;
+            const active = activation?.lifecycle === "ACTIVE";
+            if (active && battle.tick < activation.startedAtTick + s2BeginTicks) {
+                return { state: battle, value: null };
+            }
+
+            if (!active) {
+                const prepared = normal.prepare(battle, host);
+
+                return {
+                    state: prepared.state,
+                    value: { ...prepared.value, data: { maniaRatio: 0 } },
+                };
+            }
+
+            return {
+                state: battle,
+                value: {
+                    targets: selectTargets(battle, self),
+                    timing,
+                    data: { maniaRatio: skill.maniaRatio },
+                },
+            };
+        },
+        output: (battle, host, self) => strike(battle, host, self, 1, self.state.data.maniaRatio),
+    });
+
+    return { action, skill: createSkill(skill, action) };
 }

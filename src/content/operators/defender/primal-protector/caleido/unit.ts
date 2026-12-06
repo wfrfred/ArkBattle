@@ -4,7 +4,8 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { blockedElementalDamage } from "../trait.js";
-import { createAttack } from "./action.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { talentHooks } from "./talent.js";
 
@@ -12,7 +13,8 @@ export type Caleido = Operator & ActionCapability<Caleido> & SkillCapability<Cal
 
 export function create(parameters: Parameters): Caleido["definition"] {
     const { attributes, talent, blockedElementalScale } = parameters;
-    const { action, skill } = createAttack(parameters);
+    const { action, skill } =
+        parameters.skill.type === "S1" ? createS1(parameters.skill) : createS2(parameters.skill);
 
     return {
         ...baseUnit(
