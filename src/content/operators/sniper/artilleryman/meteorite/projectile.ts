@@ -98,7 +98,10 @@ function explode(shell: Shell) {
                         multiplier: shell.scale,
                         addition: 0,
                     },
-                    penetration: { fixed: shell.penetration, proportional: 0 },
+                    penetration: {
+                        fixed: owner === undefined ? 0 : shell.penetration,
+                        proportional: 0,
+                    },
                 },
             };
             battle = applyDamage(request, calculateDamage(battle, request, null), null).state;

@@ -144,3 +144,20 @@ test("Meteorite's normal/S1 splash survives the selected enemy dying in flight, 
         }
     }
 });
+
+test("Meteorite's ordinary projectile retains cached ATK but loses module penetration after retreat", () => {
+    const host = setup({ module: moduleY }, 8);
+    const target = enemy(host.state, [4,1], "GROUND", 0, 500);
+    let state = target.state;
+    for (let i = 0; i < 80 && !projectiles.all(state).some(p => p.definition.id === "projectile_meteo"); i++) {
+        state = step(state, []);
+    }
+    assert.ok(projectiles.all(state).some(p => p.definition.id === "projectile_meteo"));
+    const base = host.parameters.attributes.attack * (1 + host.parameters.talent.attack);
+    const inField = hit(state);
+    const withdrawn = hit(remove(state, host.ref, {reason: "RETREAT"}));
+    const amount = result => result.events.find(e => e.type === "DAMAGE").amount;
+    assert.ok(Math.abs(amount(inField) - (base - 400)) < 1e-6);
+    assert.ok(Math.abs(amount(withdrawn) - (base - 500)) < 1e-6);
+    assert.equal(target.ref.get(withdrawn).vitality.health.hp, 10000 - amount(withdrawn));
+});
