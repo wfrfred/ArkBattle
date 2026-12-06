@@ -55,7 +55,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 | --- | --- |
 | `parameters.ts` | 必需。读取原始资料与本次配置，校验并解析具名参数。 |
 | `unit.ts` | 必需。声明具体 Unit，按技能槽显式分派并组合完整 Definition，普通 Card 构造入口亦在此声明。 |
-| `attack.ts` | 普攻（`createNormal`）与该干员实际共享的攻击程序；直接复用分支程序时可省略，不另设 `normal.ts`。 |
+| `attack.ts` | 普攻（`createNormal` 或供组合器使用的未封装普通行为）与该干员实际共享的攻击程序；直接复用分支程序时可省略，不另设 `normal.ts`。 |
 | `talent.ts` | 天赋、天赋的模组升级及编队初始效果。 |
 | `module.ts` | 独立于天赋与攻击的专属模组机制。 |
 | `skill.ts` | 各技能均简单时同文件组织，分别显式导出 `createS1`、`createS2`、`createS3`。 |
