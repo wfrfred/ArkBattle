@@ -5,8 +5,9 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as trait from "../trait.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import * as skill from "./skill.js";
-import { createNormal, createS2Actions } from "./action.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
+import { createNormal } from "./attack.js";
 import * as talent from "./talent.js";
 
 export type Branch = Operator & ActionCapability<Branch> & SkillCapability<Branch>;
@@ -29,11 +30,11 @@ export function create(parameters: Parameters): Branch["definition"] {
         return {
             ...base,
             action: { ...actionBase, definitions: [normal] },
-            skill: { definition: skill.createS1(parameters.skill) },
+            skill: { definition: createS1(parameters.skill) },
         } satisfies Branch["definition"];
     }
 
-    const special = createS2Actions(normal, parameters.skill);
+    const special = createS2(parameters.skill, normal);
     const { opening, group } = special;
 
     return {
@@ -43,7 +44,7 @@ export function create(parameters: Parameters): Branch["definition"] {
             definitions: [normal, opening, group],
             select: special.select,
         },
-        skill: { definition: skill.createS2(parameters.skill, normal, special) },
+        skill: { definition: special.skill },
     } satisfies Branch["definition"];
 }
 

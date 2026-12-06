@@ -6,16 +6,15 @@ import { ATTACK_BEHAVIOR, tremble } from "../../../../../core/effects/abnormal/i
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { blockable, blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { ref, type Unit } from "../../../../../core/unit/index.js";
+import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { ENEMY_COMBAT } from "../../../../enemies/combat.js";
 import {
     create as attack,
     createTargetlessPrepared,
     faceTarget,
+    resetAttack,
 } from "../../../../common/actions/attack.js";
-import * as timing from "../../../../common/actions/timing.js";
 import { normalAttack } from "../../../../common/output.js";
-import { createMeleeAttack } from "../../../common/melee-attack.js";
 import {
     groundDefaultRangeCandidates,
     selectNormalMeleeTargets,
@@ -23,24 +22,18 @@ import {
 import type { Operator } from "../../../common/unit.js";
 import type { Parameters } from "./parameters.js";
 
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
+import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
+import * as offense from "../../../../../core/unit/capability/offense/index.js";
+
+import type { Branch } from "./unit.js";
+
+import { attackTiming, type createNormal } from "./attack.js";
+
 type S2 = Extract<Parameters["skill"], { type: "S2" }>;
 
 type Host = Operator & skills.SkillCapability & actions.ActionCapability;
-
-const attackTiming = (durationTicks: number, releaseTicks: number): timing.AttackSpeedTiming => ({
-    type: "ATTACK_SPEED",
-    beginTicks: 0,
-    durationTicks,
-    triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],
-    minScale: 0.1,
-    maxScale: 1,
-});
-
-export function createNormal() {
-    return createMeleeAttack(attackTiming(46, 22), (battle, unit) =>
-        selectNormalMeleeTargets(battle, unit, unit.range.tiles, 1),
-    );
-}
 
 interface OpeningState {
     readonly consumed: skills.ActivationRef | null;
@@ -87,10 +80,7 @@ function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, t
     });
 }
 
-export function createS2Actions(
-    normal: ReturnType<typeof createNormal>,
-    { range, trembleTicks }: S2,
-) {
+function createS2Actions(normal: ReturnType<typeof createNormal>, { range, trembleTicks }: S2) {
     const group = attack<Host>({
         id: "branch/s2-group",
         tags: [ATTACK_BEHAVIOR],
@@ -208,4 +198,42 @@ export function createS2Actions(
             };
         },
     };
+}
+export function createS2(skill: S2, normal: ReturnType<typeof createNormal>) {
+    const { id, sp, cost, durationTicks, defense, attack } = skill;
+    const actions = createS2Actions(normal, skill);
+    const { opening } = actions;
+    const bonus = compose(
+        vitality.setContribution("defense", {
+            id,
+            group: null,
+            value: [modifier({ multiplier: defense })],
+        }),
+        offense.setAttackContribution({
+            id,
+            group: null,
+            value: [modifier({ multiplier: attack })],
+        }),
+    );
+    const clear = compose(
+        vitality.removeContribution("defense", id),
+        offense.removeAttackContribution(id),
+    );
+
+    const definition = {
+        id,
+        sp,
+        initialize: (battle) => ({ state: battle, value: {} }),
+        activation: {
+            trigger: "MANUAL",
+            requirement: cost,
+            cost,
+            ignoreRestrictions: [],
+            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
+            onStart: (battle, host) => resetAttack(update(battle, host, bonus), host, opening),
+            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normal),
+        },
+    } satisfies Definition<object, object, Branch>;
+
+    return { ...actions, skill: definition };
 }
