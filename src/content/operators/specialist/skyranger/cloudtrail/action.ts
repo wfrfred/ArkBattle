@@ -2,41 +2,14 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
-import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
-import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../../common/targeting.js";
+import { hatred } from "../../../../common/targeting.js";
+import { candidates, single } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
 import { normalBolt, multiBolt } from "./projectile.js";
 import type { Cloudtrail } from "./unit.js";
-
-function candidates(battle: BattleState, self: Cloudtrail) {
-    const inRange = rangeDamageCandidates(battle, self, {
-        origin: self.position,
-        range:
-            self.occupancy.direction === null
-                ? []
-                : fromTiles(self.range.tiles, self.occupancy.direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-    const blocked = blockedMeleeCandidates(battle, self)
-        .filter(hasLayer)
-        .filter((target) => target.targetable.category === "DEFAULT")
-        .toArray();
-    const blockedRefs = new Set<Ref<Unit>>(blocked.map(ref));
-
-    return { inRange, blocked, blockedRefs };
-}
-
-function single(battle: BattleState, self: Cloudtrail) {
-    const { inRange, blocked } = candidates(battle, self);
-
-    return blocked.length > 0 ? [ref(blocked[0]!)] : topK(inRange, 1, hatred(battle)).map(ref);
-}
 
 function multi(battle: BattleState, self: Cloudtrail, groundLimit: number, totalLimit: number) {
     const { inRange, blocked, blockedRefs } = candidates(battle, self);

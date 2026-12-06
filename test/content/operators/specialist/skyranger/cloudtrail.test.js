@@ -5,6 +5,8 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/unit.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { acquire, release } from "../../../../../dist/core/battle/blocking/index.js";
+import { candidates, single } from "../../../../../dist/content/operators/specialist/skyranger/targeting.js";
 import { forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { liftoff } from "../../../../../dist/core/effects/liftoff.js";
 import { sluggish, stun } from "../../../../../dist/core/effects/abnormal/index.js";
@@ -205,4 +207,19 @@ test("S2 may start again during landing without a stale transition completing th
     assert.ok(hasEffect(state, host.ref, liftoff));
     state = until(state, current => host.ref.get(current).skill.state.phase === "FLIGHT");
     assert.ok(hasEffect(state, host.ref, liftoff));
+});
+
+test("Skyranger single targeting accepts air and prioritizes a blocked unit outside its range", () => {
+    const host = cloud();
+    const outside = enemy(host.state, [1.3, 1], "GROUND", -2);
+    const aircraft = enemy(outside.state, [3, 1], "AIR", 2);
+    let state = aircraft.state;
+    assert.deepEqual(single(state, host.ref.get(state)), [aircraft.ref]);
+    state = acquire(state, host.ref, outside.ref);
+    const selected = candidates(state, host.ref.get(state));
+    assert.deepEqual(selected.blocked.map(target => target.ref), [outside.ref]);
+    assert.ok(!selected.inRange.some(target => target.ref === outside.ref));
+    assert.deepEqual(single(state, host.ref.get(state)), [outside.ref]);
+    state = release(state, host.ref.get(state).blocker.relations);
+    assert.deepEqual(single(state, host.ref.get(state)), [aircraft.ref]);
 });
