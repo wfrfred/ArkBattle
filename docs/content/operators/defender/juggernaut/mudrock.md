@@ -7,7 +7,7 @@
 
 ## 关键机制与依据
 
-- **护盾是持续层数与计时状态。** 入场安装单一 Shield Effect，保留初始层数、充能周期及上限；耗尽不卸载；HP decrease.receiving Hook 随 Effect 安装和结束登记及撤销，仅 ACTIVE 时处理，停用后再启用不改变同优先级顺序。成功抵挡后才扣层、自疗（取当时有效 MaxHP）及授予 X 模组额外 SP。`mudrok_t_1` 的 BlockDamage 成功才执行后继，[案例 38](../../../../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)确认取消权限先于消耗。禁用 BLOCKED 或先前已经取消的伤害不耗盾；护盾可抵挡 FIXED 数值及环境伤害，但不响应 LOSS、Adjustment 或零量。
+- **护盾是持续层数与计时状态。** 入场安装单一 Shield Effect，保留盾层与充能余量。未满层每 Tick 充能，满层暂停，首次破盾开启完整周期，未满层再破盾不重置余量；耗尽不卸载，Effect 停用期间暂停计时，恢复生效后续接余量。[原生盾层与充能证据](../../../../research/evidence/effect-recharge-and-contact-20261206/README.md#泥岩)。HP decrease.receiving Hook 随 Effect 安装和结束登记及撤销，仅 ACTIVE 时处理，停用后再启用不改变同优先级顺序。成功抵挡后才扣层、自疗（取当时有效 MaxHP）及授予 X 模组额外 SP。`mudrok_t_1` 的 BlockDamage 成功才执行后继，[案例 38](../../../../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)确认取消权限先于消耗。禁用 BLOCKED 或先前已经取消的伤害不耗盾；护盾可抵挡 FIXED 数值及环境伤害，但不响应 LOSS、Adjustment 或零量。
 - **减伤与盾抵挡独立。** 来源 `sarkaz` FilterTag 的天赋减伤与 X 模组对自身实际阻挡来源的减伤均为独立的宿主接收 Hook，盾停用或移除也照常生效；两项仅修改未取消的 NORMAL 数值，FIXED 保持不变。X 模组的阻挡来源减伤由不屈者共用接收 Hook 实现。[接收阶段配置](../../../../research/evidence/reception-stages-20261115/content/programs.json)中的基础及 X 模组盾模板、`filtertag[reduce_damage]` 和 `mudrok_e_002_tr` 均为事件 10、优先级 0；项目同优先级按登记顺序，宿主减伤 Hook 先登记，盾后登记，不赋予盾相对其他接收效果的额外优先权。萨卡兹标签依据见[案例 36](../../../../research/cases/36-unit-classification-and-combat-tags.md#22-泥岩来源敌人的萨卡兹标签)。
 - **S2 必须有合格目标才能消耗 SP。** 发动显式取消普攻（包括未释放或已释放但未结束的执行），清理行动冷却，用独立 Action 输出；结束时终止绑定的 Activation，不以表中 `duration=0` 的定时器立即结束。
 - **范围反击而非普通溅射。** `RollAttack` 的实际组件为 NORMAL／MELEE（[案例 38](../../../../research/cases/38-damage-classification-and-permissions.md)）。项目按 S2 范围绑定全部合格对地 DEFAULT 目标，不请求转向；输出先采样一次攻击力并自疗，再按绑定名单逐个计算物理伤害及眩晕。`RollAttack` 的零前摇子程序与根的自疗先后依据见[案例 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md#64-普通攻击与泥岩-s2-的实际绑定和等待)。
@@ -19,7 +19,7 @@
 
 ## 取舍与未核实项
 
-- 护盾满层持续推进充能、当前受击回复时点不因后续成功盾抵挡回滚；S2 对实际结算目标独立抽样眩晕，均为[已确认项目政策](../../../../architecture/tactical-semantics.md#已确认的项目政策)。
+- 当前受击回复时点不因后续成功盾抵挡回滚；S2 对实际结算目标独立抽样眩晕，均为[已确认项目政策](../../../../architecture/tactical-semantics.md#已确认的项目政策)。
 - S2 当前为零前摇/恢复的独立行动，FIXED(0) 周期，不复现原生根动画与子协程的全部时间链；原生静态证据支持先自疗后伤害，零等待恢复的具体逻辑帧尚无实机验证（[案例 07](../../../../research/cases/07-action-timing-and-animation.md)、[案例 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md)）。
 - UID 升序是原生创建时间排序的近似；绑定后只复验身份、ACTIVE 和正生命，不重新筛选层级、范围、隐匿或补选目标。见[Targeting](../../../../architecture/targeting.md)。
 - S3 阶段边界按 Skill 的 30 Hz Tick 处理，闭锁进入时中断普攻，醒来及技能结束时重置新攻击形态，醒来晕眩先于该 Tick 的行动。范围光环于生效及 Effect 推进时核对范围成员；不追查官方协程与动画边界的 ±1～2 帧差异。未将静态配置推断冒充实机时序观测。

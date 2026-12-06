@@ -25,8 +25,7 @@ import { healSelf } from "./healing.js";
 
 export interface ShieldState {
     readonly layers: number;
-    readonly timer: number;
-    readonly lastTick: number;
+    readonly remainingTicks: number;
 }
 
 export interface ShieldParameters {
@@ -57,7 +56,7 @@ function shieldEffect({
     const definition: EffectDefinition<ShieldState, Unit & Vitality> = {
         id: SHIELD,
         group: null,
-        initialize: (state) => ({ layers: initialLayers, timer: interval, lastTick: state.tick }),
+        initialize: () => ({ layers: initialLayers, remainingTicks: interval }),
         onInstall: (state, self) => {
             const ref = effectRef(self);
 
@@ -112,20 +111,18 @@ function shieldEffect({
                 unitHooks.removeHook(receiving, `${SHIELD}/${self.id}`),
             ),
         onTick(state, self) {
-            const elapsed = state.tick - self.state.lastTick;
-            if (elapsed <= 0) {
+            const { layers, remainingTicks } = self.state;
+            if (layers === capacity) {
                 return state;
             }
 
-            const remaining = self.state.timer - elapsed;
-            const pulses = remaining <= 0 ? Math.floor(-remaining / interval) + 1 : 0;
-
-            return setState(state, effectRef(self), {
-                ...self.state,
-                layers: Math.min(capacity, self.state.layers + pulses),
-                timer: remaining + pulses * interval,
-                lastTick: state.tick,
-            });
+            return setState(
+                state,
+                effectRef(self),
+                remainingTicks <= 1
+                    ? { layers: layers + 1, remainingTicks: interval }
+                    : { layers, remainingTicks: remainingTicks - 1 },
+            );
         },
     };
 

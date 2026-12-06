@@ -17,7 +17,7 @@
 - 初始盾由 init 建立。recharge 自身持有周期，按有效盾层组合决定是否补入下一层；普通沉默、晕眩、冻结、浮空与束缚的 disable flags 均为 false。盾层不是 recharge 实例本身。
 - 在二／三层上限的普通模板中，最后一层 `shield_a` 的开始事件结束 recharge，结束事件重新建立 recharge；满层期间并无保留旧充能相位的普通路径。新 recharge 等待首个 interval（表中 9 秒；[真实常量](mudrock/interval-literals.json)）。[原生选段](mudrock/native-compact.json)的 Reset #66613、OnStart #66644、OnFinish #66645、FinishBuffsById #99495 对应这些程序。
 - ContainsBuff #66855 与 TryGetFirstBuffStackCount #66862 均筛选 enabled。因此单独停用盾层不能等价为停用充能 Buff；有效层数判定会忽略未启用的盾。
-- [PRTS 泥岩](https://prts.wiki/w/泥岩#天赋)及[伤判效果](https://prts.wiki/w/伤判效果)对周期补盾与稳定的伤判取得顺序有玩法描述，但不直接确定满层期间充能相位。[项目已确认政策](../../../architecture/tactical-semantics.md#已确认的项目政策)是护盾满层仍推进充能，和本轮普通静态模板结果不同；本次不改项目政策。
+- [PRTS 泥岩](https://prts.wiki/w/泥岩#天赋)及[伤判效果](https://prts.wiki/w/伤判效果)对周期补盾与稳定的伤判取得顺序有玩法描述，但不直接确定满层期间充能相位。调查时项目采用满层仍推进充能的政策，与本轮静态模板结果不同；随后经确认撤销该取舍，采用满层破盾后重新计时，见[内容备忘](../../../content/operators/defender/juggernaut/mudrock.md)。
 
 ## 造型仪
 

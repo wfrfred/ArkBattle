@@ -69,8 +69,7 @@ function readShield(battle, host) {
     if (effect?.lifecycle !== "ACTIVE") {
         return undefined;
     }
-    const { layers, timer } = effect.state;
-    return { layers, timer };
+    return effect.state;
 }
 function wound(battle) {
     battle = hit(battle, null, 1).state;
@@ -110,16 +109,46 @@ test("Mudrock's shield cancels environmental damage, self-heals and retains elig
     assert.equal(hit(result.state).value.application.hpLoss, 100);
 });
 
-test("Mudrock's shield keeps recharging while capped", () => {
-    const fixture = setup();
-    let battle = hit(fixture.battle).state;
-    battle = advanceEffectsUntil(battle, 1000);
-    assert.equal(readShield(battle, ref(getUnit(battle, 0))).layers, 3);
-    for (let layer = 0; layer < 3; layer++) battle = hit(battle).state;
-    const beforeRecovery = hit(advanceEffectsUntil(battle, 1079));
+test("Mudrock's shield starts a full recharge interval when broken from cap", () => {
+    let battle = advanceEffectsUntil(setup().battle, 1000);
+    for (let layer = 0; layer < 3; layer++) {
+        const shielded = hit(battle);
+        assert.equal(shielded.value.received.reason, "BLOCKED");
+        battle = shielded.state;
+    }
+    const exhausted = hit(battle);
+    assert.equal(exhausted.value.application.hpLoss, 100);
+    const beforeRecovery = hit(advanceEffectsUntil(exhausted.state, 1269));
     assert.equal(beforeRecovery.value.application.hpLoss, 100);
-    const recovered = hit(advanceEffectsUntil(beforeRecovery.state, 1080));
+    const recovered = hit(advanceEffectsUntil(beforeRecovery.state, 1270));
     assert.equal(recovered.value.received.reason, "BLOCKED");
+    assert.equal(hit(recovered.state).value.application.hpLoss, 100);
+});
+
+test("Mudrock's shield retains recharge progress when layers below cap are consumed", () => {
+    const battle = advanceEffectsUntil(setup().battle, 350);
+    const first = hit(battle);
+    assert.equal(first.value.received.reason, "BLOCKED");
+    const second = hit(advanceEffectsUntil(first.state, 400));
+    assert.equal(second.value.received.reason, "BLOCKED");
+    const beforeRecovery = hit(advanceEffectsUntil(second.state, 539));
+    assert.equal(beforeRecovery.value.application.hpLoss, 100);
+    const recovered = hit(advanceEffectsUntil(beforeRecovery.state, 540));
+    assert.equal(recovered.value.received.reason, "BLOCKED");
+});
+
+test("Mudrock's shield pauses recharge while disabled and resumes its remaining interval", () => {
+    const fixture = setup();
+    const shield = forHost(fixture.battle, ref(fixture.unit)).find(isMudrockShield);
+    let battle = advanceEffectsUntil(hit(fixture.battle).state, 100);
+    battle = setEnabled(battle, shield.ref, false);
+    battle = advanceEffectsUntil(battle, 600);
+    battle = setEnabled(battle, shield.ref, true);
+    const beforeRecovery = hit(advanceEffectsUntil(battle, 769));
+    assert.equal(beforeRecovery.value.application.hpLoss, 100);
+    const recovered = hit(advanceEffectsUntil(beforeRecovery.state, 770));
+    assert.equal(recovered.value.received.reason, "BLOCKED");
+    assert.equal(hit(recovered.state).value.application.hpLoss, 100);
 });
 
 test("module X uses current max HP for shield healing and distinguishes blocked Sarkaz sources", () => {
