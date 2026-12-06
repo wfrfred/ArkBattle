@@ -5,7 +5,9 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { create as attack } from "./action.js";
 import { create as createSkill } from "./skill.js";
-import { createHooks } from "./talent.js";
+import { attackHealing } from "../trait.js";
+import { lowHpShelter } from "../module.js";
+import { berserkHooks, coldBloodHooks } from "./talent.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
 export type Utage = Operator & ActionCapability<Utage> & SkillCapability<Utage>;
@@ -16,7 +18,10 @@ export function create(parameters: Parameters) {
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "SOLOBLADE" }, parameters),
-        hooks: createHooks(parameters),
+        hooks: attackHealing(parameters.heal)
+            .merge(berserkHooks(parameters.berserk))
+            .merge(lowHpShelter(parameters.shelter))
+            .merge(coldBloodHooks(parameters.coldBlood)),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [normal],
