@@ -4,6 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { normal } from "../action.js";
+import { recoverySpeed } from "../module.js";
 import * as action from "./action.js";
 import * as skill from "./skill.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -68,7 +69,9 @@ export function create(parameters: Parameters): Podenco["definition"] {
             parameters,
         ),
         ...combat(parameters),
-        hooks: hooks(parameters),
+        hooks: hooks(parameters).merge(
+            recoverySpeed(parameters.recoverySpeed, parameters.recoveryRange),
+        ),
     };
 }
 

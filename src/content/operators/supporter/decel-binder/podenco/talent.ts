@@ -1,16 +1,8 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
-import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import {
-    install,
-    remove,
-    setState,
-    type Definition,
-    forHost,
-} from "../../../../../core/effect/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { install, remove, type Definition, forHost } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
@@ -18,19 +10,16 @@ import {
     matchesProfession,
 } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
-import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import {
     hasOffense,
     setAttackContribution,
     removeAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
-import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
 import {
     allowsRestrictions,
     hasTargetable,
 } from "../../../../../core/unit/capability/targetable/capability.js";
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
@@ -179,113 +168,12 @@ function gardener(talent: NonNullable<Parameters["gardener"]>): Definition<objec
     };
 }
 
-const recoveryId = "podenco/module-recovery";
-
-interface Recovery {
-    readonly present: boolean;
-}
-
-function recovery(
-    parameters: Parameters,
-): Definition<Recovery, units.Unit & skills.SkillCapability> {
-    return {
-        id: recoveryId,
-        group: null,
-        initialize: () => ({ present: false }),
-        onTick(battle, self) {
-            const owner = self.ref.host.get(battle);
-            if (
-                owner?.lifecycle !== "ACTIVE" ||
-                !hasOccupancy(owner) ||
-                owner.occupancy.direction === null
-            ) {
-                return battle;
-            }
-
-            const inRange = targeting.inRange(
-                owner.position,
-                fromTiles(parameters.recoveryRange, owner.occupancy.direction),
-            );
-            const present = units
-                .all(battle)
-                .some(
-                    (target) =>
-                        target.lifecycle === "ACTIVE" &&
-                        isPresent(target) &&
-                        hasClassification(target) &&
-                        target.definition.classification.side === "ENEMY" &&
-                        hasLayer(target) &&
-                        hasTargetable(target) &&
-                        target.targetable.category === "DEFAULT" &&
-                        hasVitality(target) &&
-                        isAlive(target) &&
-                        inRange(target),
-                );
-            if (present === self.state.present) {
-                return battle;
-            }
-
-            battle = setState(battle, ref(self), { present });
-
-            return units.update(
-                battle,
-                self.ref.host,
-                present
-                    ? skills.setSpContribution("recoverySpeed", {
-                          id: recoveryId,
-                          group: null,
-                          value: [modifier({ addition: parameters.recoverySpeed })],
-                      })
-                    : skills.removeSpContribution("recoverySpeed", recoveryId),
-            );
-        },
-        onDisable(battle, self) {
-            battle = setState(battle, ref(self), { present: false });
-
-            return units.update(
-                battle,
-                self.ref.host,
-                skills.removeSpContribution("recoverySpeed", recoveryId),
-            );
-        },
-    };
-}
-
-export function hooks(parameters: Parameters) {
-    const programs: ((battle: BattleState, source: Ref<units.Unit>) => BattleState)[] = [];
-    if (parameters.gardener !== null) {
-        const aura = gardener(parameters.gardener);
-        programs.push(
-            (battle, source) =>
-                install(battle, source, aura, {
-                    source,
-                    scopes: [],
-                    enabled: true,
-                    resistable: false,
-                    expiration: { type: "INFINITE" },
-                }).state,
-        );
-    }
-    if (parameters.recoverySpeed !== 0) {
-        const module = recovery(parameters);
-        programs.push((battle, source) => {
-            const current = source.get(battle);
-
-            return current !== undefined && skills.hasSkill(current)
-                ? install(battle, ref(current), module, {
-                      source,
-                      scopes: [],
-                      enabled: true,
-                      resistable: false,
-                      expiration: { type: "INFINITE" },
-                  }).state
-                : battle;
-        });
-    }
-
-    if (programs.length === 0) {
+export function hooks({ gardener: talent }: Parameters) {
+    if (talent === null) {
         return Hooks.empty();
     }
+
+    const aura = gardener(talent);
 
     return Hooks.empty().set(units.entered, {
         id: "podenco/talents",
@@ -293,15 +181,19 @@ export function hooks(parameters: Parameters) {
         invoke(battle, self) {
             const source = ref(self);
 
-            for (const program of programs) {
-                if (source.get(battle)?.lifecycle !== "ACTIVE") {
-                    break;
-                }
-
-                battle = program(battle, source);
-            }
-
-            return { state: battle, value: undefined };
+            return {
+                state:
+                    source.get(battle)?.lifecycle === "ACTIVE"
+                        ? install(battle, source, aura, {
+                              source,
+                              scopes: [],
+                              enabled: true,
+                              resistable: false,
+                              expiration: { type: "INFINITE" },
+                          }).state
+                        : battle,
+                value: undefined,
+            };
         },
     });
 }

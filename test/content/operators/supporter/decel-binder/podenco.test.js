@@ -100,7 +100,7 @@ test("Gardener applies existing and new supporters, not other professions; modul
     state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
     assert.equal(host.ref.get(state).skill.sp.recovery.periodTicks, 25);
-    const module = effectRef(forHost(state, host.ref).find(effect => effect.definition.id === "podenco/module-recovery"));
+    const module = effectRef(forHost(state, host.ref).find(effect => effect.definition.id === "decel-binder/module-recovery"));
     state = setEnabled(state, module, false);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
     state = step(state, []);
