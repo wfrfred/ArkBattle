@@ -5,7 +5,7 @@ import { normalAttack } from "../action.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1, createS2 } from "./skill.js";
 import { talent } from "./talent.js";
 
 export type Matterhorn = Operator & ActionCapability<Matterhorn> & SkillCapability<Matterhorn>;
@@ -23,7 +23,12 @@ export function create(parameters: Parameters) {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [normal],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: {
+            definition:
+                parameters.skill.type === "S1"
+                    ? createS1(parameters.skill)
+                    : createS2(parameters.skill),
+        },
         hooks: talent(resistanceBonus),
     } satisfies Matterhorn["definition"];
 }
