@@ -12,6 +12,8 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import { cancel, resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { add, remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
+import { applyDamage, beforeReceive, calculateDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { chance } from "../../../../../dist/core/common/rng.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 
@@ -125,4 +127,30 @@ test("Jackie dodges a physical blow after talent and module miss, gains speed, a
     assert.ok(Math.abs(resolveAttackPeriod(host.get(state)) - 0.78 * 30) < 1e-6);
     for (let tick = 540; tick < 570; tick++) state = advanceActions({...state, tick});
     assert.equal(state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id).at(-1).amount, atk);
+});
+
+test("FGT-X rolls independently after talent even when an earlier receiver zeroes damage", () => {
+    const {state: initial, host, enemy} = setup(0, 1);
+    const first = chance(initial.execution.rngState, 0.4);
+    const second = chance(first.state, 0.15);
+    assert.equal(first.value, false);
+    assert.equal(second.value, true);
+    const state = update(initial, host, setHook(beforeReceive, {
+        id: "zero", priority: 0,
+        invoke: (battle, _context, pending) => ({state: battle, value: {...pending, amount: 0}}),
+    }));
+    const incoming = {
+        source: enemy, killer: enemy, target: host, applyWay: "MELEE", attackType: "NORMAL",
+        nature: "DAMAGE", hitRecovery: true, parameters: parameters(600, "PHYSICAL"),
+    };
+    const calculated = calculateDamage(state, incoming, null);
+    const dodged = applyDamage(incoming, calculated, null);
+    assert.equal(dodged.value.received.reason, "MISS");
+    assert.equal(dodged.state.execution.rngState, second.state);
+    assert.equal(resolveSpeed(host.get(dodged.state)), 112);
+
+    const forbidden = applyDamage(incoming, calculated, {exclude: [], forbidden: new Set(["MISS"])});
+    assert.equal(forbidden.value.type, "APPLIED");
+    assert.equal(forbidden.state.execution.rngState, second.state);
+    assert.equal(resolveSpeed(host.get(forbidden.state)), 100);
 });
