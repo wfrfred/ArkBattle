@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { install } from "../../../../../core/effect/index.js";
+import { duration, install } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
@@ -57,7 +57,7 @@ function impact(
             scopes: [],
             enabled: true,
             resistable: false,
-            expiration: { type: "DEADLINE", tick: battle.tick + hit.slowTicks },
+            expiration: duration(hit.slowTicks),
         }).state;
     }
 

@@ -262,7 +262,13 @@ test("Ordinary attack applies the trait's finite sluggish and does not apply sil
     let state = until(target.state, current => hp(current, target.ref) < 20000);
     assert.ok(hasEffect(state, target.ref, sluggish));
     assert.ok(!hasEffect(state, target.ref, silence));
+    const applied = forHost(state, target.ref).find(effect => effect.definition === sluggish);
+    assert.equal(applied.expiration.type, "DURATION");
+    assert.equal(applied.expiration.duration, host.parameters.slowTicks);
+    assert.equal(applied.resistable, false);
+    const impactTick = state.tick;
     state = until(state, current => !hasEffect(current, target.ref, sluggish));
+    assert.equal(state.tick, impactTick + host.parameters.slowTicks);
     assert.ok(!hasEffect(state, target.ref, sluggish));
 });
 

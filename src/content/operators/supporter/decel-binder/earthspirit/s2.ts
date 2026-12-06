@@ -1,4 +1,3 @@
-import { duration } from "../../../../../core/effect/index.js";
 import type { State } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -52,7 +51,7 @@ export function createS2(s: Extract<Parameters["skill"], { type: "S2" }>, slowTi
                 break;
             }
             if (target.get(battle)?.lifecycle === "ACTIVE") {
-                battle = slow(battle, host, target, duration(slowTicks));
+                battle = slow(battle, host, target, slowTicks);
             }
         }
 

@@ -1,4 +1,3 @@
-import { duration } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
@@ -23,7 +22,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
             minScale: 0.1,
             maxScale: 1,
         },
-        () => duration(p.slowTicks),
+        p.slowTicks,
     );
 
     return {

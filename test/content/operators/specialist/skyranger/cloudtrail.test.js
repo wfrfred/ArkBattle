@@ -160,10 +160,20 @@ test("S2 attacks at most two ground targets and three total and slows only airbo
     assert.equal(changed(ground).length, 2);
     assert.equal(changed(airborne).length, 1);
     assert.ok(!ground.some(ref => hasEffect(state, ref, sluggish)));
-    assert.ok(hasEffect(state, changed(airborne)[0], sluggish));
+    const slowed = changed(airborne)[0];
+    assert.ok(hasEffect(state, slowed, sluggish));
+    const applied = forHost(state, slowed).find(effect => effect.definition === sluggish);
+    assert.equal(applied.expiration.type, "DURATION");
+    assert.equal(applied.expiration.duration, host.parameters.skill.sluggishTicks);
+    assert.equal(applied.resistable, false);
     for (const ref of [...changed(ground), ...changed(airborne)]) {
         assert.ok(Math.abs((20000 - ref.get(state).vitality.health.hp) - baseline * 1.9 * 1.12) < 1e-5);
     }
+    state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
+    state = advance(state, host.parameters.skill.sluggishTicks - 1);
+    assert.ok(hasEffect(state, slowed, sluggish));
+    state = advance(state, 1);
+    assert.ok(!hasEffect(state, slowed, sluggish));
 });
 
 test("Interruption of an active takeoff/landing invokes its mode completion without finishing the skill early", () => {

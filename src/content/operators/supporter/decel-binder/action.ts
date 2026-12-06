@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
-import { install } from "../../../../core/effect/index.js";
-import type { Expiration } from "../../../../core/effect/expiration.js";
+import { duration, install } from "../../../../core/effect/index.js";
 import { ATTACK_BEHAVIOR, sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
@@ -16,22 +15,18 @@ export function slow(
     battle: BattleState,
     source: Ref<Unit> | null,
     target: Ref<Unit>,
-    expiration: Expiration,
+    durationTicks: number,
 ) {
     return install(battle, target, sluggish, {
         source,
         scopes: [],
         resistable: false,
-        expiration,
+        expiration: duration(durationTicks),
         enabled: true,
     }).state;
 }
 
-export function normal(
-    id: string,
-    timing: AttackSpeedTiming,
-    expiration: (battle: BattleState) => Expiration,
-) {
+export function normal(id: string, timing: AttackSpeedTiming, durationTicks: number) {
     const launch = createBolt<Operator, { attack: number }>(
         id,
         10,
@@ -40,7 +35,7 @@ export function normal(
                 battle,
                 host.get(battle) === undefined ? null : host,
                 target,
-                expiration(battle),
+                durationTicks,
             );
 
             return projectileAttack(battle, {

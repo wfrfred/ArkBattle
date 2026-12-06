@@ -23,7 +23,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
             minScale: 0.1,
             maxScale: 1,
         },
-        (battle) => ({ type: "DEADLINE", tick: battle.tick + parameters.slowTicks }),
+        parameters.slowTicks,
     );
     const period = actionAttributes(
         parameters.attributes.attackSpeed,
