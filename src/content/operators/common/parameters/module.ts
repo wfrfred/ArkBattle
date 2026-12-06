@@ -6,7 +6,8 @@ import { parseBlackboard } from "../../../../data/blackboard.js";
 import { denseArray, record, type JsonObject } from "../../../../data/json.js";
 import type { Tables } from "../../../../data/tables.js";
 import { unlock, unlocked, type Configuration } from "./configuration.js";
-import type { Attributes, TrustFrame } from "./growth.js";
+import type { Attributes } from "./attributes.js";
+import type { TrustFrame } from "./trust.js";
 
 export interface ModuleStage {
     readonly level: number;
@@ -70,7 +71,7 @@ export function selectModule(
     }
 
     const stage = record(selected, "module phase");
-    const attributes: Partial<Attributes> = {};
+    const attributes: { -readonly [K in keyof Attributes]?: Attributes[K] } = {};
 
     for (const entry of parseBlackboard(stage.attributeBlackboard, "module attributes", {
         allowEmptyKeys: false,

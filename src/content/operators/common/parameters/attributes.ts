@@ -4,45 +4,29 @@ import {
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
 import { roundToEven } from "../../../../core/common/math.js";
-import type { TilePosition } from "../../../../core/geometry/coordinate.js";
-import { parseRange } from "../../../../data/range.js";
 import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
-import type { Configuration } from "./configuration.js";
+import { selectPhase, type Configuration } from "./configuration.js";
+import type { TrustFrame } from "./trust.js";
 
 export interface Attributes {
-    maxHp: number;
-    attack: number;
-    defense: number;
-    resistance: number;
-    recoverySpeed: number;
-    attackSpeed: number;
-    taunt: number;
-    baseAttackTime: number;
-    blockCapacity: number;
-    cost: number;
-    redeployTime: number;
+    readonly maxHp: number;
+    readonly attack: number;
+    readonly defense: number;
+    readonly resistance: number;
+    readonly recoverySpeed: number;
+    readonly attackSpeed: number;
+    readonly taunt: number;
+    readonly baseAttackTime: number;
+    readonly blockCapacity: number;
+    readonly cost: number;
+    readonly redeployTime: number;
 }
+
+type MutableAttributes = { -readonly [K in keyof Attributes]: Attributes[K] };
 
 interface Frame {
     readonly level: number;
-    readonly attributes: Readonly<Attributes>;
-}
-
-interface Phase {
-    readonly frames: readonly Frame[];
-    readonly range: readonly TilePosition[];
-}
-
-export interface Growth {
-    readonly phase: Phase;
-    readonly favorKeyFrames: readonly Frame[] | null;
-    readonly potential: readonly Readonly<Partial<Attributes>>[];
-}
-
-export interface TrustFrame {
-    readonly percent: number;
-    readonly battlePhase: number;
-    readonly favorPoint: number;
+    readonly attributes: Attributes;
 }
 
 const integerAttributes: ReadonlySet<keyof Attributes> = new Set([
@@ -118,7 +102,7 @@ function readPotential(value: unknown): Partial<Attributes> {
         throw new TypeError("unsupported operator potential type");
     }
 
-    const attributes: Partial<Attributes> = {};
+    const attributes: Partial<MutableAttributes> = {};
     const buff = record(potential.buff, "potential buff");
     const data = record(buff.attributes, "potential buff attributes");
 
@@ -144,66 +128,7 @@ function readPotential(value: unknown): Partial<Attributes> {
     return attributes;
 }
 
-export function growth(
-    character: JsonObject,
-    ranges: JsonObject,
-    configuration: Configuration,
-): Growth {
-    assertNonnegativeSafeInteger(configuration.elite, "operator elite");
-    assertPositiveSafeInteger(configuration.level, "operator level");
-    assertPositiveSafeInteger(configuration.potential, "operator potential");
-    assertNonnegativeSafeInteger(configuration.trust, "operator trust percentage");
-
-    if (configuration.elite > 2 || configuration.potential > 6 || configuration.trust > 200) {
-        throw new RangeError("operator configuration is outside its supported range");
-    }
-
-    const selected = denseArray(character.phases, "operator phases")[configuration.elite];
-    if (selected === undefined) {
-        throw new RangeError("operator does not have the selected elite phase");
-    }
-
-    const phase = record(selected, "operator phase");
-    assertPositiveSafeInteger(phase.maxLevel, "operator phase maximum level");
-
-    if (configuration.level > phase.maxLevel) {
-        throw new RangeError("operator level exceeds the selected phase maximum");
-    }
-
-    const ranks = denseArray(character.potentialRanks, "operator potential ranks");
-    const rank = configuration.potential - 1;
-    if (rank > ranks.length) {
-        throw new RangeError("operator potential exceeds its available ranks");
-    }
-
-    return {
-        phase: {
-            frames: readFrames(phase.attributesKeyFrames),
-            range: parseRange(ranges, phase.rangeId),
-        },
-        favorKeyFrames:
-            character.favorKeyFrames === null ? null : readFrames(character.favorKeyFrames),
-        potential: ranks.slice(0, rank).map(readPotential),
-    };
-}
-
-export function resolveTrust(favor: JsonObject, trust: number): TrustFrame {
-    for (const value of denseArray(favor.favorFrames, "favor frames")) {
-        const frame = record(value, "favor frame");
-        const { percent, battlePhase, favorPoint } = record(frame.data, "favor frame data");
-        if (percent === trust) {
-            assertNonnegativeSafeInteger(percent, "favor percentage");
-            assertNonnegativeSafeInteger(battlePhase, "favor battle phase");
-            assertNonnegativeSafeInteger(favorPoint, "favor point");
-
-            return { percent, battlePhase, favorPoint };
-        }
-    }
-
-    throw new RangeError(`unknown trust percentage ${trust}`);
-}
-
-function interpolate(frames: readonly Frame[], level: number): Attributes {
+function interpolate(frames: readonly Frame[], level: number): MutableAttributes {
     const first = frames[0];
     const upperIndex = frames.findIndex((frame) => frame.level >= level);
     if (first === undefined || level < first.level || upperIndex < 0) {
@@ -225,33 +150,58 @@ function interpolate(frames: readonly Frame[], level: number): Attributes {
     return attributes;
 }
 
-function addAttributes(attributes: Attributes, addition: Readonly<Partial<Attributes>>): void {
+function addAttributes(
+    attributes: MutableAttributes,
+    addition: Readonly<Partial<Attributes>>,
+): void {
     for (const key of Object.keys(addition) as (keyof Attributes)[]) {
         attributes[key] += addition[key]!;
     }
 }
 
 export function resolveAttributes(
-    growth: Growth,
-    configuration: Configuration,
-    module: { readonly attributes: Readonly<Partial<Attributes>> } | null,
-    trustFrame: TrustFrame,
+    character: JsonObject,
+    configuration: Pick<Configuration, "elite" | "level" | "potential">,
+    trust: TrustFrame,
+    moduleAttributes: Readonly<Partial<Attributes>> | null,
 ): Attributes {
-    const attributes = interpolate(growth.phase.frames, configuration.level);
-    const trust = growth.favorKeyFrames;
-    if (trust !== null) {
+    assertPositiveSafeInteger(configuration.level, "operator level");
+    assertPositiveSafeInteger(configuration.potential, "operator potential");
+
+    if (configuration.potential > 6) {
+        throw new RangeError("operator configuration is outside its supported range");
+    }
+
+    const phase = selectPhase(character, configuration.elite);
+    assertPositiveSafeInteger(phase.maxLevel, "operator phase maximum level");
+
+    if (configuration.level > phase.maxLevel) {
+        throw new RangeError("operator level exceeds the selected phase maximum");
+    }
+
+    const ranks = denseArray(character.potentialRanks, "operator potential ranks");
+    const rank = configuration.potential - 1;
+    if (rank > ranks.length) {
+        throw new RangeError("operator potential exceeds its available ranks");
+    }
+
+    const frames = readFrames(phase.attributesKeyFrames);
+    const favor = character.favorKeyFrames === null ? null : readFrames(character.favorKeyFrames);
+    const potential = ranks.slice(0, rank).map(readPotential);
+    const attributes = interpolate(frames, configuration.level);
+    if (favor !== null) {
         addAttributes(
             attributes,
-            interpolate(trust, Math.min(trustFrame.battlePhase, trust.at(-1)!.level)),
+            interpolate(favor, Math.min(trust.battlePhase, favor.at(-1)!.level)),
         );
     }
 
-    for (const addition of growth.potential) {
+    for (const addition of potential) {
         addAttributes(attributes, addition);
     }
 
-    if (module !== null) {
-        addAttributes(attributes, module.attributes);
+    if (moduleAttributes !== null) {
+        addAttributes(attributes, moduleAttributes);
     }
 
     return attributes;

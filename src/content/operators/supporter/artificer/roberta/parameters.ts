@@ -4,13 +4,14 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { denseArray, record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
-import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import {
-    growth,
-    resolveAttributes,
-    resolveTrust,
-    type Attributes,
-} from "../../../common/parameters/growth.js";
+    selectPhase,
+    type Configuration,
+    type SkillSelection,
+} from "../../../common/parameters/configuration.js";
+import { resolveAttributes, type Attributes } from "../../../common/parameters/attributes.js";
+import { selectRange } from "../../../common/parameters/range.js";
+import { selectTrust } from "../../../common/parameters/trust.js";
 import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
@@ -59,13 +60,11 @@ export interface Parameters {
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables): Parameters {
     const standard = resolveStandard(operatorId, configuration, tables, [moduleId]);
     const token = record(tables.characters[tokenId], "Roberta machine record");
-    const baseToken = { ...configuration, potential: 1 as const, trust: 0, module: null };
-    const tokenGrowth = growth(token, tables.ranges, baseToken);
     const attributes = resolveAttributes(
-        tokenGrowth,
-        baseToken,
+        token,
+        { elite: configuration.elite, level: configuration.level, potential: 1 },
+        selectTrust(tables.favor, 0),
         null,
-        resolveTrust(tables.favor, 0),
     );
     const talent = selectTalents(token, configuration, standard.module, true).find(
         (talent) => talent.key === "1" || talent.key === "1+",
@@ -97,10 +96,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   recharge: value(level.blackboard, "robrta_s_2[recharge].cnt"),
               };
 
-    const phase = record(
-        denseArray(token.phases, "machine phases")[configuration.elite],
-        "machine phase",
-    );
+    const phase = selectPhase(token, configuration.elite);
     const frame = record(
         denseArray(phase.attributesKeyFrames, "machine frames")[0],
         "machine frame",
@@ -135,7 +131,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             defense: value(talent.blackboard, "def"),
             charges: talent.key === "1+" ? 2 : 1,
             durationTicks: secondsToTicks(value(talent.blackboard, "duration")),
-            range: tokenGrowth.phase.range,
+            range: selectRange(token, tables.ranges, configuration.elite),
         },
     };
 }

@@ -1,5 +1,5 @@
 import { assertNonnegativeSafeInteger } from "../../../../core/common/assert.js";
-import { record } from "../../../../data/json.js";
+import { denseArray, record, type JsonObject } from "../../../../data/json.js";
 
 export interface Configuration {
     readonly elite: 0 | 1 | 2;
@@ -7,6 +7,21 @@ export interface Configuration {
     readonly potential: 1 | 2 | 3 | 4 | 5 | 6;
     readonly trust: number;
     readonly module: { readonly id: string; readonly level: 1 | 2 | 3 } | null;
+}
+
+export function selectPhase(character: JsonObject, elite: Configuration["elite"]): JsonObject {
+    assertNonnegativeSafeInteger(elite, "operator elite");
+
+    if (elite > 2) {
+        throw new RangeError("operator configuration is outside its supported range");
+    }
+
+    const selected = denseArray(character.phases, "operator phases")[elite];
+    if (selected === undefined) {
+        throw new RangeError("operator does not have the selected elite phase");
+    }
+
+    return record(selected, "operator phase");
 }
 
 export interface SkillSelection {

@@ -23,7 +23,7 @@ import { allyBursts } from "../../../core/effects/elemental/index.js";
 import { calculateOffset } from "../../../core/battle/blocking/index.js";
 import type { TilePosition } from "../../../core/geometry/coordinate.js";
 import * as capabilities from "../../common/capabilities.js";
-import type { Attributes } from "./parameters/growth.js";
+import type { Attributes } from "./parameters/attributes.js";
 
 export type Operator = Unit &
     Classification<"OPERATOR"> &
