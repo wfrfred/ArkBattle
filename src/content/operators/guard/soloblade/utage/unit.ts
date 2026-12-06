@@ -3,8 +3,9 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { create as attack } from "./action.js";
-import { create as createSkill } from "./skill.js";
+import { createNormal } from "./attack.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { attackHealing } from "../trait.js";
 import { lowHpShelter } from "../module.js";
 import { berserkHooks, coldBloodHooks } from "./talent.js";
@@ -12,9 +13,19 @@ import { operatorId, type Parameters } from "./parameters.js";
 
 export type Utage = Operator & ActionCapability<Utage> & SkillCapability<Utage>;
 
+function combat(skill: Parameters["skill"]) {
+    if (skill.type === "S2") {
+        return createS2(skill);
+    }
+
+    const attack = createNormal();
+
+    return { attack, skill: createS1(skill, attack) };
+}
+
 export function create(parameters: Parameters) {
-    const { attributes } = parameters;
-    const normal = attack(parameters);
+    const { attributes, skill } = parameters;
+    const selected = combat(skill);
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "SOLOBLADE" }, parameters),
@@ -24,9 +35,9 @@ export function create(parameters: Parameters) {
             .merge(coldBloodHooks(parameters.coldBlood)),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [normal],
+            definitions: [selected.attack],
         },
-        skill: { definition: createSkill(parameters.skill, normal) },
+        skill: { definition: selected.skill },
     } satisfies Utage["definition"];
 }
 

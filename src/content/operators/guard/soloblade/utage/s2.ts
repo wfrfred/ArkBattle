@@ -1,0 +1,73 @@
+import { applyDamage, type Request } from "../../../../../core/battle/resource/hp/damage/index.js";
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import { update } from "../../../../../core/unit/index.js";
+import * as offense from "../../../../../core/unit/capability/offense/index.js";
+import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
+import { resetAttack } from "../../../../common/actions/attack.js";
+import { normalAttack } from "../../../../common/output.js";
+import { createNormal } from "./attack.js";
+import type { Parameters } from "./parameters.js";
+import type { Utage } from "./unit.js";
+
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    const { id } = skill;
+    const attack = createNormal(
+        (battle, host, self) =>
+            normalAttack(
+                battle,
+                host,
+                self.state.targets[0],
+                "MELEE",
+                host.get(battle)!.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",
+            ).state,
+    );
+    const apply = offense.setAttackContribution({
+        id,
+        group: null,
+        value: [modifier({ multiplier: skill.attackBonus })],
+    });
+    const clear = offense.removeAttackContribution(id);
+
+    const definition = {
+        id,
+        sp: null,
+        initialize: (battle) => ({ state: battle, value: {} }),
+        activation: {
+            trigger: "PASSIVE",
+            cost: 0,
+            requirement: 0,
+            ignoreRestrictions: [],
+            initialize: () => ({
+                state: {},
+                duration: { type: "TIME", durationTicks: skill.durationTicks },
+            }),
+            onStart(battle, host) {
+                battle = update(battle, host, apply);
+                const current = host.get(battle)!;
+                const amount = current.vitality.health.hp * skill.hpLossRatio;
+                const request: Request = {
+                    source: host,
+                    killer: host,
+                    target: host,
+                    attackType: "NORMAL",
+                    applyWay: "NONE",
+                    nature: "LOSS",
+                    hitRecovery: false,
+                    parameters: {
+                        type: "TRUE",
+                        attack: { power: amount, multiplier: 1, addition: 0 },
+                    },
+                };
+
+                return applyDamage(
+                    request,
+                    { state: battle, value: { type: "TRUE", amount } },
+                    null,
+                ).state;
+            },
+            onEnd: (battle, host) => update(resetAttack(battle, host, attack), host, clear),
+        },
+    } satisfies Definition<object, object, Utage>;
+
+    return { attack, skill: definition };
+}

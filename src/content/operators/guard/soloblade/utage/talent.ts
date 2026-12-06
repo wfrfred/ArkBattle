@@ -1,12 +1,16 @@
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import { compose, update } from "../../../../../core/unit/index.js";
+import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../../../core/unit/unit.js";
 import { attackSpeed, berserk } from "../../../../../core/effects/berserk.js";
-import { install, type Initial } from "../../../../../core/effect/index.js";
+import { install, type Initial, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as units from "../../../../../core/unit/index.js";
+import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { hasOffense } from "../../../../../core/unit/capability/offense/index.js";
 import { hasAction } from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { belowHp } from "../effect.js";
-import { coldBlood } from "./effect.js";
 import type { Parameters } from "./parameters.js";
 
 const initial = (host: units.Unit): Initial => ({
@@ -30,6 +34,50 @@ export function berserkHooks(parameters: Parameters["berserk"]): Hooks {
             value: undefined,
         }),
     });
+}
+
+function coldBlood(
+    parameters: NonNullable<Parameters["coldBlood"]>,
+): Definition<object, Unit & vitality.Vitality & offense.Offense> {
+    const id = "utage/cold-blood";
+
+    return {
+        id,
+        group: null,
+        initialize: () => ({}),
+        onEnable(battle, self) {
+            const key = `@effect/${self.id}/${id}`;
+
+            return update(
+                battle,
+                self.ref.host,
+                compose(
+                    offense.setAttackContribution({
+                        id: key,
+                        group: null,
+                        value: [modifier({ multiplier: parameters.attack })],
+                    }),
+                    vitality.setContribution("defense", {
+                        id: key,
+                        group: null,
+                        value: [modifier({ multiplier: parameters.defense })],
+                    }),
+                ),
+            );
+        },
+        onDisable(battle, self) {
+            const key = `@effect/${self.id}/${id}`;
+
+            return update(
+                battle,
+                self.ref.host,
+                compose(
+                    offense.removeAttackContribution(key),
+                    vitality.removeContribution("defense", key),
+                ),
+            );
+        },
+    };
 }
 
 export function coldBloodHooks(parameters: Parameters["coldBlood"]): Hooks {

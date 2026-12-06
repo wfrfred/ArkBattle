@@ -6,25 +6,12 @@ import {
 } from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
-import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 
-export function create(parameters: Parameters) {
-    const output: Definition<object, object, Utage>["output"] =
-        parameters.skill.type === "S2"
-            ? (battle, host, self) =>
-                  normalAttack(
-                      battle,
-                      host,
-                      self.state.targets[0],
-                      "MELEE",
-                      host.get(battle)!.skill.activation?.lifecycle === "ACTIVE"
-                          ? "ARTS"
-                          : "PHYSICAL",
-                  ).state
-            : (battle, host, self) =>
-                  normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state;
-
+export function createNormal(
+    output: Definition<object, object, Utage>["output"] = (battle, host, self) =>
+        normalAttack(battle, host, self.state.targets[0], "MELEE", "PHYSICAL").state,
+) {
     return createAttack<Utage>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
