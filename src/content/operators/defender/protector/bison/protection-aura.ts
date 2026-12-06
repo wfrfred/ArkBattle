@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Modifier } from "../../../../../core/common/modifier.js";
-import { Tile, World, type TilePosition } from "../../../../../core/geometry/coordinate.js";
+import { World, type TilePosition } from "../../../../../core/geometry/coordinate.js";
+import { containsTile } from "../../../../../core/geometry/range.js";
 import {
     hasClassification,
     type Classification,
@@ -29,9 +30,8 @@ export function protectionAura(
         if (
             source.lifecycle !== "ACTIVE" ||
             !isPresent(source) ||
-            target.lifecycle !== "ACTIVE" ||
+            !vitality.living(target) ||
             !isPresent(target) ||
-            !vitality.isAlive(target) ||
             source.ref === target.ref ||
             !hasClassification(target) ||
             target.definition.classification.side !== "ALLY" ||
@@ -43,17 +43,11 @@ export function protectionAura(
             return false;
         }
 
-        const [x, y] = source.occupancy.tile;
-        const [tx, ty] = hasOccupancy(target)
-            ? target.occupancy.tile
-            : World.toTile(target.position);
+        const tile = hasOccupancy(target) ? target.occupancy.tile : World.toTile(target.position);
 
         return (
-            tiles.some((tile) => {
-                const [dx, dy] = Tile.rotate(tile, source.occupancy.direction);
-
-                return x + dx === tx && y + dy === ty;
-            }) && allowsRestrictions(battle, source)(target)
+            containsTile(source.occupancy.tile, tiles, source.occupancy.direction)(tile) &&
+            allowsRestrictions(battle, source)(target)
         );
     }
 

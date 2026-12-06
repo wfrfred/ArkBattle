@@ -7,13 +7,14 @@ import { resolve } from "../../../../../dist/content/operators/guard/lord/leto/p
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
+import { invisible } from "../../../../../dist/core/effects/visibility.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
-import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
+import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -185,7 +186,7 @@ test("Leto's legal elite, module and potential combinations resolve actual talen
     assert.throws(() => resolve({ ...base, elite: 0, level: 50, skillLevel: 4, skillIndex: 1 }, tables));
 });
 
-test("LOR-Y requires a living enemy-class, enemy-side unit but ignores presence and attack eligibility", () => {
+test("LOR-Y counts living, present enemy-class, enemy-side units independently of attack eligibility", () => {
     const host = setup({ module: moduleY });
     const first = enemy(host.state, [3, 1]);
     const definition = {
@@ -211,7 +212,17 @@ test("LOR-Y requires a living enemy-class, enemy-side unit but ignores presence 
         ...definition, vitality: vitality(1000), presence: {},
         targetable: { category: "OBSTACLE", taunt: attribute(0), restrictions: [] },
     }, [4, 1]);
-    state = update(hidden.state, hidden.ref, disappear());
+    state = effects.install(hidden.state, hidden.ref, invisible, {
+        source: null, scopes: [], resistable: false,
+        expiration: { type: "INFINITE" }, enabled: true,
+    }).state;
+    state = step(state, []);
+    assert.equal(resolveSpeed(host.ref.get(state)), 112);
+
+    state = update(state, hidden.ref, disappear());
+    state = step(state, []);
+    assert.equal(resolveSpeed(host.ref.get(state)), 100);
+    state = update(state, hidden.ref, appear([4, 1]));
     state = step(state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 112);
 

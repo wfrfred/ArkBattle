@@ -14,7 +14,7 @@
 - 火山模式 1 使用原表 `x-3`（`[uc]skills.ab` CastSkill PathID `5643925426478290171` 的 `_rangeIdModeIndex=1`），技能显式改变／恢复单位 Range。普通攻击、火山抽样及乱火的当前模式格子查询共用 Range；点燃溅射仍为独立的命中点区域。
 - 普攻和技能弹道在来源仍有效时读当前攻击力，来源失效时回退到发射缓存，不保留固定法穿和来源计算 Hook。点燃此时仍可溅射，但没有停止时的额外主目标伤害。
 - 普通炎息随来源存在，并对已有、后进入战场的合格术师施加贡献；CCR-X 二级起改为无来源的编队效果，按干员 Card 归属判断，艾雅法拉不必部署。由 `talent.ts` 的 `createRosterEffects(parameters)` 提供给编队调用者，单独构造预置 Unit 或 Card 不安装它。多份炎息同组贡献按优先级取值。
-- 乱火只在部署时抽取技力／攻速，CCR-Y 升级后检查范围内精英及领袖的地格并可取上限；Y 模组命中回技由 `core-caster/module.ts` 装配，挂在来源伤害计算阶段，每段独立响应，仍受回复资格约束。见 [天赋取证](../../../../research/evidence/eyjafjalla-20261129/talents/README.md) 与 `talent.ts`。
+- 乱火只在部署时抽取技力／攻速，CCR-Y 升级后检查范围内仍具有空间存在性的精英及领袖的根格并可取上限（沿用项目范围存在性政策，暂时消失不计）；Y 模组命中回技由 `core-caster/module.ts` 装配，挂在来源伤害计算阶段，每段独立响应，仍受回复资格约束。见 [天赋取证](../../../../research/evidence/eyjafjalla-20261129/talents/README.md) 与 `talent.ts`。
 
 ## 取舍与未核实项
 

@@ -7,9 +7,8 @@ import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { Vec2 } from "../../../../../core/common/vector.js";
+import { inCategories, inTiles } from "../../../../../core/battle/targeting/index.js";
 import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
-import { Tile, World } from "../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as units from "../../../../../core/unit/index.js";
 import {
@@ -29,13 +28,14 @@ import {
     setAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { hasRange } from "../../../../../core/unit/capability/range/index.js";
 import { hasSkill, modify } from "../../../../../core/unit/capability/skill/index.js";
 import {
     allowsRestrictions,
     hasTargetable,
 } from "../../../../../core/unit/capability/targetable/capability.js";
-import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Parameters } from "./parameters.js";
 
 const breathId = "eyjafjalla/flame-breath";
@@ -142,32 +142,24 @@ function hasElite(
         import("../../../../../core/unit/capability/range/index.js").Range,
 ) {
     const direction = host.occupancy.direction;
-    const tiles =
-        direction !== null
-            ? host.range.tiles.map((offset) =>
-                  Vec2.add(host.occupancy.tile, Tile.rotate(offset, direction)),
-              )
-            : [];
+    if (direction === null || host.range.tiles.length === 0) {
+        return false;
+    }
 
-    // The deployment check looks up enemy grid positions, independently of attack targeting.
-    return (
-        tiles.length > 0 &&
-        units
-            .all(battle)
-            .some(
-                (target) =>
-                    target.lifecycle === "ACTIVE" &&
-                    hasVitality(target) &&
-                    isAlive(target) &&
-                    hasLayer(target) &&
-                    hasTargetable(target) &&
-                    target.targetable.category === "DEFAULT" &&
-                    hasClassification(target) &&
-                    target.definition.classification.side === "ENEMY" &&
-                    matchesRank(target, ["ELITE", "BOSS"]) &&
-                    tiles.some((tile) => Vec2.equal(tile, World.toTile(target.position))),
-            )
-    );
+    return units
+        .all(battle)
+        .filter(living)
+        .filter(isPresent)
+        .filter(hasLayer)
+        .filter(hasTargetable)
+        .filter(inCategories(["DEFAULT"]))
+        .filter(hasClassification)
+        .filter(
+            (target) =>
+                target.definition.classification.side === "ENEMY" &&
+                matchesRank(target, ["ELITE", "BOSS"]),
+        )
+        .some(inTiles(host.occupancy.tile, host.range.tiles, direction));
 }
 
 function wildFire(fire: NonNullable<Parameters["wildFire"]>) {

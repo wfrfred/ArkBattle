@@ -44,7 +44,7 @@ function receiver(state, tile, definition = groundCaster) {
 }
 function enemy(state, position, rank, layer = "AIR") {
     return spawn(state, {
-        id: "enemy", hooks: Hooks.empty(), targetable, vitality: vitality(1000),
+        id: "enemy", hooks: Hooks.empty(), targetable, vitality: vitality(1000), presence: {},
         ...(layer === null ? {} : { layer: { type: layer } }),
         classification: { type: "ENEMY", side: "ENEMY", rank, filterTags: [] },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 1 } },
@@ -117,16 +117,16 @@ test("upgraded Flame Breath does not grant the roster effect merely by spawning 
 test("Wild Fire checks enemy grid positions once at deployment and draws SP before attack speed", () => {
     const parameters = resolve({ ...profile, module: moduleY }, tables);
     const initial = parameters.skill.sp.initial;
-    const setup = (x, layer) => {
+    const setup = (x, layer, absent = false) => {
         const boss = enemy(battle([], { rngState: 7 }), [x, 1], "BOSS", layer);
         const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
-        return eyja(protectedState, { module: moduleY });
+        return eyja(absent ? units.update(protectedState, boss.ref, disappear()) : protectedState, { module: moduleY });
     };
     const within = setup(4.49);
     assert.equal(within.ref.get(within.state).skill.sp.value, initial + 19);
     assert.equal(resolveSpeed(within.ref.get(within.state)), 115);
     assert.equal(within.state.execution.rngState, 7);
-    for (const { ref, state } of [setup(4.51), setup(4.49, null)]) {
+    for (const { ref, state } of [setup(4.51), setup(4.49, null), setup(4.49, "AIR", true)]) {
         const sp = rng.int(7, 10, 20);
         const speed = rng.int(sp.state, 6, 16);
         assert.equal(ref.get(state).skill.sp.value, initial + sp.value);

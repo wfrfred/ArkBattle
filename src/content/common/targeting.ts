@@ -1,17 +1,12 @@
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as targeting from "../../core/battle/targeting/index.js";
 import type { Ref } from "../../core/common/ref.js";
-import { Vec2 } from "../../core/common/vector.js";
-import {
-    Tile,
-    World,
-    type TilePosition,
-    type WorldPosition,
-} from "../../core/geometry/coordinate.js";
+import { World, type TilePosition, type WorldPosition } from "../../core/geometry/coordinate.js";
 import type { Range } from "../../core/geometry/range.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
 import {
     hasClassification,
+    isType,
     type Classification,
 } from "../../core/unit/capability/classification/index.js";
 import { hasLayer, type Type as LayerType } from "../../core/unit/capability/layer/index.js";
@@ -23,7 +18,8 @@ import {
 } from "../../core/unit/capability/targetable/capability.js";
 import { hasRoute, remainingDistance } from "../../core/unit/capability/route/index.js";
 import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
-import { hasVitality, isAlive } from "../../core/unit/capability/vitality/index.js";
+import { isPresent } from "../../core/unit/capability/presence/index.js";
+import { living } from "../../core/unit/capability/vitality/index.js";
 
 type Target = Unit & Targetable & Classification;
 
@@ -105,23 +101,15 @@ export function enemiesInTileRange(
     range: readonly TilePosition[],
 ) {
     const direction = source.occupancy.direction;
-    const tiles =
-        direction === null
-            ? []
-            : range.map((tile) =>
-                  Vec2.add(World.toTile(source.position), Tile.rotate(tile, direction)),
-              );
+    const candidates = allUnits(battle)
+        .filter(living)
+        .filter(isPresent)
+        .filter(hasClassification)
+        .filter((unit) => isType(unit, "ENEMY") && unit.definition.classification.side === "ENEMY");
 
-    return allUnits(battle).filter(
-        (unit) =>
-            unit.lifecycle === "ACTIVE" &&
-            hasClassification(unit) &&
-            unit.definition.classification.type === "ENEMY" &&
-            unit.definition.classification.side === "ENEMY" &&
-            hasVitality(unit) &&
-            isAlive(unit) &&
-            tiles.some((tile) => Vec2.equal(tile, World.toTile(unit.position))),
-    );
+    return direction === null
+        ? candidates.take(0)
+        : candidates.filter(targeting.inTiles(World.toTile(source.position), range, direction));
 }
 
 // The input is already ordered by the primary comparison. Each matching item

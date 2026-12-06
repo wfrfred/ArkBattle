@@ -62,6 +62,8 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 
 仅为刷新当前状态／范围资格而设置的原生查询节流不必复刻：在所属阶段每 Tick 判定资格，仅在结果变化时登记或撤销业务效果。实际概率判定、周期输出、资源回复、具有业务意义的采样／残留窗口仍按机制保留；不能仅凭存在 interval 字段推定它是优化。夏栎、宴模组、烈夏模组和波登可模组的资格刷新采用这一取舍。
 
+普通范围内存在性查询要求目标具有空间存在性；暂时消失仍存活并保留坐标，但不凭残留格子计入。DEC-X、LOR-Y 的原生格子计数路径未检查消失标志，项目有意不沿用此行为；隐匿、迷彩等普通受选限制仍不排除这些机制的候选。已绑定身份的后续结算仍由具体机制决定。见 [Case 33](../research/cases/33-targeting-and-targetable-pipeline.md#321-不经过-selector-的范围计数节点)。
+
 普通仇恨的 UID 近似、缺失距离回退及数值精度取舍统一见 [Targeting](targeting.md#空间与优先级)。
 
 当前泥岩 S2 取代普攻时采用 FIXED(0) 周期并显式取消及清理旧行动冷却，专属执行时序未完整接入其根／子程序的原生时间链，零前摇等待恢复的实际逻辑帧仍未实机验证。范围全量名单按 UID 升序绑定，先自疗后按绑定名单逐项伤害；仅复验身份、ACTIVE 和正生命，不重跑范围、Layer 或隐匿等普通选择资格。其护盾只接受 DAMAGE 类型且 nature 非 LOSS 的生命减少，不响应 Adjustment，成功 BLOCKED 后才耗盾、自疗和额外回 SP；耗尽不移除充能机制。NORMAL 的萨卡兹／实际阻挡减伤与 FIXED 保值分别遵守接收协议。护盾满层仍推进充能、S2 对实际结算目标独立抽样及现有受击回复时点为明确项目政策。相关依据见[技能状态切换](../research/cases/08-action-eligibility-and-interruption.md)、[抵挡研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)、[同步结算](../research/cases/03-dispatch-and-nested-settlement.md)；公开玩法与原生运行证据不能互相冒充。
