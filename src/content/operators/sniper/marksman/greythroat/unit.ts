@@ -3,6 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
+import { groundSpeed } from "../module.js";
 import * as action from "./action.js";
 import * as skill from "./skill.js";
 import { hooks } from "./talent.js";
@@ -33,7 +34,7 @@ export function create(parameters: Parameters): Greythroat["definition"] {
             ...programs.action,
         },
         skill: { definition: programs.skill },
-        hooks: hooks(parameters),
+        hooks: hooks(parameters).merge(groundSpeed(parameters.groundSpeed)),
     };
 }
 
