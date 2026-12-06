@@ -35,7 +35,6 @@ export interface ShieldParameters {
     readonly capacity: number;
     readonly healRatio: number;
     readonly extraSp: number;
-    readonly sarkazResistance: number;
 }
 
 export const SHIELD = "mudrock/shield";
@@ -54,13 +53,12 @@ function shieldEffect({
     capacity,
     healRatio,
     extraSp,
-    sarkazResistance,
 }: ShieldParameters): EffectDefinition<ShieldState, Unit & Vitality> {
     const definition: EffectDefinition<ShieldState, Unit & Vitality> = {
         id: SHIELD,
         group: null,
         initialize: (state) => ({ layers: initialLayers, timer: interval, lastTick: state.tick }),
-        onEnable: (state, self) => {
+        onInstall: (state, self) => {
             const ref = effectRef(self);
 
             return updateUnit(
@@ -68,7 +66,7 @@ function shieldEffect({
                 self.ref.host,
                 unitHooks.setHook(receiving, {
                     id: `${SHIELD}/${self.id}`,
-                    priority: 100,
+                    priority: 0,
                     accepts: (_battle, context) =>
                         context.type === "DAMAGE" && context.request.nature !== "LOSS",
                     invoke(state, context, pending) {
@@ -102,27 +100,12 @@ function shieldEffect({
                             };
                         }
 
-                        if (pending.type === "FIXED") {
-                            return { state, value: pending };
-                        }
-
-                        const source = context.request.source;
-                        const sarkazScale = hasSarkazTag(source?.get(state))
-                            ? 1 - sarkazResistance
-                            : 1;
-
-                        return {
-                            state,
-                            value: {
-                                ...pending,
-                                amount: pending.amount * sarkazScale,
-                            },
-                        };
+                        return { state, value: pending };
                     },
                 }),
             );
         },
-        onDisable: (state, self) =>
+        onEnd: (state, self) =>
             updateUnit(
                 state,
                 self.ref.host,
@@ -149,7 +132,7 @@ function shieldEffect({
     return definition;
 }
 
-export function hooks(parameters: ShieldParameters): Hooks {
+export function shieldHooks(parameters: ShieldParameters): Hooks {
     const shield = shieldEffect(parameters);
 
     return Hooks.empty().set(entered, {
@@ -170,4 +153,26 @@ export function hooks(parameters: ShieldParameters): Hooks {
             };
         },
     });
+}
+
+export function sarkazResistance(reduction: number): Hooks {
+    return reduction === 0
+        ? Hooks.empty()
+        : Hooks.empty().set(receiving, {
+              id: "mudrock/sarkaz-resistance",
+              priority: 0,
+              accepts(state, context, pending) {
+                  return (
+                      context.type === "DAMAGE" &&
+                      context.request.nature !== "LOSS" &&
+                      pending.type === "NORMAL" &&
+                      pending.amount > 0 &&
+                      hasSarkazTag(context.request.source?.get(state))
+                  );
+              },
+              invoke: (state, _context, pending) => ({
+                  state,
+                  value: { ...pending, amount: pending.amount * (1 - reduction) },
+              }),
+          });
 }

@@ -28,7 +28,10 @@ export function create(parameters: Parameters): Definition {
                 range: parameters.normalAttack.range,
             },
         ),
-        hooks: talent.hooks(parameters.shield).merge(trait.hooks(parameters.blockedDamageScale)),
+        hooks: talent
+            .shieldHooks(parameters.shield)
+            .merge(talent.sarkazResistance(parameters.sarkazResistance))
+            .merge(trait.hooks(parameters.blockedDamageScale)),
     };
     if (parameters.skill.type === "S1") {
         return {

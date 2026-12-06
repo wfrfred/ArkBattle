@@ -28,7 +28,7 @@ export function hooks(blockedDamageScale: number): Hooks {
         ? shared
         : shared.set(receiving, {
               id: "juggernaut/blocked-source-reduction",
-              priority: 90, // after Mudrock's shield, before final HP settlement
+              priority: 0,
               accepts: (_battle, context) =>
                   context.type === "DAMAGE" && context.request.nature !== "LOSS",
               invoke(battle, context, pending) {

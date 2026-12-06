@@ -16,7 +16,7 @@ import { ref, setHook, removeHook } from "../../../../../dist/core/unit/index.js
 import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
-import { advance as advanceEffects, forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
+import { advance as advanceEffects, forHost, install, setEnabled, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { stun, frozenForAlly, silence } from "../../../../../dist/core/effects/abnormal/index.js";
 import { isInvincible } from "../../../../../dist/core/effects/protection.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
@@ -618,4 +618,56 @@ test("S3 cancellation and retreat during shelter remove protection, blocking res
     assert.equal(host.get(departed), undefined);
     approximate(moveSpeed(departed, 1), 0.1);
     assert.equal(forHost(departed, ref(getUnit(departed, 1))).some(effect => effect.definition.id.startsWith("mudrock/s3")), false);
+});
+
+test("Mudrock's shield uses default receiving priority and retains its position across disable and re-enable", () => {
+    const fixture = setup();
+    const host = ref(fixture.unit);
+    const shield = forHost(fixture.battle, host).find(isMudrockShield);
+    const peer = install(fixture.battle, host, blockOnce(), effectInitial);
+    const higher = install(peer.state, host, blockOnce(1), effectInitial);
+    const first = hit(higher.state);
+    assert.equal(first.value.received.reason, "BLOCKED");
+    assert.equal(higher.value.get(first.state), undefined);
+    assert.notEqual(peer.value.get(first.state), undefined);
+    assert.equal(readShield(first.state, host).layers, 1);
+
+    const disabled = setEnabled(first.state, shield.ref, false);
+    const whileDisabled = hit(disabled);
+    assert.equal(whileDisabled.value.received.reason, "BLOCKED");
+    assert.equal(peer.value.get(whileDisabled.state), undefined);
+    assert.equal(shield.ref.get(whileDisabled.state).state.layers, 1);
+
+    const reenabled = setEnabled(disabled, shield.ref, true);
+    const afterEnable = hit(reenabled);
+    assert.equal(afterEnable.value.received.reason, "BLOCKED");
+    assert.notEqual(peer.value.get(afterEnable.state), undefined);
+    assert.equal(readShield(afterEnable.state, host).layers, 0);
+});
+
+test("Mudrock's independent Sarkaz and module reductions do not depend on shield lifecycle", () => {
+    const fixture = setup({ module: { id: moduleX, level: 3 } }, [
+        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
+        enemy(2, [5, 0], { classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
+        enemy(3, [6, 0]),
+    ]);
+    const host = ref(fixture.unit);
+    const shield = forHost(fixture.battle, host).find(isMudrockShield);
+    const blocked = hit(fixture.battle, 1);
+    assert.equal(blocked.value.received.reason, "BLOCKED");
+    approximate(blocked.value.received.amount, 59.5);
+    const disabled = setEnabled(fixture.battle, shield.ref, false);
+    const removed = removeEffect(disabled, shield.ref);
+    assert.equal(host.get(removed).hooks.find(hpDecrease.receiving, `mudrock/shield/${shield.id}`), undefined);
+    for (const battle of [disabled, removed]) {
+        approximate(hit(battle, 1).value.application.hpLoss, 59.5);
+        approximate(hit(battle, 2).value.application.hpLoss, 70);
+        assert.equal(hit(battle, 3).value.application.hpLoss, 100);
+    }
+    assert.equal(shield.ref.get(disabled).state.layers, 1);
+    const fixed = update(disabled, host, setHook(hpDecrease.receiving, {
+        id: "fix-amount", priority: 1,
+        invoke: (state, _context, pending) => ({ state, value: hpDecrease.fix(pending) }),
+    }));
+    assert.deepEqual(hit(fixed, 1).value.received, { type: "FIXED", amount: 100 });
 });

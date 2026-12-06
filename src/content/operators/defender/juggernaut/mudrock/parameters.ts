@@ -101,8 +101,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             capacity: value(shield, "max_times"),
             healRatio: value(shield, "hp_ratio"),
             extraSp: stage !== null && stage.level >= 2 ? value(shield, "sp") : 0,
-            sarkazResistance: sarkaz === undefined ? 0 : value(sarkaz, "damage_resistance"),
         },
+        sarkazResistance: sarkaz === undefined ? 0 : value(sarkaz, "damage_resistance"),
     };
 }
 

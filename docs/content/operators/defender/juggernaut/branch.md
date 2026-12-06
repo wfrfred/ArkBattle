@@ -34,7 +34,7 @@
 | 2 | +300 / +53 | ×0.85 | +15% | 60% / 70% |
 | 3 | +385 / +68 | ×0.85 | +18% | 70% / 80% |
 
-- 模组特性 `branch_e_002_tr` 在 ON_TAKE_DAMAGE 检查本次 Modifier source 是否正被自己阻挡，再执行 DamageScale，未设置伤害类型／途径条件。按受伤时关系判断，不是阻挡数大于零即全局减伤；不另创固定／实际 HP 变化的结算规则。
+- 模组特性 `branch_e_002_tr` 在 ON_TAKE_DAMAGE（[接收阶段配置](../../../../research/evidence/reception-stages-20261115/content/programs.json)：事件 10、默认优先级 0）检查本次 Modifier source 是否正被自己阻挡，再执行 DamageScale，未设置伤害类型／途径条件。按受伤时关系判断，不是阻挡数大于零即全局减伤；不另创固定／实际 HP 变化的结算规则。
 - 技能期 DEF 不是改写原天赋的 `hp_ratio` 或 S1/S2 黑板；阶段 2/3 另有隐藏天赋 `10_root`，由 `branch_e_002_skill` 在 ON_SKILL_START 创建 DEF MULTIPLIER 派生项并在 ON_SKILL_FINISH 清除。普通天赋仍由 `TALENT_DATA_ONLY` 候选覆盖，采用相应潜能增量。现有 `selectTrait`、`selectTalents`、属性解析及生命值接收 Hook 足以承载。
 
 ### 实现与验收
