@@ -44,7 +44,7 @@ function createAttackS3(): Attack<object, object, AttackHost> {
         tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 34,
             triggers: [{ type: "RELEASE", offsetTicks: 17 }],
@@ -73,7 +73,7 @@ function createAttackS3(): Attack<object, object, AttackHost> {
         output(battle, host, self) {
             const execution = executionRef(self);
 
-            for (const target of self.state.targets) {
+            for (const target of self.state.round.targets) {
                 const attacker = host.get(battle);
                 if (
                     execution.get(battle)?.lifecycle !== "ACTIVE" ||

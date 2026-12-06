@@ -82,7 +82,7 @@ test("Melantha's current range controls both attack selection and session eligib
     battle = update(battle, host, setTiles([[3, 0]]));
     battle = advanceActions(battle);
     const execution = host.get(battle).action.actions.get("normal-attack").execution;
-    assert.deepEqual(execution.state.targets, [enemy.ref]);
+    assert.deepEqual(execution.state.round.targets, [enemy.ref]);
     battle = update(battle, host, setTiles([]));
     for (let tick = 1; tick <= 45; tick++) battle = advanceActions({ ...battle, tick });
     assert.ok(getUnit(battle, 1).vitality.health.hp < 10000, "the already locked attack can finish");
@@ -159,7 +159,7 @@ test("Melantha releases a locked attack after its target departs without startin
 
     battle = advanceActions(battle);
     const execution = actor.ref.get(battle).action.actions.get("normal-attack").execution;
-    assert.deepEqual(execution.state.targets, [enemy.ref]);
+    assert.deepEqual(execution.state.round.targets, [enemy.ref]);
     battle = remove(battle, enemy.ref, { reason: "SCRIPT" });
     for (let tick = 1; tick <= 29; tick++) battle = advanceAction({ ...battle, tick }, execution.ref);
 

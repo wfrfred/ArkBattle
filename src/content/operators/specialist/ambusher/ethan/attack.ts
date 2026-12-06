@@ -26,7 +26,7 @@ export function createNormal(attachments: readonly Attachment[]) {
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             triggers: [{ type: "RELEASE", offsetTicks: 19 }],
             durationTicks: 105,
@@ -44,7 +44,7 @@ export function createNormal(attachments: readonly Attachment[]) {
         output(battle, host, self) {
             const identity = ref(self);
 
-            for (const target of self.state.targets) {
+            for (const target of self.state.round.targets) {
                 const source = host.get(battle);
                 if (
                     source?.lifecycle !== "ACTIVE" ||

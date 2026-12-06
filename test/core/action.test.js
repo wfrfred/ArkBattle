@@ -382,7 +382,7 @@ test("interrupted attack, successful release, and damage output are separate bus
         id: "attack",
         tags: [ATTACK_BEHAVIOR],
         period: { type: "FIXED", ticks: 10 },
-        timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
+        timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
         applyWay: "MELEE",
         select(state) {
             return {
@@ -395,7 +395,7 @@ test("interrupted attack, successful release, and damage output are separate bus
             };
         },
         output(state, source, self) {
-            return damage(state, { source, target: self.state.targets[0], applyWay: "MELEE", parameters: parameters(7, "TRUE") }).state;
+            return damage(state, { source, target: self.state.round.targets[0], applyWay: "MELEE", parameters: parameters(7, "TRUE") }).state;
         },
     });
     const resource = {

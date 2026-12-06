@@ -28,7 +28,7 @@ export function create(): Attack {
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 30,
             triggers: [{ type: "RELEASE", offsetTicks: 18 }],
@@ -38,7 +38,7 @@ export function create(): Attack {
         applyWay: "MELEE",
         select: selectBlocker,
         output: (battle, host, self) => {
-            const receiver = self.state.targets[0].get(battle);
+            const receiver = self.state.round.targets[0].get(battle);
             if (receiver === undefined || !living(receiver)) {
                 return battle;
             }

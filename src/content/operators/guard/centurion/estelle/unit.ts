@@ -13,7 +13,7 @@ export type Estelle = Operator & ActionCapability<Estelle> & SkillCapability<Est
 export function create(parameters: Parameters) {
     const { attributes, skill } = parameters;
     const normal = createAttack({
-        type: "ATTACK_SPEED",
+        type: "SCALED",
         beginTicks: 0,
         durationTicks: 30,
         triggers: [{ type: "RELEASE", offsetTicks: 11 }],

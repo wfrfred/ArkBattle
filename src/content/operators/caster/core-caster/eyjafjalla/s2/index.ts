@@ -17,7 +17,8 @@ export function createS2(parameters: Parameters, ignition: Ignition) {
             ...normal,
             hasTarget: (battle, unit) =>
                 candidates(battle, unit, unit.range.tiles).some(() => true),
-            output: (battle, host, shot) => launch(battle, host, shot.state.targets[0], projectile),
+            output: (battle, host, shot) =>
+                launch(battle, host, shot.state.round.targets[0], projectile),
         },
     });
 }

@@ -13,14 +13,15 @@ import type { Ref } from "../../../../../core/common/ref.js";
 import {
     faceTarget,
     type State,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
+    type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+
 import { selectTargets } from "../action.js";
 import type { Varkis } from "./unit.js";
 
-export const normalTiming: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+export const normalTiming: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 36,
     triggers: [{ type: "RELEASE", offsetTicks: 17 }],
@@ -47,7 +48,7 @@ export function strikeTargets(
         return battle;
     }
 
-    for (const target of self.state.targets) {
+    for (const target of self.state.round.targets) {
         const attacker = host.get(battle);
         if (ref(self).get(battle)?.lifecycle !== "ACTIVE" || attacker?.lifecycle !== "ACTIVE") {
             break;
@@ -86,4 +87,7 @@ export const normal = {
     },
     onStart: faceTarget,
     output: (battle, host, self) => strikeTargets(battle, host, self, 1),
-} satisfies Pick<PreparedDefinition<object, object, Varkis>, "prepare" | "onStart" | "output">;
+} satisfies Pick<
+    PreparedAttackDefinition<object, object, Varkis>,
+    "prepare" | "onStart" | "output"
+>;

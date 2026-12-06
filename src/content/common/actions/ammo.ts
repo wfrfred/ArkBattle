@@ -6,7 +6,10 @@ import {
     type ActionCallback,
     type Execution,
 } from "../../../core/unit/capability/action/index.js";
-import type { State as BattleState } from "../../../core/battle/index.js";
+import type { Result, State as BattleState } from "../../../core/battle/index.js";
+import type { Ref } from "../../../core/common/ref.js";
+import type { Unit } from "../../../core/unit/index.js";
+import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import {
     ref as activationRef,
     type ActivationRef,
@@ -16,44 +19,61 @@ import {
 } from "../../../core/unit/capability/skill/index.js";
 
 import {
-    createWithState,
+    createPrepared,
     type Attack,
-    type Definition as AttackDefinition,
+    type ReleaseCallbacks,
+    type SingleAttackTiming,
     type State as AttackState,
 } from "./attack.js";
-import type { SingleTiming } from "./timing.js";
+import type { ActionHeader } from "./timed.js";
+import type { Trigger } from "./timeline.js";
 
 export interface State {
     readonly activation: ActivationRef | null;
     readonly pendingCheck: boolean;
 }
 
-export type Definition<H extends object = object> = Omit<
-    AttackDefinition<object, State, H & SkillCapability>,
-    "timing"
-> & {
-    readonly timing:
-        | SingleTiming
-        | ActionCallback<object, AttackState<State>, H & SkillCapability, SingleTiming>;
+export interface AmmoPrepared<T extends Unit = Unit & Vitality> {
+    readonly timing: SingleAttackTiming;
+    readonly targets: readonly Ref<T>[];
+}
+
+export interface AmmoAttackDefinition<H extends object = object, T extends Unit = Unit & Vitality>
+    extends ActionHeader, ReleaseCallbacks<object, AttackState<State, T>, H & SkillCapability> {
+    readonly prepare: ActionCallback<
+        object,
+        AttackState<State, T>,
+        H & SkillCapability,
+        Result<AmmoPrepared<T> | null>
+    >;
     readonly ammoPerAction: number;
     readonly consumeAt: "RELEASE" | "AFTER_OUTPUT";
-};
+}
 
-function spend(
+function validateSingleRelease(triggers: readonly Trigger<string>[] | undefined): void {
+    if (triggers?.length !== 1 || triggers[0]?.type !== "RELEASE") {
+        throw new RangeError("ammunition attack timing must have exactly one RELEASE");
+    }
+}
+
+function spend<T extends Unit>(
     battle: BattleState,
-    self: Execution<AttackState<State>>,
+    self: Execution<AttackState<State, T>>,
     amount: number,
 ): BattleState {
     const reference = executionRef(self);
     const current = reference.get(battle);
-    if (current?.lifecycle !== "ACTIVE" || current.state.data.activation === null) {
+    if (current?.lifecycle !== "ACTIVE" || current.state.round.data.activation === null) {
         return battle;
     }
 
-    const activation = current.state.data.activation;
+    const activation = current.state.round.data.activation;
     const pending = setExecutionState(battle, reference, {
         ...current.state,
-        data: { ...current.state.data, pendingCheck: true },
+        round: {
+            ...current.state.round,
+            data: { ...current.state.round.data, pendingCheck: true },
+        },
     });
     // A successful consume publishes ammunition before dispatching its reentrant notification.
     const consumed = consume(pending, activation, amount);
@@ -61,27 +81,38 @@ function spend(
     return consumed.value.type === "APPLIED" ? consumed.state : battle;
 }
 
-export function create<H extends object = object>(
-    definition: Definition<H>,
-): Attack<object, State, H & SkillCapability> {
+export function create<H extends object = object, T extends Unit = Unit & Vitality>(
+    definition: AmmoAttackDefinition<H, T>,
+): Attack<object, State, H & SkillCapability, T> {
     const amount = definition.ammoPerAction;
     const onRelease = definition.onRelease;
     const afterOutput = definition.afterOutput;
     const onEnd = definition.onEnd;
     assertPositiveSafeInteger(amount, "attack ammunition consumption");
 
-    return createWithState<object, State, H & SkillCapability>({
+    return createPrepared<object, State, H & SkillCapability, T>({
         ...definition,
         initialize: (battle) => ({ state: battle, value: {} }),
-        prepare(battle, host) {
-            const activation = host.get(battle)?.skill.activation;
+        prepare(battle, host, self) {
+            const prepared = definition.prepare(battle, host, self);
+            battle = prepared.state;
+            const unit = host.get(battle);
+            if (prepared.value?.targets[0] === undefined || unit === undefined) {
+                return { state: battle, value: null };
+            }
+
+            validateSingleRelease(prepared.value.timing.triggers);
+            const activation = unit.skill.activation;
 
             return {
                 state: battle,
                 value: {
-                    activation:
-                        activation?.duration.type === "AMMO" ? activationRef(activation) : null,
-                    pendingCheck: false,
+                    ...prepared.value,
+                    data: {
+                        activation:
+                            activation?.duration.type === "AMMO" ? activationRef(activation) : null,
+                        pendingCheck: false,
+                    },
                 },
             };
         },
@@ -100,22 +131,25 @@ export function create<H extends object = object>(
             const current = executionRef(self).get(battle);
             if (
                 current?.lifecycle !== "ACTIVE" ||
-                !current.state.data.pendingCheck ||
-                current.state.data.activation === null
+                !current.state.round.data.pendingCheck ||
+                current.state.round.data.activation === null
             ) {
                 return battle;
             }
 
             battle = setExecutionState(battle, executionRef(current), {
                 ...current.state,
-                data: { ...current.state.data, pendingCheck: false },
+                round: {
+                    ...current.state.round,
+                    data: { ...current.state.round.data, pendingCheck: false },
+                },
             });
 
-            return check(battle, current.state.data.activation);
+            return check(battle, current.state.round.data.activation);
         },
         onEnd(battle, host, self, action, end) {
             battle = onEnd?.(battle, host, self, action, end) ?? battle;
-            const { activation, pendingCheck } = self.state.data;
+            const { activation, pendingCheck } = self.state.round.data;
 
             return pendingCheck && activation !== null ? check(battle, activation) : battle;
         },

@@ -7,7 +7,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { createWithState, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
+import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { receive, type Snapshot } from "../healing.js";
@@ -27,34 +27,41 @@ interface Sequence {
 function focused(parameters: Parameters, selected: Extract<Parameters["skill"], { type: "S2" }>) {
     const focused = (self: Chestnut) => self.skill.activation !== null;
 
-    return createWithState<Sequence, object, Chestnut>({
+    return createPrepared<Sequence, object, Chestnut>({
         id: "normal-heal",
         tags: [ATTACK_BEHAVIOR],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         initialize: (state) => ({ state, value: { last: null, activation: null } }),
-        prepare: (state) => ({ state, value: {} }),
-        timing: (battle, host) => {
-            const focus = focused(host.get(battle)!);
+        prepare(battle, host) {
+            const self = host.get(battle)!;
+            const selected = targets(battle, self, self.range.tiles, false);
+            if (selected.length === 0) {
+                return { state: battle, value: null };
+            }
+
+            const focus = focused(self);
 
             return {
-                type: "ATTACK_SPEED",
-                beginTicks: 0,
-                durationTicks: focus ? 30 : 70,
-                triggers: [{ type: "RELEASE", offsetTicks: focus ? 19 : 25 }],
-                minScale: 0.1,
-                maxScale: 1,
+                state: battle,
+                value: {
+                    targets: selected,
+                    timing: {
+                        type: "SCALED",
+                        beginTicks: 0,
+                        durationTicks: focus ? 30 : 70,
+                        triggers: [{ type: "RELEASE", offsetTicks: focus ? 19 : 25 }],
+                        minScale: 0.1,
+                        maxScale: 1,
+                    },
+                    data: {},
+                },
             };
-        },
-        select(battle, host) {
-            const self = host.get(battle)!;
-
-            return { state: battle, value: targets(battle, self, self.range.tiles, false) };
         },
         onStart: faceTarget,
         output(battle, host, execution, action) {
             const self = host.get(battle)!;
-            const target = execution.state.targets[0];
+            const target = execution.state.round.targets[0];
             const activation = self.skill.activation === null ? null : ref(self.skill.activation);
             const last = action.get(battle)!.state;
             const focus = focused(self);

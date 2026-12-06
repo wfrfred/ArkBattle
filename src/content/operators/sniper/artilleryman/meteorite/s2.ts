@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
+import { createPrepared, faceTarget } from "../../../../common/actions/attack.js";
 
 import type { Parameters } from "./parameters.js";
 import type { Meteorite } from "./unit.js";
@@ -63,48 +63,54 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
             }).state,
     });
 
-    return createWithState<object, { readonly activation: skills.ActivationRef | null }, Meteorite>(
-        {
-            id: "cast-high-explosive",
-            tags: [],
-            applyWay: "RANGED",
-            period: { type: "FIXED", ticks: 0 },
-            timing: {
-                type: "ATTACK_SPEED",
-                beginTicks: 0,
-                durationTicks: 31,
-                triggers: [{ type: "RELEASE", offsetTicks: 12 }],
-                minScale: 0.1,
-                maxScale: 1,
-            },
-            initialize: (state) => ({ state, value: {} }),
-            prepare: (state, host) => {
-                const active = host.get(state)!.skill.activation;
+    return createPrepared<object, { readonly activation: skills.ActivationRef | null }, Meteorite>({
+        id: "cast-high-explosive",
+        tags: [],
+        applyWay: "RANGED",
+        period: { type: "FIXED", ticks: 0 },
+        initialize: (state) => ({ state, value: {} }),
+        prepare(state, host) {
+            const unit = host.get(state)!;
+            const selected = targets(state, unit, true);
+            if (selected.length === 0) {
+                return { state, value: null };
+            }
 
-                return { state, value: { activation: active === null ? null : ref(active) } };
-            },
-            select: (state, host) => ({
+            const active = unit.skill.activation;
+
+            return {
                 state,
-                value: targets(state, host.get(state)!, true),
-            }),
-            onStart: faceTarget,
-            output(battle, host, self) {
-                const sampled = sampleTalent(battle);
-
-                return launch(sampled.state, host, self.state.targets[0], sampled.value);
-            },
-            onEnd(battle, _host, self, _action, end) {
-                const active = self.state.data.activation;
-                if (active === null) {
-                    return battle;
-                }
-
-                return end.type === "FINISHED"
-                    ? skills.finish(battle, active)
-                    : skills.cancel(battle, active, end.reason);
-            },
+                value: {
+                    targets: selected,
+                    timing: {
+                        type: "SCALED",
+                        beginTicks: 0,
+                        durationTicks: 31,
+                        triggers: [{ type: "RELEASE", offsetTicks: 12 }],
+                        minScale: 0.1,
+                        maxScale: 1,
+                    },
+                    data: { activation: active === null ? null : ref(active) },
+                },
+            };
         },
-    );
+        onStart: faceTarget,
+        output(battle, host, self) {
+            const sampled = sampleTalent(battle);
+
+            return launch(sampled.state, host, self.state.round.targets[0], sampled.value);
+        },
+        onEnd(battle, _host, self, _action, end) {
+            const active = self.state.round.data.activation;
+            if (active === null) {
+                return battle;
+            }
+
+            return end.type === "FINISHED"
+                ? skills.finish(battle, active)
+                : skills.cancel(battle, active, end.reason);
+        },
+    });
 }
 
 function common(s: Parameters["skill"]) {

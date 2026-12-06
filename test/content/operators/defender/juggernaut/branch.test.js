@@ -386,7 +386,7 @@ test("Branch S2 group still selects one target with zero effective block capacit
     }));
     const loop = start({ ...current, tick: 48 }, host, group);
     assert.notEqual(loop.value, null);
-    assert.equal(loop.value.get(loop.state).state.targets.length, 1);
+    assert.equal(loop.value.get(loop.state).state.round.targets.length, 1);
 });
 
 test("an accepted unadvanced opening execution consumes its activation's opportunity even if immediately interrupted", () => {

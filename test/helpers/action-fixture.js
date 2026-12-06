@@ -33,11 +33,11 @@ export function actionDefinition(power = 7, configuration = {}) {
             id: "primary",
             tags: [ATTACK_BEHAVIOR],
             period: { type: "FIXED", ticks: 10 },
-            timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
+            timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
             applyWay: "MELEE",
             select: selectDamage({ geometry, canTargetAir: true, maxTargets: 1 }),
             output(state, source, self) {
-                for (const target of self.state.targets) {
+                for (const target of self.state.round.targets) {
                     state = damage(state, { source, target, applyWay: "MELEE", parameters: parameters(power, "TRUE") }).state;
                 }
                 return state;

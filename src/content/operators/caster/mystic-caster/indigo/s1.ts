@@ -21,7 +21,11 @@ export function createS1(
         launch: attackBolt("projectile_chr_indigo_s1", 20),
         multiplier: skill.attackScale,
         control: normal.control,
-        timing: () => ({ type: "FIXED", windupTicks: 12, recoveryTicks: 0 }),
+        timing: () => ({
+            type: "FIXED",
+            durationTicks: 12,
+            triggers: [{ type: "RELEASE", offsetTicks: 12 }],
+        }),
     };
     const action = createAttacks(parameters, (unit) =>
         unit.skill.activation === null ? normal : active,

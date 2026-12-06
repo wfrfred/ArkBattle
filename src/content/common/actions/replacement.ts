@@ -3,32 +3,37 @@ import { ref } from "../../../core/common/ref.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import * as skills from "../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../core/unit/index.js";
-import { createPrepared, type Prepared, type PreparedDefinition, type State } from "./attack.js";
+import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
+import { createPrepared, type Prepared, type ReleaseCallbacks, type State } from "./attack.js";
+import type { ActionSlot } from "./timed.js";
 
 /** The activation belongs to the round, not the current skill slot. */
 export type Round<E extends object = object> = E & {
     readonly activation: skills.ActivationRef | null;
 };
 
-type Slot<P extends object, E extends object, H extends object> = Pick<
-    PreparedDefinition<P, Round<E>, H>,
-    "id" | "tags" | "period" | "applyWay" | "initialize"
->;
+export interface ReplacementBehavior<
+    P extends object,
+    E extends object,
+    H extends object,
+    T extends Unit = Unit & Vitality,
+> extends ReleaseCallbacks<P, State<Round<E>, T>, H> {
+    readonly prepare: actions.ActionCallback<
+        P,
+        State<Round<E>, T>,
+        H,
+        Result<Prepared<E, T> | null>
+    >;
+}
 
-export type Behavior<P extends object, E extends object, H extends object> = Omit<
-    PreparedDefinition<P, Round<E>, H>,
-    keyof Slot<P, E, H> | "prepare"
-> & {
-    readonly prepare: actions.ActionCallback<P, State<Round<E>>, H, Result<Prepared<E> | null>>;
-};
-
-export interface Definition<
+export interface ReplacementDefinition<
     P extends object,
     E extends object,
     H extends skills.SkillCapability,
-> extends Slot<P, E, H> {
-    readonly normal: Behavior<P, E, H>;
-    readonly enhanced: Behavior<P, E, H> & {
+    T extends Unit = Unit & Vitality,
+> extends ActionSlot<P> {
+    readonly normal: ReplacementBehavior<P, E, H, T>;
+    readonly enhanced: ReplacementBehavior<P, E, H, T> & {
         /** Pure existence check for this behavior's own target policy. */
         readonly hasTarget: (
             battle: BattleState,
@@ -43,15 +48,18 @@ export interface Definition<
 }
 
 /** One attack clock, one choice of behavior per actual attack opportunity. */
-export function create<P extends object, E extends object, H extends skills.SkillCapability>(
-    definition: Definition<P, E, H>,
-) {
+export function create<
+    P extends object,
+    E extends object,
+    H extends skills.SkillCapability,
+    T extends Unit = Unit & Vitality,
+>(definition: ReplacementDefinition<P, E, H, T>) {
     const { normal, enhanced, skill } = definition;
 
     const behavior = (activation: skills.ActivationRef | null) =>
         activation === null ? normal : enhanced;
 
-    const action = createPrepared<P, Round<E>, H>({
+    const action = createPrepared<P, Round<E>, H, T>({
         ...definition,
         prepare(battle, host, self) {
             const actionRef = ref(self);
@@ -91,17 +99,22 @@ export function create<P extends object, E extends object, H extends skills.Skil
         },
         onStart(battle, host, self, action) {
             return (
-                behavior(self.state.data.activation).onStart?.(battle, host, self, action) ?? battle
+                behavior(self.state.round.data.activation).onStart?.(battle, host, self, action) ??
+                battle
             );
         },
         onRelease(battle, host, self, action) {
             return (
-                behavior(self.state.data.activation).onRelease?.(battle, host, self, action) ??
-                battle
+                behavior(self.state.round.data.activation).onRelease?.(
+                    battle,
+                    host,
+                    self,
+                    action,
+                ) ?? battle
             );
         },
         output(battle, host, self, action, segmentIndex) {
-            return behavior(self.state.data.activation).output(
+            return behavior(self.state.round.data.activation).output(
                 battle,
                 host,
                 self,
@@ -111,12 +124,16 @@ export function create<P extends object, E extends object, H extends skills.Skil
         },
         afterOutput(battle, host, self, action) {
             return (
-                behavior(self.state.data.activation).afterOutput?.(battle, host, self, action) ??
-                battle
+                behavior(self.state.round.data.activation).afterOutput?.(
+                    battle,
+                    host,
+                    self,
+                    action,
+                ) ?? battle
             );
         },
         onEnd(battle, host, self, action, end) {
-            const activation = self.state.data.activation;
+            const activation = self.state.round.data.activation;
             battle = behavior(activation).onEnd?.(battle, host, self, action, end) ?? battle;
 
             return activation === null ? battle : skills.finish(battle, activation);

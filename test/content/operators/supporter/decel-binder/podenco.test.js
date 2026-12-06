@@ -138,7 +138,7 @@ test("S2 selects in the current attack range but DEC-X retains its configured fi
     state = update(state, host.ref, setTiles([[1, 0]]));
     assert.equal(skill.canActivate(state, host.ref.get(state).skill.ref, null), true);
     state = activate(state, host.ref);
-    assert.deepEqual(host.ref.get(state).action.actions.get("cast-spores").execution.state.targets, [target.ref]);
+    assert.deepEqual(host.ref.get(state).action.actions.get("cast-spores").execution.state.round.targets, [target.ref]);
 });
 
 test("S2 tracks the locked target at release or uses its initial position if it has left", () => {
@@ -147,8 +147,8 @@ test("S2 tracks the locked target at release or uses its initial position if it 
         const target = enemy(host.state, [3, 1]);
         let state = activate(target.state, host.ref);
         const cast = host.ref.get(state).action.actions.get("cast-spores").execution;
-        assert.deepEqual(cast.state.targets, [target.ref]);
-        assert.deepEqual(cast.state.data.position, [3, 1]);
+        assert.deepEqual(cast.state.round.targets, [target.ref]);
+        assert.deepEqual(cast.state.round.data.position, [3, 1]);
         state = relocate(state, target.ref, [4, 1]);
         if (departed) state = remove(state, target.ref, { reason: "DEATH", killer: null });
 
@@ -198,7 +198,7 @@ test("S1 healing follows the current footprint rather than the base range", () =
     state = damage(state, { source: null, target: expanded.ref, parameters: damageParameters(2000) }).state;
     state = update(state, host.ref, setTiles([[3, 0]]));
     state = activate(state, host.ref);
-    assert.deepEqual(host.ref.get(state).action.actions.get("normal-heal").execution.state.targets, [expanded.ref]);
+    assert.deepEqual(host.ref.get(state).action.actions.get("normal-heal").execution.state.round.targets, [expanded.ref]);
     state = until(state, current => hp(current, expanded.ref) > 8000);
     assert.equal(hp(state, original.ref), 6000);
 });

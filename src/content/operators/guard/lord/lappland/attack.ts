@@ -1,12 +1,15 @@
 import { isAlive } from "../../../../../core/unit/capability/vitality/index.js";
-import { createPrepared } from "../../../../common/actions/attack.js";
-import type { SingleAttackSpeedTiming } from "../../../../common/actions/timing.js";
+import {
+    createPrepared,
+    type SingleScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
+
 import { impact, normalDefinition, type AttackProfile } from "../action.js";
 import type { Talent } from "./talent.js";
 import type { Lappland } from "./unit.js";
 
-const meleeTiming: SingleAttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const meleeTiming: SingleScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 35,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
@@ -21,7 +24,7 @@ export function createNormal(rangedScale: number, talent: Talent) {
             count: 1,
             type: "PHYSICAL",
             rangedTiming: {
-                type: "ATTACK_SPEED",
+                type: "SCALED",
                 beginTicks: 0,
                 durationTicks: 40,
                 triggers: [{ type: "RELEASE", offsetTicks: 18 }],

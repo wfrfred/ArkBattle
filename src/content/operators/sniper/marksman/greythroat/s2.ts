@@ -2,8 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import { createPrepared } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import { createPrepared, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 
 import type { Parameters } from "./parameters.js";
 import type { Greythroat } from "./unit.js";
@@ -21,7 +20,7 @@ import {
     type Volley,
 } from "./attack.js";
 
-const s2Timing: AttackSpeedTiming = {
+const s2Timing: ScaledAttackTiming = {
     ...normalTiming,
     triggers: [
         { type: "RELEASE", offsetTicks: 2 },

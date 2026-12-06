@@ -2,21 +2,21 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { isAlive, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { definition, impact, prepare, type Hit as LordHit, type Swing } from "../action.js";
 import type { Talent } from "./talent.js";
 import type { Frostleaf } from "./unit.js";
 
-const ranged: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const ranged: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 40,
     triggers: [{ type: "RELEASE", offsetTicks: 16 }],
     minScale: 0.1,
     maxScale: 1,
 };
-const melee: AttackSpeedTiming = {
+const melee: ScaledAttackTiming = {
     ...ranged,
     durationTicks: 35,
     triggers: [{ type: "RELEASE", offsetTicks: 15 }],

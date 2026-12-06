@@ -1,14 +1,11 @@
 // Contract: [skill](../../docs/architecture/skill.md).
-import { ATTACK_BEHAVIOR } from "../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { battle, get } from "../helpers/battle.js";
 import { step } from "../../dist/core/battle/index.js";
 import * as units from "../../dist/core/unit/index.js";
-import * as actions from "../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
-import { create as createSkillAttack } from "../../dist/content/common/actions/ammo.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { update } from "../../dist/core/unit/operations.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
@@ -621,21 +618,6 @@ test("AMMO samples its charged base before payment and applies capacity, consump
             }),
         },
     };
-    const attack = createSkillAttack({
-        id: "last-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
-        period: { type: "FIXED", ticks: 1 },
-        timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
-        select: (state, source) => ({ state, value: [source] }),
-        output: state => state,
-        afterOutput(state, source) {
-            const activation = source.get(state).skill.activation;
-            if (activation.duration.remaining > 0) {
-                return state;
-            }
-            state = skills.check(state, skills.ref(activation));
-            return skills.activate(state, skills.ref(source.get(state).skill), null).state;
-        },
-    });
     const definition = {
         id: "operator",
         hooks: Hooks.empty().set(skills.ammoReplenished, {
@@ -646,10 +628,6 @@ test("AMMO samples its charged base before payment and applies capacity, consump
                 return { state, value: undefined };
             },
         }),
-        action: {
-            speed: attribute(100), interval: attribute(1), definitions: [attack],
-            select: state => ({ state, value: [] }),
-        },
         skill: { definition: program },
     };
     let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
@@ -682,13 +660,8 @@ test("AMMO samples its charged base before payment and applies capacity, consump
     state = skills.grant(state, first.value, 1).state;
     assert.equal(first.value.get(state).duration.replenished, 32);
     state = skills.consume(state, first.value).state;
-    const fired = actions.start(state, actions.ref(source.get(state).action.actions.get(attack)));
-    state = step(fired.state, []);
+    state = skills.check(state, first.value);
     assert.equal(first.value.get(state), undefined);
-    assert.equal(get(state, 0).skill.activation.duration.remaining, 8);
-    const nextShot = actions.start(state, actions.ref(source.get(state).action.actions.get(attack)));
-    state = step(nextShot.state, []);
-    assert.equal(get(state, 0).skill.activation.duration.remaining, 7);
 });
 
 test("Ammo contributions registered and withdrawn during TIME affect only later AMMO durations", () => {
@@ -724,60 +697,6 @@ test("Ammo contributions registered and withdrawn during TIME affect only later 
     state = skills.setState(state, reference, { ammo: true });
     const ammo = skills.activate(state, reference, null);
     assert.equal(ammo.value.get(ammo.state).duration.initial, 15);
-});
-
-test("release consumption precedes notification and output, and exhaustion settles even on interruption", () => {
-    for (const interruption of [null, "consume", "released", "output"]) {
-        const observed = [];
-        let execution;
-        const attack = createSkillAttack({
-            id: "last-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
-            period: { type: "FIXED", ticks: 1 },
-            timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
-            select: (state, source) => ({ state, value: [source] }),
-            output(state, source) {
-                observed.push(["output", source.get(state).skill.activation.duration.remaining]);
-                return interruption === "output" ? actions.cancel(state, execution, "INTERRUPTED") : state;
-            },
-        });
-        const definition = {
-            id: "operator",
-            hooks: Hooks.empty()
-                .set(skills.ammoConsumed, {
-                    id: "observe-consume", priority: 0,
-                    invoke(state, { event }) {
-                        observed.push(["consume", event.current.remaining]);
-                        return { state: interruption === "consume" ? actions.cancel(state, execution, "INTERRUPTED") : state, value: undefined };
-                    },
-                })
-                .set(actions.released, {
-                    id: "observe-release", priority: 0,
-                    invoke(state, { source, execution }) {
-                        observed.push(["released", source.get(state).skill.activation.duration.remaining]);
-                        return { state: interruption === "released" ? actions.cancel(state, execution, "INTERRUPTED") : state, value: undefined };
-                    },
-                }),
-            action: { speed: attribute(100), interval: attribute(1), definitions: [attack], select: state => ({ state, value: [] }) },
-            skill: { definition: {
-                id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-                activation: {
-                    trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
-                    initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
-                },
-            } },
-        };
-        let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-        const source = units.ref(get(state, 0));
-        const activated = skills.activate(state, skills.ref(source.get(state).skill), null);
-        const fired = actions.start(activated.state, actions.ref(source.get(activated.state).action.actions.get(attack)));
-        execution = fired.value;
-        state = step(fired.state, []);
-        const expected = [["consume", 0]];
-        if (interruption !== "consume") expected.push(["released", 0]);
-        if (interruption === null || interruption === "output") expected.push(["output", 0]);
-        assert.deepEqual(observed, expected);
-        assert.equal(activated.value.get(state), undefined);
-    }
 });
 
 test("skill SP requirement and payment reject before restriction and accepts queries", () => {

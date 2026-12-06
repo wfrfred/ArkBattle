@@ -72,7 +72,7 @@ test("Mousse rolls once when a targeted swing is prepared, but does not pay S1 u
     const started = actions.start(fueled, action);
     assert.notEqual(started.value, null);
     assert.equal(started.state.execution.rngState, rolled.state.execution.rngState);
-    assert.deepEqual(started.value.get(started.state).state.timing.definition.triggers.map(t => t.offsetTicks),
+    assert.deepEqual(started.value.get(started.state).state.clock.timing.definition.triggers.map(t => t.offsetTicks),
         rolled.value ? [11, 19] : [14]);
     assert.equal(host.get(started.state).skill.sp.value, 4);
 
@@ -93,7 +93,7 @@ test("Mousse rolls once when a targeted swing is prepared, but does not pay S1 u
     const noTalent = setup({ ...profile, module: null, elite: 0, level: 1, skillLevel: 1 });
     const normal = advanceActions(noTalent.state);
     assert.equal(normal.execution.rngState, noTalent.state.execution.rngState);
-    assert.deepEqual(noTalent.host.get(normal).action.actions.get("normal-attack").execution.state.timing.definition.triggers.map(t => t.offsetTicks), [14]);
+    assert.deepEqual(noTalent.host.get(normal).action.actions.get("normal-attack").execution.state.clock.timing.definition.triggers.map(t => t.offsetTicks), [14]);
 });
 
 test("Mousse loses the pending full release and its ACTION SP when stunned after the first hit", () => {

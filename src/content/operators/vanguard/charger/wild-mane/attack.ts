@@ -29,7 +29,7 @@ export function createNormal() {
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 30,
             triggers: [{ type: "RELEASE", offsetTicks: 9 }],
@@ -39,7 +39,7 @@ export function createNormal() {
         onStart: faceTarget,
         select,
         output: (battle, host, self) => {
-            const receiver = self.state.targets[0].get(battle);
+            const receiver = self.state.round.targets[0].get(battle);
             if (receiver === undefined || !living(receiver)) {
                 return battle;
             }

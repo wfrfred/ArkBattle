@@ -1,3 +1,8 @@
+import {
+    assertFiniteNumber,
+    assertNonnegativeNumber,
+    assertPositiveNumber,
+} from "../../../core/common/assert.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import {
@@ -8,7 +13,7 @@ import {
 } from "../../../core/battle/index.js";
 import * as units from "../../../core/unit/index.js";
 import type { Unit } from "../../../core/unit/index.js";
-
+import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import {
     ref,
     resolveAttackPeriod,
@@ -19,104 +24,172 @@ import {
     type ActionCallback,
     type ExecutionCallback,
     type Definition as ActionDefinition,
-    type Period,
 } from "../../../core/unit/capability/action/index.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
-import * as timing from "./timing.js";
-import type { Timing, Sample as TimingSample } from "./timing.js";
-import { attackStarted } from "./event.js";
-import type { ApplyWay } from "../../../core/battle/resource/damage.js";
+import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { hasFacing, fromVector, turn } from "../../../core/unit/capability/facing/index.js";
+import { record } from "../../../data/json.js";
+import * as timeline from "./timeline.js";
+import * as timed from "./timed.js";
+import type { ActionHeader, ActionSlot } from "./timed.js";
+import { attackStarted } from "./event.js";
 
-export type OutputCallback<P extends object, E extends object, H extends object> = (
-    ...args: [...Parameters<ExecutionCallback<P, E, H>>, segmentIndex: number]
-) => BattleState;
+export type AttackTriggerType = "RELEASE" | "OUTPUT";
 
-export interface Definition<
-    P extends object = object,
-    E extends object = object,
-    H extends object = object,
-> {
-    readonly id: string;
-    readonly tags: ActionDefinition["tags"];
-    readonly period: Period;
-    readonly applyWay: ApplyWay;
-    readonly timing: Timing | ActionCallback<P, State<E>, H, Timing>;
-    readonly select: (
-        battle: BattleState,
-        source: Ref<Unit & ActionCapability & H>,
-    ) => Result<readonly Ref<Unit>[]>;
-    readonly output: OutputCallback<P, State<E>, H>;
-    readonly onStart?: ExecutionCallback<P, State<E>, H>;
-    readonly onRelease?: ExecutionCallback<P, State<E>, H>;
-    readonly afterOutput?: ExecutionCallback<P, State<E>, H>;
-    readonly onEnd?: ActionDefinition<P, State<E>, H>["onEnd"];
-}
+export type AttackTriggers =
+    | readonly [timeline.Trigger<"RELEASE">, ...timeline.Trigger<"RELEASE">[]]
+    | readonly [
+          timeline.Trigger<"RELEASE">,
+          timeline.Trigger<"OUTPUT">,
+          ...timeline.Trigger<"OUTPUT">[],
+      ];
 
-export type StatefulDefinition<
-    P extends object,
-    E extends object,
-    H extends object = object,
-> = Definition<P, E, H> & {
-    readonly initialize: (battle: BattleState) => Result<P>;
-    readonly prepare: ActionCallback<P, State<E>, H, Result<E>>;
+export type AttackTiming = timeline.Timing<AttackTriggerType> & {
+    readonly triggers: AttackTriggers;
 };
 
-/** Per-round targets, timing and private state, before the execution is registered. */
-export interface Prepared<E extends object> {
-    readonly targets: readonly Ref<Unit>[];
-    readonly timing: Timing;
+export type ScaledAttackTiming = timeline.ScaledTiming<AttackTriggerType> & {
+    readonly triggers: AttackTriggers;
+};
+
+export type SingleAttackTiming = AttackTiming & {
+    readonly triggers: readonly [timeline.Trigger<"RELEASE">];
+};
+
+export type SingleScaledAttackTiming = ScaledAttackTiming & {
+    readonly triggers: readonly [timeline.Trigger<"RELEASE">];
+};
+
+export function validateTriggers(
+    triggers: readonly timeline.Trigger<string>[],
+): asserts triggers is AttackTriggers {
+    if (triggers[0]?.type !== "RELEASE") {
+        throw new RangeError("attack triggers must begin with RELEASE");
+    }
+
+    const tail = triggers.slice(1);
+
+    if (
+        !tail.every(({ type }) => type === "RELEASE") &&
+        !tail.every(({ type }) => type === "OUTPUT")
+    ) {
+        throw new RangeError(
+            "attack triggers must not mix RELEASE and OUTPUT after the first RELEASE",
+        );
+    }
+}
+
+export function validateTiming(definition: AttackTiming): void {
+    validateTriggers(definition.triggers);
+    timeline.validate(definition);
+}
+
+export function fromFrames(value: unknown): SingleScaledAttackTiming {
+    const source = record(value, "attack timing");
+    const framesPerSecond = source.framesPerSecond;
+    const beginFrames = source.beginFrames;
+    const durationFrames = source.durationFrames;
+    const releaseFrame = source.releaseFrame;
+    const authoredSpeed = source.authoredSpeed;
+    const minScale = source.minScale;
+    const maxScale = source.maxScale;
+
+    assertPositiveNumber(framesPerSecond, "attack timing frames per second");
+    assertNonnegativeNumber(beginFrames, "attack begin frames");
+    assertPositiveNumber(durationFrames, "attack duration frames");
+    assertNonnegativeNumber(releaseFrame, "attack release frame");
+    assertPositiveNumber(authoredSpeed, "attack authored speed");
+    assertFiniteNumber(minScale, "attack minimum scale");
+    assertFiniteNumber(maxScale, "attack maximum scale");
+
+    const ticksPerFrame = TICKS_PER_SECOND / framesPerSecond / authoredSpeed;
+
+    return {
+        type: "SCALED",
+        beginTicks: beginFrames * ticksPerFrame,
+        durationTicks: durationFrames * ticksPerFrame,
+        triggers: [{ type: "RELEASE", offsetTicks: releaseFrame * ticksPerFrame }],
+        minScale: Math.max(0, minScale),
+        maxScale: maxScale < 0 ? null : maxScale,
+    };
+}
+
+export interface ReleaseRound<E extends object> {
+    readonly previousReadyAtTick: number;
     readonly data: E;
 }
 
-export type PreparedDefinition<P extends object, E extends object, H extends object> = Omit<
-    StatefulDefinition<P, E, H>,
-    "select" | "timing" | "prepare"
-> & {
-    readonly prepare: ActionCallback<P, State<E>, H, Result<Prepared<E> | null>>;
-};
-
-export interface TimedState<S extends object = object> {
-    readonly timing: TimingSample;
-    readonly nextTrigger: number;
-    readonly previousReadyAtTick: number;
-    readonly cooldownAdjusted: boolean;
-    readonly data: S;
+export interface AttackRound<
+    E extends object,
+    T extends Unit = Unit & Vitality,
+> extends ReleaseRound<E> {
+    readonly targets: readonly [Ref<T>, ...Ref<T>[]];
 }
 
-export interface State<S extends object = object> extends TimedState<S> {
-    readonly targets: readonly [Ref<Unit>, ...Ref<Unit>[]];
+export type ReleaseState<E extends object = object> = timed.State<
+    ReleaseRound<E>,
+    AttackTriggerType
+>;
+
+export type State<E extends object = object, T extends Unit = Unit & Vitality> = timed.State<
+    AttackRound<E, T>,
+    AttackTriggerType
+>;
+
+export interface ReleasePrepared<E extends object> {
+    readonly timing: AttackTiming;
+    readonly data: E;
 }
 
-type TimedDefinition<P extends object, S extends TimedState, H extends object> = Omit<
-    ActionDefinition<P, S, H>,
-    "onTick" | "onEnd"
-> & {
-    readonly onEnd?: ActionDefinition<P, S, H>["onEnd"];
+export interface Prepared<
+    E extends object,
+    T extends Unit = Unit & Vitality,
+> extends ReleasePrepared<E> {
+    readonly targets: readonly Ref<T>[];
+}
+
+export type OutputCallback<P extends object, S extends object, H extends object> = (
+    ...args: [...Parameters<ExecutionCallback<P, S, H>>, segmentIndex: number]
+) => BattleState;
+
+export interface ReleaseCallbacks<P extends object, S extends object, H extends object> {
+    readonly output: OutputCallback<P, S, H>;
     readonly onStart?: ExecutionCallback<P, S, H>;
     readonly onRelease?: ExecutionCallback<P, S, H>;
-    readonly output: OutputCallback<P, S, H>;
     readonly afterOutput?: ExecutionCallback<P, S, H>;
-};
+    readonly onEnd?: ActionDefinition<P, S, H>["onEnd"];
+}
 
-export type TargetlessPreparedDefinition<
+export interface ReleaseAttackDefinition<P extends object, E extends object, H extends object>
+    extends ActionSlot<P>, ReleaseCallbacks<P, ReleaseState<E>, H> {
+    readonly prepare: ActionCallback<P, ReleaseState<E>, H, Result<ReleasePrepared<E> | null>>;
+}
+
+export interface PreparedAttackDefinition<
     P extends object,
     E extends object,
     H extends object,
-> = Omit<TimedDefinition<P, TimedState<E>, H>, "prepare"> & {
-    readonly prepare: ActionCallback<
-        P,
-        TimedState<E>,
-        H,
-        Result<Omit<Prepared<E>, "targets"> | null>
-    >;
-};
+    T extends Unit = Unit & Vitality,
+>
+    extends ActionSlot<P>, ReleaseCallbacks<P, State<E, T>, H> {
+    readonly prepare: ActionCallback<P, State<E, T>, H, Result<Prepared<E, T> | null>>;
+}
+
+export interface AttackDefinition<H extends object, T extends Unit = Unit & Vitality>
+    extends ActionHeader, ReleaseCallbacks<object, State<object, T>, H> {
+    readonly timing: AttackTiming | ActionCallback<object, State<object, T>, H, AttackTiming>;
+    readonly select: (
+        battle: BattleState,
+        source: Ref<Unit & ActionCapability & H>,
+    ) => Result<readonly Ref<T>[]>;
+}
 
 export type Attack<
     P extends object = object,
     E extends object = object,
     H extends object = object,
-> = ActionDefinition<P, State<E>, H>;
+    T extends Unit = Unit & Vitality,
+> = ActionDefinition<P, State<E, T>, H>;
 
 function isSourceActive(battle: BattleState, source: Ref<Unit>): boolean {
     const current = source.get(battle);
@@ -124,13 +197,13 @@ function isSourceActive(battle: BattleState, source: Ref<Unit>): boolean {
     return current?.lifecycle === "ACTIVE";
 }
 
-export function faceTarget<E extends object>(
+export function faceTarget<E extends object, T extends Unit>(
     battle: BattleState,
     host: Ref<Unit>,
-    self: Execution<State<E>>,
+    self: Execution<State<E, T>>,
 ): BattleState {
     const unit = host.get(battle);
-    const target = self.state.targets[0].get(battle);
+    const target = self.state.round.targets[0].get(battle);
     if (
         unit === undefined ||
         !hasFacing(unit) ||
@@ -162,176 +235,152 @@ export function resetAttack(
     return actions.clearCooldown(battle, ref(current.action.actions.get(id)!));
 }
 
-export function create<H extends object = object>(
-    definition: Definition<object, object, H>,
-): Attack<object, object, H> {
-    return createWithState<object, object, H>({
-        ...definition,
-        initialize: (battle) => ({ state: battle, value: {} }),
-        prepare: (battle) => ({ state: battle, value: {} }),
-    });
+export function createRelease<P extends object, E extends object, H extends object>(
+    definition: ReleaseAttackDefinition<P, E, H>,
+): ActionDefinition<P, ReleaseState<E>, H> {
+    return createReleaseProgram<P, ReleaseRound<E>, H, ReleasePrepared<E>>(
+        definition,
+        ({ data }, previousReadyAtTick) => ({ previousReadyAtTick, data }),
+    );
 }
 
-export function createWithState<P extends object, E extends object, H extends object = object>(
-    definition: StatefulDefinition<P, E, H>,
-): Attack<P, E, H> {
+export function createPrepared<
+    P extends object,
+    E extends object,
+    H extends object,
+    T extends Unit = Unit & Vitality,
+>(definition: PreparedAttackDefinition<P, E, H, T>): Attack<P, E, H, T> {
+    return createReleaseProgram<P, AttackRound<E, T>, H, Prepared<E, T>>(
+        {
+            ...definition,
+            onStart(battle, host, self, action) {
+                battle = emitEvent(battle, attackStarted, {
+                    sourceUnitId: host.id,
+                    targetUnitId: self.state.round.targets[0].id,
+                });
+
+                return definition.onStart?.(battle, host, self, action) ?? battle;
+            },
+        },
+        ({ data, targets: [target, ...others] }, previousReadyAtTick) =>
+            target === undefined
+                ? null
+                : { previousReadyAtTick, data, targets: [target, ...others] },
+    );
+}
+
+export function create<H extends object = object, T extends Unit = Unit & Vitality>(
+    definition: AttackDefinition<H, T>,
+): Attack<object, object, H, T> {
     if (typeof definition.timing !== "function") {
-        timing.validate(definition.timing);
+        validateTiming(definition.timing);
     }
 
-    return createAttack<P, E, H>({
+    return createPrepared<object, object, H, T>({
         ...definition,
+        initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host, self) {
             const selected = definition.select(battle, host);
             battle = selected.state;
-            const [target, ...others] = selected.value;
-            if (host.get(battle) === undefined || target === undefined) {
+            const current = ref(self).get(battle);
+            if (
+                host.get(battle) === undefined ||
+                current === undefined ||
+                selected.value.length === 0
+            ) {
                 return { state: battle, value: null };
-            }
-
-            const initialized = definition.prepare(battle, host, self);
-            const current = ref(self).get(initialized.state);
-            const unit = host.get(initialized.state);
-            if (current === undefined || unit === undefined) {
-                return { state: initialized.state, value: null };
             }
 
             const input =
                 typeof definition.timing === "function"
-                    ? definition.timing(initialized.state, host, current)
+                    ? definition.timing(battle, host, current)
                     : definition.timing;
-            if (typeof definition.timing === "function") {
-                timing.validate(input);
-            }
 
             return {
-                state: initialized.state,
-                value: initialState(
-                    initialized.state,
-                    unit,
-                    current,
-                    [target, ...others],
-                    input,
-                    initialized.value,
-                ),
+                state: battle,
+                value: { timing: input, targets: selected.value, data: {} },
             };
         },
     });
 }
 
-export function createPrepared<P extends object, E extends object, H extends object>(
-    definition: PreparedDefinition<P, E, H>,
-): Attack<P, E, H> {
-    return createAttack<P, E, H>({
-        ...definition,
-        prepare(battle, host, self) {
-            const prepared = definition.prepare(battle, host, self);
-            if (prepared.value === null) {
-                return { state: prepared.state, value: null };
-            }
+type ProgramState<R extends ReleaseRound<object>> = timed.State<R, AttackTriggerType>;
 
-            const current = ref(self).get(prepared.state);
-            const unit = host.get(prepared.state);
-            const {
-                targets: [target, ...others],
-                timing: input,
-                data,
-            } = prepared.value;
-            if (current === undefined || unit === undefined || target === undefined) {
-                return { state: prepared.state, value: null };
-            }
-
-            timing.validate(input);
-
-            return {
-                state: prepared.state,
-                value: initialState(
-                    prepared.state,
-                    unit,
-                    current,
-                    [target, ...others],
-                    input,
-                    data,
-                ),
-            };
-        },
-    });
-}
-
-/** A timed attack release that does not lock or require any target at its start. */
-export function createTargetlessPrepared<P extends object, E extends object, H extends object>(
-    definition: TargetlessPreparedDefinition<P, E, H>,
-): ActionDefinition<P, TimedState<E>, H> {
-    return createTimedAttack<P, TimedState<E>, H>({
-        ...definition,
-        prepare(battle, host, self) {
-            const prepared = definition.prepare(battle, host, self);
-            const current = ref(self).get(prepared.state);
-            const unit = host.get(prepared.state);
-            if (prepared.value === null || current === undefined || unit === undefined) {
-                return { state: prepared.state, value: null };
-            }
-
-            const { timing: input, data } = prepared.value;
-            timing.validate(input);
-
-            return {
-                state: prepared.state,
-                value: initialTimingState(prepared.state, unit, current, input, data),
-            };
-        },
-    });
-}
-
-function initialState<E extends object>(
-    battle: BattleState,
-    unit: Unit & ActionCapability,
-    action: actions.Action,
-    targets: State<E>["targets"],
-    input: Timing,
-    data: E,
-): State<E> {
-    return { targets, ...initialTimingState(battle, unit, action, input, data) };
-}
-
-function initialTimingState<E extends object>(
-    battle: BattleState,
-    unit: Unit & ActionCapability,
-    action: actions.Action,
-    input: Timing,
-    data: E,
-): TimedState<E> {
-    return {
-        timing: timing.sample(input, resolveAttackPeriod(unit), battle.tick),
-        nextTrigger: 0,
-        previousReadyAtTick: action.cooldown.readyAtTick,
-        cooldownAdjusted: false,
-        data,
+type ReleaseProgramDefinition<
+    P extends object,
+    R extends ReleaseRound<object>,
+    H extends object,
+    Q extends ReleasePrepared<object>,
+> = ActionSlot<P> &
+    ReleaseCallbacks<P, ProgramState<R>, H> & {
+        readonly prepare: ActionCallback<P, ProgramState<R>, H, Result<Q | null>>;
     };
-}
 
-function createAttack<P extends object, E extends object, H extends object>(
-    definition: Omit<PreparedDefinition<P, E, H>, "prepare"> & Pick<Attack<P, E, H>, "prepare">,
-): Attack<P, E, H> {
-    return createTimedAttack<P, State<E>, H>({
-        ...definition,
+function createReleaseProgram<
+    P extends object,
+    R extends ReleaseRound<object>,
+    H extends object,
+    Q extends ReleasePrepared<object>,
+>(
+    definition: ReleaseProgramDefinition<P, R, H, Q>,
+    prepareRound: (prepared: Q, previousReadyAtTick: number) => R | null,
+): ActionDefinition<P, ProgramState<R>, H> {
+    return timed.create<P, R, H, AttackTriggerType>({
+        id: definition.id,
+        tags: definition.tags,
+        applyWay: definition.applyWay,
+        period: definition.period,
+        initialize: definition.initialize,
+        scalePeriod: (_battle, unit) => resolveAttackPeriod(unit),
+        prepare(battle, host, self) {
+            const prepared = definition.prepare(battle, host, self);
+            battle = prepared.state;
+            const current = ref(self).get(battle);
+            if (
+                prepared.value === null ||
+                current === undefined ||
+                host.get(battle) === undefined
+            ) {
+                return { state: battle, value: null };
+            }
+
+            const round = prepareRound(prepared.value, current.cooldown.readyAtTick);
+            if (round === null) {
+                return { state: battle, value: null };
+            }
+
+            validateTriggers(prepared.value.timing.triggers);
+
+            return { state: battle, value: { timing: prepared.value.timing, round } };
+        },
         onStart(battle, host, self, action) {
-            battle = emitEvent(battle, attackStarted, {
-                sourceUnitId: host.id,
-                targetUnitId: self.state.targets[0].id,
-            });
+            const { previousReadyAtTick } = self.state.round;
+            const overdue = self.startedAtTick - previousReadyAtTick;
+            if (overdue >= 0 && overdue < 1) {
+                const { cooldown } = action.get(battle)!;
+                battle = actions.setCooldown(battle, action, {
+                    ...cooldown,
+                    readyAtTick: previousReadyAtTick + cooldown.periodTicks,
+                });
+            }
 
             return definition.onStart?.(battle, host, self, action) ?? battle;
         },
+        onTrigger(battle, host, self, action, trigger, index) {
+            return trigger === "RELEASE"
+                ? release(battle, host, ref(self), action, definition, index)
+                : definition.output(battle, host, self, action, index);
+        },
+        ...(definition.onEnd === undefined ? {} : { onEnd: definition.onEnd }),
     });
 }
 
-function release<P extends object, S extends TimedState, H extends object>(
+function release<P extends object, S extends object, H extends object>(
     battle: BattleState,
     host: Ref<Unit & ActionCapability & H>,
     identity: Ref<Execution<S>>,
     action: Ref<actions.Action<P, S>>,
-    definition: TimedDefinition<P, S, H>,
+    definition: ReleaseCallbacks<P, S, H>,
     segmentIndex: number,
 ): BattleState {
     const permission = dispatchBeforeRelease(battle, identity);
@@ -395,121 +444,4 @@ function release<P extends object, S extends TimedState, H extends object>(
     }
 
     return battle;
-}
-
-function createTimedAttack<P extends object, S extends TimedState, H extends object>(
-    definition: TimedDefinition<P, S, H>,
-): ActionDefinition<P, S, H> {
-    const attack: ActionDefinition<P, S, H> = {
-        id: definition.id,
-        tags: definition.tags,
-        applyWay: definition.applyWay,
-        period: definition.period,
-        initialize: definition.initialize,
-        prepare: definition.prepare,
-        onTick(battle, host, self, action) {
-            const identity = ref(self);
-
-            if (!self.state.cooldownAdjusted) {
-                const overdue = self.startedAtTick - self.state.previousReadyAtTick;
-                if (overdue >= 0 && overdue < 1) {
-                    const { cooldown } = action.get(battle)!;
-                    battle = actions.setCooldown(battle, action, {
-                        ...cooldown,
-                        readyAtTick: self.state.previousReadyAtTick + cooldown.periodTicks,
-                    });
-                }
-
-                battle = actions.setExecutionState(battle, identity, {
-                    ...self.state,
-                    cooldownAdjusted: true,
-                });
-                self = identity.get(battle)!;
-
-                battle = definition.onStart?.(battle, host, self, action) ?? battle;
-
-                const current = identity.get(battle);
-                if (current?.lifecycle !== "ACTIVE") {
-                    return battle;
-                }
-                if (!isSourceActive(battle, host)) {
-                    return actions.cancel(battle, identity, "SOURCE_ABSENT");
-                }
-
-                self = current;
-            }
-
-            const beginUntilTick = self.state.timing.beginUntilTick;
-            if (beginUntilTick !== null && battle.tick >= beginUntilTick) {
-                const unit = host.get(battle);
-                if (unit === undefined) {
-                    return battle;
-                }
-
-                const progressed = timing.advance(
-                    self.state.timing,
-                    resolveAttackPeriod(unit),
-                    self.startedAtTick,
-                    battle.tick,
-                );
-                if (progressed !== self.state.timing) {
-                    battle = actions.setExecutionState(battle, identity, {
-                        ...self.state,
-                        timing: progressed,
-                    });
-                }
-            }
-
-            for (;;) {
-                const current = identity.get(battle);
-                if (current?.lifecycle !== "ACTIVE") {
-                    return battle;
-                }
-                if (!isSourceActive(battle, host)) {
-                    return actions.cancel(battle, identity, "SOURCE_ABSENT");
-                }
-
-                const { timing: sample, nextTrigger } = current.state;
-                const schedule = sample.schedule;
-                if (schedule === null) {
-                    return battle;
-                }
-
-                const trigger = schedule[nextTrigger];
-                if (trigger === undefined) {
-                    const { finishAtTick } = sample;
-
-                    return finishAtTick !== null && battle.tick >= finishAtTick
-                        ? actions.finish(battle, identity)
-                        : battle;
-                }
-                if (battle.tick < trigger.atTick) {
-                    return battle;
-                }
-
-                battle = actions.setExecutionState(battle, identity, {
-                    ...current.state,
-                    nextTrigger: nextTrigger + 1,
-                    timing:
-                        nextTrigger + 1 === schedule.length
-                            ? timing.enterRecovery(sample, current.startedAtTick, battle.tick)
-                            : sample,
-                });
-
-                battle =
-                    trigger.type === "RELEASE"
-                        ? release(battle, host, identity, action, definition, nextTrigger)
-                        : definition.output(
-                              battle,
-                              host,
-                              identity.get(battle)!,
-                              action,
-                              nextTrigger,
-                          );
-            }
-        },
-        ...(definition.onEnd === undefined ? {} : { onEnd: definition.onEnd }),
-    };
-
-    return attack;
 }

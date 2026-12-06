@@ -31,7 +31,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             };
         },
         output(battle, host, self) {
-            const active = self.state.data.skillActive;
+            const active = self.state.round.data.skillActive;
             if (active) {
                 const source = host.get(battle)!;
                 if (!isAlive(source)) {

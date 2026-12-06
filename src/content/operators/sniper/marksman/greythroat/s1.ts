@@ -1,4 +1,4 @@
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 
 import type { Parameters } from "./parameters.js";
@@ -16,7 +16,7 @@ import {
     type Volley,
 } from "./attack.js";
 
-const s1Timing: AttackSpeedTiming = {
+const s1Timing: ScaledAttackTiming = {
     ...normalTiming,
     triggers: [
         { type: "RELEASE", offsetTicks: 2 },

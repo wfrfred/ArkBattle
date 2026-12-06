@@ -43,7 +43,7 @@ function createHeal() {
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 33,
             triggers: [{ type: "RELEASE", offsetTicks: 21 }],
@@ -56,7 +56,7 @@ function createHeal() {
         }),
         onStart: faceTarget,
         output: (battle, host, shot) =>
-            heal(battle, host, shot.state.targets[0], {
+            heal(battle, host, shot.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });

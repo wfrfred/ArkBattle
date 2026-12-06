@@ -16,7 +16,7 @@ export function createNormal(parameters: Parameters) {
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 70,
             triggers: [{ type: "RELEASE", offsetTicks: 25 }],
@@ -29,7 +29,7 @@ export function createNormal(parameters: Parameters) {
         }),
         onStart: faceTarget,
         output: (battle, host, execution) =>
-            launchNormal(battle, host, execution.state.targets[0], {
+            launchNormal(battle, host, execution.state.round.targets[0], {
                 attack: resolveAttack(battle, host.get(battle)!),
                 scale: 1,
                 ratio: parameters.ratio,

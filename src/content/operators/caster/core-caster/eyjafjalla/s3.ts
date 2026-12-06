@@ -13,7 +13,7 @@ import {
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { createWithState } from "../../../../common/actions/attack.js";
+import { createPrepared } from "../../../../common/actions/attack.js";
 import { candidates } from "../../attack.js";
 import type { createNormal } from "./attack.js";
 import { release } from "./projectile.js";
@@ -38,31 +38,42 @@ function createAction(parameters: Parameters, skill: Volcano) {
         };
     }
 
-    return createWithState<object, { readonly volley: readonly Ref<Unit>[] }, Eyjafjalla>({
+    return createPrepared<object, { readonly volley: readonly Ref<Unit>[] }, Eyjafjalla>({
         id: "eyjafjalla/volcano",
         tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         initialize: (state) => ({ state, value: {} }),
-        timing: (battle, host) => ({
-            type: "FIXED",
-            // The mode has an empty animation key. Its OnAttack wait expires at the cached period.
-            windupTicks: Math.max(1, roundToEven(actions.resolveAttackPeriod(host.get(battle)!))),
-            recoveryTicks: 1,
-        }),
-        select(battle, host) {
-            const trigger = sample(battle, host);
-
-            return { state: trigger.state, value: trigger.value.slice(0, 1) };
-        },
         prepare(battle, host) {
-            const cast = sample(battle, host);
+            const trigger = sample(battle, host);
+            const targets = trigger.value.slice(0, 1);
+            if (targets.length === 0) {
+                return { state: trigger.state, value: null };
+            }
 
-            return { state: cast.state, value: { volley: cast.value } };
+            const cast = sample(trigger.state, host);
+            // The mode has an empty animation key. Its OnAttack wait expires at the cached period.
+            const windupTicks = Math.max(
+                1,
+                roundToEven(actions.resolveAttackPeriod(host.get(cast.state)!)),
+            );
+
+            return {
+                state: cast.state,
+                value: {
+                    targets,
+                    timing: {
+                        type: "FIXED",
+                        durationTicks: windupTicks + 1,
+                        triggers: [{ type: "RELEASE", offsetTicks: windupTicks }],
+                    },
+                    data: { volley: cast.value },
+                },
+            };
         },
         output(battle, host, self) {
-            const [primary] = self.state.targets;
-            const { volley } = self.state.data;
+            const [primary] = self.state.round.targets;
+            const { volley } = self.state.round.data;
             // The cast preserves its original input when the independent selector misses it.
             const targets = volley.includes(primary) ? volley : [...volley.slice(0, -1), primary];
 

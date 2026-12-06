@@ -25,14 +25,14 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
                 if (target === undefined) return { state, value: null };
                 const value = {
                     targets: [units.ref(target)],
-                    timing: { type: "FIXED", windupTicks: action.state.windupTicks ?? 1, recoveryTicks: 1 },
+                    timing: { type: "FIXED", durationTicks: (action.state.windupTicks ?? 1) + 1, triggers: [{ type: "RELEASE", offsetTicks: action.state.windupTicks ?? 1 }] },
                     data: {},
                 };
                 return { state: targetId === 2 && prepareEnhanced !== null
                     ? prepareEnhanced(state, host, action) : state, value };
             },
             output(state, source, self) {
-                return damage(state, { source, target: self.state.targets[0],
+                return damage(state, { source, target: self.state.round.targets[0],
                     applyWay: "MELEE", parameters: parameters(power, "TRUE") }).state;
             },
         };
@@ -202,7 +202,7 @@ test("enhanced preparation reads the persistent attack state after activation no
     }));
     state = step(state, []);
     assert.equal(startTarget(state), 2);
-    assert.equal(current(state, host).execution.state.timing.schedule[0].atTick, 3);
+    assert.equal(current(state, host).execution.state.clock.timing.schedule[0].atTick, 3);
     state = step(step(state, []), []);
     assert.equal(get(state, 2).vitality.health.hp, 100);
     state = step(state, []);

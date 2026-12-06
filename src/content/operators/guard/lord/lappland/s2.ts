@@ -20,7 +20,7 @@ export function createS2(
             count: 2,
             type: "ARTS",
             rangedTiming: {
-                type: "ATTACK_SPEED",
+                type: "SCALED",
                 beginTicks: 0,
                 durationTicks: 40,
                 triggers: [{ type: "RELEASE", offsetTicks: 17 }],

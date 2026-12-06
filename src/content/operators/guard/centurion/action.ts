@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { resolveCapacity } from "../../../../core/unit/capability/blocking/blocker/index.js";
-import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
+import type { ScaledAttackTiming } from "../../../common/actions/attack.js";
 import { hatred } from "../../../common/targeting.js";
 import { createMeleeAttack } from "../../common/melee-attack.js";
 import type { Operator } from "../../common/unit.js";
@@ -20,6 +20,6 @@ export function selectTargets(
     );
 }
 
-export function createAttack(timing: AttackSpeedTiming) {
+export function createAttack(timing: ScaledAttackTiming) {
     return createMeleeAttack(timing, selectTargets);
 }

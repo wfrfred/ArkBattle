@@ -1,5 +1,5 @@
 import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
-import { createWithState, type Attack } from "../../../../common/actions/attack.js";
+import { createPrepared, type Attack } from "../../../../common/actions/attack.js";
 import {
     ref as executionRef,
     clearCooldown,
@@ -50,31 +50,34 @@ function createAttackS2({
     SkillAttackState,
     AttackHost & SkillCapability
 > {
-    return createWithState<object, SkillAttackState, AttackHost & SkillCapability>({
+    return createPrepared<object, SkillAttackState, AttackHost & SkillCapability>({
         id: "mudrock/s2",
         tags: [ATTACK_BEHAVIOR],
         initialize: (battle) => ({ state: battle, value: {} }),
-        prepare(battle, host) {
-            const activation = host.get(battle)?.skill.activation;
-
-            return {
-                state: battle,
-                value: { activation: activation == null ? null : activationRef(activation) },
-            };
-        },
         period: { type: "FIXED", ticks: 0 },
-        timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
-        select(battle, source) {
-            const self = source.get(battle);
-            if (self === undefined) {
-                return { state: battle, value: [] };
+        prepare(battle, host) {
+            const self = host.get(battle)!;
+            const targets = sort(
+                groundDefaultRangeCandidates(battle, self, range),
+                (left, right) => left.ref.id - right.ref.id,
+            ).map(unitRef);
+            if (targets.length === 0) {
+                return { state: battle, value: null };
             }
 
-            const targets = groundDefaultRangeCandidates(battle, self, range);
+            const activation = self.skill.activation;
 
             return {
                 state: battle,
-                value: sort(targets, (left, right) => left.ref.id - right.ref.id).map(unitRef),
+                value: {
+                    targets,
+                    timing: {
+                        type: "FIXED",
+                        durationTicks: 0,
+                        triggers: [{ type: "RELEASE", offsetTicks: 0 }],
+                    },
+                    data: { activation: activation === null ? null : activationRef(activation) },
+                },
             };
         },
         applyWay: "MELEE",
@@ -88,7 +91,7 @@ function createAttackS2({
             const power = resolveAttack(state, source);
             state = healSelf(state, host, healRatio);
 
-            for (const targetRef of self.state.targets) {
+            for (const targetRef of self.state.round.targets) {
                 if (executionRef(self).get(state)?.lifecycle !== "ACTIVE") {
                     return state;
                 }
@@ -131,9 +134,9 @@ function createAttackS2({
             return state;
         },
         onEnd(state, _host, self) {
-            return self.state.data.activation === null
+            return self.state.round.data.activation === null
                 ? state
-                : finish(state, self.state.data.activation);
+                : finish(state, self.state.round.data.activation);
         },
     });
 }

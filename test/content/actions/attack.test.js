@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as rng from "../../../dist/core/battle/rng.js";
 import { topK } from "../../../dist/core/common/collection/order.js";
-import { create, createWithState, faceTarget } from "../../../dist/content/common/actions/attack.js";
+import { create, createPrepared, createRelease, faceTarget } from "../../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
 import { isContentEvent } from "../../../dist/core/battle/index.js";
 import * as targeting from "../../../dist/core/battle/targeting/index.js";
@@ -38,7 +38,7 @@ function select(state, source, count = 1) {
 }
 
 function output(state, source, self) {
-    for (const target of self.state.targets) {
+    for (const target of self.state.round.targets) {
         state = damage(state, { source, target, applyWay: "MELEE", parameters: parameters(7, "TRUE") }).state;
     }
     return state;
@@ -46,7 +46,7 @@ function output(state, source, self) {
 
 test("an attack turns once at its started program, before output, without turning again on release", () => {
     const program = create({
-        id: "facing-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 2, recoveryTicks: 1 },
+        id: "facing-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
         applyWay: "MELEE", onStart: faceTarget, output,
         select: state => ({ state, value: [units.ref(get(state, 1))] }),
     });
@@ -80,16 +80,20 @@ test("an attack turns once at its started program, before output, without turnin
     assert.equal(started.value.get(state), undefined);
 });
 
-test("attack selection state reaches prepare and the selected targets receive output", () => {
+test("prepared attack preserves selection state and the selected targets receive output", () => {
     let observed;
     const selectTwo = (state, source) => select(state, source, 2);
-    const action = createWithState({
-        id: "random-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },
-        applyWay: "MELEE", select: selectTwo, output,
+    const action = createPrepared({
+        id: "random-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        applyWay: "MELEE", output,
         initialize: state => ({ state, value: {} }),
-        prepare(state) {
-            observed = state.execution.rngState;
-            return { state, value: {} };
+        prepare(state, source) {
+            const selected = selectTwo(state, source);
+            observed = selected.state.execution.rngState;
+            return { state: selected.state, value: {
+                timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 3 }] },
+                targets: selected.value, data: {},
+            } };
         },
     });
     const source = unit(0, { action });
@@ -112,14 +116,13 @@ test("attack selection state reaches prepare and the selected targets receive ou
 });
 
 test("an empty selection rejects the attack without losing selection state", () => {
-    const action = createWithState({
-        id: "empty-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", windupTicks: 3, recoveryTicks: 0 },
+    const action = create({
+        id: "empty-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
         applyWay: "MELEE", output,
         select(state, source) {
             return { state: select(state, source).state, value: [] };
         },
-        initialize: state => ({ state, value: {} }),
-        prepare: () => assert.fail("a rejected attack must not start"),
+        timing: () => assert.fail("a rejected attack must not compute timing"),
     });
     const source = unit(0, { action });
     const initial = battle(source, unit(1), unit(2));
@@ -128,6 +131,59 @@ test("an empty selection rejects the attack without losing selection state", () 
 
     assert.equal(started.value, null);
     assert.equal(started.state.execution.rngState, selected.state.execution.rngState);
+});
+
+test("prepared attack rejects an empty round without losing preparation state", () => {
+    const action = createPrepared({
+        id: "empty-round", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        applyWay: "MELEE", output,
+        initialize: state => ({ state, value: {} }),
+        prepare(state, source) {
+            return {
+                state: select(state, source).state,
+                value: { timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 3 }] },
+                    targets: [], data: {} },
+            };
+        },
+    });
+    const source = unit(0, { action });
+    const initial = battle(source, unit(1), unit(2));
+    const selected = select(initial, units.ref(source));
+    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
+    assert.equal(started.value, null);
+    assert.equal(started.state.execution.rngState, selected.state.execution.rngState);
+});
+
+test("a release-only program needs no locked target but still runs the release pipeline", () => {
+    const log = [];
+    const action = createRelease({
+        id: "targetless-release", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        applyWay: "NONE",
+        initialize: state => ({ state, value: {} }),
+        prepare: state => ({ state, value: {
+            timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
+            data: { hits: 1 },
+        } }),
+        onStart(state) { log.push("start"); return state; },
+        onRelease(state) { log.push("release"); return state; },
+        output(state, _host, self, _action, index) {
+            assert.equal(self.state.round.data.hits, 1);
+            assert.equal(index, 0);
+            log.push("output");
+            return state;
+        },
+        afterOutput(state) { log.push("after"); return state; },
+        onEnd(state) { log.push("end"); return state; },
+    });
+    const source = unit(0, { action });
+    const initial = battle(source);
+    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
+    assert.notEqual(started.value, null);
+    const state = actions.advance(started.state, started.value);
+    assert.deepEqual(log, ["start", "release", "output", "after", "end"]);
+    assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, 1);
+    assert.equal(state.events.some(event => isContentEvent(event, attackStarted)), false);
+    assert.equal(started.value.get(state), undefined);
 });
 
 test("bound healing keeps its receivers when a later selection restriction would choose another patient", () => {
@@ -141,15 +197,19 @@ test("bound healing keeps its receivers when a later selection restriction would
             .filter(targeting.healing(source.get(state))(state))
             .filter(target => target.ref !== source), 1, targeting.hpRatio).map(units.ref),
     });
-    let selected;
-    const program = createWithState({
-        id: "bound-healing", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 1 }, timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 }, applyWay: "NONE", select: recipients,
+    const program = createPrepared({
+        id: "bound-healing", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 1 }, applyWay: "NONE",
         initialize: state => ({ state, value: {} }),
-        prepare(state) {
-            return { state: effects.install(state, selected, healFree, effectInitial).state, value: {} };
+        prepare(state, source) {
+            const selected = recipients(state, source);
+            return {
+                state: effects.install(selected.state, selected.value[0], healFree, effectInitial).state,
+                value: { timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
+                    targets: selected.value, data: {} },
+            };
         },
         output(state, source, self) {
-            for (const target of self.state.targets) {
+            for (const target of self.state.round.targets) {
                 for (const power of [20, 5]) {
                     const request = { source, target, parameters: { power, multiplier: 1 } };
                     state = healing.applyHealing(request, healing.calculateHealing(state, request, null), null).state;
@@ -176,7 +236,7 @@ test("bound healing keeps its receivers when a later selection restriction would
         state = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null).state;
     }
     const source = units.ref(get(state, 0));
-    [selected] = recipients(state, source).value;
+    const [selected] = recipients(state, source).value;
     assert.equal(selected.id, 1);
     const started = actions.start(state, actions.ref(source.get(state).action.actions.get(program)));
     assert.notEqual(started.value, null);
@@ -211,7 +271,7 @@ function runTo(state, execution, untilTick) {
 
 test("animation scale bounds separate attack release, execution occupancy and cooldown", () => {
     const timing = {
-        type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 100, triggers: [{ type: "RELEASE", offsetTicks: 40 }],
+        type: "SCALED", beginTicks: 0, durationTicks: 100, triggers: [{ type: "RELEASE", offsetTicks: 40 }],
         minScale: 0.1, maxScale: 1,
     };
     for (const { speed, release, finish, ready } of [
@@ -233,7 +293,7 @@ test("animation scale bounds separate attack release, execution occupancy and co
 
 test("speed changes update cooldown immediately while entered attack waits remain sampled and later rounds resample", () => {
     const started = begin(timedProgram({
-        type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 30, triggers: [{ type: "RELEASE", offsetTicks: 12 }],
+        type: "SCALED", beginTicks: 0, durationTicks: 30, triggers: [{ type: "RELEASE", offsetTicks: 12 }],
         minScale: 0, maxScale: null,
     }));
     let state = runTo(started.state, started.execution, 5);
@@ -268,7 +328,7 @@ test("Begin retains its entered wait and cached budget while the later main segm
         { speedChange: -80, release: 30, finish: 31 },
     ]) {
         const started = begin(timedProgram({
-            type: "ATTACK_SPEED", beginTicks: 10, durationTicks: 20, triggers: [{ type: "RELEASE", offsetTicks: 10 }],
+            type: "SCALED", beginTicks: 10, durationTicks: 20, triggers: [{ type: "RELEASE", offsetTicks: 10 }],
             minScale: 0, maxScale: null,
         }));
         let state = runTo(started.state, started.execution, 5);
@@ -292,14 +352,14 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
         const program = create({
             id: "multi-attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" },
             timing: {
-                type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 1,
+                type: "SCALED", beginTicks: 0, durationTicks: 1,
                 triggers: [{ type: "RELEASE", offsetTicks: 1 }, ...[0, 1].map(() => ({ type: tail, offsetTicks: 1 }))],
                 minScale: 0, maxScale: null,
             },
             applyWay: "MELEE", select,
             onRelease(state) { log.push("release"); return state; },
             output(state, host, self, action, segmentIndex) {
-                assert.equal(self.state.nextTrigger, segmentIndex + 1);
+                assert.equal(self.state.clock.nextTrigger, segmentIndex + 1);
                 log.push(segmentIndex);
                 return output(state, host, self);
             },
@@ -322,7 +382,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
         const full = index => ["before", "release", "released", index, "after"];
         assert.deepEqual(log, tail === "RELEASE" ? [...full(0), ...full(1), ...full(2)] : [...full(0), 1, 2]);
         assert.equal(get(state, 1).vitality.health.hp, 79);
-        assert.equal(execution.get(state).state.timing.finishAtTick, 2);
+        assert.equal(execution.get(state).state.clock.timing.finishAtTick, 2);
         assert.equal(execution.get(runTo(state, execution, 2)), undefined);
     }
 });
@@ -333,7 +393,7 @@ test("cancelling a due segment prevents the rest of the same-tick sequence", () 
         const program = create({
             id: "interrupted-multi", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" },
             timing: {
-                type: "ATTACK_SPEED", beginTicks: 0, durationTicks: 1,
+                type: "SCALED", beginTicks: 0, durationTicks: 1,
                 triggers: Array.from({ length: 3 }, () => ({ type: "RELEASE", offsetTicks: 1 })),
                 minScale: 0, maxScale: null,
             },

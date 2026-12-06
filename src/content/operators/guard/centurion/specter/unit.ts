@@ -20,7 +20,7 @@ export function create(parameters: Parameters): Specter["definition"] {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [
                 createAttack({
-                    type: "ATTACK_SPEED",
+                    type: "SCALED",
                     beginTicks: 0,
                     durationTicks: 30,
                     triggers: [{ type: "RELEASE", offsetTicks: 13 }],

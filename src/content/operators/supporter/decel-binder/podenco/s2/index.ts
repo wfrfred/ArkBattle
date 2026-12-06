@@ -3,8 +3,12 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import { ref } from "../../../../../../core/common/ref.js";
 import type { WorldPosition } from "../../../../../../core/geometry/coordinate.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
-import { createPrepared, faceTarget } from "../../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../../common/actions/timing.js";
+import {
+    createPrepared,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../../../../common/actions/attack.js";
+
 import { damageTargets } from "../../../common/targeting.js";
 import type { Parameters } from "../parameters.js";
 import { spores } from "./spores.js";
@@ -12,8 +16,8 @@ import type { Podenco } from "../unit.js";
 
 function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
     const launch = spores(s);
-    const timing: AttackSpeedTiming = {
-        type: "ATTACK_SPEED",
+    const timing: ScaledAttackTiming = {
+        type: "SCALED",
         beginTicks: 0,
         durationTicks: 33,
         triggers: [{ type: "RELEASE", offsetTicks: 21 }],
@@ -38,7 +42,7 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
         },
         onStart: faceTarget,
         output: (battle, host, self) =>
-            launch(battle, host, self.state.targets[0], self.state.data.position),
+            launch(battle, host, self.state.round.targets[0], self.state.round.data.position),
         onEnd(battle, host, _self, _action, end) {
             const active = host.get(battle)!.skill.activation;
 

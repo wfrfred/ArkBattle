@@ -6,13 +6,17 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import {
+    create as createAttack,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
+
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Gravel } from "./unit.js";
 
-const attackTiming: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const attackTiming: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 29,
     triggers: [
@@ -87,6 +91,6 @@ export function createNormal() {
             };
         },
         output: (battle, host, self, _action, segmentIndex) =>
-            hit(battle, host, self.state.targets[0], segmentIndex === 0),
+            hit(battle, host, self.state.round.targets[0], segmentIndex === 0),
     });
 }

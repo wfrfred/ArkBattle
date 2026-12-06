@@ -10,9 +10,10 @@ import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
 import {
     faceTarget,
     type Prepared,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
+    type AttackTiming,
 } from "../../../common/actions/attack.js";
-import type { Timing } from "../../../common/actions/timing.js";
+
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
@@ -98,8 +99,8 @@ export interface Swing {
 
 export interface Profile {
     readonly count: number;
-    readonly meleeTiming: Timing;
-    readonly rangedTiming: Timing;
+    readonly meleeTiming: AttackTiming;
+    readonly rangedTiming: AttackTiming;
     readonly rangedScale: number;
 }
 
@@ -131,7 +132,7 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
     readonly sample: (battle: BattleState, swing: E, hit: Hit) => Result<S>;
     readonly impact: HitTarget<H, S>;
     readonly launch: HitTarget<H, S>;
-}): PreparedDefinition<object, E, H> {
+}): PreparedAttackDefinition<object, E, H> {
     return {
         id: input.id,
         tags: [ATTACK_BEHAVIOR],
@@ -141,9 +142,9 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
         prepare: input.prepare,
         onStart: faceTarget,
         output(battle, host, execution) {
-            const swing = execution.state.data;
+            const swing = execution.state.round.data;
 
-            for (const target of execution.state.targets) {
+            for (const target of execution.state.round.targets) {
                 const source = host.get(battle);
                 const receiver = target.get(battle);
                 if (

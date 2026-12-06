@@ -1,12 +1,12 @@
-import * as timing from "../../../../common/actions/timing.js";
+import * as timing from "../../../../common/actions/attack.js";
 import { createMeleeAttack } from "../../../common/melee-attack.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 
 export const attackTiming = (
     durationTicks: number,
     releaseTicks: number,
-): timing.AttackSpeedTiming => ({
-    type: "ATTACK_SPEED",
+): timing.ScaledAttackTiming => ({
+    type: "SCALED",
     beginTicks: 0,
     durationTicks,
     triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],

@@ -16,7 +16,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
     const attack = normal(
         "projectile_chr_podego",
         {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 30,
             triggers: [{ type: "RELEASE", offsetTicks: 12 }],

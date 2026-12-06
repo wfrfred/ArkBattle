@@ -130,13 +130,13 @@ test("S1 uses HIT recovery and one attack slot, selects blocked targets first an
 
     // In the otherwise identical uncharged state, one target is selected.
     const ordinary = step(state, []);
-    assert.deepEqual(host.get(ordinary).action.actions.get("normal-attack").execution.state.targets, [second.ref]);
+    assert.deepEqual(host.get(ordinary).action.actions.get("normal-attack").execution.state.round.targets, [second.ref]);
 
     for (let i = 0; i < config.skill.cost; i++) state = incoming(state, host, 10, "TRUE").state;
     assert.equal(host.get(state).skill.sp.value, 3);
     state = step(state, []);
     const execution = host.get(state).action.actions.get("normal-attack").execution;
-    assert.deepEqual(execution.state.targets, [second.ref, first.ref, other.ref]);
+    assert.deepEqual(execution.state.round.targets, [second.ref, first.ref, other.ref]);
     assert.equal(host.get(state).skill.sp.value, 0);
     assert.ok(host.get(state).skill.activation);
 

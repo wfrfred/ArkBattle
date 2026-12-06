@@ -6,9 +6,11 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
-    createWithState,
+    createPrepared,
     faceTarget,
-    type StatefulDefinition,
+    type AttackTiming,
+    type State as AttackState,
+    validateTiming,
 } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import { attackBolt, candidates } from "../../attack.js";
@@ -38,7 +40,7 @@ export function paired<P extends DroneStacks>(
 }
 
 export const normalTiming = {
-    type: "ATTACK_SPEED",
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 45,
     triggers: [{ type: "RELEASE", offsetTicks: 17 }],
@@ -53,9 +55,13 @@ export function createNormal<P extends DroneStacks>(parameters: Parameters) {
 export function createAttack<P extends DroneStacks>(
     initialize: () => P,
     fire: ReturnType<typeof paired<P>>,
-    timing: StatefulDefinition<P, object, Click>["timing"],
+    timing: AttackTiming | actions.ActionCallback<P, AttackState, Click, AttackTiming>,
 ) {
-    return createWithState<P, object, Click>({
+    if (typeof timing !== "function") {
+        validateTiming(timing);
+    }
+
+    return createPrepared<P, object, Click>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
@@ -64,20 +70,31 @@ export function createAttack<P extends DroneStacks>(
             state: battle,
             value: initialize(),
         }),
-        prepare: (battle) => ({ state: battle, value: {} }),
-        timing,
         onStart: faceTarget,
-        select(battle, host) {
+        prepare(battle, host, self) {
             const unit = host.get(battle)!;
+            const targets = topK(candidates(battle, unit, unit.range.tiles), 1, hatred(battle)).map(
+                ref,
+            );
 
             return {
                 state: battle,
-                value: topK(candidates(battle, unit, unit.range.tiles), 1, hatred(battle)).map(ref),
+                value:
+                    targets.length === 0
+                        ? null
+                        : {
+                              targets,
+                              timing:
+                                  typeof timing === "function"
+                                      ? timing(battle, host, self)
+                                      : timing,
+                              data: {},
+                          },
             };
         },
         output(battle, host, self, action) {
             const unit = host.get(battle)!;
-            const target = self.state.targets[0];
+            const target = self.state.round.targets[0];
             const receiver = target.get(battle);
             if (receiver?.lifecycle !== "ACTIVE" || !hasVitality(receiver) || !isAlive(receiver)) {
                 return battle;

@@ -34,8 +34,9 @@ import type { Plan } from ${module("unit/capability/route/index")};
 import type { Spawn } from ${module("battle/schedule/index")};
 import { hasTargetable } from ${module("unit/capability/targetable/capability")};
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
-import { createWithState as attack, type StatefulDefinition } from ${module("../content/common/actions/attack")};
-import type { Triggers, SingleTiming } from ${module("../content/common/actions/timing")};
+import * as attack from ${module("../content/common/actions/attack")};
+import * as timed from ${module("../content/common/actions/timed")};
+import type * as timeline from ${module("../content/common/actions/timeline")};
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
@@ -43,15 +44,28 @@ import type { TilePosition } from ${module("geometry/coordinate")};
 
 const release = { type: 'RELEASE', offsetTicks: 0 } as const;
 const output = { type: 'OUTPUT', offsetTicks: 1 } as const;
-const single: Triggers = [release];
-const repeated: Triggers = [release, release];
-const volley: Triggers = [release, output, output];
+const single: attack.AttackTriggers = [release];
+const repeated: attack.AttackTriggers = [release, release];
+const volley: attack.AttackTriggers = [release, output, output];
 // @ts-expect-error the first trigger must release.
-const noRelease: Triggers = [output];
+const noRelease: attack.AttackTriggers = [output];
 // @ts-expect-error repeated releases and subsequent outputs are distinct policies.
-const mixed: Triggers = [release, release, output];
+const mixed: attack.AttackTriggers = [release, release, output];
 // @ts-expect-error single-point adapters do not accept multi-point timings.
-const multi: SingleTiming = { type: 'ATTACK_SPEED', beginTicks: 0, durationTicks: 2, minScale: 0, maxScale: null, triggers: [release, output] };
+const multi: attack.SingleAttackTiming = { type: 'SCALED', beginTicks: 0, durationTicks: 2, minScale: 0, maxScale: null, triggers: [release, output] };
+const fixedAttack: attack.SingleAttackTiming = { type: 'FIXED', durationTicks: 1, triggers: [release] };
+const scaledAttack: attack.SingleScaledAttackTiming = { type: 'SCALED', beginTicks: 0, durationTicks: 2, minScale: 0, maxScale: null, triggers: [release] };
+// @ts-expect-error attack trigger rules apply to fixed timings as well.
+const wrongFixedAttack: attack.AttackTiming = { type: 'FIXED', durationTicks: 1, triggers: [output] };
+// @ts-expect-error single-point adapters also reject fixed multi-trigger schedules.
+const multiFixed: attack.SingleAttackTiming = { type: 'FIXED', durationTicks: 1, triggers: [release, output] };
+// @ts-expect-error a scaled-only adapter cannot use fixed timing.
+const fixedForScaled: attack.SingleScaledAttackTiming = fixedAttack;
+const neutralTiming: timeline.FixedTiming<'OPEN' | 'CLOSE'> = {
+    type: 'FIXED', durationTicks: 2,
+    triggers: [{ type: 'OPEN', offsetTicks: 0 }, { type: 'CLOSE', offsetTicks: 1 }, { type: 'OPEN', offsetTicks: 2 }],
+};
+
 
 declare const battle: State;
 declare const erasedProtection: effects.Effect;
@@ -284,28 +298,125 @@ if (activated.value !== null) {
 skills.activate(battle, skillRef, { requirement: 0 });
 
 // Definition shape controls policies that span multiple fields.
+declare const vitalTarget: Ref<Unit & vitality.Vitality>;
+declare const elementalTarget: Ref<Unit & vitality.Vitality & elemental.Elemental>;
 const attackInput = {
     id: 'timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     initialize: (state: State) => ({ state, value: { uses: 0 } }),
-    prepare: (state: State) => ({ state, value: { hits: 0 } }),
-    timing(_state, _source, self) {
-        const hits = self.execution?.state.data.hits ?? 0;
-        return { type: 'FIXED', windupTicks: self.state.uses + hits, recoveryTicks: 0 };
+    prepare(state, _source, self) {
+        const hits = self.execution?.state.round.data.hits ?? 0;
+        const delay = self.state.uses + hits;
+        return {
+            state,
+            value: {
+                targets: [vitalTarget], data: { hits: 0 },
+                timing: { type: 'FIXED', durationTicks: delay, triggers: [{ type: 'RELEASE', offsetTicks: delay }] },
+            },
+        };
     },
-    select: state => ({ state, value: [] }),
-    output: state => state,
-} satisfies StatefulDefinition<{ uses: number }, { hits: number }, object>;
-attack(attackInput);
+    output(state, _host, self, action, index) {
+        self.state.clock.nextTrigger satisfies number;
+        self.state.round.data.hits satisfies number;
+        self.state.round.targets[0].get(state)!.vitality.health.hp satisfies number;
+        self.state.round.targets[0] satisfies Ref<Unit & vitality.Vitality>;
+        action.get(state)!.state.uses satisfies number;
+        index satisfies number;
+        return state;
+    },
+} satisfies attack.PreparedAttackDefinition<{ uses: number }, { hits: number }, object>;
+attack.createPrepared(attackInput);
 const { applyWay: attackWay, output: attackOutput, ...attackBase } = attackInput;
 // @ts-expect-error attack output must independently declare its applyWay.
-attack({ ...attackBase, output: attackOutput });
+attack.createPrepared({ ...attackBase, output: attackOutput });
 // @ts-expect-error attack definition requires an explicit output callback.
-attack({ ...attackBase, applyWay: attackWay });
+attack.createPrepared({ ...attackBase, applyWay: attackWay });
 const { tags: _tags, ...untaggedAttack } = attackInput;
 // @ts-expect-error attack factories require an explicit behavior classification, even if empty.
-attack(untaggedAttack);
+attack.createPrepared(untaggedAttack);
 // @ts-expect-error action tags are symbol identities, not names.
-attack({ ...attackInput, tags: ['ATTACK_BEHAVIOR'] });
+attack.createPrepared({ ...attackInput, tags: ['ATTACK_BEHAVIOR'] });
+
+const simpleAttack = {
+    id: 'simple', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    timing: fixedAttack,
+    select: (state: State) => ({ state, value: [vitalTarget] }),
+    output(state, _host, self) {
+        self.state.round.targets[0].get(state)!.vitality.health.hp satisfies number;
+        return state;
+    },
+} satisfies attack.AttackDefinition<object>;
+attack.create(simpleAttack);
+// @ts-expect-error the default target requirement is Vitality.
+attack.create<object>({ ...simpleAttack, select: state => ({ state, value: [ref(bare)] }) });
+
+const specialized = attack.create<object, Unit & vitality.Vitality & elemental.Elemental>({
+    ...simpleAttack,
+    select: state => ({ state, value: [elementalTarget] }),
+    output(state, _host, self) {
+        self.state.round.targets[0] satisfies typeof elementalTarget;
+        self.state.round.targets[0].get(state)!.elemental satisfies elemental.Elemental['elemental'];
+        return state;
+    },
+});
+specialized satisfies attack.Attack<object, object, object, Unit & vitality.Vitality & elemental.Elemental>;
+const inferredAttack = attack.create({
+    ...simpleAttack,
+    select: state => ({ state, value: [elementalTarget] }),
+    output(state, _host, self) {
+        self.state.round.targets[0] satisfies typeof elementalTarget;
+        return state;
+    },
+});
+inferredAttack satisfies attack.Attack<object, object, object, Unit & vitality.Vitality & elemental.Elemental>;
+const inferredPrepared = attack.createPrepared({
+    id: 'inferred', tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
+    initialize: state => ({ state, value: { uses: 0 } }),
+    prepare: state => ({ state, value: { timing: fixedAttack, targets: [elementalTarget], data: { hits: 0 } } }),
+    output(state, _host, self, action) {
+        self.state.round.targets[0] satisfies typeof elementalTarget;
+        return state;
+    },
+});
+inferredPrepared satisfies attack.Attack<{ uses: number }, { hits: number }, object, Unit & vitality.Vitality & elemental.Elemental>;
+
+attack.createRelease<object, { hits: number }, object>({
+    id: 'release', tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
+    initialize: state => ({ state, value: {} }),
+    prepare: state => ({ state, value: { timing: fixedAttack, data: { hits: 0 } } }),
+    output(state, _host, self) {
+        self.state.round.data.hits satisfies number;
+        // @ts-expect-error a release-only action does not lock any target.
+        self.state.round.targets;
+        return state;
+    },
+});
+
+const timedBase = {
+    id: 'neutral-timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'NONE' as const,
+    initialize: (state: State) => ({ state, value: {} }),
+    onTrigger(state, _host, self, _action, trigger, index) {
+        self.state.round satisfies { value: number };
+        trigger satisfies 'OPEN' | 'CLOSE';
+        index satisfies number;
+        return state;
+    },
+} satisfies timed.Program<object, { value: number }, object, 'OPEN' | 'CLOSE'>;
+timed.create<object, { value: number }, object, 'OPEN' | 'CLOSE'>({
+    ...timedBase, scalePeriod: null,
+    prepare: state => ({ state, value: { timing: neutralTiming, round: { value: 1 } } }),
+});
+const scaledNeutral: timeline.ScaledTiming<'OPEN' | 'CLOSE'> = {
+    ...neutralTiming, type: 'SCALED', beginTicks: 0, minScale: 0, maxScale: null,
+};
+timed.create<object, { value: number }, object, 'OPEN' | 'CLOSE'>({
+    ...timedBase, scalePeriod: (_state, host) => actions.resolveAttackPeriod(host),
+    prepare: state => ({ state, value: { timing: scaledNeutral, round: { value: 1 } } }),
+});
+// @ts-expect-error a fixed-only timed action cannot prepare scaled timing without a scale period.
+timed.create<object, { value: number }, object, 'OPEN' | 'CLOSE'>({ ...timedBase, scalePeriod: null, prepare: state => ({ state, value: { timing: scaledNeutral, round: { value: 1 } } }) });
+// @ts-expect-error the scale period policy is explicit even for fixed-only timing.
+timed.create<object, { value: number }, object, 'OPEN' | 'CLOSE'>({ ...timedBase, prepare: state => ({ state, value: { timing: neutralTiming, round: { value: 1 } } }) });
+
 // @ts-expect-error a synchronous cooldown Change accepts static contribution values.
 actions.setSpeedContribution({ id: 'dynamic-speed', group: null, value: () => [] });
 declare const recoveryOnly: skills.RecoveryRestriction;

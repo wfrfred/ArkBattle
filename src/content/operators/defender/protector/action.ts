@@ -1,11 +1,11 @@
-import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
+import type { ScaledAttackTiming } from "../../../common/actions/attack.js";
 import { createMeleeAttack } from "../../common/melee-attack.js";
 import { selectNormalMeleeTargets } from "../../common/targeting.js";
 
-export function normalAttack(timing: Pick<AttackSpeedTiming, "durationTicks" | "triggers">) {
+export function normalAttack(timing: Pick<ScaledAttackTiming, "durationTicks" | "triggers">) {
     return createMeleeAttack(
         {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             minScale: 0.1,
             maxScale: 2,

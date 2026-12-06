@@ -12,21 +12,22 @@ import * as rng from "../../../../../core/battle/rng.js";
 import {
     createPrepared,
     faceTarget,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
+    type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Mousse } from "./unit.js";
 
-const normalTiming: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const normalTiming: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 36,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
     minScale: 0,
     maxScale: 1.1,
 };
-const doubleTiming: AttackSpeedTiming = {
+const doubleTiming: ScaledAttackTiming = {
     ...normalTiming,
     triggers: [
         { type: "RELEASE", offsetTicks: 11 },
@@ -37,7 +38,7 @@ const doubleTiming: AttackSpeedTiming = {
 export function swing<S extends object>(
     doubleChance: number,
     data: () => S,
-): PreparedDefinition<object, S, Mousse> {
+): PreparedAttackDefinition<object, S, Mousse> {
     const rollDouble =
         doubleChance === 0
             ? (state: BattleState) => ({ state, value: false })
@@ -69,7 +70,7 @@ export function swing<S extends object>(
         },
         onStart: faceTarget,
         output: (state, host, swing) => {
-            const receiver = swing.state.targets[0].get(state);
+            const receiver = swing.state.round.targets[0].get(state);
             if (receiver === undefined || !living(receiver)) {
                 return state;
             }

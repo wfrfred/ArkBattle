@@ -15,7 +15,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
     const attack = normal(
         "projectile_skgoat",
         {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 57,
             triggers: [{ type: "RELEASE", offsetTicks: 18 }],

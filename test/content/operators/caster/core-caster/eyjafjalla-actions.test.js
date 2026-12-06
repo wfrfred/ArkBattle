@@ -88,7 +88,7 @@ test("Volcano interrupts the normal attack, includes rear targets, caps distinct
     assert.equal(actions.resolveBaseInterval(source.ref.get(state)), 15);
     state = until(state, current => source.ref.get(current).action.actions.get("eyjafjalla/volcano").execution !== null, 3);
     const started = source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution;
-    assert.equal(started.state.targets[0], front.ref);
+    assert.equal(started.state.round.targets[0], front.ref);
     state = until(state, current => projectiles.all(current).some(() => true), 30);
     const volley = [...projectiles.all(state)];
     assert.equal(volley.length, 6);

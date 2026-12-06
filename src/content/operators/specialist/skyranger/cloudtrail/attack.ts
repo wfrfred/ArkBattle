@@ -3,6 +3,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import type { Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
@@ -40,7 +41,7 @@ const normalBolt = createBolt<Cloudtrail, Snapshot>(
 
 export function ranged(
     id: string,
-    select: (battle: BattleState, self: Cloudtrail) => readonly Ref<Unit>[],
+    select: (battle: BattleState, self: Cloudtrail) => readonly Ref<Unit & Vitality>[],
     bolt: typeof normalBolt,
     slowTicks = 0,
 ) {
@@ -50,7 +51,7 @@ export function ranged(
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 39,
             triggers: [{ type: "RELEASE", offsetTicks: 16 }],
@@ -63,7 +64,7 @@ export function ranged(
             const source = host.get(battle)!;
             const hit = { attack: resolveAttack(battle, source), slowTicks };
 
-            for (const target of swing.state.targets) {
+            for (const target of swing.state.round.targets) {
                 battle = bolt(battle, host, target, hit);
             }
 

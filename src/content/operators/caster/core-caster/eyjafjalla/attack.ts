@@ -5,9 +5,10 @@ import { ref } from "../../../../../core/unit/index.js";
 import {
     createPrepared,
     faceTarget,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
+    type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+
 import { hatred } from "../../../../common/targeting.js";
 import { candidates } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
@@ -16,8 +17,8 @@ import { release } from "./projectile.js";
 const releaseNormal = release("projectile_amgoat", 10);
 import type { Eyjafjalla } from "./unit.js";
 
-export const normalTiming: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+export const normalTiming: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 36,
     triggers: [{ type: "RELEASE", offsetTicks: 20 }],
@@ -29,7 +30,9 @@ export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
     return topK(candidates(battle, self, self.range.tiles), 1, hatred(battle)).map(ref);
 }
 
-export function definition(parameters: Parameters): PreparedDefinition<object, object, Eyjafjalla> {
+export function definition(
+    parameters: Parameters,
+): PreparedAttackDefinition<object, object, Eyjafjalla> {
     return {
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
@@ -50,7 +53,7 @@ export function definition(parameters: Parameters): PreparedDefinition<object, o
             };
         },
         output: (battle, host, self) =>
-            releaseNormal(battle, host, self.state.targets[0], parameters),
+            releaseNormal(battle, host, self.state.round.targets[0], parameters),
     };
 }
 

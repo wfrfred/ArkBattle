@@ -6,8 +6,12 @@ import type { Execution } from "../../../../../core/unit/capability/action/index
 import { hasElemental } from "../../../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { ref } from "../../../../../core/unit/index.js";
-import { faceTarget, type State } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import {
+    faceTarget,
+    type State,
+    type ScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
+
 import {
     applyDamage,
     calculateDamage,
@@ -17,8 +21,8 @@ import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { selectTarget } from "../action.js";
 import type { Caleido } from "./unit.js";
 
-export const timing: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+export const timing: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 46,
     triggers: [{ type: "RELEASE", offsetTicks: 13 }],
@@ -35,7 +39,7 @@ export function strike(
 ) {
     const execution = ref(self);
 
-    for (const target of self.state.targets) {
+    for (const target of self.state.round.targets) {
         let source = host.get(battle);
         if (execution.get(battle)?.lifecycle !== "ACTIVE" || source?.lifecycle !== "ACTIVE") {
             break;

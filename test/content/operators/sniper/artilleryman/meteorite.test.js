@@ -85,8 +85,8 @@ test("Meteorite's charged S1 waits for a target, then selects it after activatio
     }));
     state = step(state, []);
     const current = slot.get(state).execution;
-    assert.equal(current.state.data.activation, host.ref.get(state).skill.activation.ref);
-    assert.deepEqual(current.state.targets, [fallback.ref]);
+    assert.equal(current.state.round.data.activation, host.ref.get(state).skill.activation.ref);
+    assert.deepEqual(current.state.round.targets, [fallback.ref]);
     state = hit(state);
     assert.equal(state.events.filter(e => e.type === "DAMAGE")[0].targetUnitId, fallback.ref.id);
     assert.equal(host.ref.get(state).skill.sp.value, 0);

@@ -72,7 +72,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
-Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。伤害来源与威力采样归具体输出程序，普通及特殊伤害可使用 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造请求，再直接调用对应资源结算入口。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
+Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供纯时间轴运算，`timed.ts` 将时序和触发程序组合为 Action Definition；`attack.ts` 在其上组合攻击释放协议和按需目标绑定。特殊行动可以直接编写 Action Definition。伤害来源与威力采样归具体输出程序，普通及特殊伤害可使用 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造请求，再直接调用对应资源结算入口。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
 公开契约无法表达已确认的共享机制时，应在所属层明确缺口并调整共享抽象；不得在调用端改写模板私有状态、替换已构造 Definition 的内部程序或绕过领域操作以伪造支持。专属行为可以直接使用合法 Definition，公开接口支持的组合不受此限。
 
@@ -94,7 +94,7 @@ Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常�
 
 普通干员近战和敌人攻击使用 [Targeting](targeting.md#空间与优先级) 的普通仇恨比较政策处理范围候选，已有阻挡关系前缀／直选独立于该排序；范围候选仍显式指定 Layer 与受选类别。具体技能可选择不同的排序、限额与名单绑定政策，输出不机械重做普通索敌。
 
-攻击工厂负责时序、目标锁定与释放，显式提供 `select` 或完整 `prepare`、`output` 和 `applyWay`，不解释声明式输出列表。常规强力击使用 [替代型攻击组合器](action.md#8-普通攻击释放-hook-与移动)：机会驱动 AUTO 使用强化行为的纯目标资格，发动成功后选定该轮行为与目标，准备失败负责收尾精确 Activation，不由普攻的私有状态反向授权。弹药行动工厂要求明确提供每次消耗的 `ammoPerAction` 和 `consumeAt`，正常输出后或已消费的行动结束时完成独立耗尽检查。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
+攻击工厂组合定时推进、释放与目标策略，显式提供 `prepare`（简单有目标攻击可用 `select` 与 `timing`）、`output` 和 `applyWay`，不解释声明式输出列表。常规强力击使用 [替代型攻击组合器](action.md#8-普通攻击释放-hook-与移动)：机会驱动 AUTO 使用强化行为的纯目标资格，发动成功后选定该轮行为与目标，准备失败负责收尾精确 Activation，不由普攻的私有状态反向授权。弹药行动工厂要求明确提供每次消耗的 `ammoPerAction` 和 `consumeAt`，正常输出后或已消费的行动结束时完成独立耗尽检查。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
 具体敌人的解析器只接受已实现的 Prefab、运动方式及能力配置；任意替换模型不能自动复用普通行为。共享敌人解析器读取原表眩晕免疫事实，由具体内容判断能否实现；现有普通敌人仍拒绝眩晕免疫。被阻挡体积由具体内容明确配置，不使用原表 `blockCnt`（阻挡容量）推导体积；现有近战及远程普通敌人体积为 1。固定转向、避让宽度、路点策略和出生延迟等不要求场景传入；特殊行动选择与独立冷却由具体内容组织。[敌人数据接入](data.md#敌人静态资料)
 

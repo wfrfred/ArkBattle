@@ -6,7 +6,7 @@ import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
     createPrepared,
     faceTarget,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
 } from "../../../../common/actions/attack.js";
 import { hatred, rangeDamageCandidates } from "../../../../common/targeting.js";
 
@@ -46,7 +46,7 @@ export const normalSlot = {
     period: { type: "ATTACK_SPEED" },
     initialize: (state) => ({ state, value: {} }),
 } satisfies Pick<
-    PreparedDefinition<object, object, Meteorite>,
+    PreparedAttackDefinition<object, object, Meteorite>,
     "id" | "tags" | "period" | "applyWay" | "initialize"
 >;
 
@@ -61,7 +61,7 @@ export function shot(
                 value: {
                     targets: targets(battle, host.get(battle)!, false),
                     timing: {
-                        type: "ATTACK_SPEED",
+                        type: "SCALED",
                         beginTicks: 0,
                         durationTicks: 29,
                         triggers: [{ type: "RELEASE", offsetTicks: 8 }],
@@ -76,10 +76,10 @@ export function shot(
         output(battle, host, self) {
             const sampled = sampleTalent(battle);
 
-            return launch(sampled.state, host, self.state.targets[0], sampled.value);
+            return launch(sampled.state, host, self.state.round.targets[0], sampled.value);
         },
     } satisfies Pick<
-        PreparedDefinition<object, object, Meteorite>,
+        PreparedAttackDefinition<object, object, Meteorite>,
         "prepare" | "onStart" | "output"
     >;
 }

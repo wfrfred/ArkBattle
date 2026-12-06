@@ -15,7 +15,7 @@ export function create(parameters: Parameters) {
     const { attributes, machine } = parameters;
     const attack = createMeleeAttack(
         {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 46,
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],

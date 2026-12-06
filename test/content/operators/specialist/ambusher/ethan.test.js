@@ -157,7 +157,7 @@ test("Ethan's ordinary attack and AMB-X aura follow the same current attack rang
     state = effects.advance({ ...state, tick: 1 });
     approximate(moveSpeed(state, target.ref), 0.8);
     state = advanceActions(state);
-    assert.deepEqual(host.get(state).action.actions.get("normal-attack").execution.state.targets, [target.ref]);
+    assert.deepEqual(host.get(state).action.actions.get("normal-attack").execution.state.round.targets, [target.ref]);
 
     state = update(state, host, setTiles([]));
     state = effects.advance({ ...state, tick: 2 });

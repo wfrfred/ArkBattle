@@ -7,9 +7,10 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import {
     faceTarget,
     type Attack,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
+    type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+
 import { allows } from "../../../../../core/restriction.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 
@@ -24,8 +25,8 @@ export interface Volley {
     readonly scale: number;
 }
 
-export const normalTiming: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+export const normalTiming: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 5,
     durationTicks: 30,
     triggers: [{ type: "RELEASE", offsetTicks: 2 }],
@@ -77,7 +78,7 @@ export function prepare(
     battle: BattleState,
     unit: Greythroat,
     session: Session,
-    timing: AttackSpeedTiming,
+    timing: ScaledAttackTiming,
     scale: number,
 ) {
     return {
@@ -91,7 +92,7 @@ export function prepare(
 }
 
 export function callbacks<E extends Volley>(): Pick<
-    PreparedDefinition<Session, E, Greythroat>,
+    PreparedAttackDefinition<Session, E, Greythroat>,
     "onStart" | "output" | "onEnd"
 > {
     return {
@@ -101,9 +102,9 @@ export function callbacks<E extends Volley>(): Pick<
             return faceTarget(battle, host, self);
         },
         output(battle, host, self) {
-            return launch(battle, host, self.state.targets[0], {
+            return launch(battle, host, self.state.round.targets[0], {
                 power: offense.resolveAttack(battle, host.get(battle)!),
-                scale: self.state.data.scale,
+                scale: self.state.round.data.scale,
             });
         },
         onEnd(battle, _host, _self, action, end) {

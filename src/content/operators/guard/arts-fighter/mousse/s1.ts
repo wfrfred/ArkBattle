@@ -97,7 +97,7 @@ export function createS1(
 
             state = setExecutionState(state, ref(current), {
                 ...current.state,
-                data: { scratch },
+                round: { ...current.state.round, data: { scratch } },
             });
 
             return scratch
@@ -111,9 +111,9 @@ export function createS1(
                 : state;
         },
         output(state, host, swing, action, segmentIndex) {
-            const target = swing.state.targets[0].get(state);
+            const target = swing.state.round.targets[0].get(state);
             if (
-                swing.state.data.scratch &&
+                swing.state.round.data.scratch &&
                 target?.lifecycle === "ACTIVE" &&
                 offense.hasOffense(target)
             ) {

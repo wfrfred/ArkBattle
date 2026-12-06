@@ -1,7 +1,7 @@
 import * as abjurer from "../action.js";
 
 const timing = {
-    type: "ATTACK_SPEED",
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 50,
     triggers: [{ type: "RELEASE", offsetTicks: 27 }],

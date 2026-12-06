@@ -136,7 +136,8 @@ export function createS2(skill: Skill) {
                 },
             };
         },
-        output: (battle, host, self) => strike(battle, host, self, 1, self.state.data.maniaRatio),
+        output: (battle, host, self) =>
+            strike(battle, host, self, 1, self.state.round.data.maniaRatio),
     });
 
     return { action, skill: createSkill(skill, action) };

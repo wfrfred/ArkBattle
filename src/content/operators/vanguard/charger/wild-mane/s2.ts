@@ -62,7 +62,7 @@ function chargeAttack(force: number) {
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 36,
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],
@@ -72,7 +72,7 @@ function chargeAttack(force: number) {
         onStart: faceTarget,
         select,
         output(battle, host, execution) {
-            const target = execution.state.targets[0];
+            const target = execution.state.round.targets[0];
             battle = directionalPush(battle, host, target, force);
 
             const source = host.get(battle);

@@ -17,7 +17,7 @@ test("attack construction preserves explicit tags without inferring behavior fro
     const custom = Symbol("content-specific");
     const base = {
         id: "independent-program", applyWay: "RANGED", period: { type: "ATTACK_SPEED" },
-        timing: { type: "FIXED", windupTicks: 0, recoveryTicks: 0 },
+        timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
         select: state => ({ state, value: [] }), output: state => state,
     };
     assert.deepEqual(attack({ ...base, tags: [custom] }).tags, [custom]);

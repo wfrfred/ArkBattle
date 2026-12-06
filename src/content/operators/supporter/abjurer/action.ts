@@ -7,13 +7,17 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
-import { create as attack, faceTarget } from "../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
+import {
+    create as attack,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../../common/actions/attack.js";
+
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { damageTargets, healTargets } from "../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-export function normal(id: string, speed: number, timing: AttackSpeedTiming) {
+export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
     const bolt = createBolt<Operator, { readonly power: number }>(
         id,
         speed,
@@ -53,7 +57,7 @@ export function normal(id: string, speed: number, timing: AttackSpeedTiming) {
         }),
         onStart: faceTarget,
         output: (battle, host, self) =>
-            bolt(battle, host, self.state.targets[0], {
+            bolt(battle, host, self.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });
@@ -64,7 +68,7 @@ export type Healed = (battle: BattleState, target: Ref<Unit & Vitality>) => Batt
 export function restore(
     id: string,
     speed: number,
-    timing: AttackSpeedTiming,
+    timing: ScaledAttackTiming,
     scale: number,
     onHealed?: Healed,
 ) {
@@ -105,7 +109,7 @@ export function restore(
         }),
         onStart: faceTarget,
         output: (battle, host, self) =>
-            bolt(battle, host, self.state.targets[0], {
+            bolt(battle, host, self.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });

@@ -84,7 +84,11 @@ export function createS2(parameters: Parameters, skill: Labyrinth) {
             normal.control === null
                 ? null
                 : { ...normal.control, chance: normal.control.chance * skill.chanceScale },
-        timing: () => ({ type: "FIXED", windupTicks: 12, recoveryTicks: 0 }),
+        timing: () => ({
+            type: "FIXED",
+            durationTicks: 12,
+            triggers: [{ type: "RELEASE", offsetTicks: 12 }],
+        }),
     };
     const action = createAttacks(parameters, (unit) =>
         unit.skill.activation === null ? normal : active,

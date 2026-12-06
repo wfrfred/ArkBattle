@@ -10,7 +10,7 @@ import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     createPrepared,
     faceTarget,
-    type PreparedDefinition,
+    type PreparedAttackDefinition,
 } from "../../../../common/actions/attack.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Jackie } from "./unit.js";
@@ -22,7 +22,7 @@ export const normalSlot = {
     applyWay: "MELEE",
     initialize: (state) => ({ state, value: {} }),
 } satisfies Pick<
-    PreparedDefinition<object, object, Jackie>,
+    PreparedAttackDefinition<object, object, Jackie>,
     "id" | "tags" | "period" | "applyWay" | "initialize"
 >;
 
@@ -43,7 +43,7 @@ export function punch(
                 value: {
                     targets,
                     timing: {
-                        type: "ATTACK_SPEED",
+                        type: "SCALED",
                         beginTicks: 0,
                         triggers: [{ type: "RELEASE", offsetTicks: 10 }],
                         durationTicks,
@@ -56,7 +56,7 @@ export function punch(
         },
         onStart: faceTarget,
         output: (state, host, self) => {
-            const receiver = self.state.targets[0].get(state);
+            const receiver = self.state.round.targets[0].get(state);
             if (receiver === undefined || !living(receiver)) {
                 return state;
             }
@@ -74,7 +74,10 @@ export function punch(
 
             return applyDamage(request, calculateDamage(state, request, null), null).state;
         },
-    } satisfies Pick<PreparedDefinition<object, object, Jackie>, "prepare" | "onStart" | "output">;
+    } satisfies Pick<
+        PreparedAttackDefinition<object, object, Jackie>,
+        "prepare" | "onStart" | "output"
+    >;
 }
 
 export function createNormal(eligible: (unit: Jackie) => boolean = () => true) {

@@ -16,7 +16,7 @@ import type { Utage } from "./unit.js";
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const { id } = skill;
     const attack = createNormal((battle, host, self) => {
-        const target = self.state.targets[0].get(battle);
+        const target = self.state.round.targets[0].get(battle);
         if (target === undefined || !living(target)) {
             return battle;
         }

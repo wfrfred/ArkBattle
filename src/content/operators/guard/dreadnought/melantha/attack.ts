@@ -7,8 +7,13 @@ import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../common/targeting.js";
-import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import {
+    createPrepared,
+    faceTarget,
+    type Attack,
+    type ScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
+
 import {
     ref as actionRef,
     setState,
@@ -28,8 +33,8 @@ export interface State {
 
 type Host = Classification & Occupancy & Blocker & Offense & Range;
 
-const timing: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const timing: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 15,
     durationTicks: 30,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
@@ -38,13 +43,10 @@ const timing: AttackSpeedTiming = {
 };
 
 function createAttack(): Attack<State, object, Host> {
-    return createWithState<State, object, Host>({
+    return createPrepared<State, object, Host>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         initialize: (battle) => ({ state: battle, value: { inSession: false } }),
-        prepare: (battle) => ({ state: battle, value: {} }),
-        timing: (_battle, _host, self) =>
-            self.state.inSession ? { ...timing, beginTicks: 0 } : timing,
         onStart(battle, host, self, action) {
             battle = setState(battle, action, { inSession: true });
 
@@ -54,19 +56,26 @@ function createAttack(): Attack<State, object, Host> {
             end.type === "CANCELLED" ? setState(battle, action, { inSession: false }) : battle,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
-        select(battle, source) {
-            const self = source.get(battle);
-            if (self === undefined) {
-                return { state: battle, value: [] };
-            }
+        prepare(battle, source, action) {
+            const self = source.get(battle)!;
+            const targets = selectNormalMeleeTargets(battle, self, self.range.tiles, 1);
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
+                value:
+                    targets.length === 0
+                        ? null
+                        : {
+                              targets,
+                              timing: action.state.inSession
+                                  ? { ...timing, beginTicks: 0 }
+                                  : timing,
+                              data: {},
+                          },
             };
         },
         output: (battle, host, self) => {
-            const receiver = self.state.targets[0].get(battle);
+            const receiver = self.state.round.targets[0].get(battle);
             if (receiver === undefined || !living(receiver)) {
                 return battle;
             }

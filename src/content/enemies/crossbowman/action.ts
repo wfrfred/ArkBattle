@@ -34,7 +34,7 @@ export function createMelee(): Attack {
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 30,
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],
@@ -44,7 +44,7 @@ export function createMelee(): Attack {
         applyWay: "MELEE",
         select: selectBlocker,
         output: (battle, host, self) => {
-            const receiver = self.state.targets[0].get(battle);
+            const receiver = self.state.round.targets[0].get(battle);
             if (receiver === undefined || !living(receiver)) {
                 return battle;
             }
@@ -72,7 +72,7 @@ export function createRanged(rangeRadius: number): Attack {
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 30,
             triggers: [{ type: "RELEASE", offsetTicks: 16 }],
@@ -99,7 +99,7 @@ export function createRanged(rangeRadius: number): Attack {
         },
         output: (state, host, self) => {
             const source = host.get(state);
-            const target = self.state.targets[0].get(state);
+            const target = self.state.round.targets[0].get(state);
             if (
                 source === undefined ||
                 target?.lifecycle !== "ACTIVE" ||

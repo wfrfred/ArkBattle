@@ -5,8 +5,12 @@ import { duration, install } from "../../../../core/effect/index.js";
 import { ATTACK_BEHAVIOR, sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
-import { create as attack, faceTarget } from "../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
+import {
+    create as attack,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../../common/actions/attack.js";
+
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import type { Operator } from "../../common/unit.js";
 import { damageTargets } from "../common/targeting.js";
@@ -26,7 +30,7 @@ export function slow(
     }).state;
 }
 
-export function normal(id: string, timing: AttackSpeedTiming, durationTicks: number) {
+export function normal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
     const launch = createBolt<Operator, { attack: number }>(
         id,
         10,
@@ -73,7 +77,7 @@ export function normal(id: string, timing: AttackSpeedTiming, durationTicks: num
         }),
         onStart: faceTarget,
         output: (battle, host, shot) =>
-            launch(battle, host, shot.state.targets[0], {
+            launch(battle, host, shot.state.round.targets[0], {
                 attack: resolveAttack(battle, host.get(battle)!),
             }),
     });

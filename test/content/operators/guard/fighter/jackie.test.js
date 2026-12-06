@@ -48,7 +48,7 @@ test("Jackie's charged jab activates on her next attack and does not recharge it
     assert.equal(host.get(state).skill.sp.value, 3);
     const slot = host.get(state).action.actions.get("normal-attack").ref;
     state = step(state, [{type: "SKILL", operation: "ACTIVATE", ref: host}]);
-    assert.equal(slot.get(state).execution.state.data.activation, host.get(state).skill.activation.ref);
+    assert.equal(slot.get(state).execution.state.round.data.activation, host.get(state).skill.activation.ref);
     for (let tick = 1; tick <= 30; tick++) state = advanceActions({...state, tick});
     const damage = state.events.filter(e => e.type === "DAMAGE");
     assert.deepEqual(damage.map(hit => [hit.damageType, hit.amount]), [["PHYSICAL", (529 + 60 + 21 + 30) * 2.5]]);
@@ -63,7 +63,7 @@ test("Jackie's jab ends on an interrupted attack, then the same attack slot reco
     state = advanceActions(state);
     const slot = host.get(state).action.actions.get("normal-attack").ref;
     const jab = slot.get(state).execution;
-    assert.ok(jab.state.data.activation);
+    assert.ok(jab.state.round.data.activation);
     state = cancel(state, jab.ref, "INTERRUPTED");
     assert.equal(host.get(state).skill.activation, null);
     assert.equal(host.get(state).skill.sp.value, 0);

@@ -110,7 +110,7 @@ test("Varkis S1 binds its own hatred-priority targets before attack-start, unlik
 
     const ordinary = step(fourth.state, []);
     assert.deepEqual(
-        host.ref.get(ordinary).action.actions.get("normal-attack").execution.state.targets,
+        host.ref.get(ordinary).action.actions.get("normal-attack").execution.state.round.targets,
         [first.ref, second.ref, third.ref],
     );
 
@@ -121,7 +121,7 @@ test("Varkis S1 binds its own hatred-priority targets before attack-start, unlik
     assert.ok(activation >= 0 && start > activation);
     assert.equal(state.events[start].payload.targetUnitId, fourth.ref.id);
     const execution = host.ref.get(state).action.actions.get("normal-attack").execution;
-    assert.deepEqual(execution.state.targets, [fourth.ref, third.ref, second.ref]);
+    assert.deepEqual(execution.state.round.targets, [fourth.ref, third.ref, second.ref]);
 
     const hits = [];
     const releaseTicks = [];

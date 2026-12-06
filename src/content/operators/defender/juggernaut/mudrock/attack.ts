@@ -6,12 +6,13 @@ import {
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {
+    type ScaledAttackTiming,
     create as createAttack,
     faceTarget,
     type Attack,
 } from "../../../../common/actions/attack.js";
+
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 
@@ -24,13 +25,13 @@ import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 export type AttackHost = Classification & Occupancy & Blocker & Offense & Range;
 
 const timing = {
-    type: "ATTACK_SPEED",
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 48,
     triggers: [{ type: "RELEASE", offsetTicks: 19 }],
     minScale: 0.1,
     maxScale: 1,
-} satisfies AttackSpeedTiming;
+} satisfies ScaledAttackTiming;
 
 export function createNormal(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
@@ -52,7 +53,7 @@ export function createNormal(): Attack<object, object, AttackHost> {
             };
         },
         output: (battle, host, self) => {
-            const receiver = self.state.targets[0].get(battle);
+            const receiver = self.state.round.targets[0].get(battle);
             if (receiver === undefined || !living(receiver)) {
                 return battle;
             }

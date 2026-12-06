@@ -1,5 +1,5 @@
 import * as replacement from "../../../../common/actions/replacement.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { definition, hasTarget, selectTargets, type Swing } from "../action.js";
 import { normalDefinition, hitTarget, type Hit } from "./attack.js";
@@ -8,8 +8,8 @@ import { slowdown } from "./slow.js";
 import type { Talent } from "./talent.js";
 import type { Frostleaf } from "./unit.js";
 
-const timing: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const timing: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 40,
     triggers: [{ type: "RELEASE", offsetTicks: 16 }],

@@ -275,7 +275,7 @@ test('crossbow does not launch an arrow when its bound target leaves before rele
   const initial = addUnit(addUnit(emptyBattle(), target), bow);
   const started = startAction(initial, actionRef(bow.action.actions.get(ranged)));
   assert.notEqual(started.value, null);
-  assert.deepEqual(started.value.get(started.state).state.targets, [target.ref]);
+  assert.deepEqual(started.value.get(started.state).state.round.targets, [target.ref]);
 
   const departed = addUnit(removeUnit(started.state, target.ref, { reason: 'RETREAT' }), other);
   assert.equal(inRange(bow.position, [{ type: "CIRCLE", offset: [0, 0], radius: crossbowman().rangeRadius }])(other), true);

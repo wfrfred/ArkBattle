@@ -5,7 +5,7 @@ import { ATTACK_BEHAVIOR, isBound } from "../../../../../core/effects/abnormal/i
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import type * as timing from "../../../../common/actions/timing.js";
+import type * as timing from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import { attackBolt, candidates, type Control } from "../../attack.js";
 import { chargeAction } from "../charge.js";
@@ -27,7 +27,7 @@ export interface Mode {
     readonly launch: ReturnType<typeof attackBolt>;
     readonly multiplier: number;
     readonly control: Control | null;
-    readonly timing: (charging: boolean) => timing.SingleTiming;
+    readonly timing: (charging: boolean) => timing.SingleAttackTiming;
 }
 
 const normalBolt = attackBolt("projectile_chr_indigo", 20);
@@ -38,7 +38,7 @@ export function createNormal(parameters: Parameters): Mode {
         multiplier: 1,
         control: control(parameters.talent),
         timing: (charging) => ({
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             durationTicks: 55,
             triggers: [{ type: "RELEASE", offsetTicks: charging ? 35 : 25 }],
@@ -73,7 +73,7 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
         },
         output(battle, host, self) {
             const unit = host.get(battle)!;
-            const target = self.state.targets[0];
+            const target = self.state.round.targets[0];
             const receiver = target.get(battle);
             if (receiver?.lifecycle !== "ACTIVE" || !hasVitality(receiver) || !isAlive(receiver)) {
                 return battle;

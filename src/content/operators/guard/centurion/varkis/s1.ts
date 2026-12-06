@@ -1,6 +1,6 @@
-import { faceTarget } from "../../../../common/actions/attack.js";
+import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+
 import { hatred } from "../../../../common/targeting.js";
 import { hasNormalMeleeTarget } from "../../../common/targeting.js";
 import { selectTargets } from "../action.js";
@@ -8,7 +8,7 @@ import { normal, normalTiming, slot, strikeTargets } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Varkis } from "./unit.js";
 
-const s1Timing: AttackSpeedTiming = {
+const s1Timing: ScaledAttackTiming = {
     ...normalTiming,
     triggers: [
         { type: "RELEASE", offsetTicks: 14 },

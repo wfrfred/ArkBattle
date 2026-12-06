@@ -570,7 +570,7 @@ test("S3 attacks the block-count limit with a blocked prefix and UID-ordered ran
     const special = actionRef(host.get(battle).action.actions.get("mudrock/s3"));
     const started = start(battle, special);
     assert.notEqual(started.value, null);
-    assert.deepEqual(started.value.get(started.state).state.targets.map(target => target.id), [8, 1, 2]);
+    assert.deepEqual(started.value.get(started.state).state.round.targets.map(target => target.id), [8, 1, 2]);
     battle = started.state;
     for (let tick = 300; tick <= 316; tick++) battle = advanceAction({ ...battle, tick }, started.value);
     assert.equal(getUnit(battle, 8).vitality.health.hp, 10000);

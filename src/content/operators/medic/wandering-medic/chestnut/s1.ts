@@ -19,7 +19,11 @@ export function createS1(
         tags: [],
         period: { type: "FIXED", ticks: 0 },
         applyWay: "NONE",
-        timing: { type: "FIXED", windupTicks: 14, recoveryTicks: 14 },
+        timing: {
+            type: "FIXED",
+            durationTicks: 28,
+            triggers: [{ type: "RELEASE", offsetTicks: 14 }],
+        },
         select(battle, host) {
             const self = host.get(battle)!;
 
@@ -33,7 +37,7 @@ export function createS1(
         },
         onStart: faceTarget,
         output(battle, host, cast) {
-            const target = cast.state.targets[0].get(battle);
+            const target = cast.state.round.targets[0].get(battle);
             const source = host.get(battle)!;
 
             return target?.lifecycle === "ACTIVE" && hasVitality(target)

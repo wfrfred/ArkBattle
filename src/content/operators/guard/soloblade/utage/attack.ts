@@ -10,14 +10,14 @@ import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     create as createAttack,
     faceTarget,
-    type Definition,
+    type AttackDefinition,
 } from "../../../../common/actions/attack.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Utage } from "./unit.js";
 
 export function createNormal(
-    output: Definition<object, object, Utage>["output"] = (battle, host, self) => {
-        const receiver = self.state.targets[0].get(battle);
+    output: AttackDefinition<Utage>["output"] = (battle, host, self) => {
+        const receiver = self.state.round.targets[0].get(battle);
         if (receiver === undefined || !living(receiver)) {
             return battle;
         }
@@ -39,7 +39,7 @@ export function createNormal(
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {
-            type: "ATTACK_SPEED",
+            type: "SCALED",
             beginTicks: 0,
             triggers: [{ type: "RELEASE", offsetTicks: 13 }],
             durationTicks: 36,

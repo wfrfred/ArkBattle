@@ -1,10 +1,10 @@
-import { createPrepared } from "../../../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
+import { createPrepared, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
+
 import { impact, normalDefinition } from "../action.js";
 import type { Leto } from "./unit.js";
 
-const ranged: AttackSpeedTiming = {
-    type: "ATTACK_SPEED",
+const ranged: ScaledAttackTiming = {
+    type: "SCALED",
     beginTicks: 0,
     durationTicks: 39,
     triggers: [{ type: "RELEASE", offsetTicks: 10 }],
@@ -12,7 +12,7 @@ const ranged: AttackSpeedTiming = {
     maxScale: null,
 };
 
-export const combatTiming: AttackSpeedTiming = {
+export const combatTiming: ScaledAttackTiming = {
     ...ranged,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
 };

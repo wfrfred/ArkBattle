@@ -4,19 +4,23 @@ import {
     createRequest,
 } from "../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
-import { living } from "../../../core/unit/capability/vitality/index.js";
+import { living, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { ref as executionRef } from "../../../core/unit/capability/action/index.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { ref, type Unit } from "../../../core/unit/index.js";
-import { create as createAttack, faceTarget } from "../../common/actions/attack.js";
-import type { AttackSpeedTiming } from "../../common/actions/timing.js";
+import {
+    create as createAttack,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../common/actions/attack.js";
+
 import type { Operator } from "./unit.js";
 
 export function createMeleeAttack(
-    timing: AttackSpeedTiming,
-    select: (battle: BattleState, source: Operator) => readonly Ref<Unit>[],
+    timing: ScaledAttackTiming,
+    select: (battle: BattleState, source: Operator) => readonly Ref<Unit & Vitality>[],
 ) {
     return createAttack<Operator>({
         id: "normal-attack",
@@ -33,7 +37,7 @@ export function createMeleeAttack(
         output(battle, host, self) {
             const execution = executionRef(self);
 
-            for (const target of self.state.targets) {
+            for (const target of self.state.round.targets) {
                 const attacker = host.get(battle);
                 if (
                     execution.get(battle)?.lifecycle !== "ACTIVE" ||

@@ -2,7 +2,8 @@ import { appendEvents, type State as BattleState } from "../../../../core/battle
 import { ref } from "../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
-import * as timing from "../../../common/actions/timing.js";
+import * as timeline from "../../../common/actions/timeline.js";
+import type { SingleAttackTiming } from "../../../common/actions/attack.js";
 import type { Operator } from "../../common/unit.js";
 
 export interface Charge {
@@ -10,7 +11,7 @@ export interface Charge {
 }
 
 export interface Charging {
-    readonly timing: timing.Sample;
+    readonly timing: timeline.Sample<"RELEASE">;
     readonly released: boolean;
 }
 
@@ -18,7 +19,7 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
     id: string,
     maxEnergy: number,
     hasTarget: (battle: BattleState, host: H) => boolean,
-    chargeTiming: (host: H) => timing.SingleTiming,
+    chargeTiming: (host: H) => SingleAttackTiming,
 ): actions.Definition<Charge, Charging, H> {
     return {
         id,
@@ -29,19 +30,25 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
         prepare(battle, host, action) {
             const unit = host.get(battle)!;
 
+            if (action.state.energy >= maxEnergy || hasTarget(battle, unit)) {
+                return { state: battle, value: null };
+            }
+
+            const definition = chargeTiming(unit);
+
             return {
                 state: battle,
-                value:
-                    action.state.energy >= maxEnergy || hasTarget(battle, unit)
-                        ? null
-                        : {
-                              released: false,
-                              timing: timing.sample(
-                                  chargeTiming(unit),
+                value: {
+                    released: false,
+                    timing:
+                        definition.type === "FIXED"
+                            ? timeline.sample(definition, battle.tick)
+                            : timeline.sample(
+                                  definition,
                                   actions.resolveAttackPeriod(unit),
                                   battle.tick,
                               ),
-                          },
+                },
             };
         },
         onTick(battle, host, self, action) {
@@ -49,7 +56,7 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
             let sample = self.state.timing;
             if (sample.beginUntilTick !== null && battle.tick >= sample.beginUntilTick) {
                 const unit = host.get(battle)!;
-                sample = timing.advance(
+                sample = timeline.advance(
                     sample,
                     actions.resolveAttackPeriod(unit),
                     self.startedAtTick,
@@ -66,7 +73,7 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
                 sample.schedule !== null &&
                 battle.tick >= sample.schedule[0].atTick
             ) {
-                sample = timing.enterRecovery(sample, self.startedAtTick, battle.tick);
+                sample = timeline.enterTail(sample, self.startedAtTick, battle.tick);
                 battle = actions.setExecutionState(battle, execution, {
                     released: true,
                     timing: sample,

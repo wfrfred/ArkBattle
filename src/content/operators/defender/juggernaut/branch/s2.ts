@@ -15,7 +15,7 @@ import { compose, ref, update, type Unit } from "../../../../../core/unit/index.
 import { ENEMY_COMBAT } from "../../../../enemies/combat.js";
 import {
     create as attack,
-    createTargetlessPrepared,
+    createRelease,
     faceTarget,
     resetAttack,
 } from "../../../../common/actions/attack.js";
@@ -108,7 +108,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
         output(battle, host, self) {
             const execution = ref(self);
 
-            for (const target of self.state.targets) {
+            for (const target of self.state.round.targets) {
                 const attacker = host.get(battle);
                 if (
                     execution.get(battle)?.lifecycle !== "ACTIVE" ||
@@ -138,7 +138,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
         },
     });
 
-    const opening = createTargetlessPrepared<OpeningState, OpeningRound, Host>({
+    const opening = createRelease<OpeningState, OpeningRound, Host>({
         id: "branch/s2-opening",
         tags: [ATTACK_BEHAVIOR],
         applyWay: "MELEE",
@@ -160,7 +160,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
             };
         },
         onStart(battle, _host, self, action) {
-            return actions.setState(battle, action, { consumed: self.state.data.activation });
+            return actions.setState(battle, action, { consumed: self.state.round.data.activation });
         },
         output(battle, host, self) {
             const execution = ref(self);
@@ -183,7 +183,9 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
         },
         onEnd(battle, host, self, action) {
             // End also consumes a round cancelled before its first advance.
-            battle = actions.setState(battle, action, { consumed: self.state.data.activation });
+            battle = actions.setState(battle, action, {
+                consumed: self.state.round.data.activation,
+            });
             const unit = host.get(battle)!;
 
             return actions.setCooldown(
