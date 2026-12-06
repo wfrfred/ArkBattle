@@ -86,7 +86,7 @@ test("Leto's S1 and talent combine attack and speed, module detects two enemies 
     assert.equal(resolveSpeed(host.ref.get(second.state)), 180);
     state = step(second.state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 192);
-    const module = effects.ref(effects.forHost(state, host.ref).find(effect => effect.definition.id === "leto/module-speed"));
+    const module = effects.ref(effects.forHost(state, host.ref).find(effect => effect.definition.id === "lord/module-speed"));
     state = effects.setEnabled(state, module, false);
     assert.equal(resolveSpeed(host.ref.get(state)), 180);
     state = effects.setEnabled(state, module, true);

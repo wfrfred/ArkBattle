@@ -7,7 +7,7 @@ import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
-import { createHooks } from "./talent.js";
+import { rangeSpeed } from "../module.js";
 
 export type Leto = Operator & ActionCapability<Leto> & SkillCapability<Leto>;
 
@@ -45,7 +45,7 @@ export function create(parameters: Parameters): Leto["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
         ...combat(parameters),
-        hooks: createHooks(parameters),
+        hooks: rangeSpeed(parameters.module),
     };
 }
 
