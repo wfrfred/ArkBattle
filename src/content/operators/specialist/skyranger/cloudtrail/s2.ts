@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
@@ -7,7 +8,6 @@ import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { normalDamage } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { hatred } from "../../../../common/targeting.js";
 import { candidates } from "../targeting.js";
@@ -65,14 +65,19 @@ function impact(
     const attacker = host.get(battle);
     const source = attacker === undefined ? null : host;
 
-    return normalDamage(battle, {
+    const request = damage.createRequest({
         source,
-        killer: source,
         target,
         applyWay: "RANGED",
-        type: "PHYSICAL",
-        power: attacker === undefined ? hit.attack : resolveAttack(battle, attacker),
-    }).state;
+        parameters: {
+            type: "PHYSICAL",
+            attack: {
+                power: attacker === undefined ? hit.attack : resolveAttack(battle, attacker),
+            },
+        },
+    });
+
+    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
 }
 
 const multiBolt = createBolt("projectile_chr_ctrail_s2", 10, impact);

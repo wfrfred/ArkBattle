@@ -1,10 +1,17 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     createPrepared,
     faceTarget,
     type PreparedDefinition,
 } from "../../../../common/actions/attack.js";
-import { normalAttack } from "../../../../common/output.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Jackie } from "./unit.js";
 
@@ -48,14 +55,25 @@ export function punch(
             };
         },
         onStart: faceTarget,
-        output: (state, host, self) =>
-            normalAttack(state, {
+        output: (state, host, self) => {
+            const receiver = self.state.targets[0].get(state);
+            if (receiver === undefined || !living(receiver)) {
+                return state;
+            }
+
+            const source = host.get(state)!;
+            const request = createRequest({
                 source: host,
-                target: self.state.targets[0],
+                target: ref(receiver),
                 applyWay: "MELEE",
-                type: "PHYSICAL",
-                multiplier: scale,
-            }).state,
+                parameters: {
+                    type: "PHYSICAL",
+                    attack: { power: resolveAttack(state, source), multiplier: scale },
+                },
+            });
+
+            return applyDamage(request, calculateDamage(state, request, null), null).state;
+        },
     } satisfies Pick<PreparedDefinition<object, object, Jackie>, "prepare" | "onStart" | "output">;
 }
 

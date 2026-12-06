@@ -33,24 +33,18 @@ function reflection(id: string, scale: number): ReceivingHook {
                 return { state: battle, value: pending };
             }
 
-            const request: damage.Request = {
+            const request = damage.createRequest({
                 source: context.request.target,
-                killer: context.request.target,
                 target: ref(source),
-                attackType: "NORMAL",
                 applyWay: "NONE",
-                nature: "DAMAGE",
-                hitRecovery: true,
                 parameters: {
                     type: "PHYSICAL",
                     attack: {
                         power: vitality.resolveDefense(battle, host),
                         multiplier: scale,
-                        addition: 0,
                     },
-                    penetration: { fixed: 0, proportional: 0 },
                 },
-            };
+            });
             // DamageViaAttr preserves the source identity but omits source calculation modifiers.
             const calculated = damage.calculateDamage(battle, request, {
                 exclude: [[damage.sourceFormula, null]],

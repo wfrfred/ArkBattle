@@ -1,8 +1,15 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import { normalAttack } from "../../../../common/output.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { WildMane } from "./unit.js";
 
@@ -31,12 +38,21 @@ export function createNormal() {
         },
         onStart: faceTarget,
         select,
-        output: (battle, host, self) =>
-            normalAttack(battle, {
+        output: (battle, host, self) => {
+            const receiver = self.state.targets[0].get(battle);
+            if (receiver === undefined || !living(receiver)) {
+                return battle;
+            }
+
+            const source = host.get(battle)!;
+            const request = createRequest({
                 source: host,
-                target: self.state.targets[0],
+                target: ref(receiver),
                 applyWay: "MELEE",
-                type: "PHYSICAL",
-            }).state,
+                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
+            });
+
+            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+        },
     });
 }

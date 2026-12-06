@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
+import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import * as modifier from "../../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../../core/common/ref.js";
@@ -18,7 +19,6 @@ import * as vitality from "../../../../../../core/unit/capability/vitality/index
 import { all, update, type Unit } from "../../../../../../core/unit/index.js";
 import * as hits from "../../../../../common/projectiles/hit.js";
 import type * as tracking from "../../../../../common/projectiles/tracking.js";
-import { artsDamage } from "../../../damage.js";
 import type { Ignition } from "../parameters.js";
 import { move } from "../../../../../common/projectiles/bolt.js";
 import type { Eyjafjalla } from "../unit.js";
@@ -84,16 +84,22 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
             return battle;
         }
 
-        return artsDamage(battle, {
+        const request = damage.createRequest({
             source: attacker === undefined ? null : sourceRef,
-            power: attacker === undefined ? cachedAttack : resolveAttack(battle, attacker),
             target: ref(target),
-            attackType: "NORMAL",
             applyWay: "RANGED",
-            hitRecovery: true,
-            multiplier: extra ? skill.secondaryAttackScale : skill.attackScale,
-            penetration,
-        }).state;
+            parameters: {
+                type: "ARTS",
+                attack: {
+                    power: attacker === undefined ? cachedAttack : resolveAttack(battle, attacker),
+                    multiplier: extra ? skill.secondaryAttackScale : skill.attackScale,
+                },
+                penetration: { fixed: attacker === undefined ? 0 : penetration },
+            },
+        });
+
+        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+            .state;
     }
 
     function hitMain(battle: BattleState, self: projectiles.Projectile<State>) {

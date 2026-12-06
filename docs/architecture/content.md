@@ -72,7 +72,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
-Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。`content/common/output.ts` 提供独立于 Action／Projectile 的普通伤害输出与直接攻击采样，返回完整伤害结算结果，不另建 Action。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
+Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常见攻击的组装，特殊行动可以直接编写 Action Definition。伤害来源与威力采样归具体输出程序，普通及特殊伤害可使用 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造请求，再直接调用对应资源结算入口。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
 公开契约无法表达已确认的共享机制时，应在所属层明确缺口并调整共享抽象；不得在调用端改写模板私有状态、替换已构造 Definition 的内部程序或绕过领域操作以伪造支持。专属行为可以直接使用合法 Definition，公开接口支持的组合不受此限。
 
@@ -87,7 +87,7 @@ Content 共享的是可选工厂。`content/common/actions/attack.ts` 提供常�
 | 标准效果 | [abnormal/index.ts](../../src/core/effects/abnormal/index.ts)、[protection.ts](../../src/core/effects/protection.ts)、[elemental/](../../src/core/effects/elemental/) | [Effect](effect.md)、[Elemental](elemental.md) |
 | 随机操作 | [core/battle/rng.ts](../../src/core/battle/rng.ts)（BattleState）、[core/common/rng.ts](../../src/core/common/rng.ts)（Seed） | [查询与局部计算](functional-core.md#查询与局部计算) |
 | 集合查询 | [collection/diff.ts](../../src/core/common/collection/diff.ts)、[order.ts](../../src/core/common/collection/order.ts) | [查询与候选](api-conventions.md#查询与候选) |
-| 行动与输出 | [actions/](../../src/content/common/actions/)（含 timing、replacement）、[targeting.ts](../../src/content/common/targeting.ts)、[output.ts](../../src/content/common/output.ts)、[projectiles/](../../src/content/common/projectiles/) | [Action](action.md)、[Targeting](targeting.md)、[Resource](resource.md)、[Projectile](projectile.md) |
+| 行动与输出 | [actions/](../../src/content/common/actions/)（含 timing、replacement）、[targeting.ts](../../src/content/common/targeting.ts)、[Resource](resource.md#请求分类)、[projectiles/](../../src/content/common/projectiles/) | [Action](action.md)、[Targeting](targeting.md)、[Resource](resource.md)、[Projectile](projectile.md) |
 | 数据读取与换算 | [data/](../../src/data/)、[core/tick.ts](../../src/core/tick.ts) | [共享读取与换算](data.md#共享读取与换算) |
 
 干员 Definition 保留已解析的 `baseDeploymentCost`，供依赖基础部署费用的内容使用。共享 `resolveBaseDeploymentCost(battle, unit)` 优先读取该单位关联 Card 当前基础费用，无关联 Card 时使用 Definition 中的基础费用；不以本次实付费用、再部署倍率或最终费用折算代替基础费用。没有费用配置的非部署单位按 0 处理。

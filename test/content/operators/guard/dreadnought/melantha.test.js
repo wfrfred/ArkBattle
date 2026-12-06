@@ -8,7 +8,9 @@ import { resolve } from "../../../../../dist/content/operators/guard/dreadnought
 import { tables } from "../../../../helpers/operator.js";
 import { initialize, getUnit } from "../../../../helpers/unit.js";
 import { createBattleState } from "../../../../helpers/battle.js";
-import { add, update } from "../../../../../dist/core/unit/operations.js";
+import { add, remove, update } from "../../../../../dist/core/unit/operations.js";
+import { setHook } from "../../../../../dist/core/unit/index.js";
+import { completed } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { activate, advance, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -139,4 +141,29 @@ test("ordinary melee takes the actual blocked target first and fills remaining s
     battle = update(battle, blocked.ref, setCategory("DEVICE"));
     assert.deepEqual(select(1), [blocked.ref]);
     assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
+});
+
+test("Melantha releases a locked attack after its target departs without starting damage settlement", () => {
+    const actor = source();
+    const enemy = receiver();
+    let completions = 0;
+    let battle = add(add(createBattleState(fixtureBattlefieldState([])), actor), enemy);
+    battle = update(battle, actor.ref, setHook(completed, {
+        id: "observe-completed",
+        priority: 0,
+        invoke(state) {
+            completions++;
+            return { state, value: undefined };
+        },
+    }));
+
+    battle = advanceActions(battle);
+    const execution = actor.ref.get(battle).action.actions.get("normal-attack").execution;
+    assert.deepEqual(execution.state.targets, [enemy.ref]);
+    battle = remove(battle, enemy.ref, { reason: "SCRIPT" });
+    for (let tick = 1; tick <= 29; tick++) battle = advanceAction({ ...battle, tick }, execution.ref);
+
+    assert.equal(battle.events.filter(event => event.type === "ACTION_RELEASED").length, 1);
+    assert.equal(battle.events.some(event => event.type === "DAMAGE"), false);
+    assert.equal(completions, 0);
 });

@@ -11,7 +11,12 @@ import {
     faceTarget,
     resetAttack,
 } from "../../../../common/actions/attack.js";
-import { normalAttack } from "../../../../common/output.js";
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Parameters } from "./parameters.js";
 import type { WildMane } from "./unit.js";
 
@@ -70,15 +75,30 @@ function chargeAttack(force: number) {
             const target = execution.state.targets[0];
             battle = directionalPush(battle, host, target, force);
 
-            return host.get(battle)?.lifecycle === "ACTIVE" &&
-                action.ref(execution).get(battle)?.lifecycle === "ACTIVE"
-                ? normalAttack(battle, {
-                      source: host,
-                      target,
-                      applyWay: "MELEE",
-                      type: "PHYSICAL",
-                  }).state
-                : battle;
+            const source = host.get(battle);
+            if (
+                source?.lifecycle !== "ACTIVE" ||
+                action.ref(execution).get(battle)?.lifecycle !== "ACTIVE"
+            ) {
+                return battle;
+            }
+
+            const receiver = target.get(battle);
+            if (receiver === undefined || !living(receiver)) {
+                return battle;
+            }
+
+            const request = createRequest({
+                source: host,
+                target: ref(receiver),
+                applyWay: "MELEE",
+                parameters: {
+                    type: "PHYSICAL",
+                    attack: { power: offense.resolveAttack(battle, source) },
+                },
+            });
+
+            return applyDamage(request, calculateDamage(battle, request, null), null).state;
         },
     });
 }

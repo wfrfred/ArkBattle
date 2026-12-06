@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
+import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
 import { ATTACK_BEHAVIOR, sluggish } from "../../../../core/effects/abnormal/index.js";
@@ -6,7 +7,6 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import type { Unit } from "../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
-import { normalDamage } from "../../../common/output.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import type { Operator } from "../../common/unit.js";
 import { damageTargets } from "../common/targeting.js";
@@ -41,14 +41,23 @@ export function normal(id: string, timing: AttackSpeedTiming, durationTicks: num
             const attacker = host.get(battle);
             const source = attacker === undefined ? null : host;
 
-            return normalDamage(battle, {
+            const request = damage.createRequest({
                 source,
-                killer: source,
                 target,
                 applyWay: "RANGED",
-                type: "ARTS",
-                power: attacker === undefined ? snapshot.attack : resolveAttack(battle, attacker),
-            }).state;
+                parameters: {
+                    type: "ARTS",
+                    attack: {
+                        power:
+                            attacker === undefined
+                                ? snapshot.attack
+                                : resolveAttack(battle, attacker),
+                    },
+                },
+            });
+
+            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+                .state;
         },
     );
 

@@ -1,12 +1,18 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
-import * as output from "../../../../common/output.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {
     create as createAttack,
     faceTarget,
     type Attack,
 } from "../../../../common/actions/attack.js";
-import { type Offense } from "../../../../../core/unit/capability/offense/index.js";
+import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 
 import { type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
@@ -45,12 +51,21 @@ export function createNormal(): Attack<object, object, AttackHost> {
                 value: selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
             };
         },
-        output: (battle, host, self) =>
-            output.normalAttack(battle, {
+        output: (battle, host, self) => {
+            const receiver = self.state.targets[0].get(battle);
+            if (receiver === undefined || !living(receiver)) {
+                return battle;
+            }
+
+            const source = host.get(battle)!;
+            const request = createRequest({
                 source: host,
-                target: self.state.targets[0],
+                target: ref(receiver),
                 applyWay: "MELEE",
-                type: "PHYSICAL",
-            }).state,
+                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
+            });
+
+            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+        },
     });
 }

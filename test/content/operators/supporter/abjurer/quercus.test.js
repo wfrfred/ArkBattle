@@ -4,7 +4,7 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/supporter/abjurer/quercus/unit.js";
 import { resolve } from "../../../../../dist/content/operators/supporter/abjurer/quercus/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { normalDamage } from "../../../../../dist/content/common/output.js";
+import { createRequest, calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { forHost, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -34,7 +34,8 @@ function friend(state, position) {
     }, position);
 }
 function hurt(state, target, power, type = "TRUE") {
-    return normalDamage(state, { source: null, killer: null, target, type, applyWay: "MELEE", power }).state;
+    const request = createRequest({ source: null, target, applyWay: "MELEE", parameters: { type, attack: { power } } });
+    return applyDamage(request, calculateDamage(state, request, null), null).state;
 }
 function until(state, predicate) {
     for(let i = 0; i < 100; i++) {

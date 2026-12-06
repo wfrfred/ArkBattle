@@ -22,7 +22,7 @@ import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitali
 import {
     calculateDamage,
     applyDamage,
-    type Request as DamageRequest,
+    createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 
 import { sort } from "../../../../../core/common/collection/order.js";
@@ -104,20 +104,15 @@ function createAttackS2({
                     continue;
                 }
 
-                const request: DamageRequest = {
-                    attackType: "NORMAL",
+                const request = createRequest({
                     applyWay,
                     source: unitRef(source),
-                    killer: unitRef(source),
                     target: unitRef(target),
-                    nature: "DAMAGE",
-                    hitRecovery: true,
                     parameters: {
                         type: "PHYSICAL",
-                        attack: { power, multiplier: attackScale, addition: 0 },
-                        penetration: { fixed: 0, proportional: 0 },
+                        attack: { power, multiplier: attackScale },
                     },
-                };
+                });
                 state = applyDamage(request, calculateDamage(state, request, null), null).state;
                 const { state: nextState, value: applyStun } = rng.chance(state, stunChance);
                 state = nextState;

@@ -605,6 +605,41 @@ for (const event of cueState.events) {
 const livingRanged = allUnits(battle).filter(ranges.hasRange).filter(vitality.living).find(() => true)!;
 livingRanged.vitality.health.hp satisfies number;
 livingRanged.range.tiles satisfies readonly TilePosition[];
+
+// Damage requests still require explicit causal and output facts; only neutral policies are supplied.
+const damageInput = {
+    source: owner, target: ref(livingRanged), applyWay: 'RANGED',
+    parameters: { type: 'PHYSICAL', attack: { power: 100 }, penetration: { fixed: 10 } },
+} satisfies resource.hp.damage.RequestInput;
+damage.createRequest(damageInput) satisfies resource.hp.damage.Request;
+damage.createRequest({
+    ...damageInput, killer: null, attackType: 'BUFF', nature: 'LOSS', hitRecovery: false,
+    parameters: { type: 'TRUE', attack: { power: 0, multiplier: 0, addition: 0 } },
+}) satisfies resource.hp.damage.Request;
+const { source: _requestSource, ...missingSource } = damageInput;
+// @ts-expect-error source must be explicitly supplied even when null.
+damage.createRequest(missingSource);
+const { target: _requestTarget, ...missingTarget } = damageInput;
+// @ts-expect-error a request identifies its target.
+damage.createRequest(missingTarget);
+const { applyWay: _requestWay, ...missingWay } = damageInput;
+// @ts-expect-error output way must be explicit.
+damage.createRequest(missingWay);
+const { parameters: _requestParameters, ...missingParameters } = damageInput;
+// @ts-expect-error calculation parameters are required.
+damage.createRequest(missingParameters);
+// @ts-expect-error a damage type is required.
+damage.createRequest({ ...damageInput, parameters: { attack: { power: 100 } } });
+// @ts-expect-error attack parameters are required.
+damage.createRequest({ ...damageInput, parameters: { type: 'ARTS' } });
+// @ts-expect-error power cannot be supplied by a default.
+damage.createRequest({ ...damageInput, parameters: { type: 'ARTS', attack: { multiplier: 1 } } });
+// @ts-expect-error true damage has no penetration parameters.
+damage.createRequest({ ...damageInput, parameters: { type: 'TRUE', attack: { power: 100 }, penetration: { fixed: 10 } } });
+// @ts-expect-error elemental damage has no penetration parameters.
+damage.createRequest({ ...damageInput, parameters: { type: 'ELEMENTAL', attack: { power: 100 }, penetration: { proportional: 0.4 } } });
+// @ts-expect-error the target must carry proof of Vitality.
+damage.createRequest({ ...damageInput, target: ref(bare) });
 `;
     const options = {
         noEmit: true,

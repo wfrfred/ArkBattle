@@ -1,7 +1,13 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { isAlive } from "../../../../../core/unit/capability/vitality/index.js";
+import { isAlive, living } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import {
@@ -10,7 +16,6 @@ import {
     type PreparedDefinition,
 } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { normalAttack } from "../../../../common/output.js";
 import { selectTargets } from "../action.js";
 import type { Varkis } from "./unit.js";
 
@@ -43,20 +48,26 @@ export function strikeTargets(
     }
 
     for (const target of self.state.targets) {
-        if (
-            ref(self).get(battle)?.lifecycle !== "ACTIVE" ||
-            host.get(battle)?.lifecycle !== "ACTIVE"
-        ) {
+        const attacker = host.get(battle);
+        if (ref(self).get(battle)?.lifecycle !== "ACTIVE" || attacker?.lifecycle !== "ACTIVE") {
             break;
         }
 
-        battle = normalAttack(battle, {
+        const receiver = target.get(battle);
+        if (receiver === undefined || !living(receiver)) {
+            continue;
+        }
+
+        const request = createRequest({
             source: host,
-            target,
+            target: ref(receiver),
             applyWay: "MELEE",
-            type: "PHYSICAL",
-            multiplier: scale,
-        }).state;
+            parameters: {
+                type: "PHYSICAL",
+                attack: { power: resolveAttack(battle, attacker), multiplier: scale },
+            },
+        });
+        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
     }
 
     return battle;

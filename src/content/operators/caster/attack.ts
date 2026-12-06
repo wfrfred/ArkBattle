@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
+import * as damage from "../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
 import * as rng from "../../../core/battle/rng.js";
 import {
@@ -14,7 +15,6 @@ import type { Unit } from "../../../core/unit/index.js";
 import { createBolt } from "../../common/projectiles/bolt.js";
 import { rangeDamageCandidates } from "../../common/targeting.js";
 import type { Operator } from "../common/unit.js";
-import { artsDamage } from "./damage.js";
 
 export function candidates(battle: BattleState, self: Operator, range: readonly TilePosition[]) {
     const direction = self.occupancy.direction;
@@ -65,16 +65,21 @@ export function strike(
 
     const attacker = host.get(battle);
 
-    return artsDamage(battle, {
+    const request = damage.createRequest({
         source: attacker === undefined ? null : host,
-        power: attacker === undefined ? snapshot.attack : resolveAttack(battle, attacker),
         target,
-        attackType: "NORMAL",
         applyWay: "RANGED",
-        hitRecovery: true,
-        multiplier: snapshot.multiplier,
-        penetration: snapshot.penetration ?? 0,
-    }).state;
+        parameters: {
+            type: "ARTS",
+            attack: {
+                power: attacker === undefined ? snapshot.attack : resolveAttack(battle, attacker),
+                multiplier: snapshot.multiplier,
+            },
+            penetration: { fixed: attacker === undefined ? 0 : (snapshot.penetration ?? 0) },
+        },
+    });
+
+    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
 }
 
 export function attackBolt(id: string, speed: number) {

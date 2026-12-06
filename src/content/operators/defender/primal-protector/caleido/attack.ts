@@ -8,7 +8,12 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { ref } from "../../../../../core/unit/index.js";
 import { faceTarget, type State } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { normalAttack } from "../../../../common/output.js";
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { selectTarget } from "../action.js";
 import type { Caleido } from "./unit.js";
 
@@ -31,12 +36,12 @@ export function strike(
     const execution = ref(self);
 
     for (const target of self.state.targets) {
-        const source = host.get(battle);
+        let source = host.get(battle);
         if (execution.get(battle)?.lifecycle !== "ACTIVE" || source?.lifecycle !== "ACTIVE") {
             break;
         }
 
-        const receiver = target.get(battle);
+        let receiver = target.get(battle);
         if (maniaRatio !== 0 && receiver?.lifecycle === "ACTIVE" && hasElemental(receiver)) {
             const request: ep.Request = {
                 source: host,
@@ -48,21 +53,29 @@ export function strike(
             };
             battle = ep.applyDamage(request, ep.calculateDamage(battle, request, null), null).state;
 
-            if (
-                execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                host.get(battle)?.lifecycle !== "ACTIVE"
-            ) {
+            source = host.get(battle);
+
+            if (execution.get(battle)?.lifecycle !== "ACTIVE" || source?.lifecycle !== "ACTIVE") {
                 break;
             }
+
+            receiver = target.get(battle);
         }
 
-        battle = normalAttack(battle, {
+        if (receiver === undefined || !living(receiver)) {
+            continue;
+        }
+
+        const request = createRequest({
             source: host,
-            target,
+            target: ref(receiver),
             applyWay: "MELEE",
-            type: "PHYSICAL",
-            multiplier: scale,
-        }).state;
+            parameters: {
+                type: "PHYSICAL",
+                attack: { power: resolveAttack(battle, source), multiplier: scale },
+            },
+        });
+        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
     }
 
     return battle;

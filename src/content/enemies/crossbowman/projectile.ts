@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
+import * as damage from "../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import type { Projectile as ProjectileInstance } from "../../../core/projectile/index.js";
@@ -7,7 +8,6 @@ import { resolveAttack, type Offense } from "../../../core/unit/capability/offen
 import * as units from "../../../core/unit/index.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import * as hits from "../../common/projectiles/hit.js";
-import { normalDamage } from "../../common/output.js";
 
 interface ArrowState extends tracking.State, hits.State {
     readonly source: Ref<units.Unit & Offense> | null;
@@ -27,17 +27,24 @@ export function createArrow(): tracking.Definition<ArrowState> {
             const sourceRef = current.state.source;
             const attacker = sourceRef?.get(state);
 
-            return normalDamage(state, {
+            const request = damage.createRequest({
                 source: attacker === undefined ? null : sourceRef,
-                power:
-                    attacker === undefined
-                        ? current.state.cachedAtk
-                        : resolveAttack(state, attacker),
                 killer: sourceRef,
                 target: units.ref(target),
                 applyWay: arrowApplyWay,
-                type: "PHYSICAL",
-            }).state;
+                parameters: {
+                    type: "PHYSICAL",
+                    attack: {
+                        power:
+                            attacker === undefined
+                                ? current.state.cachedAtk
+                                : resolveAttack(state, attacker),
+                    },
+                },
+            });
+
+            return damage.applyDamage(request, damage.calculateDamage(state, request, null), null)
+                .state;
         });
 
     return {

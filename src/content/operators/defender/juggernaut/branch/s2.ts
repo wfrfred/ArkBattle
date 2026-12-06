@@ -1,3 +1,8 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
 import { type State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { allowsEnable, install } from "../../../../../core/effect/index.js";
@@ -14,7 +19,6 @@ import {
     faceTarget,
     resetAttack,
 } from "../../../../common/actions/attack.js";
-import { normalAttack } from "../../../../common/output.js";
 import {
     groundDefaultRangeCandidates,
     selectNormalMeleeTargets,
@@ -105,19 +109,29 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
             const execution = ref(self);
 
             for (const target of self.state.targets) {
+                const attacker = host.get(battle);
                 if (
                     execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                    host.get(battle)?.lifecycle !== "ACTIVE"
+                    attacker?.lifecycle !== "ACTIVE"
                 ) {
                     break;
                 }
 
-                battle = normalAttack(battle, {
+                const receiver = target.get(battle);
+                if (receiver === undefined || !vitality.living(receiver)) {
+                    continue;
+                }
+
+                const request = createRequest({
                     source: host,
-                    target,
+                    target: ref(receiver),
                     applyWay: "MELEE",
-                    type: "PHYSICAL",
-                }).state;
+                    parameters: {
+                        type: "PHYSICAL",
+                        attack: { power: offense.resolveAttack(battle, attacker) },
+                    },
+                });
+                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
             }
 
             return battle;

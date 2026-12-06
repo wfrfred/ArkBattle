@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -10,7 +11,6 @@ import {
 } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { allows } from "../../../../../core/restriction.js";
-import { normalDamage } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 
 import { candidates, targets } from "../targeting.js";
@@ -48,16 +48,24 @@ const launch = createBolt<Greythroat, { readonly power: number; readonly scale: 
         const attacker = host.get(battle);
         const source = attacker === undefined ? null : host;
 
-        return normalDamage(battle, {
+        const request = damage.createRequest({
             source,
-            killer: source,
             target,
             applyWay: "RANGED",
-            type: "PHYSICAL",
-            power:
-                attacker === undefined ? snapshot.power : offense.resolveAttack(battle, attacker),
-            multiplier: snapshot.scale,
-        }).state;
+            parameters: {
+                type: "PHYSICAL",
+                attack: {
+                    power:
+                        attacker === undefined
+                            ? snapshot.power
+                            : offense.resolveAttack(battle, attacker),
+                    multiplier: snapshot.scale,
+                },
+            },
+        });
+
+        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+            .state;
     },
 );
 

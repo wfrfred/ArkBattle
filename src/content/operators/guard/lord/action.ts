@@ -1,4 +1,5 @@
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
+import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
@@ -14,7 +15,6 @@ import {
 import type { Timing } from "../../../common/actions/timing.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import { normalDamage } from "../../../common/output.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
 import { blockedMeleeCandidates } from "../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -75,15 +75,20 @@ export function impact(
 
     const source = attacker === undefined ? null : host;
 
-    return normalDamage(battle, {
+    const request = damage.createRequest({
         source,
-        killer: source,
         target,
-        type: hit.type,
         applyWay: hit.way,
-        power: attacker === undefined ? hit.power : resolveAttack(battle, attacker),
-        multiplier: hit.scale,
-    }).state;
+        parameters: {
+            type: hit.type,
+            attack: {
+                power: attacker === undefined ? hit.power : resolveAttack(battle, attacker),
+                multiplier: hit.scale,
+            },
+        },
+    });
+
+    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
 }
 
 export interface Swing {

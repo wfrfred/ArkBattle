@@ -6,7 +6,7 @@
 
 ## Calculate 与 Apply 的语义边界
 
-Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与后继。两阶段分别接续 BattleState。计算成功不保证最终可接收，Calculate 本身不提交本笔资源、不产生本笔受击或受治疗响应；计算 Hook 发起的独立操作正常完成并保留在返回状态中。
+Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与后继。两阶段分别接续 BattleState。计算成功不保证最终可接收，Calculate 本身不提交本笔资源、不产生本笔受击或受治疗响应；计算 Hook 发起的独立操作正常完成并保留在返回状态中。 具有明确跳过公式的特殊机制可直接提供已确定的 Calculated（如宴 S2 的生命流失），仍使用 Apply；不由 Request 构造方式决定是否执行 Calculate。
 
 ```text
 来源 Formula → 目标 Formula → 基础公式 → 来源 Output → Calculated
@@ -52,7 +52,9 @@ HP／EP Damage 顶层必填单值 `attackType`、`applyWay` 与 `nature`：
 | HP hitRecovery | 独立的受击类 SP 回复许可 |
 | HP killer | 显式击杀者 Ref 或 null，与 source 独立 |
 
-这些事实由调用者提供，不从阵营、距离、周期、Effect、地形或空来源推导，不改变数学伤害类型。分类采用字符串联合而非组合 mask 是项目选择；不据此断言原生禁止组合。Healing 不携带这些 Damage 分类。
+结算以完整 Request 的分类字段为准，不从阵营、距离、周期、Effect、地形或空来源推导，不改变数学伤害类型。分类采用字符串联合而非组合 mask 是项目选择；不据此断言原生禁止组合。Healing 不携带这些 Damage 分类。
+
+HP Damage 的 `createRequest(RequestInput)` 是不读取 BattleState 的构造入口。source、target、applyWay、伤害类型与 attack.power 必填；省略 killer 时取 source，显式 null 或独立 Ref 保持原值。attackType、nature、hitRecovery 默认 NORMAL、DAMAGE、true，均可覆写。攻击 multiplier、addition 默认 1、0，物法穿透的 fixed、proportional 默认 0；真实／元素伤害不接受穿透参数。构造后的 Request、Parameters 均完整，不把默认值带入运行时结算，不采样攻击力或检查接收资格。 RequestInput 与 Request 保持结构同构；其他资源直接构造完整 Request，不为形式对称增加没有实际构造收益的工厂。
 
 HP 的三种 Nature、EP 的两种 Nature 分别使用各自同一管线。ENVIRONMENT 标签本身不跳过 Hook、固定数值或改变公式；source、HP hitRecovery 与本次 exclude 分别控制来源、HIT 许可与响应排除。EP 的限制与接收 Hook 通过 request.nature 实现环境免疫，取消权限仍遵守 Receiving 契约，排除 Hook 不删除登记。原生深水损伤来源与齐尔查克条件光环依据见[案例38](../research/cases/38-damage-classification-and-permissions.md#3-shared-flags-完整清单)。
 

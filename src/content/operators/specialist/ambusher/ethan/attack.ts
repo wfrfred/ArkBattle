@@ -1,14 +1,15 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-import {
-    hasVitality,
-    isAlive,
-    type Vitality,
-} from "../../../../../core/unit/capability/vitality/index.js";
+import { living, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
-import { normalAttack } from "../../../../common/output.js";
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { targets } from "../targeting.js";
 import type { Ethan } from "./unit.js";
 
@@ -53,7 +54,7 @@ export function createNormal(attachments: readonly Attachment[]) {
                 }
 
                 const unit = target.get(battle);
-                if (unit?.lifecycle !== "ACTIVE" || !hasVitality(unit) || !isAlive(unit)) {
+                if (unit === undefined || !living(unit)) {
                     continue;
                 }
                 // The poison and bind attachments only update the target's Effect and movement facts.
@@ -61,12 +62,22 @@ export function createNormal(attachments: readonly Attachment[]) {
                     battle = attach(battle, source, ref(unit));
                 }
 
-                battle = normalAttack(battle, {
+                const receiver = target.get(battle);
+                const attacker = host.get(battle);
+                if (receiver === undefined || !living(receiver) || attacker === undefined) {
+                    continue;
+                }
+
+                const request = createRequest({
                     source: host,
-                    target,
+                    target: ref(receiver),
                     applyWay: "MELEE",
-                    type: "PHYSICAL",
-                }).state;
+                    parameters: {
+                        type: "PHYSICAL",
+                        attack: { power: resolveAttack(battle, attacker) },
+                    },
+                });
+                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
             }
 
             return battle;

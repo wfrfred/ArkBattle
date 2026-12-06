@@ -7,13 +7,18 @@ export type {
     DamageType,
     Nature,
     AttackParameters,
+    AttackParametersInput,
     Penetration,
     Parameters,
+    ParametersInput,
     Request,
+    RequestInput,
     Calculated,
     Application,
     Outcome,
 } from "./contract.js";
+
+export { createRequest } from "./contract.js";
 
 export type {
     Context,

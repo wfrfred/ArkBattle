@@ -1,7 +1,13 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../core/battle/resource/hp/damage/index.js";
+import { living } from "../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../core/unit/index.js";
 import { ENEMY_COMBAT } from "../combat.js";
 import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { selectBlocker } from "../targeting.js";
-import * as output from "../../common/output.js";
 import {
     create as createAttack,
     faceTarget,
@@ -9,7 +15,7 @@ import {
 } from "../../common/actions/attack.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
 import type { Classification } from "../../../core/unit/capability/classification/index.js";
-import type { Offense } from "../../../core/unit/capability/offense/index.js";
+import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 
 export type Host = Classification & Blockable & Offense;
 
@@ -31,12 +37,21 @@ export function create(): Attack {
         },
         applyWay: "MELEE",
         select: selectBlocker,
-        output: (battle, host, self) =>
-            output.normalAttack(battle, {
+        output: (battle, host, self) => {
+            const receiver = self.state.targets[0].get(battle);
+            if (receiver === undefined || !living(receiver)) {
+                return battle;
+            }
+
+            const source = host.get(battle)!;
+            const request = createRequest({
                 source: host,
-                target: self.state.targets[0],
+                target: ref(receiver),
                 applyWay: "MELEE",
-                type: "PHYSICAL",
-            }).state,
+                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
+            });
+
+            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+        },
     });
 }

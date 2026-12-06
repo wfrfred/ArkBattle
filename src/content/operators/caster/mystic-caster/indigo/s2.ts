@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { isBound } from "../../../../../core/effects/abnormal/index.js";
@@ -8,7 +9,6 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
 import { attackBolt, candidates } from "../../attack.js";
-import { artsDamage } from "../../damage.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -55,16 +55,21 @@ function advanceAura(
             continue;
         }
 
-        battle = artsDamage(battle, {
+        const request = damage.createRequest({
             source: host,
             target,
             attackType: "BUFF",
             applyWay: "NONE",
-            hitRecovery: true,
-            power: resolveAttack(battle, source),
-            multiplier: skill.damageScale,
-            penetration: 0,
-        }).state;
+            parameters: {
+                type: "ARTS",
+                attack: { power: resolveAttack(battle, source), multiplier: skill.damageScale },
+            },
+        });
+        battle = damage.applyDamage(
+            request,
+            damage.calculateDamage(battle, request, null),
+            null,
+        ).state;
     }
 
     return battle;

@@ -1,17 +1,23 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../common/targeting.js";
-import * as output from "../../../../common/output.js";
 import { createWithState, faceTarget, type Attack } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import {
-    ref,
+    ref as actionRef,
     setState,
     type CapabilityDefinition,
 } from "../../../../../core/unit/capability/action/index.js";
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Classification } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import type { Offense } from "../../../../../core/unit/capability/offense/index.js";
+import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 import type { Range } from "../../../../../core/unit/capability/range/index.js";
 import { allows } from "../../../../../core/restriction.js";
 import type { Melantha } from "./unit.js";
@@ -59,13 +65,22 @@ function createAttack(): Attack<State, object, Host> {
                 value: selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
             };
         },
-        output: (battle, host, self) =>
-            output.normalAttack(battle, {
+        output: (battle, host, self) => {
+            const receiver = self.state.targets[0].get(battle);
+            if (receiver === undefined || !living(receiver)) {
+                return battle;
+            }
+
+            const source = host.get(battle)!;
+            const request = createRequest({
                 source: host,
-                target: self.state.targets[0],
+                target: ref(receiver),
                 applyWay: "MELEE",
-                type: "PHYSICAL",
-            }).state,
+                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
+            });
+
+            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+        },
     });
 }
 
@@ -81,7 +96,7 @@ export function createNormal(): Pick<CapabilityDefinition<Melantha>, "definition
                 !allows(battle, { self, definition: attack }, self.action.restrictions)
             ) {
                 if (current.execution === null && current.state.inSession) {
-                    battle = setState(battle, ref(current), { inSession: false });
+                    battle = setState(battle, actionRef(current), { inSession: false });
                 }
 
                 return { state: battle, value: [] };

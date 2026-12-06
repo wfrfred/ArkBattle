@@ -1,3 +1,11 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -7,7 +15,6 @@ import {
     type PreparedDefinition,
 } from "../../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
-import { normalAttack } from "../../../../common/output.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Mousse } from "./unit.js";
 
@@ -61,13 +68,22 @@ export function swing<S extends object>(
             };
         },
         onStart: faceTarget,
-        output: (state, host, swing) =>
-            normalAttack(state, {
+        output: (state, host, swing) => {
+            const receiver = swing.state.targets[0].get(state);
+            if (receiver === undefined || !living(receiver)) {
+                return state;
+            }
+
+            const source = host.get(state)!;
+            const request = createRequest({
                 source: host,
-                target: swing.state.targets[0],
+                target: ref(receiver),
                 applyWay: "MELEE",
-                type: "ARTS",
-            }).state,
+                parameters: { type: "ARTS", attack: { power: resolveAttack(state, source) } },
+            });
+
+            return applyDamage(request, calculateDamage(state, request, null), null).state;
+        },
     };
 }
 

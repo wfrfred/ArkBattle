@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import {
     applyDamage,
     calculateDamage,
-    type Request,
+    createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
@@ -80,14 +80,10 @@ function explode(shell: Shell) {
 
             const owner = source.get(battle);
             const identity = owner === undefined ? null : source;
-            const request: Request = {
+            const request = createRequest({
                 source: identity,
-                killer: identity,
                 target: receiver,
-                attackType: "NORMAL",
-                nature: "DAMAGE",
                 applyWay: "RANGED",
-                hitRecovery: true,
                 parameters: {
                     type: "PHYSICAL",
                     attack: {
@@ -96,14 +92,12 @@ function explode(shell: Shell) {
                                 ? self.state.cachedAttack
                                 : attack(battle, owner, attackBonus),
                         multiplier: shell.scale,
-                        addition: 0,
                     },
                     penetration: {
                         fixed: owner === undefined ? 0 : shell.penetration,
-                        proportional: 0,
                     },
                 },
-            };
+            });
             battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
         }
 

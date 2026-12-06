@@ -118,14 +118,11 @@ export function spores(skill: Skill) {
                 nextHit: new Map(current.state.nextHit).set(target, battle.tick + interval),
             },
         });
-        const request: damage.Request = {
+        const request = damage.createRequest({
             source: damageSource,
-            killer: damageSource,
             target,
             attackType: "BUFF",
             applyWay: "RANGED",
-            hitRecovery: true,
-            nature: "DAMAGE",
             parameters: {
                 type: "ARTS",
                 attack: {
@@ -134,11 +131,9 @@ export function spores(skill: Skill) {
                             ? current.state.launchAttack
                             : resolveAttack(battle, liveSource),
                     multiplier: skill.attackScale,
-                    addition: 0,
                 },
-                penetration: { fixed: 0, proportional: 0 },
             },
-        };
+        });
 
         return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
             .state;

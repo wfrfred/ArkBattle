@@ -50,6 +50,64 @@ export interface Request {
     readonly parameters: Parameters;
 }
 
+export type AttackParametersInput = Pick<AttackParameters, "power"> &
+    Partial<Omit<AttackParameters, "power">>;
+
+export type ParametersInput =
+    | {
+          readonly type: "PHYSICAL" | "ARTS";
+          readonly attack: AttackParametersInput;
+          readonly penetration?: Partial<Penetration>;
+      }
+    | {
+          readonly type: "TRUE" | "ELEMENTAL";
+          readonly attack: AttackParametersInput;
+      };
+
+export type RequestInput = Pick<Request, "source" | "target" | "applyWay"> &
+    Partial<Omit<Request, "source" | "target" | "applyWay" | "parameters">> & {
+        readonly parameters: ParametersInput;
+    };
+
+export function createRequest(input: RequestInput): Request {
+    const {
+        source,
+        target,
+        applyWay,
+        killer = source,
+        attackType = "NORMAL",
+        nature = "DAMAGE",
+        hitRecovery = true,
+        parameters,
+    } = input;
+    const attack: AttackParameters = {
+        power: parameters.attack.power,
+        multiplier: parameters.attack.multiplier ?? 1,
+        addition: parameters.attack.addition ?? 0,
+    };
+
+    return {
+        source,
+        killer,
+        target,
+        applyWay,
+        attackType,
+        nature,
+        hitRecovery,
+        parameters:
+            parameters.type === "PHYSICAL" || parameters.type === "ARTS"
+                ? {
+                      type: parameters.type,
+                      attack,
+                      penetration: {
+                          fixed: parameters.penetration?.fixed ?? 0,
+                          proportional: parameters.penetration?.proportional ?? 0,
+                      },
+                  }
+                : { type: parameters.type, attack },
+    };
+}
+
 export interface Calculated {
     readonly type: DamageType;
     readonly amount: number;

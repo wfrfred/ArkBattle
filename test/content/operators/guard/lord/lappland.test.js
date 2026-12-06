@@ -4,8 +4,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/guard/lord/lappland/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/lord/lappland/unit.js";
-import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
-import { normalDamage } from "../../../../../dist/content/common/output.js";
+import { targetFormula, createRequest, calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
@@ -83,9 +82,10 @@ function near(actual, expected) {
 }
 
 function receive(state, target, type, power = 2000) {
-    return normalDamage(state, {
-        source: null, killer: null, target, type, applyWay: "NONE", power,
+    const request = createRequest({
+        source: null, target, applyWay: "NONE", parameters: { type, attack: { power } },
     });
+    return applyDamage(request, calculateDamage(state, request, null), null);
 }
 
 test("Lappland resolves all talent and module tiers and rejects unavailable selections", () => {

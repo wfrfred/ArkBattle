@@ -1,9 +1,13 @@
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../../core/battle/resource/hp/damage/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/state.js";
 import {
     groundDefaultRangeCandidates,
     selectNormalMeleeTargets,
 } from "../../../../common/targeting.js";
-import * as output from "../../../../../common/output.js";
 import {
     create as createAttack,
     faceTarget,
@@ -70,19 +74,29 @@ function createAttackS3(): Attack<object, object, AttackHost> {
             const execution = executionRef(self);
 
             for (const target of self.state.targets) {
+                const attacker = host.get(battle);
                 if (
                     execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                    host.get(battle)?.lifecycle !== "ACTIVE"
+                    attacker?.lifecycle !== "ACTIVE"
                 ) {
                     break;
                 }
 
-                battle = output.normalAttack(battle, {
+                const receiver = target.get(battle);
+                if (receiver === undefined || !vitality.living(receiver)) {
+                    continue;
+                }
+
+                const request = createRequest({
                     source: host,
-                    target,
+                    target: ref(receiver),
                     applyWay: "MELEE",
-                    type: "PHYSICAL",
-                }).state;
+                    parameters: {
+                        type: "PHYSICAL",
+                        attack: { power: offense.resolveAttack(battle, attacker) },
+                    },
+                });
+                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
             }
 
             return battle;

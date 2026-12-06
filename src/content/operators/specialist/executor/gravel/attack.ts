@@ -41,20 +41,16 @@ function hit(
         return battle;
     }
 
-    const request: damage.Request = {
+    const request = damage.createRequest({
         source: host,
-        killer: host,
         target: actions.ref(receiver),
-        attackType: "NORMAL",
-        nature: "DAMAGE",
         applyWay: "MELEE",
         hitRecovery,
         parameters: {
             type: "PHYSICAL",
-            attack: { power: resolveAttack(battle, source), multiplier: 1, addition: 0 },
-            penetration: { fixed: 0, proportional: 0 },
+            attack: { power: resolveAttack(battle, source) },
         },
-    };
+    });
     const calculated = damage.calculateDamage(battle, request, null);
 
     // MultiMeleeAttack splits each calculated damage, not the input attack.

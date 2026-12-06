@@ -1,28 +1,39 @@
-import { applyDamage, type Request } from "../../../../../core/battle/resource/hp/damage/index.js";
+import {
+    applyDamage,
+    calculateDamage,
+    createRequest,
+} from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { update } from "../../../../../core/unit/index.js";
+import { ref, update } from "../../../../../core/unit/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
-import { normalAttack } from "../../../../common/output.js";
+import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { createNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const { id } = skill;
-    const attack = createNormal(
-        (battle, host, self) =>
-            normalAttack(battle, {
-                source: host,
-                target: self.state.targets[0],
-                applyWay: "MELEE",
-                type:
-                    host.get(battle)!.skill.activation?.lifecycle === "ACTIVE"
-                        ? "ARTS"
-                        : "PHYSICAL",
-            }).state,
-    );
+    const attack = createNormal((battle, host, self) => {
+        const target = self.state.targets[0].get(battle);
+        if (target === undefined || !living(target)) {
+            return battle;
+        }
+
+        const source = host.get(battle)!;
+        const request = createRequest({
+            source: host,
+            target: ref(target),
+            applyWay: "MELEE",
+            parameters: {
+                type: source.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",
+                attack: { power: offense.resolveAttack(battle, source) },
+            },
+        });
+
+        return applyDamage(request, calculateDamage(battle, request, null), null).state;
+    });
     const apply = offense.setAttackContribution({
         id,
         group: null,
@@ -47,19 +58,17 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                 battle = update(battle, host, apply);
                 const current = host.get(battle)!;
                 const amount = current.vitality.health.hp * skill.hpLossRatio;
-                const request: Request = {
+                const request = createRequest({
                     source: host,
-                    killer: host,
                     target: host,
-                    attackType: "NORMAL",
                     applyWay: "NONE",
                     nature: "LOSS",
                     hitRecovery: false,
                     parameters: {
                         type: "TRUE",
-                        attack: { power: amount, multiplier: 1, addition: 0 },
+                        attack: { power: amount },
                     },
-                };
+                });
 
                 return applyDamage(
                     request,

@@ -24,24 +24,19 @@ export function artsDamage(scale: number) {
                 return { state: battle, value: parameters };
             }
 
-            const addition: damage.Request = {
+            const addition = damage.createRequest({
                 source: request.source,
                 target: request.target,
-                killer: request.source,
                 attackType: "ADDITION",
                 applyWay: "NONE",
-                nature: "DAMAGE",
-                hitRecovery: true,
                 parameters: {
                     type: "ARTS",
                     attack: {
                         power: resolveAttack(battle, source),
                         multiplier: scale,
-                        addition: 0,
                     },
-                    penetration: { fixed: 0, proportional: 0 },
                 },
-            };
+            });
             const calculated = damage.calculateDamage(battle, addition, {
                 exclude: [[damage.sourceFormula, null]],
             });

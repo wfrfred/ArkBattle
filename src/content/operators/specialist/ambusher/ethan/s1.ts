@@ -1,7 +1,7 @@
 import {
     applyDamage,
     calculateDamage,
-    type Request,
+    createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import {
     install,
@@ -44,20 +44,17 @@ function poison(power: number): Definition<Poison, Unit & Vitality> {
                 (Math.floor((battle.tick - self.state.nextPulse) / TICKS_PER_SECOND) + 1) *
                     TICKS_PER_SECOND;
             battle = setState(battle, effectRef(self), { nextPulse });
-            const request: Request = {
+            const request = createRequest({
                 source: null,
                 killer: self.source,
                 target: self.ref.host,
                 attackType: "BUFF",
                 applyWay: "NONE",
-                nature: "DAMAGE",
-                hitRecovery: true,
                 parameters: {
                     type: "ARTS",
-                    attack: { power, multiplier: 1, addition: 0 },
-                    penetration: { fixed: 0, proportional: 0 },
+                    attack: { power },
                 },
-            };
+            });
 
             return applyDamage(request, calculateDamage(battle, request, null), null).state;
         },

@@ -4,7 +4,8 @@ import { roundToEven } from "../../core/common/math.js";
 import {
     applyDamage,
     calculateDamage,
-    type Request as DamageRequest,
+    createRequest,
+    type Nature,
 } from "../../core/battle/resource/hp/damage/index.js";
 
 import * as effects from "../../core/effect/index.js";
@@ -82,30 +83,24 @@ function changeModifiers(
     );
 }
 
-function damage(
-    battle: BattleState,
-    host: Ref<Unit>,
-    amount: number,
-    nature: DamageRequest["nature"],
-): BattleState {
+function damage(battle: BattleState, host: Ref<Unit>, amount: number, nature: Nature): BattleState {
     const unit = host.get(battle);
     if (unit === undefined || !hasVitality(unit)) {
         return battle;
     }
 
-    const request: DamageRequest = {
+    const request = createRequest({
         attackType: "BUFF",
         applyWay: "NONE",
         source: null,
-        killer: null,
         target: units.ref(unit),
         nature,
         hitRecovery: false,
         parameters: {
             type: "TRUE",
-            attack: { power: amount, multiplier: 1, addition: 0 },
+            attack: { power: amount },
         },
-    };
+    });
 
     return applyDamage(request, calculateDamage(battle, request, null), null).state;
 }

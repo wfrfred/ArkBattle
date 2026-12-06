@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
+import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
@@ -8,7 +9,6 @@ import type { Vitality } from "../../../../core/unit/capability/vitality/index.j
 import type { Unit } from "../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
-import { normalDamage } from "../../../common/output.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { damageTargets, healTargets } from "../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -21,14 +21,23 @@ export function normal(id: string, speed: number, timing: AttackSpeedTiming) {
             const attacker = host.get(battle);
             const source = attacker === undefined ? null : host;
 
-            return normalDamage(battle, {
+            const request = damage.createRequest({
                 source,
-                killer: source,
                 target,
                 applyWay: "RANGED",
-                type: "ARTS",
-                power: attacker === undefined ? snapshot.power : resolveAttack(battle, attacker),
-            }).state;
+                parameters: {
+                    type: "ARTS",
+                    attack: {
+                        power:
+                            attacker === undefined
+                                ? snapshot.power
+                                : resolveAttack(battle, attacker),
+                    },
+                },
+            });
+
+            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+                .state;
         },
     );
 
