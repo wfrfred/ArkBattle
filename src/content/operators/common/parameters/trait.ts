@@ -6,7 +6,7 @@ import { selectParts, type ModuleStage } from "./module.js";
 
 export function resolveTrait(
     source: unknown,
-    configuration: Configuration,
+    configuration: Pick<Configuration, "elite" | "level" | "potential">,
     module: ModuleStage | null,
 ): Blackboard {
     const entries = new Map<string, Blackboard[number]>();

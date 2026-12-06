@@ -56,9 +56,9 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 `json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载只校验表根对象，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [面板属性](../../src/content/operators/common/parameters/attributes.ts)、[阶段范围](../../src/content/operators/common/parameters/range.ts)、[技能读取](../../src/content/operators/common/parameters/skill.ts)、[模组](../../src/content/operators/common/parameters/module.ts) 和 [天赋](../../src/content/operators/common/parameters/talent.ts) 与[特性](../../src/content/operators/common/parameters/trait.ts)，也可以直接读专属机制需要的字段。[信赖](../../src/content/operators/common/parameters/trust.ts) 从同一数据版本的 `favor_table.json` 选择。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
 
-原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SkillLevel` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
+原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SelectedSkill` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
 
-共享 SkillLevel 仅保留所选等级的 SP 输入数值与原表 `spType`，具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：容量为消耗乘充能次数，TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复及零资源字段；无实际消费者的零值不进入 Parameters。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
+共享 `SelectedSkill.level` 保留所选等级数值、范围、黑板及 SP 输入（包括校验用原表 `spType`），具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：容量为消耗乘充能次数，TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复及零资源字段；无实际消费者的零值不进入 Parameters。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
 
 普通干员技能选择入口核对所选技能槽与原表记录的身份一致性，具体 Content 再按确切 SkillID 选择已实现行为；不读取无消费者的原表 prefabId，也不要求它与 SkillID 相同。数值黑板字段通过共同读取规则校验，只有真实存在的可选配置允许缺省。
 
@@ -96,6 +96,6 @@ Content 明确 [Classification](capability.md#classification) 的单位类别、
 
 ## 当前支持边界
 
-敌人招式配置与共享 SP 目前保留原始记录；共享干员技能等级解析器当前统一接受原表 durationType 的 NONE、0 或缺省，拒绝 AMMO 和未知模式；只返回实际 duration 数值，不透传 durationType。具体技能决定 Core 的持续预算；未来实际接入原表 AMMO 时再按机制开放。Core 的 Effect 分组、重应用与层数操作不等于原生配置解析，通用叠层、属性修正及元素枚举解析尚未接入。更多模板随具体机制接入，而非先建立通用 Profile。
+敌人招式配置与共享 SP 目前保留原始记录；共享干员技能等级解析器当前统一接受原表 durationType 的显式 NONE 或 0，拒绝缺省、AMMO 和未知模式；只返回实际 duration 数值，不透传 durationType。具体技能决定 Core 的持续预算；未来实际接入原表 AMMO 时再按机制开放。Core 的 Effect 分组、重应用与层数操作不等于原生配置解析，通用叠层、属性修正及元素枚举解析尚未接入。更多模板随具体机制接入，而非先建立通用 Profile。
 
 关卡入口与适用边界见[关卡装配](content.md#关卡装配)。静态转换以真实输入和规范化结果验收，机制程序归对应领域；集中归属见[语义验收](verification.md)。

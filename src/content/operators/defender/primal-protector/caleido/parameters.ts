@@ -3,11 +3,11 @@ import type { Tables } from "../../../../../data/tables.js";
 import { value } from "../../../../../data/blackboard.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
-import { resolveSp } from "../../../common/parameters/skill.js";
+import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
 
 export const operatorId = "char_4169_caledo";
 
-function resolveSkill({ id, level }: ReturnType<typeof resolveStandard>["skill"]) {
+function resolveSkill({ id, level }: SelectedSkill) {
     const { blackboard, cost, duration } = level;
 
     switch (id) {

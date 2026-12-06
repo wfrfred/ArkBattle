@@ -9,6 +9,16 @@ export interface Configuration {
     readonly module: { readonly id: string; readonly level: 1 | 2 | 3 } | null;
 }
 
+export interface SkillSelection {
+    readonly skillIndex: number;
+    readonly skillLevel: number;
+}
+
+export interface Unlock {
+    readonly elite: Configuration["elite"];
+    readonly level: number;
+}
+
 export function selectPhase(character: JsonObject, elite: Configuration["elite"]): JsonObject {
     assertNonnegativeSafeInteger(elite, "operator elite");
 
@@ -24,17 +34,7 @@ export function selectPhase(character: JsonObject, elite: Configuration["elite"]
     return record(selected, "operator phase");
 }
 
-export interface SkillSelection {
-    readonly skillIndex: number;
-    readonly skillLevel: number;
-}
-
-export interface Unlock {
-    readonly elite: number;
-    readonly level: number;
-}
-
-function elite(value: unknown): number {
+function parseElite(value: unknown): Configuration["elite"] {
     switch (value) {
         case "PHASE_0":
             return 0;
@@ -50,16 +50,19 @@ function elite(value: unknown): number {
     }
 }
 
-export function unlock(value: unknown): Unlock {
+export function parseUnlock(value: unknown): Unlock {
     const condition = record(value, "unlock condition");
-    const phase = elite(condition.phase);
+    const phase = parseElite(condition.phase);
     const level = condition.level;
     assertNonnegativeSafeInteger(level, "unlock level");
 
     return { elite: phase, level };
 }
 
-export function unlocked(condition: Unlock, configuration: Configuration): boolean {
+export function isUnlocked(
+    condition: Unlock,
+    configuration: Pick<Configuration, "elite" | "level">,
+): boolean {
     return (
         configuration.elite > condition.elite ||
         (configuration.elite === condition.elite && configuration.level >= condition.level)

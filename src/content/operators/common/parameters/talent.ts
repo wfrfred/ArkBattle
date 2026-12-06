@@ -24,7 +24,7 @@ function readTalent(key: string, candidate: JsonObject): Talent {
 
 export function resolveTalents(
     character: JsonObject,
-    configuration: Configuration,
+    configuration: Pick<Configuration, "elite" | "level" | "potential">,
     module: ModuleStage | null,
     recipient: "OPERATOR" | "TOKEN",
 ): readonly Talent[] {

@@ -5,12 +5,12 @@ import {
 import { parseBlackboard } from "../../../../data/blackboard.js";
 import { denseArray, record, type JsonObject } from "../../../../data/json.js";
 import type { Tables } from "../../../../data/tables.js";
-import { unlock, unlocked, type Configuration } from "./configuration.js";
+import { parseUnlock, isUnlocked, type Configuration } from "./configuration.js";
 import type { Attributes } from "./attributes.js";
 import type { TrustFrame } from "./trust.js";
 
 export interface ModuleStage {
-    readonly level: number;
+    readonly level: 1 | 2 | 3;
     readonly attributes: Readonly<Partial<Attributes>>;
     readonly parts: readonly unknown[];
     readonly tokenAttributeBlackboard: JsonObject;
@@ -30,7 +30,7 @@ const moduleAttributes: Readonly<Record<string, keyof Attributes>> = {
 export function selectModule(
     operatorId: string,
     tables: Pick<Tables, "equipment" | "battleEquipment">,
-    configuration: Configuration,
+    configuration: Pick<Configuration, "elite" | "level" | "module">,
     trustFrame: TrustFrame,
 ): ModuleStage | null {
     const selection = configuration.module;
@@ -50,8 +50,8 @@ export function selectModule(
         throw new TypeError("module equipment does not match the selected operator and module");
     }
 
-    const condition = unlock({ phase: raw.unlockEvolvePhase, level: raw.unlockLevel });
-    if (!unlocked(condition, configuration)) {
+    const condition = parseUnlock({ phase: raw.unlockEvolvePhase, level: raw.unlockLevel });
+    if (!isUnlocked(condition, configuration)) {
         throw new RangeError("module requires a higher elite phase or level");
     }
 

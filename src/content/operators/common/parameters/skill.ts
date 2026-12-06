@@ -1,33 +1,43 @@
 import {
+    assertFiniteNumber,
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
+import type { TilePosition } from "../../../../core/geometry/coordinate.js";
 import type { Recovery, SpDefinition } from "../../../../core/unit/capability/skill/index.js";
-import { parseBlackboard, type BlackboardEntry } from "../../../../data/blackboard.js";
+import { parseBlackboard, type Blackboard } from "../../../../data/blackboard.js";
 import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
 import { parseRange } from "../../../../data/range.js";
 import type { Tables } from "../../../../data/tables.js";
-import { unlock, unlocked, type Configuration, type SkillSelection } from "./configuration.js";
+import {
+    parseUnlock,
+    isUnlocked,
+    type Configuration,
+    type SkillSelection,
+} from "./configuration.js";
 
-export interface SkillSpData {
+interface SkillSpData {
     readonly spType: unknown;
     readonly initial: number;
     readonly maxCharges: number;
     readonly increment: number;
 }
 
-export interface SkillLevel {
-    readonly blackboard: readonly BlackboardEntry[];
+interface SkillLevel {
+    readonly blackboard: Blackboard;
     readonly spData: SkillSpData;
     readonly cost: number;
     readonly duration: number;
-    readonly rangeId: string | null;
+    readonly range: readonly TilePosition[] | null;
+}
+
+export interface SelectedSkill {
+    readonly id: string;
+    readonly level: SkillLevel;
 }
 
 function number(value: unknown, name: string): number {
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-        throw new TypeError(`${name} must be a finite number`);
-    }
+    assertFiniteNumber(value, name, TypeError);
 
     return value;
 }
@@ -99,11 +109,10 @@ export function resolveSp(
     };
 }
 
-function parseSkillLevel(selected: JsonObject): SkillLevel {
+function parseSkillLevel(selected: JsonObject, ranges: Tables["ranges"]): SkillLevel {
     switch (selected.durationType) {
         case "NONE":
         case 0:
-        case undefined:
             break;
 
         case "AMMO":
@@ -136,19 +145,19 @@ function parseSkillLevel(selected: JsonObject): SkillLevel {
         },
         cost: spCost,
         duration,
-        rangeId,
         blackboard: parseBlackboard(selected.blackboard, "skill blackboard", {
             allowEmptyKeys: false,
             allowMissingValueStr: false,
         }),
+        range: rangeId === null ? null : parseRange(ranges, rangeId),
     };
 }
 
 export function selectSkill(
     character: JsonObject,
     tables: Pick<Tables, "skills" | "ranges">,
-    configuration: Configuration & SkillSelection,
-) {
+    configuration: Pick<Configuration, "elite" | "level"> & SkillSelection,
+): SelectedSkill {
     const { skillIndex, skillLevel } = configuration;
     assertNonnegativeSafeInteger(skillIndex, "operator skill index");
     assertPositiveSafeInteger(skillLevel, "operator skill level");
@@ -159,7 +168,7 @@ export function selectSkill(
     }
 
     const slot = record(selected, "selected operator skill");
-    if (!unlocked(unlock(slot.unlockCond), configuration)) {
+    if (!isUnlocked(parseUnlock(slot.unlockCond), configuration)) {
         throw new RangeError("selected operator skill is locked");
     }
 
@@ -179,18 +188,16 @@ export function selectSkill(
     }
     if (
         upgrades.slice(0, index).some((value) => {
-            const condition = unlock(record(value, "skill upgrade").unlockCond);
+            const condition = parseUnlock(record(value, "skill upgrade").unlockCond);
 
-            return !unlocked(condition, configuration);
+            return !isUnlocked(condition, configuration);
         })
     ) {
         throw new RangeError("selected skill level requires a higher elite phase or level");
     }
 
-    const { rangeId, ...level } = parseSkillLevel(record(selectedLevel, "skill level"));
-
     return {
         id,
-        level: { ...level, range: rangeId === null ? null : parseRange(tables.ranges, rangeId) },
+        level: parseSkillLevel(record(selectedLevel, "skill level"), tables.ranges),
     };
 }

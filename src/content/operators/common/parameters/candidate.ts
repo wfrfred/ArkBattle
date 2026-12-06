@@ -1,10 +1,10 @@
 import { assertNonnegativeSafeInteger } from "../../../../core/common/assert.js";
 import { denseArray, record, type JsonObject } from "../../../../data/json.js";
-import { unlock, unlocked, type Configuration, type Unlock } from "./configuration.js";
+import { parseUnlock, isUnlocked, type Configuration, type Unlock } from "./configuration.js";
 
 export function selectCandidate(
     candidates: unknown,
-    configuration: Configuration,
+    configuration: Pick<Configuration, "elite" | "level" | "potential">,
 ): JsonObject | undefined {
     let selected:
         | {
@@ -22,8 +22,8 @@ export function selectCandidate(
 
         const rank = data.requiredPotentialRank;
         assertNonnegativeSafeInteger(rank, "candidate required potential rank");
-        const condition = unlock(data.unlockCondition);
-        if (rank > configuration.potential - 1 || !unlocked(condition, configuration)) {
+        const condition = parseUnlock(data.unlockCondition);
+        if (rank > configuration.potential - 1 || !isUnlocked(condition, configuration)) {
             continue;
         }
 

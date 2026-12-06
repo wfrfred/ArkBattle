@@ -2,7 +2,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
-import { resolveSp } from "../../../common/parameters/skill.js";
+import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
 import { value } from "../../../../../data/blackboard.js";
 
 export const operatorId = "char_4207_branch";
@@ -47,7 +47,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
 function resolveS2(
     id: string,
-    level: ReturnType<typeof resolveStandard>["skill"]["level"],
+    level: SelectedSkill["level"],
     common: { id: string; cost: number; durationTicks: number; defense: number },
 ) {
     if (id !== "skchr_branch_2" || level.range === null) {
