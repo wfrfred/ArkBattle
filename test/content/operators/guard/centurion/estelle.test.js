@@ -10,7 +10,10 @@ import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/
 import { setCapacityContribution } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import * as targeting from "../../../../../dist/core/battle/targeting/index.js";
-import { remove, update } from "../../../../../dist/core/unit/index.js";
+import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
+import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
+import { remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -85,8 +88,47 @@ test("Estelle's module reduces only physical damage strictly above half HP", () 
     const full = host.get(initial).vitality.health.hp;
     assert.equal(hit(initial, host, 415, "PHYSICAL").value.application.hpLoss, 80);
     assert.equal(hit(initial, host, 100, "ARTS").value.application.hpLoss, 100);
+    const incoming = {
+        source: null, target: host, killer: null, attackType: "NORMAL", applyWay: "NONE",
+        nature: "DAMAGE", hitRecovery: true, parameters: parameters(415, "PHYSICAL"),
+    };
+    const excluded = hpDamage.applyDamage(incoming, hpDamage.calculateDamage(initial, incoming, null), {
+        exclude: [[hpDecrease.receiving, "estelle/physical-resistance"]], forbidden: new Set(),
+    });
+    assert.equal(excluded.value.application.hpLoss, 100);
+    assert.equal(damage(initial, { ...incoming, nature: "LOSS" }).value.application.hpLoss, 100);
+    assert.equal(applyAdjustment(initial, { source: null, target: host, killer: null, delta: -100 }).value.received.amount, 100);
+
+    const fixed = update(initial, host, setHook(hpDecrease.receiving, {
+        id: "fix-amount", priority: 1,
+        invoke: (state, _context, pending) => ({ state, value: hpDecrease.fix(pending) }),
+    }));
+    assert.deepEqual(hit(fixed, host, 415, "PHYSICAL").value.received, { type: "FIXED", amount: 100 });
+    const cancelled = update(initial, host, setHook(hpDecrease.receiving, {
+        id: "evade", priority: 1,
+        invoke: (state, context, pending) => ({ state, value: hpDecrease.cancel(pending, "MISS", context.forbidden) }),
+    }));
+    assert.deepEqual(hit(cancelled, host, 415, "PHYSICAL").value.received, { type: "CANCELLED", reason: "MISS", amount: 100 });
     const half = hit(initial, host, full / 2).state;
     assert.equal(hit(half, host, 415, "PHYSICAL").value.application.hpLoss, 100);
+});
+
+test("Estelle's module samples the current bloodline after earlier HP decrease receiving hooks", () => {
+    const { ref: host, state: initial } = setup({ module: { ...moduleY, level: 1 } });
+    const full = host.get(initial).vitality.health.hp;
+    const wounded = update(initial, host, setHook(hpDecrease.receiving, {
+        id: "wound-before-reduction", priority: 1,
+        accepts: (_state, context) => context.type === "DAMAGE",
+        invoke(state, _context, pending) {
+            return {
+                state: applyAdjustment(state, { source: null, target: host, killer: null, delta: -full / 2 }).state,
+                value: pending,
+            };
+        },
+    }));
+    const result = hit(wounded, host, 415, "PHYSICAL");
+    assert.equal(result.value.application.hpLoss, 100);
+    assert.equal(host.get(result.state).vitality.health.hp, full / 2 - 100);
 });
 
 test("Estelle's unlocks distinguish elite zero, potential five and the first module upgrade", () => {

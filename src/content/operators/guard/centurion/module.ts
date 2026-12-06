@@ -1,4 +1,5 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
+import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { blocker, blockable } from "../../../../core/unit/capability/blocking/index.js";
 import { hpRatio } from "../../../../core/unit/capability/vitality/index.js";
 import { Hooks } from "../../../../core/hook.js";
@@ -12,16 +13,17 @@ export function physicalResistance(
         return hooks;
     }
 
-    return hooks.set(damage.beforeReceive, {
+    return hooks.set(receiving, {
         id,
         priority: 0,
-        accepts(state, { request, calculated }, pending) {
-            const target = request.target.get(state);
+        accepts(state, context, pending) {
+            const target = context.request.target.get(state);
 
             return (
+                context.type === "DAMAGE" &&
                 pending.type === "NORMAL" &&
-                calculated.type === "PHYSICAL" &&
-                request.nature !== "LOSS" &&
+                context.calculated.type === "PHYSICAL" &&
+                context.request.nature !== "LOSS" &&
                 target !== undefined &&
                 hpRatio(target) > protection.threshold
             );
