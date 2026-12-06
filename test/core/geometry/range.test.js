@@ -1,7 +1,7 @@
 // Contract: [geometry](../../../docs/architecture/geometry.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fromTiles } from '../../../dist/core/geometry/range.js';
+import { containsTile, fromTiles } from '../../../dist/core/geometry/range.js';
 import { contains, overlaps } from '../../../dist/core/geometry/intersection.js';
 
 test('ranges include tangent contacts and exclude circle-box corner gaps', () => {
@@ -42,4 +42,25 @@ test('tile-derived ranges combine separated cells around a continuous source pos
   assert.equal(overlaps(range, source, hit, [0.25, 1.875]), true);
   assert.equal(overlaps(range, source, hit, [0.25, 2.25]), false);
   assert.equal(contains(range, source, [0.25, 3.25]), true);
+});
+
+
+test('tile membership translates rotated offsets from a discrete origin and excludes gaps', () => {
+  const origin = [3, -2];
+  const offsets = [[0, 0], [2, 1], [-1, 0]];
+  for (const [direction, far, near] of [
+    ['RIGHT', [5, -1], [2, -2]],
+    ['UP', [2, 0], [3, -3]],
+    ['LEFT', [1, -3], [4, -2]],
+    ['DOWN', [4, -4], [3, -1]],
+  ]) {
+    const includes = containsTile(origin, offsets, direction);
+    assert.equal(includes(origin), true);
+    assert.equal(includes(far), true);
+    assert.equal(includes(near), true);
+    assert.equal(includes([0, 0]), false);
+    assert.equal(includes([4, -1]), false);
+  }
+  assert.equal(containsTile(origin, [], 'UP')(origin), false);
+  assert.equal(containsTile([0, 0], [[0, 0]], 'UP')([-0, 0]), true);
 });

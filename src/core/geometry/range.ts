@@ -1,3 +1,4 @@
+import { Vec2 } from "../common/vector.js";
 import { Tile, type TilePosition } from "./coordinate.js";
 import type { Direction } from "./direction.js";
 import type { Shape } from "./shape.js";
@@ -10,4 +11,14 @@ export function fromTiles(tiles: readonly TilePosition[], direction: Direction):
         offset: Tile.center(Tile.rotate(tile, direction)),
         halfExtents: [0.5, 0.5],
     }));
+}
+
+export function containsTile(
+    origin: TilePosition,
+    offsets: readonly TilePosition[],
+    direction: Direction,
+): (tile: TilePosition) => boolean {
+    const tiles = offsets.map((offset) => Vec2.add(origin, Tile.rotate(offset, direction)));
+
+    return (tile) => tiles.some((position) => Vec2.equal(position, tile));
 }

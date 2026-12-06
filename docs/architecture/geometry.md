@@ -18,7 +18,9 @@ Tile.center 表示格子的世界中心，保持坐标分量；World.toTile 对�
 
 Shape 支持圆、轴对齐矩形和轴对齐胶囊，offset 相对调用方传入的世界原点。半径、矩形半宽高和胶囊半长均为有限非负数。胶囊的 axis 选择 X 或 Y，halfLength 是中间直线段的半长，轴向总半长为 halfLength 加半径。halfLength 为零时等同圆，半径为零时保留直线段，两者都为零时等同点。形状保持轴对齐。
 
-Range 是 Shape 并集，空列表为空范围。fromTiles 先按指定朝向旋转相对格子，再将其转换为半宽高 0.5 的矩形；查询时另传实际世界原点。单个 Hitbox 保存一个 Shape，身体所属格查询不替代连续几何判定。
+Range 是 Shape 并集，空列表为空范围。fromTiles 先按指定朝向旋转相对格子，再将其转换为半宽高 0.5 的矩形；查询时另传实际世界原点。单个 Hitbox 保存一个 Shape。
+
+`containsTile(origin, offsets, direction)` 将 RIGHT 相对格旋转并平移到指定格原点，返回纯格子归属谓词；不读取 Unit 或 Shape。离散格归属不替代连续几何判定，空格集合始终不匹配。
 
 ## 几何计算
 
