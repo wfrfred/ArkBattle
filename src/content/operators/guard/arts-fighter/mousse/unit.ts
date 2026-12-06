@@ -4,7 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { create as attack } from "./action.js";
-import { freeAttackSpeed } from "./effect.js";
+import { freeAttackSpeed } from "../module.js";
 import { createSkill } from "./skill.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
