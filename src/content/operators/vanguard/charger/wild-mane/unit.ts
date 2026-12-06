@@ -5,25 +5,50 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as trait from "../trait.js";
-import * as attack from "./action.js";
+import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import * as skill from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import * as talent from "./talent.js";
 
 export type WildMane = Operator & Shifter & ActionCapability<WildMane> & SkillCapability<WildMane>;
 
+function combat(parameters: Parameters): Pick<WildMane["definition"], "action" | "skill"> {
+    const { attributes, skill } = parameters;
+    const normal = createNormal();
+    const actionBase = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+    if (skill.type === "S1") {
+        return {
+            action: { ...actionBase, definitions: [normal] },
+            skill: { definition: createS1(skill) },
+        };
+    }
+
+    const special = createS2(skill, normal);
+
+    return {
+        action: {
+            ...actionBase,
+            definitions: [normal, special.attack],
+            select: (battle, self) => ({
+                state: battle,
+                value: [
+                    self.skill.activation?.lifecycle === "ACTIVE" ? special.attack.id : normal.id,
+                ],
+            }),
+        },
+        skill: { definition: special.skill },
+    };
+}
+
 export function create(parameters: Parameters): WildMane["definition"] {
-    const { attributes, refundLimit, killDp } = parameters;
+    const { refundLimit, killDp } = parameters;
 
     return {
         ...baseUnit(operatorId, { profession: "VANGUARD", subProfession: "CHARGER" }, parameters),
         deployable: trait.deployable(refundLimit),
         shifter: { baseForceLevel: { default: 0, min: null, max: null } },
-        action: {
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            ...attack.create(parameters.skill),
-        },
-        skill: { definition: skill.create(parameters.skill) },
+        ...combat(parameters),
         hooks: trait.hooks(killDp).merge(talent.hooks(parameters.talent)),
     } satisfies WildMane["definition"];
 }
