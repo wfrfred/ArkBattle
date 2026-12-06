@@ -154,3 +154,37 @@ test("FGT-X rolls independently after talent even when an earlier receiver zeroe
     assert.equal(forbidden.state.execution.rngState, second.state);
     assert.equal(resolveSpeed(host.get(forbidden.state)), 100);
 });
+
+test("S2 adds its own dodge draw on zero work values and removes it with the activation", () => {
+    const {state: initial, host, enemy} = setup(1, 21);
+    const first = chance(initial.execution.rngState, 0.4);
+    const second = chance(first.state, 0.15);
+    const third = chance(second.state, 0.7);
+    assert.deepEqual([first.value, second.value, third.value], [false, false, true]);
+    let state = update(initial, host, setHook(beforeReceive, {
+        id: "zero", priority: 0,
+        invoke: (battle, _context, pending) => ({state: battle, value: {...pending, amount: 0}}),
+    }));
+    state = skills.modify(state, host, 30, false).state;
+    const activation = skills.activate(state, skills.ref(host.get(state).skill), null);
+    assert.ok(activation.value);
+    const hit = battle => damage(battle, {
+        source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, "PHYSICAL"),
+    });
+    const count = battle => effects.forHost(battle, host)
+        .filter(effect => effect.definition.id === "protection/dodge").toArray().length;
+    assert.equal(count(activation.state), 3);
+    const dodged = hit(activation.state);
+    assert.equal(dodged.value.received.reason, "MISS");
+    assert.equal(dodged.state.execution.rngState, third.state);
+    assert.equal(resolveSpeed(host.get(dodged.state)), 112);
+    assert.ok(host.get(dodged.state).action.actions.get("strike-back").execution);
+
+    const ended = skills.cancel(activation.state, activation.value);
+    assert.equal(count(ended), 2);
+    const received = hit(ended);
+    assert.equal(received.value.type, "APPLIED");
+    assert.equal(received.state.execution.rngState, second.state);
+    assert.equal(resolveSpeed(host.get(received.state)), 100);
+    assert.equal(host.get(received.state).action.actions.get("strike-back").execution, null);
+});

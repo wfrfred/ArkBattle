@@ -1,13 +1,14 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
+import { install } from "../../../../../core/effect/index.js";
+import { dodge } from "../../../../../core/effects/protection/damage.js";
 import { update } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
 import { createNormal, normalSlot, punch } from "./attack.js";
-import { physicalEvasion } from "../evasion.js";
-import type { DodgeContribution } from "./talent.js";
+import type { DodgeReaction } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Jackie } from "./unit.js";
 
@@ -40,6 +41,7 @@ function createFocus(
         value: [modifier.create({ finalScaler: skill.intervalScale })],
     });
     const clear = actions.removeIntervalContribution(id);
+    const evade = dodge(skill.evadeChance, ["PHYSICAL"]);
 
     return {
         ...base(skill),
@@ -50,6 +52,21 @@ function createFocus(
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(state, host, self) {
+                state = install(state, host, evade, {
+                    source: host,
+                    scopes: [ref(self)],
+                    resistable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state;
+
+                if (
+                    ref(self).get(state)?.lifecycle !== "ACTIVE" ||
+                    host.get(state)?.lifecycle !== "ACTIVE"
+                ) {
+                    return state;
+                }
+
                 const current = host.get(state)!.action.actions.get(normal)!.execution;
                 if (current?.lifecycle === "ACTIVE") {
                     state = actions.cancel(state, ref(current), "INTERRUPTED");
@@ -91,23 +108,18 @@ function createCounter(skill: Extract<Parameters["skill"], { type: "S2" }>) {
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const normal = createNormal((unit) => unit.skill.activation?.lifecycle !== "ACTIVE");
     const counter = createCounter(skill);
-    const dodge = {
-        evasion: (host) =>
-            physicalEvasion("jackie/focus-evasion", (battle) =>
-                host.get(battle)?.skill.activation?.lifecycle === "ACTIVE" ? skill.evadeChance : 0,
-            ),
-        afterDodge(state, host) {
-            const unit = host.get(state);
-            if (unit?.skill.activation?.lifecycle !== "ACTIVE") {
-                return state;
-            }
 
-            return actions.start(state, ref(unit.action.actions.get(counter)!)).state;
-        },
-    } satisfies DodgeContribution;
+    const afterDodge: DodgeReaction = (state, host) => {
+        const unit = host.get(state);
+        if (unit?.skill.activation?.lifecycle !== "ACTIVE") {
+            return state;
+        }
+
+        return actions.start(state, ref(unit.action.actions.get(counter)!)).state;
+    };
 
     return {
-        dodge,
+        afterDodge,
         action: {
             definitions: [normal, counter],
             select: (state, unit) => ({

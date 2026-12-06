@@ -40,7 +40,7 @@ function combat(parameters: Parameters) {
     const selected = createS2(skill);
 
     return {
-        hooks: createHooks(parameters, selected.dodge),
+        hooks: createHooks(parameters, selected.afterDodge),
         action: selected.action,
         skill: selected.skill,
     };

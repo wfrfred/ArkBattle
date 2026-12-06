@@ -1,23 +1,19 @@
 import type { State } from "../../../../../core/battle/index.js";
-import { receiving, type ReceivingHook } from "../../../../../core/battle/resource/hp/decrease.js";
 import { completed } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
-import { compose, entered, setHook, update, type Unit } from "../../../../../core/unit/index.js";
+import { entered, setHook, update, type Unit } from "../../../../../core/unit/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { physicalEvasion } from "../evasion.js";
+import { dodge } from "../../../../../core/effects/protection/damage.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = Unit & Vitality & actions.ActionCapability & skills.SkillCapability;
 
-export interface DodgeContribution {
-    readonly evasion: (host: Ref<Host>) => ReceivingHook;
-    readonly afterDodge: (state: State, host: Ref<Host>) => State;
-}
+export type DodgeReaction = (state: State, host: Ref<Host>) => State;
 
 function speedBonus(amount: number): Definition<object, Host> {
     const id = "jackie/dodge-speed";
@@ -43,11 +39,19 @@ function speedBonus(amount: number): Definition<object, Host> {
 
 export function createHooks(
     parameters: Pick<Parameters, "talent" | "moduleEvadeChance">,
-    focus: DodgeContribution | null,
+    afterDodge: DodgeReaction | null,
 ) {
     const { talent, moduleEvadeChance } = parameters;
-    if (talent === null && moduleEvadeChance === 0 && focus === null) {
+    if (talent === null && moduleEvadeChance === 0 && afterDodge === null) {
         return Hooks.empty();
+    }
+
+    const evasions: ReturnType<typeof dodge>[] = [];
+    if (talent !== null) {
+        evasions.push(dodge(talent.evadeChance, ["PHYSICAL"]));
+    }
+    if (moduleEvadeChance !== 0) {
+        evasions.push(dodge(moduleEvadeChance, ["PHYSICAL"]));
     }
 
     const reward =
@@ -75,41 +79,37 @@ export function createHooks(
             }
 
             const host = ref(unit);
-            const evasions: ReceivingHook[] = [];
-            if (talent !== null) {
-                evasions.push(physicalEvasion("jackie/talent-evasion", talent.evadeChance));
-            }
-            if (moduleEvadeChance !== 0) {
-                evasions.push(physicalEvasion("fighter/module-evasion", moduleEvadeChance));
-            }
-            if (focus !== null) {
-                evasions.push(focus.evasion(host));
-            }
-
             state = update(
                 state,
                 host,
-                compose(
-                    setHook(completed, {
-                        id: "jackie/after-dodge",
-                        priority: 0,
-                        accepts: (_state, { request, outcome }) =>
-                            request.target === host &&
-                            outcome.type === "CANCELLED" &&
-                            outcome.received.type === "CANCELLED" &&
-                            outcome.received.reason === "MISS",
-                        invoke(state) {
-                            state = reward(state, host);
+                setHook(completed, {
+                    id: "jackie/after-dodge",
+                    priority: 0,
+                    accepts: (_state, { request, outcome }) =>
+                        request.target === host &&
+                        outcome.type === "CANCELLED" &&
+                        outcome.received.type === "CANCELLED" &&
+                        outcome.received.reason === "MISS",
+                    invoke(state) {
+                        state = reward(state, host);
 
-                            return {
-                                state: focus === null ? state : focus.afterDodge(state, host),
-                                value: undefined,
-                            };
-                        },
-                    }),
-                    ...evasions.map((evasion) => setHook(receiving, evasion)),
-                ),
+                        return {
+                            state: afterDodge === null ? state : afterDodge(state, host),
+                            value: undefined,
+                        };
+                    },
+                }),
             );
+
+            for (const evasion of evasions) {
+                state = install(state, host, evasion, {
+                    source: host,
+                    scopes: [],
+                    resistable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state;
+            }
 
             return { state, value: undefined };
         },
