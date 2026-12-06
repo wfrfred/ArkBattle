@@ -5,11 +5,12 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
-import * as healing from "./healing.js";
+import { receive } from "../healing.js";
+import { outputHooks } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
 
-export function create(
+export function createS1(
     parameters: Parameters,
     restore: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
@@ -36,7 +37,7 @@ export function create(
             const source = host.get(battle)!;
 
             return target?.lifecycle === "ACTIVE" && hasVitality(target)
-                ? healing.receive(battle, host, ref(target), {
+                ? receive(battle, host, ref(target), {
                       attack: resolveAttack(battle, source),
                       ratio: parameters.ratio,
                       scale: 1,
@@ -89,5 +90,22 @@ export function create(
         },
     };
 
-    return { action, skill };
+    return {
+        action,
+        skill,
+        hooks: outputHooks(
+            parameters.groundScale,
+            restore.epScale === 1
+                ? undefined
+                : (state, request) => {
+                      const source = request.source?.get(state);
+
+                      return source !== undefined &&
+                          skills.hasSkill(source) &&
+                          source.skill.activation?.lifecycle === "ACTIVE"
+                          ? restore.epScale
+                          : 1;
+                  },
+        ),
+    };
 }
