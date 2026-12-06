@@ -7,7 +7,7 @@ import { talent } from "./talent.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1, createS2 } from "./skill.js";
 
 export type Cuora = Operator & ActionCapability<Cuora> & SkillCapability<Cuora>;
 
@@ -24,7 +24,12 @@ export function create(parameters: Parameters) {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [normal],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: {
+            definition:
+                parameters.skill.type === "S1"
+                    ? createS1(parameters.skill)
+                    : createS2(parameters.skill),
+        },
         hooks: talent(defenseSpecialization).merge(
             blockedDefenseHooks("cuora/blocked-defense", blockedDefense),
         ),
