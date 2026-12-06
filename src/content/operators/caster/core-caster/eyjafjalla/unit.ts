@@ -3,6 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import * as capabilities from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
+import { eliteHitSp } from "../module.js";
 import { create as createChant } from "./chant.js";
 import { createIgnition } from "./ignition.js";
 import { create as normalAttack } from "./normal.js";
@@ -57,7 +58,7 @@ export function create(parameters: Parameters) {
     return {
         ...baseUnit(operatorId, { profession: "CASTER", subProfession: "CORE_CASTER" }, parameters),
         ...combat(parameters),
-        hooks: talentHooks(parameters),
+        hooks: talentHooks(parameters).merge(eliteHitSp(parameters.eliteHitSp)),
     } satisfies Definition;
 }
 

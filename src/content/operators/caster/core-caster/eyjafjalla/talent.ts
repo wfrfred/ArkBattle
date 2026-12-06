@@ -3,7 +3,6 @@ import {
     type InitialEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
-import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -210,34 +209,8 @@ function wildFire(fire: NonNullable<Parameters["wildFire"]>) {
     };
 }
 
-export function talentHooks({
-    flameBreath: breath,
-    wildFire: fire,
-    eliteHitSp,
-}: Parameters): Hooks {
+export function talentHooks({ flameBreath: breath, wildFire: fire }: Parameters): Hooks {
     let hooks = Hooks.empty();
-    if (eliteHitSp > 0) {
-        hooks = hooks.set(sourceFormula, {
-            id: "eyjafjalla/elite-hit-sp",
-            priority: 0,
-            invoke(state, { request }, parameters) {
-                const source = request.source?.get(state);
-                const target = request.target.get(state);
-                if (
-                    source !== undefined &&
-                    hasSkill(source) &&
-                    target !== undefined &&
-                    hasClassification(target) &&
-                    matchesRank(target, ["ELITE", "BOSS"])
-                ) {
-                    state = modify(state, units.ref(source), eliteHitSp, false).state;
-                }
-
-                return { state, value: parameters };
-            },
-        });
-    }
-
     const programs: ((battle: BattleState, source: Ref<units.Unit>) => BattleState)[] = [];
     if (breath !== null && !breath.roster) {
         const aura = flameBreath(breath.attackBonus, false);
