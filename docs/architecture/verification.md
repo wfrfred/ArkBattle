@@ -180,6 +180,7 @@
 
 | 架构条款 | 验收结果与代表场景 |
 | --- | --- |
+| [Vitality · 存活资格](vitality.md#vitality-capability) | [living 排除无生命能力、ACTIVE 零 HP 与 ENDING，保留暂时消失的存活身份](../../test/core/vitality.test.js#L373)；[类型筛选保留已有能力](../../test/core/types.test.js) |
 | [Vitality · 自然 HP 回复](vitality.md#自然-hp-回复) | [自然恢复在 Effect 后 Action 前按当前属性推进，不经普通治疗，消失可自然恢复而零 HP 不可](../../test/core/vitality.test.js#L30) |
 | [Vitality · HP 减少提交前后](vitality.md#hp-减少提交前后) | [保护读写完整 Health，按当前宿主提交并先输出 Event，嵌套后继不改原报告，失去宿主不提交](../../test/core/vitality.test.js#L131) |
 | [Vitality · 负生命与资源分配](vitality.md#负生命与资源分配) | [MaxHP 与债务按最新容量处理，恢复先填债再恢复生命并分离溢出，恢复导致离场也保留实际报告](../../test/core/vitality.test.js#L243) |

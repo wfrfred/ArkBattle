@@ -25,7 +25,7 @@ State 通过 health 唯一持有生命，不另存顶层 hp；maxMinusHpRatio �
 | 固定自然回复 | 下限 0，单位 HP／秒 |
 | 比例自然回复 | 0～1，单位 MaxHP／秒 |
 
-isAlive 只判断普通 HP>0，不合并 lifecycle 或 Presence；hpRatio 使用普通 HP／有效 MaxHP，不计屏障和债务。业务在自己需要的时点检查生命周期，治疗需求及比例排序复用有效 MaxHP。
+`isAlive` 只判断普通 HP>0，不合并 lifecycle 或 Presence；`living` 对任意 Unit 证明 ACTIVE、具有 Vitality 且普通 HP>0，保留输入已有能力类型，不隐含空间存在性或受选资格。hpRatio 使用普通 HP／有效 MaxHP，不计屏障和债务。业务在自己需要的时点检查生命周期，治疗需求及比例排序复用有效 MaxHP。
 
 MaxHP 贡献只接受静态 Modifier 数组。贡献或范围改变有效上限时，以 `旧普通 HP / 旧 MaxHP × 新 MaxHP` 形成拟写值，再按新容量分配 Health；正向变化也先偿债。属性与生命在同一 Change 中发布，不派发治疗或伤害提交 Hook，零 HP 不因属性变化复活。容量耗尽时，Settlement 从最新状态确认后以 killer:null 请求 DEATH；结构与析构后继归 Unit。
 

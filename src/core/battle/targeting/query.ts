@@ -12,8 +12,8 @@ import {
     type Restriction,
     type Targetable,
 } from "../../unit/capability/targetable/capability.js";
-import { hasVitality, type Vitality } from "../../unit/capability/vitality/capability.js";
-import { isAlive, hpRatio } from "../../unit/capability/vitality/query.js";
+import type { Vitality } from "../../unit/capability/vitality/capability.js";
+import { living, hpRatio } from "../../unit/capability/vitality/query.js";
 import { hasElemental, type Elemental } from "../../unit/capability/elemental/capability.js";
 import {
     available,
@@ -45,10 +45,8 @@ export function damage(
         const allows = allowsRestrictions(battle, source, ignore);
 
         return <U extends Unit & Targetable>(target: U): target is U & Vitality & Classification =>
-            target.lifecycle === "ACTIVE" &&
+            living(target) &&
             presence.isPresent(target) &&
-            hasVitality(target) &&
-            isAlive(target) &&
             hasClassification(target) &&
             areHostile(source, target) &&
             allows(target);
@@ -65,10 +63,8 @@ export function healing(
         const allows = allowsRestrictions(battle, source, ignore);
 
         return <U extends Unit & Targetable>(target: U): target is U & Vitality & Classification =>
-            target.lifecycle === "ACTIVE" &&
+            living(target) &&
             presence.isPresent(target) &&
-            hasVitality(target) &&
-            isAlive(target) &&
             hasClassification(target) &&
             source.definition.classification.side === target.definition.classification.side &&
             hpRatio(target) < 1 &&

@@ -369,3 +369,46 @@ test("HP-09: Vitality settles life debt across damage, recovery and MaxHP change
     assert.deepEqual([committing, committed, healing], [3, 3, 2]);
     assert.deepEqual(get(second.state, 0).vitality.health, { hp: 1, minusHp: 80 });
 });
+
+test("living requires a positive HP ACTIVE host but not spatial presence", () => {
+    const observed = [];
+    const initial = battle([
+        { definition: {
+            id: "living", presence: {}, vitality: defineVitality(100),
+            hooks: Hooks.empty()
+                .set(vitality.lossCommitted, {
+                    id: "zero-hp", priority: 0,
+                    invoke(state, context) {
+                        const target = context.request.target.get(state);
+                        assert.equal(target.lifecycle, "ACTIVE");
+                        assert.equal(vitality.isAlive(target), false);
+                        assert.equal(vitality.living(target), false);
+                        observed.push("zero-hp");
+                        return { state, value: undefined };
+                    },
+                })
+                .set(units.removing, {
+                    id: "ending", priority: 0,
+                    invoke(state, departure) {
+                        const target = units.ref(departure.unit).get(state);
+                        assert.equal(target.lifecycle, "ENDING");
+                        assert.equal(vitality.living(target), false);
+                        observed.push(target.vitality.health.hp > 0 ? "retreat" : "death");
+                        return { state, value: undefined };
+                    },
+                }),
+        }, hooks: Hooks.empty(), initial: {}, position: [0, 0] },
+        { definition: { id: "bare", hooks: Hooks.empty() },
+            hooks: Hooks.empty(), initial: {}, position: [1, 0] },
+    ]);
+    const target = units.ref(get(initial, 0));
+    assert.equal(vitality.living(target.get(initial)), true);
+    assert.equal(vitality.living(get(initial, 1)), false);
+    const absent = update(initial, target, presence.disappear());
+    assert.equal(presence.isPresent(target.get(absent)), false);
+    assert.equal(vitality.living(target.get(absent)), true);
+    remove(absent, target, {reason: "RETREAT"});
+    const lethal = damageRequest(null, target, 100);
+    hpDamage.applyDamage(lethal, hpDamage.calculateDamage(initial, lethal, null), null);
+    assert.deepEqual(observed, ["retreat", "zero-hp", "death"]);
+});

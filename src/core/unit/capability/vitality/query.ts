@@ -5,10 +5,14 @@ import type * as damage from "../../../battle/resource/hp/damage/index.js";
 import { allows } from "../../../restriction.js";
 import type { Restriction } from "./restriction.js";
 import * as attribute from "../../attribute.js";
-import { resolveMaxHp, type Parameter, type Vitality } from "./capability.js";
+import { hasVitality, resolveMaxHp, type Parameter, type Vitality } from "./capability.js";
 
 export function isAlive(self: Unit & Vitality): boolean {
     return self.vitality.health.hp > 0;
+}
+
+export function living<U extends Unit>(self: U): self is U & Vitality {
+    return self.lifecycle === "ACTIVE" && hasVitality(self) && isAlive(self);
 }
 
 export function hpRatio(self: Unit & Vitality): number {

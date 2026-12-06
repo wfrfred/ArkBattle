@@ -33,6 +33,7 @@ export type {
 
 export {
     isAlive,
+    living,
     hpRatio,
     resolveDefense,
     resolveResistance,

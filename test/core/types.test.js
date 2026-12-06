@@ -601,6 +601,10 @@ for (const event of cueState.events) {
 ({ ...skill.activation!, trigger: 'MANUAL', autoSchedule: 'CONTENT' }) satisfies NonNullable<typeof skill.activation>;
 // @ts-expect-error unknown scheduling policy.
 'TICK' satisfies skills.Trigger;
+
+const livingRanged = allUnits(battle).filter(ranges.hasRange).filter(vitality.living).find(() => true)!;
+livingRanged.vitality.health.hp satisfies number;
+livingRanged.range.tiles satisfies readonly TilePosition[];
 `;
     const options = {
         noEmit: true,
