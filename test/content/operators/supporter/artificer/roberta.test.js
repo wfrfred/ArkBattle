@@ -267,3 +267,19 @@ test("the same machine retains its remaining shield charges when the protected o
     assert.ok(owner.get(state));
     assert.ok(placed.value.get(state));
 });
+
+test("Roberta owner and machine select their own talent keys rather than the first resolved talent", () => {
+    const characters = { ...tables.characters };
+    for (const id of ["char_484_robrta", tokenId]) {
+        const character = structuredClone(characters[id]);
+        const unrelated = structuredClone(character.talents[0]);
+        for (const candidate of unrelated.candidates) {
+            candidate.prefabKey = "2";
+            candidate.blackboard = [];
+        }
+        character.talents.unshift(unrelated);
+        characters[id] = character;
+    }
+    const source = { ...tables, characters };
+    assert.deepEqual(resolve(base, source), resolve(base, tables));
+});

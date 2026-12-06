@@ -46,7 +46,7 @@ test("module upgrades use the selected talent slot and retain the other talent's
     assert.deepEqual(y3.flameBreath, { roster: false, attackBonus: 0.16 });
     assert.throws(() => select(moduleY, 1, { level: 59 }), /higher elite phase or level/);
     assert.throws(() => select(moduleX, 3, { trust: 99 }), /more trust/);
-    assert.throws(() => select("uniequip_002_mudrok", 1), /unsupported Eyjafjalla module/);
+    assert.throws(() => select("uniequip_002_mudrok", 1), RangeError);
 });
 
 test("Eyjafjalla binds behavior by skill ID independently of prefab metadata", () => {

@@ -1,24 +1,15 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
-import { parseGroupTags } from "../../../../common/tags.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
-import { resolveTrust, growth, resolveAttributes } from "../../../common/parameters/growth.js";
-import { selectModule } from "../../../common/parameters/module.js";
 import { selectSkill, resolveSp } from "../../../common/parameters/skill.js";
-import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
+import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_311_mudrok";
 
 const moduleX = "uniequip_002_mudrok";
 
-function resolveSkill(
-    character: ReturnType<typeof record>,
-    configuration: Configuration & SkillSelection,
-    tables: Tables,
-) {
-    const { id, level } = selectSkill(character, tables, configuration);
+function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
     const { range, cost, duration, blackboard } = level;
 
     switch (id) {
@@ -82,32 +73,27 @@ function resolveSkill(
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    if (configuration.module !== null && configuration.module.id !== moduleX) {
-        throw new TypeError("Mudrock content supports only module X");
-    }
-
-    const character = record(tables.characters[operatorId], "operator character record");
-    const progression = growth(character, tables.ranges, configuration);
-    const { phase } = progression;
-    const trustFrame = resolveTrust(tables.favor, configuration.trust);
-    const stage = selectModule(operatorId, tables, configuration, trustFrame);
-    const attributes = resolveAttributes(progression, configuration, stage, trustFrame);
-    const skill = resolveSkill(character, configuration, tables);
-
-    const talents = selectTalents(character, configuration, stage);
+    const {
+        attributes,
+        groupTags,
+        range,
+        skill,
+        talents,
+        trait,
+        module: stage,
+    } = resolveStandard(operatorId, configuration, tables, [moduleX]);
     const shield = talents.find((talent) => talent.key === "1")?.blackboard;
     if (shield === undefined) {
         throw new TypeError("Mudrock content requires her shield talent");
     }
 
     const sarkaz = talents.find((talent) => talent.key === "2")?.blackboard;
-    const trait = selectTrait(configuration, stage);
 
     return {
-        groupTags: parseGroupTags(character),
+        groupTags,
         attributes,
-        normalAttack: { range: phase.range },
-        skill,
+        normalAttack: { range },
+        skill: resolveSkill(skill),
         blockedDamageScale: stage === null ? 1 : value(trait, "damage_scale"),
         shield: {
             interval: secondsToTicks(value(shield, "interval")),

@@ -1,12 +1,8 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
-import { parseGroupTags } from "../../../../common/tags.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
-import { growth, resolveAttributes, resolveTrust } from "../../../common/parameters/growth.js";
-import { selectModule } from "../../../common/parameters/module.js";
 import { resolveSp, selectSkill } from "../../../common/parameters/skill.js";
-import { selectTalents, selectTrait } from "../../../common/parameters/talent.js";
+import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../common/parameters/blackboard.js";
 
 export const operatorId = "char_180_amgoat";
@@ -67,25 +63,21 @@ export type Volcano = Extract<ReturnType<typeof resolveSkill>, { type: "S3" }>;
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     const module = configuration.module;
-    if (module !== null && module.id !== moduleX && module.id !== moduleY) {
-        throw new RangeError(`unsupported Eyjafjalla module ${module.id}`);
-    }
-
-    const character = record(tables.characters[operatorId], "Eyjafjalla character record");
-    const progression = growth(character, tables.ranges, configuration);
-    const trust = resolveTrust(tables.favor, configuration.trust);
-    const stage = selectModule(operatorId, tables, configuration, trust);
-    const talents = selectTalents(character, configuration, stage);
+    const { attributes, groupTags, range, skill, talents, trait } = resolveStandard(
+        operatorId,
+        configuration,
+        tables,
+        [moduleX, moduleY],
+    );
     const breath = talents.find((talent) => talent.key === "1");
     const fire = talents.find((talent) => talent.key === "2");
-    const trait = selectTrait(configuration, stage);
     const upgradedFire = module?.id === moduleY && module.level >= 2;
 
     return {
-        groupTags: parseGroupTags(character),
-        attributes: resolveAttributes(progression, configuration, stage, trust),
-        range: progression.phase.range,
-        skill: resolveSkill(selectSkill(character, tables, configuration)),
+        groupTags,
+        attributes,
+        range,
+        skill: resolveSkill(skill),
         penetration: module?.id === moduleX ? value(trait, "magic_resist_penetrate_fixed") : 0,
         eliteHitSp: module?.id === moduleY ? value(trait, "sp") : 0,
         flameBreath:

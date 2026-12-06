@@ -67,13 +67,11 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         null,
         resolveTrust(tables.favor, 0),
     );
-    const talent = selectTalents(token, configuration, standard.module, true)[0];
-    const ownerTalent = standard.talents[0];
-    if (
-        talent === undefined ||
-        ownerTalent === undefined ||
-        (talent.key !== "1" && talent.key !== "1+")
-    ) {
+    const talent = selectTalents(token, configuration, standard.module, true).find(
+        (talent) => talent.key === "1" || talent.key === "1+",
+    );
+    const ownerTalent = standard.talents.find((talent) => talent.key === "1");
+    if (talent === undefined || ownerTalent === undefined) {
         throw new TypeError("unsupported Roberta machine talent");
     }
 

@@ -301,7 +301,7 @@ test("Mudrock S2 uses its independent area even with an empty ordinary attack ra
 });
 
 test("Mudrock rejects the unimplemented module Y instead of applying module X behavior", () => {
-    assert.throws(() => resolve({ ...base, module: { id: "uniequip_003_mudrok", level: 3 } }, tables), /only module X/);
+    assert.throws(() => resolve({ ...base, module: { id: "uniequip_003_mudrok", level: 3 } }, tables), RangeError);
 });
 
 test("Mudrock resolves distinct S1, S2 and S3 parameters at their unlock and mastery boundaries", () => {

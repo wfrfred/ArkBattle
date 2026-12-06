@@ -194,3 +194,17 @@ test("Chestnut S2 clears the shared healing cooldown on both mode transitions", 
     assert.equal(slot.get(state).cooldown.readyAtTick, state.tick);
     assert.ok(start(state, slot).value);
 });
+
+test("Chestnut's ground heal scale is selected by talent identity rather than slot order", () => {
+    const id = "char_4041_chnut";
+    const character = structuredClone(tables.characters[id]);
+    const unrelated = structuredClone(character.talents[0]);
+    for (const candidate of unrelated.candidates) {
+        candidate.prefabKey = "2";
+        candidate.blackboard = [];
+    }
+    character.talents.unshift(unrelated);
+    const source = { ...tables, characters: { ...tables.characters, [id]: character } };
+    const profile = { ...base, module: null };
+    assert.deepEqual(resolve(profile, source), resolve(profile, tables));
+});

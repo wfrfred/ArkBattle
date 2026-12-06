@@ -14,12 +14,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         tables,
         ["uniequip_002_chnut"],
     );
+    const talent = talents.find((talent) => talent.key === "1");
     const base = {
         attributes,
         groupTags,
         range,
         ratio: value(trait, "ep_heal_ratio"),
-        groundScale: talents[0] ? value(talents[0].blackboard, "ep_heal_scale") : 1,
+        groundScale: talent === undefined ? 1 : value(talent.blackboard, "ep_heal_scale"),
     };
     const { id, level } = skill;
     const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost };

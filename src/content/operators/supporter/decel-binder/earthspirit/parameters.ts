@@ -14,7 +14,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         tables,
         ["uniequip_002_skgoat"],
     );
-    const extension = talents[0] ? value(talents[0].blackboard, "sluggish") : 0;
+    const talent = talents.find((talent) => talent.key === "1");
+    const extension = talent === undefined ? 0 : value(talent.blackboard, "sluggish");
     const slow = value(trait, "sluggish");
     const base = { attributes, groupTags, range, slowTicks: secondsToTicks(slow + extension) };
     const { id, level } = skill;

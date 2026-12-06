@@ -133,3 +133,16 @@ test("Quicksand uses current attack range even though ordinary attacks are disab
     assert.equal(host.get(state).action.actions.get("normal-attack").execution, null);
     assert.equal(target.ref.get(state).vitality.health.hp, 15000);
 });
+
+test("Earthspirit slow extension is selected by talent identity rather than slot order", () => {
+    const id = "char_183_skgoat";
+    const character = structuredClone(tables.characters[id]);
+    const unrelated = structuredClone(character.talents[0]);
+    for (const candidate of unrelated.candidates) {
+        candidate.prefabKey = "2";
+        candidate.blackboard = [];
+    }
+    character.talents.unshift(unrelated);
+    const source = { ...tables, characters: { ...tables.characters, [id]: character } };
+    assert.deepEqual(resolve(base, source), resolve(base, tables));
+});
