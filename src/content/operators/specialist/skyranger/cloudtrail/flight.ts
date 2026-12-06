@@ -3,7 +3,6 @@ import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { forHost, install, remove, type Effect } from "../../../../../core/effect/index.js";
 import { liftoff } from "../../../../../core/effects/liftoff.js";
-import { dodge } from "../../../../../core/effects/protection.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
@@ -13,7 +12,7 @@ import {
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
-import * as attack from "./action.js";
+import { createNormal, type ranged } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Cloudtrail } from "./unit.js";
 
@@ -34,8 +33,15 @@ export const airborne = (battle: BattleState, host: Ref<Unit>) =>
 
 const transitionTicks = secondsToTicks(1);
 
-export function create(s: Parameters["skill"]) {
-    const { ground: groundAttack, flight: airAttack } = attack.create(s);
+type Activation = NonNullable<skills.Definition<Mode, object, Cloudtrail>["activation"]>;
+
+export function createFlight(
+    s: Pick<Parameters["skill"], "id" | "sp" | "range" | "durationTicks" | "attackBonus">,
+    airAttack: ReturnType<typeof ranged>,
+    activation: Pick<Activation, "trigger" | "cost" | "requirement">,
+    afterTakeoff: NonNullable<Activation["onStart"]> = (battle) => battle,
+) {
+    const groundAttack = createNormal();
 
     function transition(
         start: "TAKEOFF" | "LANDING",
@@ -107,29 +113,12 @@ export function create(s: Parameters["skill"]) {
         return actions.clearCooldown(battle, ref(action));
     }
 
-    const evade = s.type === "S1" ? dodge(s.dodge, ["PHYSICAL"]) : null;
-    const afterTakeoff: NonNullable<
-        NonNullable<skills.Definition<Mode, object, Cloudtrail>["activation"]>["onStart"]
-    > =
-        evade === null
-            ? (battle) => battle
-            : (battle, host, active) =>
-                  install(battle, host, evade, {
-                      source: host,
-                      scopes: [ref(active)],
-                      enabled: true,
-                      resistable: false,
-                      expiration: { type: "INFINITE" },
-                  }).state;
-    const cost = s.type === "S1" ? 0 : s.cost;
     const skill: skills.Definition<Mode, object, Cloudtrail> = {
         id: s.id,
         sp: s.sp,
         initialize: (state) => ({ state, value: { phase: "GROUND", flight: null } }),
         activation: {
-            trigger: s.type === "S1" ? "PASSIVE" : "MANUAL",
-            cost,
-            requirement: cost,
+            ...activation,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

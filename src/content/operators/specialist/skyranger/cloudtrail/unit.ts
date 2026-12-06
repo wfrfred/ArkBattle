@@ -3,17 +3,19 @@ import type { SkillCapability, Skill } from "../../../../../core/unit/capability
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import * as flight from "./flight.js";
+import type { Mode } from "./flight.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import * as talent from "./talent.js";
 
 export type Cloudtrail = Operator &
     ActionCapability<Cloudtrail> &
-    SkillCapability<Cloudtrail> & { readonly skill: Skill<flight.Mode> };
+    SkillCapability<Cloudtrail> & { readonly skill: Skill<Mode> };
 
 export function create(parameters: Parameters): Cloudtrail["definition"] {
-    const { attributes, groundDefense, airScale } = parameters;
-    const behavior = flight.create(parameters.skill);
+    const { attributes, groundDefense, airScale, skill } = parameters;
+    const behavior = skill.type === "S1" ? createS1(skill) : createS2(skill);
 
     return {
         ...baseUnit(
