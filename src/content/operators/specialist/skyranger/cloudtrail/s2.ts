@@ -4,9 +4,10 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { projectileAttack } from "../../../../common/output.js";
+import { normalDamage } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { hatred } from "../../../../common/targeting.js";
 import { candidates } from "../targeting.js";
@@ -61,11 +62,16 @@ function impact(
         }).state;
     }
 
-    return projectileAttack(battle, {
-        source: host,
+    const attacker = host.get(battle);
+    const source = attacker === undefined ? null : host;
+
+    return normalDamage(battle, {
+        source,
+        killer: source,
         target,
+        applyWay: "RANGED",
         type: "PHYSICAL",
-        cachedAttack: hit.attack,
+        power: attacker === undefined ? hit.attack : resolveAttack(battle, attacker),
     }).state;
 }
 

@@ -4,7 +4,7 @@ import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
-import { projectileAttack } from "../../../../common/output.js";
+import { normalDamage } from "../../../../common/output.js";
 import { createBolt } from "../../../../common/projectiles/bolt.js";
 import { single } from "../targeting.js";
 import type { Cloudtrail } from "./unit.js";
@@ -17,13 +17,19 @@ export interface Snapshot {
 const normalBolt = createBolt<Cloudtrail, Snapshot>(
     "projectile_chr_ctrail",
     10,
-    (battle, host, target, hit) =>
-        projectileAttack(battle, {
-            source: host,
+    (battle, host, target, hit) => {
+        const attacker = host.get(battle);
+        const source = attacker === undefined ? null : host;
+
+        return normalDamage(battle, {
+            source,
+            killer: source,
             target,
+            applyWay: "RANGED",
             type: "PHYSICAL",
-            cachedAttack: hit.attack,
-        }).state,
+            power: attacker === undefined ? hit.attack : resolveAttack(battle, attacker),
+        }).state;
+    },
 );
 
 export function ranged(

@@ -6,7 +6,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import type { Unit } from "../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
-import { projectileAttack } from "../../../common/output.js";
+import { normalDamage } from "../../../common/output.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import type { Operator } from "../../common/unit.js";
 import { damageTargets } from "../common/targeting.js";
@@ -38,11 +38,16 @@ export function normal(id: string, timing: AttackSpeedTiming, durationTicks: num
                 durationTicks,
             );
 
-            return projectileAttack(battle, {
-                source: host,
+            const attacker = host.get(battle);
+            const source = attacker === undefined ? null : host;
+
+            return normalDamage(battle, {
+                source,
+                killer: source,
                 target,
+                applyWay: "RANGED",
                 type: "ARTS",
-                cachedAttack: snapshot.attack,
+                power: attacker === undefined ? snapshot.attack : resolveAttack(battle, attacker),
             }).state;
         },
     );

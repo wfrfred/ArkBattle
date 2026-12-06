@@ -97,12 +97,15 @@ test("module Y recovers one SP for each Ignition hit when the projectile arrives
 });
 
 test("an in-flight Ignition still selects splash targets after retreat, using the launched attack without the end buff's source", () => {
-    const caster = setup();
+    const caster = setup({ elite: 2, module: { id: "uniequip_002_amgoat", level: 1 } });
     const primary = enemy(caster.state, [3, 1], 1);
-    let state = modify(primary.state, caster.ref, 6, true).state;
+    const drained = modify(primary.state, caster.ref, -99, true).state;
+    let state = modify(drained, caster.ref, 6, true).state;
     const attack = resolveAttack(state, caster.ref.get(state));
     state = until(state, 21);
     assert.equal(state.battlefield.projectiles.size, 1);
+    const live = until(state, 35);
+    close(primary.ref.get(live).vitality.health.hp, 10000 - 2 * attack * 1.55 * 0.7);
     const late = enemy(units.remove(state, caster.ref, { reason: "RETREAT" }), [3, 2]);
     state = until(late.state, 35);
     close(primary.ref.get(state).vitality.health.hp, 10000 - attack * 1.55 * 0.6);

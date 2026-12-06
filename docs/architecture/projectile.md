@@ -110,7 +110,7 @@ export function remove(
 
 tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，暂时消失不回退记忆；身份失效才使用记忆位置。独立的 `traceTargetOnce` 原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable；资格通过后才登记命中尝试，并在业务回调前写入，最终 Damage 是否接收仍独立判断。 [命中原语](../../src/content/common/projectiles/hit.ts)
 
-已接入的弩箭保存来源、目标、记忆位置、攻击样本和必要记录，到达与普通停止协调同一次原目标命中。普通弹道可共用 Content 的 [resolveAttackSource 与 projectileAttack](../../src/content/common/output.ts)：来源 Ref 仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源。普通来源 Hook 仍由资源结算按其自身资格派发。projectileAttack 结算普通远程伤害，击杀者使用解析后的来源；具有独立击杀归属、穿透等规则的弹道可以只复用来源与攻击力解析。此政策不决定命中资格、附带业务、倍率采样与生命周期，也不是通用来源快照。
+已接入的弩箭保存来源、目标、记忆位置、攻击样本和必要记录，到达与普通停止协调同一次原目标命中。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害可直接调用 Content 的 [normalDamage](../../src/content/common/output.ts)，明确提供来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
 
 落点范围索敌由具体内容决定何时读取来源。空爆这类弹道可在发射时保存来源 Ref 与选敌所用的 Unit 样本，抵达时按 Ref 读取当前来源，身份失效时使用样本。`targeting.damage(source)` 绑定选定的来源，输出时传入当前 `BattleState`，再过滤当前落点的候选。 [空爆案例](../research/cases/33-targeting-and-targetable-pipeline.md#46-来源离场后的真实群攻弹道)
 

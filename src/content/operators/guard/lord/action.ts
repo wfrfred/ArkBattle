@@ -14,7 +14,7 @@ import {
 import type { Timing } from "../../../common/actions/timing.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import { normalDamage, projectileAttack } from "../../../common/output.js";
+import { normalDamage } from "../../../common/output.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
 import { blockedMeleeCandidates } from "../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -68,28 +68,20 @@ export function impact(
     target: Ref<Unit & Vitality>,
     hit: Hit,
 ) {
-    if (hit.way === "RANGED") {
-        return projectileAttack(battle, {
-            source: host,
-            target,
-            type: hit.type,
-            cachedAttack: hit.power,
-            multiplier: hit.scale,
-        }).state;
-    }
-
-    const source = host.get(battle);
-    if (source?.lifecycle !== "ACTIVE") {
+    const attacker = host.get(battle);
+    if (hit.way === "MELEE" && attacker?.lifecycle !== "ACTIVE") {
         return battle;
     }
 
+    const source = attacker === undefined ? null : host;
+
     return normalDamage(battle, {
-        source: host,
-        killer: host,
+        source,
+        killer: source,
         target,
         type: hit.type,
         applyWay: hit.way,
-        power: resolveAttack(battle, source),
+        power: attacker === undefined ? hit.power : resolveAttack(battle, attacker),
         multiplier: hit.scale,
     }).state;
 }

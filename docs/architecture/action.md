@@ -104,7 +104,7 @@ beforeRelease 返回继续或中断及恢复时长；released 表示已到达成
 
 攻击通过拦截后先执行可选 onRelease，重新读取同一 Execution 与宿主；仅两者仍为 ACTIVE 才记录 ACTION_RELEASED、派发 released，再读取最新执行的输出载荷。onRelease 位于释放许可通过之后、释放通知之前，是攻击模板的程序，不新增 Core Hook。释放通知可以取消执行或结束宿主，此时旧输出停止，已完成的释放事实和回复保留。Skill 在 released 登记 ACTION 回复，Action 本身不读取 Skill。
 
-攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按其实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。共享 `common/output.ts` 的 normalAttack 处理一笔已绑定目标的普通直接攻击，逐目标调用时每笔读取最新 ATK；normalDamage 接收已确定的威力、来源、归属、途径和伤害类型，构造标准普通伤害并返回完整结算结果。具体输出可以绕过此工厂声明其他性质或采样政策。普通远程弹道命中使用 [projectileAttack](projectile.md#7-命中与内容状态)，特殊伤害仍可单独复用来源与攻击力解析。
+攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按其实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。共享 `common/output.ts` 的 normalAttack 处理一笔已绑定目标的普通直接攻击，逐目标调用时每笔读取最新 ATK；normalDamage 接收已确定的威力、来源、归属、途径和伤害类型，构造标准普通伤害并返回完整结算结果。具体输出可以绕过此工厂声明其他性质或采样政策。延迟输出的攻击力回退、伤害来源及击杀归属由具体命中程序声明，普通伤害复用 `normalDamage`，其他伤害按实际 Request 结算，见 [Projectile](projectile.md#7-命中与内容状态)。
 
 output 接收当前从零开始的段序。RELEASE 每次完整执行释放许可、onRelease、释放事件与通知、output、afterOutput；OUTPUT 仅调用 output，不重复释放通知、ACTION 回复或 afterOutput。
 

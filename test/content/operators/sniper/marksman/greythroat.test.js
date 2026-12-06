@@ -4,14 +4,16 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { create } from "../../../../../dist/content/operators/sniper/marksman/greythroat/unit.js";
 import { resolve } from "../../../../../dist/content/operators/sniper/marksman/greythroat/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { resolveAttackPeriod, resolveSpeed, setSpeedRange, clearSpeedRange } from "../../../../../dist/core/unit/capability/action/index.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { extendTime, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
-import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { remove, removing, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -238,4 +240,50 @@ test("Greythroat S2 mode changes reset the current volley and its session at bot
     assert.deepEqual(resumed.state.timing.definition.triggers, [{ type: "RELEASE", offsetTicks: 2 }]);
     assert.equal(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack);
     assert.equal(state.events.filter(e => e.type === "ACTION_CANCELLED").length, 1);
+});
+
+test("Greythroat's normal bolt uses current attack while the source is registered and the launch sample after removal", () => {
+    const host = setup();
+    const target = enemy(host.state, [4, 1]);
+    const requests = [];
+    let state = update(target.state, target.ref, setHook(targetApplied, {
+        id: "observe-bolt", priority: 0,
+        invoke(current, { request }) {
+            requests.push(request);
+            return { state: current, value: undefined };
+        },
+    }));
+    let shot;
+    for (let tick = 0; tick < 100 && shot === undefined; tick++) {
+        state = step(state, []);
+        shot = projectiles.all(state).find(p => p.definition.id === "projectile_swllow");
+    }
+    assert.ok(shot);
+    const reference = projectiles.ref(shot);
+    const { power, scale } = shot.state.snapshot;
+    const boosted = update(state, host.ref, setAttackContribution({
+        id: "after-launch", group: null, value: [modifier({ addition: 20 })],
+    }));
+    const active = projectiles.remove(boosted, reference, "EXPLICIT");
+    const ending = remove(update(boosted, host.ref, setHook(removing, {
+        id: "hit-during-removal", priority: 0,
+        invoke(current) {
+            assert.equal(host.ref.get(current).lifecycle, "ENDING");
+            return { state: projectiles.remove(current, reference, "EXPLICIT"), value: undefined };
+        },
+    })), host.ref, { reason: "RETREAT" });
+    const absent = projectiles.remove(remove(boosted, host.ref, { reason: "RETREAT" }), reference, "EXPLICIT");
+
+    assert.deepEqual(requests.map(request => ({
+        source: request.source, killer: request.killer, power: request.parameters.attack.power,
+        multiplier: request.parameters.attack.multiplier, applyWay: request.applyWay,
+    })), [
+        { source: host.ref, killer: host.ref, power: power + 20, multiplier: scale, applyWay: "RANGED" },
+        { source: host.ref, killer: host.ref, power: power + 20, multiplier: scale, applyWay: "RANGED" },
+        { source: null, killer: null, power, multiplier: scale, applyWay: "RANGED" },
+    ]);
+    for (const result of [active, ending]) {
+        assert.equal(target.ref.get(result).vitality.health.hp, 10000 - (power + 20) * scale);
+    }
+    assert.equal(target.ref.get(absent).vitality.health.hp, 10000 - power * scale);
 });

@@ -8,7 +8,7 @@ import type { Vitality } from "../../../../core/unit/capability/vitality/index.j
 import type { Unit } from "../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../common/actions/attack.js";
 import type { AttackSpeedTiming } from "../../../common/actions/timing.js";
-import { projectileAttack } from "../../../common/output.js";
+import { normalDamage } from "../../../common/output.js";
 import { createBolt } from "../../../common/projectiles/bolt.js";
 import { damageTargets, healTargets } from "../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -17,13 +17,19 @@ export function normal(id: string, speed: number, timing: AttackSpeedTiming) {
     const bolt = createBolt<Operator, { readonly power: number }>(
         id,
         speed,
-        (battle, host, target, snapshot) =>
-            projectileAttack(battle, {
-                source: host,
+        (battle, host, target, snapshot) => {
+            const attacker = host.get(battle);
+            const source = attacker === undefined ? null : host;
+
+            return normalDamage(battle, {
+                source,
+                killer: source,
                 target,
+                applyWay: "RANGED",
                 type: "ARTS",
-                cachedAttack: snapshot.power,
-            }).state,
+                power: attacker === undefined ? snapshot.power : resolveAttack(battle, attacker),
+            }).state;
+        },
     );
 
     return attack<Operator>({
