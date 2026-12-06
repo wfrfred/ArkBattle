@@ -11,9 +11,13 @@ import { hasVitality, type Vitality } from "../../../../../core/unit/capability/
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { physicalEvasion } from "../evasion.js";
 import type { Parameters } from "./parameters.js";
-import type { createCounter } from "./action.js";
 
 type Host = Unit & Vitality & actions.ActionCapability & skills.SkillCapability;
+
+export interface DodgeContribution {
+    readonly evasion: (host: Ref<Host>) => ReceivingHook;
+    readonly afterDodge: (state: State, host: Ref<Host>) => State;
+}
 
 function speedBonus(amount: number): Definition<object, Host> {
     const id = "jackie/dodge-speed";
@@ -38,11 +42,11 @@ function speedBonus(amount: number): Definition<object, Host> {
 }
 
 export function createHooks(
-    parameters: Parameters,
-    counter: ReturnType<typeof createCounter> | null,
+    parameters: Pick<Parameters, "talent" | "moduleEvadeChance">,
+    focus: DodgeContribution | null,
 ) {
-    const { talent, moduleEvadeChance, skill } = parameters;
-    if (talent === null && moduleEvadeChance === 0 && skill.type !== "S2") {
+    const { talent, moduleEvadeChance } = parameters;
+    if (talent === null && moduleEvadeChance === 0 && focus === null) {
         return Hooks.empty();
     }
 
@@ -62,18 +66,6 @@ export function createHooks(
                       }).state;
               })();
 
-    const counterAttack =
-        counter === null
-            ? (state: State) => state
-            : (state: State, host: Ref<Host>) => {
-                  const unit = host.get(state);
-                  if (unit?.skill.activation?.lifecycle !== "ACTIVE") {
-                      return state;
-                  }
-
-                  return actions.start(state, ref(unit.action.actions.get(counter)!)).state;
-              };
-
     return Hooks.empty().set(entered, {
         id: "jackie/dodge",
         priority: 0,
@@ -90,14 +82,8 @@ export function createHooks(
             if (moduleEvadeChance !== 0) {
                 evasions.push(physicalEvasion("fighter/module-evasion", moduleEvadeChance));
             }
-            if (skill.type === "S2") {
-                evasions.push(
-                    physicalEvasion("jackie/focus-evasion", (battle) =>
-                        host.get(battle)?.skill.activation?.lifecycle === "ACTIVE"
-                            ? skill.evadeChance
-                            : 0,
-                    ),
-                );
+            if (focus !== null) {
+                evasions.push(focus.evasion(host));
             }
 
             state = update(
@@ -115,7 +101,10 @@ export function createHooks(
                         invoke(state) {
                             state = reward(state, host);
 
-                            return { state: counterAttack(state, host), value: undefined };
+                            return {
+                                state: focus === null ? state : focus.afterDodge(state, host),
+                                value: undefined,
+                            };
                         },
                     }),
                     ...evasions.map((evasion) => setHook(receiving, evasion)),

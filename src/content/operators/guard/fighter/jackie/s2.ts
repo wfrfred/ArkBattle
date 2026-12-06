@@ -4,7 +4,10 @@ import { ref } from "../../../../../core/common/ref.js";
 import { update } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
-import type { createNormal, createCounter } from "./action.js";
+import { createPrepared } from "../../../../common/actions/attack.js";
+import { createNormal, normalSlot, punch } from "./attack.js";
+import { physicalEvasion } from "../evasion.js";
+import type { DodgeContribution } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Jackie } from "./unit.js";
 
@@ -25,7 +28,7 @@ function activation(skill: Parameters["skill"]) {
     };
 }
 
-export function createFocus(
+function createFocus(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
     normal: ReturnType<typeof createNormal>,
     counter: ReturnType<typeof createCounter>,
@@ -74,5 +77,44 @@ export function createFocus(
                 return update(state, host, clear);
             },
         },
+    };
+}
+
+function createCounter(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    return createPrepared<object, object, Jackie>({
+        ...normalSlot,
+        id: "strike-back",
+        ...punch(skill.attackScale, 20, (unit) => unit.skill.activation?.lifecycle === "ACTIVE"),
+    });
+}
+
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    const normal = createNormal((unit) => unit.skill.activation?.lifecycle !== "ACTIVE");
+    const counter = createCounter(skill);
+    const dodge = {
+        evasion: (host) =>
+            physicalEvasion("jackie/focus-evasion", (battle) =>
+                host.get(battle)?.skill.activation?.lifecycle === "ACTIVE" ? skill.evadeChance : 0,
+            ),
+        afterDodge(state, host) {
+            const unit = host.get(state);
+            if (unit?.skill.activation?.lifecycle !== "ACTIVE") {
+                return state;
+            }
+
+            return actions.start(state, ref(unit.action.actions.get(counter)!)).state;
+        },
+    } satisfies DodgeContribution;
+
+    return {
+        dodge,
+        action: {
+            definitions: [normal, counter],
+            select: (state, unit) => ({
+                state,
+                value: unit.skill.activation !== null ? [] : [normal.id],
+            }),
+        } satisfies Pick<actions.CapabilityDefinition<Jackie>, "definitions" | "select">,
+        skill: createFocus(skill, normal, counter),
     };
 }
