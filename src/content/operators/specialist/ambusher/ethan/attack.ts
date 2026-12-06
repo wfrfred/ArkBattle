@@ -1,8 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import * as rng from "../../../../../core/battle/rng.js";
-import { install } from "../../../../../core/effect/index.js";
-import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/abnormal/index.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     hasVitality,
     isAlive,
@@ -12,64 +10,15 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
 import { normalAttack } from "../../../../common/output.js";
 import { targets } from "../targeting.js";
-import type { Parameters } from "./parameters.js";
-import { poison } from "./poison.js";
 import type { Ethan } from "./unit.js";
 
-type Attachment = (battle: BattleState, source: Ethan, target: Ref<Unit & Vitality>) => BattleState;
+export type Attachment = (
+    battle: BattleState,
+    source: Ethan,
+    target: Ref<Unit & Vitality>,
+) => BattleState;
 
-function poisonAttachment(skill: Extract<Parameters["skill"], { type: "S1" }>): Attachment {
-    const toxin = poison(skill.poisonDamage);
-
-    return (battle, source, target) =>
-        install(battle, target, toxin, {
-            source: ref(source),
-            scopes: [],
-            resistable: false,
-            expiration: { type: "DEADLINE", tick: battle.tick + skill.poisonTicks },
-            enabled: true,
-        }).state;
-}
-
-function bindAttachment(
-    talent: NonNullable<Parameters["talent"]>,
-    chance: (source: Ethan) => number,
-): Attachment {
-    return (battle, source, target) => {
-        const { state: nextState, value: triggered } = rng.chance(
-            battle,
-            Math.min(1, chance(source)),
-        );
-        battle = nextState;
-
-        return triggered
-            ? install(battle, target, bind, {
-                  source: ref(source),
-                  scopes: [],
-                  resistable: false,
-                  expiration: { type: "DEADLINE", tick: battle.tick + talent.bindTicks },
-                  enabled: true,
-              }).state
-            : battle;
-    };
-}
-
-export function create(parameters: Parameters) {
-    const { skill, talent } = parameters;
-    const attachments: Attachment[] = [];
-    if (skill.type === "S1") {
-        attachments.push(poisonAttachment(skill));
-    }
-    if (talent !== null) {
-        const chance =
-            skill.type === "S2"
-                ? (source: Ethan) =>
-                      talent.chance *
-                      (source.skill.activation?.lifecycle === "ACTIVE" ? skill.talentScale : 1)
-                : () => talent.chance;
-        attachments.push(bindAttachment(talent, chance));
-    }
-
+export function createNormal(attachments: readonly Attachment[]) {
     return createAttack<Ethan>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],

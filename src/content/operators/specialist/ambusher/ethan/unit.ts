@@ -4,15 +4,16 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { evasion } from "../trait.js";
-import * as attack from "./action.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import * as skill from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { moduleHooks } from "../module.js";
 
 export type Ethan = Operator & ActionCapability<Ethan> & SkillCapability<Ethan>;
 
 export function create(parameters: Parameters): Ethan["definition"] {
-    const { attributes, dodgeChance, slowScale } = parameters;
+    const { attributes, dodgeChance, slowScale, skill, talent } = parameters;
+    const selected = skill.type === "S1" ? createS1(skill, talent) : createS2(skill, talent);
 
     return {
         ...baseUnit(
@@ -23,9 +24,9 @@ export function create(parameters: Parameters): Ethan["definition"] {
         hooks: evasion(dodgeChance).merge(moduleHooks(slowScale)),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [attack.create(parameters)],
+            definitions: [selected.action],
         },
-        skill: { definition: skill.create(parameters.skill) },
+        skill: { definition: selected.skill },
     } satisfies Ethan["definition"];
 }
 

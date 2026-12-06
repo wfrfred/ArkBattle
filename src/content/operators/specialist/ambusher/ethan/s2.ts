@@ -4,18 +4,26 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import { update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import type { Parameters } from "./parameters.js";
+import { createNormal } from "./attack.js";
+import { bindAttachment } from "./talent.js";
 import type { Ethan } from "./unit.js";
 
-export function create(skill: Parameters["skill"]): Definition<object, object, Ethan> {
-    if (skill.type === "S1") {
-        return {
-            id: skill.id,
-            sp: null,
-            activation: null,
-            initialize: (battle) => ({ state: battle, value: {} }),
-        };
-    }
-
+export function createS2(
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    talent: Parameters["talent"],
+) {
+    const attachments =
+        talent === null
+            ? []
+            : [
+                  bindAttachment(
+                      talent,
+                      (source) =>
+                          talent.chance *
+                          (source.skill.activation?.lifecycle === "ACTIVE" ? skill.talentScale : 1),
+                  ),
+              ];
+    const action = createNormal(attachments);
     const { id, sp, cost, durationTicks, attackBonus } = skill;
     const bonus = offense.setAttackContribution({
         id,
@@ -24,7 +32,7 @@ export function create(skill: Parameters["skill"]): Definition<object, object, E
     });
     const clear = offense.removeAttackContribution(id);
 
-    return {
+    const definition: Definition<object, object, Ethan> = {
         id,
         sp,
         initialize: (battle) => ({ state: battle, value: {} }),
@@ -46,4 +54,6 @@ export function create(skill: Parameters["skill"]): Definition<object, object, E
             },
         },
     };
+
+    return { action, skill: definition };
 }
