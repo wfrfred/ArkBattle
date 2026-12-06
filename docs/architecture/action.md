@@ -50,7 +50,7 @@ Action Definition 的 period 明确选择 ATTACK_SPEED 或 FIXED。前者读取 
 
 ATTACK_SPEED／FIXED 只决定周期求值。现有 Action 在启动时重置、自身执行期间继续计时；敌人技能独立的首次等待、模式暂停、自身施放暂停和结束重置仍由其内容程序组织，不因配置 FIXED 自动获得。
 
-reset 从当前时刻开始完整周期，clear 立即就绪。成功启动开始冷却，本轮结束保留当前冷却。周期变化不缩放已采样的执行等待，普通攻击不足一 Tick 余量的节奏补偿归内容模板。
+reset 从当前时刻开始完整周期，clear 立即就绪。成功启动开始冷却，本轮结束保留当前冷却。周期变化不缩放已采样的执行等待，普通攻击行为（含储能与普通治疗）不足一 Tick 余量的节奏补偿归攻击模板。
 
 哈蒂娅 S2、雷狼龙 S 空爆等通过保留已过时间调整本轮技能持续预算。项目由 Skill 的 `extendTime()` 修改该轮截止 Tick。 [计时调查](../research/cases/07-action-timing-and-animation.md#2026-11-20-补核保留已过时间的实际用途)
 

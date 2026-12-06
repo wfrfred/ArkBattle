@@ -63,7 +63,7 @@
 | --- | --- |
 | [Tactical · 时序差异的适用范围](tactical-semantics.md#范围与依据) | [火山开启时中断尚未出手的普攻，以独立范围和目标上限发弹，结束后恢复普攻](../../test/content/operators/caster/core-caster/eyjafjalla-actions.test.js#L70)。开技沿用 Skill 先于 Action 的顺序，弹道沿用二维单位坐标。[客户端边界](../research/cases/40-eyjafjalla.md) |
 | [Action · 3. Definition、Action 与 Execution](action.md#3-definitionaction-与-execution) | [两个 Action 和 Skill 依装配顺序初始化，各自私有结果接续前一程序已提交的 BattleState](../../test/core/action.test.js#L24) |
-| [Action · 5. Capability 与冷却](action.md#5-capability-与冷却) | [刷新攻速与间隔时各自按比例维持进度，FIXED 不动，公式限幅和属性范围分开](../../test/core/action.test.js#L335) |
+| [Action · 5. Capability 与冷却](action.md#5-capability-与冷却) | [刷新攻速与间隔时各自按比例维持进度，FIXED 不动，公式限幅和属性范围分开](../../test/core/action.test.js#L335)<br>[秘术师连续储能与普通攻击遵守相同的冷却余量政策](../../test/content/operators/caster/mystic-caster/indigo.test.js#L175) |
 | [Action · 6. 完整启动、写回与终止](action.md#6-完整启动写回与终止) | [拒绝保留准备期已完成的写入，结束期间仍可写该轮并保留持久状态，旧轮取消不影响新轮](../../test/core/action.test.js#L61) |
 | [Action · 标记、启动限制与取消](action.md#6-完整启动写回与终止) | [筛选取消固定已有执行 Ref 顺序，每次读取最新 Definition 和宿主事实，重入不取消新执行](../../test/core/action.test.js#L139)<br>[启动 Restriction 检查 prepare 前后的实际 Definition](../../test/core/action.test.js#L201)<br>[普通攻击、储能、普通治疗和独立施放的标记](../../test/content/actions/tags.test.js) |
 | [Action · 6. 完整启动、写回与终止](action.md#6-完整启动写回与终止)、[Skill · 5. 发动与完整结束](skill.md#5-发动与完整结束) | [冷却拒绝先于 Restriction，prepare 改变冷却后仍按最新资格判断](../../test/core/action.test.js#L510)<br>[本次 SP 门槛或支付不足先于 Restriction 与 accepts；足额后保持完整发动顺序](../../test/core/skill.test.js#L702) |

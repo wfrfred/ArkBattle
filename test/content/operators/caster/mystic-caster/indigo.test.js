@@ -7,6 +7,7 @@ import { create } from "../../../../../dist/content/operators/caster/mystic-cast
 import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
@@ -168,4 +169,25 @@ test("Labyrinth reads the actual current attack range independently of ordinary 
     state = until(state, (s) => target.ref.get(s).vitality.health.hp < 100000);
     assert.deepEqual(source.ref.get(state).definition.range.tiles, p.range);
     assert.equal(source.ref.get(state).action.actions.get("normal-attack").execution, null);
+});
+
+
+test("Indigo stores energy without accumulating fractional attack interval delay", () => {
+    const parameters = resolve(profile, tables);
+    const source = caster(create(parameters));
+    let state = activate(source.state, source.ref).state;
+    const unit = source.ref.get(state);
+    const speed = actions.resolveBaseInterval(unit) * 100 / 20.5;
+    state = update(state, source.ref, actions.setSpeedContribution({
+        id: "fractional-cadence", group: null,
+        value: [modifier({ addition: speed - actions.resolveSpeed(unit) })],
+    }));
+
+    const energy = (battle) => source.ref.get(battle).action.actions.get("indigo/charge").state.energy;
+    const acquiredAt = [];
+    for (let expected = 1; expected <= 3; expected++) {
+        state = until(state, (battle) => energy(battle) === expected);
+        acquiredAt.push(state.tick);
+    }
+    assert.deepEqual(acquiredAt, [13, 34, 54]);
 });
