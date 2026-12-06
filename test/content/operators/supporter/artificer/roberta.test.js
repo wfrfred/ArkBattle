@@ -65,6 +65,21 @@ test("Roberta token talent uses the owner's potential and token module parts; st
     }
 });
 
+test("Roberta module supply uses selected stage token attributes without double-applying trait cnt", () => {
+    const battle = structuredClone(tables.battleEquipment[module.id]);
+    const selected = battle.phases.find(phase => phase.equipLevel === 2);
+    selected.tokenAttributeBlackboard[tokenId] = [
+        { key: "cost", value: -1, valueStr: null },
+        { key: "max_deck_stack_cnt", value: 2, valueStr: null },
+    ];
+    const source = { ...tables, battleEquipment: { ...tables.battleEquipment, [module.id]: battle } };
+    const machine = level => resolve({ ...base, module: { ...module, level } }, source).machine;
+    assert.deepEqual([machine(1).attributes.cost, machine(1).stockLimit], [3, 4]);
+    assert.deepEqual([machine(2).attributes.cost, machine(2).stockLimit], [4, 5]);
+    assert.deepEqual([machine(3).attributes.cost, machine(3).stockLimit], [3, 4]);
+    assert.deepEqual([machine(2).initialStock, machine(2).activeLimit], [3, 3]);
+});
+
 test("Roberta machine projects only the attributes consumed by its unit and card", () => {
     for (const selectedModule of [null, module]) {
         const { p, state: initial, machineCard } = setup({ module: selectedModule });

@@ -15,6 +15,7 @@ import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../common/parameters/blackboard.js";
+import { deviceSupply } from "../module.js";
 
 export const operatorId = "char_484_robrta";
 
@@ -110,8 +111,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     assertPositiveSafeInteger(caps.maxDeployCount, "machine active limit");
     assertPositiveSafeInteger(caps.maxDeckStackCnt, "machine stock limit");
-    const stockLimit =
-        caps.maxDeckStackCnt + (standard.module === null ? 0 : value(standard.trait, "cnt"));
+    const { cost, stockLimit } = deviceSupply(standard.module, tokenId, {
+        cost: attributes.cost,
+        stockLimit: caps.maxDeckStackCnt,
+    });
 
     return {
         attributes: standard.attributes,
@@ -125,7 +128,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 resistance: attributes.resistance,
                 recoverySpeed: attributes.recoverySpeed,
                 taunt: attributes.taunt,
-                cost: attributes.cost - (standard.module === null ? 0 : 2),
+                cost,
                 redeployTime: attributes.redeployTime,
             },
             initialStock: value(ownerTalent.blackboard, "cnt"),

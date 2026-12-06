@@ -3,7 +3,7 @@ import {
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
 import { parseBlackboard } from "../../../../data/blackboard.js";
-import { denseArray, record } from "../../../../data/json.js";
+import { denseArray, record, type JsonObject } from "../../../../data/json.js";
 import type { Tables } from "../../../../data/tables.js";
 import { unlock, unlocked, type Configuration } from "./configuration.js";
 import type { Attributes, TrustFrame } from "./growth.js";
@@ -12,6 +12,7 @@ export interface ModuleStage {
     readonly level: number;
     readonly attributes: Readonly<Partial<Attributes>>;
     readonly parts: readonly unknown[];
+    readonly tokenAttributeBlackboard: JsonObject;
 }
 
 const moduleAttributes: Readonly<Record<string, keyof Attributes>> = {
@@ -89,5 +90,6 @@ export function selectModule(
         level: selection.level,
         attributes,
         parts: denseArray(stage.parts, "module parts"),
+        tokenAttributeBlackboard: record(stage.tokenAttributeBlackboard, "module token attributes"),
     };
 }
