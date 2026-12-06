@@ -6,7 +6,8 @@ import { baseUnit, type Operator } from "../../../common/unit.js";
 import { normalAttack } from "../action.js";
 import { blockedDefense } from "../trait.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { talent } from "./talent.js";
 
 export type Bison = Operator & ActionCapability<Bison> & SkillCapability<Bison>;
@@ -25,7 +26,12 @@ export function create(parameters: Parameters): Bison["definition"] {
                 }),
             ],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: {
+            definition:
+                parameters.skill.type === "S1"
+                    ? createS1(parameters.skill)
+                    : createS2(parameters.skill),
+        },
         hooks: talent(parameters.talent).merge(
             blockedDefense("bison/blocked-defense", parameters.blockedDefense),
         ),

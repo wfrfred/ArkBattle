@@ -7,7 +7,7 @@ import {
 } from "../../../../../core/unit/capability/classification/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { protectionAura } from "./effect.js";
+import { protectionAura } from "./protection-aura.js";
 import type { Parameters } from "./parameters.js";
 
 export function talent(parameters: Parameters["talent"]): Hooks {

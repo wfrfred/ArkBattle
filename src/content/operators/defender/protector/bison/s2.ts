@@ -9,11 +9,13 @@ import {
 } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
-import { protectionAura } from "./effect.js";
+import { protectionAura } from "./protection-aura.js";
 import type { Parameters } from "./parameters.js";
 import type { Bison } from "./unit.js";
 
-export function createSkill(skill: Parameters["skill"]): skills.Definition<object, object, Bison> {
+export function createS2(
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+): skills.Definition<object, object, Bison> {
     const { id, sp, cost, durationTicks, defense } = skill;
     const bonus = vitality.setContribution("defense", {
         id,
@@ -28,20 +30,6 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
     };
-    const initial = {
-        id,
-        sp,
-        initialize: (state) => ({ state, value: {} }),
-        activation: {
-            ...activation,
-            onStart: (state, host) => update(state, host, bonus),
-            onEnd: (state, host) => update(state, host, clear),
-        },
-    } satisfies skills.Definition<object, object, Bison>;
-    if (skill.type === "S1") {
-        return initial;
-    }
-
     const { formation } = skill;
 
     const aura = protectionAura(
@@ -63,7 +51,9 @@ export function createSkill(skill: Parameters["skill"]): skills.Definition<objec
     const end = compose(clear, removeTauntContribution(id), action.removeRestriction(id));
 
     return {
-        ...initial,
+        id,
+        sp,
+        initialize: (state) => ({ state, value: {} }),
         activation: {
             ...activation,
             onStart(state, host, activation) {
