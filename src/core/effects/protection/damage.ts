@@ -55,8 +55,7 @@ function receivingEffect<S extends object>(
                             active?.lifecycle !== "ACTIVE" ||
                             context.type !== "DAMAGE" ||
                             context.request.nature === "LOSS" ||
-                            pending.type === "CANCELLED" ||
-                            pending.amount <= 0
+                            pending.type === "CANCELLED"
                         ) {
                             return { state: current, value: pending };
                         }
@@ -152,7 +151,11 @@ export function barrier(
         () => ({ amount, endWhenDepleted }),
         priority,
         (battle, self, context, pending) => {
-            if (self.state.amount === 0 || context.forbidden.has("BLOCKED")) {
+            if (
+                pending.amount <= 0 ||
+                self.state.amount === 0 ||
+                context.forbidden.has("BLOCKED")
+            ) {
                 return { state: battle, value: pending };
             }
 
@@ -198,6 +201,7 @@ export function shelter(ratio: number, priority = 0): Definition<object, Host> {
         (battle, _self, context, pending) => {
             if (
                 pending.type !== "NORMAL" ||
+                pending.amount <= 0 ||
                 (context.calculated.type !== "PHYSICAL" && context.calculated.type !== "ARTS")
             ) {
                 return { state: battle, value: pending };
@@ -219,6 +223,7 @@ export function fragile(ratio: number, priority = 0): Definition<object, Host> {
         (battle, _self, context, pending) => {
             if (
                 pending.type !== "NORMAL" ||
+                pending.amount <= 0 ||
                 (context.calculated.type !== "PHYSICAL" &&
                     context.calculated.type !== "ARTS" &&
                     context.calculated.type !== "TRUE")

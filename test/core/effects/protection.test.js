@@ -101,6 +101,74 @@ test("dodge samples eligible sources independently and honors cancellation, dama
     assert.equal(first.get(removed).hooks.get(decrease.receiving).length, 0);
 });
 
+test("dodge samples zero receiving work values but not rejected zero outputs or cancelled work values", () => {
+    const { state, first } = fixture();
+    const sheltered = effects.install(state, first, shelter(1, 100), effectInitial);
+    const evading = effects.install(sheltered.state, first, dodge(1, ["PHYSICAL"]), effectInitial);
+    const once = rng.chance(state.execution.rngState, 1);
+
+    const missed = hit(evading.state, first);
+    assert.equal(missed.value.type, "CANCELLED");
+    assert.deepEqual(missed.value.received, { type: "CANCELLED", amount: 0, reason: "MISS" });
+    assert.equal(missed.state.execution.rngState, once.state);
+    assert.equal(hp(missed.state, first), 1000);
+
+    const forbidden = hit(evading.state, first, 100, "PHYSICAL", { forbidden: ["MISS"] });
+    assert.equal(forbidden.value.type, "APPLIED");
+    assert.deepEqual(forbidden.value.received, { type: "NORMAL", amount: 0 });
+    assert.equal(forbidden.value.application.hpLoss, 0);
+    assert.equal(forbidden.state.execution.rngState, once.state);
+
+    const cancelled = units.update(sheltered.state, first, units.setHook(decrease.receiving, {
+        id: "cancel-zero", priority: 50,
+        invoke: (state, context, pending) => ({
+            state, value: decrease.cancel(pending, "BLOCKED", context.forbidden),
+        }),
+    }));
+    const cancelledEvading = effects.install(cancelled, first, dodge(1, ["PHYSICAL"]), effectInitial);
+    const blocked = hit(cancelledEvading.state, first);
+    assert.deepEqual(blocked.value.received, { type: "CANCELLED", amount: 0, reason: "BLOCKED" });
+    assert.equal(blocked.state.execution.rngState, state.execution.rngState);
+
+    const rejected = hit(evading.state, first, 0);
+    assert.equal(rejected.value.type, "REJECTED");
+    assert.equal(rejected.state.execution.rngState, state.execution.rngState);
+
+    const fixedZero = units.update(evading.state, first, units.setHook(decrease.receiving, {
+        id: "fix-zero", priority: 50,
+        invoke: (state, _context, pending) => ({ state, value: decrease.fix(pending) }),
+    }));
+    const fixedMiss = hit(fixedZero, first);
+    assert.deepEqual(fixedMiss.value.received, missed.value.received);
+    assert.equal(fixedMiss.state.execution.rngState, once.state);
+});
+
+test("barrier, shelter and fragile still skip nonpositive receiving work values", () => {
+    const { state, first } = fixture();
+    for (const amount of [0, -20]) {
+        const reduced = units.update(state, first, units.setHook(decrease.receiving, {
+            id: "reduce", priority: 100,
+            invoke: (state, _context, pending) => ({ state, value: { ...pending, amount } }),
+        }));
+        for (const definition of [barrier(100), shelter(0.5), fragile(0.5)]) {
+            const installed = effects.install(reduced, first, definition, effectInitial);
+            const observed = units.update(installed.state, first, units.setHook(decrease.receiving, {
+                id: "observe", priority: -100,
+                invoke(state, _context, pending) {
+                    assert.deepEqual(pending, { type: "NORMAL", amount });
+                    return { state, value: pending };
+                },
+            }));
+            const result = hit(observed, first);
+            assert.equal(result.value.type, "APPLIED");
+            assert.equal(result.value.application.hpLoss, 0);
+            if (isBarrier(installed.value.get(installed.state))) {
+                assert.equal(installed.value.get(result.state).state.amount, 100);
+            }
+        }
+    }
+});
+
 test("barriers absorb partially or cancel fully, obey block permissions, and retain fixed work values", () => {
     const { state, first } = fixture();
     const installed = effects.install(state, first, barrier(120), effectInitial);
