@@ -6,12 +6,11 @@ import {
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js";
 import * as attribute from "../../../../../core/unit/attribute.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { update, type Unit } from "../../../../../core/unit/index.js";
+import { type Unit } from "../../../../../core/unit/index.js";
 import { move } from "../../../../common/projectiles/bolt.js";
 import type * as tracking from "../../../../common/projectiles/tracking.js";
 import { blastTargets, NORMAL_SPLASH_RADIUS } from "../targeting.js";
@@ -23,7 +22,12 @@ interface Shell {
     readonly scale: number;
     readonly radius: number;
     readonly penetration: number;
-    readonly debuff: { readonly defense: number; readonly ticks: number } | null;
+    readonly needsMain: boolean;
+    readonly beforeImpact?: (
+        battle: BattleState,
+        source: Ref<Meteorite>,
+        target: Ref<Target>,
+    ) => BattleState;
 }
 
 interface State extends tracking.State {
@@ -51,60 +55,14 @@ function attack(battle: BattleState, source: Meteorite, bonus: number) {
     return attribute.resolve(source.definition.offense.attack, stat, battle, source);
 }
 
-function reduction(defense: number): EffectDefinition<object, Target> {
-    return {
-        id: "meteorite/high-explosive-shell",
-        group: {
-            id: "meteorite/high-explosive-shell",
-            type: "DEFAULT",
-            priority: -1,
-        },
-        initialize: () => ({}),
-        onEnable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                vitality.setContribution("defense", {
-                    id: `effect/${self.id}/defense`,
-                    group: null,
-                    value: [modifier({ addition: defense })],
-                }),
-            ),
-        onDisable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                vitality.removeContribution("defense", `effect/${self.id}/defense`),
-            ),
-    };
-}
-
 function explode(shell: Shell) {
-    const needsMain = shell.debuff !== null;
-    const debuff = shell.debuff;
-    const applyDebuff: (
-        battle: BattleState,
-        source: Ref<Meteorite>,
-        target: Ref<Target>,
-    ) => BattleState =
-        debuff === null
-            ? (battle: BattleState) => battle
-            : (battle: BattleState, source: Ref<Meteorite>, receiver: Ref<Target>) =>
-                  install(battle, receiver, reduction(debuff.defense), {
-                      source: source.get(battle) === undefined ? null : source,
-                      scopes: [],
-                      enabled: true,
-                      resistable: false,
-                      expiration: { type: "DEADLINE", tick: battle.tick + debuff.ticks },
-                  }).state;
-
     return function (battle: BattleState, self: projectiles.Projectile<State>) {
         const { target: main, source, selectionSource, attackBonus } = self.state;
         const target = main.get(battle);
         // Normal splash (including S1) survives loss of the selected target.
         // The S2 program requires that the original target is still available.
         const direct = target?.lifecycle === "ACTIVE" && vitality.isAlive(target);
-        if (needsMain && !direct) {
+        if (shell.needsMain && !direct) {
             return battle;
         }
 
@@ -118,7 +76,7 @@ function explode(shell: Shell) {
                 continue;
             }
 
-            battle = applyDebuff(battle, source, receiver);
+            battle = shell.beforeImpact?.(battle, source, receiver) ?? battle;
 
             const owner = source.get(battle);
             const identity = owner === undefined ? null : source;
@@ -176,7 +134,7 @@ function create(id: string, shell: Shell): Projectile {
     };
 }
 
-function launcher(id: string, shell: Shell) {
+export function launcher(id: string, shell: Shell) {
     const definition = create(id, shell);
 
     return (
@@ -225,19 +183,6 @@ export function normal(penetration: number) {
         scale: 1,
         radius: NORMAL_SPLASH_RADIUS,
         penetration,
-        debuff: null,
-    });
-}
-
-export function enhanced(penetration: number, scale: number) {
-    return launcher("projectile_meteo_s1", { scale, radius: 2, penetration, debuff: null });
-}
-
-export function highExplosive(penetration: number, scale: number, defense: number, ticks: number) {
-    return launcher("projectile_meteo_s2", {
-        scale,
-        radius: NORMAL_SPLASH_RADIUS,
-        penetration,
-        debuff: { defense, ticks },
+        needsMain: false,
     });
 }

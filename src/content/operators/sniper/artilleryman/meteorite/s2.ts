@@ -1,0 +1,181 @@
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { ref } from "../../../../../core/common/ref.js";
+import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { createWithState, faceTarget } from "../../../../common/actions/attack.js";
+
+import type { Parameters } from "./parameters.js";
+import type { Meteorite } from "./unit.js";
+import * as projectile from "./projectile.js";
+import { sampler } from "./talent.js";
+
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
+import { update, type Unit } from "../../../../../core/unit/index.js";
+import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
+import * as actions from "../../../../../core/unit/capability/action/index.js";
+import { NORMAL_SPLASH_RADIUS } from "../targeting.js";
+import { targets, type createNormal } from "./attack.js";
+
+type Target = Unit & vitality.Vitality;
+
+function reduction(defense: number): EffectDefinition<object, Target> {
+    return {
+        id: "meteorite/high-explosive-shell",
+        group: {
+            id: "meteorite/high-explosive-shell",
+            type: "DEFAULT",
+            priority: -1,
+        },
+        initialize: () => ({}),
+        onEnable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                vitality.setContribution("defense", {
+                    id: `effect/${self.id}/defense`,
+                    group: null,
+                    value: [modifier({ addition: defense })],
+                }),
+            ),
+        onDisable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                vitality.removeContribution("defense", `effect/${self.id}/defense`),
+            ),
+    };
+}
+
+function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { type: "S2" }>) {
+    const sampleTalent = sampler(parameters.talent);
+    const launch = projectile.launcher("projectile_meteo_s2", {
+        scale: s.scale,
+        radius: NORMAL_SPLASH_RADIUS,
+        penetration: parameters.penetration,
+        needsMain: true,
+        beforeImpact: (battle, source, receiver) =>
+            install(battle, receiver, reduction(s.defense), {
+                source: source.get(battle) === undefined ? null : source,
+                scopes: [],
+                enabled: true,
+                resistable: false,
+                expiration: { type: "DEADLINE", tick: battle.tick + s.debuffTicks },
+            }).state,
+    });
+
+    return createWithState<object, { readonly activation: skills.ActivationRef | null }, Meteorite>(
+        {
+            id: "cast-high-explosive",
+            tags: [],
+            applyWay: "RANGED",
+            period: { type: "FIXED", ticks: 0 },
+            timing: {
+                type: "ATTACK_SPEED",
+                beginTicks: 0,
+                durationTicks: 31,
+                triggers: [{ type: "RELEASE", offsetTicks: 12 }],
+                minScale: 0.1,
+                maxScale: 1,
+            },
+            initialize: (state) => ({ state, value: {} }),
+            prepare: (state, host) => {
+                const active = host.get(state)!.skill.activation;
+
+                return { state, value: { activation: active === null ? null : ref(active) } };
+            },
+            select: (state, host) => ({
+                state,
+                value: targets(state, host.get(state)!, true),
+            }),
+            onStart: faceTarget,
+            output(battle, host, self) {
+                const sampled = sampleTalent(battle);
+
+                return launch(sampled.state, host, self.state.targets[0], sampled.value);
+            },
+            onEnd(battle, _host, self, _action, end) {
+                const active = self.state.data.activation;
+                if (active === null) {
+                    return battle;
+                }
+
+                return end.type === "FINISHED"
+                    ? skills.finish(battle, active)
+                    : skills.cancel(battle, active, end.reason);
+            },
+        },
+    );
+}
+
+function common(s: Parameters["skill"]) {
+    const base = {
+        id: s.id,
+        sp: s.sp,
+        initialize: (state: BattleState) => ({ state, value: {} }),
+    };
+    const activation = {
+        trigger: "MANUAL" as const,
+        requirement: s.cost,
+        cost: s.cost,
+        ignoreRestrictions: [],
+        initialize: () => ({ state: {}, duration: { type: "INFINITE" as const } }),
+    };
+
+    return { ...base, activation };
+}
+
+function createSkill(
+    s: Extract<Parameters["skill"], { type: "S2" }>,
+    normal: ReturnType<typeof createNormal>,
+    cast: ReturnType<typeof createCast>,
+) {
+    const base = common(s);
+
+    return {
+        ...base,
+        activation: {
+            ...base.activation,
+
+            accepts: (battle, host) => targets(battle, host.get(battle)!, true).length > 0,
+            onStart(battle, host, active) {
+                battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
+                const source = host.get(battle);
+                if (
+                    source?.lifecycle !== "ACTIVE" ||
+                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    return battle;
+                }
+
+                const started = actions.start(battle, ref(source.action.actions.get(cast)!));
+
+                return started.value === null
+                    ? skills.cancel(started.state, ref(active), "INTERRUPTED")
+                    : started.state;
+            },
+            onEnd(battle, host) {
+                const unit = host.get(battle)!;
+                const execution = unit.action.actions.get(cast)!.execution;
+                if (execution?.lifecycle === "ACTIVE") {
+                    battle = actions.cancel(battle, ref(execution), "INTERRUPTED");
+                }
+
+                const current = host.get(battle);
+
+                return current?.lifecycle === "ACTIVE"
+                    ? actions.clearCooldown(battle, ref(current.action.actions.get(normal)!))
+                    : battle;
+            },
+        },
+    } satisfies skills.Definition<object, object, Meteorite>;
+}
+
+export function createS2(
+    parameters: Parameters,
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    normal: ReturnType<typeof createNormal>,
+) {
+    const cast = createCast(parameters, skill);
+
+    return { action: cast, skill: createSkill(skill, normal, cast) };
+}

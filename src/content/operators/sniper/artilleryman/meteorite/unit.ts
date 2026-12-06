@@ -4,8 +4,9 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import * as action from "./action.js";
-import * as skill from "./skill.js";
+import { createNormal } from "./attack.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
 export type Meteorite = Operator & ActionCapability<Meteorite> & SkillCapability<Meteorite>;
@@ -17,7 +18,7 @@ function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" 
         parameters.attributes.baseAttackTime,
     );
     if (s.type === "S1") {
-        const selected = action.createEnhanced(parameters, s);
+        const selected = createS1(parameters, s);
 
         return {
             action: { ...period, definitions: [selected.action] },
@@ -25,19 +26,19 @@ function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" 
         };
     }
 
-    const normal = action.createNormal(parameters);
-    const cast = action.createCast(parameters, s);
+    const normal = createNormal(parameters);
+    const cast = createS2(parameters, s, normal);
 
     return {
         action: {
             ...period,
-            definitions: [normal, cast],
+            definitions: [normal, cast.action],
             select: (state, self) => ({
                 state,
                 value: self.skill.activation === null ? [normal.id] : [],
             }),
         },
-        skill: { definition: skill.highExplosive(s, normal, cast) },
+        skill: { definition: cast.skill },
     };
 }
 
