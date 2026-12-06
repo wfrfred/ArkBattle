@@ -26,7 +26,11 @@ import {
 import * as conditions from "../terrain/condition.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { Direction } from "../../core/geometry/direction.js";
-import { parseBlackboard, type BlackboardEntry } from "../../data/blackboard.js";
+import {
+    parseBlackboard,
+    value as blackboardValue,
+    type BlackboardEntry,
+} from "../../data/blackboard.js";
 import { secondsToTicks } from "../../core/tick.js";
 import { parseMapMatrix, parseTilePosition } from "../../data/level.js";
 import { boolean, denseArray, record, string, type JsonObject } from "../../data/json.js";
@@ -248,14 +252,10 @@ function parseTile(
     switch (tileKey) {
         case "tile_infection": {
             function parameter(key: string): number {
-                const entry = blackboard.find((item) => item.key === key);
-                if (entry?.valueStr !== null) {
-                    throw new TypeError(`infection requires numeric blackboard ${key}`);
-                }
-
+                const result = blackboardValue(blackboard, key);
                 consumed.add(key);
 
-                return entry.value;
+                return result;
             }
 
             return finish(

@@ -4,7 +4,7 @@ import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
-import { value } from "../../../common/parameters/blackboard.js";
+import { value } from "../../../../../data/blackboard.js";
 
 export const operatorId = "char_325_bison";
 

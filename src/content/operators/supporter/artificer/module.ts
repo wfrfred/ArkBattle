@@ -2,8 +2,7 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
-import { parseBlackboard } from "../../../../data/blackboard.js";
-import { value } from "../../common/parameters/blackboard.js";
+import { parseBlackboard, value } from "../../../../data/blackboard.js";
 import type { ModuleStage } from "../../common/parameters/module.js";
 
 interface DeviceSupply {

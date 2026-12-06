@@ -7,11 +7,13 @@ export interface BlackboardEntry {
     readonly valueStr: string | null;
 }
 
+export type Blackboard = readonly BlackboardEntry[];
+
 export function parseBlackboard(
     value: unknown,
     name: string,
     options: { readonly allowEmptyKeys: boolean; readonly allowMissingValueStr: boolean },
-): readonly BlackboardEntry[] {
+): Blackboard {
     const sourceEntries = denseArray(value, name);
     const keys = new Set<string>();
     const entries: BlackboardEntry[] = [];
@@ -50,4 +52,13 @@ export function parseBlackboard(
     }
 
     return entries;
+}
+
+export function value(blackboard: Blackboard, key: string): number {
+    const entry = blackboard.find((item) => item.key === key);
+    if (entry?.valueStr !== null) {
+        throw new TypeError(`expected numeric blackboard value for ${key}`);
+    }
+
+    return entry.value;
 }

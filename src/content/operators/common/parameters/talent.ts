@@ -1,8 +1,7 @@
 import { assertNonnegativeSafeInteger } from "../../../../core/common/assert.js";
-import { parseBlackboard } from "../../../../data/blackboard.js";
+import { parseBlackboard, type Blackboard } from "../../../../data/blackboard.js";
 import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
 import { unlock, unlocked, type Configuration, type Unlock } from "./configuration.js";
-import type { Blackboard } from "./blackboard.js";
 import type { ModuleStage } from "./module.js";
 
 export interface Talent {

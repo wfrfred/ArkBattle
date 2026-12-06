@@ -14,7 +14,7 @@ import {
 import { selectTalents } from "../../../common/parameters/talent.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
-import { value } from "../../../common/parameters/blackboard.js";
+import { value } from "../../../../../data/blackboard.js";
 import { deviceSupply } from "../module.js";
 
 export const operatorId = "char_484_robrta";
