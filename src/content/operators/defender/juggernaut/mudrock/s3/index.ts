@@ -1,111 +1,88 @@
-import type { State as BattleState } from "../../../../../core/battle/state.js";
+import type { State as BattleState } from "../../../../../../core/battle/state.js";
 import {
-    clearCooldown,
-    cancel as cancelAction,
-    ref as actionRef,
-    type ActionCapability,
-} from "../../../../../core/unit/capability/action/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
-import { duration, install, remove, type Effect } from "../../../../../core/effect/index.js";
-import { stun } from "../../../../../core/effects/abnormal/index.js";
-import { create as modifier } from "../../../../../core/common/modifier.js";
+    groundDefaultRangeCandidates,
+    selectNormalMeleeTargets,
+} from "../../../../common/targeting.js";
+import * as output from "../../../../../common/output.js";
+import {
+    create as createAttack,
+    faceTarget,
+    resetAttack,
+    type Attack,
+} from "../../../../../common/actions/attack.js";
+import { ref as executionRef } from "../../../../../../core/unit/capability/action/index.js";
+import { compose, ref, update } from "../../../../../../core/unit/index.js";
+
 import {
     setActivationState,
     type Definition as SkillDefinition,
-} from "../../../../../core/unit/capability/skill/index.js";
-import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { compose, ref, update } from "../../../../../core/unit/index.js";
-import { sort } from "../../../../../core/common/collection/order.js";
-import { resetAttack } from "../../../../common/actions/attack.js";
-import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
-import {
-    type AttackHost,
-    type createNormal,
-    type createS2 as createS2Action,
-    type createS3 as createS3Action,
-} from "./action.js";
-import type { Parameters } from "./parameters.js";
-import type { Mudrock } from "./unit.js";
+} from "../../../../../../core/unit/capability/skill/index.js";
+
+import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
+import { sort } from "../../../../../../core/common/collection/order.js";
+
+import { ATTACK_BEHAVIOR, stun } from "../../../../../../core/effects/abnormal/index.js";
+import { duration, install, remove, type Effect } from "../../../../../../core/effect/index.js";
+import type { Parameters } from "../parameters.js";
+
+import type { Ref } from "../../../../../../core/common/ref.js";
+import { create as modifier } from "../../../../../../core/common/modifier.js";
+import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
+import * as offense from "../../../../../../core/unit/capability/offense/index.js";
+import * as actions from "../../../../../../core/unit/capability/action/index.js";
+import { type AttackHost, type createNormal } from "../attack.js";
+import type { Mudrock } from "../unit.js";
 import { createShelter } from "./shelter.js";
 
-export function createS1({
-    id,
-    sp,
-    cost,
-    durationTicks,
-    defense,
-}: Extract<Parameters["skill"], { type: "S1" }>) {
-    const bonus = vitality.setContribution("defense", {
-        id,
-        group: null,
-        value: [modifier({ multiplier: defense })],
+function createAttackS3(): Attack<object, object, AttackHost> {
+    return createAttack<AttackHost>({
+        id: "mudrock/s3",
+        tags: [ATTACK_BEHAVIOR],
+        period: { type: "ATTACK_SPEED" },
+        timing: {
+            type: "ATTACK_SPEED",
+            beginTicks: 0,
+            durationTicks: 34,
+            triggers: [{ type: "RELEASE", offsetTicks: 17 }],
+            minScale: 0.1,
+            maxScale: null,
+        },
+        onStart: faceTarget,
+        applyWay: "MELEE",
+        select(battle, source) {
+            const self = source.get(battle);
+            if (self === undefined) {
+                return { state: battle, value: [] };
+            }
+
+            return {
+                state: battle,
+                value: selectNormalMeleeTargets(
+                    battle,
+                    self,
+                    self.range.tiles,
+                    Math.max(1, blocker.resolveCapacity(self.definition.blocker, self.blocker)),
+                    (left, right) => left.ref.id - right.ref.id,
+                ),
+            };
+        },
+        output(battle, host, self) {
+            const execution = executionRef(self);
+
+            for (const target of self.state.targets) {
+                if (
+                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
+                    host.get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    break;
+                }
+
+                battle = output.normalAttack(battle, host, target, "MELEE", "PHYSICAL").state;
+            }
+
+            return battle;
+        },
     });
-    const clear = vitality.removeContribution("defense", id);
-
-    return {
-        id,
-        sp,
-        initialize: (battle) => ({ state: battle, value: {} }),
-        activation: {
-            trigger: "MANUAL",
-            ignoreRestrictions: [],
-            requirement: cost,
-            cost,
-            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
-            onStart: (battle, host) => update(battle, host, bonus),
-            onEnd: (battle, host) => update(battle, host, clear),
-        },
-    } satisfies SkillDefinition<object, object, Mudrock>;
-}
-
-export function createS2(
-    { id, range, sp, cost }: Extract<Parameters["skill"], { type: "S2" }>,
-    normalAttack: ReturnType<typeof createNormal>,
-    action: ReturnType<typeof createS2Action>,
-) {
-    return {
-        id,
-        sp,
-        initialize: (battle) => ({ state: battle, value: {} }),
-        activation: {
-            trigger: "AUTO",
-            ignoreRestrictions: [],
-            requirement: cost,
-            cost,
-            initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
-            accepts(battle, host) {
-                const unit = host.get(battle);
-
-                return (
-                    unit !== undefined &&
-                    groundDefaultRangeCandidates(battle, unit, range).some(() => true)
-                );
-            },
-            onStart(state, host) {
-                const unit = host.get(state);
-                if (unit === undefined) {
-                    return state;
-                }
-
-                const execution = unit.action.actions.get(normalAttack)?.execution;
-                if (execution !== undefined && execution !== null) {
-                    state = cancelAction(state, actionRef(execution), "INTERRUPTED");
-                }
-
-                const current = host.get(state);
-                if (current?.lifecycle !== "ACTIVE") {
-                    return state;
-                }
-
-                state = clearCooldown(state, actionRef(current.action.actions.get(normalAttack)!));
-                state = clearCooldown(state, actionRef(current.action.actions.get(action)!));
-
-                return state;
-            },
-        },
-    } satisfies SkillDefinition<object, object, ActionCapability & AttackHost>;
 }
 
 type S3State =
@@ -115,8 +92,8 @@ type S3State =
 export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
     normal: ReturnType<typeof createNormal>,
-    special: ReturnType<typeof createS3Action>,
 ) {
+    const special = createAttackS3();
     const {
         id,
         range,
@@ -251,6 +228,7 @@ export function createS3(
     };
 
     return {
+        action: special,
         definition,
         select: (battle: BattleState, self: Mudrock) => {
             const active = self.skill.activation;

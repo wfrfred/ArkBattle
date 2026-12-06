@@ -48,7 +48,7 @@ import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import {
     SHIELD as MUDROCK_SHIELD,
     type ShieldState,
-} from "arkbattle/content/operators/defender/juggernaut/mudrock/effect.js";
+} from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import {
     deepsea,

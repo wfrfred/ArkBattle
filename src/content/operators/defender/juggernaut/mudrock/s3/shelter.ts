@@ -1,7 +1,7 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { diff } from "../../../../../core/common/collection/diff.js";
-import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { State as BattleState } from "../../../../../../core/battle/index.js";
+import { diff } from "../../../../../../core/common/collection/diff.js";
+import { create as modifier } from "../../../../../../core/common/modifier.js";
+import type { Ref } from "../../../../../../core/common/ref.js";
 import {
     composeEffect,
     install,
@@ -10,17 +10,21 @@ import {
     setState,
     type Definition,
     type Effect,
-} from "../../../../../core/effect/index.js";
-import { frozenAnti, silenceAnti, stunAnti } from "../../../../../core/effects/abnormal/index.js";
-import { invincible } from "../../../../../core/effects/protection.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
-import * as action from "../../../../../core/unit/capability/action/index.js";
-import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
-import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
-import { compose, update, type Unit } from "../../../../../core/unit/index.js";
-import { rangeDamageCandidates } from "../../../../common/targeting.js";
-import type { Parameters } from "./parameters.js";
-import type { Mudrock } from "./unit.js";
+} from "../../../../../../core/effect/index.js";
+import {
+    frozenAnti,
+    silenceAnti,
+    stunAnti,
+} from "../../../../../../core/effects/abnormal/index.js";
+import { invincible } from "../../../../../../core/effects/protection.js";
+import { fromTiles } from "../../../../../../core/geometry/range.js";
+import * as action from "../../../../../../core/unit/capability/action/index.js";
+import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
+import * as locomotion from "../../../../../../core/unit/capability/locomotion/index.js";
+import { compose, update, type Unit } from "../../../../../../core/unit/index.js";
+import { rangeDamageCandidates } from "../../../../../common/targeting.js";
+import type { Parameters } from "../parameters.js";
+import type { Mudrock } from "../unit.js";
 
 type Target = Unit & locomotion.Locomotion;
 

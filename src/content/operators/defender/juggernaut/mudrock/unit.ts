@@ -4,8 +4,10 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as trait from "../trait.js";
-import { createNormal, createS2 as createS2Action, createS3 as createS3Action } from "./action.js";
-import * as skill from "./skill.js";
+import { createNormal } from "./attack.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
+import { createS3 } from "./s3/index.js";
 import * as talent from "./talent.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
@@ -32,38 +34,37 @@ export function create(parameters: Parameters): Definition {
         return {
             ...base,
             action: { ...actionBase, definitions: [normal] },
-            skill: { definition: skill.createS1(parameters.skill) },
+            skill: { definition: createS1(parameters.skill) },
         } satisfies Definition;
     }
 
     if (parameters.skill.type === "S3") {
-        const special = createS3Action();
-        const program = skill.createS3(parameters.skill, normal, special);
+        const program = createS3(parameters.skill, normal);
 
         return {
             ...base,
             action: {
                 ...actionBase,
-                definitions: [normal, special],
+                definitions: [normal, program.action],
                 select: program.select,
             },
             skill: { definition: program.definition },
         } satisfies Definition;
     }
 
-    const special = createS2Action(parameters.skill);
+    const special = createS2(parameters.skill, normal);
 
     return {
         ...base,
         action: {
             ...actionBase,
-            definitions: [normal, special],
+            definitions: [normal, special.action],
             select: (battle, self) => ({
                 state: battle,
-                value: [self.skill.activation === null ? normal.id : special.id],
+                value: [self.skill.activation === null ? normal.id : special.action.id],
             }),
         },
-        skill: { definition: skill.createS2(parameters.skill, normal, special) },
+        skill: { definition: special.skill },
     } satisfies Definition;
 }
 

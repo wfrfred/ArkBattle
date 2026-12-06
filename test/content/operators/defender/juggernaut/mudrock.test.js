@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
-import { isMudrockShield } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/effect.js";
+import { isMudrockShield } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/talent.js";
 import { initialize, getUnit } from "../../../../helpers/unit.js";
 import { fixtureBattlefieldState } from "../../../../helpers/battlefield.js";
 import { loadTables } from "../../../../../dist/data/load.js";
