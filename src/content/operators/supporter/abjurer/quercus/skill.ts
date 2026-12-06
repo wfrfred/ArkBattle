@@ -5,34 +5,20 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update, type Change } from "../../../../../core/unit/index.js";
+import { createRestore } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Quercus } from "./unit.js";
 
-export function create(
+function mode(
     s: Parameters["skill"],
     normal: { readonly id: string },
     restore: { readonly id: string },
+    duration:
+        { readonly type: "INFINITE" } | { readonly type: "TIME"; readonly durationTicks: number },
+    contribution: Change<Quercus>,
+    removal: Change<Quercus>,
+    stoppable: boolean,
 ) {
-    const duration =
-        s.type === "S1"
-            ? { type: "INFINITE" as const }
-            : { type: "TIME" as const, durationTicks: s.durationTicks };
-    const contribution: Change<Quercus> =
-        s.type === "S1"
-            ? offense.setAttackContribution({
-                  id: s.id,
-                  group: null,
-                  value: [modifier({ multiplier: s.attack })],
-              })
-            : actions.setSpeedContribution({
-                  id: s.id,
-                  group: null,
-                  value: [modifier({ addition: s.speed })],
-              });
-    const removal: Change<Quercus> =
-        s.type === "S1"
-            ? offense.removeAttackContribution(s.id)
-            : actions.removeSpeedContribution(s.id);
     const clear = (battle: BattleState, host: Ref<Quercus>, definition: { readonly id: string }) =>
         actions.clearCooldown(battle, ref(host.get(battle)!.action.actions.get(definition.id)!));
 
@@ -49,7 +35,7 @@ export function create(
                 state: {},
                 duration: duration,
             }),
-            ...(s.type === "S1"
+            ...(stoppable
                 ? {
                       operations: {
                           STOP: (battle, _host, active) => skills.finish(battle, ref(active)),
@@ -82,4 +68,62 @@ export function create(
             },
         },
     } satisfies skills.Definition<object, object, Quercus>;
+}
+
+export function createS1(
+    s: Extract<Parameters["skill"], { type: "S1" }>,
+    healScale: number,
+    normal: { readonly id: string },
+) {
+    const action = createRestore(healScale, 13);
+    const definition = mode(
+        s,
+        normal,
+        action,
+        { type: "INFINITE" },
+        offense.setAttackContribution({
+            id: s.id,
+            group: null,
+            value: [modifier({ multiplier: s.attack })],
+        }),
+        offense.removeAttackContribution(s.id),
+        true,
+    );
+
+    return { action, skill: definition };
+}
+
+export function createS2(
+    s: Extract<Parameters["skill"], { type: "S2" }>,
+    healScale: number,
+    normal: { readonly id: string },
+) {
+    const action = createRestore(
+        healScale,
+        25,
+        s.spGain === 0
+            ? undefined
+            : (battle, target) => {
+                  const recipient = target.get(battle);
+
+                  return recipient !== undefined && skills.hasSkill(recipient)
+                      ? skills.recover(battle, ref(recipient), "EXTERNAL", s.spGain).state
+                      : battle;
+              },
+    );
+    const definition = mode(
+        s,
+        normal,
+        action,
+        { type: "TIME", durationTicks: s.durationTicks },
+        actions.setSpeedContribution({
+            id: s.id,
+            group: null,
+            value: [modifier({ addition: s.speed })],
+        }),
+        actions.removeSpeedContribution(s.id),
+        false,
+    );
+
+    return { action, skill: definition };
 }

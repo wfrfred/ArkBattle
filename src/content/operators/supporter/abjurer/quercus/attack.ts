@@ -1,0 +1,23 @@
+import * as abjurer from "../action.js";
+
+const timing = {
+    type: "ATTACK_SPEED",
+    beginTicks: 0,
+    durationTicks: 50,
+    triggers: [{ type: "RELEASE", offsetTicks: 27 }],
+    minScale: 0.1,
+    maxScale: 1,
+} as const;
+
+export function createNormal() {
+    return abjurer.normal("projectile_quercu", 10, timing);
+}
+export function createRestore(healScale: number, releaseTicks: number, onHealed?: abjurer.Healed) {
+    return abjurer.restore(
+        "projectile_quercu_heal",
+        5,
+        { ...timing, triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }] },
+        healScale,
+        onHealed,
+    );
+}

@@ -4,8 +4,8 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { select } from "../action.js";
-import * as action from "./action.js";
-import * as skill from "./skill.js";
+import { createNormal } from "./attack.js";
+import { createS1, createS2 } from "./skill.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { hooks } from "./talent.js";
 
@@ -13,11 +13,11 @@ export type Quercus = Operator & ActionCapability<Quercus> & SkillCapability<Que
 
 export function create(parameters: Parameters): Quercus["definition"] {
     const s = parameters.skill;
-    const normal = action.normal();
+    const normal = createNormal();
     const restore =
         s.type === "S1"
-            ? action.restore(parameters.healScale, 13, 0)
-            : action.restore(parameters.healScale, 25, s.spGain);
+            ? createS1(s, parameters.healScale, normal)
+            : createS2(s, parameters.healScale, normal);
 
     return {
         ...baseUnit(operatorId, { profession: "SUPPORTER", subProfession: "ABJURER" }, parameters),
@@ -26,10 +26,10 @@ export function create(parameters: Parameters): Quercus["definition"] {
                 parameters.attributes.attackSpeed,
                 parameters.attributes.baseAttackTime,
             ),
-            definitions: [normal, restore],
-            select: select(normal, restore),
+            definitions: [normal, restore.action],
+            select: select(normal, restore.action),
         },
-        skill: { definition: skill.create(s, normal, restore) },
+        skill: { definition: restore.skill },
         hooks: hooks(parameters),
     };
 }
