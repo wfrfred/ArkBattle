@@ -1,9 +1,18 @@
-import type { State as BattleState } from "../../../../core/battle/index.js";
+import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
-import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { hasVitality, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
+import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
+import {
+    faceTarget,
+    type Prepared,
+    type PreparedDefinition,
+} from "../../../common/actions/attack.js";
+import type { Timing } from "../../../common/actions/timing.js";
+import { createBolt } from "../../../common/projectiles/bolt.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
 import { normalDamage, projectileAttack } from "../../../common/output.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
@@ -83,4 +92,110 @@ export function impact(
         power: resolveAttack(battle, source),
         multiplier: hit.scale,
     }).state;
+}
+
+export interface Swing {
+    readonly way: Hit["way"];
+    readonly scale: number;
+}
+
+export interface Profile {
+    readonly count: number;
+    readonly meleeTiming: Timing;
+    readonly rangedTiming: Timing;
+    readonly rangedScale: number;
+}
+
+export function prepare(battle: BattleState, unit: Operator, profile: Profile): Prepared<Swing> {
+    const targets = selectTargets(battle, unit, profile.count);
+    const blocked = unit.blocker.relations.some((relation) => relation.blocked === targets[0]);
+
+    return {
+        targets,
+        timing: blocked ? profile.meleeTiming : profile.rangedTiming,
+        data: { way: blocked ? "MELEE" : "RANGED", scale: blocked ? 1 : profile.rangedScale },
+    };
+}
+
+type HitTarget<H extends Operator, S extends Hit> = (
+    battle: BattleState,
+    host: Ref<Unit & ActionCapability & H>,
+    target: Ref<Unit & Vitality>,
+    hit: S,
+) => BattleState;
+
+export function definition<H extends Operator, E extends Swing, S extends Hit>(input: {
+    readonly id: string;
+    readonly type: Hit["type"];
+    readonly prepare: (
+        battle: BattleState,
+        host: Ref<Unit & ActionCapability & H>,
+    ) => Result<Prepared<E> | null>;
+    readonly sample: (battle: BattleState, swing: E, hit: Hit) => Result<S>;
+    readonly impact: HitTarget<H, S>;
+    readonly launch: HitTarget<H, S>;
+}): PreparedDefinition<object, E, H> {
+    return {
+        id: input.id,
+        tags: [ATTACK_BEHAVIOR],
+        period: { type: "ATTACK_SPEED" },
+        applyWay: "ALL",
+        initialize: (battle) => ({ state: battle, value: {} }),
+        prepare: input.prepare,
+        onStart: faceTarget,
+        output(battle, host, execution) {
+            const swing = execution.state.data;
+
+            for (const target of execution.state.targets) {
+                const source = host.get(battle);
+                const receiver = target.get(battle);
+                if (
+                    source?.lifecycle !== "ACTIVE" ||
+                    ref(execution).get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    break;
+                }
+                if (receiver?.lifecycle !== "ACTIVE" || !hasVitality(receiver)) {
+                    continue;
+                }
+
+                const sampled = input.sample(battle, swing, {
+                    way: swing.way,
+                    scale: swing.scale,
+                    type: input.type,
+                    power: resolveAttack(battle, source),
+                });
+                battle =
+                    swing.way === "MELEE"
+                        ? input.impact(sampled.state, host, ref(receiver), sampled.value)
+                        : input.launch(sampled.state, host, ref(receiver), sampled.value);
+            }
+
+            return battle;
+        },
+    };
+}
+
+export interface AttackProfile extends Profile {
+    readonly id: string;
+    readonly type: Hit["type"];
+    readonly projectileId: string;
+    readonly projectileSpeed: number;
+}
+
+export function normalDefinition<H extends Operator>(
+    profile: AttackProfile,
+    hitTarget: HitTarget<H, Hit>,
+) {
+    return definition<H, Swing, Hit>({
+        id: profile.id,
+        type: profile.type,
+        prepare: (battle, host) => ({
+            state: battle,
+            value: prepare(battle, host.get(battle)!, profile),
+        }),
+        sample: (battle, _swing, hit) => ({ state: battle, value: hit }),
+        impact: hitTarget,
+        launch: createBolt(profile.projectileId, profile.projectileSpeed, hitTarget),
+    });
 }

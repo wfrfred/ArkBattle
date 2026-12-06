@@ -3,24 +3,48 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createAttack } from "./action.js";
+import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { createHooks } from "./talent.js";
 
 export type Leto = Operator & ActionCapability<Leto> & SkillCapability<Leto>;
 
-export function create(parameters: Parameters): Leto["definition"] {
-    const { attributes } = parameters;
-    const attack = createAttack(parameters);
+function combat(parameters: Parameters): Pick<Leto["definition"], "action" | "skill"> {
+    const { attributes, skill, talentSpeed } = parameters;
+    const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+    const normal = createNormal(parameters.rangedScale);
 
+    switch (skill.type) {
+        case "S1":
+            return {
+                action: { ...period, definitions: [normal] },
+                skill: { definition: createS1(skill, talentSpeed) },
+            };
+
+        case "S2": {
+            const selected = createS2(skill, talentSpeed, normal);
+
+            return {
+                action: {
+                    ...period,
+                    definitions: [normal, selected.attack],
+                    select: (battle, self) => ({
+                        state: battle,
+                        value: [self.skill.activation === null ? normal.id : selected.attack.id],
+                    }),
+                },
+                skill: { definition: selected.skill },
+            };
+        }
+    }
+}
+
+export function create(parameters: Parameters): Leto["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
-        action: {
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [attack],
-        },
-        skill: { definition: createSkill(parameters, attack) },
+        ...combat(parameters),
         hooks: createHooks(parameters),
     };
 }

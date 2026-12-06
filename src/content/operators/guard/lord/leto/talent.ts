@@ -16,6 +16,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
+import type { Leto } from "./unit.js";
 import { alliedGroup, groupAura } from "../../common/group-aura.js";
 
 const talentId = "leto/student-speed";
@@ -69,6 +70,25 @@ export function studentAura(speed: number) {
         (target): target is units.Unit & actions.ActionCapability =>
             student(target) && actions.hasAction(target),
     );
+}
+
+export function attachStudentAura(
+    speed: number,
+): NonNullable<skills.ActivationDefinition<object, object, Leto>["onStart"]> {
+    if (speed === 0) {
+        return (battle) => battle;
+    }
+
+    const aura = studentAura(speed);
+
+    return (battle, host, activation) =>
+        install(battle, host, aura, {
+            source: host,
+            scopes: [ref(activation)],
+            resistable: false,
+            expiration: { type: "INFINITE" },
+            enabled: true,
+        }).state;
 }
 
 const moduleId = "leto/module-speed";

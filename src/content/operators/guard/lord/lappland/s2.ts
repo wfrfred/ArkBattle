@@ -18,20 +18,18 @@ export function createS2(
         {
             id: "lappland/wolf-soul",
             count: 2,
-            damageType: "ARTS",
-            ranged: {
-                timing: {
-                    type: "ATTACK_SPEED",
-                    beginTicks: 0,
-                    durationTicks: 40,
-                    triggers: [{ type: "RELEASE", offsetTicks: 17 }],
-                    minScale: 0.1,
-                    maxScale: 1,
-                },
-                scale: 1,
-                projectileId: "projectile_whitew_s2",
-                speed: 6,
+            type: "ARTS",
+            rangedTiming: {
+                type: "ATTACK_SPEED",
+                beginTicks: 0,
+                durationTicks: 40,
+                triggers: [{ type: "RELEASE", offsetTicks: 17 }],
+                minScale: 0.1,
+                maxScale: 1,
             },
+            rangedScale: 1,
+            projectileId: "projectile_whitew_s2",
+            projectileSpeed: 6,
         },
         talent,
     );

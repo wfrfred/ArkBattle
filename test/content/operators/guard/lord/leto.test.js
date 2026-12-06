@@ -153,11 +153,18 @@ test("Leto S2 switches the running normal ranged swing and can use melee Combat 
     const host = setup({ skillIndex: 1 });
     const air = enemy(host.state, [4, 1], "AIR");
     let state = step(air.state, []);
+    const normal = host.ref.get(state).action.actions.get("normal-attack").execution;
+    assert.equal(normal.state.data.way, "RANGED");
     // Start a normal ranged swing, then add and block an enemy before S2.
     const ground = enemy(state, [2.5, 1], "GROUND", true);
     state = block(ground.state);
     assert.ok(host.ref.get(state).blocker.relations.some(r => r.blocked === ground.ref));
     state = activate(state, host.ref);
+    assert.equal(normal.ref.get(state), undefined);
+    state = step(state, []);
+    const enhanced = host.ref.get(state).action.actions.get("leto/s2").execution;
+    assert.equal(enhanced.state.data.way, "MELEE");
+    assert.equal(enhanced.state.timing.definition.triggers[0].offsetTicks, 14);
     for (let i=0; i<30 && air.ref.get(state).vitality.health.hp===10000; i++) state=step(state, []);
     const expected = host.parameters.attributes.attack * 2.15;
     assert.ok(Math.abs(air.ref.get(state).vitality.health.hp - (10000-expected)) < 1e-7);
