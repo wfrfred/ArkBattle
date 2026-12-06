@@ -91,7 +91,12 @@ function createFocus(
                     state = actions.cancel(state, ref(current), "INTERRUPTED");
                 }
 
-                return update(state, host, clear);
+                state = update(state, host, clear);
+                const unit = host.get(state);
+
+                return unit?.lifecycle === "ACTIVE"
+                    ? actions.clearCooldown(state, ref(unit.action.actions.get(normal)!))
+                    : state;
             },
         },
     };

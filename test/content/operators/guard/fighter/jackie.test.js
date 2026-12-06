@@ -9,7 +9,7 @@ import { isContentEvent } from "../../../../../dist/core/battle/index.js";
 import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { cancel, resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { cancel, resolveAttackPeriod, resolveSpeed, start } from "../../../../../dist/core/unit/capability/action/index.js";
 import { add, remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { applyDamage, beforeReceive, calculateDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
@@ -187,4 +187,20 @@ test("S2 adds its own dodge draw on zero work values and removes it with the act
     assert.equal(received.state.execution.rngState, second.state);
     assert.equal(resolveSpeed(host.get(received.state)), 100);
     assert.equal(host.get(received.state).action.actions.get("strike-back").execution, null);
+});
+
+test("Jackie S2 restores an immediately available ordinary attack when cancelled early", () => {
+    const {state: initial, host} = setup(1, 21);
+    const slot = host.get(initial).action.actions.get("normal-attack").ref;
+    const ordinary = start(initial, slot);
+    assert.ok(ordinary.value);
+    assert.ok(slot.get(ordinary.state).cooldown.readyAtTick > ordinary.state.tick);
+    const charged = skills.modify(ordinary.state, host, 30, false).state;
+    const activation = skills.activate(charged, skills.ref(host.get(charged).skill), null);
+    assert.ok(activation.value);
+    assert.equal(slot.get(activation.state).execution, null);
+    assert.ok(slot.get(activation.state).cooldown.readyAtTick > activation.state.tick);
+    const ended = skills.cancel(activation.state, activation.value);
+    assert.equal(slot.get(ended).cooldown.readyAtTick, ended.tick);
+    assert.ok(start(ended, slot).value);
 });
