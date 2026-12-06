@@ -1,37 +1,18 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { forHost } from "../../../../../core/effect/index.js";
-import { ATTACK_BEHAVIOR, bind } from "../../../../../core/effects/abnormal/index.js";
+import { ref } from "../../../../../core/common/ref.js";
+import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import type * as timing from "../../../../common/actions/timing.js";
 import { hatred } from "../../../../common/targeting.js";
-import { attackBolt, candidates } from "../../attack.js";
+import { attackBolt, candidates, type Control } from "../../attack.js";
 import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-export function bound(battle: BattleState, target: Ref<Unit>) {
-    return forHost(battle, target).some(
-        (effect) => effect.lifecycle === "ACTIVE" && effect.definition === bind,
-    );
-}
-
-function attackTiming(active: boolean, charging: boolean): timing.SingleTiming {
-    return active
-        ? { type: "FIXED", windupTicks: 12, recoveryTicks: 0 }
-        : {
-              type: "ATTACK_SPEED",
-              beginTicks: 0,
-              durationTicks: 55,
-              triggers: [{ type: "RELEASE", offsetTicks: charging ? 35 : 25 }],
-              minScale: 0.1,
-              maxScale: 1,
-          };
-}
+import { bound, control } from "./talent.js";
 
 function createTargets(talent: Parameters["talent"]) {
     return talent === null
@@ -42,46 +23,45 @@ function createTargets(talent: Parameters["talent"]) {
               );
 }
 
-const normalBolt = attackBolt("projectile_chr_indigo", 20);
-const lighthouseBolt = attackBolt("projectile_chr_indigo_s1", 20);
-const labyrinthBolt = attackBolt("projectile_chr_indigo_s2", 20);
-const skillBolts = { S1: lighthouseBolt, S2: labyrinthBolt };
+export interface Mode {
+    readonly launch: ReturnType<typeof attackBolt>;
+    readonly multiplier: number;
+    readonly control: Control | null;
+    readonly timing: (charging: boolean) => timing.SingleTiming;
+}
 
-export function create(parameters: Parameters) {
+const normalBolt = attackBolt("projectile_chr_indigo", 20);
+
+export function createNormal(parameters: Parameters): Mode {
+    return {
+        launch: normalBolt,
+        multiplier: 1,
+        control: control(parameters.talent),
+        timing: (charging) => ({
+            type: "ATTACK_SPEED",
+            beginTicks: 0,
+            durationTicks: 55,
+            triggers: [{ type: "RELEASE", offsetTicks: charging ? 35 : 25 }],
+            minScale: 0.1,
+            maxScale: 1,
+        }),
+    };
+}
+
+export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mode) {
     const targets = createTargets(parameters.talent);
     const charge = chargeAction<Indigo>(
         "indigo/charge",
         parameters.maxEnergy,
         (battle, unit) => targets(battle, unit).some(() => true),
-        (unit) => attackTiming(unit.skill.activation !== null, true),
+        (unit) => mode(unit).timing(true),
     );
-    const talent = parameters.talent;
-    const control =
-        talent === null
-            ? null
-            : {
-                  effect: bind,
-                  resistable: false,
-                  durationTicks: talent.durationTicks,
-                  chance: talent.chance,
-              };
-    const skill = parameters.skill;
-    const normal = { launch: normalBolt, multiplier: 1, control };
-    const active = {
-        launch: skillBolts[skill.type],
-        multiplier: skill.type === "S1" ? skill.attackScale : 1,
-        control:
-            control !== null && skill.type === "S2"
-                ? { ...control, chance: control.chance * skill.chanceScale }
-                : control,
-    };
-
     const attack = createAttack<Indigo>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
-        timing: (battle, host) => attackTiming(host.get(battle)!.skill.activation !== null, false),
+        timing: (battle, host) => mode(host.get(battle)!).timing(false),
         onStart: faceTarget,
         select(battle, host) {
             const unit = host.get(battle)!;
@@ -101,8 +81,7 @@ export function create(parameters: Parameters) {
 
             const stored = unit.action.actions.get(charge)!;
             const { energy } = stored.state;
-            const { launch, multiplier, control } =
-                unit.skill.activation === null ? normal : active;
+            const { launch, multiplier, control } = mode(unit);
             battle = actions.setState(battle, ref(stored), { energy: 0 });
 
             for (let i = 0; i <= energy; i++) {

@@ -4,14 +4,15 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import * as attack from "./action.js";
+import { createS1 } from "./s1.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import * as skill from "./skill.js";
+import { createS2 } from "./s2.js";
 
 export type Indigo = Operator & ActionCapability<Indigo> & SkillCapability<Indigo>;
 
 export function create(parameters: Parameters): Indigo["definition"] {
-    const { attributes } = parameters;
+    const { attributes, skill } = parameters;
+    const program = skill.type === "S1" ? createS1(parameters, skill) : createS2(parameters, skill);
 
     return {
         ...baseUnit(
@@ -22,9 +23,9 @@ export function create(parameters: Parameters): Indigo["definition"] {
         hooks: Hooks.empty(),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            ...attack.create(parameters),
+            ...program.action,
         },
-        skill: { definition: skill.create(parameters) },
+        skill: { definition: program.skill },
     } satisfies Indigo["definition"];
 }
 

@@ -3,15 +3,17 @@ import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { compose, update, type Unit } from "../../../../../core/unit/index.js";
-import { candidates } from "../../attack.js";
+import { type Unit } from "../../../../../core/unit/index.js";
+import { attackBolt, candidates } from "../../attack.js";
 import { artsDamage } from "../../damage.js";
-import { bound } from "./action.js";
+import { bound } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
+
+import { createAttacks, createNormal, type Mode } from "./attack.js";
+import { modeChange } from "./mode.js";
 
 type Aura = ReadonlyMap<Ref<Unit & Vitality>, number>;
 
@@ -68,61 +70,28 @@ function advanceAura(
     return battle;
 }
 
-function modeChange(parameters: Parameters) {
-    const skill = parameters.skill;
+export function createS2(parameters: Parameters, skill: Labyrinth) {
+    const normal = createNormal(parameters);
+    const active: Mode = {
+        launch: attackBolt("projectile_chr_indigo_s2", 20),
+        multiplier: 1,
+        control:
+            normal.control === null
+                ? null
+                : { ...normal.control, chance: normal.control.chance * skill.chanceScale },
+        timing: () => ({ type: "FIXED", windupTicks: 12, recoveryTicks: 0 }),
+    };
+    const action = createAttacks(parameters, (unit) =>
+        unit.skill.activation === null ? normal : active,
+    );
     const add = actions.setIntervalContribution({
         id: skill.id,
         group: null,
-        value: [
-            modifier.create(
-                skill.type === "S1"
-                    ? { multiplier: skill.intervalScale - 1 }
-                    : { finalScaler: skill.intervalScale },
-            ),
-        ],
+        value: [modifier.create({ finalScaler: skill.intervalScale })],
     });
     const remove = actions.removeIntervalContribution(skill.id);
-    const enter = skill.type === "S1" ? compose(add, setTiles(skill.range)) : add;
-    const leave =
-        skill.type === "S1"
-            ? (unit: Indigo) => compose(remove, setTiles(unit.definition.range.tiles))
-            : () => remove;
-
-    function switchMode(
-        battle: BattleState,
-        host: Ref<Indigo>,
-        activation: skills.ActivationRef | null,
-    ) {
-        battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
-        const current = host.get(battle);
-        if (
-            current === undefined ||
-            (activation !== null &&
-                (current.lifecycle !== "ACTIVE" || activation.get(battle)?.lifecycle !== "ACTIVE"))
-        ) {
-            return battle;
-        }
-
-        battle = update(battle, host, activation === null ? leave(current) : enter);
-
-        const unit = host.get(battle);
-        if (unit !== undefined) {
-            for (const action of unit.action.actions.values()) {
-                battle = actions.clearCooldown(battle, ref(action));
-            }
-        }
-
-        return battle;
-    }
-
-    return switchMode;
-}
-
-export function create(parameters: Parameters): skills.Definition<object, Aura, Indigo> {
-    const { skill } = parameters;
-    const switchMode = modeChange(parameters);
-
-    return {
+    const switchMode = modeChange(add, () => remove);
+    const definition: skills.Definition<object, Aura, Indigo> = {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
@@ -136,10 +105,10 @@ export function create(parameters: Parameters): skills.Definition<object, Aura, 
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart: (battle, host, self) => switchMode(battle, host, ref(self)),
-            ...(skill.type === "S2"
-                ? { onTick: (battle, host, self) => advanceAura(battle, host, self, skill) }
-                : {}),
+            onTick: (battle, host, self) => advanceAura(battle, host, self, skill),
             onEnd: (battle, host) => switchMode(battle, host, null),
         },
     };
+
+    return { action, skill: definition };
 }
