@@ -1,34 +1,17 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
-import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Leto } from "./unit.js";
 import { alliedGroup, groupAura } from "../../common/group-aura.js";
 
 const talentId = "leto/student-speed";
 
-function student(target: units.Unit): boolean {
+export function student(target: units.Unit): boolean {
     return target.lifecycle === "ACTIVE" && isPresent(target) && alliedGroup(target, "student");
-}
-
-export function triggerStudents(battle: BattleState) {
-    for (const reference of units
-        .all(battle)
-        .filter(student)
-        .filter(skills.hasSkill)
-        .map(ref)
-        .toArray()) {
-        const current = reference.get(battle);
-        if (current !== undefined && student(current)) {
-            battle = skills.activate(battle, ref(current.skill), null).state;
-        }
-    }
-
-    return battle;
 }
 
 export function studentAura(speed: number) {

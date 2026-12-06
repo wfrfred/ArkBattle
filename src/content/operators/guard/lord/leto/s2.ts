@@ -1,15 +1,32 @@
+import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
 import type { Definition as ActionDefinition } from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
-import { update } from "../../../../../core/unit/index.js";
+import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import * as units from "../../../../../core/unit/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
 import { impact, normalDefinition } from "../action.js";
 import { combatTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
-import { attachStudentAura, triggerStudents } from "./talent.js";
+import { attachStudentAura, student } from "./talent.js";
 import type { Leto } from "./unit.js";
+
+function triggerStudents(battle: BattleState) {
+    for (const reference of units
+        .all(battle)
+        .filter(student)
+        .filter(skills.hasSkill)
+        .map(ref)
+        .toArray()) {
+        const current = reference.get(battle);
+        if (current !== undefined && student(current)) {
+            battle = skills.activate(battle, ref(current.skill), null).state;
+        }
+    }
+
+    return battle;
+}
 
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
@@ -38,7 +55,7 @@ export function createS2(
     });
     const clear = offense.removeAttackContribution(skill.id);
     const attach = attachStudentAura(talentSpeed);
-    const definition: Definition<object, object, Leto> = {
+    const definition: skills.Definition<object, object, Leto> = {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
@@ -52,7 +69,7 @@ export function createS2(
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host, self, ownSkill) {
-                battle = resetAttack(update(battle, host, contribution), host, attack);
+                battle = resetAttack(units.update(battle, host, contribution), host, attack);
 
                 if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;
@@ -64,7 +81,7 @@ export function createS2(
                     ? triggerStudents(battle)
                     : battle;
             },
-            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normal),
+            onEnd: (battle, host) => resetAttack(units.update(battle, host, clear), host, normal),
         },
     };
 
