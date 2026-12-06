@@ -138,6 +138,12 @@
 
 焰尾的 `flamtl_t_1`／`flamtl_t_1+` 由实际 Talent PassiveBuffAbility 安装，事件15（成功闪避）登记下一次攻击 marker；其 Attack_T1／Attack_T1+ 的选择器和攻击程序使用该 marker。因此“随机通过”与“成功取消为闪避”不能混同，通知有实际后继内容。
 
+### 零工作值的闪避补核（2026-12-06）
+
+当前本机 11-24 客户端普通静态路径：固定表 `evade_physical` 只含 Evade(PHYSICAL, ALL)。公式结果为 0 的普通 ApplyDamage 仍构造未取消的 HP Damage Modifier；正伤害在接收中被前一 Buff 写为 0 也继续遍历。get_isDamage（73005）按 HP 目标及伤害类型判断，Evade.Execute（100025）检查取消状态、分类、途径和类型，不读取工作量。进入概率判定后仅 Cancel(MISS) 成功才通知；数值固定与取消权限独立。
+
+因此普通路径中**数值归零不等于已取消**，两类未取消的 0 点物理伤害仍有闪避资格。这与 PRTS 将数值归零和取消概括为后续闪避停止的说明存在冲突；不据社区描述补出静态分支中不存在的量门，不推广到未产生请求、跳过事件或 XLua 覆写的路径。证据与复跑入口见 [零工作值补核](../evidence/evade-zero-20261206/README.md)。
+
 ### 抵挡及屏障
 
 `BlockDamage #99230` 在 `_showDamageNumber=false` 时先检查取消原因 BLOCKED 的权限 (`0x1810fa0c7`)，true 时检查 BLOCKED_WITH_DAMAGE_NUMBER (`0x1810fa0fc`)；若禁止相应取消，跳到返回失败，早于自身动态额度消耗。这个普通节点不支持“即使不能被抵挡，也必定先消耗该节点护盾量”的通用结论。

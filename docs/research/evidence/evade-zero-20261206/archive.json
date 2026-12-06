@@ -1,0 +1,237 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-06"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-06",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "selected.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "selected.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "selected.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "selected.json",
+        "kind": "record",
+        "bytes": 72250,
+        "sha256": "0bd322ed538a5f1477dc451a4fe1771b70e512b16af433d0546bc653c4368765"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 66673,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/12"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTakeDamage",
+          "address": "0x1806c7170"
+        },
+        {
+          "index": 66909,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/11"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnTakeDamage",
+          "address": "0x1806ebed0"
+        },
+        {
+          "index": 68202,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/7"
+          ],
+          "fullname": "Torappu.Battle.Entity.ApplyModifier",
+          "address": "0x180733590"
+        },
+        {
+          "index": 68204,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/8"
+          ],
+          "fullname": "Torappu.Battle.Entity._OnApplyingModifier",
+          "address": "0x1807437f0"
+        },
+        {
+          "index": 68246,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/10"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnTakeDamage",
+          "address": "0x18073db90"
+        },
+        {
+          "index": 73005,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/9"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isDamage",
+          "address": "0x1809550f0"
+        },
+        {
+          "index": 73028,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/16"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_value",
+          "address": "0x180956850"
+        },
+        {
+          "index": 73031,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/13"
+          ],
+          "fullname": "Torappu.Battle.Modifier.Cancel",
+          "address": "0x180951610"
+        },
+        {
+          "index": 73032,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/14"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckIgnoreCancel",
+          "address": "0x180951900"
+        },
+        {
+          "index": 73033,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/15"
+          ],
+          "fullname": "Torappu.Battle.Modifier._CheckIgnoreMiss",
+          "address": "0x180953f80"
+        },
+        {
+          "index": 73050,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/5"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate",
+          "address": "0x180952050"
+        },
+        {
+          "index": 73051,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/6"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate",
+          "address": "0x1809522a0"
+        },
+        {
+          "index": 80568,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/3"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.CalculateDamageBySource",
+          "address": "0x180b6d5a0"
+        },
+        {
+          "index": 80569,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/4"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.CalculateDamageByAtkNoSource",
+          "address": "0x180b6cf30"
+        },
+        {
+          "index": 100025,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/Evade.Execute",
+          "address": "0x1811122b0"
+        },
+        {
+          "index": 100264,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/1"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ApplyDamage.Execute",
+          "address": "0x1811545f0"
+        },
+        {
+          "index": 100267,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ApplyDamage.CreateDamageModifier",
+          "address": "0x181154220"
+        },
+        {
+          "index": 104170,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/17"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.CheckExecute",
+          "address": "0x181298d70"
+        },
+        {
+          "index": 104171,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/nativeMethods/18"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x181299800"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
