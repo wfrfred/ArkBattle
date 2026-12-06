@@ -6,13 +6,13 @@ import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "../action.js";
 import { blockedAttack } from "../module.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1, createS2 } from "./skill.js";
 import { createHooks } from "./talent.js";
 
 export type Specter = Operator & ActionCapability<Specter> & SkillCapability<Specter>;
 
 export function create(parameters: Parameters): Specter["definition"] {
-    const { attributes } = parameters;
+    const { attributes, skill } = parameters;
 
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "CENTURION" }, parameters),
@@ -29,7 +29,7 @@ export function create(parameters: Parameters): Specter["definition"] {
                 }),
             ],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: { definition: skill.type === "S1" ? createS1(skill) : createS2(skill) },
         hooks: createHooks(parameters).merge(blockedAttack(parameters.blockedAttackScale)),
     };
 }

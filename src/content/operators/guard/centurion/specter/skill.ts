@@ -8,9 +8,7 @@ import { compose, setHook, removeHook, update } from "../../../../../core/unit/i
 import type { Parameters } from "./parameters.js";
 import type { Specter } from "./unit.js";
 
-export function createSkill(
-    skill: Parameters["skill"],
-): skills.Definition<object, object, Specter> {
+function attackBonus(skill: Parameters["skill"]) {
     const { id, sp, cost, durationTicks, attack } = skill;
     const bonus = offense.setAttackContribution({
         id,
@@ -28,11 +26,22 @@ export function createSkill(
         onEnd: (battle, host) => update(battle, host, clear),
     };
 
-    if (skill.type === "S1") {
-        return { id, sp, initialize: (state) => ({ state, value: {} }), activation };
-    }
+    const definition = {
+        id,
+        sp,
+        initialize: (state) => ({ state, value: {} }),
+        activation,
+    } satisfies skills.Definition<object, object, Specter>;
 
-    const { stunTicks } = skill;
+    return { definition, bonus, clear };
+}
+export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
+    return attackBonus(skill).definition;
+}
+
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    const { id, stunTicks } = skill;
+    const { definition, bonus, clear } = attackBonus(skill);
     const apply = compose(
         bonus,
         setHook(vitality.lossCommitting, {
@@ -62,11 +71,9 @@ export function createSkill(
     const remove = compose(clear, removeHook(vitality.lossCommitting, id));
 
     return {
-        id,
-        sp,
-        initialize: (state) => ({ state, value: {} }),
+        ...definition,
         activation: {
-            ...activation,
+            ...definition.activation,
             onStart: (battle, host) => update(battle, host, apply),
             onEnd(battle, host) {
                 battle = update(battle, host, remove);
@@ -82,5 +89,5 @@ export function createSkill(
                     : battle;
             },
         },
-    };
+    } satisfies skills.Definition<object, object, Specter>;
 }
