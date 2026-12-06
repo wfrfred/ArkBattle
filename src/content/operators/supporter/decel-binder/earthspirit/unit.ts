@@ -7,7 +7,8 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { normal } from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import * as skill from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 
 export type Earthspirit = Operator & ActionCapability<Earthspirit> & SkillCapability<Earthspirit>;
 
@@ -27,7 +28,9 @@ export function create(p: Parameters): Earthspirit["definition"] {
 
     return {
         ...baseUnit(operatorId, { profession: "SUPPORTER", subProfession: "DECEL_BINDER" }, p),
-        skill: { definition: skill.create(p) },
+        skill: {
+            definition: p.skill.type === "S1" ? createS1(p.skill) : createS2(p.skill, p.slowTicks),
+        },
         hooks: Hooks.empty(),
         action: {
             ...actionAttributes(p.attributes.attackSpeed, p.attributes.baseAttackTime),

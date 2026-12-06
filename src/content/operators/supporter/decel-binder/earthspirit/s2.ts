@@ -1,14 +1,9 @@
 import { duration } from "../../../../../core/effect/index.js";
 import type { State } from "../../../../../core/battle/index.js";
-import * as modifier from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import {
-    setAttackContribution,
-    removeAttackContribution,
-} from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { ref, update, type Unit } from "../../../../../core/unit/index.js";
+import { ref, type Unit } from "../../../../../core/unit/index.js";
 import { damageCandidates } from "../../common/targeting.js";
 import { slow } from "../action.js";
 import type { Parameters } from "./parameters.js";
@@ -18,8 +13,7 @@ interface Timers {
     readonly next: ReadonlyMap<Ref<Unit>, number>;
 }
 
-export function create(p: Parameters) {
-    const s = p.skill;
+export function createS2(s: Extract<Parameters["skill"], { type: "S2" }>, slowTicks: number) {
     const base = { id: s.id, sp: s.sp, initialize: (state: State) => ({ state, value: {} }) };
     const activation = {
         trigger: "MANUAL" as const,
@@ -27,29 +21,6 @@ export function create(p: Parameters) {
         requirement: s.cost,
         ignoreRestrictions: [],
     };
-    if (s.type === "S1") {
-        return {
-            ...base,
-            activation: {
-                ...activation,
-                initialize: () => ({
-                    state: {},
-                    duration: { type: "TIME", durationTicks: s.durationTicks },
-                }),
-                onStart: (battle, host) =>
-                    update(
-                        battle,
-                        host,
-                        setAttackContribution({
-                            id: s.id,
-                            group: null,
-                            value: [modifier.create({ multiplier: s.attackBonus })],
-                        }),
-                    ),
-                onEnd: (battle, host) => update(battle, host, removeAttackContribution(s.id)),
-            },
-        } satisfies skills.Definition<object, object, Earthspirit>;
-    }
 
     const pulse: skills.ActivationCallback<object, Timers, Earthspirit> = (
         battle,
@@ -81,7 +52,7 @@ export function create(p: Parameters) {
                 break;
             }
             if (target.get(battle)?.lifecycle === "ACTIVE") {
-                battle = slow(battle, host, target, duration(p.slowTicks));
+                battle = slow(battle, host, target, duration(slowTicks));
             }
         }
 
