@@ -39,7 +39,7 @@ test("a slowed bolt commits fractional time and the tracked destination before i
     const after = advance({ ...moved, tick: 2 }, [identity]);
     assert.equal(identity.get(after), undefined);
     assert.equal(impacts.length, 1);
-    assert.deepEqual(impacts[0].position, [1, 0]);
+    assert.deepEqual(impacts[0].position, [1.05, 0]);
     assert.deepEqual(impacts[0].state.destination, [1.05, 0]);
     assert.equal(impacts[0].state.elapsedTicks, 1);
     assert.equal(impacts[0].state.hitAttempted, true);

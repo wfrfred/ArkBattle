@@ -15,13 +15,14 @@ interface ArrowState extends tracking.State, hits.State {
     readonly cachedAtk: number;
     readonly speedPerTick: number;
     readonly elapsedTicks: number;
+    readonly launchedAtTick: number;
 }
 
 const lifetimeTicks = secondsToTicks(5);
 
 export const arrowApplyWay = "RANGED";
 
-export function createArrow(): tracking.Definition<ArrowState> {
+export function createArrow(): projectiles.Definition<ArrowState> {
     const hit = (battle: BattleState, self: ProjectileInstance<ArrowState>): BattleState =>
         hits.traceTargetOnce(battle, self, (state, current, target) => {
             const sourceRef = current.state.source;
@@ -49,7 +50,6 @@ export function createArrow(): tracking.Definition<ArrowState> {
 
     return {
         id: "main-mode-crossbow-arrow",
-        tracking: true,
         onTick(battle, self) {
             const reference = projectiles.ref(self);
             const elapsedTicks = self.state.elapsedTicks + 1;

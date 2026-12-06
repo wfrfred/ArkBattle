@@ -59,8 +59,8 @@ test('locked arrows follow a disappeared target position and separate identity h
   assert.equal(getUnit(state, 1).vitality.health.hp, 1000);
   assert.equal(launched.value.get(state), undefined);
 
-  state = updateUnits(state, ref(fixture.target), appear([3, 0]));
-  const visible = launch(state, fixture.state, [3, 0]);
+  state = updateUnits(state, ref(fixture.target), appear([3.05, 0]));
+  const visible = launch(state, fixture.state, [2, 0]);
   state = step(visible.state, 4);
   assert.equal(getUnit(state, 1).vitality.health.hp, 960);
   assert.equal(visible.value.get(state), undefined);

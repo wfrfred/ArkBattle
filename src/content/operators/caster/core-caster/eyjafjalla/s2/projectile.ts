@@ -18,9 +18,8 @@ import { hasTargetable } from "../../../../../../core/unit/capability/targetable
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { all, update, type Unit } from "../../../../../../core/unit/index.js";
 import * as hits from "../../../../../common/projectiles/hit.js";
-import type * as tracking from "../../../../../common/projectiles/tracking.js";
+import * as tracking from "../../../../../common/projectiles/tracking.js";
 import type { Ignition } from "../parameters.js";
-import { move } from "../../../../../common/projectiles/bolt.js";
 import type { Eyjafjalla } from "../unit.js";
 
 type Target = Unit & vitality.Vitality;
@@ -31,11 +30,12 @@ interface State extends tracking.State, hits.State {
     readonly selectionSource: Eyjafjalla;
     readonly cachedAttack: number;
     readonly elapsedTicks: number;
+    readonly launchedAtTick: number;
     readonly reached: boolean;
     readonly sourcePartition: Ref<Lifetime>;
 }
 
-type Projectile = tracking.Definition<State, projectiles.Slowable> & {
+type Projectile = projectiles.Definition<State, projectiles.Slowable> & {
     readonly eliminatable: true;
 };
 
@@ -177,7 +177,6 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
 
     return {
         id: "projectile_amgoat_s2",
-        tracking: true,
         eliminatable: true,
         onTick(battle, self) {
             const delta = projectiles.resolveMoveScale(self);
@@ -190,7 +189,7 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
                 return projectiles.remove(battle, ref(self), "EXPIRED");
             }
 
-            const moved = move(battle, self, perSecondToPerTick(10), delta);
+            const moved = tracking.move(battle, self, perSecondToPerTick(10), delta);
             battle = projectiles.update(battle, ref(self), {
                 position: moved.position,
                 state: { ...self.state, elapsedTicks, destination: moved.destination },

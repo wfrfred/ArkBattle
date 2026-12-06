@@ -1,6 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
-import { Vec2 } from "../../../core/common/vector.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../core/tick.js";
 import type { Classification } from "../../../core/unit/capability/classification/index.js";
@@ -17,22 +16,8 @@ interface State<H extends Unit, S extends object> extends tracking.State, hit.St
     readonly source: Ref<H>;
     readonly target: Ref<Unit & Vitality>;
     readonly snapshot: S;
+    readonly launchedAtTick: number;
     readonly elapsedTicks: number;
-}
-
-export function move<S extends tracking.State>(
-    battle: BattleState,
-    self: projectiles.Projectile<S>,
-    speedPerTick: number,
-    deltaTicks: number,
-) {
-    const moved = tracking.move(battle, self, speedPerTick, deltaTicks);
-
-    return {
-        ...moved,
-        reached:
-            moved.reached || Vec2.distanceSquared(moved.position, moved.destination) <= 0.1 ** 2,
-    };
 }
 
 export function createBolt<H extends Unit & Classification, S extends object>(
@@ -45,7 +30,7 @@ export function createBolt<H extends Unit & Classification, S extends object>(
         snapshot: S,
     ) => BattleState,
 ) {
-    type Bolt = tracking.Definition<State<H, S>, projectiles.Slowable> & {
+    type Bolt = projectiles.Definition<State<H, S>, projectiles.Slowable> & {
         readonly eliminatable: true;
     };
 
@@ -53,7 +38,6 @@ export function createBolt<H extends Unit & Classification, S extends object>(
     const lifetime = secondsToTicks(10);
     const definition: Bolt = {
         id,
-        tracking: true,
         eliminatable: true,
         onTick(battle, self) {
             const identity = ref(self);
@@ -67,7 +51,7 @@ export function createBolt<H extends Unit & Classification, S extends object>(
                 return projectiles.remove(battle, identity, "EXPIRED");
             }
 
-            const moved = move(battle, self, speedPerTick, delta);
+            const moved = tracking.move(battle, self, speedPerTick, delta);
             battle = projectiles.update(battle, identity, {
                 position: moved.position,
                 state: { ...self.state, elapsedTicks, destination: moved.destination },

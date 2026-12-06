@@ -16,7 +16,6 @@ import { isAlive, type Vitality } from "../../../../../../core/unit/capability/v
 import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import * as units from "../../../../../../core/unit/index.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
-import { move } from "../../../../../common/projectiles/bolt.js";
 import type { Parameters } from "../parameters.js";
 import type { Podenco } from "../unit.js";
 
@@ -30,6 +29,7 @@ interface Cloud extends tracking.State {
     readonly launchSource: Podenco;
     readonly source: Ref<Podenco>;
     readonly launchAttack: number;
+    readonly launchedAtTick: number;
     readonly expires: number | null;
     readonly contacts: Contacts;
     readonly nextHit: ReadonlyMap<Ref<Target>, number>;
@@ -39,7 +39,7 @@ const radius: Range = [{ type: "CIRCLE", offset: [0, 0], radius: 0.9 }];
 const interval = secondsToTicks(1);
 
 export function spores(skill: Skill) {
-    type Definition = tracking.Definition<Cloud, projectiles.Slowable> & {
+    type Definition = projectiles.Definition<Cloud, projectiles.Slowable> & {
         readonly eliminatable: true;
     };
 
@@ -226,7 +226,6 @@ export function spores(skill: Skill) {
 
     const definition: Definition = {
         id: "projectile_chr_podego_s2",
-        tracking: true,
         eliminatable: true,
         onTick(battle, self) {
             const identity = ref(self);
@@ -236,7 +235,7 @@ export function spores(skill: Skill) {
                     : affect(battle, self);
             }
 
-            const moved = move(
+            const moved = tracking.move(
                 battle,
                 self,
                 perSecondToPerTick(10),

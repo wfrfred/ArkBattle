@@ -11,8 +11,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js"
 import * as attribute from "../../../../../core/unit/attribute.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
-import { move } from "../../../../common/projectiles/bolt.js";
-import type * as tracking from "../../../../common/projectiles/tracking.js";
+import * as tracking from "../../../../common/projectiles/tracking.js";
 import { blastTargets, NORMAL_SPLASH_RADIUS } from "../targeting.js";
 import type { Meteorite } from "./unit.js";
 
@@ -37,9 +36,10 @@ interface State extends tracking.State {
     readonly cachedAttack: number;
     readonly attackBonus: number;
     readonly elapsedTicks: number;
+    readonly launchedAtTick: number;
 }
 
-type Projectile = tracking.Definition<State, projectiles.Slowable> & {
+type Projectile = projectiles.Definition<State, projectiles.Slowable> & {
     readonly eliminatable: true;
 };
 
@@ -110,7 +110,6 @@ function create(id: string, shell: Shell): Projectile {
 
     return {
         id,
-        tracking: true,
         eliminatable: true,
         onTick(battle, self) {
             const delta = projectiles.resolveMoveScale(self);
@@ -119,7 +118,7 @@ function create(id: string, shell: Shell): Projectile {
                 return projectiles.remove(battle, ref(self), "EXPIRED");
             }
 
-            const moved = move(battle, self, perSecondToPerTick(10), delta);
+            const moved = tracking.move(battle, self, perSecondToPerTick(10), delta);
             battle = projectiles.update(battle, ref(self), {
                 position: moved.position,
                 state: { ...self.state, elapsedTicks, destination: moved.destination },
