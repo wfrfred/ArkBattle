@@ -26,7 +26,7 @@ function clearAttackCooldown(battle: BattleState, host: Ref<Roberta>): BattleSta
     return battle;
 }
 
-export function create(parameters: Skill): skill.Definition<object, object, Roberta> {
+function common(parameters: Skill) {
     const { id, sp, cost, durationTicks, defense } = parameters;
     const base = { id, sp, initialize: (battle: BattleState) => ({ state: battle, value: {} }) };
     const activation = {
@@ -42,33 +42,44 @@ export function create(parameters: Skill): skill.Definition<object, object, Robe
         value: [modifier({ multiplier: defense })],
     });
     const removeDefense = vitality.removeContribution("defense", id);
-    if (parameters.type === "S1") {
-        return {
-            ...base,
-            activation: {
-                ...activation,
-                onStart: (battle, host) =>
-                    update(
-                        battle,
-                        host,
-                        compose(
-                            defenseBonus,
-                            offense.setAttackContribution({
-                                id,
-                                group: null,
-                                value: [modifier({ multiplier: parameters.attack })],
-                            }),
-                        ),
+
+    return { base, activation, defenseBonus, removeDefense };
+}
+
+export function createS1(
+    parameters: Extract<Skill, { type: "S1" }>,
+): skill.Definition<object, object, Roberta> {
+    const { id } = parameters;
+    const { base, activation, defenseBonus, removeDefense } = common(parameters);
+
+    return {
+        ...base,
+        activation: {
+            ...activation,
+            onStart: (battle, host) =>
+                update(
+                    battle,
+                    host,
+                    compose(
+                        defenseBonus,
+                        offense.setAttackContribution({
+                            id,
+                            group: null,
+                            value: [modifier({ multiplier: parameters.attack })],
+                        }),
                     ),
-                onEnd: (battle, host) =>
-                    update(
-                        battle,
-                        host,
-                        compose(removeDefense, offense.removeAttackContribution(id)),
-                    ),
-            },
-        };
-    }
+                ),
+            onEnd: (battle, host) =>
+                update(battle, host, compose(removeDefense, offense.removeAttackContribution(id))),
+        },
+    };
+}
+
+export function createS2(
+    parameters: Extract<Skill, { type: "S2" }>,
+): skill.Definition<object, object, Roberta> {
+    const { id } = parameters;
+    const { base, activation, defenseBonus, removeDefense } = common(parameters);
 
     return {
         ...base,

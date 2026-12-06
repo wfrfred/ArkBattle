@@ -16,4 +16,4 @@
 ## 取舍与未核实项
 
 - 造型仪使用现有 Effect 作用域、Content 专属护盾子 Effect 和 HP decrease 的 BLOCKED 取消协议；同一持有者卡的装置卡在持有者离场时清空并禁止部署，再入场恢复初始库存。暂不模拟 UI 中装置卡隐藏，预置持有者按 Unit Ref 区分。
-- 目标接触以部署格、朝向和每 Tick 重检表达；不模拟不同皮肤的表现、选择器视觉范围及亚帧碰撞，未指定朝向沿用默认右向。S2 的失去视野落实为停止其唯一攻击行动；按原生 `switch_mode_restart_fsm` 取消旧攻击并重置间隔，补充库存来自 `BuffAfterSkill → trigger_charge_token`。
+- 目标接触以部署格、朝向和每 Tick 重检表达；不模拟不同皮肤的表现、选择器视觉范围及亚帧碰撞，未指定朝向沿用默认右向。`skill.ts` 的 `createS1`、`createS2` 共享防御属性装配，S2 的装置补货仍通过召唤物库存入口。S2 的失去视野落实为停止其唯一攻击行动；按原生 `switch_mode_restart_fsm` 取消旧攻击并重置间隔，补充库存来自 `BuffAfterSkill → trigger_charge_token`。
