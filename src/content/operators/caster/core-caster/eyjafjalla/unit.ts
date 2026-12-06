@@ -4,12 +4,12 @@ import * as capabilities from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { eliteHitSp } from "../module.js";
-import { create as createChant } from "./chant.js";
-import { createIgnition } from "./ignition.js";
-import { create as normalAttack } from "./normal.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2/index.js";
+import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { talentHooks } from "./talent.js";
-import * as volcano from "./volcano.js";
+import { createS3 } from "./s3.js";
 
 export type Eyjafjalla = Operator & ActionCapability<Eyjafjalla> & SkillCapability<Eyjafjalla>;
 
@@ -22,12 +22,12 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
     switch (skill.type) {
         case "S1":
             return {
-                action: { ...period, definitions: [normalAttack(parameters)] },
-                skill: { definition: createChant(skill) },
+                action: { ...period, definitions: [createNormal(parameters)] },
+                skill: { definition: createS1(skill) },
             };
 
         case "S2": {
-            const ignition = createIgnition(parameters, skill);
+            const ignition = createS2(parameters, skill);
 
             return {
                 action: { ...period, definitions: [ignition.action] },
@@ -36,19 +36,19 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
         }
 
         case "S3": {
-            const normal = normalAttack(parameters);
-            const eruption = volcano.createAction(parameters, skill);
+            const normal = createNormal(parameters);
+            const eruption = createS3(parameters, skill, normal);
 
             return {
                 action: {
                     ...period,
-                    definitions: [normal, eruption],
+                    definitions: [normal, eruption.action],
                     select: (state, self) => ({
                         state,
-                        value: [self.skill.activation === null ? normal.id : eruption.id],
+                        value: [self.skill.activation === null ? normal.id : eruption.action.id],
                     }),
                 },
-                skill: { definition: volcano.createSkill(skill, normal, eruption) },
+                skill: { definition: eruption.skill },
             };
         }
     }

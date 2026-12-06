@@ -5,7 +5,7 @@ import { attackBolt } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 
-function release(id: string, speed: number) {
+export function release(id: string, speed: number) {
     const launch = attackBolt(id, speed);
 
     return (
@@ -21,7 +21,3 @@ function release(id: string, speed: number) {
             : launch(battle, unit, target, 1, null, parameters.penetration);
     };
 }
-
-export const releaseNormal = release("projectile_amgoat", 10);
-
-export const releaseVolcano = release("projectile_amgoat_s3", 6);

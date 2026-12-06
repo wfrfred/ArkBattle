@@ -12,7 +12,7 @@ import { compose, update } from "../../../../../core/unit/index.js";
 import type { Chant } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 
-export function create(parameters: Chant) {
+export function createS1(parameters: Chant) {
     const key = parameters.id;
 
     return {

@@ -1,25 +1,28 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
-import * as targeting from "../../../../../core/battle/targeting/index.js";
-import * as modifier from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
-import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
-import type { Lifetime } from "../../../../../core/lifetime/index.js";
-import * as projectiles from "../../../../../core/projectile/index.js";
-import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js";
-import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
-import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { all, update, type Unit } from "../../../../../core/unit/index.js";
-import { resolveAttackSource } from "../../../../common/output.js";
-import * as hits from "../../../../common/projectiles/hit.js";
-import type * as tracking from "../../../../common/projectiles/tracking.js";
-import { artsDamage } from "../../damage.js";
-import type { Ignition } from "./parameters.js";
-import { move } from "../../../../common/projectiles/bolt.js";
-import type { Eyjafjalla } from "./unit.js";
+import type { State as BattleState } from "../../../../../../core/battle/index.js";
+import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
+import * as targeting from "../../../../../../core/battle/targeting/index.js";
+import * as modifier from "../../../../../../core/common/modifier.js";
+import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import {
+    install,
+    type Definition as EffectDefinition,
+} from "../../../../../../core/effect/index.js";
+import { camouflageRestriction } from "../../../../../../core/effects/visibility.js";
+import type { Lifetime } from "../../../../../../core/lifetime/index.js";
+import * as projectiles from "../../../../../../core/projectile/index.js";
+import { perSecondToPerTick, secondsToTicks } from "../../../../../../core/tick.js";
+import { hasLayer } from "../../../../../../core/unit/capability/layer/index.js";
+import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
+import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
+import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
+import { all, update, type Unit } from "../../../../../../core/unit/index.js";
+import { resolveAttackSource } from "../../../../../common/output.js";
+import * as hits from "../../../../../common/projectiles/hit.js";
+import type * as tracking from "../../../../../common/projectiles/tracking.js";
+import { artsDamage } from "../../../damage.js";
+import type { Ignition } from "../parameters.js";
+import { move } from "../../../../../common/projectiles/bolt.js";
+import type { Eyjafjalla } from "../unit.js";
 
 type Target = Unit & vitality.Vitality;
 

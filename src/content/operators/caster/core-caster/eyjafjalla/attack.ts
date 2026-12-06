@@ -11,7 +11,9 @@ import type { AttackSpeedTiming } from "../../../../common/actions/timing.js";
 import { hatred } from "../../../../common/targeting.js";
 import { candidates } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
-import { releaseNormal } from "./projectile.js";
+import { release } from "./projectile.js";
+
+const releaseNormal = release("projectile_amgoat", 10);
 import type { Eyjafjalla } from "./unit.js";
 
 export const normalTiming: AttackSpeedTiming = {
@@ -52,6 +54,6 @@ export function definition(parameters: Parameters): PreparedDefinition<object, o
     };
 }
 
-export function create(parameters: Parameters) {
+export function createNormal(parameters: Parameters) {
     return createPrepared(definition(parameters));
 }

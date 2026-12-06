@@ -15,12 +15,14 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createWithState } from "../../../../common/actions/attack.js";
 import { candidates } from "../../attack.js";
-import type { create as createNormal } from "./normal.js";
-import { releaseVolcano } from "./projectile.js";
+import type { createNormal } from "./attack.js";
+import { release } from "./projectile.js";
 import type { Parameters, Volcano } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 
-export function createAction(parameters: Parameters, skill: Volcano) {
+const releaseVolcano = release("projectile_amgoat_s3", 6);
+
+function createAction(parameters: Parameters, skill: Volcano) {
     function sample(battle: BattleState, host: Ref<Eyjafjalla>) {
         const unit = host.get(battle)!;
 
@@ -84,7 +86,7 @@ function switchMode(battle: BattleState, host: Ref<Eyjafjalla>, previous: string
     return current === undefined ? battle : actions.clearCooldown(battle, actions.ref(current));
 }
 
-export function createSkill(
+function createSkill(
     skill: Volcano,
     normal: ReturnType<typeof createNormal>,
     attack: ReturnType<typeof createAction>,
@@ -149,4 +151,14 @@ export function createSkill(
             },
         },
     } satisfies Definition<object, object, Eyjafjalla>;
+}
+
+export function createS3(
+    parameters: Parameters,
+    skill: Volcano,
+    normal: ReturnType<typeof createNormal>,
+) {
+    const action = createAction(parameters, skill);
+
+    return { action, skill: createSkill(skill, normal, action) };
 }

@@ -1,11 +1,11 @@
-import * as replacement from "../../../../common/actions/replacement.js";
-import { candidates } from "../../attack.js";
-import { createProjectile, launch } from "./ignition-projectile.js";
-import { definition } from "./normal.js";
-import type { Ignition, Parameters } from "./parameters.js";
-import type { Eyjafjalla } from "./unit.js";
+import * as replacement from "../../../../../common/actions/replacement.js";
+import { candidates } from "../../../attack.js";
+import { createProjectile, launch } from "./projectile.js";
+import { definition } from "../attack.js";
+import type { Ignition, Parameters } from "../parameters.js";
+import type { Eyjafjalla } from "../unit.js";
 
-export function createIgnition(parameters: Parameters, ignition: Ignition) {
+export function createS2(parameters: Parameters, ignition: Ignition) {
     const projectile = createProjectile(ignition, parameters.penetration);
     const normal = definition(parameters);
 
