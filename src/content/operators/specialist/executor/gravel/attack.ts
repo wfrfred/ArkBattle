@@ -71,7 +71,7 @@ function hit(
     ).state;
 }
 
-export function create() {
+export function createNormal() {
     return createAttack<Gravel>({
         id: "normal-attack",
         tags: [ATTACK_BEHAVIOR],

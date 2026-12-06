@@ -3,9 +3,9 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { create as createAction } from "./action.js";
+import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1, createS2 } from "./skill.js";
 import { hooks } from "./talent.js";
 
 export type Gravel = Operator & ActionCapability<Gravel> & SkillCapability<Gravel>;
@@ -16,7 +16,7 @@ export function create(parameters: Parameters): Gravel["definition"] {
         { profession: "SPECIALIST", subProfession: "EXECUTOR" },
         parameters,
     );
-    const { attributes, refundRate } = parameters;
+    const { attributes, refundRate, skill } = parameters;
 
     return {
         ...base,
@@ -26,9 +26,9 @@ export function create(parameters: Parameters): Gravel["definition"] {
                 : { ...base.deployable, refund: { rate: refundRate, limit: "DEPLOYMENT_COST" } },
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [createAction()],
+            definitions: [createNormal()],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: { definition: skill.type === "S1" ? createS1(skill) : createS2(skill) },
         hooks: hooks(parameters),
     } satisfies Gravel["definition"];
 }

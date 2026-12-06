@@ -105,23 +105,12 @@ function timedEffect<S extends object>(
         }).state;
 }
 
-export function createSkill(skill: Parameters["skill"]): SkillDefinition<object, object, Gravel> {
-    const { id, durationTicks } = skill;
-
-    const apply: NonNullable<SkillDefinition<object, object, Gravel>["activation"]>["onStart"] =
-        skill.type === "S1"
-            ? timedEffect(fadingDefense(skill.ratio, durationTicks), durationTicks)
-            : (state, host) => {
-                  const self = host.get(state)!;
-                  const amount =
-                      vitality.resolveMaxHp(self.definition.vitality, self.vitality) * skill.ratio;
-
-                  return timedEffect(fadingBarrier(amount, durationTicks), durationTicks)(
-                      state,
-                      host,
-                  );
-              };
-
+function passive(
+    id: string,
+    apply: NonNullable<
+        NonNullable<SkillDefinition<object, object, Gravel>["activation"]>["onStart"]
+    >,
+): SkillDefinition<object, object, Gravel> {
     return {
         id,
         sp: null,
@@ -136,4 +125,23 @@ export function createSkill(skill: Parameters["skill"]): SkillDefinition<object,
             onStart: apply,
         },
     };
+}
+
+export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
+    return passive(
+        skill.id,
+        timedEffect(fadingDefense(skill.ratio, skill.durationTicks), skill.durationTicks),
+    );
+}
+
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    return passive(skill.id, (state, host) => {
+        const self = host.get(state)!;
+        const amount = vitality.resolveMaxHp(self.definition.vitality, self.vitality) * skill.ratio;
+
+        return timedEffect(fadingBarrier(amount, skill.durationTicks), skill.durationTicks)(
+            state,
+            host,
+        );
+    });
 }
