@@ -30,11 +30,15 @@ import type { MachineParameters } from "../../parameters.js";
 
 type Host = Unit & vitality.Vitality;
 
-interface AuraState {
-    readonly charges: number;
-    readonly target: Ref<Host> | null;
+interface Contact {
+    readonly target: Ref<Host>;
     readonly defense: Ref<effects.Effect> | null;
     readonly shield: Ref<effects.Effect> | null;
+}
+
+interface AuraState {
+    readonly charges: number;
+    readonly contact: Contact | null;
 }
 
 export const MACHINE_SHIELD = "roberta/machine-shield";
@@ -68,6 +72,7 @@ function machineShield(
                             pending.type === "CANCELLED" ||
                             pending.amount <= 0 ||
                             inventory?.lifecycle !== "ACTIVE" ||
+                            inventory.state.contact?.target !== self.ref.host ||
                             !available(current, auraRef) ||
                             inventory.state.charges <= 0
                         ) {
@@ -83,7 +88,6 @@ function machineShield(
                         current = effects.setState(current, auraRef, {
                             ...inventory.state,
                             charges,
-                            shield: charges === 0 ? null : inventory.state.shield,
                         });
 
                         return {
@@ -135,7 +139,7 @@ function findTarget(
     machine: Unit,
     parameters: MachineParameters,
 ): Ref<Host> | null {
-    if (!hasOccupancy(machine)) {
+    if (!isPresent(machine) || !hasOccupancy(machine)) {
         return null;
     }
 
@@ -167,40 +171,42 @@ function findTarget(
     return null;
 }
 
+function leaveContact(battle: BattleState, self: effects.Effect<AuraState, Unit>): BattleState {
+    const { contact } = self.state;
+    if (contact === null) {
+        return battle;
+    }
+
+    battle = effects.setState(battle, effects.ref(self), { ...self.state, contact: null });
+
+    for (const child of [contact.defense, contact.shield]) {
+        if (child !== null) {
+            battle = effects.remove(battle, child);
+        }
+    }
+
+    return battle;
+}
+
 export function aura(parameters: MachineParameters): effects.Definition<AuraState, Unit> {
     const defense = defenseBonus(parameters.defense);
 
     function refresh(battle: BattleState, self: effects.Effect<AuraState, Unit>): BattleState {
         const source = self.ref.host.get(battle);
-        if (source === undefined) {
+        const target = source === undefined ? null : findTarget(battle, source, parameters);
+        if (target === (self.state.contact?.target ?? null)) {
             return battle;
         }
 
-        const target = findTarget(battle, source, parameters);
-        if (target === self.state.target) {
-            return battle;
-        }
-
-        const reference = ref(self);
-        const previous = self.state;
-        battle = effects.setState(battle, reference, {
-            ...previous,
-            target,
-            defense: null,
-            shield: null,
-        });
-
-        for (const child of [previous.defense, previous.shield]) {
-            if (child?.get(battle) !== undefined) {
-                battle = effects.remove(battle, child);
-            }
-        }
-
+        const reference = effects.ref(self);
+        battle = leaveContact(battle, self);
         const current = reference.get(battle);
-        if (target === null || current?.lifecycle !== "ACTIVE") {
+        if (target === null || current?.lifecycle !== "ACTIVE" || current.state.contact !== null) {
             return battle;
         }
 
+        const contact: Contact = { target, defense: null, shield: null };
+        battle = effects.setState(battle, reference, { ...current.state, contact });
         const initial = {
             source: self.ref.host,
             scopes: [reference],
@@ -208,28 +214,38 @@ export function aura(parameters: MachineParameters): effects.Definition<AuraStat
             expiration: { type: "INFINITE" } as const,
             enabled: true,
         };
-        const buff = effects.install(battle, target, defense, initial);
-        battle = buff.state;
+        const installedDefense = effects.install(battle, target, defense, initial);
+        battle = installedDefense.state;
         const withDefense = reference.get(battle);
-        if (withDefense?.lifecycle !== "ACTIVE") {
-            return battle;
+        if (withDefense?.lifecycle !== "ACTIVE" || withDefense.state.contact !== contact) {
+            return installedDefense.value === null
+                ? battle
+                : effects.remove(battle, installedDefense.value);
         }
 
-        battle = effects.setState(battle, reference, { ...withDefense.state, defense: buff.value });
+        const defenseContact = { ...contact, defense: installedDefense.value };
+        battle = effects.setState(battle, reference, {
+            ...withDefense.state,
+            contact: defenseContact,
+        });
 
         if (withDefense.state.charges === 0) {
             return battle;
         }
 
-        const protectedTarget = effects.install(battle, target, machineShield(reference), initial);
-        const latest = reference.get(protectedTarget.state);
+        const installedShield = effects.install(battle, target, machineShield(reference), initial);
+        const withShield = reference.get(installedShield.state);
 
-        return latest?.lifecycle === "ACTIVE"
-            ? effects.setState(protectedTarget.state, reference, {
-                  ...latest.state,
-                  shield: protectedTarget.value,
-              })
-            : protectedTarget.state;
+        if (withShield?.lifecycle !== "ACTIVE" || withShield.state.contact !== defenseContact) {
+            return installedShield.value === null
+                ? installedShield.state
+                : effects.remove(installedShield.state, installedShield.value);
+        }
+
+        return effects.setState(installedShield.state, reference, {
+            ...withShield.state,
+            contact: { ...defenseContact, shield: installedShield.value },
+        });
     }
 
     return {
@@ -237,11 +253,11 @@ export function aura(parameters: MachineParameters): effects.Definition<AuraStat
         group: null,
         initialize: () => ({
             charges: parameters.charges,
-            target: null,
-            defense: null,
-            shield: null,
+            contact: null,
         }),
         onEnable: refresh,
+        onDisable: (battle, self) =>
+            self.lifecycle === "INACTIVE" ? leaveContact(battle, self) : battle,
         onTick: refresh,
         onEnd(battle, self) {
             return self.ref.host.get(battle)?.lifecycle === "ACTIVE"

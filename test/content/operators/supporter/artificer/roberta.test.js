@@ -17,7 +17,8 @@ import * as vitality from "../../../../../dist/core/unit/capability/vitality/ind
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -266,6 +267,78 @@ test("the same machine retains its remaining shield charges when the protected o
     assert.equal(damage(blocked.state, { source: null, target: replacement.ref, parameters: parameters(50, "TRUE") }).value.application.hpLoss, 50);
     assert.ok(owner.get(state));
     assert.ok(placed.value.get(state));
+});
+
+test("an absent machine loses contact and reappearing restores only its remaining protection", () => {
+    const { p, state: initial, owner, machineCard } = setup();
+    const { state: placed, ref: machine } = spawn(initial, {
+        ...machineCard.get(initial).unitDefinition, presence: {},
+    }, [0, 0], { occupancy: { tile: [0, 0], direction: "RIGHT" } });
+    const strike = state => damage(state, { source: null, target: owner, parameters: parameters(50, "TRUE") });
+    assert.equal(vitality.resolveDefense(placed, owner.get(placed)), p.attributes.defense * 1.33);
+    const first = strike(placed);
+    assert.equal(first.value.received.reason, "BLOCKED");
+
+    let state = advanceEffects(update(first.state, machine, disappear()), 1);
+    assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense);
+    const unprotected = strike(state);
+    assert.equal(unprotected.value.application.hpLoss, 50);
+    state = advanceEffects(update(unprotected.state, machine, appear([0, 0])), 1);
+    assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense * 1.33);
+    const blocked = strike(state);
+    assert.equal(blocked.value.received.reason, "BLOCKED");
+    assert.equal(strike(blocked.state).value.application.hpLoss, 50);
+});
+
+test("temporarily disabling a machine aura ends contact without resetting shield inventory", () => {
+    const { p, state: initial, owner, machineCard } = setup();
+    const { state: deployed, value: machine } = deploy(initial, machineCard, [0, 0]);
+    const aura = effects.ref(effects.forHost(deployed, machine).find(effect => effect.definition.id === "roberta/machine-aura"));
+    const strike = state => damage(state, { source: null, target: owner, parameters: parameters(50, "TRUE") });
+    const first = strike(deployed);
+    assert.equal(first.value.received.reason, "BLOCKED");
+
+    let state = effects.setEnabled(first.state, aura, false);
+    assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense);
+    const unprotected = strike(advanceEffects(state, 1));
+    assert.equal(unprotected.value.application.hpLoss, 50);
+    state = effects.setEnabled(unprotected.state, aura, true);
+    assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense * 1.33);
+    const blocked = strike(state);
+    assert.equal(blocked.value.received.reason, "BLOCKED");
+    assert.equal(strike(blocked.state).value.application.hpLoss, 50);
+});
+
+test("machine does not repair independently removed or rejected child effects during the same contact", () => {
+    const { p, state: initial, owner, machineCard } = setup();
+    let state = effects.setAdmissionRestriction(initial, owner, {
+        id: "reject-shield", group: null, value: {
+            allows: (_state, context) => context.definition.id !== "roberta/machine-shield",
+        },
+    });
+    const { state: deployed, value: machine } = deploy(state, machineCard, [0, 0]);
+    const aura = effects.ref(effects.forHost(deployed, machine).find(effect => effect.definition.id === "roberta/machine-aura"));
+    const defense = effects.ref(effects.forHost(deployed, owner).find(effect => effect.definition.id === "roberta/machine-defense"));
+    const strike = current => damage(current, { source: null, target: owner, parameters: parameters(50, "TRUE") });
+    assert.equal(vitality.resolveDefense(deployed, owner.get(deployed)), p.attributes.defense * 1.33);
+    const rejected = strike(deployed);
+    assert.equal(rejected.value.application.hpLoss, 50);
+    state = effects.remove(rejected.state, defense);
+    state = effects.removeAdmissionRestriction(state, owner, "reject-shield");
+    state = advanceEffects(state, 3);
+    assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense);
+    const unprotected = strike(state);
+    assert.equal(unprotected.value.application.hpLoss, 50);
+
+    state = effects.setEnabled(unprotected.state, aura, false);
+    state = effects.setEnabled(state, aura, true);
+    assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense * 1.33);
+    for (let i = 0; i < 2; ++i) {
+        const blocked = strike(state);
+        assert.equal(blocked.value.received.reason, "BLOCKED");
+        state = blocked.state;
+    }
+    assert.equal(strike(state).value.application.hpLoss, 50);
 });
 
 test("Roberta owner and machine select their own talent keys rather than the first resolved talent", () => {

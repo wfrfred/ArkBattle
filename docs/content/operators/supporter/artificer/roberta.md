@@ -13,7 +13,9 @@
 - `btl_pfb_tokens_0.ab` Token 1757915464240851100 的部署配置为全部位、普通占用、需指定朝向；目标判定器 TargetRootTileValidator 要求目标根格可近战部署、同阵营、默认受选类别；PRTS 天赋备注限定友方干员或召唤物。造型仪按原表 TOKEN 声明为 SUMMON，独立的受选类别是 DEVICE；使用无敌和禁疗目标规则。
 - [在场召唤物证据](../../../../research/evidence/stronghold-opening-summon-effects-20261122/README.md)：`robrta_mach_t` 抵挡伤害后消耗来源层数，`robrta_mach_t[def]` 为独立防御效果；护盾高伤判优先级，不因目标变化刷新次数。实际护盾 descriptor 使用 DEFAULT 且不按来源隔离，结合 [覆盖组选胜规则](../../../../research/cases/01-buff-installation-and-parent-scope.md#83-覆盖组选胜与候补)，同一目标上的多个造型仪护盾各自保存库存，同级先施加者生效，耗尽后候补接替。防御按另一覆盖组竞争而不叠加；多造型仪同时保护一个目标的顺序尚无原生实战复测。
 
+- **接触与护盾库存独立。** 来源和目标均须空间存在；光环按 Effect Tick 重检接触，离开接触时撤销其防御与护盾，暂时停用光环亦结束接触，重新生效按新接触处理且不补充库存。已成立接触期间，子效果被拒绝、清除或耗尽均不重新施加；再次有效接触才尝试施加。[原生接触证据](../../../../research/evidence/effect-recharge-and-contact-20261206/roberta/README.md)。
+
 ## 取舍与未核实项
 
 - 造型仪使用现有 Effect 作用域、Content 专属护盾子 Effect 和 HP decrease 的 BLOCKED 取消协议；同一持有者卡的装置卡在持有者离场时清空并禁止部署，再入场恢复初始库存。暂不模拟 UI 中装置卡隐藏，预置持有者按 Unit Ref 区分。
-- 目标接触以部署格、朝向和每 Tick 重检表达；不模拟不同皮肤的表现、选择器视觉范围及亚帧碰撞，未指定朝向沿用默认右向。`skill.ts` 的 `createS1`、`createS2` 共享防御属性装配，S2 的装置补货仍通过召唤物库存入口。S2 的失去视野落实为停止其唯一攻击行动；按原生 `switch_mode_restart_fsm` 取消旧攻击并重置间隔，补充库存来自 `BuffAfterSkill → trigger_charge_token`。
+- 目标接触以部署格、朝向和每 Tick 重检表达；暂时停用 Effect 是项目内输出暂停，不等同于原生完整 Ability 卸载触发撤退。不模拟不同皮肤的表现、选择器视觉范围及亚帧碰撞，未指定朝向沿用默认右向。`skill.ts` 的 `createS1`、`createS2` 共享防御属性装配，S2 的装置补货仍通过召唤物库存入口。S2 的失去视野落实为停止其唯一攻击行动；按原生 `switch_mode_restart_fsm` 取消旧攻击并重置间隔，补充库存来自 `BuffAfterSkill → trigger_charge_token`。
