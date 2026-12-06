@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { isBound } from "../../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -8,7 +9,6 @@ import type { Vitality } from "../../../../../core/unit/capability/vitality/inde
 import { type Unit } from "../../../../../core/unit/index.js";
 import { attackBolt, candidates } from "../../attack.js";
 import { artsDamage } from "../../damage.js";
-import { bound } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -31,7 +31,7 @@ function advanceAura(
 
     for (const target of candidates(battle, unit, unit.range.tiles)) {
         const identity = ref(target);
-        if (!bound(battle, identity)) {
+        if (!isBound(battle, identity)) {
             continue;
         }
 

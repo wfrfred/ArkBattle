@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
+import { ATTACK_BEHAVIOR, isBound } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasVitality, isAlive } from "../../../../../core/unit/capability/vitality/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
@@ -12,14 +12,14 @@ import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-import { bound, control } from "./talent.js";
+import { control } from "./talent.js";
 
 function createTargets(talent: Parameters["talent"]) {
     return talent === null
         ? (battle: BattleState, unit: Indigo) => candidates(battle, unit, unit.range.tiles)
         : (battle: BattleState, unit: Indigo) =>
               candidates(battle, unit, unit.range.tiles).filter(
-                  (target) => !bound(battle, ref(target)),
+                  (target) => !isBound(battle, ref(target)),
               );
 }
 

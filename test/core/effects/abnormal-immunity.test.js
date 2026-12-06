@@ -22,7 +22,7 @@ import { invincible, isInvincible } from "../../../dist/core/effects/protection.
 import {
     silence, silenceImmunity, silenceAnti, blockSkillActivation,
     tremble, trembleImmunity, trembleAnti, disarm,
-    bind, bindImmunity, bindAnti, sluggish, sluggishImmunity,
+    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity,
     sleep, sleepImmunity, isSleeping,
     createFear, fearImmunity, fearAnti, createAttract, attractImmunity, attractAnti,
     paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, resistance,
@@ -342,4 +342,31 @@ test("PALSYING Immune and Anti prevent effective tremor interruption without pre
             assert.equal(tremor, undefined);
         }
     }
+});
+
+test("Published bind immunity excludes effects before overlapping bind instances finish disabling", () => {
+    const { state, host } = fixture();
+    const observed = [];
+    const observer = {
+        id: "bind-immunity-observer",
+        group: null,
+        initialize: () => ({}),
+        canEnable: (battle, self) => !effects.forHost(battle, self.ref.host)
+            .some(effect => effect.definition === bindImmunity && effect.lifecycle === "ACTIVE"),
+        onDisable(battle) {
+            observed.push([...effects.forHost(battle, host)]
+                .filter(effect => effect.definition === bind && effect.lifecycle === "ACTIVE").length);
+            assert.equal(isBound(battle, host), false);
+            return battle;
+        },
+    };
+    let current = effects.install(state, host, observer, effectInitial).state;
+    current = effects.install(current, host, bind, effectInitial).state;
+    current = effects.install(current, host, bind, effectInitial).state;
+    assert.equal(isBound(current, host), true);
+    const immunity = effects.install(current, host, bindImmunity, effectInitial);
+    assert.deepEqual(observed, [2]);
+    assert.equal(isBound(immunity.state, host), false);
+    current = effects.setEnabled(immunity.state, immunity.value, false);
+    assert.equal(isBound(current, host), true);
 });
