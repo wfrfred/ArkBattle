@@ -4,6 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "../action.js";
+import { blockedAttack } from "../module.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createSkill } from "./skill.js";
 import { createHooks } from "./talent.js";
@@ -29,7 +30,7 @@ export function create(parameters: Parameters): Specter["definition"] {
             ],
         },
         skill: { definition: createSkill(parameters.skill) },
-        hooks: createHooks(parameters),
+        hooks: createHooks(parameters).merge(blockedAttack(parameters.blockedAttackScale)),
     };
 }
 
