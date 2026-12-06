@@ -10,14 +10,7 @@ import { ref, type Definition } from "../../../../../core/unit/capability/skill/
 import { update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
-export function createSkill({
-    id,
-    sp,
-    cost,
-    durationTicks,
-    attackBonus,
-    type,
-}: Parameters["skill"]) {
+function attackBonus({ id, sp, cost, durationTicks, attackBonus }: Parameters["skill"]) {
     const apply = setAttackContribution({
         id,
         group: null,
@@ -34,18 +27,31 @@ export function createSkill({
             requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
-            onStart:
-                type === "S2"
-                    ? (state, host, activation) =>
-                          install(update(state, host, apply), host, healFree, {
-                              source: host,
-                              scopes: [ref(activation)],
-                              resistable: false,
-                              expiration: { type: "INFINITE" },
-                              enabled: true,
-                          }).state
-                    : (state, host) => update(state, host, apply),
+            onStart: (state, host) => update(state, host, apply),
             onEnd: (state, host) => update(state, host, removeAttackContribution(id)),
+        },
+    } satisfies Definition<object, object, Offense>;
+}
+
+export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
+    return attackBonus(skill);
+}
+
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    const bonus = attackBonus(skill);
+
+    return {
+        ...bonus,
+        activation: {
+            ...bonus.activation,
+            onStart: (state, host, activation) =>
+                install(bonus.activation.onStart(state, host), host, healFree, {
+                    source: host,
+                    scopes: [ref(activation)],
+                    resistable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
         },
     } satisfies Definition<object, object, Offense>;
 }

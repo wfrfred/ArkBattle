@@ -5,13 +5,13 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1, createS2 } from "./skill.js";
 import { createHooks } from "./talent.js";
 
 export type Estelle = Operator & ActionCapability<Estelle> & SkillCapability<Estelle>;
 
 export function create(parameters: Parameters) {
-    const { attributes } = parameters;
+    const { attributes, skill } = parameters;
     const normal = createAttack({
         type: "ATTACK_SPEED",
         beginTicks: 0,
@@ -27,7 +27,7 @@ export function create(parameters: Parameters) {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [normal],
         },
-        skill: { definition: createSkill(parameters.skill) },
+        skill: { definition: skill.type === "S1" ? createS1(skill) : createS2(skill) },
         hooks: createHooks(parameters),
     } satisfies Estelle["definition"];
 }
