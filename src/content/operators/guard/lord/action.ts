@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../core/tick.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
@@ -14,7 +15,7 @@ import {
     type AttackTiming,
 } from "../../../common/actions/attack.js";
 
-import { createBolt } from "../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
 import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
 import { blockedMeleeCandidates } from "../../common/targeting.js";
@@ -193,6 +194,13 @@ export function normalDefinition<H extends Operator>(
         }),
         sample: (battle, _swing, hit) => ({ state: battle, value: hit }),
         impact: hitTarget,
-        launch: createBolt(profile.projectileId, profile.projectileSpeed, hitTarget),
+        launch: singleTarget.create(
+            {
+                id: profile.projectileId,
+                speedPerSecond: profile.projectileSpeed,
+                lifetimeTicks: secondsToTicks(10),
+            },
+            hitTarget,
+        ),
     });
 }

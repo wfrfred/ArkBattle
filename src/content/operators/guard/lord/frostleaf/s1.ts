@@ -1,6 +1,7 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { definition, hasTarget, selectTargets, type Swing } from "../action.js";
 import { normalDefinition, hitTarget, type Hit } from "./attack.js";
 import type { Parameters } from "./parameters.js";
@@ -41,7 +42,10 @@ export function createS1(
             return { state: rolled.state, value: { ...hit, cold: rolled.value } };
         },
         impact: apply,
-        launch: createBolt("projectile_frostl_s1", 10, apply),
+        launch: singleTarget.create(
+            { id: "projectile_frostl_s1", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+            apply,
+        ),
     });
 
     return replacement.create<object, Swing, Frostleaf>({

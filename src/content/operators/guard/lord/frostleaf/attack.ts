@@ -1,9 +1,10 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { isAlive, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { definition, impact, prepare, type Hit as LordHit, type Swing } from "../action.js";
 import type { Talent } from "./talent.js";
 import type { Frostleaf } from "./unit.js";
@@ -75,6 +76,9 @@ export function normalDefinition(rangedScale: number, talent: Talent) {
             return { state: rolled.state, value: { ...hit, cold: rolled.value } };
         },
         impact: apply,
-        launch: createBolt("projectile_frostl", 10, apply),
+        launch: singleTarget.create(
+            { id: "projectile_frostl", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+            apply,
+        ),
     });
 }

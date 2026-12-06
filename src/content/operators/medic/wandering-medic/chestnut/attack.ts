@@ -1,13 +1,17 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { receive, type Snapshot } from "../healing.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
 
-export const launchNormal = createBolt<Chestnut, Snapshot>("projectile_chr_chnut", 7, receive);
+export const launchNormal = singleTarget.create<Chestnut, Snapshot>(
+    { id: "projectile_chr_chnut", speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) },
+    receive,
+);
 
 export function createNormal(parameters: Parameters) {
     return attack<Chestnut>({

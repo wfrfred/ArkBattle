@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
@@ -12,7 +13,7 @@ import {
 } from "../../../../common/actions/attack.js";
 
 import { allows } from "../../../../../core/restriction.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 
 import { candidates, targets } from "../targeting.js";
 import type { Greythroat } from "./unit.js";
@@ -42,9 +43,8 @@ export const slot = {
     initialize: (battle: BattleState) => ({ state: battle, value: { inSession: false } }),
 } as const;
 
-const launch = createBolt<Greythroat, { readonly power: number; readonly scale: number }>(
-    "projectile_swllow",
-    10,
+const launch = singleTarget.create<Greythroat, { readonly power: number; readonly scale: number }>(
+    { id: "projectile_swllow", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
     (battle, host, target, snapshot) => {
         const attacker = host.get(battle);
         const source = attacker === undefined ? null : host;

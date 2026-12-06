@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -9,15 +10,21 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { receive, type Snapshot } from "../healing.js";
 import { launchNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
 
-const focusBolt = createBolt<Chestnut, Snapshot>("projectile_chr_chnut_2", 7, receive);
+const launchFocus = singleTarget.create<Chestnut, Snapshot>(
+    { id: "projectile_chr_chnut_2", speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) },
+    receive,
+);
 
-const repeatBolt = createBolt<Chestnut, Snapshot>("projectile_chr_chnut_3", 7, receive);
+const launchRepeat = singleTarget.create<Chestnut, Snapshot>(
+    { id: "projectile_chr_chnut_3", speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) },
+    receive,
+);
 
 interface Sequence {
     last: Ref<Unit> | null;
@@ -69,7 +76,7 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
             battle = actions.setState(battle, action, { last: target, activation });
             let launch = launchNormal;
             if (focus) {
-                launch = repeat ? repeatBolt : focusBolt;
+                launch = repeat ? launchRepeat : launchFocus;
             }
 
             return launch(battle, host, target, {

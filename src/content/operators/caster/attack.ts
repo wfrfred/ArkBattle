@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../core/tick.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
 import * as damage from "../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
@@ -12,7 +13,7 @@ import { fromTiles } from "../../../core/geometry/range.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
-import { createBolt } from "../../common/projectiles/bolt.js";
+import * as singleTarget from "../../common/projectiles/single-target.js";
 import { rangeDamageCandidates } from "../../common/targeting.js";
 import type { Operator } from "../common/unit.js";
 
@@ -82,13 +83,16 @@ export function strike(
     return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
 }
 
-export function attackBolt(id: string, speed: number) {
-    const launch = createBolt(id, speed, strike);
+export function attackProjectile(id: string, speed: number) {
+    const launch = singleTarget.create(
+        { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
+        strike,
+    );
 
     return (
         battle: BattleState,
         self: Operator,
-        target: Ref<Unit>,
+        target: Ref<Unit & Vitality>,
         multiplier: number,
         control: Control | null,
         penetration = 0,

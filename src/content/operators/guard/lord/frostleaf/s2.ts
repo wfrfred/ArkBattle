@@ -1,8 +1,9 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { install } from "../../../../../core/effect/index.js";
 import { bind } from "../../../../../core/effects/abnormal/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { definition, type Swing as LordSwing } from "../action.js";
 import { hitTarget, prepareNormal, type Hit as ColdHit } from "./attack.js";
 import { slowdown } from "./slow.js";
@@ -83,8 +84,14 @@ export function createS2(
 
         return battle;
     });
-    const launchNormal = createBolt("projectile_frostl", 10, apply);
-    const launchSkill = createBolt("projectile_frostl_s1", 10, apply);
+    const launchNormal = singleTarget.create(
+        { id: "projectile_frostl", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+        apply,
+    );
+    const launchSkill = singleTarget.create(
+        { id: "projectile_frostl_s1", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+        apply,
+    );
     const attack = createPrepared(
         definition<Frostleaf, Swing, Hit>({
             id: "normal-attack",

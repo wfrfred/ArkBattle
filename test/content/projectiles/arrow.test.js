@@ -30,7 +30,7 @@ function setup(targetHooks = Hooks.empty()) {
   const state = {
     source: ref(source), target: ref(target), destination: target.position,
     cachedAtk: 40, speedPerTick: 1, elapsedTicks: 0,
-    hitAttempted: false, launchedAtTick: 0,
+    launchedAtTick: 0,
   };
   return { battle, source, target, state };
 }
@@ -81,11 +81,11 @@ test('elimination skips the arrow fallback hit while explicit removal performs i
   assert.equal(removed.battlefield.projectiles.size, 0);
 });
 
-test('an arrow publishes its arrival before a damage response that stops it without a second hit', () => {
+test('an arrow publishes its arrival before dealing damage once', () => {
   let arrow;
   let hits = 0;
   const fixture = setup(Hooks.empty().set(targetApplied, {
-    id: 'stop-on-hit',
+    id: 'observe-hit',
     priority: 0,
     invoke(state) {
       hits++;
@@ -93,8 +93,7 @@ test('an arrow publishes its arrival before a damage response that stops it with
       assert.deepEqual(current.position, [1, 0]);
       assert.deepEqual(current.state.destination, [1, 0]);
       assert.equal(current.state.elapsedTicks, 1);
-      assert.equal(current.state.hitAttempted, true);
-      return { state: projectiles.remove(state, arrow, 'EXPLICIT'), value: undefined };
+      return { state, value: undefined };
     },
   }));
   const launched = launch(fixture.battle, { ...fixture.state, destination: [0, 0] });
@@ -109,7 +108,6 @@ test('an arrow publishes its arrival before a damage response that stops it with
   assert.deepEqual(before.position, [0, 0]);
   assert.deepEqual(before.state.destination, [0, 0]);
   assert.equal(before.state.elapsedTicks, 0);
-  assert.equal(before.state.hitAttempted, false);
 });
 
 test('an arrow reads current source attack and falls back to its launch sample after removal', () => {
@@ -139,8 +137,16 @@ test('an arrow reads current source attack and falls back to its launch sample a
 
 test('an arrow continues toward the last locked position after its target goes away', () => {
   const fixture = setup();
-  const launched = launch(fixture.battle, fixture.state);
-  const tracked = step(updateUnits(launched.state, ref(fixture.target), appear([3, 0])), 1);
+  const definition = createArrow();
+  const ended = [];
+  const launched = launch(fixture.battle, fixture.state, [0, 0], {
+    ...definition,
+    onEnd(battle, self, reason) {
+      ended.push({ reason, position: self.position });
+      return definition.onEnd(battle, self, reason);
+    },
+  });
+  const tracked = step(updateUnits(launched.state, ref(fixture.target), appear([3.05, 0])), 1);
   const other = initialize({ id: 2, position: [3, 0], definition: { hooks: Hooks.empty(),
     id: 'nearby', vitality: vitality(100),
   } });
@@ -149,6 +155,7 @@ test('an arrow continues toward the last locked position after its target goes a
   assert.deepEqual(launched.value.get(flying).position, [2, 0]);
   const after = step(flying, 3);
 
+  assert.deepEqual(ended, [{ reason: 'ARRIVED', position: [3, 0] }]);
   assert.equal(getUnit(after, 2).vitality.health.hp, 100);
   assert.equal(after.battlefield.projectiles.size, 0);
 });

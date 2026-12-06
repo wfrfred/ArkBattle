@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
@@ -13,14 +14,13 @@ import {
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 
-import { createBolt } from "../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { damageTargets, healTargets } from "../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
-    const bolt = createBolt<Operator, { readonly power: number }>(
-        id,
-        speed,
+    const launch = singleTarget.create<Operator, { readonly power: number }>(
+        { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
         (battle, host, target, snapshot) => {
             const attacker = host.get(battle);
             const source = attacker === undefined ? null : host;
@@ -57,7 +57,7 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
         }),
         onStart: faceTarget,
         output: (battle, host, self) =>
-            bolt(battle, host, self.state.round.targets[0], {
+            launch(battle, host, self.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });
@@ -72,9 +72,8 @@ export function restore(
     scale: number,
     onHealed?: Healed,
 ) {
-    const bolt = createBolt<Operator, { readonly power: number }>(
-        id,
-        speed,
+    const launch = singleTarget.create<Operator, { readonly power: number }>(
+        { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
         (battle, host, target, snapshot) => {
             const source = host.get(battle);
             const request = {
@@ -109,7 +108,7 @@ export function restore(
         }),
         onStart: faceTarget,
         output: (battle, host, self) =>
-            bolt(battle, host, self.state.round.targets[0], {
+            launch(battle, host, self.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });

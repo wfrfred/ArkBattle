@@ -3,7 +3,7 @@ import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
     createPrepared,
@@ -13,13 +13,13 @@ import {
     validateTiming,
 } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
-import { attackBolt, candidates } from "../../attack.js";
+import { attackProjectile, candidates } from "../../attack.js";
 import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
 
-const normalBody = attackBolt("projectile_chr_cammou", 10);
-const normalDrone = attackBolt("projectile_chr_cammou_funnel", 10);
+const normalBody = attackProjectile("projectile_chr_cammou", 10);
+const normalDrone = attackProjectile("projectile_chr_cammou_funnel", 10);
 
 export function paired<P extends DroneStacks>(
     parameters: Parameters,
@@ -29,7 +29,7 @@ export function paired<P extends DroneStacks>(
     return (
         battle: BattleState,
         unit: Click,
-        target: Ref<Unit>,
+        target: Ref<Unit & Vitality>,
         action: Ref<actions.Action<P>>,
     ) => {
         battle = fireBody(battle, unit, target, 1, null);

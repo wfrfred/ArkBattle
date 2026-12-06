@@ -6,8 +6,9 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { ActivationRef, Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
+import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update, type Unit } from "../../../../../core/unit/index.js";
-import { attackBolt, strike, type Control } from "../../attack.js";
+import { attackProjectile, strike, type Control } from "../../attack.js";
 import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
@@ -30,7 +31,7 @@ interface Lock {
     readonly nextAttackTick: number;
 }
 
-const remoteBody = attackBolt("projectile_chr_cammou_s2", 10);
+const remoteBody = attackProjectile("projectile_chr_cammou_s2", 10);
 
 function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
     const receiver = target.get(battle);
@@ -99,7 +100,7 @@ function synchronized(
     return (
         battle: BattleState,
         unit: Click,
-        target: Ref<Unit>,
+        target: Ref<Unit & Vitality>,
         action: Ref<actions.Action<Drone>>,
     ) => {
         const host = ref(unit);

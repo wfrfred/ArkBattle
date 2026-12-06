@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
@@ -11,7 +12,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 
-import { createBolt } from "../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../common/projectiles/single-target.js";
 import type { Operator } from "../../common/unit.js";
 import { damageTargets } from "../common/targeting.js";
 
@@ -31,9 +32,8 @@ export function slow(
 }
 
 export function normal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
-    const launch = createBolt<Operator, { attack: number }>(
-        id,
-        10,
+    const launch = singleTarget.create<Operator, { attack: number }>(
+        { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
         (battle, host, target, snapshot) => {
             battle = slow(
                 battle,

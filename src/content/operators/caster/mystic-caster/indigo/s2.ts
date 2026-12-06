@@ -8,7 +8,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
-import { attackBolt, candidates } from "../../attack.js";
+import { attackProjectile, candidates } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -78,7 +78,7 @@ function advanceAura(
 export function createS2(parameters: Parameters, skill: Labyrinth) {
     const normal = createNormal(parameters);
     const active: Mode = {
-        launch: attackBolt("projectile_chr_indigo_s2", 20),
+        launch: attackProjectile("projectile_chr_indigo_s2", 20),
         multiplier: 1,
         control:
             normal.control === null

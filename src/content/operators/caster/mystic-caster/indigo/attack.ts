@@ -10,7 +10,7 @@ import {
     type SingleAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
-import { attackBolt, candidates, type Control } from "../../attack.js";
+import { attackProjectile, candidates, type Control } from "../../attack.js";
 import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
@@ -27,17 +27,17 @@ function createTargets(talent: Parameters["talent"]) {
 }
 
 export interface Mode {
-    readonly launch: ReturnType<typeof attackBolt>;
+    readonly launch: ReturnType<typeof attackProjectile>;
     readonly multiplier: number;
     readonly control: Control | null;
     readonly timing: (charging: boolean) => SingleAttackTiming;
 }
 
-const normalBolt = attackBolt("projectile_chr_indigo", 20);
+const launchNormal = attackProjectile("projectile_chr_indigo", 20);
 
 export function createNormal(parameters: Parameters): Mode {
     return {
-        launch: normalBolt,
+        launch: launchNormal,
         multiplier: 1,
         control: control(parameters.talent),
         timing: (charging) => ({

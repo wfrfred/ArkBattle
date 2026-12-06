@@ -17,14 +17,13 @@ import { resolveAttack } from "../../../../../../core/unit/capability/offense/in
 import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { all, update, type Unit } from "../../../../../../core/unit/index.js";
-import * as hits from "../../../../../common/projectiles/hit.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import type { Ignition } from "../parameters.js";
 import type { Eyjafjalla } from "../unit.js";
 
 type Target = Unit & vitality.Vitality;
 
-interface State extends tracking.State, hits.State {
+interface State extends tracking.State {
     readonly target: Ref<Target>;
     readonly source: Ref<Eyjafjalla>;
     readonly selectionSource: Eyjafjalla;
@@ -32,6 +31,7 @@ interface State extends tracking.State, hits.State {
     readonly elapsedTicks: number;
     readonly launchedAtTick: number;
     readonly reached: boolean;
+    readonly mainHitAttempted: boolean;
     readonly sourcePartition: Ref<Lifetime>;
 }
 
@@ -103,26 +103,29 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
     }
 
     function hitMain(battle: BattleState, self: projectiles.Projectile<State>) {
-        return hits.traceTargetOnce(battle, self, (state, current, target) => {
-            const targetRef = ref(target);
-            const source = current.state.source;
-            const reduction = resistanceReduction(
-                skill.resistanceMultiplier,
-                current.state.sourcePartition,
-            );
-            state = install(state, targetRef, reduction, {
-                source: source.get(state) === undefined ? null : source,
-                scopes: [],
-                resistable: false,
-                expiration: { type: "DEADLINE", tick: state.tick + skill.debuffTicks },
-                enabled: true,
-            }).state;
-            const receiver = targetRef.get(state);
+        if (self.state.mainHitAttempted || !vitality.canReceiveHp(battle, self.state.target)) {
+            return battle;
+        }
 
-            return receiver?.lifecycle === "ACTIVE" && vitality.isAlive(receiver)
-                ? deal(state, current, receiver, false)
-                : state;
+        const reference = ref(self);
+        battle = projectiles.update(battle, reference, {
+            state: { ...self.state, mainHitAttempted: true },
         });
+        const current = reference.get(battle)!;
+        const { target: targetRef, source, sourcePartition } = current.state;
+        const reduction = resistanceReduction(skill.resistanceMultiplier, sourcePartition);
+        battle = install(battle, targetRef, reduction, {
+            source: source.get(battle) === undefined ? null : source,
+            scopes: [],
+            resistable: false,
+            expiration: { type: "DEADLINE", tick: battle.tick + skill.debuffTicks },
+            enabled: true,
+        }).state;
+        const receiver = targetRef.get(battle);
+
+        return receiver?.lifecycle === "ACTIVE" && vitality.isAlive(receiver)
+            ? deal(battle, current, receiver, false)
+            : battle;
     }
 
     function splash(battle: BattleState, self: projectiles.Projectile<State>) {
@@ -224,17 +227,12 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
 export function launch(
     battle: BattleState,
     host: Ref<Eyjafjalla>,
-    targetRef: Ref<Unit>,
+    targetRef: Ref<Target>,
     projectile: Projectile,
 ) {
     const source = host.get(battle);
     const target = targetRef.get(battle);
-    if (
-        source === undefined ||
-        target?.lifecycle !== "ACTIVE" ||
-        !vitality.hasVitality(target) ||
-        !vitality.isAlive(target)
-    ) {
+    if (source === undefined || target?.lifecycle !== "ACTIVE" || !vitality.isAlive(target)) {
         return battle;
     }
 
@@ -245,14 +243,14 @@ export function launch(
         position: source.position,
         state: {
             source: host,
-            target: ref(target),
+            target: targetRef,
             destination: target.position,
             selectionSource: source,
             cachedAttack: resolveAttack(battle, source),
             elapsedTicks: 0,
             reached: false,
             sourcePartition: cardForUnit(battle, host) ?? host,
-            hitAttempted: false,
+            mainHitAttempted: false,
             launchedAtTick: battle.tick,
         },
     });

@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { attackBolt } from "../../attack.js";
+import { attackProjectile } from "../../attack.js";
 import { type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
@@ -11,8 +11,8 @@ import { update } from "../../../../../core/unit/index.js";
 
 import { createAttack, createNormal, normalTiming, paired } from "./attack.js";
 
-const enhancedBody = attackBolt("projectile_chr_cammou_s1", 10);
-const enhancedDrone = attackBolt("projectile_chr_cammou_funnel_s1", 10);
+const enhancedBody = attackProjectile("projectile_chr_cammou_s1", 10);
+const enhancedDrone = attackProjectile("projectile_chr_cammou_funnel_s1", 10);
 
 export function createS1(
     parameters: Parameters,

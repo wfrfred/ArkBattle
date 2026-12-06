@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -6,7 +7,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { single } from "../targeting.js";
 import type { Cloudtrail } from "./unit.js";
 
@@ -15,9 +16,8 @@ export interface Snapshot {
     readonly slowTicks: number;
 }
 
-const normalBolt = createBolt<Cloudtrail, Snapshot>(
-    "projectile_chr_ctrail",
-    10,
+const launchNormal = singleTarget.create<Cloudtrail, Snapshot>(
+    { id: "projectile_chr_ctrail", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
     (battle, host, target, hit) => {
         const attacker = host.get(battle);
         const source = attacker === undefined ? null : host;
@@ -42,7 +42,7 @@ const normalBolt = createBolt<Cloudtrail, Snapshot>(
 export function ranged(
     id: string,
     select: (battle: BattleState, self: Cloudtrail) => readonly Ref<Unit & Vitality>[],
-    bolt: typeof normalBolt,
+    launch: typeof launchNormal,
     slowTicks = 0,
 ) {
     return attack<Cloudtrail>({
@@ -65,7 +65,7 @@ export function ranged(
             const hit = { attack: resolveAttack(battle, source), slowTicks };
 
             for (const target of swing.state.round.targets) {
-                battle = bolt(battle, host, target, hit);
+                battle = launch(battle, host, target, hit);
             }
 
             return battle;
@@ -74,5 +74,5 @@ export function ranged(
 }
 
 export function createNormal(id = "normal-attack") {
-    return ranged(id, single, normalBolt);
+    return ranged(id, single, launchNormal);
 }

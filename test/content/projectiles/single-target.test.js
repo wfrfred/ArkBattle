@@ -8,9 +8,9 @@ import { update } from "../../../dist/core/unit/index.js";
 import { appear } from "../../../dist/core/unit/capability/presence/index.js";
 import * as projectiles from "../../../dist/core/projectile/index.js";
 import { advance } from "../../../dist/core/projectile/operations.js";
-import { createBolt } from "../../../dist/content/common/projectiles/bolt.js";
+import * as singleTarget from "../../../dist/content/common/projectiles/single-target.js";
 
-test("a slowed bolt commits fractional time and the tracked destination before its tolerance hit", () => {
+function setup() {
     const source = spawn(fixtureBattle(), {
         id: "source", hooks: Hooks.empty(),
         classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
@@ -18,15 +18,19 @@ test("a slowed bolt commits fractional time and the tracked destination before i
     const target = spawn(source.state, {
         id: "target", hooks: Hooks.empty(), vitality: vitality(1000), presence: {},
     }, [3, 0]);
+    return { source, target };
+}
+
+test("a slowed single-target projectile commits fractional time and aligns to a reached target", () => {
+    const { source, target } = setup();
     let identity;
     const impacts = [];
-    const bolt = createBolt("probe", 30, (battle) => {
+    const launch = singleTarget.create({ id: "probe", speedPerSecond: 30, lifetimeTicks: 300 }, (battle) => {
         impacts.push(identity.get(battle));
         return battle;
     });
-    const launched = bolt(target.state, source.ref, target.ref, {});
+    const launched = launch(target.state, source.ref, target.ref, {});
     identity = projectiles.ref(projectiles.all(launched).find(() => true));
-    const initial = identity.get(launched);
     const slowed = projectiles.setMoveContribution(launched, identity, { id: "slow", group: null, value: 0.5 });
     const flying = advance({ ...slowed, tick: 1 }, [identity]);
     const before = identity.get(flying);
@@ -42,12 +46,28 @@ test("a slowed bolt commits fractional time and the tracked destination before i
     assert.deepEqual(impacts[0].position, [1.05, 0]);
     assert.deepEqual(impacts[0].state.destination, [1.05, 0]);
     assert.equal(impacts[0].state.elapsedTicks, 1);
-    assert.equal(impacts[0].state.hitAttempted, true);
-    assert.equal(impacts[0].lifecycle, "ENDING");
-    assert.deepEqual(initial.position, [0, 0]);
-    assert.equal(initial.state.elapsedTicks, 0);
-    assert.deepEqual(before.position, [0.5, 0]);
-    assert.deepEqual(before.state.destination, [3, 0]);
-    assert.equal(before.state.elapsedTicks, 0.5);
-    assert.equal(before.state.hitAttempted, false);
+});
+
+
+test("configured lifetime uses scaled time, expires before movement, and skips impact on elimination", () => {
+    const { source, target } = setup();
+    let identity;
+    const impacts = [];
+    const launch = singleTarget.create({ id: "probe", speedPerSecond: 30, lifetimeTicks: 1 }, (battle, _source, recipient) => {
+        impacts.push({ position: identity.get(battle).position, recipient });
+        return battle;
+    });
+    const launched = launch(target.state, source.ref, target.ref, {});
+    const projectile = projectiles.all(launched).find(() => true);
+    identity = projectiles.ref(projectile);
+    const eliminated = projectiles.remove(launched, identity, "ELIMINATED");
+    assert.equal(identity.get(eliminated), undefined);
+    assert.deepEqual(impacts, []);
+
+    const slowed = projectiles.setMoveContribution(launched, identity, { id: "slow", group: null, value: 0.5 });
+    const flying = advance({ ...slowed, tick: 1 }, [identity]);
+    assert.deepEqual(impacts, []);
+    const after = advance({ ...flying, tick: 2 }, [identity]);
+    assert.equal(identity.get(after), undefined);
+    assert.deepEqual(impacts, [{ position: [0.5, 0], recipient: target.ref }]);
 });

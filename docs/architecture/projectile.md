@@ -106,11 +106,11 @@ export function remove(
 
 ## 7. 命中与内容状态
 
-原目标直选、落点范围、沿途接触和周期重选各有资格，不能统一套用空间重叠或普通索敌。命中记录在可重入回调前提交；次数、轮次、原目标保底及终结防重分别保存，不默认整条弹道每目标只命中一次。
+原目标直选、落点范围、沿途接触和周期重选各有资格，不能统一套用空间重叠或普通索敌。实际存在跨入口或多次输出时，按具体机制维护命中记录，并在可重入输出前提交；不默认整条弹道每目标只命中一次。
 
-tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，暂时消失不回退记忆；身份失效才使用记忆位置。独立的 `traceTargetOnce` 原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable；资格通过后才登记命中尝试，并在业务回调前写入，最终 Damage 是否接收仍独立判断。 [命中原语](../../src/content/common/projectiles/hit.ts)
+tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，暂时消失不回退记忆；身份失效才使用记忆位置。锁定原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable，最终资源接收仍独立判断。
 
-已接入的弩箭保存来源、目标、记忆位置、攻击样本和必要记录，到达与普通停止协调同一次原目标命中。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害使用 Core [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求，再执行 Calculate／Apply，明确来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
+[单体追踪工厂](../../src/content/common/projectiles/single-target.ts) 显式声明 ID、每秒速度与寿命 Tick，保存类型化 HP 接收目标、来源、发射样本及飞行时间；支持变速与消除。普通即时终结的单体弹道（含普通弩箭）将抵达与普通停止合并为一次 onEnd 输出，不另存命中防重状态；成功消除不输出。原生抵达后立即 Stop 的内部多入口尚无已确认的普通单体玩法差异，故不复刻调用结构。点燃等范围／后继输出独立的弹道维护自己的阶段与命中记录。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害使用 Core [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求，再执行 Calculate／Apply，明确来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
 
 落点范围索敌由具体内容决定何时读取来源。空爆这类弹道可在发射时保存来源 Ref 与选敌所用的 Unit 样本，抵达时按 Ref 读取当前来源，身份失效时使用样本。`targeting.damage(source)` 绑定选定的来源，输出时传入当前 `BattleState`，再过滤当前落点的候选。 [空爆案例](../research/cases/33-targeting-and-targetable-pipeline.md#46-来源离场后的真实群攻弹道)
 
@@ -118,6 +118,6 @@ tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，�
 
 ## 8. 内容接入与研究依据
 
-沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭发射时将寿命累计清零，每次推进先累计一 Tick；达到五秒时以 EXPIRED 结束，不执行本次运动，否则继续追踪，几何抵达后尝试原目标命中并立即结束（回调已经结束则不重复请求）。EXPIRED 仍执行普通停止保底，ELIMINATED 跳过；实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](tactical-semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json) · [寿命初始化补核](../research/evidence/crossbow-lifetime-20261129/README.md)
+沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭发射时将寿命累计清零，每次推进先累计一 Tick；达到五秒时以 EXPIRED 结束，不执行本次运动，否则继续追踪，几何抵达请求 ARRIVED 结束。ARRIVED、EXPIRED 和普通显式停止均在终结时尝试一次原目标命中，ELIMINATED 跳过；实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](tactical-semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json) · [寿命初始化补核](../research/evidence/crossbow-lifetime-20261129/README.md)
 
 原生依据见[运动与命中](../research/cases/16-projectile-motion-and-hit-boundaries.md)、[停止与终结](../research/cases/17-projectile-stop-and-termination.md)、[来源和目标](../research/cases/18-projectile-source-and-target-lifecycles.md)。当前实现的必要结果按[统一验收](verification.md)验证。

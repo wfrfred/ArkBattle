@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
@@ -8,7 +9,7 @@ import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { hatred } from "../../../../common/targeting.js";
 import { candidates } from "../targeting.js";
 import { ranged, type Snapshot } from "./attack.js";
@@ -80,13 +81,16 @@ function impact(
     return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
 }
 
-const multiBolt = createBolt("projectile_chr_ctrail_s2", 10, impact);
+const launchMulti = singleTarget.create(
+    { id: "projectile_chr_ctrail_s2", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+    impact,
+);
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const airAttack = ranged(
         "flight-attack",
         (battle, self) => multi(battle, self, skill.groundLimit, skill.totalLimit),
-        multiBolt,
+        launchMulti,
         skill.sluggishTicks,
     );
 

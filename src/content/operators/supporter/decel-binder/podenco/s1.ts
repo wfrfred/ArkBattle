@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -12,14 +13,13 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
-import { createBolt } from "../../../../common/projectiles/bolt.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { healTargets } from "../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Podenco } from "./unit.js";
 
-const heal = createBolt<Podenco, { readonly power: number }>(
-    "projectile_chr_podego_s1",
-    5,
+const heal = singleTarget.create<Podenco, { readonly power: number }>(
+    { id: "projectile_chr_podego_s1", speedPerSecond: 5, lifetimeTicks: secondsToTicks(10) },
     (battle, host, target, data) => {
         const source = host.get(battle);
         const request = {

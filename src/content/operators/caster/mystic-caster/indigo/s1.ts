@@ -8,7 +8,7 @@ import { compose, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-import { attackBolt } from "../../attack.js";
+import { attackProjectile } from "../../attack.js";
 import { createAttacks, createNormal, type Mode } from "./attack.js";
 import { modeChange } from "./mode.js";
 
@@ -18,7 +18,7 @@ export function createS1(
 ) {
     const normal = createNormal(parameters);
     const active: Mode = {
-        launch: attackBolt("projectile_chr_indigo_s1", 20),
+        launch: attackProjectile("projectile_chr_indigo_s1", 20),
         multiplier: skill.attackScale,
         control: normal.control,
         timing: () => ({

@@ -136,7 +136,7 @@ export function launcher(id: string, shell: Shell) {
     return (
         battle: BattleState,
         host: Ref<Meteorite>,
-        targetRef: Ref<Unit>,
+        targetRef: Ref<Target>,
         attackBonus: number,
     ): BattleState => {
         const source = host.get(battle);
@@ -144,7 +144,6 @@ export function launcher(id: string, shell: Shell) {
         if (
             source?.lifecycle !== "ACTIVE" ||
             target?.lifecycle !== "ACTIVE" ||
-            !vitality.hasVitality(target) ||
             !vitality.isAlive(target)
         ) {
             return battle;
@@ -159,7 +158,7 @@ export function launcher(id: string, shell: Shell) {
                 move: { contributions: [] },
                 state: {
                     source: host,
-                    target: ref(target),
+                    target: targetRef,
                     selectionSource: source,
                     cachedAttack: attack(battle, source, attackBonus),
                     destination: target.position,
