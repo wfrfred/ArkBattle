@@ -9,6 +9,7 @@ import {
     createWithState,
     faceTarget,
 } from "../../../../common/actions/attack.js";
+import { targets } from "../targeting.js";
 import * as healing from "./healing.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
@@ -29,7 +30,7 @@ export function normal(parameters: Parameters) {
         },
         select: (state, host) => ({
             state,
-            value: healing.targets(state, host.get(state)!, host.get(state)!.range.tiles, false),
+            value: targets(state, host.get(state)!, host.get(state)!.range.tiles, false),
         }),
         onStart: faceTarget,
         output: (battle, host, execution) =>
@@ -74,7 +75,7 @@ export function focused(
         select(battle, host) {
             const self = host.get(battle)!;
 
-            return { state: battle, value: healing.targets(battle, self, self.range.tiles, false) };
+            return { state: battle, value: targets(battle, self, self.range.tiles, false) };
         },
         onStart: faceTarget,
         output(battle, host, execution, action) {

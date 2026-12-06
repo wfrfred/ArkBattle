@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/parameters.js";
 import { create } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
-import { targets } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/healing.js";
+import { targets } from "../../../../../dist/content/operators/medic/wandering-medic/targeting.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { get as tileAt } from "../../../../../dist/core/battlefield/map/map.js";
 import { update as changeTile } from "../../../../../dist/core/battlefield/tile.js";

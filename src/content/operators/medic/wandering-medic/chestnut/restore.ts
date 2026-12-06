@@ -4,6 +4,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import { targets } from "../targeting.js";
 import * as healing from "./healing.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
@@ -25,7 +26,7 @@ export function create(
                 state: battle,
                 value:
                     self.skill.activation?.lifecycle === "ACTIVE"
-                        ? healing.targets(battle, self, parameters.range, true)
+                        ? targets(battle, self, parameters.range, true)
                         : [],
             };
         },
@@ -63,7 +64,7 @@ export function create(
             requirement: restore.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) =>
-                healing.targets(battle, host.get(battle)!, parameters.range, true).length > 0,
+                targets(battle, host.get(battle)!, parameters.range, true).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");

@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-- 目标集合是合格的 HP 治疗或 EP 回复候选的并集，EP 分支也排除禁疗目标。满 HP 但缺 EP 仍可选中；缺 HP 而处于元素爆发恢复的目标仍可因 HP 需求入选。
+- 行医的联合选敌由 `wandering-medic/targeting.ts` 提供；目标集合是合格的 HP 治疗或 EP 回复候选的并集，EP 分支也排除禁疗目标。满 HP 但缺 EP 仍可选中；缺 HP 而处于元素爆发恢复的目标仍可因 HP 需求入选。
 - S1 优先比较有效 EP 的绝对剩余量，再比较 HP 比例；既有褐果 `skchr_chnut_1/SkillTrigger` 的 `AdvancedSelector`（PathID `5150379605545327938`，早期提取记录 `_postFilter=38`）与 [Case 33 §5.3](../../../../research/cases/33-targeting-and-targetable-pipeline.md#53-混合-hpep-治疗) 的筛选机制一致。
 - 当前普攻及 S2 采用反向主次：先比较 HP 比例，再比较有效 EP 的绝对剩余量。有效 EP 取各类型当前 EP 中最小者，爆发恢复时按 maxEP，非 Elemental 单位按无穷大；同值使用 Ref ID 稳定排序。
 - S1 消耗一层充能后取消普攻，立即开始独立 Action，在释放点直接进行两项回复；Action 结束或被中断时联动结束／取消技能，其他充能保留。见 `restore.ts`。
