@@ -5,7 +5,7 @@ import {
     type SpDefinition,
 } from "../../../../../core/unit/capability/skill/index.js";
 import { install } from "../../../../../core/effect/index.js";
-import { createAttackBonus } from "./effect.js";
+import { createAttackBonus } from "./attack-bonus.js";
 
 export interface SkillParameters {
     readonly id: string;
@@ -15,7 +15,7 @@ export interface SkillParameters {
     readonly attackBonus: number;
 }
 
-export function create({ id, cost, durationTicks, sp, attackBonus }: SkillParameters) {
+export function createS1({ id, cost, durationTicks, sp, attackBonus }: SkillParameters) {
     const effect = createAttackBonus("melantha/attack-up", attackBonus);
 
     return {

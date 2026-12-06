@@ -64,7 +64,7 @@ function createAttack(): Attack<State, object, Host> {
     });
 }
 
-export function create(): Pick<CapabilityDefinition<Melantha>, "definitions" | "select"> {
+export function createNormal(): Pick<CapabilityDefinition<Melantha>, "definitions" | "select"> {
     const attack = createAttack();
 
     return {

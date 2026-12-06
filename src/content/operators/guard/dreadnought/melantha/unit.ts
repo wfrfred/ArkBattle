@@ -3,9 +3,9 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import * as attack from "./action.js";
-import * as skill from "./skill.js";
-import { talent } from "./effect.js";
+import { createNormal } from "./attack.js";
+import { createS1 } from "./skill.js";
+import { talent } from "./talent.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
 export type Melantha = Operator & ActionCapability<Melantha> & SkillCapability<Melantha>;
@@ -26,9 +26,9 @@ export function create(parameters: Parameters): Definition {
         ),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            ...attack.create(),
+            ...createNormal(),
         },
-        skill: { definition: skill.create(parameters.s1) },
+        skill: { definition: createS1(parameters.s1) },
         hooks: talent(parameters.talentBonus),
     };
 }
