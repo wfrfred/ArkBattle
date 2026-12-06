@@ -1,0 +1,47 @@
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as modifier from "../../../../../core/common/modifier.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { install, type Definition } from "../../../../../core/effect/index.js";
+import {
+    hasLocomotion,
+    setSpeedContribution,
+    removeSpeedContribution,
+    type Locomotion,
+} from "../../../../../core/unit/capability/locomotion/index.js";
+import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { update, type Unit } from "../../../../../core/unit/index.js";
+import type { Parameters } from "./parameters.js";
+
+export function slowdown(skill: Pick<Parameters["skill"], "id" | "moveSpeed" | "debuffTicks">) {
+    const slow: Definition<object, Unit & Locomotion> = {
+        id: `frostleaf/slow/${skill.id}`,
+        group: { id: `frostleaf/slow/${skill.id}`, type: "DEFAULT", priority: -skill.moveSpeed },
+        initialize: () => ({}),
+        onEnable: (state, self) =>
+            update(
+                state,
+                self.ref.host,
+                setSpeedContribution({
+                    id: `frostleaf/slow/${self.id}`,
+                    group: null,
+                    value: [modifier.create({ finalScaler: 1 + skill.moveSpeed })],
+                }),
+            ),
+        onDisable: (state, self) =>
+            update(state, self.ref.host, removeSpeedContribution(`frostleaf/slow/${self.id}`)),
+    };
+
+    return (state: BattleState, source: Ref<Unit> | null, target: Ref<Unit & Vitality>) => {
+        const unit = target.get(state);
+
+        return unit !== undefined && hasLocomotion(unit)
+            ? install(state, ref(unit), slow, {
+                  source,
+                  scopes: [],
+                  resistable: false,
+                  expiration: { type: "DEADLINE", tick: state.tick + skill.debuffTicks },
+                  enabled: true,
+              }).state
+            : state;
+    };
+}
