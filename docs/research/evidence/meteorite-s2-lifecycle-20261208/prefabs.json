@@ -1,0 +1,198 @@
+{
+  "provenance": {
+    "inputs": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "bytes": 1943234,
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      }
+    ],
+    "scope": "Selected installed prefab fields via serialized type-tree decoding; script PPtrs retained."
+  },
+  "result": [
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-788081856324227852",
+      "gameObject": "skchr_meteo_2",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 4156651312234227407
+      },
+      "value": {
+        "_projectileKey": "projectile_meteo_s2",
+        "_waitForProjectileInvalid": 1,
+        "_notClearProjectileWhenCastEnd": 0,
+        "_fireAttackFinishWhenProjectileInvalid": 0,
+        "_minPostDelayWhenProjectileInvalid": 0.0,
+        "_waitForAnimEndWhenProjectileInvalid": 0,
+        "_attackType": 1,
+        "_damageType": 1,
+        "_activeBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 2,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "meteo_s_2",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 1,
+              "overrideEffectKey": "buff_defdown",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_atkScaleKey": "atk_scale"
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-8422301808871121913",
+      "gameObject": "projectile_meteo_s2_logic",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -8797129986015012478
+      },
+      "value": {
+        "_lifeTime": 10.0,
+        "_stopAfterMaxHit": 1,
+        "_stopAfterFirstHit": 0,
+        "_stopWhenSourceInvalid": 0,
+        "_alwaysHitTraceTargetInTheEnd": 1,
+        "_alwaysHitTraceTargetWhenReached": 0,
+        "_alwaysReachInTheEnd": 0
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "8989121804386655239",
+      "gameObject": "projectile_meteo_s2_logic",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -3494225671239136090
+      },
+      "value": {
+        "_onlyCheckHitWhenReachTarget": 1,
+        "_onlyCheckHitWhenStop": 0,
+        "_rangeToLoad": {
+          "m_FileID": 0,
+          "m_PathID": -1295929148684477433
+        }
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-5069836470354420729",
+      "gameObject": "projectile_meteo_s2_logic",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 5247176549481151122
+      },
+      "value": {
+        "_speed": 8.0,
+        "_delayAfterReached": 0,
+        "_delayTime": 0.0
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "8887406031595585558",
+      "gameObject": "projectile_meteo_logic",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 5247176549481151122
+      },
+      "value": {
+        "_speed": 8.0,
+        "_delayAfterReached": 0,
+        "_delayTime": 0.0
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "2377813011699168137",
+      "gameObject": "projectile_meteo_s1_logic",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 5247176549481151122
+      },
+      "value": {
+        "_speed": 8.0,
+        "_delayAfterReached": 0,
+        "_delayTime": 0.0
+      }
+    }
+  ]
+}

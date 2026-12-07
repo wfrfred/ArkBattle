@@ -1,4 +1,4 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
+import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
 import {
     applyDamage,
     calculateDamage,
@@ -17,11 +17,14 @@ import type { Meteorite } from "./unit.js";
 
 type Target = Unit & vitality.Vitality;
 
+const SPEED_PER_SECOND = 8;
+
 interface Shell {
     readonly scale: number;
     readonly radius: number;
     readonly penetration: number;
     readonly needsMain: boolean;
+    readonly hitMainOnStop: boolean;
     readonly beforeImpact?: (
         battle: BattleState,
         source: Ref<Meteorite>,
@@ -43,6 +46,8 @@ type Projectile = projectiles.Definition<State, projectiles.Slowable> & {
     readonly eliminatable: true;
 };
 
+export type ShotRef = Ref<projectiles.Projectile<State>>;
+
 function attack(battle: BattleState, source: Meteorite, bonus: number) {
     const { offense } = source;
     // The talent is an additive ATK coefficient for this attack only.
@@ -56,7 +61,11 @@ function attack(battle: BattleState, source: Meteorite, bonus: number) {
 }
 
 function explode(shell: Shell) {
-    return function (battle: BattleState, self: projectiles.Projectile<State>) {
+    return function (
+        battle: BattleState,
+        self: projectiles.Projectile<State>,
+        mode: "SPLASH" | "MAIN",
+    ) {
         const { target: main, source, selectionSource, attackBonus } = self.state;
         const target = main.get(battle);
         // Normal splash (including S1) survives loss of the selected target.
@@ -68,7 +77,10 @@ function explode(shell: Shell) {
 
         const origin = target?.position ?? self.state.destination;
         const selector = source.get(battle) ?? selectionSource;
-        const candidates = blastTargets(battle, selector, origin, main, direct, shell.radius);
+        const candidates =
+            mode === "SPLASH"
+                ? blastTargets(battle, selector, origin, main, direct, shell.radius)
+                : [main];
 
         for (const receiver of candidates) {
             const current = receiver.get(battle);
@@ -118,7 +130,7 @@ function create(id: string, shell: Shell): Projectile {
                 return projectiles.remove(battle, ref(self), "EXPIRED");
             }
 
-            const moved = tracking.move(battle, self, perSecondToPerTick(10), delta);
+            const moved = tracking.move(battle, self, perSecondToPerTick(SPEED_PER_SECOND), delta);
             battle = projectiles.update(battle, ref(self), {
                 position: moved.position,
                 state: { ...self.state, elapsedTicks, destination: moved.destination },
@@ -126,7 +138,16 @@ function create(id: string, shell: Shell): Projectile {
 
             return moved.reached ? projectiles.remove(battle, ref(self), "ARRIVED") : battle;
         },
-        onEnd: (battle, self, reason) => (reason === "ARRIVED" ? impact(battle, self) : battle),
+        onEnd(battle, self, reason) {
+            if (reason === "ARRIVED") {
+                return impact(battle, self, "SPLASH");
+            }
+
+            // S2's ordinary Stop has a locked-target fallback but no forced arrival splash.
+            return shell.hitMainOnStop && (reason === "EXPLICIT" || reason === "EXPIRED")
+                ? impact(battle, self, "MAIN")
+                : battle;
+        },
     };
 }
 
@@ -138,7 +159,7 @@ export function launcher(id: string, shell: Shell) {
         host: Ref<Meteorite>,
         targetRef: Ref<Target>,
         attackBonus: number,
-    ): BattleState => {
+    ): Result<ShotRef | null> => {
         const source = host.get(battle);
         const target = targetRef.get(battle);
         if (
@@ -146,7 +167,7 @@ export function launcher(id: string, shell: Shell) {
             target?.lifecycle !== "ACTIVE" ||
             !vitality.isAlive(target)
         ) {
-            return battle;
+            return { state: battle, value: null };
         }
 
         const initialized = projectiles.initialize<State, projectiles.Slowable, Projectile>(
@@ -169,7 +190,10 @@ export function launcher(id: string, shell: Shell) {
             },
         );
 
-        return projectiles.add(initialized.state, initialized.value);
+        return {
+            state: projectiles.add(initialized.state, initialized.value),
+            value: ref(initialized.value),
+        };
     };
 }
 
@@ -179,5 +203,6 @@ export function normal(penetration: number) {
         radius: NORMAL_SPLASH_RADIUS,
         penetration,
         needsMain: false,
+        hitMainOnStop: false,
     });
 }

@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref } from "../../../../../core/common/ref.js";
+import * as projectiles from "../../../../../core/projectile/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { createPrepared, faceTarget } from "../../../../common/actions/attack.js";
 
@@ -17,6 +18,11 @@ import { NORMAL_SPLASH_RADIUS } from "../targeting.js";
 import { targets, type createNormal } from "./attack.js";
 
 type Target = Unit & vitality.Vitality;
+
+interface CastRound {
+    readonly activation: skills.ActivationRef;
+    readonly shot: projectile.ShotRef | null;
+}
 
 function reduction(defense: number): EffectDefinition<object, Target> {
     return {
@@ -53,6 +59,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
         radius: NORMAL_SPLASH_RADIUS,
         penetration: parameters.penetration,
         needsMain: true,
+        hitMainOnStop: true,
         beforeImpact: (battle, source, receiver) =>
             install(battle, receiver, reduction(s.defense), {
                 source: source.get(battle) === undefined ? null : source,
@@ -63,7 +70,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
             }).state,
     });
 
-    return createPrepared<object, { readonly activation: skills.ActivationRef | null }, Meteorite>({
+    return createPrepared<object, CastRound, Meteorite>({
         id: "cast-high-explosive",
         normalAttack: false,
         applyWay: "RANGED",
@@ -71,12 +78,11 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
         initialize: (state) => ({ state, value: {} }),
         prepare(state, host) {
             const unit = host.get(state)!;
+            const active = unit.skill.activation;
             const selected = targets(state, unit, true);
-            if (selected.length === 0) {
+            if (active?.lifecycle !== "ACTIVE" || selected.length === 0) {
                 return { state, value: null };
             }
-
-            const active = unit.skill.activation;
 
             return {
                 state,
@@ -90,25 +96,41 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
                         minScale: 0.1,
                         maxScale: 1,
                     },
-                    data: { activation: active === null ? null : ref(active) },
+                    data: { activation: ref(active), shot: null },
                 },
             };
         },
         onStart: faceTarget,
         output(battle, host, self) {
             const sampled = sampleTalent(battle);
+            const launched = launch(
+                sampled.state,
+                host,
+                self.state.round.targets[0],
+                sampled.value,
+            );
+            if (launched.value === null) {
+                return launched.state;
+            }
 
-            return launch(sampled.state, host, self.state.round.targets[0], sampled.value);
+            return actions.setExecutionState(launched.state, ref(self), {
+                ...self.state,
+                round: {
+                    ...self.state.round,
+                    data: { ...self.state.round.data, shot: launched.value },
+                },
+            });
         },
+        canFinish: (battle, _host, self) => self.state.round.data.shot?.get(battle) === undefined,
         onEnd(battle, _host, self, _action, end) {
-            const active = self.state.round.data.activation;
-            if (active === null) {
-                return battle;
+            const { activation, shot } = self.state.round.data;
+            if (shot?.get(battle)?.lifecycle === "ACTIVE") {
+                battle = projectiles.remove(battle, shot, "EXPLICIT");
             }
 
             return end.type === "FINISHED"
-                ? skills.finish(battle, active)
-                : skills.cancel(battle, active, end.reason);
+                ? skills.finish(battle, activation)
+                : skills.cancel(battle, activation, end.reason);
         },
     });
 }
@@ -159,10 +181,12 @@ function createSkill(
                     ? skills.cancel(started.state, ref(active), "INTERRUPTED")
                     : started.state;
             },
-            onEnd(battle, host) {
-                const unit = host.get(battle)!;
-                const execution = unit.action.actions.get(cast)!.execution;
-                if (execution?.lifecycle === "ACTIVE") {
+            onEnd(battle, host, active) {
+                const execution = host.get(battle)!.action.actions.get(cast)!.execution;
+                if (
+                    execution?.lifecycle === "ACTIVE" &&
+                    execution.state.round.data.activation === ref(active)
+                ) {
                     battle = actions.cancel(battle, ref(execution), "INTERRUPTED");
                 }
 

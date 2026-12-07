@@ -17,6 +17,7 @@ export function createS1(
         radius: 2,
         penetration,
         needsMain: false,
+        hitMainOnStop: false,
     });
     const sampleTalent = sampler(talent);
 

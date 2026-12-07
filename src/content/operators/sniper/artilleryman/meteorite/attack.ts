@@ -75,7 +75,7 @@ export function shot(
         output(battle, host, self) {
             const sampled = sampleTalent(battle);
 
-            return launch(sampled.state, host, self.state.round.targets[0], sampled.value);
+            return launch(sampled.state, host, self.state.round.targets[0], sampled.value).state;
         },
     } satisfies Pick<
         PreparedAttackDefinition<object, object, Meteorite>,
