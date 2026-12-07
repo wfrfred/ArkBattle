@@ -20,7 +20,7 @@ export function createNormal() {
             beginTicks: 0,
             durationTicks: 46,
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],
-            minScale: 0,
+            minScale: 0.1,
             maxScale: 1,
         },
         onStart: faceTarget,

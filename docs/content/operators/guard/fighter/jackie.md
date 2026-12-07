@@ -13,6 +13,8 @@
 
 实现与回归：[源码](../../../../../src/content/operators/guard/fighter/jackie)、[测试](../../../../../test/content/operators/guard/fighter/jackie.test.js)。
 
+- 普通攻击使用普通动画缩放公式，时间倍率下限为 0.1，依据 [Case 07 §4](../../../../research/cases/07-action-timing-and-animation.md)；不使用 ThreePart 的特殊下限。
+
 ## 取舍与未核实项
 
 - 闪避成功的后继时点采用项目 Completed 约定，原生在 Evade 成功节点立即通知；见 [Resource](../../../../architecture/resource.md)。不以当前回调顺序宣称复刻原生所有伤判、受击与成功闪避的交错。

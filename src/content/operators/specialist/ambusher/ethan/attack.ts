@@ -29,7 +29,7 @@ export function createNormal(attachments: readonly Attachment[]) {
             beginTicks: 0,
             triggers: [{ type: "RELEASE", offsetTicks: 19 }],
             durationTicks: 105,
-            minScale: 0,
+            minScale: 0.1,
             maxScale: 1,
         },
         select(battle, host) {

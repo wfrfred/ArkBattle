@@ -15,6 +15,8 @@
 
 - **接触与护盾库存独立。** 来源和目标均须空间存在；光环按 Effect Tick 重检接触，离开接触时撤销其防御与护盾，暂时停用光环亦结束接触，重新生效按新接触处理且不补充库存。已成立接触期间，子效果被拒绝、清除或耗尽均不重新施加；再次有效接触才尝试施加。[原生接触证据](../../../../research/evidence/effect-recharge-and-contact-20261206/roberta/README.md)。
 
+- 普通攻击使用普通动画缩放公式，时间倍率下限为 0.1，依据 [Case 07 §4](../../../../research/cases/07-action-timing-and-animation.md)；不使用 ThreePart 的特殊下限。
+
 ## 取舍与未核实项
 
 - 造型仪使用现有 Effect 作用域、Content 专属护盾子 Effect 和 HP decrease 的 BLOCKED 取消协议；同一持有者卡的装置卡在持有者离场时清空并禁止部署，再入场恢复初始库存。暂不模拟 UI 中装置卡隐藏，预置持有者按 Unit Ref 区分。

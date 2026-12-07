@@ -22,7 +22,7 @@ const normalTiming: ScaledAttackTiming = {
     beginTicks: 0,
     durationTicks: 36,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
-    minScale: 0,
+    minScale: 0.1,
     maxScale: 1.1,
 };
 const doubleTiming: ScaledAttackTiming = {

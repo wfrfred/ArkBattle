@@ -15,6 +15,8 @@
 - AMB-X 的隐藏天赋 10、模块 Prefab `ethan_equip_1_3_p1` AuraAbility（`6379002364362395928`）在地面敌方普通目标上附加移速最终 −20% 因子，离开范围或能力卸载即撤销；不同伏击客模组之间可叠加。Root Effect 管理目标到独立子效果 Ref 的映射，来源离场同步结束子效果，不影响其他来源的贡献。数值来自 `battle_equip_table.json` 的 `move_speed=-0.2`，资格、退出配置来自 `battle/prefabs/[uc]equips.ab` 实际 Aura 与 TargetValidator。
 - 模组同一 GameObject 的 `AutoLoadBoxRange`（PathID `-8666329175987744488`）为 `_useBlackboardRangeId=0`、`_extendable=0`，与原表「攻击范围内」描述相符；模组光环与普攻读取宿主当前 Range，而非独立固定黑板范围。
 
+- 普通攻击使用普通动画缩放公式，时间倍率下限为 0.1，依据 [Case 07 §4](../../../../research/cases/07-action-timing-and-animation.md)；不使用 ThreePart 的特殊下限。
+
 ## 取舍与未核实项
 
 - 命中附件在已锁定目标的本笔普通伤害之前安装，按项目附加 Buff 编排与标准束缚规则处理；未扩展尚缺证据的抗性、反制系统。

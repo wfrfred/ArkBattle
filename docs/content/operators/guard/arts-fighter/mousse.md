@@ -14,6 +14,8 @@
 
 实现与回归：[源码](../../../../../src/content/operators/guard/arts-fighter/mousse)、[测试](../../../../../test/content/operators/guard/arts-fighter/mousse.test.js)。
 
+- 普通攻击使用普通动画缩放公式，时间倍率下限为 0.1，依据 [Case 07 §4](../../../../research/cases/07-action-timing-and-animation.md)；不使用 ThreePart 的特殊下限。
+
 ## 取舍与未核实项
 
 - 连击随机数在本轮 prepare 内、execution 注册及攻击开始通知之前消费（无目标或天赋概率为零均不抽样）；若已成功准备但在首次推进之前被取消，本次抽样不撤销，而 S1 尚未支付 SP。此前实现是在首次推进的攻击开始程序内抽样，正常调度下仍为每次实际攻击一次。

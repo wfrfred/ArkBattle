@@ -45,7 +45,7 @@ export function punch(
                         beginTicks: 0,
                         triggers: [{ type: "RELEASE", offsetTicks: 10 }],
                         durationTicks,
-                        minScale: 0,
+                        minScale: 0.1,
                         maxScale: null,
                     },
                     data: {},

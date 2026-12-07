@@ -41,7 +41,7 @@ export function createNormal(
             beginTicks: 0,
             triggers: [{ type: "RELEASE", offsetTicks: 13 }],
             durationTicks: 36,
-            minScale: 0,
+            minScale: 0.1,
             maxScale: null,
         },
         select(battle, host) {
