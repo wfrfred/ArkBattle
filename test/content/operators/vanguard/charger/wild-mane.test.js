@@ -11,6 +11,8 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { replace as replaceCard } from "../../../../../dist/core/battle/deployment/deck/index.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { battle, emptyDeployment } from "../../../../helpers/battle.js";
@@ -87,6 +89,24 @@ function target(state, position) {
         blockable: { volume: 1, restrictions: [] },
     }, position, { locomotion: { mode: "WALK" } });
 }
+
+test("Wild Mane's ordinary and S2 attacks stretch to the full interval under a slow attack period", () => {
+    for (const [active, release] of [[false, 27], [true, 45]]) {
+        const { state: initial, ref: host } = setup();
+        const enemy = target(initial, [3.6, 0]);
+        let state = active ? activate(enemy.state, host) : enemy.state;
+        const duration = active ? 36 : 30;
+        state = update(state, host, actions.setIntervalContribution({
+            id: "long-period", group: null,
+            value: [modifier({ finalAddition: 3 * duration - actions.resolveBaseInterval(host.get(state)) })],
+        }));
+        state = advanceActions(state);
+        for (let tick = 1; tick < release; tick++) state = advanceActions({ ...state, tick });
+        assert.equal(state.events.some(event => event.type === "ACTION_RELEASED"), false);
+        state = advanceActions({ ...state, tick: release });
+        assert.ok(state.events.some(event => event.type === "ACTION_RELEASED"));
+    }
+});
 
 test("Wild Mane S2 mode switch and directional versus corrected radial force", () => {
     for (const [position, direction, force] of [

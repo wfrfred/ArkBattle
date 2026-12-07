@@ -66,7 +66,7 @@ function chargeAttack(force: number) {
             durationTicks: 36,
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],
             minScale: 0.1,
-            maxScale: 2,
+            maxScale: null,
         },
         onStart: faceTarget,
         select,
