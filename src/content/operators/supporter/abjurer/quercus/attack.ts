@@ -16,7 +16,7 @@ export function createRestore(healScale: number, releaseTicks: number, onHealed?
     return abjurer.restore(
         "projectile_quercu_heal",
         5,
-        { ...timing, triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }] },
+        { ...timing, maxScale: null, triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }] },
         healScale,
         onHealed,
     );

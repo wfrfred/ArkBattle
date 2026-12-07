@@ -8,7 +8,9 @@ import { createRequest, calculateDamage, applyDamage } from "../../../../../dist
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { forHost, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -95,6 +97,26 @@ test("Quercus retains existing shelter instances and restores a missing child wh
     assert.notEqual(repaired.ref, missingChild);
     assert.ok(repaired.id < incoming.id);
 });
+test("Quercus's S1 and S2 healing releases stretch beyond the ordinary attack cap", () => {
+    for (const [skillIndex, release] of [[0, 13], [1, 25]]) {
+        const host = setup({ skillIndex });
+        const ally = friend(host.state, [3, 1]);
+        let state = hurt(ally.state, ally.ref, 900);
+        state = update(state, host.ref, actions.setIntervalContribution({
+            id: "long-period", group: null, value: [modifier({ multiplier: 3 })],
+        }));
+        state = modify(state, host.ref, 100, false).state;
+        state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+        const attack = [...host.ref.get(state).action.actions.values()].find(action => action.execution !== null);
+        const startedAt = attack.execution.startedAtTick;
+        const period = actions.resolveAttackPeriod(host.ref.get(state));
+        assert.ok(period > 50);
+        state = until(state, current => current.events.some(event => event.type === "ACTION_RELEASED"));
+        assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - startedAt,
+            Math.ceil(period * release / 50));
+    }
+});
+
 test("Quercus S1 heals by trait multiplier and supports manual STOP", () => {
     const host = setup();
     const ally = friend(host.state, [3,1]);
