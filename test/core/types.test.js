@@ -12,6 +12,8 @@ test("typed construction and identities retain private state and capability proo
     const file = fileURLToPath(new URL("../../.cache/semantic-contract.mts", import.meta.url));
     const source = `
 import type { Ref } from ${module("common/ref")};
+import { create as query } from ${module("common/query")};
+import { chain } from ${module("common/collection/order")};
 import type { State } from ${module("battle/state")};
 import { end as endLifetime, type Lifetime } from ${module("lifetime/index")};
 import { Hooks, key, type Hook } from ${module("hook")};
@@ -33,7 +35,7 @@ import type { Layer } from ${module("unit/capability/layer/index")};
 import type { Occupancy } from ${module("unit/capability/occupancy/index")};
 import type { Plan } from ${module("unit/capability/route/index")};
 import type { Spawn } from ${module("battle/schedule/index")};
-import { hasTargetable } from ${module("unit/capability/targetable/capability")};
+import { hasTargetable, type Targetable } from ${module("unit/capability/targetable/capability")};
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import * as attack from ${module("../content/common/actions/attack")};
 import * as timed from ${module("../content/common/actions/timed")};
@@ -210,6 +212,23 @@ if (classification.hasClassificationDefinition(previewDefinition)) {
 for (const candidate of allUnits(battle).filter(actions.hasAction).filter(ranges.hasRange)) {
     candidate satisfies Unit & ranges.Range & actions.ActionCapability;
 }
+declare const primaryUnit: Unit & Layer;
+declare const fallbackUnit: Unit & vitality.Vitality;
+const sources = query(() => [primaryUnit][Symbol.iterator]())
+    .concat(() => [fallbackUnit])
+    .distinct(ref)
+    .take(2);
+sources.toArray() satisfies readonly ((Unit & Layer) | (Unit & vitality.Vitality))[];
+sources.map(ref).toArray() satisfies readonly Ref<Unit>[];
+// @ts-expect-error concatenating different capability proofs does not prove both.
+sources.toArray() satisfies readonly (Unit & Layer & vitality.Vitality)[];
+declare const compared: Unit & vitality.Vitality & Targetable;
+const compareHealing = chain(targeting.hpRatio, targeting.taunt(battle));
+compareHealing(compared, compared);
+// @ts-expect-error every comparator's requirement must be provided.
+compareHealing(fallbackUnit, fallbackUnit);
+// @ts-expect-error comparison requires at least one comparator.
+chain();
 declare const targetingSource: Unit & classification.Classification;
 const candidates = allUnits(battle).filter(actions.hasAction).filter(hasTargetable);
 for (const patient of candidates.filter(targeting.healing(targetingSource)(battle))) {

@@ -1,5 +1,28 @@
 import { assertNonnegativeSafeInteger } from "../assert.js";
 
+type Comparator<in T> = (left: T, right: T) => number;
+
+type Requirements<C extends readonly Comparator<never>[]> =
+    C[number] extends Comparator<infer T> ? T : never;
+
+export function chain<const C extends readonly [Comparator<never>, ...Comparator<never>[]]>(
+    ...comparators: C
+): Comparator<Requirements<C>> {
+    return (left, right) => {
+        let result = 0;
+
+        for (const compare of comparators) {
+            result = (compare as Comparator<Requirements<C>>)(left, right);
+
+            if (result) {
+                return result;
+            }
+        }
+
+        return result;
+    };
+}
+
 export function sort<T>(
     candidates: Iterable<T>,
     compare: (left: T, right: T) => number,

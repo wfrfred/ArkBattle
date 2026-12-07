@@ -5,6 +5,8 @@ export interface Query<T> extends Iterable<T> {
     filter(predicate: (value: T) => boolean): Query<T>;
     map<R>(project: (value: T) => R): Query<R>;
     flatMap<R>(project: (value: T) => Iterable<R>): Query<R>;
+    concat<U>(next: () => Iterable<U>): Query<T | U>;
+    distinct(key: (value: T) => unknown): Query<T>;
     take(count: number): Query<T>;
     some(predicate: (value: T) => boolean): boolean;
     find<S extends T>(guard: (value: T) => value is S): S | undefined;
@@ -36,6 +38,14 @@ class Sequence<T> implements Query<T> {
 
     flatMap<R>(project: (value: T) => Iterable<R>): Query<R> {
         return create(() => flatMap(this, project));
+    }
+
+    concat<U>(next: () => Iterable<U>): Query<T | U> {
+        return create(() => concat(this, next));
+    }
+
+    distinct(key: (value: T) => unknown): Query<T> {
+        return create(() => distinct(this, key));
     }
 
     take(count: number): Query<T> {
@@ -102,6 +112,24 @@ function* map<T, R>(source: Iterable<T>, project: (value: T) => R): Generator<R>
 function* flatMap<T, R>(source: Iterable<T>, project: (value: T) => Iterable<R>): Generator<R> {
     for (const value of source) {
         yield* project(value);
+    }
+}
+
+function* concat<T, U>(source: Iterable<T>, next: () => Iterable<U>): Generator<T | U> {
+    yield* source;
+    yield* next();
+}
+
+function* distinct<T>(source: Iterable<T>, key: (value: T) => unknown): Generator<T> {
+    const seen = new Set<unknown>();
+
+    for (const value of source) {
+        const identity = key(value);
+
+        if (!seen.has(identity)) {
+            seen.add(identity);
+            yield value;
+        }
     }
 }
 

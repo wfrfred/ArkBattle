@@ -96,11 +96,11 @@ Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的�
 
 Query 是绑定输入版本的可重复惰性遍历，每次迭代有独立游标。all 返回完整实体，按登记顺序，不隐式筛选能力、生命、Presence 或阵营。Ref 读取指定版本，ENDING 在物理移除前仍可读。
 
-filter 保留类型收窄，map／flatMap／take 组合候选；some／find／reduce／toArray 消费序列。take(0) 不访问源，提前退出或异常时关闭迭代器，flatMap 同时关闭当前内层。只有确实需要数组、索引或序列化时才物化。
+filter 保留类型收窄，map／flatMap／concat／distinct／take 组合候选；some／find／reduce／toArray 消费序列。concat 只在前序耗尽且下游继续取值时调用后继工厂，保留两源类型的联合；distinct 按键保留首次出现项，每次遍历独立去重。take(0) 不访问源，提前退出或异常时关闭当前迭代器。只有确实需要数组、索引或序列化时才物化。
 
 Query 回调只读同一版本，不捕获持续变化的 battle；完整业务通过显式循环逐项接续最新状态。不可变 Query 本身足以固定候选，不要求先转数组或 Ref 列表。
 
-sort／topK 接受 Iterable，同分保留来源顺序；topK 扫描全体候选，不能用 take 代替。prioritize 将匹配项按原顺序交换到前缀，非匹配项不保证稳定，不修改输入。 [diff](../../src/core/common/collection/diff.ts) 对两个 Iterable 按集合成员身份三分为 removed、kept、added；前两者保留 previous 首次出现顺序，added 保留 next 首次出现顺序。结果仅描述输入版本的成员关系，不执行进入／离开业务，也不代替完整操作后的资格重读。随机抽样显式接续 RNG，不放入谓词或比较器。领域可以采用登记顺序作为有意义的同分政策，但不能把它误作跨领域通用优先级。
+by 组合投影与布尔谓词，and 按顺序短路组合具有共同输入的布尔谓词；需要能力收窄时逐步 filter。chain 按比较器顺序处理同分，推导各比较器所需类型的交集。sort／topK 接受 Iterable，同分保留来源顺序；topK 扫描全体候选，不能用 take 代替。prioritize 将匹配项按原顺序交换到前缀，非匹配项不保证稳定，不修改输入。 [diff](../../src/core/common/collection/diff.ts) 对两个 Iterable 按集合成员身份三分为 removed、kept、added；前两者保留 previous 首次出现顺序，added 保留 next 首次出现顺序。结果仅描述输入版本的成员关系，不执行进入／离开业务，也不代替完整操作后的资格重读。随机抽样显式接续 RNG，不放入谓词或比较器。领域可以采用登记顺序作为有意义的同分政策，但不能把它误作跨领域通用优先级。
 
 ## 3. 固定 Hook Context 与状态接续
 
