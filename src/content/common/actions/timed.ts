@@ -42,6 +42,7 @@ export interface Program<
     readonly onTrigger: (
         ...args: [...Parameters<ExecutionCallback<P, State<R, K>, H>>, trigger: K, index: number]
     ) => BattleState;
+    readonly canFinish?: (...args: Parameters<ExecutionCallback<P, State<R, K>, H>>) => boolean;
     readonly onEnd?: Definition<P, State<R, K>, H>["onEnd"];
 }
 
@@ -159,7 +160,9 @@ export function create<P extends object, R extends object, H extends object, K e
                 const trigger = schedule[nextTrigger];
 
                 if (trigger === undefined) {
-                    return timing.finishAtTick !== null && battle.tick >= timing.finishAtTick
+                    return timing.finishAtTick !== null &&
+                        battle.tick >= timing.finishAtTick &&
+                        (definition.canFinish?.(battle, host, current, action) ?? true)
                         ? actions.finish(battle, identity)
                         : battle;
                 }

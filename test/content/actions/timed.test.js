@@ -170,6 +170,47 @@ test("scaled actions sample the latest host after preparation, then resample onl
     assert.equal(execution.get(next), undefined);
 });
 
+test("timed completion waits for all triggers, the sampled deadline and the completion condition", () => {
+    for (const cancel of [false, true]) {
+        const seen = [];
+        const definition = program(fixed(4, [trigger("A", 0), trigger("B", 2)]), {
+            onTrigger(state, _host, _self, _action, label) {
+                seen.push([label, state.tick]);
+                return state;
+            },
+            canFinish(state) {
+                seen.push(["check", state.tick]);
+                return state.tick >= 7;
+            },
+            onEnd(state, _host, _self, _action, end) {
+                seen.push([end.type, state.tick]);
+                return state;
+            },
+        });
+
+        const { state, action } = setup(definition);
+        const started = actions.start(state, action);
+        let next = started.state;
+        for (let tick = 0; tick <= 5; tick++) {
+            next = advance(next, started.value, tick);
+        }
+        assert.deepEqual(seen, [["A", 0], ["B", 2], ["check", 4], ["check", 5]]);
+        assert.equal(started.value.get(next).lifecycle, "ACTIVE");
+
+        if (cancel) {
+            next = actions.cancel(next, started.value, "INTERRUPTED");
+            assert.equal(started.value.get(next), undefined);
+            assert.deepEqual(seen.slice(-1), [["CANCELLED", 5]]);
+        } else {
+            next = advance(next, started.value, 6);
+            assert.equal(started.value.get(next).lifecycle, "ACTIVE");
+            next = advance(next, started.value, 7);
+            assert.equal(started.value.get(next), undefined);
+            assert.deepEqual(seen.slice(4), [["check", 6], ["check", 7], ["FINISHED", 7]]);
+        }
+    }
+});
+
 test("preparation that removes the host cannot start", () => {
     const definition = program(null, {
         scalePeriod: (_state, unit) => actions.resolveSpeed(unit),

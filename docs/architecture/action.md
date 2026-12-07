@@ -84,6 +84,8 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 [时间轴](../../src/content/common/actions/timeline.ts)只管理触发点、缩放采样和结束时刻；[定时行动组合器](../../src/content/common/actions/timed.ts)将其与 Action 组合，prepare 返回时序和本轮数据，Execution 保存 clock 与 round。首次推进先发布 started，再执行 onStart；每段发布游标后调用 onTrigger，并重读宿主与同一执行。它不解释触发类型、不派发攻击释放通知、不补偿攻击冷却。
 
+定时行动在全部触发点处理完且已采样结束时刻到期后可正常完成。可声明纯查询 `canFinish`，仅此时基于最新的同一 Execution 和宿主额外判断；返回 false 保留该轮占位，不延长或重新采样时间轴，仍可取消。攻击模板转交该查询，替代型攻击组合器按本轮选定行为查询。具体 Content 自行持有相关身份和清理政策，组合器不读取 Projectile 或 Skill。
+
 [攻击模板](../../src/content/common/actions/attack.ts)组合定时行动与攻击释放协议：`createRelease` 只提供攻击释放协议，`createPrepared` 增加目标绑定，`create` 是无私有状态的 select／timing 便捷入口。折桠 S2 的开场行动使用 createRelease，不发出有目标的攻击开始事件。目标绑定在一次 prepare 内确定，空目标拒绝启动，已发生的状态变化保留；成功执行的 round.targets 非空，Ref 保留选择阶段证明的目标能力（默认 Vitality），不保证目标在后续仍存活。
 
 攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先补偿不足一 Tick 的冷却余量。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。

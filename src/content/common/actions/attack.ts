@@ -157,6 +157,7 @@ export interface ReleaseCallbacks<P extends object, S extends object, H extends 
     readonly onStart?: ExecutionCallback<P, S, H>;
     readonly onRelease?: ExecutionCallback<P, S, H>;
     readonly afterOutput?: ExecutionCallback<P, S, H>;
+    readonly canFinish?: (...args: Parameters<ExecutionCallback<P, S, H>>) => boolean;
     readonly onEnd?: ActionDefinition<P, S, H>["onEnd"];
 }
 
@@ -371,6 +372,7 @@ function createReleaseProgram<
                 ? release(battle, host, ref(self), action, definition, index)
                 : definition.output(battle, host, self, action, index);
         },
+        ...(definition.canFinish === undefined ? {} : { canFinish: definition.canFinish }),
         ...(definition.onEnd === undefined ? {} : { onEnd: definition.onEnd }),
     });
 }

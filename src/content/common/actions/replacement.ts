@@ -132,6 +132,16 @@ export function create<
                 ) ?? battle
             );
         },
+        canFinish(battle, host, self, action) {
+            return (
+                behavior(self.state.round.data.activation).canFinish?.(
+                    battle,
+                    host,
+                    self,
+                    action,
+                ) ?? true
+            );
+        },
         onEnd(battle, host, self, action, end) {
             const activation = self.state.round.data.activation;
             battle = behavior(activation).onEnd?.(battle, host, self, action, end) ?? battle;
