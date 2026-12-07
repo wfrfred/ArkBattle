@@ -146,3 +146,14 @@ test("Earthspirit slow extension is selected by talent identity rather than slot
     const source = { ...tables, characters: { ...tables.characters, [id]: character } };
     assert.deepEqual(resolve(base, source), resolve(base, tables));
 });
+
+test("Earthspirit releases the ordinary attack after the scaled 0.5s pre-delay", () => {
+    const { state: initial, ref: host } = caster({});
+    const target = enemy(initial, [3, 1]);
+    let state = step(target.state, []);
+    const startedAt = host.get(state).action.actions.get("normal-attack").execution.startedAtTick;
+    state = time(state, startedAt + 15);
+    assert.equal(state.events.some(event => event.type === "ACTION_RELEASED"), false);
+    state = step(state, []);
+    assert.ok(state.events.some(event => event.type === "ACTION_RELEASED"));
+});

@@ -18,7 +18,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
             type: "SCALED",
             beginTicks: 0,
             durationTicks: 57,
-            triggers: [{ type: "RELEASE", offsetTicks: 18 }],
+            triggers: [{ type: "RELEASE", offsetTicks: 15 }],
             minScale: 0.1,
             maxScale: 1,
         },
