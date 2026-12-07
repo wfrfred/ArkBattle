@@ -10,18 +10,14 @@ import type { Greythroat } from "./unit.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
-import {
-    configure,
-    createNormal,
-    normalTiming,
-    prepare,
-    slot,
-    type Session,
-    type Volley,
-} from "./attack.js";
+import { configure, createNormal, prepare, slot, type Session, type Volley } from "./attack.js";
 
 const s2Timing: ScaledAttackTiming = {
-    ...normalTiming,
+    type: "SCALED",
+    beginTicks: 0,
+    durationTicks: 30,
+    minScale: 0.1,
+    maxScale: 1,
     triggers: [
         { type: "RELEASE", offsetTicks: 2 },
         { type: "OUTPUT", offsetTicks: 7 },
@@ -40,7 +36,7 @@ function createAttack() {
 
             return unit.skill.activation === null
                 ? normal.prepare(battle, host, self)
-                : prepare(battle, unit, self.state, s2Timing, 1);
+                : prepare(battle, unit, s2Timing, 1);
         },
     });
 }

@@ -25,13 +25,13 @@ export interface Volley {
     readonly scale: number;
 }
 
-export const normalTiming: ScaledAttackTiming = {
+const normalTiming: ScaledAttackTiming = {
     type: "SCALED",
     beginTicks: 5,
     durationTicks: 30,
     triggers: [{ type: "RELEASE", offsetTicks: 2 }],
-    minScale: 0.1,
-    maxScale: 1,
+    minScale: 0,
+    maxScale: null,
 };
 
 export const slot = {
@@ -76,7 +76,6 @@ export function hasTarget(battle: BattleState, unit: Greythroat): boolean {
 export function prepare(
     battle: BattleState,
     unit: Greythroat,
-    session: Session,
     timing: ScaledAttackTiming,
     scale: number,
 ) {
@@ -84,7 +83,7 @@ export function prepare(
         state: battle,
         value: {
             targets: targets(battle, unit),
-            timing: session.inSession ? { ...timing, beginTicks: 0 } : timing,
+            timing,
             data: { scale },
         },
     };
@@ -118,7 +117,12 @@ export function createNormal<E extends Volley>() {
     return {
         ...callbacks<E>(),
         prepare: (battle: BattleState, host: Ref<Greythroat>, self: actions.Action<Session>) =>
-            prepare(battle, host.get(battle)!, self.state, normalTiming, 1),
+            prepare(
+                battle,
+                host.get(battle)!,
+                self.state.inSession ? { ...normalTiming, beginTicks: 0 } : normalTiming,
+                1,
+            ),
     };
 }
 

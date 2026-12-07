@@ -9,7 +9,6 @@ import {
     configure,
     createNormal,
     hasTarget,
-    normalTiming,
     prepare,
     slot,
     type Session,
@@ -17,7 +16,11 @@ import {
 } from "./attack.js";
 
 const s1Timing: ScaledAttackTiming = {
-    ...normalTiming,
+    type: "SCALED",
+    beginTicks: 0,
+    durationTicks: 30,
+    minScale: 0.1,
+    maxScale: 1,
     triggers: [
         { type: "RELEASE", offsetTicks: 2 },
         { type: "OUTPUT", offsetTicks: 8 },
@@ -33,8 +36,7 @@ export function createS1(s: Extract<Parameters["skill"], { type: "S1" }>) {
         enhanced: {
             ...shared,
             hasTarget,
-            prepare: (battle, host, self) =>
-                prepare(battle, host.get(battle)!, self.state, s1Timing, s.scale),
+            prepare: (battle, host) => prepare(battle, host.get(battle)!, s1Timing, s.scale),
         },
     });
 
