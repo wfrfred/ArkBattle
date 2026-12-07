@@ -157,7 +157,7 @@ export interface ReleaseCallbacks<P extends object, S extends object, H extends 
     readonly onStart?: ExecutionCallback<P, S, H>;
     readonly onRelease?: ExecutionCallback<P, S, H>;
     readonly afterOutput?: ExecutionCallback<P, S, H>;
-    readonly canFinish?: (...args: Parameters<ExecutionCallback<P, S, H>>) => boolean;
+    readonly canFinish?: ExecutionCallback<P, S, H, boolean>;
     readonly onEnd?: ActionDefinition<P, S, H>["onEnd"];
 }
 

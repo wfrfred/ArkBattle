@@ -42,7 +42,7 @@ export interface Program<
     readonly onTrigger: (
         ...args: [...Parameters<ExecutionCallback<P, State<R, K>, H>>, trigger: K, index: number]
     ) => BattleState;
-    readonly canFinish?: (...args: Parameters<ExecutionCallback<P, State<R, K>, H>>) => boolean;
+    readonly canFinish?: ExecutionCallback<P, State<R, K>, H, boolean>;
     readonly onEnd?: Definition<P, State<R, K>, H>["onEnd"];
 }
 

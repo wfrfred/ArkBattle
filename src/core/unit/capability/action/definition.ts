@@ -20,12 +20,17 @@ export type ActionCallback<P extends object, E extends object, H extends object,
     self: Action<P, E>,
 ) => R;
 
-export type ExecutionCallback<P extends object, E extends object, H extends object> = (
+export type ExecutionCallback<
+    P extends object,
+    E extends object,
+    H extends object,
+    R = BattleState,
+> = (
     battle: BattleState,
     host: Ref<Unit & ActionCapability & H>,
     self: Execution<E>,
     action: Ref<Action<P, E>>,
-) => BattleState;
+) => R;
 
 export interface Definition<
     P extends object = object,
