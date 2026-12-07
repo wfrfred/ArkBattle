@@ -16,6 +16,8 @@
 - 混合阻挡目标与范围目标时，近远途径由整轮 Ability 决定，而非逐目标判定。归档的 [Character 选取行动](../../../../research/evidence/targeting-pipeline-20261109/binding/upstream/bodies.json) 中 `CombatState._StartAttack`（77476）与 `AttackState._StartAttack`（77505）分别取得 Combat / Attack 后只调用一次 CastToTarget；[名单输出](../../../../research/evidence/targeting-pipeline-20261109/binding/native/bodies.json) 中 `AbilityStandard.DoCastOnTargets`（64132）对同一名单逐项调用该 Ability 的 OnCastOnTarget。结合实际 S2 配置及 [Case 36](../../../../research/cases/36-unit-classification-and-combat-tags.md) 的 Ability 途径结论，Combat 绑定阻挡主目标并补选远处目标时，两者都是 MELEE 直接命中；Attack 的各目标都是 RANGED 弹道。此结论基于普通静态路径，未假设运行时 XLua 覆写。
 - `battle/prefabs/[uc]projectiles.c4ef20.ab` 中普通弹道 `projectile_whitew_atk`（-5000321644450414796）和技能弹道 `projectile_whitew_s2`（-3809265960528980143）均为单次命中的目标追踪弹道，运动组件的速度分别为 10 和 6，来源失效不停止。已释放弹道不因技能或来源退场移除，保留伤害类别与倍率；攻击力按领主既有命中契约读取当前值或释放快照。
 
+- 本机 11-24 客户端 `charpack/char_140_whitew.528e79.ab` 的 Default／S2 Combat（PathID -6893214755748698703、-1157006025642072655）均为 `_maxAnimScale=1.1`；远攻保留上限 1。
+
 ## 取舍与未核实项
 
 - 普攻与 S2 采用独立 Action，构造期只装配所选技能所需的行为；模式切换清理旧执行并清除即将选用行动的冷却。使用项目既有 30 Hz 攻击排期、二维追踪弹道及模式切换政策，不追查挂点、精确原生切换帧或协程微时序。

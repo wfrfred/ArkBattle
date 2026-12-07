@@ -14,7 +14,7 @@ const meleeTiming: SingleScaledAttackTiming = {
     durationTicks: 35,
     triggers: [{ type: "RELEASE", offsetTicks: 14 }],
     minScale: 0.1,
-    maxScale: 1,
+    maxScale: 1.1,
 };
 
 export function createNormal(rangedScale: number, talent: Talent) {

@@ -234,7 +234,7 @@ test("S2 Combat directly hits both the blocked primary and the unblocked ranged 
     state = step(fill(state, host.ref), []);
     const execution = host.ref.get(state).action.actions.get("lappland/wolf-soul").execution;
     state = hit(state);
-    assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - execution.startedAtTick, 14);
+    assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - execution.startedAtTick, 16);
     assert.equal([...projectiles.all(state)].length, 0);
     assert.deepEqual(ways, [[blocked.ref, "MELEE"], [air.ref, "MELEE"]]);
     assert.deepEqual(damage(state).map(event => event.damageType), ["ARTS", "ARTS"]);
