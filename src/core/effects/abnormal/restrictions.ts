@@ -69,5 +69,3 @@ export function controlRestrictions(
         ),
     );
 }
-
-export const ATTACK_BEHAVIOR = Symbol("attack-behavior");

@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as action from "../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
@@ -18,7 +17,7 @@ function clearAttackCooldown(battle: BattleState, host: Ref<Roberta>): BattleSta
         return battle;
     }
     for (const attack of self.action.actions.values()) {
-        if (attack.definition.tags.includes(ATTACK_BEHAVIOR)) {
+        if (attack.definition.normalAttack) {
             battle = action.clearCooldown(battle, ref(attack));
         }
     }
@@ -100,8 +99,7 @@ export function createS2(
                             id,
                             group: null,
                             value: {
-                                allows: (_battle, { definition }) =>
-                                    !definition.tags.includes(ATTACK_BEHAVIOR),
+                                allows: (_battle, { definition }) => !definition.normalAttack,
                             },
                         }),
                     ),
@@ -114,8 +112,11 @@ export function createS2(
                     return battle;
                 }
 
-                battle = action.cancelForUnit(battle, host, id, (_battle, { definition }) =>
-                    definition.tags.includes(ATTACK_BEHAVIOR),
+                battle = action.cancelForUnit(
+                    battle,
+                    host,
+                    id,
+                    (_battle, { definition }) => definition.normalAttack,
                 );
 
                 return clearAttackCooldown(battle, host);

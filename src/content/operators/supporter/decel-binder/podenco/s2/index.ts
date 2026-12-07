@@ -27,6 +27,7 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
 
     return createPrepared<object, { readonly position: WorldPosition }, Podenco>({
         id: "cast-spores",
+        normalAttack: false,
         tags: [],
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

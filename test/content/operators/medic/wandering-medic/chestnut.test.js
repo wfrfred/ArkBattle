@@ -15,7 +15,7 @@ import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveSpeed, start } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
+import { disarm, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { allyBursts } from "../../../../../dist/core/effects/elemental/index.js";
 import { elemental, attribute } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -117,6 +117,25 @@ test("Chestnut S1 spends one charge per cast and prefers elemental injury even a
     const second = nextHeal(state, high);
     close(second.hp, attack);
     close(second.ep, attack * ratio * 3);
+});
+
+test("disarm interrupts Chestnut's normal healing but does not prevent her independent S1 cast", () => {
+    const {state: initial, medic, ground} = setup(0);
+    let state = wound(initial, ground, 1000);
+    state = injure(state, ground, 1500);
+    state = skills.modify(state, medic, 20, false).state;
+    const slot = medic.get(state).action.actions.get("normal-heal").ref;
+    const ordinary = start(state, slot);
+    assert.ok(ordinary.value);
+    state = effects.install(ordinary.state, medic, disarm, {
+        source: null, scopes: [], resistable: false, expiration: {type: "INFINITE"}, enabled: true,
+    }).state;
+    assert.equal(ordinary.value.get(state), undefined);
+    state = cast(state, medic);
+    const restored = nextHeal(state, ground);
+    close(restored.hp, attack);
+    close(restored.ep, attack * ratio * 3 * groundScale);
+    assert.equal(medic.get(restored.state).skill.sp.value, 10);
 });
 
 test("Chestnut S2 resolves duration in ticks and expires at its declared boundary", () => {

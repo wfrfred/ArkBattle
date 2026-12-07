@@ -2,7 +2,6 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
@@ -47,7 +46,8 @@ export function ranged(
 ) {
     return attack<Cloudtrail>({
         id,
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: {

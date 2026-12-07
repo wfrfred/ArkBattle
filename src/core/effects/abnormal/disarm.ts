@@ -7,12 +7,12 @@ import * as action from "../../unit/capability/action/capability.js";
 import { optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
 import { isInvincible } from "../protection.js";
-import { ATTACK_BEHAVIOR, interruptActions } from "./restrictions.js";
+import { interruptActions } from "./restrictions.js";
 import { hasEffectiveEffect } from "./rules.js";
 
 export const disarmRestriction: action.Restriction = {
     allows: (battle, { self, definition }) =>
-        !definition.tags.includes(ATTACK_BEHAVIOR) || !isDisarmed(battle, units.ref(self)),
+        !definition.normalAttack || !isDisarmed(battle, units.ref(self)),
 };
 
 function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
@@ -45,7 +45,7 @@ export const disarm: Definition<object, Unit> = {
             (battle, { self: current, definition }) =>
                 current.lifecycle === "ACTIVE" &&
                 isDisarmed(battle, host) &&
-                definition.tags.includes(ATTACK_BEHAVIOR),
+                definition.normalAttack,
         );
     },
     onDisable: (state, self) =>

@@ -36,7 +36,7 @@ export function create(parameters: Parameters): Definition {
     if (parameters.skill.type === "S1") {
         return {
             ...base,
-            action: { ...actionBase, definitions: [normal] },
+            action: { engagementAttack: null, ...actionBase, definitions: [normal] },
             skill: { definition: createS1(parameters.skill) },
         } satisfies Definition;
     }
@@ -47,6 +47,7 @@ export function create(parameters: Parameters): Definition {
         return {
             ...base,
             action: {
+                engagementAttack: null,
                 ...actionBase,
                 definitions: [normal, program.action],
                 select: program.select,
@@ -60,6 +61,7 @@ export function create(parameters: Parameters): Definition {
     return {
         ...base,
         action: {
+            engagementAttack: null,
             ...actionBase,
             definitions: [normal, special.action],
             select: (battle, self) => ({

@@ -14,7 +14,7 @@ Action 管理行动程序的启动、冷却、执行进度与终止；Content �
 
 Unit 的 Action Capability 保存宿主的攻速／基础攻击间隔 Attribute、行动容器、宿主内执行启动顺序计数和启动限制。Action 保存 Definition、持久 state、Cooldown 和当前的可空 Execution 槽位。Execution 持有本轮身份、开始时刻、启动序号、生命周期与执行状态。
 
-Definition 提供身份标记 tags、基础时序、持久初始化、prepare、onTick 和可选 onEnd。宿主 Ref 由内容回调参数传入，聚合不重复保存 host。Runtime 负责调度；Action 不拥有全场执行集合。
+Definition 提供行动身份、攻击方式、基础时序、持久初始化、prepare、onTick 和可选 onEnd。宿主 Ref 由内容回调参数传入，聚合不重复保存 host。Runtime 负责调度；Action 不拥有全场执行集合。
 
 ## 2. 模块与导入
 
@@ -22,7 +22,9 @@ Definition 提供身份标记 tags、基础时序、持久初始化、prepare、
 
 ## 3. Definition、Action 与 Execution
 
-Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `tags: readonly symbol[]`，不参与标记的行为空数组；Action 不解释具体标记。普通攻击行为（含普攻相关储能与普通治疗）由标准控制标记 ATTACK_BEHAVIOR 声明；独立施法按具体配置另行声明 SILENCEABLE、INTERRUPT_ON_SILENCE，不由攻击方式或周期推断。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
+Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `normalAttack: boolean`，声明是否属于普通攻击体系（含储能、普通治疗及替代普攻），不由攻击方式、周期或攻击释放协议推断。独立施法也可以使用攻击模板，仍按实际身份声明。具体可沉默行动按 SILENCEABLE、INTERRUPT_ON_SILENCE 声明响应政策。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
+
+Action Capability 必填 `engagementAttack: Id | null`，指明宿主基于阻挡关系的接战攻击；非空 ID 必须已登记，不要求该行动属于普通攻击体系。没有接战攻击时声明 null。接战身份独立于近战／远程、阵营及本轮选敌；同一行动可兼作未接战时的攻击并共享持久状态和冷却。具体行动选择仍由 Content 决定。依据见[Case 08 §9](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
 `Definition<P, E, H>` 声明持久状态 `P`、执行状态 `E` 和额外宿主要求 `H`。`prepare`、`onTick` 和 `onEnd` 的 `host` 类型是 `Ref<Unit & ActionCapability & H>`。`prepare` 接收 `Action<P, E>`。`onTick` 和 `onEnd` 接收本轮 `Execution<E>`，随后接收精确的 `Ref<Action<P, E>>`。结束结果是 `onEnd` 的最后一个参数。只依赖 Action Capability 的程序可使用默认的 `H`。
 

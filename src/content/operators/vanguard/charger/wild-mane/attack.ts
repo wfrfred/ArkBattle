@@ -7,7 +7,6 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { WildMane } from "./unit.js";
@@ -24,7 +23,8 @@ export function select(battle: BattleState, host: Ref<WildMane>) {
 export function createNormal() {
     return createAttack<WildMane>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

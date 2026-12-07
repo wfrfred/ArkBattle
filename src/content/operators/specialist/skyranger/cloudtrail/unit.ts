@@ -26,6 +26,7 @@ export function create(parameters: Parameters): Cloudtrail["definition"] {
         skill: { definition: behavior.skill },
         hooks: talent.hooks(groundDefense, airScale),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             ...behavior.action,
         },

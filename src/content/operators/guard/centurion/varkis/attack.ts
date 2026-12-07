@@ -5,7 +5,6 @@ import {
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { isAlive, canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
@@ -31,7 +30,8 @@ export const normalTiming: ScaledAttackTiming = {
 
 export const slot = {
     id: "normal-attack",
-    tags: [ATTACK_BEHAVIOR],
+    normalAttack: true,
+    tags: [],
     period: { type: "ATTACK_SPEED" as const },
     applyWay: "MELEE" as const,
     initialize: (battle: BattleState) => ({ state: battle, value: {} }),

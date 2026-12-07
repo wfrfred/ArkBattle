@@ -91,7 +91,7 @@ test("specific Anti targets derived freezes independently; general purification 
 test("Derived freeze construction rechecks its Cold scope after a reentrant interruption disables the parent", () => {
     let parent;
     const action = {
-        id: "test-action", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "test-action", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,
@@ -116,7 +116,7 @@ test("Derived freeze construction rechecks its Cold scope after a reentrant inte
 
 test("a reentrant third Cold cannot steal an already accepted pair's second trigger", () => {
     const action = {
-        id: "test-action", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "test-action", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,

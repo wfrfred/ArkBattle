@@ -25,7 +25,7 @@ import {
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import { sort } from "../../../../../../core/common/collection/order.js";
 
-import { ATTACK_BEHAVIOR, stun } from "../../../../../../core/effects/abnormal/index.js";
+import { stun } from "../../../../../../core/effects/abnormal/index.js";
 import { duration, install, remove, type Effect } from "../../../../../../core/effect/index.js";
 import type { Parameters } from "../parameters.js";
 
@@ -41,7 +41,8 @@ import { createShelter } from "./shelter.js";
 function createAttackS3(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "mudrock/s3",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         timing: {
             type: "SCALED",

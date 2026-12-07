@@ -282,11 +282,11 @@ test("Branch S2 interruption consumes the opener; restrictions before start do n
 
 test("Branch S2 disarmed_combat interrupts only blocked enemy Combat, not ranged or immune actions", () => {
     const { state, host } = setup({ skillIndex: 1 });
-    const hound = target(state, [0.6, 0.5], { action: actionCapability(createHoundAttack()) });
+    const hound = target(state, [0.6, 0.5], { action: { ...actionCapability(createHoundAttack()), engagementAttack: "normal-attack" } });
     const crossbow = target(hound.state, [0.8, 0.5], {
-        action: actionCapability(createCrossbowMelee(), createCrossbowRanged(5)),
+        action: { ...actionCapability(createCrossbowMelee(), createCrossbowRanged(5)), engagementAttack: "melee" },
     });
-    const immune = target(crossbow.state, [0.9, 0.5], { action: actionCapability(createHoundAttack()) });
+    const immune = target(crossbow.state, [0.9, 0.5], { action: { ...actionCapability(createHoundAttack()), engagementAttack: "normal-attack" } });
     let current = acquire(immune.state, host, hound.ref);
     current = acquire(current, host, immune.ref);
     const ordinary = start(current, hound.ref, "normal-attack");
@@ -309,6 +309,29 @@ test("Branch S2 disarmed_combat interrupts only blocked enemy Combat, not ranged
     current = effects.advance({ ...current, tick: 168 });
     assert.equal(trembles(current, hound.ref).length, 0);
     assert.equal(actions.canStart(current, actions.ref(hound.ref.get(current).action.actions.get("normal-attack"))), true);
+});
+
+test("Branch S2 uses the engagement binding even for ranged output, and leaves unbound melee executions intact", () => {
+    const { state, host } = setup({ skillIndex: 1 });
+    const actionsForEnemy = [createCrossbowMelee(), createCrossbowRanged(5)];
+    const rangedEngagement = target(state, [0.6, 0.5], {
+        action: { ...actionCapability(...actionsForEnemy), engagementAttack: "ranged" },
+    });
+    const unbound = target(rangedEngagement.state, [0.8, 0.5], {
+        action: actionCapability(...actionsForEnemy),
+    });
+    let current = acquire(unbound.state, host, rangedEngagement.ref);
+    current = acquire(current, host, unbound.ref);
+    const ranged = start(current, rangedEngagement.ref, "ranged");
+    const melee = start(ranged.state, rangedEngagement.ref, "melee");
+    const unboundMelee = start(melee.state, unbound.ref, "melee");
+    for (const round of [ranged, melee, unboundMelee]) assert.notEqual(round.value, null);
+    const active = activate(unboundMelee.state, host);
+    const round = start(active.state, host, opening);
+    current = advance(round.state, round.value, 18);
+    assert.equal(ranged.value.get(current), undefined);
+    assert.equal(melee.value.get(current).lifecycle, "ACTIVE");
+    assert.equal(unboundMelee.value.get(current).lifecycle, "ACTIVE");
 });
 
 test("Branch UNY-X has stage-specific growth, independent skill DEF and end recovery, and only reduces blocked-source damage", () => {

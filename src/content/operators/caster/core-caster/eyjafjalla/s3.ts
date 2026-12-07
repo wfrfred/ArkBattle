@@ -1,4 +1,3 @@
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -42,7 +41,8 @@ function createAction(parameters: Parameters, skill: Volcano) {
     return createPrepared<object, { readonly volley: readonly Ref<Unit & Vitality>[] }, Eyjafjalla>(
         {
             id: "eyjafjalla/volcano",
-            tags: [ATTACK_BEHAVIOR],
+            normalAttack: true,
+            tags: [],
             applyWay: "RANGED",
             period: { type: "ATTACK_SPEED" },
             initialize: (state) => ({ state, value: {} }),

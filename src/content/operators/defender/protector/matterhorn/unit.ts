@@ -20,6 +20,7 @@ export function create(parameters: Parameters) {
     return {
         ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [normal],
         },

@@ -19,7 +19,7 @@ function combat(parameters: Parameters): Pick<WildMane["definition"], "action" |
     const actionBase = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
     if (skill.type === "S1") {
         return {
-            action: { ...actionBase, definitions: [normal] },
+            action: { engagementAttack: null, ...actionBase, definitions: [normal] },
             skill: { definition: createS1(skill) },
         };
     }
@@ -28,6 +28,7 @@ function combat(parameters: Parameters): Pick<WildMane["definition"], "action" |
 
     return {
         action: {
+            engagementAttack: null,
             ...actionBase,
             definitions: [normal, special.attack],
             select: (battle, self) => ({

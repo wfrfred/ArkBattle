@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { createRelease, type SingleAttackTiming } from "../../../common/actions/attack.js";
 import type { Operator } from "../../common/unit.js";
@@ -16,7 +15,8 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
 ) {
     return createRelease<Charge, object, H>({
         id,
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({ state: battle, value: { energy: 0 } }),

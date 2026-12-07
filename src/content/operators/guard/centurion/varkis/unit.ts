@@ -29,6 +29,7 @@ export function create(parameters: Parameters): Varkis["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "CENTURION" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [selected.action],
         },

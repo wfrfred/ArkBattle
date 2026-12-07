@@ -3,7 +3,6 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
@@ -47,7 +46,8 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
 
     return attack<Operator>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
@@ -98,7 +98,8 @@ export function restore(
 
     return attack<Operator>({
         id: "normal-heal",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,

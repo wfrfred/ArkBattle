@@ -28,7 +28,7 @@ import {
 import { sort } from "../../../../../core/common/collection/order.js";
 
 import * as rng from "../../../../../core/battle/rng.js";
-import { ATTACK_BEHAVIOR, stun } from "../../../../../core/effects/abnormal/index.js";
+import { stun } from "../../../../../core/effects/abnormal/index.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./healing.js";
 import type { Parameters } from "./parameters.js";
@@ -52,7 +52,8 @@ function createAttackS2({
 > {
     return createPrepared<object, SkillAttackState, AttackHost & SkillCapability>({
         id: "mudrock/s2",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         initialize: (battle) => ({ state: battle, value: {} }),
         period: { type: "FIXED", ticks: 0 },
         prepare(battle, host) {

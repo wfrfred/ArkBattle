@@ -22,7 +22,11 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
     switch (skill.type) {
         case "S1":
             return {
-                action: { ...period, definitions: [createNormal(parameters)] },
+                action: {
+                    engagementAttack: null,
+                    ...period,
+                    definitions: [createNormal(parameters)],
+                },
                 skill: { definition: createS1(skill) },
             };
 
@@ -30,7 +34,7 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
             const ignition = createS2(parameters, skill);
 
             return {
-                action: { ...period, definitions: [ignition.action] },
+                action: { engagementAttack: null, ...period, definitions: [ignition.action] },
                 skill: { definition: ignition.skill },
             };
         }
@@ -41,6 +45,7 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
 
             return {
                 action: {
+                    engagementAttack: null,
                     ...period,
                     definitions: [normal, eruption.action],
                     select: (state, self) => ({

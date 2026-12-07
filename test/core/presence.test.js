@@ -21,7 +21,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     const ended = [];
     let entries = 0;
     const program = {
-        id: "attack", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "attack", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: {} }),
         prepare: (state) => ({ state, value: {} }),
         onTick: state => state,
@@ -41,7 +41,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
         occupancy: { slot: "OCCUPANT" },
         deployable: { retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
         blocker: { calculateOffset: blocking.calculateOffset, capacity: 2, rule: blocker.ground, restrictions: [] },
-        action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), definitions: [program, idle] },
+        action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), engagementAttack: null, definitions: [program, idle] },
     };
 
     const cardDefinition = {

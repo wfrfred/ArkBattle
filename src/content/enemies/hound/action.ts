@@ -4,8 +4,6 @@ import {
     createRequest,
 } from "../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
-import { ENEMY_COMBAT } from "../combat.js";
-import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { selectBlocker } from "../targeting.js";
 import {
     create as createAttack,
@@ -23,7 +21,8 @@ export type Attack = BaseAttack<object, object, Host>;
 export function create(): Attack {
     return createAttack<Host>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR, ENEMY_COMBAT],
+        normalAttack: true,
+        tags: [],
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {

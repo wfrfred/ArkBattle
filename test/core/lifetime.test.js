@@ -242,7 +242,7 @@ test("an ending ancestor freezes dependency edges before its active Action execu
     let businessCalls = 0;
     const program = {
         id: "channel",
-        tags: [],
+        normalAttack: false, tags: [],
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         initialize: (state) => ({ state, value: {} }),
@@ -265,7 +265,7 @@ test("an ending ancestor freezes dependency edges before its active Action execu
             definition: {
                 id: "source",
                 action: { speed: defineAttribute(100, 20), interval: defineAttribute(10),
-                    definitions: [program],
+                    engagementAttack: null, definitions: [program],
                 },
                 hooks: Hooks.empty().set(unitLifecycle.removing, {
                         priority: 0,

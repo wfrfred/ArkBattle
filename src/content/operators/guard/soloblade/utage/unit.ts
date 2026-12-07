@@ -34,6 +34,7 @@ export function create(parameters: Parameters) {
             .merge(lowHpShelter(parameters.shelter))
             .merge(coldBloodHooks(parameters.coldBlood)),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [selected.attack],
         },

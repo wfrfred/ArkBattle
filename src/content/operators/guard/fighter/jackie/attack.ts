@@ -5,7 +5,6 @@ import {
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import {
     createPrepared,
     faceTarget,
@@ -16,13 +15,14 @@ import type { Jackie } from "./unit.js";
 
 export const normalSlot = {
     id: "normal-attack",
-    tags: [ATTACK_BEHAVIOR],
+    normalAttack: true,
+    tags: [],
     period: { type: "ATTACK_SPEED" },
     applyWay: "MELEE",
     initialize: (state) => ({ state, value: {} }),
 } satisfies Pick<
     PreparedAttackDefinition<object, object, Jackie>,
-    "id" | "tags" | "period" | "applyWay" | "initialize"
+    "id" | "normalAttack" | "tags" | "period" | "applyWay" | "initialize"
 >;
 
 export function punch(

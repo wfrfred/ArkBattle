@@ -10,7 +10,7 @@ import { step, isContentEvent } from "../../../dist/core/battle/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../dist/core/unit/capability/skill/index.js";
 import * as units from "../../../dist/core/unit/index.js";
-import { ATTACK_BEHAVIOR, disarm } from "../../../dist/core/effects/abnormal/index.js";
+import { disarm } from "../../../dist/core/effects/abnormal/index.js";
 import { install } from "../../../dist/core/effect/index.js";
 import { create } from "../../../dist/content/common/actions/replacement.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
@@ -38,7 +38,7 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
         };
     }
     const { action, skill } = create({
-        id: "attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" }, applyWay: "MELEE",
+        id: "attack", normalAttack: true, tags: [], period: { type: "ATTACK_SPEED" }, applyWay: "MELEE",
         initialize: state => ({ state, value: {} }),
         skill: { id: "strong", cost: 2, sp: {
             initial, capacity: 4, recovery: { type: "ACTION", amount: 1 },
@@ -48,7 +48,7 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
         enhanced: { ...behavior(2, 14), hasTarget: state => get(state, 2) !== undefined },
     });
     const source = unit(0, {
-        action: { speed: attribute(100), interval: attribute(2), definitions: [action] },
+        action: { speed: attribute(100), interval: attribute(2), engagementAttack: null, definitions: [action] },
         skill: { definition: skill },
     });
     return { host: units.ref(source), preparations, state: battle(source,

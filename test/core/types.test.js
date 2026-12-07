@@ -81,7 +81,7 @@ const bare = initialize(battle, {
 type Armed = Unit & Offense & Occupancy & Layer & Facing &
     actions.ActionCapability<Armed> & skills.SkillCapability<Armed>;
 const strike: actions.Definition<{ uses: number }, { hits: number }, Armed> = {
-    id: 'strike', tags: [], applyWay: 'NONE', period: { type: 'FIXED', ticks: 10 },
+    id: 'strike', normalAttack: false, tags: [], applyWay: 'NONE', period: { type: 'FIXED', ticks: 10 },
     initialize: state => ({ state, value: { uses: 0 } }),
     prepare: (state, _source, self) => ({ state, value: { hits: self.state.uses + 1 } }),
     onTick(state, source, self, action) {
@@ -116,13 +116,16 @@ const skill: skills.Definition<{ completed: number }, { remaining: number }, Arm
 const armedDefinition = {
     id: 'armed', hooks: Hooks.empty(), offense: { attack: attribute(100) }, layer: { type: 'GROUND' },
     occupancy: { slot: 'OCCUPANT' }, facing: { restrictions: [] },
-    action: { speed: attribute(100), interval: attribute(10), definitions: [strike] },
+    action: { speed: attribute(100), interval: attribute(10), engagementAttack: null, definitions: [strike] },
     skill: { definition: skill },
 } satisfies Armed['definition'];
 // @ts-expect-error this host definition cannot supply the Action's additional capabilities.
 const wrongActionHost: actions.CapabilityDefinition<object>['definitions'] = [strike];
 // @ts-expect-error this host definition cannot supply the Skill's additional capabilities.
 const wrongSkillHost: skills.SkillCapability<object>['definition']['skill']['definition'] = skill;
+const { engagementAttack: _engagementAttack, ...unboundCapability } = armedDefinition.action;
+// @ts-expect-error the engagement binding must be explicit, even if null.
+const missingEngagement: actions.CapabilityDefinition<Armed> = unboundCapability;
 const armedInput = {
     position: [0, 0], definition: armedDefinition, hooks: Hooks.empty(),
     initial: { occupancy: { tile: [0, 0], direction: null }, facing: { direction: 'RIGHT' } },
@@ -299,7 +302,7 @@ declare const vitalTarget: Ref<Unit & vitality.Vitality>;
 declare const elementalTarget: Ref<Unit & vitality.Vitality & elemental.Elemental>;
 declare const elementalOnly: Ref<Unit & elemental.Elemental>;
 const attackInput = {
-    id: 'timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    id: 'timed', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     initialize: (state: State) => ({ state, value: { uses: 0 } }),
     prepare(state, _source, self) {
         const hits = self.execution?.state.round.data.hits ?? 0;
@@ -325,14 +328,14 @@ const { applyWay: attackWay, output: attackOutput, ...attackBase } = attackInput
 attack.createPrepared({ ...attackBase, output: attackOutput });
 // @ts-expect-error attack definition requires an explicit output callback.
 attack.createPrepared({ ...attackBase, applyWay: attackWay });
-const { tags: _tags, ...untaggedAttack } = attackInput;
-// @ts-expect-error attack factories require an explicit behavior classification, even if empty.
-attack.createPrepared(untaggedAttack);
+const { normalAttack: _normalAttack, ...unclassifiedAttack } = attackInput;
+// @ts-expect-error attack factories require an explicit normal-attack identity.
+attack.createPrepared(unclassifiedAttack);
 // @ts-expect-error action tags are symbol identities, not names.
-attack.createPrepared({ ...attackInput, tags: ['ATTACK_BEHAVIOR'] });
+attack.createPrepared({ ...attackInput, tags: ['SILENCEABLE'] });
 
 const simpleAttack = {
-    id: 'simple', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    id: 'simple', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     timing: fixedAttack,
     select: (state: State) => ({ state, value: [vitalTarget] }),
     output(state, _host, self) {
@@ -365,7 +368,7 @@ const elementalBehavior = {
 } satisfies replacement.ReplacementBehavior<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>;
 declare const replacementSp: skills.SpDefinition;
 const elementalReplacement = replacement.create<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>({
-    id: 'elemental-replacement', tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'NONE',
+    id: 'elemental-replacement', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'NONE',
     initialize: state => ({ state, value: {} }),
     normal: elementalBehavior,
     enhanced: { ...elementalBehavior, hasTarget: () => true },
@@ -382,7 +385,7 @@ const inferredAttack = attack.create({
 });
 inferredAttack satisfies attack.Attack<object, object, object, Unit & vitality.Vitality & elemental.Elemental>;
 const inferredPrepared = attack.createPrepared({
-    id: 'inferred', tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
+    id: 'inferred', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
     initialize: state => ({ state, value: { uses: 0 } }),
     prepare: state => ({ state, value: { timing: fixedAttack, targets: [elementalTarget], data: { hits: 0 } } }),
     output(state, _host, self, action) {
@@ -393,7 +396,7 @@ const inferredPrepared = attack.createPrepared({
 inferredPrepared satisfies attack.Attack<{ uses: number }, { hits: number }, object, Unit & vitality.Vitality & elemental.Elemental>;
 
 attack.createRelease<object, { hits: number }, object>({
-    id: 'release', tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
+    id: 'release', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
     initialize: state => ({ state, value: {} }),
     prepare: state => ({ state, value: { timing: fixedAttack, data: { hits: 0 } } }),
     output(state, _host, self) {
@@ -405,7 +408,7 @@ attack.createRelease<object, { hits: number }, object>({
 });
 
 const timedBase = {
-    id: 'neutral-timed', tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'NONE' as const,
+    id: 'neutral-timed', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'NONE' as const,
     initialize: (state: State) => ({ state, value: {} }),
     onTrigger(state, _host, self, _action, trigger) {
         self.state.round satisfies { value: number };

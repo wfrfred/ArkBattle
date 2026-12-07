@@ -18,6 +18,7 @@ export function create(parameters: Parameters): Bison["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [
                 normalAttack({

@@ -33,6 +33,7 @@ export function create(parameters: Parameters): Frostleaf["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(
                 attributes.attackSpeed,
                 attributes.baseAttackTime + baseAttackTimeDelta,

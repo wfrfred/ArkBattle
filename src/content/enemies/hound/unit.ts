@@ -95,6 +95,7 @@ export function create(parameters: Parameters) {
         presence: {},
         targetable: targetable("DEFAULT", parameters.taunt),
         action: {
+            engagementAttack: attack.id,
             ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),
             definitions: [attack],
         },

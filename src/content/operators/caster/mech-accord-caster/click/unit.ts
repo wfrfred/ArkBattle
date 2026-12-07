@@ -21,6 +21,7 @@ export function create(parameters: Parameters): Click["definition"] {
             parameters,
         ),
         action: {
+            engagementAttack: null,
             ...actionAttributes(
                 parameters.attributes.attackSpeed,
                 parameters.attributes.baseAttackTime,

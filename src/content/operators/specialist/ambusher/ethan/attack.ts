@@ -1,6 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { create as createAttack } from "../../../../common/actions/attack.js";
@@ -22,7 +21,8 @@ export type Attachment = (
 export function createNormal(attachments: readonly Attachment[]) {
     return createAttack<Ethan>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

@@ -102,6 +102,7 @@ export function create(parameters: Parameters) {
         presence: {},
         targetable: targetable("DEFAULT", parameters.taunt),
         action: {
+            engagementAttack: melee.id,
             ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),
             definitions: [melee, ranged],
             select: (battle, self) => ({

@@ -22,6 +22,7 @@ export function create(parameters: Parameters): Indigo["definition"] {
         ),
         hooks: Hooks.empty(),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             ...program.action,
         },

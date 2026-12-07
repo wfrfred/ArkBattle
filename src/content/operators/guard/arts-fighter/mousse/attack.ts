@@ -6,7 +6,6 @@ import {
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import {
     createPrepared,
@@ -45,7 +44,8 @@ export function swing<S extends object>(
 
     return {
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         initialize: (state) => ({ state, value: {} }),

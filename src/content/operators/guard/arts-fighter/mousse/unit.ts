@@ -22,6 +22,7 @@ export function create(parameters: Parameters): Mousse["definition"] {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "ARTS_FIGHTER" }, parameters),
         hooks: freeAttackSpeed(speed),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [selected.attack],
         },

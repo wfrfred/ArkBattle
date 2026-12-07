@@ -32,6 +32,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
         },
         hooks: Hooks.empty(),
         action: {
+            engagementAttack: null,
             ...actionAttributes(p.attributes.attackSpeed, p.attributes.baseAttackTime),
             definitions: [attack],
             ...(p.skill.type === "S2"

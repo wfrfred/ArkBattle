@@ -24,6 +24,7 @@ export function create(parameters: Parameters): Caleido["definition"] {
         ),
         hooks: talentHooks(talent).merge(blockedElementalDamage(blockedElementalScale)),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [action],
         },

@@ -20,12 +20,12 @@ import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js
 import * as hpHealing from "../../../dist/core/battle/resource/hp/healing/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { sleep, isSleeping, sleepRestriction, sleepTargetRestriction, sleepHpDamageRestriction, sleepEpDamageRestriction, stun, disarm, ATTACK_BEHAVIOR } from "../../../dist/core/effects/abnormal/index.js";
+import { sleep, isSleeping, sleepRestriction, sleepTargetRestriction, sleepHpDamageRestriction, sleepEpDamageRestriction, stun, disarm } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 
-function fixture(ignoreRestrictions = [], asBlocker = false, tags = [], actionOverrides = [{}]) {
+function fixture(ignoreRestrictions = [], asBlocker = false, normalAttack = false, actionOverrides = [{}]) {
     const action = {
-        id: "held", tags, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "held", normalAttack, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,
@@ -53,7 +53,7 @@ function fixture(ignoreRestrictions = [], asBlocker = false, tags = [], actionOv
                 : { blockable: { volume: 1, restrictions: [] } })),
             classification: { side, type: "DEVICE", filterTags: [], groupTags: [] },
             ...(index === 0 ? {
-                action: { speed: attribute(100, 20), interval: attribute(10), definitions: actionDefinitions },
+                action: { speed: attribute(100, 20), interval: attribute(10), engagementAttack: null, definitions: actionDefinitions },
                 skill: { definition: skill },
                 locomotion: { halfBodyWidth: 0, speed: attribute(1), steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 } },
                 facing: { restrictions: [] },
@@ -212,7 +212,7 @@ test("sleep grants effective invincibility by standard definition identity rathe
 });
 
 test("sleep and standalone invincibility independently suppress disarm without stopping its lifetime", () => {
-    const { state, host, action } = fixture([], false, [ATTACK_BEHAVIOR]);
+    const { state, host, action } = fixture([], false, true);
     const reference = actionRef(state, host, action);
     const disarmed = effects.install(state, host, disarm, timed(5));
     assert.equal(disarmed.value.get(disarmed.state).lifecycle, "ACTIVE");
@@ -283,7 +283,7 @@ test("a block release callback can end sleep before the action interruption step
 });
 
 test("interrupting one execution may end the effective sleep and preserve later executions", () => {
-    const { state, host, actionDefinitions } = fixture([], false, [], [{
+    const { state, host, actionDefinitions } = fixture([], false, false, [{
         id: "first",
         onEnd(current, owner, _execution, _action, result) {
             assert.deepEqual(result, { type: "CANCELLED", reason: "INTERRUPTED" });

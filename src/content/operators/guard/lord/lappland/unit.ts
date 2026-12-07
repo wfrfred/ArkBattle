@@ -21,7 +21,7 @@ function combat(parameters: Parameters): Pick<Lappland["definition"], "action" |
     switch (skill.type) {
         case "S1":
             return {
-                action: { ...period, definitions: [normal] },
+                action: { engagementAttack: null, ...period, definitions: [normal] },
                 skill: { definition: createS1(skill) },
             };
 
@@ -30,6 +30,7 @@ function combat(parameters: Parameters): Pick<Lappland["definition"], "action" |
 
             return {
                 action: {
+                    engagementAttack: null,
                     ...period,
                     definitions: [normal, wolves.attack],
                     select: (battle, self) => ({

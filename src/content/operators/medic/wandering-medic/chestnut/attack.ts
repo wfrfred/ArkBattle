@@ -1,5 +1,4 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
@@ -16,7 +15,8 @@ export const launchNormal = singleTarget.create<Chestnut, Snapshot>(
 export function createNormal(parameters: Parameters) {
     return attack<Chestnut>({
         id: "normal-heal",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: {

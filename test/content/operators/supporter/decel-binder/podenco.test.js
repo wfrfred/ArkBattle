@@ -50,7 +50,7 @@ function ally(state, position, profession = "SUPPORTER") {
         },
         layer: { type: "GROUND" }, targetable, vitality: vitality(10000), offense: { attack: attribute(100) },
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
-        action: { speed: attribute(100), interval: attribute(30), definitions: [] },
+        action: { speed: attribute(100), interval: attribute(30), engagementAttack: null, definitions: [] },
     }, position);
 }
 function until(state, predicate, max = 100) {
@@ -283,8 +283,8 @@ test("Silence may end an enemy action that removes the source; the same spore hi
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         action: {
             speed: attribute(100), interval: attribute(30),
-            definitions: [{
-                id: "silenceable-cast", tags: [INTERRUPT_ON_SILENCE], applyWay: "NONE",
+            engagementAttack: null, definitions: [{
+                id: "silenceable-cast", normalAttack: false, tags: [INTERRUPT_ON_SILENCE], applyWay: "NONE",
                 period: { type: "FIXED", ticks: 0 },
                 initialize: state => ({ state, value: {} }),
                 prepare: state => ({ state, value: {} }),

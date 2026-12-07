@@ -65,6 +65,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
 
     return createPrepared<object, { readonly activation: skills.ActivationRef | null }, Meteorite>({
         id: "cast-high-explosive",
+        normalAttack: false,
         tags: [],
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

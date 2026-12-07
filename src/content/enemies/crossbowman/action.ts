@@ -3,8 +3,6 @@ import {
     calculateDamage,
     createRequest,
 } from "../../../core/battle/resource/hp/damage/index.js";
-import { ENEMY_COMBAT } from "../combat.js";
-import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { selectBlocker } from "../targeting.js";
 import { hatred, rangeDamageCandidates } from "../../common/targeting.js";
 import {
@@ -30,7 +28,8 @@ export type Attack = BaseAttack<object, object, Host>;
 export function createMelee(): Attack {
     return createAttack<Host>({
         id: "melee",
-        tags: [ATTACK_BEHAVIOR, ENEMY_COMBAT],
+        normalAttack: true,
+        tags: [],
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
@@ -67,7 +66,8 @@ export function createRanged(rangeRadius: number): Attack {
 
     return createAttack<Host>({
         id: "ranged",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: arrowApplyWay,
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },

@@ -164,4 +164,14 @@ EnemySkill 的候选资格、独立计时、次数、模式和选择，与 Abili
 
 [异常标志元数据](../evidence/locomotion-native-20261019/states/metadata.json) 记录 DISARMED_COMBAT（31）；[既有内容模板](../evidence/unit-classification-20261114/config/templates.json) 的 siege2_t_2 也包含创建 disarmed_combat 与独立的 CheckBlocked／InterruptEnemyCombat 程序。这是另一实际使用例，并非折桠 Prefab 的证明。[PRTS 异常效果](https://prts.wiki/w/异常效果) 对该标志的描述为限制 Combat 状态的普通攻击启动（含攻击替代技能），[折桠 S2](https://prts.wiki/w/折桠) 的备注亦明确把施加时的阻挡攻击中断与启动限制分开。
 
-项目的 `tremble` 表达基础异常的持续启动限制：以当前 Blockable.relation 表达被阻挡的战斗情形，仅禁止标记 ATTACK_BEHAVIOR 的新执行；阻挡解除即恢复相应资格，不取消已经接受的 Action，也不禁止非攻击行动、独立 Skill 启动或主动转向。当前猎狗、弩手本已按该阻挡关系选择阻挡攻击。原生常用 disarmed_combat Buff 的 ON_BUFF_START 仍含独立的中断程序；具体 Content 接入时应按实际施加条件和对应 Combat Ability 的身份组合取消操作（该 Ability 可能也用于未阻挡时的攻击），而非让所有战栗来源或阻挡关系变化自动取消攻击，亦非通用缴械。异常免疫、反制、抵抗仍待对应契约接入；不从 raw statusResistable 推断已支持扣时。
+项目的 `tremble` 表达基础异常的持续启动限制：以当前 Blockable.relation 表达被阻挡的战斗情形，仅禁止 `normalAttack` 为 true 的新执行；阻挡解除即恢复相应资格，不取消已经接受的 Action，也不禁止非攻击行动、独立 Skill 启动或主动转向。当前猎狗、弩手本已按该阻挡关系选择阻挡攻击。原生常用 disarmed_combat Buff 的 ON_BUFF_START 仍含独立的中断程序；具体 Content 接入时应按实际施加条件和宿主接战攻击绑定（`engagementAttack`）组合取消操作（该 Ability 可能也用于未阻挡时的攻击），而非让所有战栗来源或阻挡关系变化自动取消攻击，亦非通用缴械。异常免疫、反制、抵抗仍待对应契约接入；不从 raw statusResistable 推断已支持扣时。
+
+2026-12-07 补核接战攻击身份：原生 Mode 的 `_combat`／`_attack` 引用槽独立于 Ability 的施加方式。
+
+| 实际配置 | 证据（组件索引） |
+| --- | --- |
+| 无餍两形态分别以近战、远程能力同时绑定两个槽；霜星两槽同绑远程能力 | [生命机制 Prefab](../evidence/resource-mechanisms-20261114/life/content.json)，1373／1481、1468／1390、910／918；[攻击方式补核](../evidence/attack-way-20261118/README.md) |
+| enemy_8018_etouch 两槽绑定不同远程能力；赤金条只有普通近战攻击、无接战绑定 | [属性范围 Prefab](../evidence/attribute-ranges-20261117/usage-prefabs.json)，72／7／99、123／116／117 |
+| enemy_10002_trtrsl 接战槽引用空能力 | [接收阶段 Prefab](../evidence/reception-stages-20261115/content/selected-content.json)，441／428 |
+
+`CombatWrapper._DoCast`（78198）的实际选中能力与主接战能力按对象身份比较，而非按攻击方式比较，见[目标选择原件](../evidence/targeting-pipeline-20261109/binding/upstream/bodies.json)。当前项目以宿主定义中的接战攻击 ID 表达绑定；不复刻原生行为状态机。已核材料未证实同一能力在不同模式间由仅普通攻击改绑为接战攻击，不预建动态绑定系统。未进行实机或活跃 XLua 验证。

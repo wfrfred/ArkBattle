@@ -21,7 +21,7 @@ import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import { elementValues, setContribution } from "../../../dist/core/unit/capability/elemental/index.js";
 import { allyBursts, enemyBursts, necrosis } from "../../../dist/core/effects/elemental/index.js";
-import { stun, ATTACK_BEHAVIOR, silenceable, isSilenced } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, silenceable, isSilenced } from "../../../dist/core/effects/abnormal/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as hpDecrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
@@ -37,7 +37,7 @@ function output(work, source, self) {
   return damage(work, { source, target: self.state.round.targets[0], applyWay: 'MELEE', parameters: parameters(1, 'TRUE') }).state;
 }
 function action(interval = 1) {
-  return createAttack({ id: 'normal-attack', tags: [ATTACK_BEHAVIOR], applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select, output });
+  return createAttack({ id: 'normal-attack', normalAttack: true, tags: [], applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select, output });
 }
 function definition(preset = 'ALLY', overrides = {}) {
   return { hooks: Hooks.empty(), id: `element-${preset}`,
@@ -196,7 +196,7 @@ test('necrosis does not update attack reduction after a lethal damage pulse', ()
 
 function battle(preset, type) {
   const casterAttack = createAttack({
-    id: 'normal-attack', tags: [ATTACK_BEHAVIOR], applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
+    id: 'normal-attack', normalAttack: true, tags: [], applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
     timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select,
     output(work, source, self) {
       const request = { source, target: self.state.round.targets[0], attackType: 'ADDITION', applyWay: 'MELEE', nature: 'DAMAGE', parameters: { type, power: 1000 } };
@@ -244,7 +244,7 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
 
 test('mania counts each released action once and each skill activation, caps self-damage and keeps its independent ally-preset program after recovery cancellation', () => {
   const attack = createAttack({
-    id: 'mania-attack', tags: [ATTACK_BEHAVIOR], applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
+    id: 'mania-attack', normalAttack: true, tags: [], applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
     select, output,
     afterOutput: (work, source, self) => dispatchReleased(work, actions.ref(self)),
   });

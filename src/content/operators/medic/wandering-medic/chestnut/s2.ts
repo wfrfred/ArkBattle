@@ -2,7 +2,6 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
@@ -36,7 +35,8 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
 
     return createPrepared<Sequence, object, Chestnut>({
         id: "normal-heal",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         initialize: (state) => ({ state, value: { last: null, activation: null } }),

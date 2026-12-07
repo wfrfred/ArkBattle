@@ -13,6 +13,7 @@ import type { Restriction as BaseRestriction } from "../../../restriction.js";
 export interface Definition<H extends object = never> {
     readonly speed: attribute.Definition;
     readonly interval: attribute.Definition;
+    readonly engagementAttack: DefinitionId | null;
     readonly definitions: readonly ActionDefinition<any, any, H>[];
     readonly select?: (
         battle: BattleState,
@@ -54,6 +55,13 @@ export function initialize<U extends Unit & Pick<Action, "definition">>(
     unit: U,
 ): Result<U & Action> {
     const definition = unit.definition.action;
+    if (
+        definition.engagementAttack !== null &&
+        !definition.definitions.some((program) => program.id === definition.engagementAttack)
+    ) {
+        throw new RangeError(`unknown engagement attack: ${definition.engagementAttack}`);
+    }
+
     const self: U & Action = {
         ...unit,
         action: {

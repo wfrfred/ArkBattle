@@ -19,7 +19,7 @@ function combat(parameters: Parameters): Pick<Leto["definition"], "action" | "sk
     switch (skill.type) {
         case "S1":
             return {
-                action: { ...period, definitions: [normal] },
+                action: { engagementAttack: null, ...period, definitions: [normal] },
                 skill: { definition: createS1(skill, talentSpeed) },
             };
 
@@ -28,6 +28,7 @@ function combat(parameters: Parameters): Pick<Leto["definition"], "action" | "sk
 
             return {
                 action: {
+                    engagementAttack: null,
                     ...period,
                     definitions: [normal, selected.attack],
                     select: (battle, self) => ({

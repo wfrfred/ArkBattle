@@ -1,6 +1,5 @@
 // Contract: [action](../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动).
 import { attribute, vitality } from "../../helpers/attribute.js";
-import { ATTACK_BEHAVIOR } from "../../../dist/core/effects/abnormal/index.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
@@ -46,7 +45,7 @@ function output(state, source, self) {
 
 test("an attack turns once at its started program, before output, without turning again on release", () => {
     const program = create({
-        id: "facing-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
+        id: "facing-attack", normalAttack: true, tags: [], period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
         applyWay: "MELEE", onStart: faceTarget, output,
         select: state => ({ state, value: [units.ref(get(state, 1))] }),
     });
@@ -83,7 +82,7 @@ test("an attack turns once at its started program, before output, without turnin
 test("prepared attack preserves selection state and the selected targets receive output", () => {
     const selectTwo = (state, source) => select(state, source, 2);
     const action = createPrepared({
-        id: "random-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        id: "random-attack", normalAttack: true, tags: [], period: { type: "FIXED", ticks: 10 },
         applyWay: "MELEE", output,
         initialize: state => ({ state, value: {} }),
         prepare(state, source) {
@@ -114,7 +113,7 @@ test("prepared attack preserves selection state and the selected targets receive
 
 test("an empty selection rejects the simple attack without computing timing", () => {
     const action = create({
-        id: "empty-attack", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        id: "empty-attack", normalAttack: true, tags: [], period: { type: "FIXED", ticks: 10 },
         applyWay: "MELEE", output,
         select: state => ({ state, value: [] }),
         timing: () => assert.fail("a rejected attack must not compute timing"),
@@ -128,7 +127,7 @@ test("an empty selection rejects the simple attack without computing timing", ()
 
 test("prepared attack rejects an empty round without losing preparation state", () => {
     const action = createPrepared({
-        id: "empty-round", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        id: "empty-round", normalAttack: true, tags: [], period: { type: "FIXED", ticks: 10 },
         applyWay: "MELEE", output,
         initialize: state => ({ state, value: {} }),
         prepare(state, source) {
@@ -150,7 +149,7 @@ test("prepared attack rejects an empty round without losing preparation state", 
 test("a release-only program needs no locked target but still runs the release pipeline", () => {
     const log = [];
     const action = createRelease({
-        id: "targetless-release", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 10 },
+        id: "targetless-release", normalAttack: true, tags: [], period: { type: "FIXED", ticks: 10 },
         applyWay: "NONE",
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {
@@ -185,7 +184,7 @@ test("bound healing keeps its receivers when a later selection restriction would
             .filter(target => target.ref !== source), 1, targeting.hpRatio).map(units.ref),
     });
     const program = createPrepared({
-        id: "bound-healing", tags: [ATTACK_BEHAVIOR], period: { type: "FIXED", ticks: 1 }, applyWay: "NONE",
+        id: "bound-healing", normalAttack: true, tags: [], period: { type: "FIXED", ticks: 1 }, applyWay: "NONE",
         initialize: state => ({ state, value: {} }),
         prepare(state, source) {
             const selected = recipients(state, source);
@@ -235,7 +234,7 @@ test("bound healing keeps its receivers when a later selection restriction would
 
 function timedProgram(timing) {
     return create({
-        id: "timed-attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" }, timing,
+        id: "timed-attack", normalAttack: true, tags: [], period: { type: "ATTACK_SPEED" }, timing,
         applyWay: "MELEE", select, output,
     });
 }
@@ -337,7 +336,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
     for (const tail of ["RELEASE", "OUTPUT"]) {
         const log = [];
         const program = create({
-            id: "multi-attack", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" },
+            id: "multi-attack", normalAttack: true, tags: [], period: { type: "ATTACK_SPEED" },
             timing: {
                 type: "SCALED", beginTicks: 0, durationTicks: 1,
                 triggers: [{ type: "RELEASE", offsetTicks: 1 }, ...[0, 1].map(() => ({ type: tail, offsetTicks: 1 }))],
@@ -377,7 +376,7 @@ test("cancelling a due segment prevents the rest of the same-tick sequence", () 
     for (const stage of ["beforeRelease", "released", "output", "afterOutput"]) {
         const log = [];
         const program = create({
-            id: "interrupted-multi", tags: [ATTACK_BEHAVIOR], period: { type: "ATTACK_SPEED" },
+            id: "interrupted-multi", normalAttack: true, tags: [], period: { type: "ATTACK_SPEED" },
             timing: {
                 type: "SCALED", beginTicks: 0, durationTicks: 1,
                 triggers: Array.from({ length: 3 }, () => ({ type: "RELEASE", offsetTicks: 1 })),

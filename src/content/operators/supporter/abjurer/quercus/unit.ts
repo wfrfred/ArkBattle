@@ -22,6 +22,7 @@ export function create(parameters: Parameters): Quercus["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "SUPPORTER", subProfession: "ABJURER" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(
                 parameters.attributes.attackSpeed,
                 parameters.attributes.baseAttackTime,

@@ -5,7 +5,6 @@ import {
 } from "../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
-import { ATTACK_BEHAVIOR } from "../../../core/effects/abnormal/index.js";
 import { ref as executionRef } from "../../../core/unit/capability/action/index.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
 import type { Ref } from "../../../core/common/ref.js";
@@ -24,7 +23,8 @@ export function createMeleeAttack(
 ) {
     return createAttack<Operator>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing,

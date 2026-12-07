@@ -23,6 +23,7 @@ export function create(parameters: Parameters): Ethan["definition"] {
         ),
         hooks: evasion(dodgeChance).merge(moduleHooks(slowScale)),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [selected.action],
         },

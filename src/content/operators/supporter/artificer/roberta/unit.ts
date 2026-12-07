@@ -32,6 +32,7 @@ export function create(parameters: Parameters) {
             parameters,
         ),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [attack],
         },

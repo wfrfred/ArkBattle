@@ -22,7 +22,7 @@ function fixture(actionDefinitions = []) {
         hooks: Hooks.empty(), initial: {}, position: [1, 1],
         definition: {
             id: "controlled", hooks: Hooks.empty(),
-            action: { speed: attribute(100, 20), interval: attribute(10), definitions: actionDefinitions },
+            action: { speed: attribute(100, 20), interval: attribute(10), engagementAttack: null, definitions: actionDefinitions },
         },
     }]);
     return { state, host: units.ref(get(state, 0)) };
@@ -330,7 +330,7 @@ test("cold/frozen interventions match both modes but do not convert internal com
 for (const mechanism of [stun, frozenForEnemy]) {
     test(`${mechanism.id} interruption rechecks provider after first action end suppresses it`, () => {
         function action(id, onEnd) {
-            return { id, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+            return { id, normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
                 initialize: current => ({ state: current, value: {} }), prepare: current => ({ state: current, value: {} }),
                 onTick: current => current, onEnd };
         }

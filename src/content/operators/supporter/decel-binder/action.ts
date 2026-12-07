@@ -3,7 +3,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
-import { ATTACK_BEHAVIOR, sluggish } from "../../../../core/effects/abnormal/index.js";
+import { sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import {
@@ -67,7 +67,8 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
 
     return attack<Operator>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,

@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
     createPrepared,
@@ -41,13 +40,14 @@ export function targets(battle: BattleState, unit: Meteorite, preferAir: boolean
 
 export const normalSlot = {
     id: "normal-attack",
-    tags: [ATTACK_BEHAVIOR],
+    normalAttack: true,
+    tags: [],
     applyWay: "RANGED",
     period: { type: "ATTACK_SPEED" },
     initialize: (state) => ({ state, value: {} }),
 } satisfies Pick<
     PreparedAttackDefinition<object, object, Meteorite>,
-    "id" | "tags" | "period" | "applyWay" | "initialize"
+    "id" | "normalAttack" | "tags" | "period" | "applyWay" | "initialize"
 >;
 
 export function shot(

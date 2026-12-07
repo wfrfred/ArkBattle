@@ -17,6 +17,7 @@ export function create(parameters: Parameters): Specter["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "CENTURION" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [
                 createAttack({

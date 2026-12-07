@@ -120,7 +120,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。敌人 Combat Ability 行动由 Content 的 `ENEMY_COMBAT` 标签标明，区分猎狗／弩手被阻挡时的 Combat 攻击与弩手的独立远程行动，供具体战栗 Buff 的施加中断程序使用。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 表达装置身份，地块装置另行组合自身能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 表达装置身份，地块装置另行组合自身能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &

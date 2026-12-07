@@ -1,5 +1,4 @@
 // Contract: [action](../../../docs/architecture/action.md).
-import { ATTACK_BEHAVIOR } from "../../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -37,7 +36,7 @@ test("after-output consumption cannot spend a replacement activation's ammunitio
         },
     };
     const attack = createSkillAttack({
-        id: "last-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
+        id: "last-shot", normalAttack: true, tags: [], ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare,
         output: state => state,
@@ -55,7 +54,7 @@ test("after-output consumption cannot spend a replacement activation's ammunitio
         hooks: Hooks.empty(),
         vitality: vitality(),
         action: {
-            speed: attribute(100), interval: attribute(1), definitions: [attack],
+            speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack],
             select: state => ({ state, value: [] }),
         },
         skill: { definition: program },
@@ -78,7 +77,7 @@ test("release consumption precedes notification and output, and exhaustion settl
         const observed = [];
         let execution;
         const attack = createSkillAttack({
-            id: "last-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
+            id: "last-shot", normalAttack: true, tags: [], ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
             period: { type: "FIXED", ticks: 1 },
             prepare,
             output(state, source) {
@@ -104,7 +103,7 @@ test("release consumption precedes notification and output, and exhaustion settl
                         return { state: interruption === "released" ? actions.cancel(state, execution, "INTERRUPTED") : state, value: undefined };
                     },
                 }),
-            action: { speed: attribute(100), interval: attribute(1), definitions: [attack], select: state => ({ state, value: [] }) },
+            action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
             skill: { definition: {
                 id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
                 activation: {
@@ -131,7 +130,7 @@ test("after-output consumption captures the activation after preparation and che
     const observed = [];
     let replacement;
     const attack = createSkillAttack({
-        id: "prepared-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1,
+        id: "prepared-shot", normalAttack: true, tags: [], ammoPerAction: 1,
         consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare(state, source) {
@@ -159,7 +158,7 @@ test("after-output consumption captures the activation after preparation and che
                 return { state, value: undefined };
             },
         }),
-        action: { speed: attribute(100), interval: attribute(1), definitions: [attack], select: state => ({ state, value: [] }) },
+        action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
         skill: { definition: {
             id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
             activation: {
@@ -185,7 +184,7 @@ test("ammunition attacks require exactly one release, even for untyped JavaScrip
         triggers: [...immediate.triggers, { type: "RELEASE", offsetTicks: 0 }],
     };
     const attack = createSkillAttack({
-        id: "invalid-shot", tags: [ATTACK_BEHAVIOR], ammoPerAction: 1,
+        id: "invalid-shot", normalAttack: true, tags: [], ammoPerAction: 1,
         consumeAt: "RELEASE", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare: (state, source) => ({ state, value: { timing, targets: [source] } }),
@@ -193,7 +192,7 @@ test("ammunition attacks require exactly one release, even for untyped JavaScrip
     });
     const definition = {
         id: "operator", vitality: vitality(), hooks: Hooks.empty(),
-        action: { speed: attribute(100), interval: attribute(1), definitions: [attack], select: state => ({ state, value: [] }) },
+        action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
         skill: { definition: {
             id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
             activation: {

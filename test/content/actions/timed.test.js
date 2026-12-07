@@ -14,7 +14,7 @@ const fixed = (durationTicks, triggers) => ({ type: "FIXED", durationTicks, trig
 
 function program(timing, overrides = {}) {
     return create({
-        id: "timed", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 10 },
+        id: "timed", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 10 },
         initialize: state => ({ state, value: {} }),
         scalePeriod: null,
         prepare: state => ({ state, value: { timing, round: {} } }),

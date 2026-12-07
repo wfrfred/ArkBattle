@@ -29,7 +29,7 @@ export function create(parameters: Parameters): Branch["definition"] {
     if (parameters.skill.type === "S1") {
         return {
             ...base,
-            action: { ...actionBase, definitions: [normal] },
+            action: { engagementAttack: null, ...actionBase, definitions: [normal] },
             skill: { definition: createS1(parameters.skill) },
         } satisfies Branch["definition"];
     }
@@ -40,6 +40,7 @@ export function create(parameters: Parameters): Branch["definition"] {
     return {
         ...base,
         action: {
+            engagementAttack: null,
             ...actionBase,
             definitions: [normal, opening, group],
             select: special.select,

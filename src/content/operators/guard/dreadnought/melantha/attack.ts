@@ -4,7 +4,6 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../common/targeting.js";
 import {
     createPrepared,
@@ -44,7 +43,8 @@ const timing: ScaledAttackTiming = {
 function createAttack(): Attack<State, object, Host> {
     return createPrepared<State, object, Host>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         initialize: (battle) => ({ state: battle, value: { inSession: false } }),
         onStart(battle, host, self, action) {
             battle = setState(battle, action, { inSession: true });

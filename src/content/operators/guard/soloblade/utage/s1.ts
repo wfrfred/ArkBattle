@@ -1,6 +1,5 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as blocker from "../../../../../core/unit/capability/blocking/blocker/index.js";
@@ -32,7 +31,7 @@ export function createS1(
             id,
             group: null,
             value: {
-                allows: (_battle, { definition }) => !definition.tags.includes(ATTACK_BEHAVIOR),
+                allows: (_battle, { definition }) => !definition.normalAttack,
             },
         }),
     );

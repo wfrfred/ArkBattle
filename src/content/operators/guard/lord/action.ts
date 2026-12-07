@@ -7,7 +7,6 @@ import { fromTiles } from "../../../../core/geometry/range.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
-import { ATTACK_BEHAVIOR } from "../../../../core/effects/abnormal/index.js";
 import {
     faceTarget,
     type Prepared,
@@ -136,7 +135,8 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
 }): PreparedAttackDefinition<object, E, H> {
     return {
         id: input.id,
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "ALL",
         initialize: (battle) => ({ state: battle, value: {} }),

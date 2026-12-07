@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { hasElemental } from "../../../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
@@ -85,7 +84,8 @@ export function strike(
 
 export const slot = {
     id: "normal-attack",
-    tags: [ATTACK_BEHAVIOR],
+    normalAttack: true,
+    tags: [],
     period: { type: "ATTACK_SPEED" as const },
     applyWay: "MELEE" as const,
     initialize: (battle: BattleState) => ({ state: battle, value: {} }),

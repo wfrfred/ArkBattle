@@ -25,6 +25,7 @@ export function create(parameters: Parameters): Greythroat["definition"] {
     return {
         ...baseUnit(operatorId, { profession: "SNIPER", subProfession: "MARKSMAN" }, parameters),
         action: {
+            engagementAttack: null,
             ...actionAttributes(
                 parameters.attributes.attackSpeed,
                 parameters.attributes.baseAttackTime,

@@ -25,6 +25,7 @@ export function create(parameters: Parameters): Gravel["definition"] {
                 ? base.deployable
                 : { ...base.deployable, refund: { rate: refundRate, limit: "DEPLOYMENT_COST" } },
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [createNormal()],
         },

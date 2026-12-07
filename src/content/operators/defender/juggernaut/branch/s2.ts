@@ -7,12 +7,11 @@ import { type State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { allowsEnable, install } from "../../../../../core/effect/index.js";
 import { available } from "../../../../../core/lifetime/index.js";
-import { ATTACK_BEHAVIOR, tremble } from "../../../../../core/effects/abnormal/index.js";
+import { tremble } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { blockable, blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { ENEMY_COMBAT } from "../../../../enemies/combat.js";
 import {
     create as attack,
     createRelease,
@@ -68,13 +67,13 @@ function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, t
     }
 
     // This interruption belongs to the actual disarmed_combat buff program,
-    // not the basic tremble restriction. Never interrupt the ranged Ability.
+    // not the basic tremble restriction.
     return actions.cancelForUnit(battle, ref(current), "INTERRUPTED", (state, context) => {
         const effect = installed.value?.get(state);
 
         return (
             context.self.lifecycle === "ACTIVE" &&
-            context.definition.tags.includes(ENEMY_COMBAT) &&
+            context.definition.id === context.self.definition.action.engagementAttack &&
             blockable.hasBlockable(context.self) &&
             context.self.blockable.relation !== null &&
             effect?.lifecycle === "ACTIVE" &&
@@ -87,7 +86,8 @@ function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, t
 function createS2Actions(normal: ReturnType<typeof createNormal>, { range, trembleTicks }: S2) {
     const group = attack<Host>({
         id: "branch/s2-group",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "MELEE",
         period: { type: "ATTACK_SPEED" },
         timing: attackTiming(46, 24),
@@ -139,7 +139,8 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
 
     const opening = createRelease<OpeningState, OpeningRound, Host>({
         id: "branch/s2-opening",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "MELEE",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({ state: battle, value: { consumed: null } }),

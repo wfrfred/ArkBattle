@@ -19,7 +19,7 @@ import { applyLevitate, levitate, stun, levitateImmunity } from "../../../dist/c
 
 function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions = false } = {}) {
     const action = {
-        id: "held", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "held", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,
@@ -36,7 +36,7 @@ function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions =
         hooks: Hooks.empty(),
         layer: { type },
         blockable: { volume: 1, restrictions: [] },
-        action: { speed: attribute(100, 20), interval: attribute(10), definitions: twoActions ? [action, other] : [action] },
+        action: { speed: attribute(100, 20), interval: attribute(10), engagementAttack: null, definitions: twoActions ? [action, other] : [action] },
         skill: { definition: skill },
         facing: { restrictions: [] },
         locomotion: {

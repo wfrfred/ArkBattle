@@ -10,7 +10,6 @@ import {
 import { update } from "../../../../../core/unit/index.js";
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
@@ -39,7 +38,8 @@ const heal = singleTarget.create<Podenco, { readonly power: number }>(
 function createHeal() {
     return attack<Podenco>({
         id: "normal-heal",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: {

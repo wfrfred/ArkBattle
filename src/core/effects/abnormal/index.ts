@@ -31,6 +31,4 @@ export {
     palsyingAnti,
 } from "./paralysis.js";
 
-export { ATTACK_BEHAVIOR } from "./restrictions.js";
-
 export { hasImmunity } from "./rules.js";

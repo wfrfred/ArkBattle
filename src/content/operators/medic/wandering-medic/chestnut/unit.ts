@@ -23,7 +23,7 @@ function combat(
         const focus = createS2(parameters, selected);
 
         return {
-            action: { ...period, definitions: [focus.action] },
+            action: { engagementAttack: null, ...period, definitions: [focus.action] },
             skill: { definition: focus.skill },
             hooks: outputHooks(parameters.groundScale),
         };
@@ -34,6 +34,7 @@ function combat(
 
     return {
         action: {
+            engagementAttack: null,
             ...period,
             definitions: [normal, restore.action],
             select: (state, self) => ({

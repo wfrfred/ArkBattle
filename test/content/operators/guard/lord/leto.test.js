@@ -39,7 +39,7 @@ function student(state, tags, ready, accepts = true) {
         id: "student-example", hooks: Hooks.empty(),
         classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "LORD", extraProfessions: [], groupTags: tags },
         vitality: vitality(1000),
-        action: { speed: attribute(100, 20), interval: attribute(39), definitions: [] },
+        action: { speed: attribute(100, 20), interval: attribute(39), engagementAttack: null, definitions: [] },
         skill: { definition: {
             id: "example-skill", sp: {
                 initial: ready ? 10 : 0, capacity: 10, recovery: { type: "NONE" },

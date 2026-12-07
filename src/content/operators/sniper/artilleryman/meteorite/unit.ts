@@ -21,7 +21,7 @@ function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" 
         const selected = createS1(parameters, s);
 
         return {
-            action: { ...period, definitions: [selected.action] },
+            action: { engagementAttack: null, ...period, definitions: [selected.action] },
             skill: { definition: selected.skill },
         };
     }
@@ -31,6 +31,7 @@ function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" 
 
     return {
         action: {
+            engagementAttack: null,
             ...period,
             definitions: [normal, cast.action],
             select: (state, self) => ({

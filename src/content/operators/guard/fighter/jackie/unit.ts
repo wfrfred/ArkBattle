@@ -18,6 +18,7 @@ export function create(parameters: Parameters): Jackie["definition"] {
         ...baseUnit(operatorId, { profession: "GUARD", subProfession: "FIGHTER" }, parameters),
         hooks: selected.hooks,
         action: {
+            engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             ...selected.action,
         },

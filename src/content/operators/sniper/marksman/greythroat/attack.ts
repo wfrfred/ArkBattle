@@ -2,7 +2,6 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import {
@@ -37,7 +36,8 @@ export const normalTiming: ScaledAttackTiming = {
 
 export const slot = {
     id: "normal-attack",
-    tags: [ATTACK_BEHAVIOR],
+    normalAttack: true,
+    tags: [],
     applyWay: "RANGED",
     period: { type: "ATTACK_SPEED" },
     initialize: (battle: BattleState) => ({ state: battle, value: { inSession: false } }),

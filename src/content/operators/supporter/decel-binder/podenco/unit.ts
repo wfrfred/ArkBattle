@@ -35,6 +35,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
 
         return {
             action: {
+                engagementAttack: null,
                 ...period,
                 definitions: [attack, restore.action],
                 select: (state, self) => ({
@@ -50,6 +51,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
 
     return {
         action: {
+            engagementAttack: null,
             ...period,
             definitions: [attack, cast.action],
             select: (state, self) => ({

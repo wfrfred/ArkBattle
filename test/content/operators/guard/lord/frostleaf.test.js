@@ -35,7 +35,7 @@ function spawnEnemy(state, position, { blockable = false, layer = "GROUND" } = {
         targetable: { category: "DEFAULT", taunt: stat(0, -2, 2), restrictions: [] },
         layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         vitality: vitality(10000),
-        action: { speed: stat(100, 20), interval: stat(30), definitions: [] },
+        action: { speed: stat(100, 20), interval: stat(30), engagementAttack: null, definitions: [] },
         locomotion: { halfBodyWidth: 0, speed: stat(1), steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } },
         ...(blockable ? { blockable: { volume: 1, restrictions: [] } } : {}),
     }, position, { locomotion: { mode: "WALK" } });

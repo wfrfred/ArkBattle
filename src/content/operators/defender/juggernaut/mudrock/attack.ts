@@ -19,8 +19,6 @@ import { type Blocker } from "../../../../../core/unit/capability/blocking/index
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Range } from "../../../../../core/unit/capability/range/index.js";
 
-import { ATTACK_BEHAVIOR } from "../../../../../core/effects/abnormal/index.js";
-
 export type AttackHost = Classification & Occupancy & Blocker & Offense & Range;
 
 const timing = {
@@ -35,7 +33,8 @@ const timing = {
 export function createNormal(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         period: { type: "ATTACK_SPEED" },
         timing,
         onStart: faceTarget,

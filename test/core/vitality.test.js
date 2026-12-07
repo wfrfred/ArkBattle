@@ -34,7 +34,7 @@ test("HP-07: natural recovery samples current attributes after Effects and befor
     const damageCommits = [];
     const ordinaryHealing = () => assert.fail("natural recovery must not enter ordinary healing");
     const observer = {
-        id: "observe-recovery", tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "observe-recovery", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick(state, source, self) {
@@ -60,7 +60,7 @@ test("HP-07: natural recovery samples current attributes after Effects and befor
         }, hooks: Hooks.empty(), initial: {}, position: [0, 0] },
         { definition: {
             id: "observer", hooks: Hooks.empty(),
-            action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), definitions: [observer] },
+            action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), engagementAttack: null, definitions: [observer] },
         }, hooks: Hooks.empty(), initial: {}, position: [1, 0] },
     ]);
     const target = units.ref(get(state, 0));

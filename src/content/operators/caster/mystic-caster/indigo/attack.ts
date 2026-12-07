@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { ATTACK_BEHAVIOR, isBound } from "../../../../../core/effects/abnormal/index.js";
+import { isBound } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
@@ -61,7 +61,8 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
     );
     const attack = createAttack<Indigo>({
         id: "normal-attack",
-        tags: [ATTACK_BEHAVIOR],
+        normalAttack: true,
+        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: (battle, host) => mode(host.get(battle)!).timing(false),
