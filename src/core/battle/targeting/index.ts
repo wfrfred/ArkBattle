@@ -6,7 +6,6 @@ export {
     inCategories,
     inLayers,
     inRange,
-    inTiles,
 } from "./query.js";
 
 export { distance, hpRatio, taunt, blockedFirst } from "./compare.js";

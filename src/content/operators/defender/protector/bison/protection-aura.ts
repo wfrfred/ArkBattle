@@ -1,3 +1,4 @@
+import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { diff } from "../../../../../core/common/collection/diff.js";
@@ -18,13 +19,12 @@ import {
     type Classification,
 } from "../../../../../core/unit/capability/classification/index.js";
 import { hasDirection, hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import {
-    hasTargetable,
-    allowsRestrictions,
-} from "../../../../../core/unit/capability/targetable/capability.js";
+import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { all, ref, update, type Unit } from "../../../../../core/unit/index.js";
+
+const inDefaultCategory = inCategories(["DEFAULT"]);
 
 type Target = Unit & vitality.Vitality;
 
@@ -50,8 +50,7 @@ export function protectionAura(
             !hasClassification(target) ||
             target.definition.classification.side !== "ALLY" ||
             !accepts(target) ||
-            !hasTargetable(target) ||
-            target.targetable.category !== "DEFAULT" ||
+            !inDefaultCategory(target) ||
             !hasDirection(source)
         ) {
             return false;

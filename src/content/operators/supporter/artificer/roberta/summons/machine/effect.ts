@@ -1,3 +1,4 @@
+import { inCategories } from "../../../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../../../core/battle/index.js";
 import { cancel, receiving } from "../../../../../../../core/battle/resource/hp/decrease.js";
 import { get as getTile } from "../../../../../../../core/battlefield/map/map.js";
@@ -27,6 +28,8 @@ import {
     type Unit,
 } from "../../../../../../../core/unit/index.js";
 import type { MachineParameters } from "../../parameters.js";
+
+const inDefaultCategory = inCategories(["DEFAULT"]);
 
 type Host = Unit & vitality.Vitality;
 
@@ -158,8 +161,7 @@ function findTarget(
             target.definition.classification.side === "ALLY" &&
             (target.definition.classification.type === "OPERATOR" ||
                 target.definition.classification.type === "SUMMON") &&
-            hasTargetable(target) &&
-            target.targetable.category === "DEFAULT" &&
+            inDefaultCategory(target) &&
             allowsRestrictions(battle, machine)(target) &&
             vitality.hasVitality(target) &&
             vitality.isAlive(target)

@@ -1,3 +1,5 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
@@ -6,7 +8,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../../core/unit/index.js";
+import { all, type Unit } from "../../../../../core/unit/index.js";
 import {
     createPrepared,
     faceTarget,
@@ -14,7 +16,7 @@ import {
     type State as AttackState,
     validateTiming,
 } from "../../../../common/actions/attack.js";
-import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
+import { hatred } from "../../../../common/targeting.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
@@ -109,7 +111,16 @@ export function createAttack<P extends DroneStacks>(
         prepare(battle, host, self) {
             const unit = host.get(battle)!;
             const targets = topK(
-                defaultRangeDamageCandidates(battle, unit, unit.range.tiles),
+                all(battle)
+                    .filter(targeting.damage(unit)(battle))
+                    .filter(targeting.inCategories(["DEFAULT"]))
+                    .filter(targeting.inLayers(["GROUND", "AIR"]))
+                    .filter(
+                        targeting.inRange(
+                            unit.position,
+                            fromTiles(unit.range.tiles, unit.occupancy.direction),
+                        ),
+                    ),
                 1,
                 hatred(battle),
             ).map(ref);

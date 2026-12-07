@@ -9,7 +9,6 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { ActivationRef, Definition } from "../../../../../core/unit/capability/skill/index.js";
-import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update, type Unit } from "../../../../../core/unit/index.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
@@ -86,8 +85,7 @@ function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
     const receiver = target.get(battle);
 
     return receiver !== undefined &&
-        hasTargetable(receiver) &&
-        receiver.targetable.category === "DEFAULT" &&
+        targeting.inCategories(["DEFAULT"])(receiver) &&
         targeting.damage(unit)(battle)(receiver)
         ? receiver
         : undefined;

@@ -10,6 +10,8 @@ import { candidates, single } from "../../../../../dist/content/operators/specia
 import { forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { liftoff } from "../../../../../dist/core/effects/liftoff.js";
 import { sluggish, stun } from "../../../../../dist/core/effects/abnormal/index.js";
+import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
@@ -176,6 +178,29 @@ test("S2 attacks at most two ground targets and three total and slows only airbo
     assert.ok(!hasEffect(state, slowed, sluggish));
 });
 
+test("S2 prioritizes the blocked group by hatred, without selecting a blocked in-range target twice", () => {
+    const host = cloud();
+    const first = enemy(host.state, [2.1, 1], "AIR", -2);
+    const second = enemy(first.state, [2.2, 1], "AIR", -1);
+    const ranged = enemy(second.state, [4, 1], "GROUND", 2);
+    const other = enemy(ranged.state, [4, 1], "GROUND", 1);
+    let state = update(other.state, host.ref, blocker.setCapacityContribution({
+        id: "extra-block", group: null, value: [{ type: "ADD", value: 1 }],
+    }));
+    state = skill.modify(state, host.ref, 100, false).state;
+    state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    state = acquire(state, host.ref, first.ref);
+    state = acquire(state, host.ref, second.ref);
+    const selected = candidates(state, host.ref.get(state));
+    assert.deepEqual(selected.blocked.map(target => target.ref).toArray(), [first.ref, second.ref]);
+    assert.ok(selected.inRange.some(target => target.ref === first.ref));
+    assert.ok(selected.inRange.some(target => target.ref === second.ref));
+
+    state = until(state, current => host.ref.get(current).action.actions.get("flight-attack").execution !== null);
+    const attack = host.ref.get(state).action.actions.get("flight-attack").execution;
+    assert.deepEqual(attack.state.round.targets, [second.ref, first.ref, ranged.ref]);
+});
+
 test("Interruption of an active takeoff/landing invokes its mode completion without finishing the skill early", () => {
     const host = cloud(battle(), { skillIndex: 0 });
     let state = step(host.state, []);
@@ -227,7 +252,7 @@ test("Skyranger single targeting accepts air and prioritizes a blocked unit outs
     assert.deepEqual(single(state, host.ref.get(state)), [aircraft.ref]);
     state = acquire(state, host.ref, outside.ref);
     const selected = candidates(state, host.ref.get(state));
-    assert.deepEqual(selected.blocked.map(target => target.ref), [outside.ref]);
+    assert.deepEqual(selected.blocked.map(target => target.ref).toArray(), [outside.ref]);
     assert.ok(!selected.inRange.some(target => target.ref === outside.ref));
     assert.deepEqual(single(state, host.ref.get(state)), [outside.ref]);
     state = release(state, host.ref.get(state).blocker.relations);

@@ -1,3 +1,5 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -7,8 +9,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { type Unit } from "../../../../../core/unit/index.js";
-import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
+import { all, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -29,7 +30,13 @@ function advanceAura(
     const exposed = new Map<Ref<Unit & Vitality>, number>();
     const due: Ref<Unit & Vitality>[] = [];
 
-    for (const target of defaultRangeDamageCandidates(battle, unit, unit.range.tiles)) {
+    for (const target of all(battle)
+        .filter(targeting.damage(unit)(battle))
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(targeting.inLayers(["GROUND", "AIR"]))
+        .filter(
+            targeting.inRange(unit.position, fromTiles(unit.range.tiles, unit.occupancy.direction)),
+        )) {
         const identity = ref(target);
         if (!isBound(battle, identity)) {
             continue;

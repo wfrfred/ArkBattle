@@ -1,3 +1,5 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
     applyDamage,
     calculateDamage,
@@ -11,17 +13,14 @@ import { tremble } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { blockable, blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
+import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import {
     create as attack,
     createRelease,
     faceTarget,
     resetAttack,
 } from "../../../../common/actions/attack.js";
-import {
-    groundDefaultRangeCandidates,
-    selectNormalMeleeTargets,
-} from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 import type { Parameters } from "./parameters.js";
 
@@ -96,7 +95,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(
+                value: melee(
                     battle,
                     self,
                     self.range.tiles,
@@ -163,7 +162,18 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
         output(battle, host, self) {
             const execution = ref(self);
             const source = host.get(battle)!;
-            const targets = groundDefaultRangeCandidates(battle, source, range).toArray().map(ref);
+            const targets = all(battle)
+                .filter(targeting.damage(source)(battle))
+                .filter(targeting.inCategories(["DEFAULT"]))
+                .filter(targeting.inLayers(["GROUND"]))
+                .filter(
+                    targeting.inRange(
+                        source.position,
+                        fromTiles(range, source.occupancy.direction),
+                    ),
+                )
+                .toArray()
+                .map(ref);
 
             for (const target of targets) {
                 if (

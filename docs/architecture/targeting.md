@@ -37,11 +37,11 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 
 ## 空间与优先级
 
-`inRange(origin, range)` 检查目标 Hitbox 与显式原点的 Range 相交，无 Hitbox 为 false。`inTiles(origin, offsets, direction)` 将相对格变换到显式格原点，检查 `World.toTile(target.position)` 的根格归属，不要求 Hitbox 或 Occupancy。两者均不隐含生命周期、空间存在性、阵营或普通受选资格。来源位置、搜索原点与排序参考可不同。
+`inRange(origin, range)` 检查目标 Hitbox 与显式原点的 Range 相交，无 Hitbox 为 false。格子归属使用 `geometry/range.containsTile` 与投影组合，例如 `by(unit => World.toTile(unit.position), containsTile(origin, offsets, direction))` 检查根格，不要求 Hitbox 或 Occupancy。空间谓词不隐含生命周期、空间存在性、阵营或普通受选资格。来源位置、搜索原点与排序参考可不同。
 
 无朝向的格子范围为空：fromTiles 返回空几何，containsTile 不匹配任何格子。具备 [Range Capability](capability.md#range) 的单位提供当前有效的 RIGHT 相对格集合；普通攻击或明确读取攻击范围的内容可以从该状态取值，并按 Occupancy.direction 通过 `geometry/range.fromTiles` 形成查询几何。这个单位事实与显式 Shape 数组的几何 Range 不同。以地格为对象的机制明确选择来源根格或 Occupancy.tile 作为原点；需要检查目标登记格而非根格时直接组合 `geometry/range.containsTile`，不将两种位置事实互相代替。独立范围作用仍可直接传入其他几何，无需伪造宿主的攻击范围或改变其当前 Range。
 
-Content 的 `enemiesInTileRange` 组合 Vitality 存活、Presence、敌方阵营、Enemy 类别及根格归属，不要求 Targetable、Layer 或 Hitbox；用于 DEC-X 与 LOR-Y 的存在性／数量条件，非普通攻击候选。空间存在与纯几何归属分开，暂时消失的范围存在性取舍见[项目政策](tactical-semantics.md#已确认的项目政策)。
+Content 的 `presentEnemy` 组合 Vitality 存活、Presence、敌方阵营及 Enemy 类别，不要求 Targetable、Layer 或 Hitbox；DEC-X 与 LOR-Y 分别组合该资格与根格归属，判断存在性／数量。空间存在与纯几何归属分开，暂时消失的范围存在性取舍见[项目政策](tactical-semantics.md#已确认的项目政策)。
 
 普通比较器提供距离平方、有效 HP 比例、有效嘲讽、普通仇恨及来源实际阻挡顺序，内容选择适用比较政策，distance 不等于普通仇恨。路线优先政策使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override。
 
@@ -56,7 +56,9 @@ Content 的 `enemiesInTileRange` 组合 Vitality 存活、Presence、敌方阵�
 
 非 ENEMY 的 UID 项替代原生 Character 创建时间与同帧计数；ENEMY 无有效路线距离回退为 0 是明确项目政策。保留原生 Enemy 的 float32 转换，但用 JavaScript number 近似 FP 比较，不承诺 Q32.32 位精确复现，也不在战斗 State 中保存创建时间、序号或派生仇恨。依据见[原生普通仇恨公式与 FP 比较](../research/cases/33-targeting-and-targetable-pipeline.md#52-仇恨与路线来源)。
 
-Content 的 `common/targeting.ts` 提供 `rangeDamageCandidates`，显式提供搜索原点、范围、允许 Layer 和受选类别，使用 Core 的伤害候选资格；`blockedDamageCandidates` 按阻挡关系顺序查询合格目标，不套用范围、受选类别或运动层过滤，仍检查有效 Restriction；`groundDefaultRangeCandidates` 与 `defaultRangeDamageCandidates` 分别提供对地、对地及对空 DEFAULT 范围候选。均消费显式相对格范围及来源朝向，不绑定干员或某职业；`selectNormalHealTargets` 使用普通 HP 治疗资格，纳入有 Layer 的 DEFAULT 范围目标，按最低 HP 比例、同分普通仇恨选取一个目标。速射手的对空优先、行医的 HP／EP 混合资格及排序由子职业自行组合。普通干员近战用 `hasNormalMeleeTarget` 检查候选存在性，`selectNormalMeleeTargets` 先取阻挡候选，名额不足时才从范围候选中排除已选身份并按普通仇恨补足。敌人对自身 blocker 的直选可按内容绕过受选限制，但仍判断在场、空间、生命与敌对；干员阻挡目标没有隐含豁免。弩手远程只选择对地范围目标并按普通仇恨排序，阻挡时由独立近战行动消费关系。
+Content 普通范围选敌由单位来源、资源资格、受选类别、运动层及空间谓词组合，具体内容按需显式筛选。普通 HP 治疗选择有 Layer 的 DEFAULT 范围目标，用 `chain(targeting.hpRatio, hatred(battle))` 排序；速射手对空优先、行医 HP／EP 混合资格及排序归子职业。特殊溅射可显式豁免指定 Restriction，使用独立搜索原点与当前或历史来源，不依赖普通攻击范围。
+
+普通近战 `melee` / `hasMelee` 按 `blocking.blockedUnits` 的关系顺序筛选合格阻挡目标，不限制其类别、层或范围；不足时再查询 DEFAULT、GROUND 范围候选。选择通过 `concat(() => topK(inRange, count, compare)).distinct(ref).take(count)` 补足。两源各自按身份唯一，备源按总名额排序截取足以补足未选名额；若来源本身允许重复，须在 topK 前去重。存在性检查只短路查询，不执行排序。领主允许空中备源，巡空者还筛选阻挡目标类别及 Layer；带独立空地限额的技能自行组合。敌人对自身 blocker 的直选可绕过全部受选限制，但仍判断在场、空间、生命与敌对；干员阻挡目标没有隐含豁免。弩手远程只选择对地范围目标并按普通仇恨排序，阻挡时由独立近战行动消费关系。
 
 二次优先是在已完成主排序的候选中依次将匹配项交换到前缀，不保证未匹配项的原顺序。具体选择程序决定后续嘲讽排序与名额裁剪；这不是所有选敌的统一步骤。
 

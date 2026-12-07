@@ -1,3 +1,6 @@
+import * as targeting from "../../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../../core/geometry/range.js";
+import { all } from "../../../../../../core/unit/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
@@ -10,7 +13,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../../common/actions/attack.js";
 
-import { defaultRangeDamageCandidates, hatred } from "../../../../../common/targeting.js";
+import { hatred } from "../../../../../common/targeting.js";
 import type { Parameters } from "../parameters.js";
 import { spores } from "./spores.js";
 import type { Podenco } from "../unit.js";
@@ -35,7 +38,16 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
         prepare(battle, host) {
             const self = host.get(battle)!;
             const targets = topK(
-                defaultRangeDamageCandidates(battle, self, self.range.tiles),
+                all(battle)
+                    .filter(targeting.damage(self)(battle))
+                    .filter(targeting.inCategories(["DEFAULT"]))
+                    .filter(targeting.inLayers(["GROUND", "AIR"]))
+                    .filter(
+                        targeting.inRange(
+                            self.position,
+                            fromTiles(self.range.tiles, self.occupancy.direction),
+                        ),
+                    ),
                 1,
                 hatred(battle),
             ).map(ref);
@@ -86,9 +98,17 @@ function sporesSkill(
             accepts: (battle, host) => {
                 const self = host.get(battle)!;
 
-                return defaultRangeDamageCandidates(battle, self, self.range.tiles).some(
-                    () => true,
-                );
+                return all(battle)
+                    .filter(targeting.damage(self)(battle))
+                    .filter(targeting.inCategories(["DEFAULT"]))
+                    .filter(targeting.inLayers(["GROUND", "AIR"]))
+                    .filter(
+                        targeting.inRange(
+                            self.position,
+                            fromTiles(self.range.tiles, self.occupancy.direction),
+                        ),
+                    )
+                    .some(() => true);
             },
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

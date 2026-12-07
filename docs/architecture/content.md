@@ -68,7 +68,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### Core 标准机制与 Content 共享工厂
 
-`operators/common/` 组织干员类别的共同职责：`parameters/` 按配置与解锁、养成属性、技能、模组、天赋／特性及标准解析流程分离，静态解析不依赖 Unit 装配；`unit.ts` 声明基型并构造普通能力，`card.ts` 管理普通 Card 配置与基础费用查询，有实际共享来源的效果程序保留独立职责。共用的范围伤害候选、普通近战及单目标治疗选敌位于 `content/common/targeting.ts`，不依赖干员基型。具体干员直接导入所需模块，不建立汇总注册表或把不同职责重新合成 `standard` 工厂。
+`operators/common/` 组织干员类别的共同职责：`parameters/` 按配置与解锁、养成属性、技能、模组、天赋／特性及标准解析流程分离，静态解析不依赖 Unit 装配；`unit.ts` 声明基型并构造普通能力，`card.ts` 管理普通 Card 配置与基础费用查询，有实际共享来源的效果程序保留独立职责。普通候选由 Core 资格与空间谓词、集合原语直接组合；仇恨排序、普通近战策略与敌方存在资格归 `content/common/targeting.ts`，不依赖干员基型。具体干员直接导入所需模块，不建立汇总注册表或把不同职责重新合成 `standard` 工厂。
 
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
@@ -86,7 +86,7 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 | Effect 构造与时间 | [core/effect/index.ts](../../src/core/effect/index.ts)（composeEffect、duration）、[expiration.ts](../../src/core/effect/expiration.ts)（remainingTime） | [Effect](effect.md) |
 | 标准效果 | [abnormal/index.ts](../../src/core/effects/abnormal/index.ts)、[protection.ts](../../src/core/effects/protection.ts)、[elemental/](../../src/core/effects/elemental/) | [Effect](effect.md)、[Elemental](elemental.md) |
 | 随机操作 | [core/battle/rng.ts](../../src/core/battle/rng.ts)（BattleState）、[core/common/rng.ts](../../src/core/common/rng.ts)（Seed） | [查询与局部计算](functional-core.md#查询与局部计算) |
-| 集合查询 | [collection/diff.ts](../../src/core/common/collection/diff.ts)、[order.ts](../../src/core/common/collection/order.ts) | [查询与候选](api-conventions.md#查询与候选) |
+| 集合查询 | [query.ts](../../src/core/common/query.ts)、[predicate.ts](../../src/core/common/predicate.ts)、[collection/diff.ts](../../src/core/common/collection/diff.ts)、[order.ts](../../src/core/common/collection/order.ts) | [查询与候选](api-conventions.md#查询与候选) |
 | 行动与输出 | [actions/](../../src/content/common/actions/)（含 timing、replacement）、[targeting.ts](../../src/content/common/targeting.ts)、[Resource](resource.md#请求分类)、[projectiles/](../../src/content/common/projectiles/) | [Action](action.md)、[Targeting](targeting.md)、[Resource](resource.md)、[Projectile](projectile.md) |
 | 数据读取与换算 | [data/](../../src/data/)、[core/tick.ts](../../src/core/tick.ts) | [共享读取与换算](data.md#共享读取与换算) |
 

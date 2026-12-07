@@ -1,11 +1,10 @@
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
-import { inRange } from "../../../../../core/battle/targeting/index.js";
+import { inCategories, inRange } from "../../../../../core/battle/targeting/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { fromTiles, type Range } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
-import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import {
     hasVitality,
     resolveMaxHp,
@@ -16,6 +15,8 @@ import { ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import type { Parameters } from "./parameters.js";
 import { physicalResistance } from "../module.js";
+
+const inDefaultCategory = inCategories(["DEFAULT"]);
 
 function selfHealing(
     host: Ref<Unit & Vitality>,
@@ -35,8 +36,7 @@ function selfHealing(
                 isPresent(fallen) &&
                 hasClassification(fallen) &&
                 fallen.definition.classification.side === "ENEMY" &&
-                hasTargetable(fallen) &&
-                fallen.targetable.category === "DEFAULT" &&
+                inDefaultCategory(fallen) &&
                 inRange(owner.position, range)(fallen)
             );
         },

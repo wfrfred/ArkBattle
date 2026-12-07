@@ -7,7 +7,7 @@ import { hasVitality, hpRatio } from "../../../../../core/unit/capability/vitali
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import { entryAura } from "../../../../common/aura.js";
-import { alliedGroup } from "../../../../common/targeting.js";
+import { alliedGroup } from "../../../common/unit.js";
 import { physicalResistance } from "../module.js";
 
 const id = "varkis/minos-talent";

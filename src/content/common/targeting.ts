@@ -1,29 +1,23 @@
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as targeting from "../../core/battle/targeting/index.js";
+import { blockedUnits } from "../../core/battle/blocking/index.js";
 import { topK } from "../../core/common/collection/order.js";
-import { create as createQuery } from "../../core/common/query.js";
+import { and } from "../../core/common/predicate.js";
 import type { Ref } from "../../core/common/ref.js";
-import { World, type TilePosition, type WorldPosition } from "../../core/geometry/coordinate.js";
-import { fromTiles, type Range } from "../../core/geometry/range.js";
+import type { TilePosition } from "../../core/geometry/coordinate.js";
+import { fromTiles } from "../../core/geometry/range.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
 import {
     hasClassification,
-    hasGroupTag,
     isType,
     type Classification,
 } from "../../core/unit/capability/classification/index.js";
 import type { Blocker } from "../../core/unit/capability/blocking/index.js";
-import { hasLayer, type Type as LayerType } from "../../core/unit/capability/layer/index.js";
-import {
-    hasTargetable,
-    resolveTaunt,
-    type Category,
-    type Targetable,
-} from "../../core/unit/capability/targetable/capability.js";
+import { resolveTaunt, type Targetable } from "../../core/unit/capability/targetable/capability.js";
 import { hasRoute, remainingDistance } from "../../core/unit/capability/route/index.js";
 import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
 import { isPresent } from "../../core/unit/capability/presence/index.js";
-import { hpRatio, living } from "../../core/unit/capability/vitality/index.js";
+import { living } from "../../core/unit/capability/vitality/index.js";
 
 type Target = Unit & Targetable & Classification;
 
@@ -80,148 +74,58 @@ export function hatred(battle: BattleState): (left: Target, right: Target) => nu
         compareWeights(weight(left), weight(right)) || left.ref.id - right.ref.id;
 }
 
-export function rangeDamageCandidates(
-    battle: BattleState,
-    source: Unit & Classification,
-    options: {
-        readonly origin: WorldPosition;
-        readonly range: Range;
-        readonly layers: readonly LayerType[];
-        readonly categories: readonly Category[];
-    },
-) {
-    return allUnits(battle)
-        .filter(hasTargetable)
-        .filter(targeting.damage(source)(battle))
-        .filter(targeting.inCategories(options.categories))
-        .filter(hasLayer)
-        .filter((target) => options.layers.includes(target.layer.type))
-        .filter(targeting.inRange(options.origin, options.range));
-}
+export const presentEnemy = and<Unit>(
+    living,
+    isPresent,
+    (unit) =>
+        hasClassification(unit) &&
+        isType(unit, "ENEMY") &&
+        unit.definition.classification.side === "ENEMY",
+);
 
-export function enemiesInTileRange(
+function meleeSources(
     battle: BattleState,
-    source: Unit & Occupancy,
+    self: Unit & Classification & Occupancy & Blocker,
     range: readonly TilePosition[],
-) {
-    const direction = source.occupancy.direction;
-    const candidates = allUnits(battle)
-        .filter(living)
-        .filter(isPresent)
-        .filter(hasClassification)
-        .filter((unit) => isType(unit, "ENEMY") && unit.definition.classification.side === "ENEMY");
-
-    return direction === null
-        ? candidates.take(0)
-        : candidates.filter(targeting.inTiles(World.toTile(source.position), range, direction));
-}
-
-export function blockedDamageCandidates(
-    battle: BattleState,
-    self: Unit & Classification & Blocker,
 ) {
     const eligible = targeting.damage(self)(battle);
 
-    return createQuery(function* () {
-        for (const relation of self.blocker.relations) {
-            const target = relation.blocked.get(battle);
-            if (target !== undefined && hasTargetable(target) && eligible(target)) {
-                yield target;
-            }
-        }
-    });
+    return {
+        blocked: blockedUnits(battle, ref(self)).filter(eligible),
+        inRange: () =>
+            allUnits(battle)
+                .filter(eligible)
+                .filter(targeting.inCategories(["DEFAULT"]))
+                .filter(targeting.inLayers(["GROUND"]))
+                .filter(
+                    targeting.inRange(self.position, fromTiles(range, self.occupancy.direction)),
+                ),
+    };
 }
 
-export function groundDefaultRangeCandidates(
-    battle: BattleState,
-    self: Unit & Classification & Occupancy,
-    range: readonly TilePosition[],
-) {
-    const { direction } = self.occupancy;
-
-    return rangeDamageCandidates(battle, self, {
-        origin: self.position,
-        range: direction === null ? [] : fromTiles(range, direction),
-        layers: ["GROUND"],
-        categories: ["DEFAULT"],
-    });
-}
-
-export function defaultRangeDamageCandidates(
-    battle: BattleState,
-    self: Unit & Classification & Occupancy,
-    range: readonly TilePosition[],
-) {
-    const { direction } = self.occupancy;
-
-    return rangeDamageCandidates(battle, self, {
-        origin: self.position,
-        range: direction === null ? [] : fromTiles(range, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-}
-
-export function selectNormalHealTargets(
-    battle: BattleState,
-    self: Unit & Classification & Occupancy,
-    range: readonly TilePosition[],
-) {
-    const { direction } = self.occupancy;
-    const candidates = allUnits(battle)
-        .filter(hasTargetable)
-        .filter(targeting.healing(self)(battle))
-        .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(hasLayer)
-        .filter(
-            targeting.inRange(self.position, direction === null ? [] : fromTiles(range, direction)),
-        );
-
-    const compare = hatred(battle);
-
-    return topK(candidates, 1, (a, b) => hpRatio(a) - hpRatio(b) || compare(a, b)).map(ref);
-}
-
-export function hasNormalMeleeTarget(
+export function hasMelee(
     battle: BattleState,
     self: Unit & Classification & Occupancy & Blocker,
     range: readonly TilePosition[],
 ): boolean {
-    return (
-        blockedDamageCandidates(battle, self).some(() => true) ||
-        groundDefaultRangeCandidates(battle, self, range).some(() => true)
-    );
+    const { blocked, inRange } = meleeSources(battle, self, range);
+
+    return blocked.concat(inRange).some(() => true);
 }
 
-export function selectNormalMeleeTargets(
+export function melee(
     battle: BattleState,
     self: Unit & Classification & Occupancy & Blocker,
     range: readonly TilePosition[],
     count: number,
     compare = hatred(battle),
 ) {
-    const blocked = blockedDamageCandidates(battle, self).take(count).toArray();
-    if (blocked.length === count) {
-        return blocked.map(ref);
-    }
+    const { blocked, inRange } = meleeSources(battle, self, range);
 
-    const selected = new Set(blocked.map((target) => target.ref));
-    const additional = topK(
-        groundDefaultRangeCandidates(battle, self, range).filter(
-            (target) => !selected.has(target.ref),
-        ),
-        count - blocked.length,
-        compare,
-    );
-
-    return [...blocked.map(ref), ...additional.map(ref)];
-}
-
-export function alliedGroup(unit: Unit, tag: string): boolean {
-    return (
-        hasClassification(unit) &&
-        unit.definition.classification.type === "OPERATOR" &&
-        unit.definition.classification.side === "ALLY" &&
-        hasGroupTag(unit, tag)
-    );
+    return blocked
+        .concat(() => topK(inRange(), count, compare))
+        .distinct(ref)
+        .take(count)
+        .map(ref)
+        .toArray();
 }

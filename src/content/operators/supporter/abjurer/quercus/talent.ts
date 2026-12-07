@@ -15,10 +15,7 @@ import { fromTiles } from "../../../../../core/geometry/range.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
-import {
-    allowsRestrictions,
-    hasTargetable,
-} from "../../../../../core/unit/capability/targetable/capability.js";
+import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import {
     hasVitality,
     hpRatio,
@@ -62,7 +59,6 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
                     isPresent(target) &&
                     target.definition.classification.side === source.definition.classification.side,
             )
-            .filter(hasTargetable)
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(hasLayer)
             .filter(allows)

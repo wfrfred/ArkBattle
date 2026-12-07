@@ -3,12 +3,14 @@ import { Hooks } from "../../../../core/hook.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
-import type { TilePosition } from "../../../../core/geometry/coordinate.js";
+import { World, type TilePosition } from "../../../../core/geometry/coordinate.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import * as units from "../../../../core/unit/index.js";
 import { hasOffense, resolveAttack } from "../../../../core/unit/capability/offense/index.js";
-import { enemiesInTileRange } from "../../../common/targeting.js";
+import { presentEnemy } from "../../../common/targeting.js";
+import { by } from "../../../../core/common/predicate.js";
+import { containsTile } from "../../../../core/geometry/range.js";
 
 export function artsDamage(scale: number) {
     if (scale === 0) {
@@ -75,8 +77,21 @@ function moduleTalent(
             }
 
             const accelerated =
-                enemiesInTileRange(battle, host, parameters.range).take(parameters.count).toArray()
-                    .length === parameters.count;
+                units
+                    .all(battle)
+                    .filter(presentEnemy)
+                    .filter(
+                        by(
+                            (target: units.Unit) => World.toTile(target.position),
+                            containsTile(
+                                World.toTile(host.position),
+                                parameters.range,
+                                host.occupancy.direction,
+                            ),
+                        ),
+                    )
+                    .take(parameters.count)
+                    .toArray().length === parameters.count;
             if (accelerated === self.state.accelerated) {
                 return battle;
             }

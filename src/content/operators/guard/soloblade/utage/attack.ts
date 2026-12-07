@@ -10,7 +10,7 @@ import {
     faceTarget,
     type AttackDefinition,
 } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Utage } from "./unit.js";
 
 export function createNormal(
@@ -49,10 +49,7 @@ export function createNormal(
 
             return {
                 state: battle,
-                value:
-                    self === undefined
-                        ? []
-                        : selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
+                value: self === undefined ? [] : melee(battle, self, self.range.tiles, 1),
             };
         },
         onStart: faceTarget,

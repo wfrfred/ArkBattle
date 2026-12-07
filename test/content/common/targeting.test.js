@@ -1,15 +1,15 @@
 // Contract: [targeting](../../../docs/architecture/targeting.md#空间与优先级).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defaultRangeDamageCandidates, groundDefaultRangeCandidates, hatred, selectNormalHealTargets } from "../../../dist/content/common/targeting.js";
+import { hatred, presentEnemy } from "../../../dist/content/common/targeting.js";
 import { Hooks } from "../../../dist/core/hook.js";
-import { all } from "../../../dist/core/unit/query.js";
+import { all, ref, update } from "../../../dist/core/unit/index.js";
 import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
 import { sort } from "../../../dist/core/common/collection/order.js";
 import { World } from "../../../dist/core/geometry/coordinate.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { battle, get } from "../../helpers/battle.js";
-import { damage, parameters } from "../../helpers/vitality.js";
+import { disappear } from "../../../dist/core/unit/capability/presence/index.js";
 
 function character(position, taunt) {
     return {
@@ -74,57 +74,19 @@ test("ordinary hatred treats unavailable route distance as zero and uses weight 
     assert.deepEqual(ids(sort(candidates(state).toArray().reverse(), hatred(state))), [0, 2, 4, 1, 3]);
 });
 
-function rangeSource(direction) {
-    const source = character([3, 1], 0);
-    return {
-        ...source,
-        definition: { ...source.definition, occupancy: { slot: "OCCUPANT" } },
-        initial: { occupancy: { tile: [3, 1], direction } },
+
+test("present enemy counts living enemy identities without ordinary target eligibility", () => {
+    const { targetable, ...definition } = enemy([0, 1]).definition;
+    const counted = { ...definition, vitality: vitality(100), presence: {} };
+    const ally = { ...counted, classification: { ...counted.classification, side: "ALLY" } };
+    const device = {
+        ...counted, classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] },
     };
-}
-
-function rangeTarget(creation, layer, category = "DEFAULT") {
-    return {
-        ...creation,
-        definition: {
-            ...creation.definition,
-            targetable: { ...creation.definition.targetable, category },
-            ...(layer === undefined ? {} : { layer: { type: layer } }),
-            vitality: vitality(100),
-            hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
-        },
-    };
-}
-
-test("default damage range preserves the candidate order and distinguishes layers, category and explicit direction", () => {
-    const state = battle([
-        rangeSource("LEFT"),
-        rangeTarget(enemy([2, 1]), "AIR"),
-        rangeTarget(enemy([2, 1]), "GROUND"),
-        rangeTarget(enemy([2, 1]), "GROUND", "DEVICE"),
-        rangeTarget(enemy([4, 1]), "GROUND"),
-        rangeTarget(enemy([2, 1]), undefined),
-    ]);
-    const self = get(state, 0);
-    assert.deepEqual(ids(defaultRangeDamageCandidates(state, self, [[1, 0]]).toArray()), [1, 2]);
-    assert.deepEqual(ids(groundDefaultRangeCandidates(state, self, [[1, 0]]).toArray()), [2]);
-    assert.deepEqual(ids(defaultRangeDamageCandidates(state, self, [[-1, 0]]).toArray()), [4]);
-});
-
-test("normal healing chooses one eligible target by HP ratio before ordinary hatred", () => {
-    let state = battle([
-        rangeSource("LEFT"),
-        rangeTarget(character([2, 1], 0), "AIR"),
-        rangeTarget(character([2, 1], 1), "GROUND"),
-        rangeTarget(character([2, 1], 2), "GROUND", "DEVICE"),
-        rangeTarget(character([2, 1], 2), undefined),
-        rangeTarget(character([4, 1], 2), "GROUND"),
-    ]);
-    for (const [id, power] of [[1, 40], [2, 30], [3, 90], [4, 90], [5, 90]]) {
-        state = damage(state, { source: null, target: get(state, id).ref, parameters: parameters(power, "TRUE") }).state;
-    }
-    const select = current => selectNormalHealTargets(current, get(current, 0), [[1, 0]]).map(ref => ref.id);
-    assert.deepEqual(select(state), [1]);
-    state = damage(state, { source: null, target: get(state, 2).ref, parameters: parameters(10, "TRUE") }).state;
-    assert.deepEqual(select(state), [2]);
+    const { vitality: omitted, ...withoutVitality } = counted;
+    let state = battle([counted, ally, device, counted, withoutVitality].map((definition, x) => ({
+        definition, position: [x, 1], hooks: Hooks.empty(), initial: {},
+    })));
+    assert.deepEqual(ids(all(state).filter(presentEnemy).toArray()), [0, 3]);
+    state = update(state, ref(get(state, 3)), disappear());
+    assert.deepEqual(ids(all(state).filter(presentEnemy).toArray()), [0]);
 });

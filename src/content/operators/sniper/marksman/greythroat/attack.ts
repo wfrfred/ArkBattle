@@ -15,7 +15,9 @@ import { allows } from "../../../../../core/restriction.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 
 import { targets } from "../targeting.js";
-import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
+import { all } from "../../../../../core/unit/index.js";
 import type { Greythroat } from "./unit.js";
 
 export interface Session {
@@ -71,7 +73,14 @@ const launch = singleTarget.create<Greythroat, { readonly power: number; readonl
 );
 
 export function hasTarget(battle: BattleState, unit: Greythroat): boolean {
-    return defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true);
+    return all(battle)
+        .filter(targeting.damage(unit)(battle))
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(targeting.inLayers(["GROUND", "AIR"]))
+        .filter(
+            targeting.inRange(unit.position, fromTiles(unit.range.tiles, unit.occupancy.direction)),
+        )
+        .some(() => true);
 }
 
 export function prepare(

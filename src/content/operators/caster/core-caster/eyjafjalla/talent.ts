@@ -1,3 +1,6 @@
+import { by } from "../../../../../core/common/predicate.js";
+import { containsTile } from "../../../../../core/geometry/range.js";
+import { World } from "../../../../../core/geometry/coordinate.js";
 import {
     initialEffect,
     type InitialEffect,
@@ -7,7 +10,7 @@ import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { inCategories, inTiles } from "../../../../../core/battle/targeting/index.js";
+import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as units from "../../../../../core/unit/index.js";
@@ -31,12 +34,11 @@ import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/inde
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { hasRange } from "../../../../../core/unit/capability/range/index.js";
 import { hasSkill, modify } from "../../../../../core/unit/capability/skill/index.js";
-import {
-    allowsRestrictions,
-    hasTargetable,
-} from "../../../../../core/unit/capability/targetable/capability.js";
+import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Parameters } from "./parameters.js";
+
+const inDefaultCategory = inCategories(["DEFAULT"]);
 
 const breathId = "eyjafjalla/flame-breath";
 
@@ -60,8 +62,7 @@ function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<obj
           }) =>
               source !== undefined &&
               hasLayer(target) &&
-              hasTargetable(target) &&
-              target.targetable.category === "DEFAULT" &&
+              inDefaultCategory(target) &&
               allowsRestrictions(state, source)(target);
 
     return {
@@ -151,7 +152,6 @@ function hasElite(
         .filter(living)
         .filter(isPresent)
         .filter(hasLayer)
-        .filter(hasTargetable)
         .filter(inCategories(["DEFAULT"]))
         .filter(hasClassification)
         .filter(
@@ -159,7 +159,12 @@ function hasElite(
                 target.definition.classification.side === "ENEMY" &&
                 matchesRank(target, ["ELITE", "BOSS"]),
         )
-        .some(inTiles(host.occupancy.tile, host.range.tiles, direction));
+        .some(
+            by(
+                (target) => World.toTile(target.position),
+                containsTile(host.occupancy.tile, host.range.tiles, direction),
+            ),
+        );
 }
 
 function wildFire(fire: NonNullable<Parameters["wildFire"]>) {

@@ -1,4 +1,5 @@
-import { groundDefaultRangeCandidates } from "../../../../common/targeting.js";
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import { createRelease, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import {
     ref as executionRef,
@@ -7,7 +8,7 @@ import {
     ref as actionRef,
     type ActionCapability,
 } from "../../../../../core/unit/capability/action/index.js";
-import { ref as unitRef } from "../../../../../core/unit/index.js";
+import { all, ref as unitRef } from "../../../../../core/unit/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 
 import {
@@ -82,7 +83,16 @@ function createAttackS2({
             }
 
             const targets = sort(
-                groundDefaultRangeCandidates(state, source, range),
+                all(state)
+                    .filter(targeting.damage(source)(state))
+                    .filter(targeting.inCategories(["DEFAULT"]))
+                    .filter(targeting.inLayers(["GROUND"]))
+                    .filter(
+                        targeting.inRange(
+                            source.position,
+                            fromTiles(range, source.occupancy.direction),
+                        ),
+                    ),
                 (left, right) => left.ref.id - right.ref.id,
             ).map(unitRef);
             const { applyWay } = action.get(state)!.definition;
@@ -157,7 +167,17 @@ export function createS2(
 
                 return (
                     unit !== undefined &&
-                    groundDefaultRangeCandidates(battle, unit, range).some(() => true)
+                    all(battle)
+                        .filter(targeting.damage(unit)(battle))
+                        .filter(targeting.inCategories(["DEFAULT"]))
+                        .filter(targeting.inLayers(["GROUND"]))
+                        .filter(
+                            targeting.inRange(
+                                unit.position,
+                                fromTiles(range, unit.occupancy.direction),
+                            ),
+                        )
+                        .some(() => true)
                 );
             },
             onStart(state, host) {

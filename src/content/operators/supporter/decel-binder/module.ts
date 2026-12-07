@@ -1,12 +1,14 @@
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
-import type { TilePosition } from "../../../../core/geometry/coordinate.js";
+import { World, type TilePosition } from "../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../core/hook.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
 import * as units from "../../../../core/unit/index.js";
-import { enemiesInTileRange } from "../../../common/targeting.js";
+import { presentEnemy } from "../../../common/targeting.js";
+import { by } from "../../../../core/common/predicate.js";
+import { containsTile } from "../../../../core/geometry/range.js";
 
 const recoveryId = "decel-binder/module-recovery";
 
@@ -32,7 +34,20 @@ function recovery(
                 return battle;
             }
 
-            const present = enemiesInTileRange(battle, owner, range).some(() => true);
+            const present = units
+                .all(battle)
+                .filter(presentEnemy)
+                .filter(
+                    by(
+                        (target: units.Unit) => World.toTile(target.position),
+                        containsTile(
+                            World.toTile(owner.position),
+                            range,
+                            owner.occupancy.direction,
+                        ),
+                    ),
+                )
+                .some(() => true);
             if (present === self.state.present) {
                 return battle;
             }

@@ -1,3 +1,5 @@
+import * as targeting from "../../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import { diff } from "../../../../../../core/common/collection/diff.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
@@ -20,8 +22,7 @@ import { invincible } from "../../../../../../core/effects/protection.js";
 import * as action from "../../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import * as locomotion from "../../../../../../core/unit/capability/locomotion/index.js";
-import { compose, update, type Unit } from "../../../../../../core/unit/index.js";
-import { defaultRangeDamageCandidates } from "../../../../../common/targeting.js";
+import { all, compose, update, type Unit } from "../../../../../../core/unit/index.js";
 import type { Parameters } from "../parameters.js";
 import type { Mudrock } from "../unit.js";
 
@@ -65,7 +66,11 @@ export function createShelter({ range, moveSpeed }: S3) {
         }
 
         const identity = ref(self);
-        const wanted = defaultRangeDamageCandidates(battle, host, range)
+        const wanted = all(battle)
+            .filter(targeting.damage(host)(battle))
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(targeting.inRange(host.position, fromTiles(range, host.occupancy.direction)))
             .filter(locomotion.hasLocomotion)
             .map(ref);
 

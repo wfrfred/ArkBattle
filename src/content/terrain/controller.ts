@@ -278,7 +278,6 @@ export function createTerrainEffect(
             accepts: (unit) =>
                 hasClassification(unit) &&
                 unit.definition.classification.side === "ALLY" &&
-                hasTargetable(unit) &&
                 inDefaultCategory(unit),
             enter: (battle, unit, _params, scopes) =>
                 hasTargetable(unit)

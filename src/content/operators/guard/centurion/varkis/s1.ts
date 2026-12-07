@@ -1,7 +1,7 @@
 import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 
-import { hatred, hasNormalMeleeTarget } from "../../../../common/targeting.js";
+import { hatred, hasMelee } from "../../../../common/targeting.js";
 import { selectTargets } from "../action.js";
 import { normal, normalTiming, slot, strikeTargets } from "./attack.js";
 import type { Parameters } from "./parameters.js";
@@ -22,7 +22,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         skill,
         normal,
         enhanced: {
-            hasTarget: (battle, unit) => hasNormalMeleeTarget(battle, unit, unit.range.tiles),
+            hasTarget: (battle, unit) => hasMelee(battle, unit, unit.range.tiles),
             prepare(battle, host) {
                 return {
                     state: battle,

@@ -1,6 +1,6 @@
 import type { State } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { topK } from "../../../../core/common/collection/order.js";
+import { chain, topK } from "../../../../core/common/collection/order.js";
 import { forHost } from "../../../../core/effect/index.js";
 import { healFree } from "../../../../core/effects/protection.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
@@ -10,8 +10,7 @@ import {
     isRecovering,
     resolveMaxEp,
 } from "../../../../core/unit/capability/elemental/index.js";
-import { hasTargetable } from "../../../../core/unit/capability/targetable/capability.js";
-import { hasVitality, hpRatio } from "../../../../core/unit/capability/vitality/index.js";
+import { hasVitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import type { Operator } from "../../common/unit.js";
 
@@ -21,18 +20,12 @@ export function targets(
     range: readonly TilePosition[],
     epFirst: boolean,
 ) {
-    const direction = self.occupancy.direction;
-    if (direction === null) {
-        return [];
-    }
-
     const healing = targeting.healing(self)(battle);
     const elemental = targeting.elementHealing(self)(battle);
     const candidates = all(battle)
-        .filter(hasTargetable)
         .filter(hasVitality)
         .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(targeting.inRange(self.position, fromTiles(range, direction)))
+        .filter(targeting.inRange(self.position, fromTiles(range, self.occupancy.direction)))
         .filter(
             (target) =>
                 healing(target) ||
@@ -55,10 +48,11 @@ export function targets(
             : Math.min(maxEp, ...Object.values(target.elemental.ep));
     }
 
-    return topK(candidates, 1, (a, b) => {
-        const hpOrder = hpRatio(a) - hpRatio(b);
-        const epOrder = effectiveEp(a) - effectiveEp(b);
+    const epOrder = (a: Unit, b: Unit) => effectiveEp(a) - effectiveEp(b);
+    const idOrder = (a: Unit, b: Unit) => a.ref.id - b.ref.id;
+    const compare = epFirst
+        ? chain(epOrder, targeting.hpRatio, idOrder)
+        : chain(targeting.hpRatio, epOrder, idOrder);
 
-        return (epFirst ? epOrder || hpOrder : hpOrder || epOrder) || a.ref.id - b.ref.id;
-    }).map(ref);
+    return topK(candidates, 1, compare).map(ref);
 }

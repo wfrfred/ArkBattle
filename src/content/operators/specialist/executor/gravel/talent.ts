@@ -1,3 +1,4 @@
+import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace as replaceCard } from "../../../../../core/battle/deployment/deck/index.js";
@@ -9,15 +10,14 @@ import {
     hasClassificationDefinition,
 } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
-import {
-    allowsRestrictions,
-    hasTargetable,
-} from "../../../../../core/unit/capability/targetable/capability.js";
+import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import { entryAura } from "../../../../common/aura.js";
 import { resolveBaseDeploymentCost } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
+
+const inDefaultCategory = inCategories(["DEFAULT"]);
 
 const auraId = "gravel/small-support";
 
@@ -37,8 +37,7 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
             vitality.isAlive(target) &&
             hasClassification(target) &&
             target.definition.classification.side === "ALLY" &&
-            hasTargetable(target) &&
-            target.targetable.category === "DEFAULT" &&
+            inDefaultCategory(target) &&
             allowsRestrictions(state, source)(target) &&
             resolveBaseDeploymentCost(state, target) <= maxCost
         );

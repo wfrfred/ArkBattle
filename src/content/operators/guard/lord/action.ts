@@ -1,6 +1,9 @@
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
+import * as blocking from "../../../../core/battle/blocking/index.js";
+import * as targeting from "../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../core/geometry/range.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
@@ -14,39 +17,58 @@ import {
 } from "../../../common/actions/attack.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
-import { ref, type Unit } from "../../../../core/unit/index.js";
-import {
-    hatred,
-    defaultRangeDamageCandidates,
-    blockedDamageCandidates,
-} from "../../../common/targeting.js";
+import { all, ref, type Unit } from "../../../../core/unit/index.js";
+import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function hasTarget(battle: BattleState, unit: Operator): boolean {
+    const eligible = targeting.damage(unit)(battle);
+
     return (
-        blockedDamageCandidates(battle, unit).some(() => true) ||
-        defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true)
+        blocking
+            .blockedUnits(battle, ref(unit))
+            .filter(eligible)
+            .some(() => true) ||
+        all(battle)
+            .filter(eligible)
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(
+                targeting.inRange(
+                    unit.position,
+                    fromTiles(unit.range.tiles, unit.occupancy.direction),
+                ),
+            )
+            .some(() => true)
     );
 }
 
 export function selectTargets(battle: BattleState, unit: Operator, count: number) {
-    const blocked = blockedDamageCandidates(battle, unit).take(count).toArray();
-    if (blocked.length === count) {
-        return blocked.map(ref);
-    }
+    const eligible = targeting.damage(unit)(battle);
 
-    const selected = new Set<Ref<Unit>>(blocked.map(ref));
-
-    return [
-        ...blocked.map(ref),
-        ...topK(
-            defaultRangeDamageCandidates(battle, unit, unit.range.tiles).filter(
-                (candidate) => !selected.has(ref(candidate)),
+    return blocking
+        .blockedUnits(battle, ref(unit))
+        .filter(eligible)
+        .concat(() =>
+            topK(
+                all(battle)
+                    .filter(eligible)
+                    .filter(targeting.inCategories(["DEFAULT"]))
+                    .filter(targeting.inLayers(["GROUND", "AIR"]))
+                    .filter(
+                        targeting.inRange(
+                            unit.position,
+                            fromTiles(unit.range.tiles, unit.occupancy.direction),
+                        ),
+                    ),
+                count,
+                hatred(battle),
             ),
-            count - blocked.length,
-            hatred(battle),
-        ).map(ref),
-    ];
+        )
+        .distinct(ref)
+        .take(count)
+        .map(ref)
+        .toArray();
 }
 
 export interface Hit {

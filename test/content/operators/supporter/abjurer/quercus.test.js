@@ -22,13 +22,14 @@ function setup(config = {}) {
     const parameters = resolve({ ...base, ...config }, tables);
     return { ...spawn(battle(), create(parameters), [2,1], { occupancy: { tile: [2,1], direction: "RIGHT" }, facing: { direction: "RIGHT" } }), parameters };
 }
-function friend(state, position) {
+function friend(state, position, { maxHp = 1000, taunt = 0, category = "DEFAULT", layer = "GROUND" } = {}) {
     return spawn(state, {
         id: "ally", hooks: Hooks.empty(),
         classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "FIGHTER", groupTags: [], extraProfessions: [] },
-        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
-        layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
-        vitality: vitality(1000),
+        targetable: { category, taunt: attribute(taunt, -2, 2), restrictions: [] },
+        ...(layer === null ? {} : { layer: { type: layer } }),
+        hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
+        vitality: vitality(maxHp),
         skill: { definition: {
             id: "test", sp: { initial: 0, capacity: 10, recovery: { type: "ACTION", amount: 1 }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
             initialize: (state) => ({ state, value: {} }), activation: null,
@@ -139,4 +140,28 @@ test("Quercus S2 heals and grants external SP on each successful treatment", () 
     state = until(state, s => s.events.some(e => e.type === "HEAL"));
     assert.equal(ally.ref.get(state).skill.sp.value, 1);
     assert.equal(ally.ref.get(state).vitality.health.hp, 100 + host.parameters.attributes.attack);
+});
+
+test("Quercus restore selects eligible allies by HP ratio before ordinary hatred", () => {
+    const host = setup();
+    const low = friend(host.state, [3, 1], { maxHp: 500, layer: "AIR" });
+    const taunted = friend(low.state, [3, 1], { taunt: 1 });
+    const device = friend(taunted.state, [3, 1], { category: "DEVICE", taunt: 2 });
+    const layerless = friend(device.state, [3, 1], { layer: null, taunt: 2 });
+    const distant = friend(layerless.state, [6, 1], { taunt: 2 });
+    const healthy = friend(distant.state, [3, 1], { taunt: 2 });
+
+    let state = healthy.state;
+    for (const [target, power] of [[low, 200], [taunted, 300], [device, 900], [layerless, 900], [distant, 900]]) {
+        state = hurt(state, target.ref, power);
+    }
+
+    function selected(current) {
+        current = modify(current, host.ref, 40, false).state;
+        current = step(current, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+        return host.ref.get(current).action.actions.get("normal-heal").execution.state.round.targets;
+    }
+
+    assert.deepEqual(selected(state), [low.ref]);
+    assert.deepEqual(selected(hurt(state, taunted.ref, 100)), [taunted.ref]);
 });

@@ -1,13 +1,16 @@
+import * as targeting from "../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../core/geometry/range.js";
+import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
-import { topK } from "../../../../core/common/collection/order.js";
+import { chain, topK } from "../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../core/unit/index.js";
+import { all, type Unit } from "../../../../core/unit/index.js";
 import {
     create as attack,
     faceTarget,
@@ -15,11 +18,7 @@ import {
 } from "../../../common/actions/attack.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
-import {
-    defaultRangeDamageCandidates,
-    hatred,
-    selectNormalHealTargets,
-} from "../../../common/targeting.js";
+import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
@@ -61,7 +60,16 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
             return {
                 state: battle,
                 value: topK(
-                    defaultRangeDamageCandidates(battle, self, self.range.tiles),
+                    all(battle)
+                        .filter(targeting.damage(self)(battle))
+                        .filter(targeting.inCategories(["DEFAULT"]))
+                        .filter(targeting.inLayers(["GROUND", "AIR"]))
+                        .filter(
+                            targeting.inRange(
+                                self.position,
+                                fromTiles(self.range.tiles, self.occupancy.direction),
+                            ),
+                        ),
                     1,
                     hatred(battle),
                 ).map(ref),
@@ -119,7 +127,20 @@ export function restore(
 
             return {
                 state: battle,
-                value: selectNormalHealTargets(battle, self, self.range.tiles),
+                value: topK(
+                    all(battle)
+                        .filter(targeting.healing(self)(battle))
+                        .filter(targeting.inCategories(["DEFAULT"]))
+                        .filter(hasLayer)
+                        .filter(
+                            targeting.inRange(
+                                self.position,
+                                fromTiles(self.range.tiles, self.occupancy.direction),
+                            ),
+                        ),
+                    1,
+                    chain(targeting.hpRatio, hatred(battle)),
+                ).map(ref),
             };
         },
         onStart: faceTarget,

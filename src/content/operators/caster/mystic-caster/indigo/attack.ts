@@ -1,3 +1,5 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -10,26 +12,36 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../../core/unit/index.js";
+import { all, type Unit } from "../../../../../core/unit/index.js";
 import {
     create as createAttack,
     faceTarget,
     type SingleAttackTiming,
 } from "../../../../common/actions/attack.js";
-import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
+import { hatred } from "../../../../common/targeting.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
 function createTargets(talent: Parameters["talent"]) {
+    function candidates(battle: BattleState, unit: Indigo) {
+        return all(battle)
+            .filter(targeting.damage(unit)(battle))
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(
+                targeting.inRange(
+                    unit.position,
+                    fromTiles(unit.range.tiles, unit.occupancy.direction),
+                ),
+            );
+    }
+
     return talent === null
-        ? (battle: BattleState, unit: Indigo) =>
-              defaultRangeDamageCandidates(battle, unit, unit.range.tiles)
+        ? candidates
         : (battle: BattleState, unit: Indigo) =>
-              defaultRangeDamageCandidates(battle, unit, unit.range.tiles).filter(
-                  (target) => !isBound(battle, ref(target)),
-              );
+              candidates(battle, unit).filter((target) => !isBound(battle, ref(target)));
 }
 
 export function createProjectile(id: string, multiplier: number, talent: Parameters["talent"]) {

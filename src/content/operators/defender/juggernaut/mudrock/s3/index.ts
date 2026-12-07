@@ -1,13 +1,12 @@
+import * as targeting from "../../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../../core/geometry/range.js";
 import {
     applyDamage,
     calculateDamage,
     createRequest,
 } from "../../../../../../core/battle/resource/hp/damage/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/state.js";
-import {
-    groundDefaultRangeCandidates,
-    selectNormalMeleeTargets,
-} from "../../../../../common/targeting.js";
+import { melee } from "../../../../../common/targeting.js";
 import {
     create as createAttack,
     faceTarget,
@@ -15,7 +14,7 @@ import {
     type Attack,
 } from "../../../../../common/actions/attack.js";
 import { ref as executionRef } from "../../../../../../core/unit/capability/action/index.js";
-import { compose, ref, update } from "../../../../../../core/unit/index.js";
+import { all, compose, ref, update } from "../../../../../../core/unit/index.js";
 
 import {
     setActivationState,
@@ -61,7 +60,7 @@ function createAttackS3(): Attack<object, object, AttackHost> {
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(
+                value: melee(
                     battle,
                     self,
                     self.range.tiles,
@@ -207,7 +206,16 @@ export function createS3(
                 }
 
                 const targets = sort(
-                    groundDefaultRangeCandidates(battle, source, range),
+                    all(battle)
+                        .filter(targeting.damage(source)(battle))
+                        .filter(targeting.inCategories(["DEFAULT"]))
+                        .filter(targeting.inLayers(["GROUND"]))
+                        .filter(
+                            targeting.inRange(
+                                source.position,
+                                fromTiles(range, source.occupancy.direction),
+                            ),
+                        ),
                     (left, right) => left.ref.id - right.ref.id,
                 ).map(ref);
 

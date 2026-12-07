@@ -14,7 +14,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Mousse } from "./unit.js";
 
 const normalTiming: ScaledAttackTiming = {
@@ -50,7 +50,7 @@ export function swing<S extends object>(
         initialize: (state) => ({ state, value: {} }),
         prepare(state, host) {
             const unit = host.get(state)!;
-            const targets = selectNormalMeleeTargets(state, unit, unit.range.tiles, 1);
+            const targets = melee(state, unit, unit.range.tiles, 1);
             if (targets.length === 0) {
                 return { state, value: null };
             }

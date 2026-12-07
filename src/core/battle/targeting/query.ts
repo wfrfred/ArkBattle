@@ -24,9 +24,8 @@ import {
 } from "../../unit/capability/elemental/query.js";
 import { healFree } from "../../effects/protection.js";
 import { overlaps } from "../../geometry/intersection.js";
-import { World, type TilePosition, type WorldPosition } from "../../geometry/coordinate.js";
-import type { Direction } from "../../geometry/direction.js";
-import { containsTile, type Range } from "../../geometry/range.js";
+import type { WorldPosition } from "../../geometry/coordinate.js";
+import type { Range } from "../../geometry/range.js";
 import type { State as BattleState } from "../state.js";
 import { ref } from "../../common/ref.js";
 import { forHost } from "../../effect/index.js";
@@ -135,14 +134,4 @@ export function inRange(origin: WorldPosition, range: Range): (target: Unit) => 
     return (target) =>
         hasHitbox(target) &&
         overlaps(range, origin, target.definition.hitbox.shape, target.position);
-}
-
-export function inTiles(
-    origin: TilePosition,
-    offsets: readonly TilePosition[],
-    direction: Direction,
-): (target: Unit) => boolean {
-    const contains = containsTile(origin, offsets, direction);
-
-    return (target) => contains(World.toTile(target.position));
 }

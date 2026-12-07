@@ -14,7 +14,6 @@ import * as projectiles from "../../../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../../../core/tick.js";
 import { hasLayer } from "../../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
-import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { all, update, type Unit } from "../../../../../../core/unit/index.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
@@ -141,7 +140,6 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
         const arrived = ref(self).get(battle)!;
         const source = arrived.state.source.get(battle) ?? arrived.state.selectionSource;
         const nearby = all(battle)
-            .filter(hasTargetable)
             .filter(
                 targeting.damage(
                     source,

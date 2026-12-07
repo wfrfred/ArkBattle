@@ -1,3 +1,4 @@
+import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
@@ -15,13 +16,12 @@ import {
     removeAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
-import {
-    allowsRestrictions,
-    hasTargetable,
-} from "../../../../../core/unit/capability/targetable/capability.js";
+import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as units from "../../../../../core/unit/index.js";
 import { entryAura } from "../../../../common/aura.js";
 import type { Parameters } from "./parameters.js";
+
+const inDefaultCategory = inCategories(["DEFAULT"]);
 
 const id = "podenco/gardener";
 
@@ -109,8 +109,7 @@ function gardener(talent: NonNullable<Parameters["gardener"]>) {
             target.definition.classification.side === source.definition.classification.side &&
             matchesProfession(target, ["SUPPORTER"], false) &&
             hasLayer(target) &&
-            hasTargetable(target) &&
-            target.targetable.category === "DEFAULT" &&
+            inDefaultCategory(target) &&
             allowsRestrictions(battle, source)(target),
     );
 }

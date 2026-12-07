@@ -1,11 +1,13 @@
 import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
-import { damage as damageTarget } from "../../../../../core/battle/targeting/index.js";
+import {
+    damage as damageTarget,
+    inCategories,
+} from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import { ref, update, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
@@ -56,8 +58,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
                 host === undefined ||
                 !hasClassification(host) ||
                 source === undefined ||
-                !hasTargetable(source) ||
-                source.targetable.category !== "DEFAULT" ||
+                !inCategories(["DEFAULT"])(source) ||
                 !offense.hasOffense(source) ||
                 !damageTarget(host)(battle)(source)
             ) {

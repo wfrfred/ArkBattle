@@ -1,3 +1,5 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -12,9 +14,8 @@ import {
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
+import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
-import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
 import type { createNormal } from "./attack.js";
 import { release } from "./projectile.js";
 import type { Parameters, Volcano } from "./parameters.js";
@@ -28,7 +29,16 @@ function createAction(parameters: Parameters, skill: Volcano) {
 
         const targets = rng.sample(
             battle,
-            defaultRangeDamageCandidates(battle, unit, unit.range.tiles),
+            all(battle)
+                .filter(targeting.damage(unit)(battle))
+                .filter(targeting.inCategories(["DEFAULT"]))
+                .filter(targeting.inLayers(["GROUND", "AIR"]))
+                .filter(
+                    targeting.inRange(
+                        unit.position,
+                        fromTiles(unit.range.tiles, unit.occupancy.direction),
+                    ),
+                ),
             skill.maxTargets,
         );
 

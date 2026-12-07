@@ -1,7 +1,8 @@
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { topK } from "../../../../../core/common/collection/order.js";
+import { chain, topK } from "../../../../../core/common/collection/order.js";
+import { create } from "../../../../../core/common/query.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
@@ -18,14 +19,17 @@ import type { Parameters } from "./parameters.js";
 import type { Cloudtrail } from "./unit.js";
 
 function multi(battle: BattleState, self: Cloudtrail, groundLimit: number, totalLimit: number) {
-    const { inRange, blocked, blockedRefs } = candidates(battle, self);
-    const candidatesInRange = [
-        ...blocked,
-        ...inRange.filter((target) => !blockedRefs.has(ref(target))),
-    ];
-    const compareHatred = hatred(battle);
-    const compare: typeof compareHatred = (a, b) =>
-        Number(blockedRefs.has(ref(b))) - Number(blockedRefs.has(ref(a))) || compareHatred(a, b);
+    const { inRange, blocked } = candidates(battle, self);
+    const blockedTargets = blocked.toArray();
+    const blockedRefs = new Set<Ref<Unit>>(blockedTargets.map(ref));
+    const candidatesInRange = create(() => blockedTargets.values())
+        .concat(() => inRange)
+        .distinct(ref)
+        .toArray();
+    const compare = chain(
+        (a: Unit, b: Unit) => Number(blockedRefs.has(ref(b))) - Number(blockedRefs.has(ref(a))),
+        hatred(battle),
+    );
 
     const ground = topK(
         candidatesInRange.filter((target) => target.layer.type === "GROUND"),

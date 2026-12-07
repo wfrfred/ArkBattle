@@ -4,7 +4,7 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { hasNormalMeleeTarget, selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { hasMelee, melee } from "../../../../common/targeting.js";
 import {
     createPrepared,
     faceTarget,
@@ -56,7 +56,7 @@ function createAttack(): Attack<State, object, Host> {
         applyWay: "MELEE",
         prepare(battle, source, action) {
             const self = source.get(battle)!;
-            const targets = selectNormalMeleeTargets(battle, self, self.range.tiles, 1);
+            const targets = melee(battle, self, self.range.tiles, 1);
 
             return {
                 state: battle,
@@ -99,7 +99,7 @@ export function createNormal(): Pick<CapabilityDefinition<Melantha>, "definition
         select(battle, self) {
             const current = self.action.actions.get(attack)!;
             if (
-                !hasNormalMeleeTarget(battle, self, self.range.tiles) ||
+                !hasMelee(battle, self, self.range.tiles) ||
                 !allows(battle, { self, definition: attack }, self.action.restrictions)
             ) {
                 if (current.execution === null && current.state.inSession) {

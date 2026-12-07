@@ -1,3 +1,5 @@
+import * as targeting from "../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../core/geometry/range.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
@@ -6,7 +8,7 @@ import { ref, type Ref } from "../../../../core/common/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
 import { sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
-import type { Unit } from "../../../../core/unit/index.js";
+import { all, type Unit } from "../../../../core/unit/index.js";
 import {
     create as attack,
     faceTarget,
@@ -15,7 +17,7 @@ import {
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import type { Operator } from "../../common/unit.js";
-import { defaultRangeDamageCandidates, hatred } from "../../../common/targeting.js";
+import { hatred } from "../../../common/targeting.js";
 
 export function slow(
     battle: BattleState,
@@ -78,7 +80,16 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
             return {
                 state: battle,
                 value: topK(
-                    defaultRangeDamageCandidates(battle, self, self.range.tiles),
+                    all(battle)
+                        .filter(targeting.damage(self)(battle))
+                        .filter(targeting.inCategories(["DEFAULT"]))
+                        .filter(targeting.inLayers(["GROUND", "AIR"]))
+                        .filter(
+                            targeting.inRange(
+                                self.position,
+                                fromTiles(self.range.tiles, self.occupancy.direction),
+                            ),
+                        ),
                     1,
                     hatred(battle),
                 ).map(ref),

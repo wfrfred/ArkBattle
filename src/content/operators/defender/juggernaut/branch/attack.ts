@@ -10,7 +10,7 @@ import {
     faceTarget,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 
 export const attackTiming = (durationTicks: number, releaseTicks: number): ScaledAttackTiming => ({
@@ -35,7 +35,7 @@ export function createNormal() {
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(battle, source, source.range.tiles, 1),
+                value: melee(battle, source, source.range.tiles, 1),
             };
         },
         output(battle, host, self) {

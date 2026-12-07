@@ -13,7 +13,7 @@ import {
     faceTarget,
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
-import { hatred, selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { hatred, melee } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function selectTargets(
@@ -21,7 +21,7 @@ export function selectTargets(
     source: Operator,
     compare: ReturnType<typeof hatred> = (left, right) => left.ref.id - right.ref.id,
 ) {
-    return selectNormalMeleeTargets(
+    return melee(
         battle,
         source,
         source.range.tiles,

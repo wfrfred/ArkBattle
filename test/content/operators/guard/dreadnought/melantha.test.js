@@ -27,8 +27,9 @@ import { isContentEvent } from "../../../../../dist/core/battle/index.js";
 import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
+import { setType } from "../../../../../dist/core/unit/capability/layer/index.js";
 import { setCategory } from "../../../../../dist/core/unit/capability/targetable/capability.js";
-import { selectNormalMeleeTargets } from "../../../../../dist/content/common/targeting.js";
+import { melee, hasMelee } from "../../../../../dist/content/common/targeting.js";
 
 const configuration = { module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100 };
 const receiver = (restrictions = [], id = 1, position = [0.6, 0]) => initialize({
@@ -133,11 +134,18 @@ test("ordinary melee takes the actual blocked target first and fills remaining s
     const blocked = receiver();
     const ranged = receiver([], 2, [1, 0]);
     const range = resolve(configuration, tables).attack.range;
-    let battle = advanceBlocking(add(add(add(createBattleState(fixtureBattlefieldState([])), actor), blocked), ranged));
+    const air = receiver([], 3, [1, 0]);
+    const device = receiver([], 4, [1, 0]);
+    let battle = [actor, blocked, ranged, air, device].reduce(add, createBattleState(fixtureBattlefieldState([])));
+    battle = update(battle, air.ref, setType("AIR"));
+    battle = update(battle, device.ref, setCategory("DEVICE"));
+    battle = advanceBlocking(battle);
     assert.deepEqual(relations(battle).map(relation => relation.blocked), [blocked.ref]);
 
-    const select = count => selectNormalMeleeTargets(battle, getUnit(battle, 0), range, count);
+    const select = count => melee(battle, getUnit(battle, 0), range, count);
     assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
+    assert.deepEqual(select(5), [blocked.ref, ranged.ref]);
+    assert.equal(hasMelee(battle, getUnit(battle, 0), []), true);
     battle = update(battle, blocked.ref, setCategory("DEVICE"));
     assert.deepEqual(select(1), [blocked.ref]);
     assert.deepEqual(select(2), [blocked.ref, ranged.ref]);

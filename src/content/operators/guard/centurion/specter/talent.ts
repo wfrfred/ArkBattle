@@ -1,7 +1,7 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
 import { entryAura } from "../../../../common/aura.js";
-import { alliedGroup } from "../../../../common/targeting.js";
+import { alliedGroup } from "../../../common/unit.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";

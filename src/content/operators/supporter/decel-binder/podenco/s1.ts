@@ -1,3 +1,7 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
+import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
+import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -7,13 +11,13 @@ import {
     removeAttackContribution,
     resolveAttack,
 } from "../../../../../core/unit/capability/offense/index.js";
-import { update } from "../../../../../core/unit/index.js";
+import { all, update } from "../../../../../core/unit/index.js";
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
-import { selectNormalHealTargets } from "../../../../common/targeting.js";
+import { hatred } from "../../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Podenco } from "./unit.js";
 
@@ -54,7 +58,20 @@ function createHeal() {
 
             return {
                 state: battle,
-                value: selectNormalHealTargets(battle, self, self.range.tiles),
+                value: topK(
+                    all(battle)
+                        .filter(targeting.healing(self)(battle))
+                        .filter(targeting.inCategories(["DEFAULT"]))
+                        .filter(hasLayer)
+                        .filter(
+                            targeting.inRange(
+                                self.position,
+                                fromTiles(self.range.tiles, self.occupancy.direction),
+                            ),
+                        ),
+                    1,
+                    chain(targeting.hpRatio, hatred(battle)),
+                ).map(ref),
             };
         },
         onStart: faceTarget,

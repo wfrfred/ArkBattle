@@ -20,7 +20,7 @@ Shape 支持圆、轴对齐矩形和轴对齐胶囊，offset 相对调用方传�
 
 Range 是 Shape 并集，空列表为空范围。fromTiles 先按指定朝向旋转相对格子，再将其转换为半宽高 0.5 的矩形；查询时另传实际世界原点。单个 Hitbox 保存一个 Shape。
 
-`containsTile(origin, offsets, direction)` 将 RIGHT 相对格旋转并平移到指定格原点，返回纯格子归属谓词；不读取 Unit 或 Shape。离散格归属不替代连续几何判定，空格集合始终不匹配。
+`containsTile(origin, offsets, direction)` 将 RIGHT 相对格旋转并平移到指定格原点，返回纯格子归属谓词；不读取 Unit 或 Shape。离散格归属不替代连续几何判定，空格集合始终不匹配。fromTiles 与 containsTile 接受无朝向（null），分别得到空 Range 与恒假谓词。
 
 ## 几何计算
 

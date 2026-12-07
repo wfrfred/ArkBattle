@@ -13,7 +13,6 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../../../core/tick.
 import { hasLayer } from "../../../../../../core/unit/capability/layer/index.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import { isAlive, type Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
-import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import * as units from "../../../../../../core/unit/index.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import type { Parameters } from "../parameters.js";
@@ -144,7 +143,6 @@ export function spores(skill: Skill) {
         const targetingSource = self.state.source.get(battle) ?? self.state.launchSource;
         const candidates = units
             .all(battle)
-            .filter(hasTargetable)
             .filter(
                 targeting.damage(
                     targetingSource,

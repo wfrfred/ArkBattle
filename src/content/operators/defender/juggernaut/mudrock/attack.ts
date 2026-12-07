@@ -4,7 +4,7 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import {
     type ScaledAttackTiming,
     create as createAttack,
@@ -46,7 +46,7 @@ export function createNormal(): Attack<object, object, AttackHost> {
 
             return {
                 state: battle,
-                value: selectNormalMeleeTargets(battle, self, self.range.tiles, 1),
+                value: melee(battle, self, self.range.tiles, 1),
             };
         },
         output: (battle, host, self) => {

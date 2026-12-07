@@ -4,7 +4,8 @@ import {
     createRequest,
 } from "../../../core/battle/resource/hp/damage/index.js";
 import { selectBlocker } from "../targeting.js";
-import { hatred, rangeDamageCandidates } from "../../common/targeting.js";
+import * as targeting from "../../../core/battle/targeting/index.js";
+import { hatred } from "../../common/targeting.js";
 import {
     create as createAttack,
     faceTarget,
@@ -83,12 +84,16 @@ export function createRanged(rangeRadius: number): Attack {
                 return { state: battle, value: [] };
             }
 
-            const candidates = rangeDamageCandidates(battle, self, {
-                origin: self.position,
-                range: [{ type: "CIRCLE", offset: [0, 0], radius: rangeRadius }],
-                layers: ["GROUND"],
-                categories: ["DEFAULT"],
-            });
+            const candidates = units
+                .all(battle)
+                .filter(targeting.damage(self)(battle))
+                .filter(targeting.inCategories(["DEFAULT"]))
+                .filter(targeting.inLayers(["GROUND"]))
+                .filter(
+                    targeting.inRange(self.position, [
+                        { type: "CIRCLE", offset: [0, 0], radius: rangeRadius },
+                    ]),
+                );
 
             return {
                 state: battle,

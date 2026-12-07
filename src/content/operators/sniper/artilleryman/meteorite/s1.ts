@@ -1,4 +1,6 @@
-import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
+import { all } from "../../../../../core/unit/index.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 
 import type { Parameters } from "./parameters.js";
@@ -29,7 +31,17 @@ export function createS1(
         enhanced: {
             ...shot(enhanced, sampleTalent),
             hasTarget: (battle, unit) =>
-                defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true),
+                all(battle)
+                    .filter(targeting.damage(unit)(battle))
+                    .filter(targeting.inCategories(["DEFAULT"]))
+                    .filter(targeting.inLayers(["GROUND", "AIR"]))
+                    .filter(
+                        targeting.inRange(
+                            unit.position,
+                            fromTiles(unit.range.tiles, unit.occupancy.direction),
+                        ),
+                    )
+                    .some(() => true),
         },
     });
 }

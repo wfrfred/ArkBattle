@@ -8,7 +8,7 @@ import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { WildMane } from "./unit.js";
 
 export function select(battle: BattleState, host: Ref<WildMane>) {
@@ -16,7 +16,7 @@ export function select(battle: BattleState, host: Ref<WildMane>) {
 
     return {
         state: battle,
-        value: selectNormalMeleeTargets(battle, source, source.range.tiles, 1),
+        value: melee(battle, source, source.range.tiles, 1),
     };
 }
 

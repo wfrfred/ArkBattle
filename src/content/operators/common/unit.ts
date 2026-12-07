@@ -4,9 +4,11 @@ import {
     sides,
     type Blocker,
 } from "../../../core/unit/capability/blocking/index.js";
-import type {
-    Classification,
-    ProfessionDefinition,
+import {
+    hasClassification,
+    hasGroupTag,
+    type Classification,
+    type ProfessionDefinition,
 } from "../../../core/unit/capability/classification/index.js";
 import type { Deployable } from "../../../core/unit/capability/deployable/index.js";
 import type { Elemental } from "../../../core/unit/capability/elemental/index.js";
@@ -84,4 +86,13 @@ export function baseUnit(
             bursts: allyBursts,
         }),
     } satisfies Omit<Operator["definition"], "hooks">;
+}
+
+export function alliedGroup(unit: Unit, tag: string): boolean {
+    return (
+        hasClassification(unit) &&
+        unit.definition.classification.type === "OPERATOR" &&
+        unit.definition.classification.side === "ALLY" &&
+        hasGroupTag(unit, tag)
+    );
 }

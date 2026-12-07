@@ -7,7 +7,7 @@ import type * as skills from "../../../../../core/unit/capability/skill/index.js
 import * as units from "../../../../../core/unit/index.js";
 import type { Leto } from "./unit.js";
 import { entryAura } from "../../../../common/aura.js";
-import { alliedGroup } from "../../../../common/targeting.js";
+import { alliedGroup } from "../../../common/unit.js";
 
 const talentId = "leto/student-speed";
 

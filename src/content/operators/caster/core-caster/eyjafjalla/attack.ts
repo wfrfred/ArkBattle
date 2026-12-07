@@ -1,6 +1,8 @@
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/unit/index.js";
+import { all, ref } from "../../../../../core/unit/index.js";
 import {
     createPrepared,
     faceTarget,
@@ -8,7 +10,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
+import { hatred } from "../../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import { release } from "./projectile.js";
 
@@ -25,7 +27,16 @@ export const normalTiming: ScaledAttackTiming = {
 
 export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
     return topK(
-        defaultRangeDamageCandidates(battle, self, self.range.tiles),
+        all(battle)
+            .filter(targeting.damage(self)(battle))
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(
+                targeting.inRange(
+                    self.position,
+                    fromTiles(self.range.tiles, self.occupancy.direction),
+                ),
+            ),
         1,
         hatred(battle),
     ).map(ref);

@@ -14,7 +14,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Gravel } from "./unit.js";
 
 const attackTiming: ScaledAttackTiming = {
@@ -79,10 +79,7 @@ export function createNormal() {
 
             return {
                 state: battle,
-                value:
-                    unit === undefined
-                        ? []
-                        : selectNormalMeleeTargets(battle, unit, unit.range.tiles, 1),
+                value: unit === undefined ? [] : melee(battle, unit, unit.range.tiles, 1),
             };
         },
         output: (battle, host, self, _action, segmentIndex) =>

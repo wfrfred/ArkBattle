@@ -1,12 +1,16 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { topK } from "../../../../../core/common/collection/order.js";
+import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
 import {
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
 } from "../../../../common/actions/attack.js";
-import { hatred, defaultRangeDamageCandidates } from "../../../../common/targeting.js";
+import * as targeting from "../../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
+import type { Layer } from "../../../../../core/unit/capability/layer/index.js";
+import { all } from "../../../../../core/unit/index.js";
+import { hatred } from "../../../../common/targeting.js";
 
 import type { Parameters } from "./parameters.js";
 import type { Meteorite } from "./unit.js";
@@ -15,13 +19,22 @@ import { sampler } from "./talent.js";
 
 export function targets(battle: BattleState, unit: Meteorite, preferAir: boolean) {
     const compare = hatred(battle);
+    const compareAir = (a: Layer, b: Layer) =>
+        Number(b.layer.type === "AIR") - Number(a.layer.type === "AIR");
 
     return topK(
-        defaultRangeDamageCandidates(battle, unit, unit.range.tiles),
+        all(battle)
+            .filter(targeting.damage(unit)(battle))
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(
+                targeting.inRange(
+                    unit.position,
+                    fromTiles(unit.range.tiles, unit.occupancy.direction),
+                ),
+            ),
         1,
-        (a, b) =>
-            (preferAir ? Number(b.layer.type === "AIR") - Number(a.layer.type === "AIR") : 0) ||
-            compare(a, b),
+        preferAir ? chain(compareAir, compare) : compare,
     ).map(ref);
 }
 

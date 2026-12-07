@@ -10,7 +10,7 @@ import {
     faceTarget,
     type PreparedAttackDefinition,
 } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Jackie } from "./unit.js";
 
 export const normalSlot = {
@@ -32,9 +32,7 @@ export function punch(
     return {
         prepare(battle, host) {
             const unit = host.get(battle)!;
-            const targets = eligible(unit)
-                ? selectNormalMeleeTargets(battle, unit, unit.range.tiles, 1)
-                : [];
+            const targets = eligible(unit) ? melee(battle, unit, unit.range.tiles, 1) : [];
 
             return {
                 state: battle,
