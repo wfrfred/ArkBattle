@@ -5,7 +5,7 @@ import { loadTables } from "../../../../../dist/data/load.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/unit.js";
 import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
-import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -13,6 +13,8 @@ import { install, forHost } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
+import { next } from "../../../../../dist/core/common/rng.js";
+import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
 const tables = await loadTables();
@@ -132,4 +134,41 @@ test("releasing a previous projectile can end the activation before a replacemen
     assert.equal(lock(state), undefined);
     assert.equal(drone.ref.get(state), undefined);
     assert.equal(state.execution.nextProjectileId, nextProjectileId + 1);
+});
+
+test("Click's synchronized drone and in-flight body roll independently before damage, retaining control after withdrawal", () => {
+    const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
+    const source = caster(create(parameters), 7);
+    const victim = enemy(source.state, [3, 1]);
+    const impacts = [];
+    let state = update(victim.state, victim.ref, setHook(targetFormula, {
+        id: "observe-stun", priority: 0,
+        invoke(battle, { request }, value) {
+            const stuns = forHost(battle, victim.ref).filter(effect => effect.definition === stun).toArray();
+            impacts.push([request.source, request.killer, stuns.length, request.applyWay]);
+            return { state: battle, value };
+        },
+    }));
+    state = activate(state, source.ref).state;
+    const body = s => projectiles.all(s).find(p => p.definition.id === "projectile_chr_cammou_s2");
+    const attack = resolveAttack(state, source.ref.get(state));
+    const firstDraw = next(state.execution.rngState);
+    const secondDraw = next(firstDraw.state);
+    assert.ok(firstDraw.value < parameters.skill.stunChance && secondDraw.value < parameters.skill.stunChance);
+    state = until(state, s => body(s) !== undefined);
+    assert.deepEqual(impacts, [[source.ref, source.ref, 1, "RANGED"]]);
+    assert.equal(state.execution.rngState, firstDraw.state);
+    const projectile = body(state);
+    const hp = victim.ref.get(state).vitality.health.hp;
+    assert.ok(Math.abs(100000 - hp - attack * parameters.initialScale) < 1e-8);
+
+    state = remove(state, source.ref, { reason: "RETREAT" });
+    assert.equal(source.ref.get(state), undefined);
+    state = projectiles.remove(state, projectile.ref, "EXPLICIT");
+    assert.deepEqual(impacts, [[source.ref, source.ref, 1, "RANGED"], [null, null, 2, "RANGED"]]);
+    assert.equal(state.execution.rngState, secondDraw.state);
+    assert.ok(Math.abs(hp - victim.ref.get(state).vitality.health.hp - attack) < 1e-8);
+    assert.ok(forHost(state, victim.ref).filter(effect => effect.definition === stun).toArray().every(effect =>
+        effect.source === source.ref && effect.resistable && effect.expiration.type === "DURATION"
+    ));
 });

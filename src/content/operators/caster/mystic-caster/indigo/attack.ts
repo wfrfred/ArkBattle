@@ -1,22 +1,26 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
+import * as rng from "../../../../../core/battle/rng.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { roundToEven } from "../../../../../core/common/math.js";
-import { isBound } from "../../../../../core/effects/abnormal/index.js";
+import { install } from "../../../../../core/effect/index.js";
+import { bind, isBound } from "../../../../../core/effects/abnormal/index.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../../../core/unit/index.js";
 import {
     create as createAttack,
     faceTarget,
     type SingleAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
-import { attackProjectile, type Control } from "../../attack.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
-
-import { control } from "./talent.js";
 
 function createTargets(talent: Parameters["talent"]) {
     return talent === null
@@ -28,20 +32,66 @@ function createTargets(talent: Parameters["talent"]) {
               );
 }
 
+export function createProjectile(id: string, multiplier: number, talent: Parameters["talent"]) {
+    function hit(
+        battle: BattleState,
+        host: Ref<Indigo>,
+        target: Ref<Unit & Vitality>,
+        snapshot: { readonly attack: number },
+    ) {
+        const attacker = host.get(battle);
+        const request = damage.createRequest({
+            source: attacker === undefined ? null : host,
+            target,
+            applyWay: "RANGED",
+            parameters: {
+                type: "ARTS",
+                attack: {
+                    power:
+                        attacker === undefined ? snapshot.attack : resolveAttack(battle, attacker),
+                    multiplier,
+                },
+            },
+        });
+
+        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+            .state;
+    }
+
+    return singleTarget.create<Indigo, { readonly attack: number }>(
+        { id, speedPerSecond: 20, lifetimeTicks: secondsToTicks(10) },
+        talent === null
+            ? hit
+            : (battle, host, target, snapshot) => {
+                  const roll = rng.chance(battle, talent.chance);
+                  battle = roll.state;
+
+                  if (roll.value) {
+                      battle = install(battle, target, bind, {
+                          source: host,
+                          scopes: [],
+                          enabled: true,
+                          resistable: false,
+                          expiration: {
+                              type: "DEADLINE",
+                              tick: battle.tick + talent.durationTicks,
+                          },
+                      }).state;
+                  }
+
+                  return hit(battle, host, target, snapshot);
+              },
+    );
+}
+
 export interface Mode {
-    readonly launch: ReturnType<typeof attackProjectile>;
-    readonly multiplier: number;
-    readonly control: Control | null;
+    readonly launch: ReturnType<typeof createProjectile>;
     readonly timing: (unit: Indigo, charging: boolean) => SingleAttackTiming;
 }
 
-const launchNormal = attackProjectile("projectile_chr_indigo", 20);
-
 export function createNormal(parameters: Parameters): Mode {
     return {
-        launch: launchNormal,
-        multiplier: 1,
-        control: control(parameters.talent),
+        launch: createProjectile("projectile_chr_indigo", 1, parameters.talent),
         timing: (_unit, charging) => ({
             type: "SCALED",
             beginTicks: 0,
@@ -99,11 +149,11 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
 
             const stored = unit.action.actions.get(charge)!;
             const { energy } = stored.state;
-            const { launch, multiplier, control } = mode(unit);
+            const { launch } = mode(unit);
             battle = actions.setState(battle, ref(stored), { energy: 0 });
 
             for (let i = 0; i <= energy; i++) {
-                battle = launch(battle, unit, target, multiplier, control);
+                battle = launch(battle, host, target, { attack: resolveAttack(battle, unit) });
             }
 
             return battle;

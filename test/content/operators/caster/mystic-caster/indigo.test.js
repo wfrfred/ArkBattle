@@ -10,9 +10,11 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
-import { update } from "../../../../../dist/core/unit/index.js";
+import { remove as removeUnit, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { install, forHost, remove } from "../../../../../dist/core/effect/index.js";
 import { bind, disarm } from "../../../../../dist/core/effects/abnormal/index.js";
+import { next } from "../../../../../dist/core/common/rng.js";
+import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
 const tables = await loadTables();
@@ -38,7 +40,16 @@ test("Indigo's stored energy survives an interrupted windup and S1 releases all 
     state = until(active.state, (s) => projectiles.all(s).some(() => true));
     assert.equal(projectiles.all(state).toArray().length, 5);
     assert.equal(charge(state).state.energy, 0);
+    let seed = state.execution.rngState;
+    let expectedBinds = 0;
+    for (let i = 0; i < 5; i++) {
+        const draw = next(seed);
+        seed = draw.state;
+        if (draw.value < p.talent.chance) expectedBinds++;
+    }
     state = until(state, (s) => s.events.filter((e) => e.type === "DAMAGE").length === 5);
+    assert.equal(state.execution.rngState, seed);
+    assert.equal(forHost(state, victim.ref).filter(effect => effect.definition === bind).toArray().length, expectedBinds);
     assert.ok(
         Math.abs(100000 - victim.ref.get(state).vitality.health.hp - p.attributes.attack * 2.5) <
             1e-7,
@@ -148,6 +159,7 @@ test("elite zero Indigo stores three charges and can still shoot a bound enemy b
     }).state;
     const hit = until(state, (state) => victim.ref.get(state).vitality.health.hp < 100000);
     assert.equal(100000 - victim.ref.get(hit).vitality.health.hp, recruit.attributes.attack);
+    assert.equal(hit.execution.rngState, state.execution.rngState);
 });
 
 test("Labyrinth reads the actual current attack range independently of ordinary target eligibility", () => {
@@ -237,3 +249,36 @@ for (const skillIndex of [0, 1]) {
         });
     }
 }
+
+test("Indigo's released S2 shot retains its scaled bind chance, applying bind before cached damage after retreat", () => {
+    const p = resolve({ ...profile, skillIndex: 1 }, tables);
+    const source = caster(create(p), 6);
+    const victim = enemy(source.state, [3, 1]);
+    let checked = false;
+    let state = update(victim.state, victim.ref, setHook(targetFormula, {
+        id: "observe-bind", priority: 0,
+        invoke(battle, { request }, value) {
+            assert.equal(request.source, null);
+            assert.equal(request.killer, null);
+            const bound = forHost(battle, victim.ref).find(effect => effect.definition === bind);
+            assert.ok(bound);
+            assert.equal(bound.source, source.ref);
+            assert.equal(bound.resistable, false);
+            assert.deepEqual(bound.expiration, { type: "DEADLINE", tick: battle.tick + p.talent.durationTicks });
+            checked = true;
+            return { state: battle, value };
+        },
+    }));
+    state = activate(state, source.ref).state;
+    const draw = next(state.execution.rngState);
+    assert.ok(draw.value >= p.talent.chance && draw.value < p.talent.chance * p.skill.chanceScale);
+    state = until(state, s => projectiles.all(s).some(() => true));
+    assert.equal(state.execution.rngState, 6);
+    const [bolt] = projectiles.all(state);
+    assert.equal(bolt.definition.id, "projectile_chr_indigo_s2");
+    state = removeUnit(state, source.ref, { reason: "RETREAT" });
+    state = projectiles.remove(state, bolt.ref, "EXPLICIT");
+    assert.equal(checked, true);
+    assert.equal(state.execution.rngState, draw.state);
+    assert.equal(100000 - victim.ref.get(state).vitality.health.hp, p.attributes.attack);
+});

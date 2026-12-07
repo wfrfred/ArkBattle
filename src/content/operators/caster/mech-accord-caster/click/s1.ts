@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { attackProjectile } from "../../attack.js";
 import { type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
@@ -11,15 +10,16 @@ import { update } from "../../../../../core/unit/index.js";
 
 import { createAttack, createNormal, normalTiming, paired } from "./attack.js";
 
-const enhancedBody = attackProjectile("projectile_chr_cammou_s1", 10);
-const enhancedDrone = attackProjectile("projectile_chr_cammou_funnel_s1", 10);
-
 export function createS1(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
     const normal = createNormal<DroneStacks>(parameters);
-    const enhanced = paired<DroneStacks>(parameters, enhancedBody, enhancedDrone);
+    const enhanced = paired<DroneStacks>(
+        parameters,
+        "projectile_chr_cammou_s1",
+        "projectile_chr_cammou_funnel_s1",
+    );
     const action = createAttack<DroneStacks>(
         () => ({ lastTarget: null, stacks: 0 }),
         (battle, unit, target, action) =>

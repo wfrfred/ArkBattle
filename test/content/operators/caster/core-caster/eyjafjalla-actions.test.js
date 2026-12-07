@@ -10,7 +10,8 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { create } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import { resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
@@ -59,12 +60,19 @@ test("Eyjafjalla launches at the aerial target on frame 20 and a bolt already in
     const attack = resolveAttack(state, source.ref.get(state));
     const hit = current => target.ref.get(current).vitality.health.hp < 10000;
     const withSource = until(state, hit, 15);
+    const boosted = units.update(state, source.ref, setAttackContribution({
+        id: "mid-flight-attack-bonus", group: null, value: [modifier({ multiplier: 1 })],
+    }));
+    const boostedAttack = resolveAttack(boosted, source.ref.get(boosted));
+    assert.ok(boostedAttack > attack);
+    const withBoost = until(boosted, hit, 15);
     const withoutSource = until(withdrawn, hit, 15);
     // Nine steps at 10 tiles/s leave 0.08 tiles, inside the 0.1 arrival tolerance.
     assert.equal(withSource.tick - state.tick, 9);
     const damage = current => 10000 - target.ref.get(current).vitality.health.hp;
     assert.ok(Math.abs(damage(withSource) - attack * 0.5) < 1e-8);
     assert.ok(Math.abs(damage(withoutSource) - attack * 0.4) < 1e-8);
+    assert.ok(Math.abs(damage(withBoost) - boostedAttack * 0.5) < 1e-8);
 });
 
 test("Volcano interrupts the normal attack, includes rear targets, caps distinct victims and restores the normal mode", () => {

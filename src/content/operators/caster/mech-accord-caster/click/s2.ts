@@ -1,14 +1,18 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { damage } from "../../../../../core/battle/targeting/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
+import * as rng from "../../../../../core/battle/rng.js";
+import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { duration, install } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { ActivationRef, Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { hasTargetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update, type Unit } from "../../../../../core/unit/index.js";
-import { attackProjectile, strike, type Control } from "../../attack.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
@@ -31,7 +35,52 @@ interface Lock {
     readonly nextAttackTick: number;
 }
 
-const remoteBody = attackProjectile("projectile_chr_cammou_s2", 10);
+type Synchronization = Extract<Parameters["skill"], { type: "S2" }>;
+
+interface Snapshot {
+    readonly attack: number;
+    readonly multiplier: number;
+}
+
+function hit(
+    battle: BattleState,
+    host: Ref<Click>,
+    target: Ref<Unit & Vitality>,
+    snapshot: Snapshot,
+    skill: Synchronization,
+) {
+    const roll = rng.chance(battle, skill.stunChance);
+    battle = roll.state;
+
+    if (roll.value) {
+        battle = install(battle, target, stun, {
+            source: host,
+            scopes: [],
+            enabled: true,
+            resistable: true,
+            expiration: duration(skill.stunTicks),
+        }).state;
+    }
+
+    const attacker = host.get(battle);
+    const request = damage.createRequest({
+        source: attacker === undefined ? null : host,
+        target,
+        applyWay: "RANGED",
+        parameters: {
+            type: "ARTS",
+            attack: {
+                power:
+                    attacker === undefined
+                        ? snapshot.attack
+                        : offense.resolveAttack(battle, attacker),
+                multiplier: snapshot.multiplier,
+            },
+        },
+    });
+
+    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
+}
 
 function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
     const receiver = target.get(battle);
@@ -39,12 +88,12 @@ function lockedTarget(battle: BattleState, unit: Click, target: Ref<Unit>) {
     return receiver !== undefined &&
         hasTargetable(receiver) &&
         receiver.targetable.category === "DEFAULT" &&
-        damage(unit)(battle)(receiver)
+        targeting.damage(unit)(battle)(receiver)
         ? receiver
         : undefined;
 }
 
-function remoteDrone(parameters: Parameters, control: Control) {
+function remoteDrone(parameters: Parameters, skill: Synchronization) {
     function attack(battle: BattleState, self: projectiles.Projectile<Lock>) {
         const { host, target, activation, action, nextAttackTick } = self.state;
         const unit = host.get(battle);
@@ -70,11 +119,16 @@ function remoteDrone(parameters: Parameters, control: Control) {
         });
         const advanced = advanceDrone(battle, action, target, parameters);
 
-        return strike(advanced.state, host, ref(receiver), {
-            attack: offense.resolveAttack(advanced.state, unit),
-            multiplier: advanced.value,
-            control,
-        });
+        return hit(
+            advanced.state,
+            host,
+            ref(receiver),
+            {
+                attack: offense.resolveAttack(advanced.state, unit),
+                multiplier: advanced.value,
+            },
+            skill,
+        );
     }
 
     return {
@@ -86,16 +140,14 @@ function remoteDrone(parameters: Parameters, control: Control) {
 
 function synchronized(
     parameters: Parameters,
-    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    skill: Synchronization,
     normal: ReturnType<typeof createNormal<Drone>>,
 ) {
-    const control = {
-        effect: stun,
-        resistable: true,
-        chance: skill.stunChance,
-        durationTicks: skill.stunTicks,
-    };
-    const remote = remoteDrone(parameters, control);
+    const remoteBody = singleTarget.create<Click, Snapshot>(
+        { id: "projectile_chr_cammou_s2", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+        (battle, host, target, snapshot) => hit(battle, host, target, snapshot, skill),
+    );
+    const remote = remoteDrone(parameters, skill);
 
     return (
         battle: BattleState,
@@ -109,7 +161,10 @@ function synchronized(
             return normal(battle, unit, target, action);
         }
 
-        battle = remoteBody(battle, unit, target, 1, control);
+        battle = remoteBody(battle, host, target, {
+            attack: offense.resolveAttack(battle, unit),
+            multiplier: 1,
+        });
         const currentHost = host.get(battle);
         if (
             currentHost?.lifecycle !== "ACTIVE" ||
@@ -189,10 +244,7 @@ function reset(battle: BattleState, host: Ref<Click>, normal: ReturnType<typeof 
     return current === undefined ? battle : actions.clearCooldown(battle, ref(current));
 }
 
-function createModeAttack(
-    parameters: Parameters,
-    skill: Extract<Parameters["skill"], { type: "S2" }>,
-) {
+function createModeAttack(parameters: Parameters, skill: Synchronization) {
     return createAttack<Drone>(
         () => ({ lastTarget: null, stacks: 0, remote: null }),
         synchronized(parameters, skill, createNormal<Drone>(parameters)),
@@ -201,10 +253,7 @@ function createModeAttack(
     );
 }
 
-export function createS2(
-    parameters: Parameters,
-    skill: Extract<Parameters["skill"], { type: "S2" }>,
-) {
+export function createS2(parameters: Parameters, skill: Synchronization) {
     const normal = createModeAttack(parameters, skill);
     const base = {
         id: skill.id,

@@ -9,11 +9,10 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
 import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
-import { attackProjectile } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-import { createAttacks, createNormal, skillTiming, type Mode } from "./attack.js";
+import { createAttacks, createNormal, createProjectile, skillTiming, type Mode } from "./attack.js";
 import { modeChange } from "./mode.js";
 
 type Aura = ReadonlyMap<Ref<Unit & Vitality>, number>;
@@ -79,12 +78,13 @@ function advanceAura(
 export function createS2(parameters: Parameters, skill: Labyrinth) {
     const normal = createNormal(parameters);
     const active: Mode = {
-        launch: attackProjectile("projectile_chr_indigo_s2", 20),
-        multiplier: 1,
-        control:
-            normal.control === null
+        launch: createProjectile(
+            "projectile_chr_indigo_s2",
+            1,
+            parameters.talent === null
                 ? null
-                : { ...normal.control, chance: normal.control.chance * skill.chanceScale },
+                : { ...parameters.talent, chance: parameters.talent.chance * skill.chanceScale },
+        ),
         timing: skillTiming,
     };
     const action = createAttacks(parameters, (unit) =>

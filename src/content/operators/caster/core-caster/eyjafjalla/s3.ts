@@ -20,9 +20,9 @@ import { release } from "./projectile.js";
 import type { Parameters, Volcano } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 
-const releaseVolcano = release("projectile_amgoat_s3", 6);
-
 function createAction(parameters: Parameters, skill: Volcano) {
+    const releaseVolcano = release("projectile_amgoat_s3", 6, parameters.penetration);
+
     function sample(battle: BattleState, host: Ref<Eyjafjalla>) {
         const unit = host.get(battle)!;
 
@@ -81,7 +81,7 @@ function createAction(parameters: Parameters, skill: Volcano) {
                     : [...volley.slice(0, -1), primary];
 
                 for (const target of targets) {
-                    battle = releaseVolcano(battle, host, target, parameters);
+                    battle = releaseVolcano(battle, host, target);
                 }
 
                 return battle;

@@ -12,7 +12,6 @@ import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeti
 import type { Parameters } from "./parameters.js";
 import { release } from "./projectile.js";
 
-const releaseNormal = release("projectile_amgoat", 10);
 import type { Eyjafjalla } from "./unit.js";
 
 export const normalTiming: ScaledAttackTiming = {
@@ -35,6 +34,8 @@ export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
 export function definition(
     parameters: Parameters,
 ): PreparedAttackDefinition<object, object, Eyjafjalla> {
+    const releaseNormal = release("projectile_amgoat", 10, parameters.penetration);
+
     return {
         id: "normal-attack",
         normalAttack: true,
@@ -54,8 +55,7 @@ export function definition(
                 },
             };
         },
-        output: (battle, host, self) =>
-            releaseNormal(battle, host, self.state.round.targets[0], parameters),
+        output: (battle, host, self) => releaseNormal(battle, host, self.state.round.targets[0]),
     };
 }
 

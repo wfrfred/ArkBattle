@@ -1,6 +1,9 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
@@ -12,29 +15,62 @@ import {
     validateTiming,
 } from "../../../../common/actions/attack.js";
 import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
-import { attackProjectile } from "../../attack.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
 
-const normalBody = attackProjectile("projectile_chr_cammou", 10);
-const normalDrone = attackProjectile("projectile_chr_cammou_funnel", 10);
+function createProjectile(id: string) {
+    return singleTarget.create<Click, { readonly attack: number; readonly multiplier: number }>(
+        { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+        (battle, host, target, snapshot) => {
+            const attacker = host.get(battle);
+            const request = damage.createRequest({
+                source: attacker === undefined ? null : host,
+                target,
+                applyWay: "RANGED",
+                parameters: {
+                    type: "ARTS",
+                    attack: {
+                        power:
+                            attacker === undefined
+                                ? snapshot.attack
+                                : resolveAttack(battle, attacker),
+                        multiplier: snapshot.multiplier,
+                    },
+                },
+            });
+
+            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+                .state;
+        },
+    );
+}
 
 export function paired<P extends DroneStacks>(
     parameters: Parameters,
-    fireBody: typeof normalBody,
-    fireDrone: typeof normalDrone,
+    bodyId: string,
+    droneId: string,
 ) {
+    const fireBody = createProjectile(bodyId);
+    const fireDrone = createProjectile(droneId);
+
     return (
         battle: BattleState,
         unit: Click,
         target: Ref<Unit & Vitality>,
         action: Ref<actions.Action<P>>,
     ) => {
-        battle = fireBody(battle, unit, target, 1, null);
+        battle = fireBody(battle, ref(unit), target, {
+            attack: resolveAttack(battle, unit),
+            multiplier: 1,
+        });
         const advanced = advanceDrone(battle, action, target, parameters);
 
-        return fireDrone(advanced.state, unit, target, advanced.value, null);
+        return fireDrone(advanced.state, ref(unit), target, {
+            attack: resolveAttack(advanced.state, unit),
+            multiplier: advanced.value,
+        });
     };
 }
 
@@ -48,7 +84,7 @@ export const normalTiming = {
 } as const;
 
 export function createNormal<P extends DroneStacks>(parameters: Parameters) {
-    return paired<P>(parameters, normalBody, normalDrone);
+    return paired<P>(parameters, "projectile_chr_cammou", "projectile_chr_cammou_funnel");
 }
 
 export function createAttack<P extends DroneStacks>(
