@@ -12,7 +12,7 @@ import { attackProjectile, candidates } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-import { createAttacks, createNormal, type Mode } from "./attack.js";
+import { createAttacks, createNormal, skillTiming, type Mode } from "./attack.js";
 import { modeChange } from "./mode.js";
 
 type Aura = ReadonlyMap<Ref<Unit & Vitality>, number>;
@@ -84,11 +84,7 @@ export function createS2(parameters: Parameters, skill: Labyrinth) {
             normal.control === null
                 ? null
                 : { ...normal.control, chance: normal.control.chance * skill.chanceScale },
-        timing: () => ({
-            type: "FIXED",
-            durationTicks: 12,
-            triggers: [{ type: "RELEASE", offsetTicks: 12 }],
-        }),
+        timing: skillTiming,
     };
     const action = createAttacks(parameters, (unit) =>
         unit.skill.activation === null ? normal : active,

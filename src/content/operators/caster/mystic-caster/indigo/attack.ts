@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../core/common/ref.js";
+import { roundToEven } from "../../../../../core/common/math.js";
 import { isBound } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
@@ -30,7 +31,7 @@ export interface Mode {
     readonly launch: ReturnType<typeof attackProjectile>;
     readonly multiplier: number;
     readonly control: Control | null;
-    readonly timing: (charging: boolean) => SingleAttackTiming;
+    readonly timing: (unit: Indigo, charging: boolean) => SingleAttackTiming;
 }
 
 const launchNormal = attackProjectile("projectile_chr_indigo", 20);
@@ -40,7 +41,7 @@ export function createNormal(parameters: Parameters): Mode {
         launch: launchNormal,
         multiplier: 1,
         control: control(parameters.talent),
-        timing: (charging) => ({
+        timing: (_unit, charging) => ({
             type: "SCALED",
             beginTicks: 0,
             durationTicks: 55,
@@ -51,20 +52,34 @@ export function createNormal(parameters: Parameters): Mode {
     };
 }
 
+export function skillTiming(unit: Indigo): SingleAttackTiming {
+    const durationTicks = Math.max(1, roundToEven(actions.resolveAttackPeriod(unit)));
+
+    return {
+        type: "FIXED",
+        durationTicks,
+        triggers: [{ type: "RELEASE", offsetTicks: Math.min(12, durationTicks) }],
+    };
+}
+
 export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mode) {
     const targets = createTargets(parameters.talent);
     const charge = chargeAction<Indigo>(
         "indigo/charge",
         parameters.maxEnergy,
         (battle, unit) => targets(battle, unit).some(() => true),
-        (unit) => mode(unit).timing(true),
+        (unit) => mode(unit).timing(unit, true),
     );
     const attack = createAttack<Indigo>({
         id: "normal-attack",
         normalAttack: true,
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
-        timing: (battle, host) => mode(host.get(battle)!).timing(false),
+        timing(battle, host) {
+            const unit = host.get(battle)!;
+
+            return mode(unit).timing(unit, false);
+        },
         onStart: faceTarget,
         select(battle, host) {
             const unit = host.get(battle)!;
