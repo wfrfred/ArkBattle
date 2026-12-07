@@ -183,6 +183,12 @@ D = a * L
 
 在原生派发中，`SpineAnimator._OnEvent`（63866，`0x180612690`）匹配真实字符串 `OnAttack` 后向宿主 EventPool 发事件 19；匹配 `OnAttackFinished` 发事件 20。EasyToStart 前摇注册的是事件 19。动画对玩法的影响来自这些事件和执行等待，不来自 UI 端看起来还剩多少帧。
 
+### 2026-12-08 补核：深靛技能的无动画时序与根／子执行占用
+
+深靛 S1、S2 的实际模式攻击根 MultiChargeRangedAttack 与 ChargeRangedAttack 子组件均无动画键、不等待 OnAttack，timeMode=0、前摇0.4秒。无有效动画的普通播放参数更新保留攻击周期 T 作为动作预算，缩放为1，前摇取 min(T, 0.4秒)。高攻速时释放可早于0.4秒，不是固定时长动画。
+
+ChargeRangedAttack 的特殊后摇只 yield 一次，但它是根引用的子组件。实际根在普通攻击与蓄能两条路径均进入 AbilityStandard.CastToTarget，继承 RangedAttack 的普通后摇：不等待弹道失效时，使用缓存动作预算减去已用时间的余量。不能将子组件的后摇替换根的执行占用。具体模式引用、MonoScript 及当前静态方法见[深靛取证批次](../evidence/indigo-attack-timing-20261208/README.md)。
+
 ## 5. 玫兰莎：首次起手、续轮、收尾是不同事实
 
 真实 `char_208_melan` 的 MeleeAttack 同时挂 `ThreePartOneshotAnimation`：

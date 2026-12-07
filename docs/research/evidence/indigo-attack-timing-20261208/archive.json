@@ -1,0 +1,284 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-08"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-08",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "native.json",
+      "prefab.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 6425,
+        "sha256": "b6f80e49e53f600b952125fb899a886ad1964376cb0a7d5c2861546a5adb7689"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 236174,
+        "sha256": "98d5e367e7446fdb9ee55f3962a47e06982302af5de3565046647066f984f7e0"
+      },
+      {
+        "path": "prefab.json",
+        "kind": "record",
+        "bytes": 10100,
+        "sha256": "751a34c2e01ec73ddaf2cbcba5c332d8977fe6197120fa9257aa48e083b136cd"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 93504,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/types/1/postDelaySlot/0",
+            "native.json#/result/methods/4",
+            "native.json#/result/methods/4/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ChargeRangedAttack.OnWaitForPostDelay",
+          "address": "0x180f74160"
+        },
+        {
+          "index": 93529,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/5",
+            "native.json#/result/methods/5/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ChargeRangedAttack/<OnWaitForPostDelay>d__23.MoveNext",
+          "address": "0x180f85e40"
+        },
+        {
+          "index": 93668,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/0",
+            "native.json#/result/methods/0/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.MultiChargeRangedAttack.CastToTarget",
+          "address": "0x180f8e9f0"
+        },
+        {
+          "index": 93669,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/1",
+            "native.json#/result/methods/1/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.MultiChargeRangedAttack.OnCastOnTarget",
+          "address": "0x180f8f270"
+        },
+        {
+          "index": 93670,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/2",
+            "native.json#/result/methods/2/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.MultiChargeRangedAttack.OnCastStart",
+          "address": "0x180f8f3c0"
+        },
+        {
+          "index": 93672,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/3",
+            "native.json#/result/methods/3/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.MultiChargeRangedAttack.OnCastEnd",
+          "address": "0x180f8f190"
+        },
+        {
+          "index": 93828,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/6",
+            "native.json#/result/methods/6/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.RangedAttack.get_waitForProjectileInvalid",
+          "address": "0x180f96f10"
+        },
+        {
+          "index": 93848,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/types/2/postDelaySlot/0",
+            "native.json#/result/methods/7",
+            "native.json#/result/methods/7/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.RangedAttack.OnWaitForPostDelay",
+          "address": "0x180f9a830"
+        },
+        {
+          "index": 93875,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/8",
+            "native.json#/result/methods/8/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.RangedAttack/<OnWaitForPostDelay>d__51.MoveNext",
+          "address": "0x180f9ca80"
+        },
+        {
+          "index": 94914,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/9",
+            "native.json#/result/methods/9/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.GetDuration",
+          "address": "0x180fc03e0"
+        },
+        {
+          "index": 94915,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/10",
+            "native.json#/result/methods/10/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.UpdatePlaybackSpeed",
+          "address": "0x180fc1020"
+        },
+        {
+          "index": 94976,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/11",
+            "native.json#/result/methods/11/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility.get_postDelay",
+          "address": "0x180fcc320"
+        },
+        {
+          "index": 94977,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/12",
+            "native.json#/result/methods/12/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility.OnCastStart",
+          "address": "0x180fcb9c0"
+        },
+        {
+          "index": 94981,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/types/4/postDelaySlot/0",
+            "native.json#/result/methods/13",
+            "native.json#/result/methods/13/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility.OnWaitForPostDelay",
+          "address": "0x180fcba50"
+        },
+        {
+          "index": 95006,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/methods/14",
+            "native.json#/result/methods/14/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.EasyToStartAbility/<OnWaitForPostDelay>d__21.MoveNext",
+          "address": "0x180fcd6e0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Abilities.AbstractAnimatedAbility",
+          "records": [
+            "native.json#/result/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.ChargeRangedAttack",
+          "records": [
+            "native.json#/result/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.EasyToStartAbility",
+          "records": [
+            "native.json#/result/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.MultiChargeRangedAttack",
+          "records": [
+            "native.json#/result/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.RangedAttack",
+          "records": [
+            "native.json#/result/types/2"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_469_indigo.74c987.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_469_indigo.74c987.ab",
+          "sha256": "1c53ffeb4b3ef5e6162cea740ffa8fd4d300eac4dd816555a14ee24d64c1654f",
+          "records": [
+            "prefab.json#/provenance/bundles/0"
+          ],
+          "bytes": 27607
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "prefab.json#/provenance/bundles/1"
+          ],
+          "bytes": 487229
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

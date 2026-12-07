@@ -1,0 +1,298 @@
+{
+  "provenance": {
+    "scope": "Selected actual mode and attack/charge component fields, not full prefab.",
+    "bundles": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_469_indigo.74c987.ab",
+        "bytes": 27607,
+        "sha256": "1c53ffeb4b3ef5e6162cea740ffa8fd4d300eac4dd816555a14ee24d64c1654f"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+        "bytes": 487229,
+        "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6"
+      }
+    ],
+    "decoder": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/targeting-pipeline-20261109/content/extract_content.py",
+      "bytes": 12906,
+      "sha256": "37504c156e11e55c9c06174980fb1617281690ab3b01db9caa9dfd28937f5faa"
+    },
+    "treeReader": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/nymph-action-settlement-20261103/projectile/decode_projectile.py",
+      "bytes": 6749,
+      "sha256": "dab13196fb726d06bd9094c29f09a12dc3677b2c129359a1f7c305e13a8157fb"
+    }
+  },
+  "result": {
+    "objects": [
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "3181639632952176130",
+        "objectSha256": "80a76f28660c3afccbb807327c5eba21b94e7dd497f4f0fb01eee7065d74e8c9",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -1297314214590689040
+        },
+        "fields": {
+          "_modes": {
+            "Array": [
+              {
+                "m_FileID": 0,
+                "m_PathID": 8142161846217682434
+              },
+              {
+                "m_FileID": 0,
+                "m_PathID": -3922381887165944318
+              },
+              {
+                "m_FileID": 0,
+                "m_PathID": -8796697909285540350
+              },
+              {
+                "m_FileID": 0,
+                "m_PathID": -5657824325257515518
+              },
+              {
+                "m_FileID": 0,
+                "m_PathID": 1089223452701109762
+              },
+              {
+                "m_FileID": 0,
+                "m_PathID": -4531927920377844222
+              }
+            ]
+          }
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "-8796697909285540350",
+        "objectSha256": "ef1e9003ba2d77d5f119a68b2d8822db98cad1e046782e851e0873c9be16995a",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": 5390319429299248724
+        },
+        "fields": {
+          "_attack": {
+            "m_FileID": 0,
+            "m_PathID": 902126587864034818
+          }
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "902126587864034818",
+        "objectSha256": "de62ae7534cca2e9b34be2767fabd56f48d31b691af26af51dc7511689a4729d",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -1728498180122601643
+        },
+        "fields": {
+          "_waitForAttackEvent": 0,
+          "_timeMode": 0,
+          "_animKey": "",
+          "_cooldownKey": "duration",
+          "_preDelay": 0.4000000059604645,
+          "_maxAnimScale": -1.0,
+          "_projectileKey": "projectile_chr_indigo_s1",
+          "_waitForProjectileInvalid": 0,
+          "_waitForAnimEndWhenProjectileInvalid": 0,
+          "_useChargeableGroup": 1,
+          "_chargeAbility": {
+            "m_FileID": 0,
+            "m_PathID": 436121762230447618
+          },
+          "_chargeAnimKey": ""
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "436121762230447618",
+        "objectSha256": "16b27f363435163b1ae40051c5f5ae24727b30c15447287592df22619470b5fc",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -8619408293000841449
+        },
+        "fields": {
+          "_waitForAttackEvent": 0,
+          "_timeMode": 0,
+          "_animKey": "",
+          "_cooldownKey": "duration",
+          "_preDelay": 0.4000000059604645,
+          "_maxAnimScale": -1.0,
+          "_projectileKey": "projectile_chr_indigo_s1",
+          "_waitForProjectileInvalid": 0,
+          "_waitForAnimEndWhenProjectileInvalid": 0
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "-5657824325257515518",
+        "objectSha256": "ed0a5aa985a95ce3156ab87c772f4114c57bb995b8ed0459927ef2d79c6e0c8d",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": 5390319429299248724
+        },
+        "fields": {
+          "_attack": {
+            "m_FileID": 0,
+            "m_PathID": -2311646341670425086
+          }
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "-2311646341670425086",
+        "objectSha256": "2f9b6a045beb8ea9ece46cf1c7478049704ca21d061cd5a04129d282dc1d34ae",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -1728498180122601643
+        },
+        "fields": {
+          "_waitForAttackEvent": 0,
+          "_timeMode": 0,
+          "_animKey": "",
+          "_cooldownKey": "duration",
+          "_preDelay": 0.4000000059604645,
+          "_maxAnimScale": -1.0,
+          "_projectileKey": "projectile_chr_indigo_s1",
+          "_waitForProjectileInvalid": 0,
+          "_waitForAnimEndWhenProjectileInvalid": 0,
+          "_useChargeableGroup": 1,
+          "_chargeAbility": {
+            "m_FileID": 0,
+            "m_PathID": 436121762230447618
+          },
+          "_chargeAnimKey": ""
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "1089223452701109762",
+        "objectSha256": "c3deb778c2523cd487dd6273debc0a2a55b06bdab5007aa66bd963a964802885",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": 5390319429299248724
+        },
+        "fields": {
+          "_attack": {
+            "m_FileID": 0,
+            "m_PathID": -5496993700032205310
+          }
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "-5496993700032205310",
+        "objectSha256": "14c0868582c14b9cb7a82dec4a57bf3b9d32954e3417a1c29db7c320ef84f310",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -1728498180122601643
+        },
+        "fields": {
+          "_waitForAttackEvent": 0,
+          "_timeMode": 0,
+          "_animKey": "",
+          "_cooldownKey": "duration",
+          "_preDelay": 0.4000000059604645,
+          "_maxAnimScale": -1.0,
+          "_projectileKey": "projectile_chr_indigo_s2",
+          "_waitForProjectileInvalid": 0,
+          "_waitForAnimEndWhenProjectileInvalid": 0,
+          "_useChargeableGroup": 1,
+          "_chargeAbility": {
+            "m_FileID": 0,
+            "m_PathID": 5281207484343660034
+          },
+          "_chargeAnimKey": ""
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "5281207484343660034",
+        "objectSha256": "3d6a7e830d77a48c7a2e7eb89ac9add8698498ab33647304b34efc352a7c5f6e",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -8619408293000841449
+        },
+        "fields": {
+          "_waitForAttackEvent": 0,
+          "_timeMode": 0,
+          "_animKey": "",
+          "_cooldownKey": "duration",
+          "_preDelay": 0.4000000059604645,
+          "_maxAnimScale": -1.0,
+          "_projectileKey": "projectile_chr_indigo_s2",
+          "_waitForProjectileInvalid": 0,
+          "_waitForAnimEndWhenProjectileInvalid": 0
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "-4531927920377844222",
+        "objectSha256": "f379850ffe006591be7284368bc2def9cce7a7dd9bb18afc8db78f2858146267",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": 5390319429299248724
+        },
+        "fields": {
+          "_attack": {
+            "m_FileID": 0,
+            "m_PathID": -6316596376584507902
+          }
+        }
+      },
+      {
+        "serializedFile": "CAB-e86574498e5e240418c90764d3e3dc6e",
+        "pathId": "-6316596376584507902",
+        "objectSha256": "440d36c90a133bd5b77a124ee7c76fade687179ba49731cb9b01a65d0c0f5cb6",
+        "scriptPointer": {
+          "m_FileID": 1,
+          "m_PathID": -1728498180122601643
+        },
+        "fields": {
+          "_waitForAttackEvent": 0,
+          "_timeMode": 0,
+          "_animKey": "",
+          "_cooldownKey": "duration",
+          "_preDelay": 0.4000000059604645,
+          "_maxAnimScale": -1.0,
+          "_projectileKey": "projectile_chr_indigo_s2",
+          "_waitForProjectileInvalid": 0,
+          "_waitForAnimEndWhenProjectileInvalid": 0,
+          "_useChargeableGroup": 1,
+          "_chargeAbility": {
+            "m_FileID": 0,
+            "m_PathID": 5281207484343660034
+          },
+          "_chargeAnimKey": ""
+        }
+      }
+    ],
+    "monoScriptExternal": {
+      "fileId": 1,
+      "guid": "00000000000000000000000000000000",
+      "type": 0,
+      "path": "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a"
+    },
+    "monoScripts": [
+      {
+        "serializedFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "-8619408293000841449",
+        "name": "ChargeRangedAttack",
+        "cl": "ChargeRangedAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      {
+        "serializedFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "-1728498180122601643",
+        "name": "MultiChargeRangedAttack",
+        "cl": "MultiChargeRangedAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      }
+    ]
+  }
+}
