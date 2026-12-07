@@ -33,6 +33,41 @@ const enemy = {
     classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] },
 };
 
+test("blocked unit queries replay resolved targets in relation order for the supplied battle version", t => {
+    let state = battle([
+        { definition: blocker, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
+        ...[0.1, 0.2, 0.3].map(offset => ({ definition: enemy, hooks: Hooks.empty(), initial: {}, position: [2 + offset, 1] })),
+    ]);
+    const owner = units.ref(get(state, 0));
+    const targets = [3, 1, 2].map(id => units.ref(get(state, id)));
+    const empty = blocking.blockedUnits(state, owner);
+    for (const target of targets) state = blocking.acquire(state, owner, target);
+    assert.deepEqual(empty.toArray(), []);
+    assert.deepEqual(blocking.blocked(state, owner), targets);
+    const snapshot = state;
+    const expected = targets.map(target => get(snapshot, target.id));
+    const getters = targets.map(target => t.mock.method(target, "get", target.get));
+    const resolutionCounts = () => getters.map(getter => getter.mock.callCount());
+    const query = blocking.blockedUnits(snapshot, owner);
+    assert.deepEqual(resolutionCounts(), [0, 0, 0]);
+    assert.deepEqual(query.take(1).toArray(), [expected[0]]);
+    assert.deepEqual(resolutionCounts(), [1, 0, 0]);
+    assert.deepEqual(query.toArray(), expected);
+    assert.deepEqual(resolutionCounts(), [2, 1, 1]);
+
+    state = unit.update(state, targets[1], blockable.setVolumeContribution({
+        id: "same-volume", group: null, value: 0,
+    }));
+    state = blocking.release(state, blocking.relations(state, targets[0]));
+    state = blocking.acquire(state, owner, targets[0]);
+    assert.deepEqual(query.toArray(), expected);
+    assert.deepEqual(blocking.blockedUnits(state, owner).toArray(),
+        [targets[1], targets[2], targets[0]].map(target => target.get(state)));
+
+    state = unit.remove(state, owner, { reason: "SCRIPT" });
+    assert.deepEqual(blocking.blockedUnits(state, owner).toArray(), []);
+});
+
 test("HOOK-03: a relation fixes both sides' priority order before notifying either side and reads replacements live", () => {
     const calls = [];
     let state = battle([

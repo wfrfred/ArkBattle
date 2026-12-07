@@ -64,3 +64,12 @@ test('tile membership translates rotated offsets from a discrete origin and excl
   assert.equal(containsTile(origin, [], 'UP')(origin), false);
   assert.equal(containsTile([0, 0], [[0, 0]], 'UP')([-0, 0]), true);
 });
+
+test('tile-derived ranges and tile membership are empty without a direction', () => {
+  const offsets = [[0, 0], [1, 0]];
+  const origin = [3, 2];
+  assert.deepEqual(fromTiles(offsets, null), []);
+  const includes = containsTile(origin, offsets, null);
+  assert.equal(includes(origin), false);
+  assert.equal(includes([4, 2]), false);
+});

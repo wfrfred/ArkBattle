@@ -1,3 +1,4 @@
+import { create, type Query } from "../../common/query.js";
 import type { Ref } from "../../common/ref.js";
 import type { State as BattleState } from "../state.js";
 import type { Unit } from "../../unit/unit.js";
@@ -22,6 +23,20 @@ export function blocked(
     reference: Ref<Unit & Blocker>,
 ): readonly Ref<Unit & Blockable>[] {
     return reference.get(battle)?.blocker.relations.map((relation) => relation.blocked) ?? [];
+}
+
+export function blockedUnits(
+    battle: BattleState,
+    reference: Ref<Unit & Blocker>,
+): Query<Unit & Blockable> {
+    return create(function* () {
+        for (const relation of reference.get(battle)?.blocker.relations ?? []) {
+            const target = relation.blocked.get(battle);
+            if (target !== undefined) {
+                yield target;
+            }
+        }
+    });
 }
 
 export function usedCapacity(battle: BattleState, reference: Ref<Unit & Blocker>): number {

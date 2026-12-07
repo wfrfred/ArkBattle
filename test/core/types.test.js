@@ -29,13 +29,15 @@ import * as vitality from ${module("unit/capability/vitality/index")};
 import * as elemental from ${module("unit/capability/elemental/index")};
 import * as classification from ${module("unit/capability/classification/index")};
 import * as targeting from ${module("battle/targeting/index")};
+import { blockedUnits } from ${module("battle/blocking/index")};
+import type { Blocker, Blockable } from ${module("unit/capability/blocking/index")};
 import * as resource from ${module("battle/resource/index")};
 import type { Facing } from ${module("unit/capability/facing/index")};
 import type { Layer } from ${module("unit/capability/layer/index")};
 import type { Occupancy } from ${module("unit/capability/occupancy/index")};
 import type { Plan } from ${module("unit/capability/route/index")};
 import type { Spawn } from ${module("battle/schedule/index")};
-import { hasTargetable, type Targetable } from ${module("unit/capability/targetable/capability")};
+import type { Targetable } from ${module("unit/capability/targetable/capability")};
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import * as attack from ${module("../content/common/actions/attack")};
 import * as timed from ${module("../content/common/actions/timed")};
@@ -230,10 +232,31 @@ compareHealing(fallbackUnit, fallbackUnit);
 // @ts-expect-error comparison requires at least one comparator.
 chain();
 declare const targetingSource: Unit & classification.Classification;
-const candidates = allUnits(battle).filter(actions.hasAction).filter(hasTargetable);
-for (const patient of candidates.filter(targeting.healing(targetingSource)(battle))) {
-    patient satisfies Unit & actions.ActionCapability & classification.Classification & vitality.Vitality;
+const candidates = allUnits(battle).filter(actions.hasAction);
+for (const target of candidates.filter(targeting.damage(targetingSource)(battle))
+    .filter(targeting.inLayers(['GROUND'])).filter(targeting.inCategories(['DEFAULT']))) {
+    target satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & vitality.Vitality & Layer;
 }
+for (const patient of candidates.filter(targeting.healing(targetingSource)(battle))) {
+    patient satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & vitality.Vitality;
+}
+for (const target of candidates.filter(targeting.elementDamage(targetingSource)(battle))) {
+    target satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & elemental.Elemental;
+}
+for (const patient of candidates.filter(targeting.elementHealing(targetingSource)(battle))) {
+    patient satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & elemental.Elemental;
+}
+const selectedDamageTarget = allUnits(battle).find(targeting.damage(targetingSource)(battle));
+selectedDamageTarget satisfies (Unit & classification.Classification & Targetable & vitality.Vitality) | undefined;
+for (const target of candidates.filter(targeting.inLayers(['AIR'])).filter(targeting.inCategories(['DEFAULT']))) {
+    target satisfies Unit & actions.ActionCapability & Layer & Targetable;
+}
+declare const blocker: Ref<Unit & Blocker>;
+for (const target of blockedUnits(battle, blocker)) {
+    target satisfies Unit & Blockable;
+}
+// @ts-expect-error blocked source requires Blocker.
+blockedUnits(battle, ref(bare));
 for (const owner of candidates.filter(skills.hasSkill).filter(skills.hasSp)) {
     owner satisfies Unit & actions.ActionCapability;
     skills.resolveRecoverySpeed(battle, owner);

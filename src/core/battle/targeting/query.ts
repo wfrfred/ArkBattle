@@ -5,9 +5,11 @@ import {
     type Classification,
 } from "../../unit/capability/classification/index.js";
 import { hasHitbox } from "../../unit/capability/hitbox/capability.js";
+import { hasLayer, type Layer, type Type as LayerType } from "../../unit/capability/layer/index.js";
 import * as presence from "../../unit/capability/presence/capability.js";
 import {
     allowsRestrictions,
+    hasTargetable,
     type Category,
     type Restriction,
     type Targetable,
@@ -31,8 +33,16 @@ import { forHost } from "../../effect/index.js";
 
 export function inCategories(
     categories: readonly Category[],
-): (target: Unit & Targetable) => boolean {
-    return (target) => categories.includes(target.targetable.category);
+): <U extends Unit>(target: U) => target is U & Targetable {
+    return <U extends Unit>(target: U): target is U & Targetable =>
+        hasTargetable(target) && categories.includes(target.targetable.category);
+}
+
+export function inLayers(
+    layers: readonly LayerType[],
+): <U extends Unit>(target: U) => target is U & Layer {
+    return <U extends Unit>(target: U): target is U & Layer =>
+        hasLayer(target) && layers.includes(target.layer.type);
 }
 
 export function damage(
@@ -40,11 +50,12 @@ export function damage(
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit & Targetable>(target: U) => target is U & Vitality & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Vitality & Classification {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit & Targetable>(target: U): target is U & Vitality & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Vitality & Classification =>
+            hasTargetable(target) &&
             living(target) &&
             presence.isPresent(target) &&
             hasClassification(target) &&
@@ -58,11 +69,12 @@ export function healing(
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit & Targetable>(target: U) => target is U & Vitality & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Vitality & Classification {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit & Targetable>(target: U): target is U & Vitality & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Vitality & Classification =>
+            hasTargetable(target) &&
             living(target) &&
             presence.isPresent(target) &&
             hasClassification(target) &&
@@ -80,11 +92,12 @@ export function elementDamage(
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit & Targetable>(target: U) => target is U & Elemental & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Elemental & Classification {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit & Targetable>(target: U): target is U & Elemental & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Elemental & Classification =>
+            hasTargetable(target) &&
             presence.isPresent(target) &&
             hasElemental(target) &&
             available(target) &&
@@ -101,11 +114,12 @@ export function elementHealing(
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit & Targetable>(target: U) => target is U & Elemental & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Elemental & Classification {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit & Targetable>(target: U): target is U & Elemental & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Elemental & Classification =>
+            hasTargetable(target) &&
             presence.isPresent(target) &&
             hasElemental(target) &&
             available(target) &&

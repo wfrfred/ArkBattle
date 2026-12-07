@@ -4,6 +4,7 @@ export {
     elementDamage,
     elementHealing,
     inCategories,
+    inLayers,
     inRange,
     inTiles,
 } from "./query.js";

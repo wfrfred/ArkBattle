@@ -1,4 +1,4 @@
-export { blockerOf, blocked, usedCapacity, relations } from "./query.js";
+export { blockerOf, blocked, blockedUnits, usedCapacity, relations } from "./query.js";
 
 export { acquire, release, maintain, maintainAll, search, advance } from "./operations.js";
 

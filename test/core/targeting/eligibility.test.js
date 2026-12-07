@@ -15,7 +15,7 @@ import * as elemental from "../../../dist/core/unit/capability/elemental/index.j
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { hasLayer, setType } from "../../../dist/core/unit/capability/layer/index.js";
+import { setType } from "../../../dist/core/unit/capability/layer/index.js";
 import { disappear } from "../../../dist/core/unit/capability/presence/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { healFree } from "../../../dist/core/effects/protection.js";
@@ -29,7 +29,7 @@ const living = {
     classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] }, layer: { type: "GROUND" },
 };
 const ids = candidates => Array.from(candidates, target => target.ref.id);
-const candidates = state => units.all(state).filter(targetable.hasTargetable);
+const candidates = units.all;
 function wound(state, target, power) {
     const request = {
         source: null, target,
@@ -60,7 +60,7 @@ test("standard HP eligibility is independent of the chosen range origin and uses
     assert.deepEqual(ids(eligible(state)), [1, 2, 3]);
     assert.deepEqual(ids(eligible(state).filter(within)), [1, 2]);
     assert.deepEqual(ids(eligible(state).filter(within)
-        .filter(target => hasLayer(target) && target.layer.type === "GROUND")), [1]);
+        .filter(targeting.inLayers(["GROUND"]))), [1]);
     state = update(state, units.ref(get(state, 1)), targetable.setCategory("OBSTACLE"));
     const inRange = eligible(state).filter(within);
     assert.deepEqual(ids(inRange.filter(targeting.inCategories(["DEFAULT"]))), [2]);
@@ -85,6 +85,58 @@ test("a stored damage filter evaluates restrictions with the supplied battle sta
 
     assert.deepEqual(ids(candidates(launched).filter(eligible(launched))), []);
     assert.deepEqual(ids(candidates(impact).filter(eligible(impact))), [1]);
+});
+
+test("standard eligibility guards accept heterogeneous units and preserve definition-based restriction exemptions", () => {
+    const full = { ...living, elemental: defineElemental(enemyBursts) };
+    const { targetable: omittedTargetable, ...withoutTargetable } = full;
+    const { vitality: omittedVitality, ...withoutVitality } = full;
+    const { elemental: omittedElemental, ...withoutElemental } = full;
+    const { classification: omittedClassification, ...withoutClassification } = full;
+    const { layer: omittedLayer, ...withoutLayer } = full;
+    const source = side => ({
+        id: "source", hooks: Hooks.empty(),
+        classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+    });
+    let state = battle([
+        source("ALLY"), source("ENEMY"), full, withoutTargetable, withoutVitality,
+        withoutElemental, withoutClassification, withoutLayer,
+    ].map((definition, x) => ({ definition, hooks: Hooks.empty(), initial: {}, position: [x, 1] })));
+    for (const id of [2, 3, 5, 6, 7]) state = wound(state, units.ref(get(state, id)), 50);
+    for (const id of [2, 3, 4, 6, 7]) state = injure(state, units.ref(get(state, id)), 200).state;
+
+    const winner = { allows: () => false };
+    const weaker = { allows: () => false };
+    const restricted = units.ref(get(state, 2));
+    state = update(state, restricted, targetable.setRestriction({
+        id: "weaker", group: { id: "targeting", priority: 0 }, value: weaker,
+    }));
+    state = update(state, restricted, targetable.setRestriction({
+        id: "winner", group: { id: "targeting", priority: 1 }, value: winner,
+    }));
+
+    for (const [qualify, sourceId, expected] of [
+        [targeting.damage, 0, [5, 7]],
+        [targeting.healing, 1, [5, 7]],
+        [targeting.elementDamage, 0, [4, 7]],
+        [targeting.elementHealing, 1, [4, 7]],
+    ]) {
+        const origin = get(state, sourceId);
+        assert.deepEqual(ids(candidates(state).filter(qualify(origin)(state))), expected);
+        assert.deepEqual(ids(candidates(state).filter(qualify(origin, restriction => restriction === weaker)(state))), expected);
+        const seen = [];
+        const exempted = qualify(origin, restriction => {
+            seen.push(restriction);
+            return restriction === winner;
+        })(state);
+        assert.deepEqual(ids(candidates(state).filter(exempted)), [2, ...expected]);
+        assert.deepEqual(seen, [winner]);
+    }
+
+    assert.deepEqual(ids(candidates(state).filter(targeting.inCategories(["DEFAULT"]))), [2, 4, 5, 6, 7]);
+    assert.deepEqual(ids(candidates(state).filter(targeting.inCategories([]))), []);
+    assert.deepEqual(ids(candidates(state).filter(targeting.inLayers(["GROUND", "AIR"]))), [2, 3, 4, 5, 6]);
+    assert.deepEqual(ids(candidates(state).filter(targeting.inLayers([]))), []);
 });
 
 test("mixed healing keeps HP or EP demand while only an ACTIVE healFree marker restricts HP selection", () => {

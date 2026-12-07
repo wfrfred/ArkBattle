@@ -97,7 +97,7 @@ RELEASED 是解除后的历史通知，不要求旧关系仍存在，允许仍�
 
 ## 查询、Hook 与 Runtime 接入
 
-关系查询直接返回两端保存的原对象。局部查询不扫描全场；全场查询按 Unit 和关系建立顺序汇集。端点查询返回 Typed Ref，引用不充当关系轮次身份。
+关系查询直接返回两端保存的原对象。局部查询不扫描全场；全场查询按 Unit 和关系建立顺序汇集。端点身份查询返回 Typed Ref，引用不充当关系轮次身份。blockedUnits 按给定版本中的 Blocker Ref 查询，惰性解析其当前被阻挡单位并保持关系建立顺序，不附加攻击资格。
 
 Movement 先推进所有已有 Blockable 阻挡偏移，再推进 Route 和所有有效 Locomotion。Blockable 在装配时登记一次 Locomotion Restriction（若有 Locomotion），实时读取阻挡关系以禁止自主移动，不复制关系状态。阻挡不停止路线等待、即时指令或强制空间操作。真实离场、依赖保护与最终注销统一遵守 [Lifetime](lifetime.md)。
 
