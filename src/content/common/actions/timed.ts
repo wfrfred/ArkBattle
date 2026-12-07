@@ -10,7 +10,7 @@ import type {
 import * as timeline from "./timeline.js";
 import type { FixedTiming, Timing, Sample } from "./timeline.js";
 
-export type ActionHeader = Pick<Definition, "id" | "normalAttack" | "tags" | "applyWay" | "period">;
+export type ActionHeader = Pick<Definition, "id" | "normalAttack" | "applyWay" | "period">;
 
 export interface ActionSlot<P extends object> extends ActionHeader {
     readonly initialize: (battle: BattleState) => Result<P>;
@@ -79,7 +79,6 @@ export function create<P extends object, R extends object, H extends object, K e
     return {
         id: definition.id,
         normalAttack: definition.normalAttack,
-        tags: definition.tags,
         applyWay: definition.applyWay,
         period: definition.period,
         initialize: definition.initialize,

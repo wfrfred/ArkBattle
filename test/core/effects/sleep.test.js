@@ -25,7 +25,7 @@ import { invincible, isInvincible } from "../../../dist/core/effects/protection.
 
 function fixture(ignoreRestrictions = [], asBlocker = false, normalAttack = false, actionOverrides = [{}]) {
     const action = {
-        id: "held", normalAttack, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "held", normalAttack, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,

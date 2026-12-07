@@ -87,7 +87,6 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
     const group = attack<Host>({
         id: "branch/s2-group",
         normalAttack: true,
-        tags: [],
         applyWay: "MELEE",
         period: { type: "ATTACK_SPEED" },
         timing: attackTiming(46, 24),
@@ -140,7 +139,6 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
     const opening = createRelease<OpeningState, OpeningRound, Host>({
         id: "branch/s2-opening",
         normalAttack: true,
-        tags: [],
         applyWay: "MELEE",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({ state: battle, value: { consumed: null } }),

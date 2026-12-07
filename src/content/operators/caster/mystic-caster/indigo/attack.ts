@@ -62,7 +62,6 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
     const attack = createAttack<Indigo>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: (battle, host) => mode(host.get(battle)!).timing(false),

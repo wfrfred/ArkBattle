@@ -53,7 +53,6 @@ function createAttackS2({
     return createPrepared<object, SkillAttackState, AttackHost & SkillCapability>({
         id: "mudrock/s2",
         normalAttack: true,
-        tags: [],
         initialize: (battle) => ({ state: battle, value: {} }),
         period: { type: "FIXED", ticks: 0 },
         prepare(battle, host) {

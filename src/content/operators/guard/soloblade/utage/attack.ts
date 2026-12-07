@@ -34,7 +34,6 @@ export function createNormal(
     return createAttack<Utage>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

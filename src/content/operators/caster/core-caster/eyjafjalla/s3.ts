@@ -42,7 +42,6 @@ function createAction(parameters: Parameters, skill: Volcano) {
         {
             id: "eyjafjalla/volcano",
             normalAttack: true,
-            tags: [],
             applyWay: "RANGED",
             period: { type: "ATTACK_SPEED" },
             initialize: (state) => ({ state, value: {} }),

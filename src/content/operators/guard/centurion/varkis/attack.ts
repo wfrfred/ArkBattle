@@ -31,7 +31,6 @@ export const normalTiming: ScaledAttackTiming = {
 export const slot = {
     id: "normal-attack",
     normalAttack: true,
-    tags: [],
     period: { type: "ATTACK_SPEED" as const },
     applyWay: "MELEE" as const,
     initialize: (battle: BattleState) => ({ state: battle, value: {} }),

@@ -38,7 +38,7 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
         };
     }
     const { action, skill } = create({
-        id: "attack", normalAttack: true, tags: [], period: { type: "ATTACK_SPEED" }, applyWay: "MELEE",
+        id: "attack", normalAttack: true, period: { type: "ATTACK_SPEED" }, applyWay: "MELEE",
         initialize: state => ({ state, value: {} }),
         skill: { id: "strong", cost: 2, sp: {
             initial, capacity: 4, recovery: { type: "ACTION", amount: 1 },

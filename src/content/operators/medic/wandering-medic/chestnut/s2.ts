@@ -36,7 +36,6 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
     return createPrepared<Sequence, object, Chestnut>({
         id: "normal-heal",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         initialize: (state) => ({ state, value: { last: null, activation: null } }),

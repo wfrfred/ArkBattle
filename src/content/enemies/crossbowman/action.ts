@@ -29,7 +29,6 @@ export function createMelee(): Attack {
     return createAttack<Host>({
         id: "melee",
         normalAttack: true,
-        tags: [],
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
@@ -67,7 +66,6 @@ export function createRanged(rangeRadius: number): Attack {
     return createAttack<Host>({
         id: "ranged",
         normalAttack: true,
-        tags: [],
         applyWay: arrowApplyWay,
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },

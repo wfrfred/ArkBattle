@@ -66,7 +66,7 @@ const combat = {
     vitality: vitalityDefinition(1000),
     offense: { attack: attribute(100) },
     action: { ...actionCapability({
-        id: "primary", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "ATTACK_SPEED" },
+        id: "primary", normalAttack: false, applyWay: "NONE", period: { type: "ATTACK_SPEED" },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: null }),
         onTick: (state, source, self) => finish(state, executionRef(self)),

@@ -16,7 +16,7 @@ import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 
 const action = {
-    id: "test-action", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+    id: "test-action", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
     initialize: state => ({ state, value: {} }),
     prepare: state => ({ state, value: {} }),
     onTick: state => state,

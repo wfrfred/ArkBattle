@@ -42,7 +42,6 @@ function createAttackS3(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "mudrock/s3",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         timing: {
             type: "SCALED",

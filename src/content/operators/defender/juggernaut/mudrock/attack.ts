@@ -34,7 +34,6 @@ export function createNormal(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         timing,
         onStart: faceTarget,

@@ -21,6 +21,7 @@ import * as actions from ${module("unit/capability/action/index")};
 import * as skills from ${module("unit/capability/skill/index")};
 import * as ranges from ${module("unit/capability/range/index")};
 import * as effects from ${module("effect/index")};
+import { silenceableAction, isSilenceableAction, type SilenceableAction, type SilenceResponse } from ${module("effects/abnormal/index")};
 import { isBarrier } from ${module("effects/protection")};
 import * as vitality from ${module("unit/capability/vitality/index")};
 import * as elemental from ${module("unit/capability/elemental/index")};
@@ -81,7 +82,7 @@ const bare = initialize(battle, {
 type Armed = Unit & Offense & Occupancy & Layer & Facing &
     actions.ActionCapability<Armed> & skills.SkillCapability<Armed>;
 const strike: actions.Definition<{ uses: number }, { hits: number }, Armed> = {
-    id: 'strike', normalAttack: false, tags: [], applyWay: 'NONE', period: { type: 'FIXED', ticks: 10 },
+    id: 'strike', normalAttack: false, applyWay: 'NONE', period: { type: 'FIXED', ticks: 10 },
     initialize: state => ({ state, value: { uses: 0 } }),
     prepare: (state, _source, self) => ({ state, value: { hits: self.state.uses + 1 } }),
     onTick(state, source, self, action) {
@@ -92,6 +93,18 @@ const strike: actions.Definition<{ uses: number }, { hits: number }, Armed> = {
         });
     },
 };
+const wrappedStrike = silenceableAction({ ...strike, id: 'wrapped-strike', custom: 'armed' as const }, 'BLOCK_START_AND_INTERRUPT');
+wrappedStrike satisfies typeof strike & SilenceableAction;
+wrappedStrike.custom satisfies 'armed';
+wrappedStrike.silenceResponse satisfies SilenceResponse;
+// @ts-expect-error unknown silence responses are not valid.
+silenceableAction(strike, 'UNKNOWN');
+// @ts-expect-error the wrapper must preserve additional required host capabilities.
+const wrongWrappedHost: actions.CapabilityDefinition<object>['definitions'] = [wrappedStrike];
+declare const erasedDefinition: actions.Definition;
+if (isSilenceableAction(erasedDefinition)) {
+    erasedDefinition.silenceResponse satisfies SilenceResponse;
+}
 const skill: skills.Definition<{ completed: number }, { remaining: number }, Armed> = {
     id: 'skill', sp: null, initialize: state => ({ state, value: { completed: 0 } }),
     activation: {
@@ -116,7 +129,7 @@ const skill: skills.Definition<{ completed: number }, { remaining: number }, Arm
 const armedDefinition = {
     id: 'armed', hooks: Hooks.empty(), offense: { attack: attribute(100) }, layer: { type: 'GROUND' },
     occupancy: { slot: 'OCCUPANT' }, facing: { restrictions: [] },
-    action: { speed: attribute(100), interval: attribute(10), engagementAttack: null, definitions: [strike] },
+    action: { speed: attribute(100), interval: attribute(10), engagementAttack: null, definitions: [strike, wrappedStrike] },
     skill: { definition: skill },
 } satisfies Armed['definition'];
 // @ts-expect-error this host definition cannot supply the Action's additional capabilities.
@@ -259,6 +272,13 @@ const wrongProfession: classification.Definition = { type: 'OPERATOR', side: 'AL
 // Typed identities distinguish persistent, execution and erased views.
 const owner = ref(armed);
 const actionRef = actions.ref(armed.action.actions.get(strike)!);
+const recoveredWrapped = armed.action.actions.get(wrappedStrike)!;
+recoveredWrapped.state.uses satisfies number;
+recoveredWrapped.execution?.state.hits satisfies number | undefined;
+// @ts-expect-error wrapped persistent state does not expose execution state.
+recoveredWrapped.state.hits;
+// @ts-expect-error wrapped execution state does not expose persistent state.
+recoveredWrapped.execution?.state.uses;
 const started = actions.start(battle, actionRef);
 if (started.value !== null) {
     const execution = started.value;
@@ -302,7 +322,7 @@ declare const vitalTarget: Ref<Unit & vitality.Vitality>;
 declare const elementalTarget: Ref<Unit & vitality.Vitality & elemental.Elemental>;
 declare const elementalOnly: Ref<Unit & elemental.Elemental>;
 const attackInput = {
-    id: 'timed', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    id: 'timed', normalAttack: false, period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     initialize: (state: State) => ({ state, value: { uses: 0 } }),
     prepare(state, _source, self) {
         const hits = self.execution?.state.round.data.hits ?? 0;
@@ -331,11 +351,9 @@ attack.createPrepared({ ...attackBase, applyWay: attackWay });
 const { normalAttack: _normalAttack, ...unclassifiedAttack } = attackInput;
 // @ts-expect-error attack factories require an explicit normal-attack identity.
 attack.createPrepared(unclassifiedAttack);
-// @ts-expect-error action tags are symbol identities, not names.
-attack.createPrepared({ ...attackInput, tags: ['SILENCEABLE'] });
 
 const simpleAttack = {
-    id: 'simple', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    id: 'simple', normalAttack: false, period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     timing: fixedAttack,
     select: (state: State) => ({ state, value: [vitalTarget] }),
     output(state, _host, self) {
@@ -368,7 +386,7 @@ const elementalBehavior = {
 } satisfies replacement.ReplacementBehavior<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>;
 declare const replacementSp: skills.SpDefinition;
 const elementalReplacement = replacement.create<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>({
-    id: 'elemental-replacement', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'NONE',
+    id: 'elemental-replacement', normalAttack: false, period: { type: 'FIXED', ticks: 1 }, applyWay: 'NONE',
     initialize: state => ({ state, value: {} }),
     normal: elementalBehavior,
     enhanced: { ...elementalBehavior, hasTarget: () => true },
@@ -385,7 +403,7 @@ const inferredAttack = attack.create({
 });
 inferredAttack satisfies attack.Attack<object, object, object, Unit & vitality.Vitality & elemental.Elemental>;
 const inferredPrepared = attack.createPrepared({
-    id: 'inferred', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
+    id: 'inferred', normalAttack: false, period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
     initialize: state => ({ state, value: { uses: 0 } }),
     prepare: state => ({ state, value: { timing: fixedAttack, targets: [elementalTarget], data: { hits: 0 } } }),
     output(state, _host, self, action) {
@@ -396,7 +414,7 @@ const inferredPrepared = attack.createPrepared({
 inferredPrepared satisfies attack.Attack<{ uses: number }, { hits: number }, object, Unit & vitality.Vitality & elemental.Elemental>;
 
 attack.createRelease<object, { hits: number }, object>({
-    id: 'release', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
+    id: 'release', normalAttack: false, period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
     initialize: state => ({ state, value: {} }),
     prepare: state => ({ state, value: { timing: fixedAttack, data: { hits: 0 } } }),
     output(state, _host, self) {
@@ -408,7 +426,7 @@ attack.createRelease<object, { hits: number }, object>({
 });
 
 const timedBase = {
-    id: 'neutral-timed', normalAttack: false, tags: [], period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'NONE' as const,
+    id: 'neutral-timed', normalAttack: false, period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'NONE' as const,
     initialize: (state: State) => ({ state, value: {} }),
     onTrigger(state, _host, self, _action, trigger) {
         self.state.round satisfies { value: number };

@@ -230,7 +230,7 @@ test("sleep combo immunity withdraws the complete sleep mechanism, not unrelated
 });
 
 const action = {
-    id: "attack", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+    id: "attack", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
     initialize: state => ({ state, value: {} }),
     prepare: state => ({ state, value: {} }),
     onTick: state => state,

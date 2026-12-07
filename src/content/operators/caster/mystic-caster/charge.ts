@@ -16,7 +16,6 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
     return createRelease<Charge, object, H>({
         id,
         normalAttack: true,
-        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({ state: battle, value: { energy: 0 } }),

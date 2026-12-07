@@ -47,7 +47,6 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
     return attack<Operator>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
@@ -99,7 +98,6 @@ export function restore(
     return attack<Operator>({
         id: "normal-heal",
         normalAttack: true,
-        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,

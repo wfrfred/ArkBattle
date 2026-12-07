@@ -136,7 +136,6 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
     return {
         id: input.id,
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "ALL",
         initialize: (battle) => ({ state: battle, value: {} }),

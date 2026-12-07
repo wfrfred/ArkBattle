@@ -35,7 +35,6 @@ export function definition(
     return {
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         initialize: (battle) => ({ state: battle, value: {} }),

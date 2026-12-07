@@ -6,7 +6,7 @@ import { create } from "../../../../../dist/content/operators/supporter/decel-bi
 import { resolve } from "../../../../../dist/content/operators/supporter/decel-binder/podenco/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost, install, ref as effectRef, setEnabled } from "../../../../../dist/core/effect/index.js";
-import { silence, sluggish, INTERRUPT_ON_SILENCE } from "../../../../../dist/core/effects/abnormal/index.js";
+import { silence, sluggish, silenceableAction } from "../../../../../dist/core/effects/abnormal/index.js";
 import { camouflage, invisible } from "../../../../../dist/core/effects/visibility.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
@@ -283,14 +283,14 @@ test("Silence may end an enemy action that removes the source; the same spore hi
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         action: {
             speed: attribute(100), interval: attribute(30),
-            engagementAttack: null, definitions: [{
-                id: "silenceable-cast", normalAttack: false, tags: [INTERRUPT_ON_SILENCE], applyWay: "NONE",
+            engagementAttack: null, definitions: [silenceableAction({
+                id: "silenceable-cast", normalAttack: false, applyWay: "NONE",
                 period: { type: "FIXED", ticks: 0 },
                 initialize: state => ({ state, value: {} }),
                 prepare: state => ({ state, value: {} }),
                 onTick: state => state,
                 onEnd: state => remove(state, host.ref, { reason: "RETREAT" }),
-            }],
+            }, "INTERRUPT")],
         },
     }, [3,1]);
     let state = activate(target.state, host.ref);

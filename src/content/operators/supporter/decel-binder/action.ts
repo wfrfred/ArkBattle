@@ -68,7 +68,6 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
     return attack<Operator>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,

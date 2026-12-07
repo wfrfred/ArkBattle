@@ -328,7 +328,6 @@ function createReleaseProgram<
     return timed.create<P, R, H, AttackTriggerType>({
         id: definition.id,
         normalAttack: definition.normalAttack,
-        tags: definition.tags,
         applyWay: definition.applyWay,
         period: definition.period,
         initialize: definition.initialize,

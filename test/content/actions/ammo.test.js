@@ -36,7 +36,7 @@ test("after-output consumption cannot spend a replacement activation's ammunitio
         },
     };
     const attack = createSkillAttack({
-        id: "last-shot", normalAttack: true, tags: [], ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
+        id: "last-shot", normalAttack: true, ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare,
         output: state => state,
@@ -77,7 +77,7 @@ test("release consumption precedes notification and output, and exhaustion settl
         const observed = [];
         let execution;
         const attack = createSkillAttack({
-            id: "last-shot", normalAttack: true, tags: [], ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
+            id: "last-shot", normalAttack: true, ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
             period: { type: "FIXED", ticks: 1 },
             prepare,
             output(state, source) {
@@ -130,7 +130,7 @@ test("after-output consumption captures the activation after preparation and che
     const observed = [];
     let replacement;
     const attack = createSkillAttack({
-        id: "prepared-shot", normalAttack: true, tags: [], ammoPerAction: 1,
+        id: "prepared-shot", normalAttack: true, ammoPerAction: 1,
         consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare(state, source) {
@@ -184,7 +184,7 @@ test("ammunition attacks require exactly one release, even for untyped JavaScrip
         triggers: [...immediate.triggers, { type: "RELEASE", offsetTicks: 0 }],
     };
     const attack = createSkillAttack({
-        id: "invalid-shot", normalAttack: true, tags: [], ammoPerAction: 1,
+        id: "invalid-shot", normalAttack: true, ammoPerAction: 1,
         consumeAt: "RELEASE", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare: (state, source) => ({ state, value: { timing, targets: [source] } }),

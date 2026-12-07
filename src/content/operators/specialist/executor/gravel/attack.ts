@@ -70,7 +70,6 @@ export function createNormal() {
     return createAttack<Gravel>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: attackTiming,

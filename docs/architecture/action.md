@@ -22,7 +22,7 @@ Definition 提供行动身份、攻击方式、基础时序、持久初始化、
 
 ## 3. Definition、Action 与 Execution
 
-Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `normalAttack: boolean`，声明是否属于普通攻击体系（含储能、普通治疗及替代普攻），不由攻击方式、周期或攻击释放协议推断。独立施法也可以使用攻击模板，仍按实际身份声明。具体可沉默行动按 SILENCEABLE、INTERRUPT_ON_SILENCE 声明响应政策。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
+Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `normalAttack: boolean`，声明是否属于普通攻击体系（含储能、普通治疗及替代普攻），不由攻击方式、周期或攻击释放协议推断。独立施法也可以使用攻击模板，仍按实际身份声明。具体异常的稀疏政策由所属机制模块通过类型化组合器声明在最终生成的 Definition 上，如 `silenceableAction`；通用行动定义与模板不解释或转发这些政策。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
 
 Action Capability 必填 `engagementAttack: Id | null`，指明宿主基于阻挡关系的接战攻击；非空 ID 必须已登记，不要求该行动属于普通攻击体系。没有接战攻击时声明 null。接战身份独立于近战／远程、阵营及本轮选敌；同一行动可兼作未接战时的攻击并共享持久状态和冷却。具体行动选择仍由 Content 决定。依据见[Case 08 §9](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 

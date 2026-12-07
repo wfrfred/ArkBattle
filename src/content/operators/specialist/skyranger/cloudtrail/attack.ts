@@ -47,7 +47,6 @@ export function ranged(
     return attack<Cloudtrail>({
         id,
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: {

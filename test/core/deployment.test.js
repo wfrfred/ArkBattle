@@ -187,7 +187,7 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
             interval: defineAttribute(10),
             engagementAttack: null, definitions: [{
                 id: "observe-construction",
-                normalAttack: false, tags: [],
+                normalAttack: false,
                 applyWay: "NONE",
                 period: { type: "FIXED", ticks: 1 },
                 initialize(current) {

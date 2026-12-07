@@ -16,7 +16,6 @@ export function createNormal(parameters: Parameters) {
     return attack<Chestnut>({
         id: "normal-heal",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing: {

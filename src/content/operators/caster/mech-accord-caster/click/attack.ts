@@ -63,7 +63,6 @@ export function createAttack<P extends DroneStacks>(
     return createPrepared<P, object, Click>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({

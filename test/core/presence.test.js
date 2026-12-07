@@ -21,7 +21,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     const ended = [];
     let entries = 0;
     const program = {
-        id: "attack", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "attack", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: {} }),
         prepare: (state) => ({ state, value: {} }),
         onTick: state => state,

@@ -16,7 +16,6 @@ export function createS1(
     const action = createAttack<Chestnut>({
         id: "restore",
         normalAttack: false,
-        tags: [],
         period: { type: "FIXED", ticks: 0 },
         applyWay: "NONE",
         timing: {

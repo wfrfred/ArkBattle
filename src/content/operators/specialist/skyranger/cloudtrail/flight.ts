@@ -53,7 +53,6 @@ export function createFlight(
         return {
             id: start.toLowerCase(),
             normalAttack: false,
-            tags: [],
             period: { type: "FIXED", ticks: transitionTicks },
             applyWay: "NONE",
             initialize: (state) => ({ state, value: {} }),

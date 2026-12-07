@@ -30,7 +30,7 @@ export function actionDefinition(power = 7, configuration = {}) {
     return createAttack(
         {
             id: "primary",
-            normalAttack: true, tags: [],
+            normalAttack: true,
             period: { type: "FIXED", ticks: 10 },
             timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
             applyWay: "MELEE",

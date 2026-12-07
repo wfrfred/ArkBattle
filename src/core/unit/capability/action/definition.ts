@@ -34,7 +34,6 @@ export interface Definition<
 > {
     readonly id: Id;
     readonly normalAttack: boolean;
-    readonly tags: readonly symbol[];
     readonly applyWay: ApplyWay;
     readonly period: Period;
     readonly initialize: (battle: BattleState) => Result<P>;

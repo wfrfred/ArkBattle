@@ -29,7 +29,7 @@ test("capabilities initialize declared programs in order and carry their battle 
     };
     const first = {
         id: "first",
-        normalAttack: false, tags: [],
+        normalAttack: false,
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         initialize,
@@ -58,7 +58,7 @@ test("capabilities initialize declared programs in order and carry their battle 
 
 test("engagement binding is optional by explicit null and must identify a declared action otherwise", () => {
     const program = {
-        id: "engagement", normalAttack: false, tags: [], applyWay: "RANGED",
+        id: "engagement", normalAttack: false, applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
@@ -79,7 +79,7 @@ test("engagement binding is optional by explicit null and must identify a declar
 test("prepare can reject without allocating a round; ending preserves the latest persistent state", () => {
     const program = {
         id: "two-tick-action",
-        normalAttack: false, tags: [],
+        normalAttack: false,
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: { attempts: 0, ended: [] } }),
@@ -155,21 +155,20 @@ test("prepare can reject without allocating a round; ending preserves the latest
 });
 
 test("filtered cancellation uses the original execution order and current definitions and host facts", () => {
-    const marker = Symbol("selective cancellation");
-    const createProgram = (id, tags) => ({
-        id, normalAttack: false, tags, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+    const createProgram = (id, normalAttack) => ({
+        id, normalAttack, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: { eligible: false } }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,
     });
-    const later = createProgram("later", [marker]);
-    const other = createProgram("other", []);
-    const replaced = createProgram("replaced", [marker]);
-    const fresh = createProgram("fresh", [marker]);
+    const later = createProgram("later", true);
+    const other = createProgram("other", false);
+    const replaced = createProgram("replaced", true);
+    const fresh = createProgram("fresh", true);
     let restarted;
     let added;
     const first = {
-        ...createProgram("first", [marker]),
+        ...createProgram("first", true),
         onEnd(state, source) {
             state = actions.cancelForUnit(state, source, "REPLACED", (_state, context) => {
                 assert.notEqual(context.definition, first, "an ending round is not a candidate");
@@ -204,7 +203,7 @@ test("filtered cancellation uses the original execution order and current defini
     state = actions.cancelForUnit(state, host, "FILTERED", (current, context) => {
         assert.equal(context.self, host.get(current));
         inspected.push(context.definition);
-        return context.definition.tags.includes(marker) &&
+        return context.definition.normalAttack &&
             (context.definition === first || context.self.action.actions.get(context.definition).state.eligible);
     });
     assert.deepEqual(inspected, [first, other, later]);
@@ -217,9 +216,8 @@ test("filtered cancellation uses the original execution order and current defini
 });
 
 test("action restriction observes the declared Definition before startup and after preparation", () => {
-    const marker = Symbol("restricted");
     const program = {
-        id: "classified", normalAttack: false, tags: [marker], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "classified", normalAttack: true, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: { prepared: false } }),
         prepare(state, _source, self) {
             return { state: actions.setState(state, actions.ref(self), { prepared: true }), value: {} };
@@ -234,12 +232,12 @@ test("action restriction observes the declared Definition before startup and aft
     const reference = actions.ref(host.get(state).action.actions.get(program));
     const observations = [];
     state = update(state, host, actions.setRestriction({
-        id: "metadata-gate", group: null,
+        id: "normal-attack-gate", group: null,
         value: {
             allows(current, context) {
                 assert.equal(context.self, host.get(current));
                 assert.equal(context.definition, program);
-                assert.ok(context.definition.tags.includes(marker));
+                assert.ok(context.definition.normalAttack);
                 const prepared = context.self.action.actions.get(context.definition).state.prepared;
                 observations.push(prepared);
                 return !prepared;
@@ -258,7 +256,7 @@ test("canStart shares eligibility without preparing, allocating or changing Stat
     let prepared = 0;
     let checked = 0;
     const program = {
-        id: "query", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 5 },
+        id: "query", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 5 },
         initialize: state => ({ state, value: { attempts: 0 } }),
         prepare(state, _source, self) {
             prepared++;
@@ -352,7 +350,7 @@ test("canStart shares eligibility without preparing, allocating or changing Stat
 
 test("attribute changes preserve independent attack cooldown progress and leave fixed cooldowns untouched", () => {
     const first = {
-        id: "first", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "ATTACK_SPEED" },
+        id: "first", normalAttack: false, applyWay: "NONE", period: { type: "ATTACK_SPEED" },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: (state, source, self) => actions.finish(state, actions.ref(self)),
@@ -399,7 +397,7 @@ test("attribute changes preserve independent attack cooldown progress and leave 
 test("interrupted attack, successful release, and damage output are separate business stages", () => {
     const program = attack({
         id: "attack",
-        normalAttack: true, tags: [],
+        normalAttack: true,
         period: { type: "FIXED", ticks: 10 },
         timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
         applyWay: "MELEE",
@@ -483,7 +481,7 @@ test("Combat advances an instantaneous action once per Tick and skips selection 
     let selections = 0;
     const program = {
         id: "instant",
-        normalAttack: false, tags: [],
+        normalAttack: false,
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: { completed: 0 } }),
@@ -528,7 +526,7 @@ test("Combat advances an instantaneous action once per Tick and skips selection 
 test("action cooldown rejects before restrictions both before and after preparation", () => {
     const observed = [];
     const program = {
-        id: "cooldown-gate", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 5 },
+        id: "cooldown-gate", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 5 },
         initialize: state => ({ state, value: { attempts: 0 } }),
         prepare(state, _source, self) {
             observed.push("prepare");

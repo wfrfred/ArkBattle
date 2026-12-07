@@ -24,7 +24,6 @@ export function createNormal() {
     return createAttack<WildMane>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

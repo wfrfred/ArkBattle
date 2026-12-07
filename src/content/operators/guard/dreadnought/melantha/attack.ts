@@ -44,7 +44,6 @@ function createAttack(): Attack<State, object, Host> {
     return createPrepared<State, object, Host>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         initialize: (battle) => ({ state: battle, value: { inSession: false } }),
         onStart(battle, host, self, action) {
             battle = setState(battle, action, { inSession: true });

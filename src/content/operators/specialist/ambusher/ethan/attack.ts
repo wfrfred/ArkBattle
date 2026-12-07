@@ -22,7 +22,6 @@ export function createNormal(attachments: readonly Attachment[]) {
     return createAttack<Ethan>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

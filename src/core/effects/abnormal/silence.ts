@@ -5,6 +5,7 @@ import type { Definition, StackDefinition } from "../../effect/definition.js";
 import { reconcile, type Effect, type StackEffect } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import * as action from "../../unit/capability/action/capability.js";
+import type { Action, Definition as ActionDefinition } from "../../unit/capability/action/index.js";
 import * as skill from "../../unit/capability/skill/capability.js";
 import type { ActivationRestriction } from "../../unit/capability/skill/restriction.js";
 import { compose, optional } from "../../unit/change.js";
@@ -12,9 +13,29 @@ import * as units from "../../unit/query.js";
 import { interruptActions } from "./restrictions.js";
 import { hasEffectiveEffect, immunity, anti } from "./rules.js";
 
-export const SILENCEABLE = Symbol("silenceable");
+export type SilenceResponse = "BLOCK_START" | "INTERRUPT" | "BLOCK_START_AND_INTERRUPT";
 
-export const INTERRUPT_ON_SILENCE = Symbol("interrupt-on-silence");
+export interface SilenceableAction {
+    readonly silenceResponse: SilenceResponse;
+}
+
+export function silenceableAction<D extends ActionDefinition<any, any, never>>(
+    definition: D,
+    response: SilenceResponse,
+): D & SilenceableAction {
+    return { ...definition, silenceResponse: response };
+}
+
+export function isSilenceableAction<D extends Action["definition"]>(
+    definition: D,
+): definition is D & SilenceableAction {
+    return (
+        "silenceResponse" in definition &&
+        (definition.silenceResponse === "BLOCK_START" ||
+            definition.silenceResponse === "INTERRUPT" ||
+            definition.silenceResponse === "BLOCK_START_AND_INTERRUPT")
+    );
+}
 
 export const silenceRestriction: ActivationRestriction = {
     allows: (battle, { self }) => !isSilenced(battle, units.ref(self)),
@@ -22,7 +43,9 @@ export const silenceRestriction: ActivationRestriction = {
 
 const silenceActionRestriction: action.Restriction = {
     allows: (battle, { self, definition }) =>
-        !definition.tags.includes(SILENCEABLE) || !isSilenced(battle, units.ref(self)),
+        !isSilenceableAction(definition) ||
+        definition.silenceResponse === "INTERRUPT" ||
+        !isSilenced(battle, units.ref(self)),
 };
 
 export function isSilenced(battle: BattleState, host: Ref<Unit>): boolean {
@@ -78,7 +101,8 @@ export const silence: Definition<object, Unit> = {
             (battle, { self: current, definition }) =>
                 current.lifecycle === "ACTIVE" &&
                 isSilenced(battle, host) &&
-                definition.tags.includes(INTERRUPT_ON_SILENCE),
+                isSilenceableAction(definition) &&
+                definition.silenceResponse !== "BLOCK_START",
         );
     },
     onDisable(state, self) {

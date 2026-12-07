@@ -45,7 +45,6 @@ export function swing<S extends object>(
     return {
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         initialize: (state) => ({ state, value: {} }),

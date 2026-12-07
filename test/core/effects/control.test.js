@@ -16,13 +16,13 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, SILENCEABLE, INTERRUPT_ON_SILENCE, coldImmunity, frozenImmunity, coldAnti, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, silenceableAction, coldImmunity, frozenImmunity, coldAnti, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import { effectInitial } from "../../helpers/effect.js";
 
 function actor(ignoreRestrictions, onEnd = state => state) {
     const action = {
-        id: "held", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "held", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,
@@ -122,8 +122,8 @@ test("disarm interrupts only normal attacks and overlapping sources withdraw ind
 
 test("tremble restricts new normal attacks only while blocked, without interrupting existing executions", () => {
     const content = actor([]);
-    const attack = { ...content.action, id: "attack", normalAttack: true, tags: [] };
-    const replacement = { ...content.action, id: "replacement", normalAttack: true, tags: [] };
+    const attack = { ...content.action, id: "attack", normalAttack: true };
+    const replacement = { ...content.action, id: "replacement", normalAttack: true };
     const other = { ...content.action, id: "other" };
     const { blocker: blockerDefinition, ...definition } = withActions(content, [attack, replacement, other]).definition;
     let state = battle([
@@ -172,7 +172,7 @@ test("tremble restricts new normal attacks only while blocked, without interrupt
 
 test("tremble does not restrict a blocker attacking an enemy it is blocking", () => {
     const content = actor([]);
-    const attack = { ...content.action, normalAttack: true, tags: [] };
+    const attack = { ...content.action, normalAttack: true };
     let state = controlBattle(withActions(content, [attack]));
     const host = units.ref(get(state, 0));
     const target = units.ref(get(state, 1));
@@ -184,7 +184,7 @@ test("tremble does not restrict a blocker attacking an enemy it is blocking", ()
 
 test("invincibility temporarily suppresses disarm without removing it or its clock", () => {
     const content = actor([]);
-    const attack = { ...content.action, normalAttack: true, tags: [] };
+    const attack = { ...content.action, normalAttack: true };
     let state = controlBattle(withActions(content, [attack]));
     const host = units.ref(get(state, 0));
     const first = effects.install(state, host, invincible, effectInitial);
@@ -216,10 +216,10 @@ test("disarm stops cancelling later executions after an interruption grants invi
     const first = {
         ...content.action,
         id: "first",
-        normalAttack: true, tags: [],
+        normalAttack: true,
         onEnd: (state, host) => effects.install(state, host, invincible, effectInitial).state,
     };
-    const second = { ...content.action, id: "second", normalAttack: true, tags: [] };
+    const second = { ...content.action, id: "second", normalAttack: true };
     let state = controlBattle(withActions(content, [first, second]));
     const host = units.ref(get(state, 0));
     const a = actions.start(state, actionRef(state, host, first));
@@ -236,7 +236,7 @@ test("disarm stops cancelling later executions after an interruption grants invi
 
 test("published invincibility allows attack starts before overlapping disarm effects finish disabling", () => {
     const content = actor([]);
-    const attack = { ...content.action, normalAttack: true, tags: [] };
+    const attack = { ...content.action, normalAttack: true };
     let state = controlBattle(withActions(content, [attack]));
     const host = units.ref(get(state, 0));
     const observer = {
@@ -260,12 +260,12 @@ test("published invincibility allows attack starts before overlapping disarm eff
     assert.equal(actions.hasExecution(state, host, attack.id), true);
 });
 
-test("silence applies the independent start and interruption action tags only", () => {
+test("silence applies the declared start and interruption responses only", () => {
     const content = actor([]);
-    const startOnly = { ...content.action, id: "start-only", normalAttack: false, tags: [SILENCEABLE] };
-    const interruptOnly = { ...content.action, id: "interrupt-only", normalAttack: false, tags: [INTERRUPT_ON_SILENCE] };
-    const both = { ...content.action, id: "both", normalAttack: false, tags: [SILENCEABLE, INTERRUPT_ON_SILENCE] };
-    const other = { ...content.action, id: "other", normalAttack: true, tags: [] };
+    const startOnly = silenceableAction({ ...content.action, id: "start-only" }, "BLOCK_START");
+    const interruptOnly = silenceableAction({ ...content.action, id: "interrupt-only" }, "INTERRUPT");
+    const both = silenceableAction({ ...content.action, id: "both" }, "BLOCK_START_AND_INTERRUPT");
+    const other = { ...content.action, id: "other", normalAttack: true };
     let state = controlBattle(withActions(content, [startOnly, interruptOnly, both, other]));
     const host = units.ref(get(state, 0));
     const a = actions.start(state, actionRef(state, host, startOnly));
@@ -343,7 +343,7 @@ test("silence and silence immunity independently retain their sources, with no l
 
 test("published silence immunity permits starts before overlapping silence instances finish disabling", () => {
     const content = actor([]);
-    const action = { ...content.action, normalAttack: false, tags: [SILENCEABLE] };
+    const action = silenceableAction(content.action, "BLOCK_START");
     let state = controlBattle(withActions(content, [action]));
     const host = units.ref(get(state, 0));
     const observer = {
@@ -372,15 +372,14 @@ test("published silence immunity permits starts before overlapping silence insta
     assert.equal(host.get(state).skill.activation?.lifecycle, "ACTIVE");
 });
 
-test("silence does not continue cancelling after a tagged execution grants silence immunity", () => {
+test("silence does not continue cancelling after an interruptible execution grants silence immunity", () => {
     const content = actor([]);
-    const first = {
+    const first = silenceableAction({
         ...content.action,
         id: "first",
-        normalAttack: false, tags: [INTERRUPT_ON_SILENCE],
         onEnd: (state, host) => effects.install(state, host, silenceImmunity, effectInitial).state,
-    };
-    const second = { ...content.action, id: "second", normalAttack: false, tags: [INTERRUPT_ON_SILENCE] };
+    }, "INTERRUPT");
+    const second = silenceableAction({ ...content.action, id: "second" }, "INTERRUPT");
     let state = controlBattle(withActions(content, [first, second]));
     const host = units.ref(get(state, 0));
     const a = actions.start(state, actionRef(state, host, first));
@@ -395,7 +394,7 @@ test("silence does not continue cancelling after a tagged execution grants silen
 
 test("a suppressed effect granting silence immunity during onDisable resumes before interruption", () => {
     const content = actor([]);
-    const action = { ...content.action, normalAttack: false, tags: [INTERRUPT_ON_SILENCE] };
+    const action = silenceableAction(content.action, "INTERRUPT");
     let state = controlBattle(withActions(content, [action]));
     const host = units.ref(get(state, 0));
     const talent = silenceable({

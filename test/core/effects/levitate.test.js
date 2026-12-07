@@ -19,7 +19,7 @@ import { applyLevitate, levitate, stun, levitateImmunity } from "../../../dist/c
 
 function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions = false } = {}) {
     const action = {
-        id: "held", normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+        id: "held", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: state => state,

@@ -24,7 +24,6 @@ export function createMeleeAttack(
     return createAttack<Operator>({
         id: "normal-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing,

@@ -330,7 +330,7 @@ test("cold/frozen interventions match both modes but do not convert internal com
 for (const mechanism of [stun, frozenForEnemy]) {
     test(`${mechanism.id} interruption rechecks provider after first action end suppresses it`, () => {
         function action(id, onEnd) {
-            return { id, normalAttack: false, tags: [], applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
+            return { id, normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 0 },
                 initialize: current => ({ state: current, value: {} }), prepare: current => ({ state: current, value: {} }),
                 onTick: current => current, onEnd };
         }

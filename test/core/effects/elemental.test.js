@@ -37,7 +37,7 @@ function output(work, source, self) {
   return damage(work, { source, target: self.state.round.targets[0], applyWay: 'MELEE', parameters: parameters(1, 'TRUE') }).state;
 }
 function action(interval = 1) {
-  return createAttack({ id: 'normal-attack', normalAttack: true, tags: [], applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select, output });
+  return createAttack({ id: 'normal-attack', normalAttack: true, applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select, output });
 }
 function definition(preset = 'ALLY', overrides = {}) {
   return { hooks: Hooks.empty(), id: `element-${preset}`,
@@ -196,7 +196,7 @@ test('necrosis does not update attack reduction after a lethal damage pulse', ()
 
 function battle(preset, type) {
   const casterAttack = createAttack({
-    id: 'normal-attack', normalAttack: true, tags: [], applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
+    id: 'normal-attack', normalAttack: true, applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
     timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select,
     output(work, source, self) {
       const request = { source, target: self.state.round.targets[0], attackType: 'ADDITION', applyWay: 'MELEE', nature: 'DAMAGE', parameters: { type, power: 1000 } };
@@ -244,7 +244,7 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
 
 test('mania counts each released action once and each skill activation, caps self-damage and keeps its independent ally-preset program after recovery cancellation', () => {
   const attack = createAttack({
-    id: 'mania-attack', normalAttack: true, tags: [], applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
+    id: 'mania-attack', normalAttack: true, applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
     select, output,
     afterOutput: (work, source, self) => dispatchReleased(work, actions.ref(self)),
   });

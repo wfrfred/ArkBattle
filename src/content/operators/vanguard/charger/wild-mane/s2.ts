@@ -58,7 +58,6 @@ function chargeAttack(force: number) {
     return createAttack<WildMane>({
         id: "charge-attack",
         normalAttack: true,
-        tags: [],
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {

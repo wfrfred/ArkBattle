@@ -16,13 +16,12 @@ import type { Jackie } from "./unit.js";
 export const normalSlot = {
     id: "normal-attack",
     normalAttack: true,
-    tags: [],
     period: { type: "ATTACK_SPEED" },
     applyWay: "MELEE",
     initialize: (state) => ({ state, value: {} }),
 } satisfies Pick<
     PreparedAttackDefinition<object, object, Jackie>,
-    "id" | "normalAttack" | "tags" | "period" | "applyWay" | "initialize"
+    "id" | "normalAttack" | "period" | "applyWay" | "initialize"
 >;
 
 export function punch(

@@ -41,13 +41,12 @@ export function targets(battle: BattleState, unit: Meteorite, preferAir: boolean
 export const normalSlot = {
     id: "normal-attack",
     normalAttack: true,
-    tags: [],
     applyWay: "RANGED",
     period: { type: "ATTACK_SPEED" },
     initialize: (state) => ({ state, value: {} }),
 } satisfies Pick<
     PreparedAttackDefinition<object, object, Meteorite>,
-    "id" | "normalAttack" | "tags" | "period" | "applyWay" | "initialize"
+    "id" | "normalAttack" | "period" | "applyWay" | "initialize"
 >;
 
 export function shot(
