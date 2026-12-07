@@ -22,7 +22,8 @@ import { isInvincible } from "../../../../../dist/core/effects/protection.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 import { advance as advanceSkill, activate, activationStarted, cancel as cancelSkill, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { ref as skillRef } from "../../../../helpers/skill.js";
-import { start, advance as advanceAction, ref as actionRef, resolveAttackPeriod } from "../../../../../dist/core/unit/capability/action/index.js";
+import { start, advance as advanceAction, cancel as cancelAction, ref as actionRef, resolveAttackPeriod, setSpeedContribution } from "../../../../../dist/core/unit/capability/action/index.js";
+import { step } from "../../../../../dist/core/battle/step.js";
 import { advance as advanceLocomotion, setTarget } from "../../../../../dist/core/unit/capability/locomotion/index.js";
 import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
@@ -234,7 +235,7 @@ test("S2 waits for an eligible target without spending its SP", () => {
     assert.equal(getUnit(result.state, 0).skill.sp.value, 5);
 });
 
-test("S2 replaces normal recovery, heals before damage and hits its bound targets in UID order", () => {
+test("S2 replaces normal recovery, binds at release, heals before damage and outputs in bound UID order", () => {
     const fixture = setup({}, [enemy(1, [1, 0]), enemy(2, [0.8, 0]),
         enemy(3, [1, 0], { layer: { type: "AIR" } })]);
     let battle = wound(fixture.battle);
@@ -257,7 +258,7 @@ test("S2 replaces normal recovery, heals before damage and hits its bound target
     const action = fixture.unit.action.actions.get("mudrock/s2").definition;
     const started = start(battle, actionRef(fixture.unit.action.actions.get(action)));
     assert.notEqual(started.value, null);
-    assert.notEqual(getUnit(started.state, 0).skill.activation, null);
+    const activation = getUnit(started.state, 0).skill.activation.ref;
     assert.equal(getUnit(started.state, 1).vitality.health.hp, beforeFirst);
     battle = update(started.state, ref(getUnit(started.state, 2)), setType("AIR"));
     battle = update(battle, ref(getUnit(battle, 3)), setType("GROUND"));
@@ -268,20 +269,27 @@ test("S2 replaces normal recovery, heals before damage and hits its bound target
             invoke(state, _context, pending) {
                 hits.push(id);
                 approximate(getUnit(state, 0).vitality.health.hp, 1000 + baseMaxHp * 0.05);
+                if (id === 1) {
+                    state = update(state, ref(getUnit(state, 3)), setType("AIR"));
+                    state = update(state, ref(getUnit(state, 2)), setType("GROUND"));
+                }
                 return { state, value: pending };
             },
         }));
     }
-    battle = advanceAction(battle, started.value);
+    for (let tick = 19; tick < 39; tick++) battle = advanceAction({ ...battle, tick }, started.value);
+    assert.deepEqual(hits, []);
+    assert.equal(getUnit(battle, 0).vitality.health.hp, 1000);
+    battle = advanceAction({ ...battle, tick: 39 }, started.value);
     assert.equal(getUnit(battle, 0).facing.direction, "LEFT");
     const amount = (baseAttack + 100) * 2.1;
-    assert.deepEqual(hits, [1, 2]);
+    assert.deepEqual(hits, [1, 3]);
     approximate(getUnit(battle, 1).vitality.health.hp, beforeFirst - amount);
-    approximate(getUnit(battle, 2).vitality.health.hp, beforeSecond - amount);
-    assert.equal(getUnit(battle, 3).vitality.health.hp, 10000);
+    approximate(getUnit(battle, 2).vitality.health.hp, beforeSecond);
+    approximate(getUnit(battle, 3).vitality.health.hp, 10000 - amount);
     approximate(getUnit(battle, 0).vitality.health.hp, 1000 + baseMaxHp * 0.05);
     assert.equal(getUnit(battle, 0).skill.sp.value, 0);
-    assert.equal(getUnit(battle, 0).skill.activation, null);
+    assert.equal(getUnit(battle, 0).skill.activation.ref, activation);
 
     assert.equal(canMove(battle, getUnit(battle, 1)), false);
     const stunned = forHost(battle, ref(getUnit(battle, 1))).find(effect => effect.definition === stun);
@@ -289,6 +297,13 @@ test("S2 replaces normal recovery, heals before damage and hits its bound target
     assert.deepEqual(stunned.expiration, { type: "DURATION", duration: 18, remaining: 18, rate: [] });
     const recovered = advanceEffectsUntil(battle, battle.tick + 18);
     assert.equal(canMove(recovered, getUnit(recovered, 1)), true);
+
+    battle = advanceAction({ ...battle, tick: 66 }, started.value);
+    assert.equal(getUnit(battle, 0).skill.activation.ref, activation);
+    battle = advanceAction({ ...battle, tick: 67 }, started.value);
+    assert.equal(getUnit(battle, 0).skill.activation, null);
+    assert.equal(started.value.get(battle), undefined);
+    assert.deepEqual(hits, [1, 3]);
 });
 
 test("S2 interrupts an ordinary attack before its authored release and prevents a late normal hit", () => {
@@ -307,10 +322,19 @@ test("S2 interrupts an ordinary attack before its authored release and prevents 
     const action = fixture.unit.action.actions.get("mudrock/s2").definition;
     const special = start(battle, actionRef(host.get(battle).action.actions.get(action)));
     assert.notEqual(special.value, null);
-    battle = advanceAction(special.state, special.value);
+    battle = special.state;
+    for (let tick = 5; tick < 25; tick++) {
+        battle = advanceAction({ ...battle, tick }, pending.value);
+        battle = advanceAction(battle, special.value);
+    }
+    assert.equal(getUnit(battle, 1).vitality.health.hp, 10000);
+    battle = advanceAction({ ...battle, tick: 25 }, special.value);
     const afterSkill = 10000 - baseAttack * 2.1;
     approximate(getUnit(battle, 1).vitality.health.hp, afterSkill);
-    for (let tick = 6; tick <= 48; tick++) battle = advanceAction({ ...battle, tick }, pending.value);
+    for (let tick = 26; tick <= 53; tick++) {
+        battle = advanceAction({ ...battle, tick }, pending.value);
+        battle = advanceAction(battle, special.value);
+    }
     approximate(getUnit(battle, 1).vitality.health.hp, afterSkill);
 });
 
@@ -324,9 +348,130 @@ test("Mudrock S2 uses its independent area even with an empty ordinary attack ra
     assert.notEqual(activated.value, null);
     const special = start(activated.state, actionRef(host.get(activated.state).action.actions.get("mudrock/s2")));
     assert.notEqual(special.value, null);
-    battle = advanceAction(special.state, special.value);
+    battle = advanceAction({ ...special.state, tick: 20 }, special.value);
     approximate(getUnit(battle, 1).vitality.health.hp, 10000 - baseAttack * 2.1);
     assert.deepEqual(host.get(battle).range.tiles, []);
+});
+
+test("S2 occupies its scaled root animation, including its uncapped slower recovery", () => {
+    for (const [speedBonus, releaseTick, endTick] of [[100, 10, 24], [-50, 40, 96]]) {
+        const fixture = setup({}, [enemy(1, [1, 0])]);
+        const host = ref(fixture.unit);
+        let battle = update(fixture.battle, host, setSpeedContribution({
+            id: "attack-speed", group: null, value: [modifier({ addition: speedBonus })],
+        }));
+        battle = modify(battle, host, 5, false).state;
+        battle = advanceSkill(battle, host);
+        const action = actionRef(host.get(battle).action.actions.get("mudrock/s2"));
+        const started = start(battle, action);
+        assert.notEqual(started.value, null);
+        assert.deepEqual(action.get(started.state).cooldown, { periodTicks: endTick, readyAtTick: endTick });
+        battle = advanceAction({ ...started.state, tick: releaseTick - 1 }, started.value);
+        assert.equal(getUnit(battle, 1).vitality.health.hp, 10000);
+        battle = advanceAction({ ...battle, tick: releaseTick }, started.value);
+        approximate(getUnit(battle, 1).vitality.health.hp, 10000 - baseAttack * 2.1);
+        battle = advanceAction({ ...battle, tick: endTick - 1 }, started.value);
+        assert.notEqual(host.get(battle).skill.activation, null);
+        battle = advanceAction({ ...battle, tick: endTick }, started.value);
+        assert.equal(host.get(battle).skill.activation, null);
+        assert.equal(started.value.get(battle), undefined);
+    }
+});
+
+test("S2 blocks repeated HIT recovery through its entire root, then allows a fresh activation", () => {
+    const fixture = setup({}, [enemy(1, [1, 0])]);
+    const host = ref(fixture.unit);
+    let battle = modify(fixture.battle, host, 5, false).state;
+    battle = step(battle, []);
+    const activation = host.get(battle).skill.activation.ref;
+    const execution = host.get(battle).action.actions.get("mudrock/s2").execution.ref;
+
+    for (let tick = 1; tick <= 48; tick++) {
+        for (let index = 0; index < 5; index++) {
+            battle = hit(battle, 1, 1).state;
+            assert.equal(host.get(battle).skill.sp.value, 0);
+        }
+        battle = step(battle, []);
+        assert.equal(host.get(battle).skill.activation?.ref, tick < 48 ? activation : undefined);
+        approximate(getUnit(battle, 1).vitality.health.hp, tick < 20 ? 10000 : 10000 - baseAttack * 2.1);
+        if (tick < 48) {
+            assert.equal(host.get(battle).action.actions.get("mudrock/s2").execution.ref, execution);
+            assert.equal(host.get(battle).action.actions.get("normal-attack").execution, null);
+        }
+    }
+    assert.equal(execution.get(battle), undefined);
+    assert.notEqual(host.get(battle).action.actions.get("normal-attack").execution, null);
+
+    for (let sp = 1; sp <= 5; sp++) {
+        battle = hit(battle, 1, 1).state;
+        assert.equal(host.get(battle).skill.sp.value, sp);
+        battle = step(battle, []);
+    }
+    assert.notEqual(host.get(battle).skill.activation, null);
+    assert.notEqual(host.get(battle).skill.activation.ref, activation);
+    assert.notEqual(host.get(battle).action.actions.get("mudrock/s2").execution.ref, execution);
+    assert.equal(host.get(battle).action.actions.get("normal-attack").execution, null);
+    approximate(getUnit(battle, 1).vitality.health.hp, 10000 - baseAttack * 2.1);
+});
+
+test("S2 still heals and ends after an accepted activation loses its sole target", () => {
+    const fixture = setup({}, [enemy(1, [1, 0])]);
+    const host = ref(fixture.unit);
+    let battle = modify(wound(fixture.battle), host, 5, false).state;
+    battle = advanceSkill(battle, host);
+    assert.notEqual(host.get(battle).skill.activation, null);
+    battle = update(battle, ref(getUnit(battle, 1)), setType("AIR"));
+    const started = start(battle, actionRef(host.get(battle).action.actions.get("mudrock/s2")));
+    assert.notEqual(started.value, null);
+    battle = advanceAction({ ...started.state, tick: 20 }, started.value);
+    approximate(host.get(battle).vitality.health.hp, 1000 + baseMaxHp * 0.05);
+    assert.equal(getUnit(battle, 1).vitality.health.hp, 10000);
+    assert.equal(host.get(battle).skill.sp.value, 0);
+    battle = advanceAction({ ...battle, tick: 48 }, started.value);
+    assert.equal(host.get(battle).skill.activation, null);
+});
+
+test("S2 action interruption ends its captured activation without another output", () => {
+    for (const interruptionTick of [5, 30]) {
+        const fixture = setup({}, [enemy(1, [1, 0])]);
+        const host = ref(fixture.unit);
+        let battle = modify(wound(fixture.battle), host, 5, false).state;
+        battle = advanceSkill(battle, host);
+        const activation = host.get(battle).skill.activation.ref;
+        const started = start(battle, actionRef(host.get(battle).action.actions.get("mudrock/s2")));
+        battle = advanceAction({ ...started.state, tick: interruptionTick }, started.value);
+        battle = cancelAction(battle, started.value, "INTERRUPTED");
+        assert.equal(activation.get(battle), undefined);
+        assert.equal(started.value.get(battle), undefined);
+        const after = advanceAction({ ...battle, tick: 48 }, started.value);
+        const released = interruptionTick >= 20;
+        approximate(host.get(after).vitality.health.hp, 1000 + (released ? baseMaxHp * 0.05 : 0));
+        approximate(getUnit(after, 1).vitality.health.hp, 10000 - (released ? baseAttack * 2.1 : 0));
+        assert.equal(host.get(after).skill.sp.value, 0);
+    }
+});
+
+test("Ending the S2 activation cancels its execution without releasing or affecting a replacement activation", () => {
+    const fixture = setup({}, [enemy(1, [1, 0])]);
+    const host = ref(fixture.unit);
+    let battle = modify(wound(fixture.battle), host, 5, false).state;
+    battle = advanceSkill(battle, host);
+    const oldActivation = host.get(battle).skill.activation.ref;
+    const started = start(battle, actionRef(host.get(battle).action.actions.get("mudrock/s2")));
+    battle = cancelSkill({ ...started.state, tick: 5 }, oldActivation, "TEST");
+    assert.equal(started.value.get(battle), undefined);
+    assert.equal(oldActivation.get(battle), undefined);
+    assert.ok(battle.events.some(event => event.type === "ACTION_CANCELLED"));
+    battle = modify(battle, host, 5, false).state;
+    battle = advanceSkill(battle, host);
+    const replacement = host.get(battle).skill.activation.ref;
+    assert.notEqual(oldActivation, replacement);
+    battle = advanceAction({ ...battle, tick: 20 }, started.value);
+    assert.equal(host.get(battle).vitality.health.hp, 1000);
+    assert.equal(getUnit(battle, 1).vitality.health.hp, 10000);
+    battle = advanceAction({ ...battle, tick: 48 }, started.value);
+    assert.equal(host.get(battle).skill.activation.ref, replacement);
+    assert.equal(battle.events.some(event => event.type === "ACTION_RELEASED"), false);
 });
 
 test("Mudrock rejects the unimplemented module Y instead of applying module X behavior", () => {

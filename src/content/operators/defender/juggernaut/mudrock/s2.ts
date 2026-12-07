@@ -1,5 +1,5 @@
 import { groundDefaultRangeCandidates } from "../../../../common/targeting.js";
-import { createPrepared, type Attack } from "../../../../common/actions/attack.js";
+import { createRelease, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import {
     ref as executionRef,
     clearCooldown,
@@ -36,8 +36,17 @@ import type { Parameters } from "./parameters.js";
 import { type AttackHost, type createNormal } from "./attack.js";
 
 interface SkillAttackState {
-    readonly activation: ActivationRef | null;
+    readonly activation: ActivationRef;
 }
+
+const timing = {
+    type: "SCALED",
+    beginTicks: 0,
+    durationTicks: 48,
+    triggers: [{ type: "RELEASE", offsetTicks: 20 }],
+    minScale: 0.1,
+    maxScale: null,
+} satisfies ScaledAttackTiming;
 
 function createAttackS2({
     range,
@@ -45,53 +54,42 @@ function createAttackS2({
     healRatio,
     stunChance,
     stunTicks,
-}: Extract<Parameters["skill"], { type: "S2" }>): Attack<
-    object,
-    SkillAttackState,
-    AttackHost & SkillCapability
-> {
-    return createPrepared<object, SkillAttackState, AttackHost & SkillCapability>({
+}: Extract<Parameters["skill"], { type: "S2" }>) {
+    return createRelease<object, SkillAttackState, AttackHost & SkillCapability>({
         id: "mudrock/s2",
         normalAttack: true,
         initialize: (battle) => ({ state: battle, value: {} }),
-        period: { type: "FIXED", ticks: 0 },
+        period: { type: "ATTACK_SPEED" },
         prepare(battle, host) {
-            const self = host.get(battle)!;
-            const targets = sort(
-                groundDefaultRangeCandidates(battle, self, range),
-                (left, right) => left.ref.id - right.ref.id,
-            ).map(unitRef);
-            if (targets.length === 0) {
+            const activation = host.get(battle)!.skill.activation;
+            if (activation?.lifecycle !== "ACTIVE") {
                 return { state: battle, value: null };
             }
-
-            const activation = self.skill.activation;
 
             return {
                 state: battle,
                 value: {
-                    targets,
-                    timing: {
-                        type: "FIXED",
-                        durationTicks: 0,
-                        triggers: [{ type: "RELEASE", offsetTicks: 0 }],
-                    },
-                    data: { activation: activation === null ? null : activationRef(activation) },
+                    timing,
+                    data: { activation: activationRef(activation) },
                 },
             };
         },
         applyWay: "MELEE",
         output(state, host, self, action) {
-            const source = host.get(state);
-            if (source?.skill.activation == null) {
+            const source = host.get(state)!;
+            if (self.state.round.data.activation.get(state)?.lifecycle !== "ACTIVE") {
                 return state;
             }
 
+            const targets = sort(
+                groundDefaultRangeCandidates(state, source, range),
+                (left, right) => left.ref.id - right.ref.id,
+            ).map(unitRef);
             const { applyWay } = action.get(state)!.definition;
             const power = resolveAttack(state, source);
             state = healSelf(state, host, healRatio);
 
-            for (const target of self.state.round.targets) {
+            for (const target of targets) {
                 if (executionRef(self).get(state)?.lifecycle !== "ACTIVE") {
                     return state;
                 }
@@ -133,9 +131,7 @@ function createAttackS2({
             return state;
         },
         onEnd(state, _host, self) {
-            return self.state.round.data.activation === null
-                ? state
-                : finish(state, self.state.round.data.activation);
+            return finish(state, self.state.round.data.activation);
         },
     });
 }
@@ -184,6 +180,14 @@ export function createS2(
                 state = clearCooldown(state, actionRef(current.action.actions.get(action)!));
 
                 return state;
+            },
+            onEnd(state, host, self) {
+                const execution = host.get(state)!.action.actions.get(action)!.execution;
+
+                return execution?.lifecycle === "ACTIVE" &&
+                    execution.state.round.data.activation === activationRef(self)
+                    ? cancelAction(state, executionRef(execution), "INTERRUPTED")
+                    : state;
             },
         },
     } satisfies SkillDefinition<object, object, ActionCapability & AttackHost>;
