@@ -6,7 +6,8 @@ import { isPresent } from "../../../../../core/unit/capability/presence/capabili
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Leto } from "./unit.js";
-import { alliedGroup, groupAura } from "../../common/group-aura.js";
+import { entryAura } from "../../../../common/aura.js";
+import { alliedGroup } from "../../../../common/targeting.js";
 
 const talentId = "leto/student-speed";
 
@@ -15,7 +16,7 @@ export function student(target: units.Unit): boolean {
 }
 
 export function studentAura(speed: number) {
-    const child: Definition<object, units.Unit & actions.ActionCapability> = {
+    const child = {
         id: talentId,
         group: { id: talentId, type: "DEFAULT", priority: speed },
         initialize: () => ({}),
@@ -35,12 +36,12 @@ export function studentAura(speed: number) {
                 self.ref.host,
                 actions.removeSpeedContribution(`${talentId}/${self.id}`),
             ),
-    };
+    } satisfies Definition<object, units.Unit & actions.ActionCapability>;
 
-    return groupAura(
+    return entryAura(
         `${talentId}/aura`,
         child,
-        (target): target is units.Unit & actions.ActionCapability =>
+        (_battle, _source, target): target is units.Unit & actions.ActionCapability =>
             student(target) && actions.hasAction(target),
     );
 }

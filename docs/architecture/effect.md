@@ -163,7 +163,7 @@ Contribution 选择与计算见[属性与贡献](capability.md#属性与贡献)�
 
 Core 没有通用 Aura 成品；已有具体全局光环及[泥岩 S3 闭锁动态减速光环](../content/operators/defender/juggernaut/mudrock.md)，不为不同刷新与残留政策提前引入通用工厂。现有组合边界是：宿主 Effect 保存目标登记、精确子 Ref 和刷新进度，通过 Targeting 选择接收者并安装普通 Effect。进出、替换样本、停用及恢复是否保留身份由具体内容决定。
 
-子效果必须随 Aura 结束时绑定其 Effect Ref；允许残留时不绑定。依赖关系负责生命周期，不代替具体刷新或残留政策。未实现范围集中见 [Tactical 语义](tactical-semantics.md)。
+子效果必须随 Aura 结束时绑定其 Effect Ref；允许残留时不绑定。依赖关系负责生命周期，不代替具体刷新或残留政策。 Content 的 `entryAura` 是固定的入场覆盖策略：启用时扫描已有单位，之后仅在新单位入场时判定该目标；已有覆盖不按 Tick 复验或修补。子项按精确 Ref 登记，允许独立实例及 DEFAULT 竞争；父项停用时注销监听并清理本轮子项。未实现范围集中见 [Tactical 语义](tactical-semantics.md)。
 
 ## 9. 状态返回、可见性与不可变约定
 

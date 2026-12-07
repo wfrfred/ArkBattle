@@ -8,6 +8,7 @@ import { fromTiles, type Range } from "../../core/geometry/range.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
 import {
     hasClassification,
+    hasGroupTag,
     isType,
     type Classification,
 } from "../../core/unit/capability/classification/index.js";
@@ -179,4 +180,13 @@ export function selectNormalMeleeTargets(
     );
 
     return [...blocked.map(ref), ...additional.map(ref)];
+}
+
+export function alliedGroup(unit: Unit, tag: string): boolean {
+    return (
+        hasClassification(unit) &&
+        unit.definition.classification.type === "OPERATOR" &&
+        unit.definition.classification.side === "ALLY" &&
+        hasGroupTag(unit, tag)
+    );
 }

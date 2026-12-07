@@ -6,13 +6,14 @@ import { isPresent } from "../../../../../core/unit/capability/presence/capabili
 import { hasVitality, hpRatio } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
-import { alliedGroup, groupAura } from "../../common/group-aura.js";
+import { entryAura } from "../../../../common/aura.js";
+import { alliedGroup } from "../../../../common/targeting.js";
 import { physicalResistance } from "../module.js";
 
 const id = "varkis/minos-talent";
 
 function aura(scale: number) {
-    const child: Definition<object, units.Unit> = {
+    const child = {
         id,
         group: { id, type: "DEFAULT", priority: scale },
         initialize: () => ({}),
@@ -55,12 +56,13 @@ function aura(scale: number) {
                 self.ref.host,
                 units.removeHook(damage.sourceFormula, `${id}/${self.id}`),
             ),
-    };
+    } satisfies Definition<object, units.Unit>;
 
-    return groupAura(
+    return entryAura(
         `${id}/aura`,
         child,
-        (target): target is units.Unit => isPresent(target) && alliedGroup(target, "minos"),
+        (_battle, _source, target): target is units.Unit =>
+            isPresent(target) && alliedGroup(target, "minos"),
     );
 }
 
