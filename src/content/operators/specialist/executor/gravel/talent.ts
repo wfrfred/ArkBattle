@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace as replaceCard } from "../../../../../core/battle/deployment/deck/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { install } from "../../../../../core/effect/index.js";
+import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
     hasClassification,
@@ -15,7 +15,7 @@ import {
 } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
-import { defenseAura } from "../../../common/defense-aura.js";
+import { entryAura } from "../../../../common/aura.js";
 import { resolveBaseDeploymentCost } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
@@ -27,12 +27,13 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
     function eligible(
         state: BattleState,
         source: units.Unit,
-        target: units.Unit & vitality.Vitality,
-    ): boolean {
+        target: units.Unit,
+    ): target is units.Unit & vitality.Vitality {
         return (
             source.lifecycle === "ACTIVE" &&
             target.lifecycle === "ACTIVE" &&
             isPresent(target) &&
+            vitality.hasVitality(target) &&
             vitality.isAlive(target) &&
             hasClassification(target) &&
             target.definition.classification.side === "ALLY" &&
@@ -43,13 +44,29 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
         );
     }
 
-    return defenseAura(
-        auraId,
-        "gravel_t_1[aura]",
-        { id: "gravel_t_1[aura]", type: "DEFAULT", priority: -1 },
-        contribution,
-        eligible,
-    );
+    const child = {
+        id: "gravel_t_1[aura]",
+        group: { id: "gravel_t_1[aura]", type: "DEFAULT", priority: -1 },
+        initialize: () => ({}),
+        onEnable: (battle, self) =>
+            units.update(
+                battle,
+                self.ref.host,
+                vitality.setContribution("defense", {
+                    id: `@effect/${self.id}/defense`,
+                    group: null,
+                    value: contribution,
+                }),
+            ),
+        onDisable: (battle, self) =>
+            units.update(
+                battle,
+                self.ref.host,
+                vitality.removeContribution("defense", `@effect/${self.id}/defense`),
+            ),
+    } satisfies Definition<object, units.Unit & vitality.Vitality>;
+
+    return entryAura(auraId, child, eligible);
 }
 
 function kazimierz(card: cards.Card): boolean {

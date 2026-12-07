@@ -174,26 +174,41 @@ function ally(state, id, cost, category = "DEFAULT") {
     }).definition, [id + 0.5, 0.5]);
 }
 
-test("Gravel's aura tracks base cost, ally targetability and newly arriving units, and clears on departure", () => {
+test("Gravel's aura samples ally targetability and cost on attachment and entry, and clears on departure", () => {
     const cheap = ally(fixtureBattle(), 1, 10);
     const expensive = ally(cheap.state, 2, 11);
     const device = ally(expensive.state, 3, undefined);
     const wrongCategory = ally(device.state, 4, 0, "DEVICE");
-    const { state: initial, host } = setup({}, wrongCategory.state);
-    const late = ally(initial, 5, 9);
+    const isolatedAlly = ally(wrongCategory.state, 5, 9);
+    const initialIsolation = effects.install(isolatedAlly.state, isolatedAlly.ref, allyUntargetable, effectInitial);
+    const { state: initial, host } = setup({}, initialIsolation.state);
+    const late = ally(initial, 6, 9);
     let state = late.state;
     near(resolveDefense(state, cheap.ref.get(state)), 106);
     near(resolveDefense(state, expensive.ref.get(state)), 100);
     near(resolveDefense(state, device.ref.get(state)), 106);
     near(resolveDefense(state, wrongCategory.ref.get(state)), 100);
     near(resolveDefense(state, late.ref.get(state)), 106);
+    near(resolveDefense(state, isolatedAlly.ref.get(state)), 100);
     const isolated = effects.install(state, cheap.ref, allyUntargetable, effectInitial);
     state = isolated.state;
-    near(resolveDefense(state, cheap.ref.get(state)), 100);
-    state = effects.remove(state, isolated.value);
     near(resolveDefense(state, cheap.ref.get(state)), 106);
+    state = until(state, 30);
+    near(resolveDefense(state, cheap.ref.get(state)), 106);
+    state = effects.remove(state, isolated.value);
+    state = effects.remove(state, initialIsolation.value);
+    state = until(state, 60);
+    near(resolveDefense(state, cheap.ref.get(state)), 106);
+    near(resolveDefense(state, isolatedAlly.ref.get(state)), 100);
+
+    const aura = effects.ref(effects.forHost(state, host).find(effect => effect.definition.id === "gravel/small-support"));
+    state = effects.setEnabled(state, aura, false);
+    near(resolveDefense(state, cheap.ref.get(state)), 100);
+    state = effects.setEnabled(state, aura, true);
+    near(resolveDefense(state, cheap.ref.get(state)), 106);
+    near(resolveDefense(state, isolatedAlly.ref.get(state)), 106);
     state = units.remove(state, host, { reason: "RETREAT" });
-    for (const target of [cheap.ref, expensive.ref, device.ref, wrongCategory.ref, late.ref]) {
+    for (const target of [cheap.ref, expensive.ref, device.ref, wrongCategory.ref, isolatedAlly.ref, late.ref]) {
         near(resolveDefense(state, target.get(state)), 100);
     }
 });
@@ -251,7 +266,7 @@ test("Gravel X3 cuts only existing Kazimierz redeployment timers once and refund
     }
 });
 
-test("Gravel aura evaluates a deployed unit's latest Card base cost instead of the increased price", () => {
+test("Gravel aura samples the latest Card base cost on attachment rather than the increased price", () => {
     const config = resolve(profile, tables);
     let state = battle([], {
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
@@ -272,9 +287,19 @@ test("Gravel aura evaluates a deployed unit's latest Card base cost instead of t
     state = replaceCard(state, cards.dp.setCostContribution(cheap.get(state), {
         id: "base-cost-change", group: null, value: cards.dp.create({ baseAddition: 2 }),
     }));
+    near(resolveDefense(state, redeployed.value.get(state)), 106);
+    state = step(state, []);
+    near(resolveDefense(state, redeployed.value.get(state)), 106);
+
+    const aura = effects.ref(effects.forHost(state, actor.value).find(effect => effect.definition.id === "gravel/small-support"));
+    state = effects.setEnabled(state, aura, false);
+    state = effects.setEnabled(state, aura, true);
+    near(resolveDefense(state, redeployed.value.get(state)), 100);
+    state = replaceCard(state, cards.dp.removeCostContribution(cheap.get(state), "base-cost-change"));
     near(resolveDefense(state, redeployed.value.get(state)), 100);
     state = step(state, []);
-    state = replaceCard(state, cards.dp.removeCostContribution(cheap.get(state), "base-cost-change"));
-    state = step(state, []);
+    near(resolveDefense(state, redeployed.value.get(state)), 100);
+    state = effects.setEnabled(state, aura, false);
+    state = effects.setEnabled(state, aura, true);
     near(resolveDefense(state, redeployed.value.get(state)), 106);
 });
