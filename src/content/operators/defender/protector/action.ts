@@ -13,7 +13,9 @@ import {
 import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-export function normalAttack(timing: Pick<ScaledAttackTiming, "durationTicks" | "triggers">) {
+export function normalAttack(
+    timing: Pick<ScaledAttackTiming, "durationTicks" | "triggers" | "maxScale">,
+) {
     return createAttack<Operator>({
         id: "normal-attack",
         normalAttack: true,
@@ -23,7 +25,6 @@ export function normalAttack(timing: Pick<ScaledAttackTiming, "durationTicks" | 
             type: "SCALED",
             beginTicks: 0,
             minScale: 0.1,
-            maxScale: 2,
             ...timing,
         },
         onStart: faceTarget,

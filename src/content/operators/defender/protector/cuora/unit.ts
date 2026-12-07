@@ -15,6 +15,7 @@ export function create(parameters: Parameters) {
     const { attributes, blockedDefense, defenseSpecialization } = parameters;
     const normal = normalAttack({
         durationTicks: 30,
+        maxScale: 2,
         triggers: [{ type: "RELEASE", offsetTicks: 13 }],
     });
 

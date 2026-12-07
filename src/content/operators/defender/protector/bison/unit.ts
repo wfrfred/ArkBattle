@@ -23,6 +23,7 @@ export function create(parameters: Parameters): Bison["definition"] {
             definitions: [
                 normalAttack({
                     durationTicks: 35,
+                    maxScale: 1.1,
                     triggers: [{ type: "RELEASE", offsetTicks: 16 }],
                 }),
             ],

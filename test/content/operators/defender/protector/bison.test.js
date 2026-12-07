@@ -12,6 +12,8 @@ import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetabl
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { advance as advanceEffects, forHost } from "../../../../../dist/core/effect/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -79,6 +81,20 @@ test("Bison X3 talent covers other professions, and S2 formation follows late ar
         state = remove(state, host.ref, { reason: "RETREAT" });
         near(resolveDefense(state, rear.ref.get(state)), 100);
     }
+});
+
+test("Bison's ordinary release scales only up to 1.1 of authored time", () => {
+    const host = spawn(fixtureBattle(), create(build()), [3, 0], placement([3, 0]));
+    const enemy = spawn(host.state, unit(1, { blockable: { volume: 1, restrictions: [] } }).definition, [3.5, 0]);
+    let state = blocking.acquire(enemy.state, host.ref, enemy.ref);
+    state = update(state, host.ref, actions.setIntervalContribution({
+        id: "long-period", group: null, value: [modifier({ multiplier: 2 })],
+    }));
+    state = advanceActions(state);
+    for (let tick = 1; tick < 18; tick++) state = advanceActions({ ...state, tick });
+    assert.equal(state.events.some(event => event.type === "ACTION_RELEASED"), false);
+    state = advanceActions({ ...state, tick: 18 });
+    assert.ok(state.events.some(event => event.type === "ACTION_RELEASED"));
 });
 
 test("Bison X defense follows blocking and S1 retains attack mode", () => {
