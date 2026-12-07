@@ -8,25 +8,11 @@ import {
     install,
     type Definition as EffectDefinition,
 } from "../../../core/effect/index.js";
-import type { TilePosition } from "../../../core/geometry/coordinate.js";
-import { fromTiles } from "../../../core/geometry/range.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import * as singleTarget from "../../common/projectiles/single-target.js";
-import { rangeDamageCandidates } from "../../common/targeting.js";
 import type { Operator } from "../common/unit.js";
-
-export function candidates(battle: BattleState, self: Operator, range: readonly TilePosition[]) {
-    const direction = self.occupancy.direction;
-
-    return rangeDamageCandidates(battle, self, {
-        origin: self.position,
-        range: direction === null ? [] : fromTiles(range, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-}
 
 export interface Control {
     readonly effect: EffectDefinition<object, Unit>;

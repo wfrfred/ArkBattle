@@ -14,7 +14,8 @@ import {
 import { allows } from "../../../../../core/restriction.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 
-import { candidates, targets } from "../targeting.js";
+import { targets } from "../targeting.js";
+import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
 import type { Greythroat } from "./unit.js";
 
 export interface Session {
@@ -70,7 +71,7 @@ const launch = singleTarget.create<Greythroat, { readonly power: number; readonl
 );
 
 export function hasTarget(battle: BattleState, unit: Greythroat): boolean {
-    return candidates(battle, unit).some(() => true);
+    return defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true);
 }
 
 export function prepare(

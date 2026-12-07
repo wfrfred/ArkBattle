@@ -14,7 +14,7 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
-import { candidates } from "../../attack.js";
+import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
 import type { createNormal } from "./attack.js";
 import { release } from "./projectile.js";
 import type { Parameters, Volcano } from "./parameters.js";
@@ -28,7 +28,7 @@ function createAction(parameters: Parameters, skill: Volcano) {
 
         const targets = rng.sample(
             battle,
-            candidates(battle, unit, unit.range.tiles),
+            defaultRangeDamageCandidates(battle, unit, unit.range.tiles),
             skill.maxTargets,
         );
 

@@ -8,7 +8,8 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
-import { attackProjectile, candidates } from "../../attack.js";
+import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
+import { attackProjectile } from "../../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -29,7 +30,7 @@ function advanceAura(
     const exposed = new Map<Ref<Unit & Vitality>, number>();
     const due: Ref<Unit & Vitality>[] = [];
 
-    for (const target of candidates(battle, unit, unit.range.tiles)) {
+    for (const target of defaultRangeDamageCandidates(battle, unit, unit.range.tiles)) {
         const identity = ref(target);
         if (!isBound(battle, identity)) {
             continue;

@@ -3,7 +3,6 @@ import type { Result, State as BattleState } from "../../../../core/battle/index
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
@@ -18,26 +17,15 @@ import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
 import {
     hatred,
-    rangeDamageCandidates,
+    defaultRangeDamageCandidates,
     blockedDamageCandidates,
 } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-function rangedCandidates(battle: BattleState, unit: Operator) {
-    const direction = unit.occupancy.direction;
-
-    return rangeDamageCandidates(battle, unit, {
-        origin: unit.position,
-        range: direction === null ? [] : fromTiles(unit.range.tiles, direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
-}
-
 export function hasTarget(battle: BattleState, unit: Operator): boolean {
     return (
         blockedDamageCandidates(battle, unit).some(() => true) ||
-        rangedCandidates(battle, unit).some(() => true)
+        defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true)
     );
 }
 
@@ -52,7 +40,9 @@ export function selectTargets(battle: BattleState, unit: Operator, count: number
     return [
         ...blocked.map(ref),
         ...topK(
-            rangedCandidates(battle, unit).filter((candidate) => !selected.has(ref(candidate))),
+            defaultRangeDamageCandidates(battle, unit, unit.range.tiles).filter(
+                (candidate) => !selected.has(ref(candidate)),
+            ),
             count - blocked.length,
             hatred(battle),
         ).map(ref),

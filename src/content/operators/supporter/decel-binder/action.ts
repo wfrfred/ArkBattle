@@ -1,7 +1,8 @@
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import { topK } from "../../../../core/common/collection/order.js";
+import { ref, type Ref } from "../../../../core/common/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
 import { sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
@@ -14,7 +15,7 @@ import {
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import type { Operator } from "../../common/unit.js";
-import { damageTargets } from "../common/targeting.js";
+import { defaultRangeDamageCandidates, hatred } from "../../../common/targeting.js";
 
 export function slow(
     battle: BattleState,
@@ -71,10 +72,18 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
-        select: (battle, host) => ({
-            state: battle,
-            value: damageTargets(battle, host.get(battle)!),
-        }),
+        select: (battle, host) => {
+            const self = host.get(battle)!;
+
+            return {
+                state: battle,
+                value: topK(
+                    defaultRangeDamageCandidates(battle, self, self.range.tiles),
+                    1,
+                    hatred(battle),
+                ).map(ref),
+            };
+        },
         onStart: faceTarget,
         output: (battle, host, shot) =>
             launch(battle, host, shot.state.round.targets[0], {

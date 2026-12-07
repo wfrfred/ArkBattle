@@ -1,5 +1,5 @@
 import * as replacement from "../../../../../common/actions/replacement.js";
-import { candidates } from "../../../attack.js";
+import { defaultRangeDamageCandidates } from "../../../../../common/targeting.js";
 import { createProjectile, launch } from "./projectile.js";
 import { definition } from "../attack.js";
 import type { Ignition, Parameters } from "../parameters.js";
@@ -16,7 +16,7 @@ export function createS2(parameters: Parameters, ignition: Ignition) {
         enhanced: {
             ...normal,
             hasTarget: (battle, unit) =>
-                candidates(battle, unit, unit.range.tiles).some(() => true),
+                defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true),
             output: (battle, host, shot) =>
                 launch(battle, host, shot.state.round.targets[0], projectile),
         },

@@ -8,8 +8,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { hatred } from "../../../../common/targeting.js";
-import { candidates } from "../../attack.js";
+import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import { release } from "./projectile.js";
 
@@ -26,7 +25,11 @@ export const normalTiming: ScaledAttackTiming = {
 };
 
 export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
-    return topK(candidates(battle, self, self.range.tiles), 1, hatred(battle)).map(ref);
+    return topK(
+        defaultRangeDamageCandidates(battle, self, self.range.tiles),
+        1,
+        hatred(battle),
+    ).map(ref);
 }
 
 export function definition(

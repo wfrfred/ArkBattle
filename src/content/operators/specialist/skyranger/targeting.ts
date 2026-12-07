@@ -1,7 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import type { Blocker } from "../../../../core/unit/capability/blocking/index.js";
 import type { Classification } from "../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
@@ -10,22 +9,14 @@ import type { Range } from "../../../../core/unit/capability/range/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import {
     hatred,
-    rangeDamageCandidates,
+    defaultRangeDamageCandidates,
     blockedDamageCandidates,
 } from "../../../common/targeting.js";
 
 type Host = Unit & Classification & Occupancy & Blocker & Range;
 
 export function candidates(battle: BattleState, self: Host) {
-    const inRange = rangeDamageCandidates(battle, self, {
-        origin: self.position,
-        range:
-            self.occupancy.direction === null
-                ? []
-                : fromTiles(self.range.tiles, self.occupancy.direction),
-        layers: ["GROUND", "AIR"],
-        categories: ["DEFAULT"],
-    });
+    const inRange = defaultRangeDamageCandidates(battle, self, self.range.tiles);
     const blocked = blockedDamageCandidates(battle, self)
         .filter(hasLayer)
         .filter((target) => target.targetable.category === "DEFAULT")

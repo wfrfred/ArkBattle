@@ -10,8 +10,8 @@ import {
     faceTarget,
     type SingleAttackTiming,
 } from "../../../../common/actions/attack.js";
-import { hatred } from "../../../../common/targeting.js";
-import { attackProjectile, candidates, type Control } from "../../attack.js";
+import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
+import { attackProjectile, type Control } from "../../attack.js";
 import { chargeAction } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
@@ -20,9 +20,10 @@ import { control } from "./talent.js";
 
 function createTargets(talent: Parameters["talent"]) {
     return talent === null
-        ? (battle: BattleState, unit: Indigo) => candidates(battle, unit, unit.range.tiles)
+        ? (battle: BattleState, unit: Indigo) =>
+              defaultRangeDamageCandidates(battle, unit, unit.range.tiles)
         : (battle: BattleState, unit: Indigo) =>
-              candidates(battle, unit, unit.range.tiles).filter(
+              defaultRangeDamageCandidates(battle, unit, unit.range.tiles).filter(
                   (target) => !isBound(battle, ref(target)),
               );
 }

@@ -17,12 +17,11 @@ import {
     stunAnti,
 } from "../../../../../../core/effects/abnormal/index.js";
 import { invincible } from "../../../../../../core/effects/protection.js";
-import { fromTiles } from "../../../../../../core/geometry/range.js";
 import * as action from "../../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import * as locomotion from "../../../../../../core/unit/capability/locomotion/index.js";
 import { compose, update, type Unit } from "../../../../../../core/unit/index.js";
-import { rangeDamageCandidates } from "../../../../../common/targeting.js";
+import { defaultRangeDamageCandidates } from "../../../../../common/targeting.js";
 import type { Parameters } from "../parameters.js";
 import type { Mudrock } from "../unit.js";
 
@@ -66,13 +65,7 @@ export function createShelter({ range, moveSpeed }: S3) {
         }
 
         const identity = ref(self);
-        const { direction } = host.occupancy;
-        const wanted = rangeDamageCandidates(battle, host, {
-            origin: host.position,
-            range: direction === null ? [] : fromTiles(range, direction),
-            layers: ["GROUND", "AIR"],
-            categories: ["DEFAULT"],
-        })
+        const wanted = defaultRangeDamageCandidates(battle, host, range)
             .filter(locomotion.hasLocomotion)
             .map(ref);
 

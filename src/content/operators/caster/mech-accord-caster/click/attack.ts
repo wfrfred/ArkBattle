@@ -11,8 +11,8 @@ import {
     type State as AttackState,
     validateTiming,
 } from "../../../../common/actions/attack.js";
-import { hatred } from "../../../../common/targeting.js";
-import { attackProjectile, candidates } from "../../attack.js";
+import { defaultRangeDamageCandidates, hatred } from "../../../../common/targeting.js";
+import { attackProjectile } from "../../attack.js";
 import { advanceDrone, type DroneStacks } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
@@ -72,9 +72,11 @@ export function createAttack<P extends DroneStacks>(
         onStart: faceTarget,
         prepare(battle, host, self) {
             const unit = host.get(battle)!;
-            const targets = topK(candidates(battle, unit, unit.range.tiles), 1, hatred(battle)).map(
-                ref,
-            );
+            const targets = topK(
+                defaultRangeDamageCandidates(battle, unit, unit.range.tiles),
+                1,
+                hatred(battle),
+            ).map(ref);
 
             return {
                 state: battle,

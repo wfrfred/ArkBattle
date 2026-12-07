@@ -13,7 +13,7 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
-import { healTargets } from "../../common/targeting.js";
+import { selectNormalHealTargets } from "../../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Podenco } from "./unit.js";
 
@@ -49,10 +49,14 @@ function createHeal() {
             minScale: 0.1,
             maxScale: 1,
         },
-        select: (battle, host) => ({
-            state: battle,
-            value: healTargets(battle, host.get(battle)!),
-        }),
+        select: (battle, host) => {
+            const self = host.get(battle)!;
+
+            return {
+                state: battle,
+                value: selectNormalHealTargets(battle, self, self.range.tiles),
+            };
+        },
         onStart: faceTarget,
         output: (battle, host, shot) =>
             heal(battle, host, shot.state.round.targets[0], {

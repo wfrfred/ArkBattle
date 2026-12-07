@@ -2,7 +2,8 @@ import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import { topK } from "../../../../core/common/collection/order.js";
+import { ref, type Ref } from "../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
@@ -14,7 +15,11 @@ import {
 } from "../../../common/actions/attack.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
-import { damageTargets, healTargets } from "../common/targeting.js";
+import {
+    defaultRangeDamageCandidates,
+    hatred,
+    selectNormalHealTargets,
+} from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
@@ -50,10 +55,18 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
-        select: (battle, host) => ({
-            state: battle,
-            value: damageTargets(battle, host.get(battle)!),
-        }),
+        select: (battle, host) => {
+            const self = host.get(battle)!;
+
+            return {
+                state: battle,
+                value: topK(
+                    defaultRangeDamageCandidates(battle, self, self.range.tiles),
+                    1,
+                    hatred(battle),
+                ).map(ref),
+            };
+        },
         onStart: faceTarget,
         output: (battle, host, self) =>
             launch(battle, host, self.state.round.targets[0], {
@@ -101,10 +114,14 @@ export function restore(
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
-        select: (battle, host) => ({
-            state: battle,
-            value: healTargets(battle, host.get(battle)!),
-        }),
+        select: (battle, host) => {
+            const self = host.get(battle)!;
+
+            return {
+                state: battle,
+                value: selectNormalHealTargets(battle, self, self.range.tiles),
+            };
+        },
         onStart: faceTarget,
         output: (battle, host, self) =>
             launch(battle, host, self.state.round.targets[0], {

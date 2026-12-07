@@ -3,7 +3,7 @@ import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { ref, type Unit } from "../../../../../core/unit/index.js";
-import { damageCandidates } from "../../common/targeting.js";
+import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
 import { slow } from "../action.js";
 import type { Parameters } from "./parameters.js";
 import type { Earthspirit } from "./unit.js";
@@ -31,7 +31,7 @@ export function createS2(s: Extract<Parameters["skill"], { type: "S2" }>, slowTi
         const current = new Map<Ref<Unit>, number>();
         const due: Ref<Unit>[] = [];
 
-        for (const unit of damageCandidates(battle, self)) {
+        for (const unit of defaultRangeDamageCandidates(battle, self, self.range.tiles)) {
             const target = ref(unit);
             const next = active.state.next.get(target) ?? battle.tick;
             if (battle.tick >= next) {

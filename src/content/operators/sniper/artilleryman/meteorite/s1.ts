@@ -1,3 +1,4 @@
+import { defaultRangeDamageCandidates } from "../../../../common/targeting.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 
 import type { Parameters } from "./parameters.js";
@@ -5,7 +6,7 @@ import type { Meteorite } from "./unit.js";
 import * as projectile from "./projectile.js";
 import { sampler } from "./talent.js";
 
-import { candidates, normalSlot, shot } from "./attack.js";
+import { normalSlot, shot } from "./attack.js";
 
 export function createS1(
     parameters: Parameters,
@@ -27,7 +28,8 @@ export function createS1(
         normal: shot(projectile.normal(penetration), sampleTalent),
         enhanced: {
             ...shot(enhanced, sampleTalent),
-            hasTarget: (battle, unit) => candidates(battle, unit).some(() => true),
+            hasTarget: (battle, unit) =>
+                defaultRangeDamageCandidates(battle, unit, unit.range.tiles).some(() => true),
         },
     });
 }

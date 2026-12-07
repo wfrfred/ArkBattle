@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
+import { topK } from "../../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../../core/common/ref.js";
 import type { WorldPosition } from "../../../../../../core/geometry/coordinate.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
@@ -9,7 +10,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../../common/actions/attack.js";
 
-import { damageTargets } from "../../../common/targeting.js";
+import { defaultRangeDamageCandidates, hatred } from "../../../../../common/targeting.js";
 import type { Parameters } from "../parameters.js";
 import { spores } from "./spores.js";
 import type { Podenco } from "../unit.js";
@@ -32,7 +33,12 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: {} }),
         prepare(battle, host) {
-            const targets = damageTargets(battle, host.get(battle)!);
+            const self = host.get(battle)!;
+            const targets = topK(
+                defaultRangeDamageCandidates(battle, self, self.range.tiles),
+                1,
+                hatred(battle),
+            ).map(ref);
             const position = targets[0]?.get(battle)?.position;
 
             return {
@@ -77,7 +83,13 @@ function sporesSkill(
         ...base,
         activation: {
             ...base.activation,
-            accepts: (battle, host) => damageTargets(battle, host.get(battle)!).length > 0,
+            accepts: (battle, host) => {
+                const self = host.get(battle)!;
+
+                return defaultRangeDamageCandidates(battle, self, self.range.tiles).some(
+                    () => true,
+                );
+            },
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");

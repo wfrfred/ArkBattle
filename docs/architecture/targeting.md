@@ -57,7 +57,7 @@ Content 的 `enemiesInTileRange` 组合 Vitality 存活、Presence、敌方阵�
 
 非 ENEMY 的 UID 项替代原生 Character 创建时间与同帧计数；ENEMY 无有效路线距离回退为 0 是明确项目政策。保留原生 Enemy 的 float32 转换，但用 JavaScript number 近似 FP 比较，不承诺 Q32.32 位精确复现，也不在战斗 State 中保存创建时间、序号或派生仇恨。依据见[原生普通仇恨公式与 FP 比较](../research/cases/33-targeting-and-targetable-pipeline.md#52-仇恨与路线来源)。
 
-Content 的 `common/targeting.ts` 提供 `rangeDamageCandidates`，显式提供搜索原点、范围、允许 Layer 和受选类别，使用 Core 的伤害候选资格；`blockedDamageCandidates` 按阻挡关系顺序查询合格目标，不套用范围、受选类别或运动层过滤，仍检查有效 Restriction；`groundDefaultRangeCandidates` 提供对地 DEFAULT 范围候选。普通干员近战用 `hasNormalMeleeTarget` 检查候选存在性，`selectNormalMeleeTargets` 先取阻挡候选，名额不足时才从范围候选中排除已选身份并按普通仇恨补足。敌人对自身 blocker 的直选可按内容绕过受选限制，但仍判断在场、空间、生命与敌对；干员阻挡目标没有隐含豁免。弩手远程只选择对地范围目标并按普通仇恨排序，阻挡时由独立近战行动消费关系。
+Content 的 `common/targeting.ts` 提供 `rangeDamageCandidates`，显式提供搜索原点、范围、允许 Layer 和受选类别，使用 Core 的伤害候选资格；`blockedDamageCandidates` 按阻挡关系顺序查询合格目标，不套用范围、受选类别或运动层过滤，仍检查有效 Restriction；`groundDefaultRangeCandidates` 与 `defaultRangeDamageCandidates` 分别提供对地、对地及对空 DEFAULT 范围候选。均消费显式相对格范围及来源朝向，不绑定干员或某职业；`selectNormalHealTargets` 使用普通 HP 治疗资格，纳入有 Layer 的 DEFAULT 范围目标，按最低 HP 比例、同分普通仇恨选取一个目标。速射手的对空优先、行医的 HP／EP 混合资格及排序由子职业自行组合。普通干员近战用 `hasNormalMeleeTarget` 检查候选存在性，`selectNormalMeleeTargets` 先取阻挡候选，名额不足时才从范围候选中排除已选身份并按普通仇恨补足。敌人对自身 blocker 的直选可按内容绕过受选限制，但仍判断在场、空间、生命与敌对；干员阻挡目标没有隐含豁免。弩手远程只选择对地范围目标并按普通仇恨排序，阻挡时由独立近战行动消费关系。
 
 二次优先是在已完成主排序的候选中依次将匹配项交换到前缀，不保证未匹配项的原顺序。具体选择程序决定后续嘲讽排序与名额裁剪；这不是所有选敌的统一步骤。
 

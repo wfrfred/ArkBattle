@@ -1,5 +1,4 @@
 import { create as modifier } from "../../../../core/common/modifier.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { hasClassification } from "../../../../core/unit/capability/classification/index.js";
@@ -7,7 +6,7 @@ import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { hasRange } from "../../../../core/unit/capability/range/index.js";
 import { tick, update, ref } from "../../../../core/unit/index.js";
-import { rangeDamageCandidates } from "../../../common/targeting.js";
+import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
 
 export function groundSpeed(speed: number): Hooks {
     if (speed === 0) {
@@ -30,12 +29,9 @@ export function groundSpeed(speed: number): Hooks {
                 return { state: battle, value: undefined };
             }
 
-            const enabled = rangeDamageCandidates(battle, unit, {
-                origin: unit.position,
-                range: fromTiles(unit.range.tiles, unit.occupancy.direction),
-                layers: ["GROUND"],
-                categories: ["DEFAULT"],
-            }).some(() => true);
+            const enabled = groundDefaultRangeCandidates(battle, unit, unit.range.tiles).some(
+                () => true,
+            );
             const id = "marksman/ground-speed";
             const present = unit.action.speed.contributions.some((entry) => entry.id === id);
 

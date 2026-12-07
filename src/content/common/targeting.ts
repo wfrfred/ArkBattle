@@ -23,7 +23,7 @@ import {
 import { hasRoute, remainingDistance } from "../../core/unit/capability/route/index.js";
 import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
 import { isPresent } from "../../core/unit/capability/presence/index.js";
-import { living } from "../../core/unit/capability/vitality/index.js";
+import { hpRatio, living } from "../../core/unit/capability/vitality/index.js";
 
 type Target = Unit & Targetable & Classification;
 
@@ -145,6 +145,41 @@ export function groundDefaultRangeCandidates(
         layers: ["GROUND"],
         categories: ["DEFAULT"],
     });
+}
+
+export function defaultRangeDamageCandidates(
+    battle: BattleState,
+    self: Unit & Classification & Occupancy,
+    range: readonly TilePosition[],
+) {
+    const { direction } = self.occupancy;
+
+    return rangeDamageCandidates(battle, self, {
+        origin: self.position,
+        range: direction === null ? [] : fromTiles(range, direction),
+        layers: ["GROUND", "AIR"],
+        categories: ["DEFAULT"],
+    });
+}
+
+export function selectNormalHealTargets(
+    battle: BattleState,
+    self: Unit & Classification & Occupancy,
+    range: readonly TilePosition[],
+) {
+    const { direction } = self.occupancy;
+    const candidates = allUnits(battle)
+        .filter(hasTargetable)
+        .filter(targeting.healing(self)(battle))
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(hasLayer)
+        .filter(
+            targeting.inRange(self.position, direction === null ? [] : fromTiles(range, direction)),
+        );
+
+    const compare = hatred(battle);
+
+    return topK(candidates, 1, (a, b) => hpRatio(a) - hpRatio(b) || compare(a, b)).map(ref);
 }
 
 export function hasNormalMeleeTarget(
