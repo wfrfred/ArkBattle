@@ -23,6 +23,9 @@ export * from "./skill-restrictions.js";
 export * from "./resistance.js";
 
 export {
+    type ParalysisExemptAction,
+    paralysisExemptAction,
+    isParalysisExemptAction,
     paralysisMechanism,
     palsying,
     paralysisImmunity,

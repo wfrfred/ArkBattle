@@ -21,7 +21,7 @@ import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import { elementValues, setContribution } from "../../../dist/core/unit/capability/elemental/index.js";
 import { allyBursts, enemyBursts, necrosis } from "../../../dist/core/effects/elemental/index.js";
-import { stun, silenceable, isSilenced } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, silenceable, isSilenced, paralysisExemptAction } from "../../../dist/core/effects/abnormal/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as hpDecrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
@@ -242,12 +242,13 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
   assert.equal(cancelled.every(event => event.tick < hits[0].tick), true);
 });
 
-test('mania counts each released action once and each skill activation, caps self-damage and keeps its independent ally-preset program after recovery cancellation', () => {
+test('mania counts non-exempt releases once and each skill activation, caps self-damage and persists after recovery cancellation', () => {
   const attack = createAttack({
     id: 'mania-attack', normalAttack: true, applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
     select, output,
     afterOutput: (work, source, self) => dispatchReleased(work, actions.ref(self)),
   });
+  const exempt = paralysisExemptAction({ ...attack, id: 'exempt-attack' });
   const skill = createSkillDefinition({
     id: 'mania-hit',
     activation: { trigger: 'MANUAL', ignoreRestrictions: [], requirement: 0, cost: 0, initialize: () => ({ state: {}, duration: { type: 'TIME', durationTicks: 0 } }) },
@@ -255,7 +256,7 @@ test('mania counts each released action once and each skill activation, caps sel
   });
   let work = createBattle([
     { hooks: Hooks.empty(), initial: {}, position: [0, 0], definition: definition('ALLY', {
-      classification: { type: "DEVICE", side: 'ALLY', filterTags: [], groupTags: [] }, action: { ...actionCapability(attack), interval: defineAttribute(30) },
+      classification: { type: "DEVICE", side: 'ALLY', filterTags: [], groupTags: [] }, action: { ...actionCapability(attack, exempt), interval: defineAttribute(30), select: state => ({ state, value: [attack.id] }) },
       skill: { definition: skill },
     }) },
     { hooks: Hooks.empty(), initial: {}, position: [1, 0], definition: {
@@ -276,6 +277,11 @@ test('mania counts each released action once and each skill activation, caps sel
   const speed = state => resolveSpeed(getUnit(state, 0));
   assert.equal(speed(work), 150);
   assert.equal(getUnit(work, 0).vitality.health.hp, 100000);
+  const exemptRound = actions.start(work, actions.ref(getUnit(work, 0).action.actions.get(exempt)));
+  assert.notEqual(exemptRound.value, null);
+  work = actions.advance(exemptRound.state, exemptRound.value);
+  assert.ok(work.events.some(event => event.type === 'ACTION_RELEASED'));
+  assert.equal(exemptRound.value.get(work), undefined);
   const pulses = [];
   const next = () => {
     work = stepBattle(work, []);

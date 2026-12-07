@@ -21,7 +21,7 @@ import * as actions from ${module("unit/capability/action/index")};
 import * as skills from ${module("unit/capability/skill/index")};
 import * as ranges from ${module("unit/capability/range/index")};
 import * as effects from ${module("effect/index")};
-import { silenceableAction, isSilenceableAction, type SilenceableAction, type SilenceResponse } from ${module("effects/abnormal/index")};
+import { silenceableAction, isSilenceableAction, type SilenceableAction, type SilenceResponse, paralysisExemptAction, isParalysisExemptAction, type ParalysisExemptAction } from ${module("effects/abnormal/index")};
 import { isBarrier } from ${module("effects/protection")};
 import * as vitality from ${module("unit/capability/vitality/index")};
 import * as elemental from ${module("unit/capability/elemental/index")};
@@ -93,8 +93,11 @@ const strike: actions.Definition<{ uses: number }, { hits: number }, Armed> = {
         });
     },
 };
-const wrappedStrike = silenceableAction({ ...strike, id: 'wrapped-strike', custom: 'armed' as const }, 'BLOCK_START_AND_INTERRUPT');
-wrappedStrike satisfies typeof strike & SilenceableAction;
+const wrappedStrike = paralysisExemptAction(silenceableAction({ ...strike, id: 'wrapped-strike', custom: 'armed' as const }, 'BLOCK_START_AND_INTERRUPT'));
+wrappedStrike satisfies typeof strike & SilenceableAction & ParalysisExemptAction;
+wrappedStrike.paralysisExempt satisfies true;
+// @ts-expect-error exemption is a readonly fact.
+wrappedStrike.paralysisExempt = true;
 wrappedStrike.custom satisfies 'armed';
 wrappedStrike.silenceResponse satisfies SilenceResponse;
 // @ts-expect-error unknown silence responses are not valid.
@@ -104,6 +107,9 @@ const wrongWrappedHost: actions.CapabilityDefinition<object>['definitions'] = [w
 declare const erasedDefinition: actions.Definition;
 if (isSilenceableAction(erasedDefinition)) {
     erasedDefinition.silenceResponse satisfies SilenceResponse;
+}
+if (isParalysisExemptAction(erasedDefinition)) {
+    erasedDefinition.paralysisExempt satisfies true;
 }
 const skill: skills.Definition<{ completed: number }, { remaining: number }, Armed> = {
     id: 'skill', sp: null, initialize: state => ({ state, value: { completed: 0 } }),

@@ -27,7 +27,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 仅使实际爆发根的 DURATION 乘当前 burstRecoverySpeed，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立保留，再次神经爆发按标准规则重置麻痹层数；麻痹消耗触发的半秒 `palsying` 是独立不可抵抗的控制 Definition，固定 DEADLINE 与动作恢复时间不因普通抵抗缩短。麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。重新施加补满层数而不重置时钟，自然掉层不触发震颤或行动恢复，全部消耗移除 Hook。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。长前摇攻击的独立两秒麻痹触发程序尚未接入。永久性由规则决定，不按数值正负推导。
 
-麻痹层与独立震颤的行为位于 [abnormal/paralysis.ts](../../src/core/effects/abnormal/paralysis.ts)，神经爆发只调用标准施加程序。`paralysisImmunity` 拒绝标准加层／补满及当前 beforeRelease 层消耗，但不暂停已有层的自然衰减；`paralysisAnti` 拒绝并结束麻痹层实例。二者均不直接处理既有独立震颤。`palsyingImmunity` 与 `palsyingAnti` 仅作用于 PALSYING：普通麻痹消耗仍成立，若没有有效震颤则不发出攻击中断及固定恢复指令。已武装的原生独立延迟程序仍在上述支持边界外，见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md)。
+麻痹层与独立震颤的行为位于 [abnormal/paralysis.ts](../../src/core/effects/abnormal/paralysis.ts)，神经爆发只调用标准施加程序。`paralysisImmunity` 拒绝标准加层／补满及当前 beforeRelease 层消耗，但不暂停已有层的自然衰减；`paralysisAnti` 拒绝并结束麻痹层实例。二者均不直接处理既有独立震颤。`palsyingImmunity` 与 `palsyingAnti` 仅作用于 PALSYING：普通麻痹消耗仍成立，若没有有效震颤则不发出攻击中断及固定恢复指令。`paralysisExemptAction(definition)` 声明具体 Action 的释放豁免：不消费麻痹层，不产生相应震颤或中断恢复，也不改变宿主免疫、已有层和自然掉层时钟。已武装的原生独立延迟程序仍在上述支持边界外，见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md)。
 
 ### 凋亡的普通周期与减攻
 
@@ -35,7 +35,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 ### 狂躁的行动与时间累加
 
-依据[案例25第10节](../research/cases/25-elemental-burst-recovery-timing.md#10-狂躁的两套程序与能力计数)，`createActionScaledDamage` 的根为独立狂躁程序提供安装入口与本轮追踪的寿命；独立程序使用 DEADLINE，默认持续15秒，保存周期 timer、当前伤害及已计数的 Execution Ref。生效时增加50攻速，每30次 ACTIVE Tick 造成一次当前伤害，初始100。Action 每次 Execution 首次 released、Skill 每次 activationStarted 各增加50，默认最高600；未释放的行动、失败的技能发动不加，多段释放不重复计数。两项监听按宿主能力分别安装，技能激活与期间的攻击分别计数。天赋与通用被动程序由 Effect／回调表达，安装和推进本身不算施放。输出为无来源、无途径的 TRUE／NORMAL，hitRecovery=true；实际回复仍服从 Skill 资格。取消根不清除此独立程序，其到期自行撤销攻速和两项 Hook。
+依据[案例25第10节](../research/cases/25-elemental-burst-recovery-timing.md#10-狂躁的两套程序与能力计数)，`createActionScaledDamage` 的根为独立狂躁程序提供安装入口与本轮追踪的寿命；独立程序使用 DEADLINE，默认持续15秒，保存周期 timer、当前伤害及已计数的 Execution Ref。生效时增加50攻速，每30次 ACTIVE Tick 造成一次当前伤害，初始100。未被 `paralysisExemptAction` 包装的 Action 每次 Execution 首次 released、Skill 每次 activationStarted 各增加50，默认最高600；未释放的行动、失败的技能发动不加，多段释放不重复计数。两项监听按宿主能力分别安装，技能激活与期间的攻击分别计数。天赋与通用被动程序由 Effect／回调表达，安装和推进本身不算施放。输出为无来源、无途径的 TRUE／NORMAL，hitRecovery=true；实际回复仍服从 Skill 资格。取消根不清除此独立程序，其到期自行撤销攻速和两项 Hook。
 
 `createTimeScaledDamage` 由根保存私有 timer／damage，生效时增加20攻速；每30次 ACTIVE Tick 先增加130，再造成当前伤害，默认160起步，首跳290。输出为无来源、无途径的 ELEMENTAL／BUFF，hitRecovery=false。根结束即撤销输出；周期不随恢复倍率加速。每次先推进根寿命，再处理当次周期，整个 onTick 返回后才结算到期，因此正常15秒的末次脉冲保留。
 
@@ -116,7 +116,7 @@ elapsed' = elapsedTicks
 ## 支持边界
 
 - 同一宿主只有一份 Recovery，实际爆发根可以独立并存；已接入[案例25第13节](../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04)所需的普通同步重入、恢复与根的生命周期分离。镜匠 S2 转伤及恢复天赋已由 [Content](../content/operators/defender/primal-protector/caleido.md) 接入，并使用恢复开始／结束通知。爆发根采用通用时钟，周期与根寿命分离，缩时仅减少追踪根的剩余量及恢复预算；相关原生依据见[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#14-2026-12-05-补核根时钟与同步恢复边界)。
-- 狂躁的郁金香 S1 空施放例外暂缓接入：无目标时成功发动并扣除 SP，但原生空动画分支不增加狂躁。当前双监听保留，不据此增加通用分类或接口。原生天赋／通用程序由上述职责划分表达。具体依据见[案例25第11节](../research/cases/25-elemental-burst-recovery-timing.md#11-狂躁计数的原生排除范围)。
+- 狂躁的郁金香 S1 空施放例外暂缓接入：无目标时成功发动并扣除 SP，但原生空动画分支不增加狂躁。Action 释放已识别能力级麻痹豁免；Skill 发动仍按现有独立监听计数，空能力对应的实际施放资格待内容接入时处理。原生天赋／通用程序由上述职责划分表达。具体依据见[案例25第11节](../research/cases/25-elemental-burst-recovery-timing.md#11-狂躁计数的原生排除范围)。
 - 环境 EP 分类已提供；齐尔查克的条件光环、深水我方损伤等具体 Content 仍需按原生配置接入，不由环境标签代替来源与免疫程序。
 - 酒神 S3 的神经恢复变速、珊比天赋的侵蚀缩时等具体触发内容尚未接入。
 

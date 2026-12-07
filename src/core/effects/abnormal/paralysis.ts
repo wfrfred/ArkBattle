@@ -8,6 +8,10 @@ import type { Definition as EffectDefinition } from "../../effect/definition.js"
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
 import type { Restriction } from "../../restriction.js";
 import type { Action } from "../../unit/capability/action/capability.js";
+import type {
+    Action as ActionInstance,
+    Definition as ActionDefinition,
+} from "../../unit/capability/action/index.js";
 import { beforeRelease } from "../../unit/capability/action/release.js";
 import { setHook, removeHook } from "../../unit/hook.js";
 import { acquired, remainingResistance, resolveResistance, type Resistance } from "./resistance.js";
@@ -15,6 +19,22 @@ import { compose } from "../../unit/change.js";
 import type { State as BattleState } from "../../battle/state.js";
 
 import { immunity, anti, hasImmunity, hasEffectiveEffect } from "./rules.js";
+
+export interface ParalysisExemptAction {
+    readonly paralysisExempt: true;
+}
+
+export function paralysisExemptAction<D extends ActionDefinition<any, any, never>>(
+    definition: D,
+): D & ParalysisExemptAction {
+    return { ...definition, paralysisExempt: true };
+}
+
+export function isParalysisExemptAction<D extends ActionInstance["definition"]>(
+    definition: D,
+): definition is D & ParalysisExemptAction {
+    return "paralysisExempt" in definition && definition.paralysisExempt === true;
+}
 
 const palsyingRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -141,13 +161,17 @@ export function createParalysisEffect(
                     setHook(beforeRelease, {
                         id: hookId,
                         priority: 0,
-                        accepts(current) {
+                        accepts(current, { source, execution }) {
                             const active = reference.get(current);
+                            const action = source
+                                .get(current)!
+                                .action.actions.getByExecution(execution)!;
 
                             return (
                                 active?.lifecycle === "ACTIVE" &&
                                 active.state.used < paralysisStacks &&
-                                !hasImmunity(current, self.ref.host, paralysisImmunity)
+                                !hasImmunity(current, self.ref.host, paralysisImmunity) &&
+                                !isParalysisExemptAction(action.definition)
                             );
                         },
                         invoke(current) {

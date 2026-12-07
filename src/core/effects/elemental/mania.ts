@@ -26,6 +26,7 @@ import {
     type State as BurstState,
 } from "../../unit/capability/elemental/burst.js";
 import { hurt } from "./damage.js";
+import { isParalysisExemptAction } from "../abnormal/paralysis.js";
 
 export interface ActionScaledDamageParameters {
     readonly durationTicks: number;
@@ -106,13 +107,17 @@ export function createActionScaledDamage(parameters: ActionScaledDamageParameter
                         setHook(released, {
                             id: `@effect/${self.id}/mania`,
                             priority: 0,
-                            accepts(current, { execution }) {
+                            accepts(current, { source, execution }) {
                                 const active = reference.get(current);
+                                const action = source
+                                    .get(current)!
+                                    .action.actions.getByExecution(execution)!;
 
                                 return (
                                     active?.lifecycle === "ACTIVE" &&
                                     active.state.damage < parameters.maxDamagePerSecond &&
-                                    !active.state.executions.includes(execution)
+                                    !active.state.executions.includes(execution) &&
+                                    !isParalysisExemptAction(action.definition)
                                 );
                             },
                             invoke(current, { execution }) {

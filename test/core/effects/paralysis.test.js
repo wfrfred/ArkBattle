@@ -10,7 +10,7 @@ import { Hooks } from "../../../dist/core/hook.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { paralysisMechanism, palsying, acquired, resistance, abnormalResistance } from "../../../dist/core/effects/abnormal/index.js";
+import { paralysisMechanism, palsying, acquired, resistance, abnormalResistance, paralysisExemptAction } from "../../../dist/core/effects/abnormal/index.js";
 import { beforeRelease, dispatchBeforeRelease } from "../../../dist/core/unit/capability/action/release.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
@@ -22,12 +22,12 @@ const action = {
     onTick: state => state,
 };
 
-function setup() {
+function setup(definitions = [action]) {
     const state = battle([{
         hooks: Hooks.empty(), initial: {}, position: [1, 1],
         definition: {
             id: "receiver", hooks: Hooks.empty(),
-            action: actionCapability(action),
+            action: actionCapability(...definitions),
             vitality: defineVitality(100000),
             elemental: defineElemental(enemyBursts),
         },
@@ -56,6 +56,25 @@ const paralysis = (state, host) =>
 const layers = (state, host) => paralysis(state, host) === undefined ? 0 : 3 - paralysis(state, host).state.used;
 const shaking = (state, host) => effects.forHost(state, host).some(effect => effect.definition === palsying);
 const registered = (state, host) => host.get(state).hooks.get(beforeRelease).length;
+
+test("a paralysis-exempt release preserves layers and does not shake, while a subsequent ordinary release consumes one", () => {
+    const exempt = paralysisExemptAction({ ...action, id: "exempt" });
+    const { state, host } = setup([action, exempt]);
+    let current = burst(state, host);
+    const start = (state, definition) => actions.start(state, actions.ref(host.get(state).action.actions.get(definition)));
+    const exemptRound = start(current, exempt);
+    const permitted = dispatchBeforeRelease(exemptRound.state, exemptRound.value);
+    assert.deepEqual(permitted.value, { type: "CONTINUE" });
+    assert.equal(exemptRound.value.get(permitted.state).lifecycle, "ACTIVE");
+    assert.equal(layers(permitted.state, host), 3);
+    assert.equal(shaking(permitted.state, host), false);
+    current = actions.finish(permitted.state, exemptRound.value);
+    const ordinaryRound = start(current, action);
+    const interrupted = dispatchBeforeRelease(ordinaryRound.state, ordinaryRound.value);
+    assert.deepEqual(interrupted.value, { type: "INTERRUPT", recoveryTicks: 15 });
+    assert.equal(layers(interrupted.state, host), 2);
+    assert.equal(shaking(interrupted.state, host), true);
+});
 
 test("ordinary resistance samples a fixed decay period, changes only at the next successful layer drop", () => {
     const { state, host } = setup();
