@@ -4,7 +4,7 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
 import {
     type ScaledAttackTiming,
     create as createAttack,

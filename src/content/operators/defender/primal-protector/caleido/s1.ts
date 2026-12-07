@@ -1,6 +1,6 @@
 import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { hasNormalMeleeTarget } from "../../../common/targeting.js";
+import { hasNormalMeleeTarget } from "../../../../common/targeting.js";
 import { selectTargets } from "../action.js";
 import type { Parameters } from "./parameters.js";
 import type { Caleido } from "./unit.js";

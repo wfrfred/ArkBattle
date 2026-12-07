@@ -7,7 +7,7 @@ import type { State as BattleState } from "../../../../../../core/battle/state.j
 import {
     groundDefaultRangeCandidates,
     selectNormalMeleeTargets,
-} from "../../../../common/targeting.js";
+} from "../../../../../common/targeting.js";
 import {
     create as createAttack,
     faceTarget,

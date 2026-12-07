@@ -16,8 +16,11 @@ import {
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../common/targeting.js";
+import {
+    hatred,
+    rangeDamageCandidates,
+    blockedDamageCandidates,
+} from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 function rangedCandidates(battle: BattleState, unit: Operator) {
@@ -33,13 +36,13 @@ function rangedCandidates(battle: BattleState, unit: Operator) {
 
 export function hasTarget(battle: BattleState, unit: Operator): boolean {
     return (
-        blockedMeleeCandidates(battle, unit).some(() => true) ||
+        blockedDamageCandidates(battle, unit).some(() => true) ||
         rangedCandidates(battle, unit).some(() => true)
     );
 }
 
 export function selectTargets(battle: BattleState, unit: Operator, count: number) {
-    const blocked = blockedMeleeCandidates(battle, unit).take(count).toArray();
+    const blocked = blockedDamageCandidates(battle, unit).take(count).toArray();
     if (blocked.length === count) {
         return blocked.map(ref);
     }

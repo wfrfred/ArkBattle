@@ -1,14 +1,17 @@
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as targeting from "../../core/battle/targeting/index.js";
+import { topK } from "../../core/common/collection/order.js";
+import { create as createQuery } from "../../core/common/query.js";
 import type { Ref } from "../../core/common/ref.js";
 import { World, type TilePosition, type WorldPosition } from "../../core/geometry/coordinate.js";
-import type { Range } from "../../core/geometry/range.js";
+import { fromTiles, type Range } from "../../core/geometry/range.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
 import {
     hasClassification,
     isType,
     type Classification,
 } from "../../core/unit/capability/classification/index.js";
+import type { Blocker } from "../../core/unit/capability/blocking/index.js";
 import { hasLayer, type Type as LayerType } from "../../core/unit/capability/layer/index.js";
 import {
     hasTargetable,
@@ -110,4 +113,70 @@ export function enemiesInTileRange(
     return direction === null
         ? candidates.take(0)
         : candidates.filter(targeting.inTiles(World.toTile(source.position), range, direction));
+}
+
+export function blockedDamageCandidates(
+    battle: BattleState,
+    self: Unit & Classification & Blocker,
+) {
+    const eligible = targeting.damage(self)(battle);
+
+    return createQuery(function* () {
+        for (const relation of self.blocker.relations) {
+            const target = relation.blocked.get(battle);
+            if (target !== undefined && hasTargetable(target) && eligible(target)) {
+                yield target;
+            }
+        }
+    });
+}
+
+export function groundDefaultRangeCandidates(
+    battle: BattleState,
+    self: Unit & Classification & Occupancy,
+    range: readonly TilePosition[],
+) {
+    const { direction } = self.occupancy;
+
+    return rangeDamageCandidates(battle, self, {
+        origin: self.position,
+        range: direction === null ? [] : fromTiles(range, direction),
+        layers: ["GROUND"],
+        categories: ["DEFAULT"],
+    });
+}
+
+export function hasNormalMeleeTarget(
+    battle: BattleState,
+    self: Unit & Classification & Occupancy & Blocker,
+    range: readonly TilePosition[],
+): boolean {
+    return (
+        blockedDamageCandidates(battle, self).some(() => true) ||
+        groundDefaultRangeCandidates(battle, self, range).some(() => true)
+    );
+}
+
+export function selectNormalMeleeTargets(
+    battle: BattleState,
+    self: Unit & Classification & Occupancy & Blocker,
+    range: readonly TilePosition[],
+    count: number,
+    compare = hatred(battle),
+) {
+    const blocked = blockedDamageCandidates(battle, self).take(count).toArray();
+    if (blocked.length === count) {
+        return blocked.map(ref);
+    }
+
+    const selected = new Set(blocked.map((target) => target.ref));
+    const additional = topK(
+        groundDefaultRangeCandidates(battle, self, range).filter(
+            (target) => !selected.has(target.ref),
+        ),
+        count - blocked.length,
+        compare,
+    );
+
+    return [...blocked.map(ref), ...additional.map(ref)];
 }

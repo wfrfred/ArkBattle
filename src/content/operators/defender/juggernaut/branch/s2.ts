@@ -21,7 +21,7 @@ import {
 import {
     groundDefaultRangeCandidates,
     selectNormalMeleeTargets,
-} from "../../../common/targeting.js";
+} from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 import type { Parameters } from "./parameters.js";
 

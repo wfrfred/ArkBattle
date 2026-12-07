@@ -1,4 +1,4 @@
-import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
+import { groundDefaultRangeCandidates } from "../../../../common/targeting.js";
 import { createPrepared, type Attack } from "../../../../common/actions/attack.js";
 import {
     ref as executionRef,

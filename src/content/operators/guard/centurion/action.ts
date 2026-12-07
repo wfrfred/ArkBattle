@@ -13,9 +13,8 @@ import {
     faceTarget,
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
-import { hatred } from "../../../common/targeting.js";
+import { hatred, selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
-import { selectNormalMeleeTargets } from "../../common/targeting.js";
 
 export function selectTargets(
     battle: BattleState,

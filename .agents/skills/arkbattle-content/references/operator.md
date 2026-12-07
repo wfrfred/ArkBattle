@@ -23,6 +23,6 @@
 | 原表读取与养成解析 | [data/load.ts](../../../../src/data/load.ts)（loadTables）、[operators/common/parameters/](../../../../src/content/operators/common/parameters/) |
 | 基型与能力配置 | [operators/common/unit.ts](../../../../src/content/operators/common/unit.ts)、[content/common/capabilities.ts](../../../../src/content/common/capabilities.ts) |
 | Card 与基础费用 | [operators/common/card.ts](../../../../src/content/operators/common/card.ts) |
-| 干员类别的选敌 | [operators/common/targeting.ts](../../../../src/content/operators/common/targeting.ts) |
+| 伤害候选与普通近战选敌 | [content/common/targeting.ts](../../../../src/content/common/targeting.ts) |
 
 行为测试按基础职业和子职业放在 `test/content/operators/` 下；内容备忘、支持范围与验收遵循上层流程。

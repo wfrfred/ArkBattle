@@ -10,7 +10,7 @@ import {
     faceTarget,
     type PreparedAttackDefinition,
 } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
 import type { Jackie } from "./unit.js";
 
 export const normalSlot = {

@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { resolveCapacity } from "../../../../core/unit/capability/blocking/blocker/index.js";
-import { selectNormalMeleeTargets } from "../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function selectTarget(battle: BattleState, self: Operator) {

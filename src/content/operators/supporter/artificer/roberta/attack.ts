@@ -6,7 +6,7 @@ import {
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 
 export function createNormal() {

@@ -3,7 +3,7 @@ import type { Classification } from "../../../../core/unit/capability/classifica
 import type { Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import type { Range } from "../../../../core/unit/capability/range/index.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import { groundDefaultRangeCandidates } from "../../common/targeting.js";
+import { groundDefaultRangeCandidates } from "../../../common/targeting.js";
 
 type Host = Unit & Classification & Occupancy & Range;
 

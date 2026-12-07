@@ -1,8 +1,7 @@
 import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 
-import { hatred } from "../../../../common/targeting.js";
-import { hasNormalMeleeTarget } from "../../../common/targeting.js";
+import { hatred, hasNormalMeleeTarget } from "../../../../common/targeting.js";
 import { selectTargets } from "../action.js";
 import { normal, normalTiming, slot, strikeTargets } from "./attack.js";
 import type { Parameters } from "./parameters.js";

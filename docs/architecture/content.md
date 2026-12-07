@@ -68,7 +68,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### Core 标准机制与 Content 共享工厂
 
-`operators/common/` 组织干员类别的共同职责：`parameters/` 按配置与解锁、养成属性、技能、模组、天赋／特性及标准解析流程分离，静态解析不依赖 Unit 装配；`unit.ts` 声明基型并构造普通能力，`card.ts` 管理普通 Card 配置与基础费用查询，`targeting.ts`和有实际共享来源的效果程序各自保留独立职责。具体干员直接导入所需模块，不建立汇总注册表或把不同职责重新合成 `standard` 工厂。
+`operators/common/` 组织干员类别的共同职责：`parameters/` 按配置与解锁、养成属性、技能、模组、天赋／特性及标准解析流程分离，静态解析不依赖 Unit 装配；`unit.ts` 声明基型并构造普通能力，`card.ts` 管理普通 Card 配置与基础费用查询，有实际共享来源的效果程序保留独立职责。共用的伤害候选及普通近战选敌位于 `content/common/targeting.ts`。具体干员直接导入所需模块，不建立汇总注册表或把不同职责重新合成 `standard` 工厂。
 
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 

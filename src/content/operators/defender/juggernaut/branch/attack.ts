@@ -10,7 +10,7 @@ import {
     faceTarget,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 
 export const attackTiming = (durationTicks: number, releaseTicks: number): ScaledAttackTiming => ({

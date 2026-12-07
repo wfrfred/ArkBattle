@@ -1,5 +1,5 @@
 import * as replacement from "../../../../common/actions/replacement.js";
-import { hasNormalMeleeTarget } from "../../../common/targeting.js";
+import { hasNormalMeleeTarget } from "../../../../common/targeting.js";
 import { normalSlot, punch } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Jackie } from "./unit.js";

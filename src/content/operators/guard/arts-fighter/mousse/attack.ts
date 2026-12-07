@@ -14,7 +14,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
 import type { Mousse } from "./unit.js";
 
 const normalTiming: ScaledAttackTiming = {

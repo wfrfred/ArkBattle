@@ -10,7 +10,7 @@ import {
     faceTarget,
     type AttackDefinition,
 } from "../../../../common/actions/attack.js";
-import { selectNormalMeleeTargets } from "../../../common/targeting.js";
+import { selectNormalMeleeTargets } from "../../../../common/targeting.js";
 import type { Utage } from "./unit.js";
 
 export function createNormal(

@@ -8,8 +8,11 @@ import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import type { Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import type { Range } from "../../../../core/unit/capability/range/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
-import { hatred, rangeDamageCandidates } from "../../../common/targeting.js";
-import { blockedMeleeCandidates } from "../../common/targeting.js";
+import {
+    hatred,
+    rangeDamageCandidates,
+    blockedDamageCandidates,
+} from "../../../common/targeting.js";
 
 type Host = Unit & Classification & Occupancy & Blocker & Range;
 
@@ -23,7 +26,7 @@ export function candidates(battle: BattleState, self: Host) {
         layers: ["GROUND", "AIR"],
         categories: ["DEFAULT"],
     });
-    const blocked = blockedMeleeCandidates(battle, self)
+    const blocked = blockedDamageCandidates(battle, self)
         .filter(hasLayer)
         .filter((target) => target.targetable.category === "DEFAULT")
         .toArray();
