@@ -75,7 +75,11 @@ export function baseUnit(
             rule: blocking.ground,
             restrictions: [{ id: "blocking/sides", group: null, value: sides("ENEMY") }],
         },
-        deployable: { retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
+        deployable: {
+            placement,
+            retreatRestrictions: [],
+            refund: { rate: 0.5, limit: "BASE_COST" },
+        },
         vitality: capabilities.vitality(attributes),
         offense: capabilities.offense(attributes.attack),
         elemental: capabilities.elemental({

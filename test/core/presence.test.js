@@ -39,7 +39,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
             id: "leave", priority: 0, invoke(state, departure) { departures.push(departure); return { state, value: undefined }; },
         }),
         occupancy: { slot: "OCCUPANT" },
-        deployable: { retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
+        deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
         blocker: { calculateOffset: blocking.calculateOffset, capacity: 2, rule: blocker.ground, restrictions: [] },
         action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), engagementAttack: null, definitions: [program, idle] },
     };

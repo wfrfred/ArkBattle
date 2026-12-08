@@ -97,7 +97,7 @@ test("initial and scheduled entry see registered battle facts and preserve their
             unitDefinition: {
                 id: "reserve", hooks: Hooks.empty(),
                 occupancy: { slot: "OCCUPANT" },
-                deployable: { retreatRestrictions: [], refund: null },
+                deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
             },
         }],
         initialEffects: [{ ...battleEffectInitial, definition: controller }],
@@ -122,7 +122,7 @@ test("Tick phases publish their resource operations and failures preserve the in
     const operator = {
         id: "operator",
         occupancy: { slot: "OCCUPANT" },
-        deployable: { retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         hooks: Hooks.empty().set(units.tick, {
             priority: 0,
             id: "tick-resource",

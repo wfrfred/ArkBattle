@@ -29,7 +29,12 @@ export function createCarUnit(owner: Owner, parameters: CarParameters): Car["def
     return {
         ...base(owner, parameters),
         rallyPoint: true,
-        deployable: { retreatRestrictions: [], refund: null, retreat: rally.retreat },
+        deployable: {
+            placement: "MELEE" as const,
+            retreatRestrictions: [],
+            refund: null,
+            retreat: rally.retreat,
+        },
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             engagementAttack: attack.id,

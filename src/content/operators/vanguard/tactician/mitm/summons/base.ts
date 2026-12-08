@@ -26,7 +26,7 @@ export function base(owner: Owner, parameters: CarParameters) {
             rule: blocker.ground,
             restrictions: [{ id: "blocking/sides", group: null, value: sides("ENEMY") }],
         },
-        deployable: { retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE" as const, retreatRestrictions: [], refund: null },
         vitality: capabilities.vitality(attributes),
         offense: capabilities.offense(attributes.attack),
     } as const;

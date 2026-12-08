@@ -101,7 +101,7 @@ function dummy(id, groupTags) {
         side: { value: "ALLY" }, tags: { groups: groupTags, filters: [] },
         vitality: vitality(100, { defense: attribute(100) }),
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
-        occupancy: { slot: "OCCUPANT" }, deployable: { retreatRestrictions: [], refund: null },
+        occupancy: { slot: "OCCUPANT" }, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
     };
 }
 function findCard(state, id) {

@@ -53,7 +53,7 @@ export function create(parameters: Parameters): Definition {
         tags: { groups: groupTags, filters: ["SANDBOX_FACTORY"] },
         targetable: targetable("DEVICE", "CREATION_ORDER", taunt),
         vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
-        deployable: { retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         occupancy: {
             slot: "SUPPORT",
             onOccupantAdded(battle, { support, occupant }) {

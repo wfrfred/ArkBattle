@@ -21,6 +21,7 @@ export type RefundLimit = NonNullable<Deployable["definition"]["deployable"]["re
 
 export function deployable(limit: RefundLimit): Deployable["definition"]["deployable"] {
     return {
+        placement: "MELEE",
         retreatRestrictions: [],
         refund: { rate: 1, limit },
     };

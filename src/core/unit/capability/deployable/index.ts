@@ -8,6 +8,6 @@ export type {
     Restriction,
 } from "./capability.js";
 
-export { canRetreat, resolveRefund } from "./query.js";
+export { canRetreat, resolveRefund, resolvePlacement, placement } from "./query.js";
 
 export { setDeployment } from "./operations.js";

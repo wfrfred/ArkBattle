@@ -33,7 +33,7 @@ function otherCard(id, base = "GUARD", cost = 10) {
             id, hooks: Hooks.empty(), side: { value: "ALLY" },
             profession: { base, sub: base === "GUARD" ? "DREADNOUGHT" : null, extra: [] },
             vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
-            deployable: { retreatRestrictions: [], refund: null },
+            deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         },
     };
 }

@@ -22,7 +22,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 | DP 余额、上下限和自然回复 | DP |
 | 全局部署位上限、占用和待归还份额 | Slot |
 | 单卡库存、费用阶段、时钟、部署限制、当前关联 Unit、构造前 Hook 和私有 state | Card |
-| 默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
+| 基础与追加部署类型、默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
 
 各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../src/core/battle/deployment/index.ts)。
 
@@ -102,7 +102,9 @@ Deployable 单向依赖 Occupancy，与 Locomotion 互斥。初始来源为空�
 
 `Deployable.Definition.refund` 声明默认返费倍率和上限规则，`null` 表示禁止返费。`setDeployment` 接收采样的基础费用与本次 COST，根据 Unit 的规则计算实例上限。`BASE_COST` 取基础费用，`DEPLOYMENT_COST` 取基础费用与本次 COST 的较大值。`Deployable.State.refund` 保存本次返费倍率和数值上限，未配置部署事实时为 `null`。 [Deployable 部署操作](../../src/core/unit/capability/deployable/operations.ts)
 
-可占格但不可部署的对象不需要 Card；Deployable.card 只是来源关系，不是 Lifetime 依赖。
+[Placement](../../src/core/placement.ts) 是 Tile 与 Deployable 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
+
+预置单位也可装配 Deployable，并通过撤退限制禁止手撤；Deployable.card 只是来源关系，不是 Lifetime 依赖。
 
 ## 离场结算
 

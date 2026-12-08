@@ -51,7 +51,7 @@ function guardDefinition() {
         id: "guard", hooks: Hooks.empty(),
         side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] },
         vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
-        deployable: { retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
     };
 }
 function deckSetup(overrides) {

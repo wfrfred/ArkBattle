@@ -6,6 +6,7 @@ import * as unitObservers from "../../dist/core/battle/unit-hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { battle, get } from "../helpers/battle.js";
+import { spawn } from "../helpers/unit.js";
 import * as deployment from "../../dist/core/battle/deployment/index.js";
 import { step } from "../../dist/core/battle/index.js";
 import * as deck from "../../dist/core/battle/deployment/deck/index.js";
@@ -22,7 +23,7 @@ const operator = {
     id: "operator",
     hooks: Hooks.empty(),
     occupancy: { slot: "OCCUPANT" },
-    deployable: { retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
+    deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
     vitality: defineVitality(100),
 };
 
@@ -389,6 +390,25 @@ test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Reque
     ] };
     assert.equal(cards.canDeploy(state, rejected), false);
     assert.notEqual(cards.deploy(state, allowed).value, null);
+});
+
+test("placement selects preplaced Deployable units independently of retreat and distinguishes NONE from absence", () => {
+    const preplaced = (state, placement, tile) => spawn(state, {
+        ...operator,
+        deployable: {
+            placement,
+            retreatRestrictions: [{ id: "preplaced", group: null, value: { allows: () => false } }],
+            refund: null,
+        },
+    }, tile, { occupancy: { direction: null, tile } });
+    const melee = preplaced(battle(), "MELEE", [1, 0]);
+    const none = preplaced(melee.state, "NONE", [2, 0]);
+    const { state } = spawn(none.state, { id: "other", hooks: Hooks.empty() }, [3, 0]);
+    assert.equal(deployable.canRetreat(state, melee.ref), false);
+    assert.equal(melee.ref.get(state).deployable.additionalPlacement, "NONE");
+    const select = (values) => [...units.all(state)].filter(deployable.placement(values)).map(units.ref);
+    assertRefOrder(select(["MELEE", "ALL"]), [melee.ref]);
+    assertRefOrder(select(["NONE"]), [none.ref]);
 });
 
 test("a qualified custom retreat replaces both the default refund and terminal removal", () => {

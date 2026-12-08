@@ -20,7 +20,7 @@ export function machine(owner: Owner, parameters: MachineParameters) {
         layer: { type: "GROUND" } as const,
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } } as const,
         occupancy: { slot: "OCCUPANT" } as const,
-        deployable: { retreatRestrictions: [], refund: null },
+        deployable: { placement: "ALL" as const, retreatRestrictions: [], refund: null },
         hooks: hooks(activeOwner(owner), parameters),
     };
 

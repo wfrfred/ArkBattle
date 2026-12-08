@@ -1,10 +1,11 @@
 import { assert, assertPositiveSafeInteger } from "../../common/assert.js";
 import { validateShape, type Shape } from "../../geometry/shape.js";
 import type { Terrain } from "./terrain.js";
+import type { Placement } from "../../placement.js";
+
+export type { Placement } from "../../placement.js";
 
 export type Elevation = "LOWLAND" | "HIGHLAND";
-
-export type Placement = "NONE" | "MELEE" | "ALL" | "RANGED";
 
 export type Passability = "NONE" | "WALK_ONLY" | "ALL" | "FLY_ONLY";
 

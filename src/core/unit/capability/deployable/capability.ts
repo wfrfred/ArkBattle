@@ -10,8 +10,10 @@ import { removed } from "../../hook.js";
 import { release } from "../../../battle/deployment/slot/operations.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
 import { createRegistrationOperations } from "../../registration.js";
+import type { Placement } from "../../../placement.js";
 
 export interface Definition extends Restrictions {
+    readonly placement: Placement;
     readonly refund: {
         readonly rate: number;
         readonly limit: "BASE_COST" | "DEPLOYMENT_COST";
@@ -24,6 +26,7 @@ export interface Restrictions {
 }
 
 export interface State extends Restrictions {
+    readonly additionalPlacement: Placement;
     readonly card: Ref<Card> | null;
     readonly cost: number;
     readonly slots: number;
@@ -78,6 +81,7 @@ export function initialize<
                 },
             }),
             deployable: {
+                additionalPlacement: "NONE",
                 card: null,
                 cost: 0,
                 slots: 0,
