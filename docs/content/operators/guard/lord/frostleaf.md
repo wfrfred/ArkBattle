@@ -2,19 +2,17 @@
 
 ## 支持范围
 
-- 已接入两个技能、天赋及 `uniequip_002_frostl` 的三个阶段，并支持标准编队装配。
-- 参数解析统一使用 `resolveStandard` 的模组白名单，寒冷调用统一为标准对敌模板 `applyColdForEnemy`。
+- `char_193_frostl`，领主；两项技能、天赋、X 模组 `uniequip_002_frostl` 全部阶段。基础天赋键 `1` 增大范围并延长基础攻击间隔；普通远近攻击及一级模组附伤为分支共享机制。
+- 验收：[霜叶测试](../../../../../test/content/operators/guard/lord/frostleaf.test.js)、[领主分支](../../../../../test/content/operators/guard/lord/lord.test.js)。
 
 ## 关键机制与依据
 
-- 模组附伤绑定 `buff_template_data.json` 的 `frostl_e_002_tr`，由来源公式事件执行独立附加伤害。模板中没有 NORMAL 过滤条件。
-- 该附伤在主伤害接收之前结算；独立附伤的来源公式事件整体排除，目标公式与伤害接收仍有效。见[附加伤害研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
-- S1 替换攻击免除通常的远程攻击倍率衰减；依据 [PRTS 技能备注](https://prts.wiki/w/霜叶#技能)。强化攻击按自身候选资格发动，激活后绑定最终目标再开始攻击，即使绑定实际阻挡者也使用独立的 S1 时序（40F/16F）及弹道。普攻仍按所绑定目标的阻挡关系选择近战或远程时序及输出。
-- S2 继续使用普通远近攻击规则；减速及束缚持续时间使用技能 `debuff`，束缚概率使用 `prob`。依据原表及上轮 Prefab 配置核对。
-- 模组阶段增加的天赋键 `10` 与原天赋键 `1` 并存；前者用于寒冷，后者包含范围和间隔调整。依据 `battle_equip_table.json`。
+- **S1 强化减速攻击**：免除通常的远攻倍率衰减，强化攻击按自身候选资格发动，激活后确定名单；绑定实际阻挡者也使用独立 S1 弹道和时序（40F/16F），命中时附加减速。依据 [PRTS 技能备注](https://prts.wiki/w/霜叶#技能) 与技能 `move_speed`、`duration` 参数。
+- **S2 减速束缚**：继续普通远近攻击规则，命中必定减速并按概率束缚，持续时间用 `debuff`，概率用 `prob`。依据固定表及既有 Prefab 配置核对。
+- **X 模组天赋升级**：新增天赋键 `10` 的寒冷与原天赋键 `1` 共存，并可和技能控制独立触发。寒冷沿用标准对敌模板 `applyColdForEnemy`；依据 `battle_equip_table.json`。
+- 一级模组独立附伤在主伤害接收前结算；附伤来源公式事件整体排除，目标公式及接收仍有效，`frostl_e_002_tr` 无 NORMAL 过滤，见[附加伤害研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
 
 ## 取舍与未核实项
 
-- 概率在发射时抽样，实际命中才施加对应效果。固定种子的随机序列按引擎基线处理。
-- 减速目前使用 DEFAULT 竞争以保留不同强度的实例；专属覆盖类型暂无留存的直接配置证据。
-- 控制效果沿用 [Core 契约](../../../../architecture/effect.md#支持范围)；异常免疫和抵抗仍待统一接入。
+- 概率于发射时抽，实际命中才施加对应效果；固定种子按项目随机基线。减速使用 DEFAULT 竞争保留不同强度实例，独立覆盖类型暂无直接配置证据。
+- 控制沿用 [Effect](../../../../architecture/effect.md) 的标准异常免疫、抵抗及施加契约；寒冷使用可抵抗 DURATION，S2 束缚当前为固定期限、不可抵抗施加，原生是否可抵抗尚未单独核实。
