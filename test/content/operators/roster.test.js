@@ -103,6 +103,8 @@ import * as kaitou from "../../../dist/content/operators/caster/primal-caster/ka
 import * as kaitouUnit from "../../../dist/content/operators/caster/primal-caster/kaitou/unit.js";
 import * as christ from "../../../dist/content/operators/caster/primal-caster/christ/parameters.js";
 import * as christUnit from "../../../dist/content/operators/caster/primal-caster/christ/unit.js";
+import * as jieyun from "../../../dist/content/operators/sniper/artilleryman/jieyun/parameters.js";
+import * as jieyunUnit from "../../../dist/content/operators/sniper/artilleryman/jieyun/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -152,6 +154,7 @@ const fiveStarRoster = [
     entry(papyrus, papyrusUnit, 1, ["uniequip_002_papyrs"]),
     entry(kaitou, kaitouUnit, 1, ["uniequip_002_kaitou"]),
     entry(christ, christUnit, 1, ["uniequip_002_christ"]),
+    entry(jieyun, jieyunUnit, 1, ["uniequip_002_bdhkgt"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -217,6 +220,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_4078_bdhkgt: ["TIME", "ACTION"],
     char_129_bluep: ["ACTION", "TIME"],
     char_185_frncat: ["ACTION", "TIME"],
     char_140_whitew: ["ACTION", "ACTION"],
