@@ -1,4 +1,4 @@
-// Contract: [Reaper](../../../../../docs/content/operators/guard/reaper/highmore.md#分支语义).
+// Contract: [Reaper](../../../../../docs/content/operators/guard/reaper/highmore.md#关键机制与依据).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setup } from "./scenario.js";

@@ -1,8 +1,10 @@
+import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import {
     install,
     ref,
     type Definition as EffectDefinition,
+    type Group,
 } from "../../../../../core/effect/index.js";
 import * as action from "../../../../../core/unit/capability/action/index.js";
 import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
@@ -14,12 +16,15 @@ import { enemyAura } from "./aura.js";
 import type { Parameters } from "./parameters.js";
 import type { Pramanix } from "./unit.js";
 
+const partition: NonNullable<Group["partition"]> = (battle, source) =>
+    source === null ? null : (cardForUnit(battle, source) ?? source);
+
 function speedDebuff(
     speed: number,
 ): EffectDefinition<object, Unit & action.ActionCapability & vitality.Vitality> {
     return {
         id: "pramanix/speed-debuff",
-        group: { id: "pramanix/speed-debuff", type: "DEFAULT", priority: 0 },
+        group: { id: "pramanix/speed-debuff", type: "DEFAULT", priority: 0, partition },
         initialize: () => ({}),
         onEnable: (battle, self) =>
             update(
@@ -46,7 +51,7 @@ function defenseDebuff(
 ): EffectDefinition<object, Unit & vitality.Vitality> {
     return {
         id: "pramanix/defense-debuff",
-        group: { id: "pramanix/defense-debuff", type: "DEFAULT", priority: 0 },
+        group: { id: "pramanix/defense-debuff", type: "DEFAULT", priority: 0, partition },
         initialize: () => ({}),
         onEnable(battle, self) {
             const id = `@effect/${self.id}/pramanix/debuff`;

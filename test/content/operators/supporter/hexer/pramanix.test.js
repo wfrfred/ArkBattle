@@ -36,6 +36,9 @@ test("T1 maintains contact while independently following the target's current bl
 
     state = damage(state, { source: null, target: enemy.ref, parameters: hit(2000, "TRUE") }).state;
     state = advanceTo(state, state.tick + 2);
+    const lowAgain = hp(state, enemy.ref);
+    state = damage(state, { source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
+    near(lowAgain - hp(state, enemy.ref), 100 * (1 + p.talent.ratio));
     state = update(update(state, enemy.ref, disappear()), enemy.ref, appear([7, 1]));
     state = advanceTo(state, state.tick + 2);
     const outside = hp(state, enemy.ref);
@@ -76,7 +79,14 @@ test("T2 attacks two enemies with independent module cold rolls and S2 lowers bo
         near(vitality.resolveDefense(state, enemy.ref.get(state)), 100 * (1 + p.skill.defense));
         near(vitality.resolveResistance(state, enemy.ref.get(state)), 50 * (1 + p.skill.resistance));
     }
+    const other = placeOperator(state, create(p), [2, 2]);
+    const second = chargeAndActivate(other.state, other.ref, p.skill.cost);
+    state = second.state;
+    near(vitality.resolveDefense(state, a.ref.get(state)), 100 * (1 + p.skill.defense) ** 2);
+    near(vitality.resolveResistance(state, a.ref.get(state)), 50 * (1 + p.skill.resistance) ** 2);
     state = finish(state, started.value);
+    near(vitality.resolveDefense(state, a.ref.get(state)), 100 * (1 + p.skill.defense));
+    state = finish(state, second.value);
     near(vitality.resolveDefense(state, a.ref.get(state)), 100);
     near(vitality.resolveResistance(state, a.ref.get(state)), 50);
 });
