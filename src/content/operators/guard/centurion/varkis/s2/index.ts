@@ -6,27 +6,25 @@ import * as healing from "../../../../../../core/battle/resource/hp/healing/inde
 import { isAlive, resolveMaxHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../../common/actions/attack.js";
+import * as startup from "../../../../../common/actions/startup.js";
 import { selectTargets } from "../../action.js";
 import { normalTiming, slot, strikeTargets } from "../attack.js";
 import { createHooks } from "./shield.js";
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+    const opening = startup.create("varkis/skill-startup", 10);
     const action = createPrepared<object, { readonly skillActive: boolean }, Varkis>({
         ...slot,
         onStart: faceTarget,
         prepare(battle, host) {
             const unit = host.get(battle)!;
-            const begin = unit.skill.activation?.startedAtTick;
-            if (begin !== undefined && battle.tick < begin + 10) {
-                return { state: battle, value: null };
-            }
 
             return {
                 state: battle,
                 value: {
                     targets: selectTargets(battle, unit),
                     timing: normalTiming,
-                    data: { skillActive: begin !== undefined },
+                    data: { skillActive: unit.skill.activation?.lifecycle === "ACTIVE" },
                 },
             };
         },
@@ -63,12 +61,18 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         },
     });
 
-    return { action, skill: createSkill(skill, action), hooks: createHooks(skill) };
+    return {
+        action,
+        definitions: [action, opening],
+        skill: createSkill(skill, action, opening),
+        hooks: createHooks(skill),
+    };
 }
 
 function createSkill(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
     attack: Pick<ActionDefinition, "id">,
+    opening: Pick<ActionDefinition, "id">,
 ): skills.Definition<object, object, Varkis> {
     return {
         id: skill.id,
@@ -76,7 +80,7 @@ function createSkill(
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
-            startup: null,
+            startup: opening.id,
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],

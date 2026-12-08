@@ -110,6 +110,7 @@ test("Varkis S2 heals once before a multitarget hit; all ordinary healing overfl
     let state = setHpRatio(second.state, host.ref, 0.5);
     state = setHpRatio(state, first.ref, 0.55);
     state = activate(state, host.ref);
+    assert.equal(host.ref.get(state).skill.activation, null);
     const max = host.parameters.attributes.maxHp;
     const attack = host.parameters.attributes.attack;
     state = advanceUntil(state, current => first.ref.get(current).vitality.health.hp < 5500, 35);
@@ -128,4 +129,14 @@ test("Varkis S2 heals once before a multitarget hit; all ordinary healing overfl
     assert.equal(barrierAmount(state, host.ref), max - 250);
     state = advanceTo(state, state.tick + 30);
     assert.equal(barrierAmount(state, host.ref), max - 350);
+
+    const nextDecay = Math.ceil((state.tick + 6) / 30) * 30;
+    state = advanceTo(state, nextDecay - 5);
+    const beforeOpening = barrierAmount(state, host.ref);
+    state = activate(state, host.ref);
+    state = heal(state, host.ref, max);
+    near(barrierAmount(state, host.ref), beforeOpening);
+    state = advanceTo(state, nextDecay + 1);
+    assert.equal(host.ref.get(state).skill.activation, null);
+    near(barrierAmount(state, host.ref), beforeOpening - host.parameters.skill.decay);
 });

@@ -5,11 +5,10 @@ import { resolveDamageRatio } from "../../../../../core/unit/capability/elementa
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { compose, setHook, removeHook, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
+import * as startup from "../../../../common/actions/startup.js";
 import { createHeal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Harold } from "./unit.js";
-
-const openingTicks = 10;
 
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
@@ -53,25 +52,22 @@ export function createS2(
         }),
     );
     const end = compose(actions.removeSpeedContribution(skill.id), removeHook(ep.output, skill.id));
+    const opening = startup.create("harold/skill-startup", 10);
     const definition = {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
-            startup: null,
+            startup: opening.id,
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},
-                duration: { type: "TIME", durationTicks: skill.durationTicks + openingTicks },
+                duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart: (battle, host) => resetAttack(battle, host, attack),
-            onTick: (battle, host, active) =>
-                battle.tick === active.startedAtTick + openingTicks
-                    ? update(battle, host, start)
-                    : battle,
+            onStart: (battle, host) => resetAttack(update(battle, host, start), host, attack),
             onEnd: (battle, host) => resetAttack(update(battle, host, end), host, normal),
         },
     } satisfies Definition<object, object, Harold>;
@@ -82,11 +78,8 @@ export function createS2(
             return { state: battle, value: [normal.id] };
         }
 
-        return {
-            state: battle,
-            value: battle.tick < active.startedAtTick + openingTicks ? [] : [attack.id],
-        };
+        return { state: battle, value: [attack.id] };
     };
 
-    return { attack, skill: definition, select };
+    return { opening, attack, skill: definition, select };
 }

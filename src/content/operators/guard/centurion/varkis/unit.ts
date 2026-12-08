@@ -31,7 +31,8 @@ export function create(parameters: Parameters): Varkis["definition"] {
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [selected.action],
+            definitions: selected.definitions,
+            select: (battle) => ({ state: battle, value: [selected.action.id] }),
         },
         skill: { definition: selected.skill },
         hooks: selected.hooks,

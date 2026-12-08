@@ -12,6 +12,7 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { setHook, removeHook, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
+import * as startup from "../../../../common/actions/startup.js";
 import { behavior } from "../action.js";
 import { timing, slot } from "./attack.js";
 import { aura } from "./aura.js";
@@ -21,8 +22,6 @@ import type { RoseSalt } from "./unit.js";
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
 type Recipient = Unit & Vitality;
-
-const openingTicks = 10;
 
 function loss(
     amount: number,
@@ -139,27 +138,23 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
         group: null,
         value: [modifier({ addition: skill.intervalDeltaTicks })],
     });
+    const opening = startup.create("rose-salt/skill-startup", 10);
     const definition = {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
-            startup: null,
+            startup: opening.id,
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},
-                duration: { type: "TIME", durationTicks: skill.durationTicks + openingTicks },
+                duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart: (battle, host) => resetAttack(battle, host, attack),
-            onTick(battle, host, active) {
-                if (battle.tick !== active.startedAtTick + openingTicks) {
-                    return battle;
-                }
-
-                battle = update(battle, host, bonus);
+            onStart(battle, host, active) {
+                battle = resetAttack(update(battle, host, bonus), host, attack);
 
                 if (ref(active).get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;
@@ -188,11 +183,8 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
             return { state: battle, value: [normal.id] };
         }
 
-        return {
-            state: battle,
-            value: battle.tick < active.startedAtTick + openingTicks ? [] : [attack.id],
-        };
+        return { state: battle, value: [attack.id] };
     };
 
-    return { attack, skill: definition, select };
+    return { opening, attack, skill: definition, select };
 }

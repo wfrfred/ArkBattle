@@ -5,3 +5,11 @@ export const attackStarted = defineEvent<{
     readonly sourceUnitId: UnitId;
     readonly targetUnitId: UnitId;
 }>("attack.started");
+
+export const skillStartupStarted = defineEvent<{
+    readonly sourceUnitId: UnitId;
+}>("skill.startup.started");
+
+export const skillStartupEnded = defineEvent<{
+    readonly sourceUnitId: UnitId;
+}>("skill.startup.ended");

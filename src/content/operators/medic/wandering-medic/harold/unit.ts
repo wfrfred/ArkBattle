@@ -30,7 +30,7 @@ function combat(parameters: Parameters): Pick<Harold["definition"], "action" | "
                 action: {
                     engagementAttack: null,
                     ...period,
-                    definitions: [normal, care.attack],
+                    definitions: [normal, care.attack, care.opening],
                     select: care.select,
                 },
                 skill: { definition: care.skill },

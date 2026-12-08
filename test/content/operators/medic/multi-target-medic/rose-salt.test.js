@@ -6,7 +6,7 @@ import {
     target,
     placeOperator,
     advanceTo,
-    chargeAndActivate,
+    chargeAndRequest,
     near,
 } from "../../../../helpers/scenario.js";
 import { resolve } from "../../../../../dist/content/operators/medic/multi-target-medic/rose-salt/parameters.js";
@@ -73,8 +73,16 @@ test("Deferred damage is split into independent loss clocks which survive skill 
     const host = placeOperator(battle(), create(p), [1, 1]);
     const friend = ally(host.state, [2, 1]);
     const outside = ally(friend.state, [7, 1]);
-    const activated = chargeAndActivate(outside.state, host.ref, 100);
-    let state = advanceTo(activated.state, activated.state.tick + 11);
+    let state = chargeAndRequest(outside.state, host.ref, 100);
+    const started = state.tick;
+    state = advanceTo(state, started + 10);
+    near(resolveBaseInterval(host.ref.get(state)), p.attributes.baseAttackTime * TICKS_PER_SECOND);
+    state = hit(state, friend.ref, "PHYSICAL", 100);
+    near(hp(state, friend.ref), 9900);
+    state = heal(state, friend.ref, 100);
+    near(hp(state, friend.ref), 10000);
+    state = advanceTo(state, started + 11);
+    const activated = skills.ref(host.ref.get(state).skill.activation);
     near(
         resolveBaseInterval(host.ref.get(state)),
         p.attributes.baseAttackTime * TICKS_PER_SECOND + p.skill.intervalDeltaTicks,
@@ -100,7 +108,7 @@ test("Deferred damage is split into independent loss clocks which survive skill 
     state = hit(state, outside.ref, "PHYSICAL", 100);
     near(hp(state, friend.ref), 9900 - 700 * (1 - p.skill.ratio));
     near(hp(state, outside.ref), 9900);
-    state = skills.finish(state, activated.value);
+    state = skills.finish(state, activated);
     state = remove(state, host.ref, { reason: "RETREAT" });
     state = effects.install(state, friend.ref, invincible, permanent).state;
     const before = hp(state, friend.ref);

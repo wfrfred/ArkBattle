@@ -17,7 +17,7 @@ import { update } from "../../../../../dist/core/unit/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { attribute, elemental as elementalFixture } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
-import { placeOperator, target, advanceUntil, chargeAndActivate, near } from "../../../../helpers/scenario.js";
+import { placeOperator, target, advanceTo, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
 import { battle } from "../../../../helpers/battle.js";
 
 const profile = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
@@ -45,9 +45,8 @@ function incoming(state, host, power) {
 }
 
 function activate(state, host) {
-    const result = chargeAndActivate(state, host, 100);
-    assert.ok(result.value);
-    return result.state;
+    state = chargeAndRequest(state, host, 100);
+    return advanceUntil(state, current => host.get(current).skill.activation !== null, 16);
 }
 
 function maxHp(state, host) {
@@ -74,6 +73,25 @@ test("S1 independently applies current-ATK Mania injury and scaled physical dama
     assert.equal(hits[1].damageType, "PHYSICAL");
     near(hits[0].amount, attack * 0.5);
     near(hits[1].amount, attack * 2.9);
+});
+
+test("S2 startup leaves maximum HP, ATK and incoming damage conversion unchanged until cast", () => {
+    const { state: initial, ref: host } = setup();
+    const attack = resolveAttack(initial, host.get(initial));
+    const maximum = maxHp(initial, host);
+    let state = chargeAndRequest(initial, host, 100);
+    const requestedAt = state.tick;
+    state = advanceTo(state, requestedAt + 15);
+    near(maxHp(state, host), maximum);
+    near(resolveAttack(state, host.get(state)), attack);
+    const previousEp = host.get(state).elemental.ep.MANIA;
+    state = incoming(state, host, 100).state;
+    near(host.get(state).elemental.ep.MANIA, previousEp);
+    state = advanceTo(state, requestedAt + 16);
+    assert.ok(maxHp(state, host) > maximum);
+    assert.ok(resolveAttack(state, host.get(state)) > attack);
+    state = incoming(state, host, 100).state;
+    assert.ok(host.get(state).elemental.ep.MANIA < previousEp);
 });
 
 test("S2 converts damage during Burn startup into a nested Mania burst", () => {
@@ -113,12 +131,12 @@ test("Caleido's talent follows the active recovery type and stops healing at rec
 
 test("PRP-X also boosts S2 self-converted Mania injury while blocking another target", () => {
     const { state: initial, ref: host } = setup({ module: moduleX });
-    const victim = enemy(initial, [2.1, 1]);
-    let state = activate(victim.state, host);
+    let state = activate(initial, host);
     const unblocked = incoming(state, host, 1000);
     state = unblocked.state;
     near(host.get(state).elemental.ep.MANIA, 1000 - 900 * 0.15);
-    state = blocking.acquire(state, host, victim.ref);
+    const victim = enemy(state, [2.1, 1]);
+    state = blocking.acquire(victim.state, host, victim.ref);
     const blocked = incoming(state, host, 1000);
     state = blocked.state;
     near(host.get(state).elemental.ep.MANIA, 1000 - 900 * 0.15 * 2.15);

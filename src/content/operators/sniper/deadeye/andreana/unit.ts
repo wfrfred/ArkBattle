@@ -30,7 +30,7 @@ function combat(parameters: Parameters): Pick<Andreana["definition"], "action" |
                 action: {
                     engagementAttack: null,
                     ...period,
-                    definitions: [normal, restricting.attack],
+                    definitions: [normal, restricting.attack, restricting.opening],
                     select: restricting.select,
                 },
                 skill: { definition: restricting.skill },

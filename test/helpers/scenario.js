@@ -44,6 +44,13 @@ export function chargeAndActivate(state, host, amount) {
     return skills.activate(state, skills.ref(host.get(state).skill), null);
 }
 
+export function chargeAndRequest(state, host, amount) {
+    state = skills.modify(state, host, amount, false).state;
+    const result = skills.request(state, skills.ref(host.get(state).skill));
+    assert.equal(result.value, true);
+    return result.state;
+}
+
 export function near(actual, expected, tolerance = 1e-7) {
     assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
 }

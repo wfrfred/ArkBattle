@@ -33,7 +33,7 @@ function combat(parameters: Parameters): Pick<RoseSalt["definition"], "action" |
                 action: {
                     engagementAttack: null,
                     ...period,
-                    definitions: [normal, enhanced.attack],
+                    definitions: [normal, enhanced.attack, enhanced.opening],
                     select: enhanced.select,
                 },
                 skill: { definition: enhanced.skill },

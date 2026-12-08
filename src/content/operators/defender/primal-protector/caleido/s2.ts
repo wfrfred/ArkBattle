@@ -11,6 +11,7 @@ import type * as skills from "../../../../../core/unit/capability/skill/index.js
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, setHook, removeHook, update, ref } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
+import * as startup from "../../../../common/actions/startup.js";
 import { selectTargets } from "../action.js";
 import { createNormal, slot, strike, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
@@ -63,6 +64,7 @@ function convertDamage(skill: Skill): ReceivingHook {
 function createSkill(
     skill: Skill,
     attack: Pick<ActionDefinition, "id">,
+    opening: Pick<ActionDefinition, "id">,
 ): skills.Definition<object, object, Caleido> {
     const id = skill.id;
     const start = compose(
@@ -90,7 +92,7 @@ function createSkill(
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
-            startup: null,
+            startup: opening.id,
             requirement: skill.cost,
             cost: skill.cost,
             ignoreRestrictions: [],
@@ -104,9 +106,8 @@ function createSkill(
     };
 }
 
-const s2BeginTicks = 15;
-
 export function createS2(skill: Skill) {
+    const opening = startup.create("caleido/skill-startup", 15);
     const normal = createNormal();
     const action = createPrepared<object, { readonly maniaRatio: number }, Caleido>({
         ...slot,
@@ -115,10 +116,6 @@ export function createS2(skill: Skill) {
             const self = host.get(battle)!;
             const activation = self.skill.activation;
             const active = activation?.lifecycle === "ACTIVE";
-            if (active && battle.tick < activation.startedAtTick + s2BeginTicks) {
-                return { state: battle, value: null };
-            }
-
             if (!active) {
                 const prepared = normal.prepare(battle, host);
 
@@ -141,5 +138,9 @@ export function createS2(skill: Skill) {
             strike(battle, host, self, 1, self.state.round.data.maniaRatio),
     });
 
-    return { action, skill: createSkill(skill, action) };
+    return {
+        action,
+        definitions: [action, opening],
+        skill: createSkill(skill, action, opening),
+    };
 }

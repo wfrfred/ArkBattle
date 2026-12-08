@@ -8,7 +8,7 @@ import type { Caleido } from "./unit.js";
 import { createNormal, slot, strike, timing } from "./attack.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    return replacement.create<object, object, Caleido>({
+    const selected = replacement.create<object, object, Caleido>({
         ...slot,
         skill,
         normal: createNormal(),
@@ -23,4 +23,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 strike(battle, host, self, skill.attackScale, skill.maniaRatio),
         },
     });
+
+    return { ...selected, definitions: [selected.action] };
 }

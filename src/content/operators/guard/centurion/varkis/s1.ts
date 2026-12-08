@@ -17,7 +17,7 @@ const s1Timing: ScaledAttackTiming = {
 };
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    return replacement.create<object, object, Varkis>({
+    const selected = replacement.create<object, object, Varkis>({
         ...slot,
         skill,
         normal,
@@ -37,4 +37,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             output: (battle, host, self) => strikeTargets(battle, host, self, skill.attackScale),
         },
     });
+
+    return { ...selected, definitions: [selected.action] };
 }

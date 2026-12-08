@@ -74,7 +74,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 Core 定义战斗的标准语义。Action 的执行与冷却、Skill 的 SP 与激活、Effect 的实例与生命周期由对应 Core 领域处理。标准 Effect 实现位于 `core/effects/`，实例操作位于 `core/effect/`。实现标准眩晕等行为时，Content 调用对应的 Core 实现，并决定目标、时点、时长和专属后继。具体单位从 Core 的两套标准元素爆发表中显式选择适用预设，并明确配置 maxEp 和两类抗性；标准容量按具体身份和位阶选取，不由 Core 从身份自动推导。[标准 Effect](../../src/core/effects) · [Effect 实例操作](../../src/core/effect/index.ts) · [Elemental](elemental.md)
 
-Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供纯时间轴运算，`timed.ts` 将时序和触发程序组合为 Action Definition；`attack.ts` 在其上组合攻击释放协议和按需目标绑定。特殊行动可以直接编写 Action Definition。伤害来源与威力采样归具体输出程序，普通及特殊伤害可使用 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造请求，再直接调用对应资源结算入口。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
+Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供纯时间轴运算，`timed.ts` 将时序和触发程序组合为 Action Definition；`attack.ts` 在其上组合攻击释放协议和按需目标绑定。特殊行动可以直接编写 Action Definition。`actions/startup.ts` 提供未支付的普通技能开场：prepare 只准备本轮数据，登记后的同步启动禁启并取消常规攻击，按固定时长等待，结束时解除限制，正常完成才提交技能。具备开场的单位在构造期绑定 `ActivationDefinition.startup`，并显式通过 `action.select` 排除开场 Action；请求由 Skill 调度，不使用自动行动选择。伤害来源与威力采样归具体输出程序，普通及特殊伤害可使用 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造请求，再直接调用对应资源结算入口。共享工厂按产出的 Definition 或实际功能归类。`content/common/actions/ammo.ts` 复用攻击模板，产出消费技能弹药的 Action。有实际跨类别共享的 Skill 工厂时，归 `content/common/skills/`。不为尚无实现的功能预建目录。共用规则用普通函数组合，具体数值读取规范化数据。
 
 公开契约无法表达已确认的共享机制时，应在所属层明确缺口并调整共享抽象；不得在调用端改写模板私有状态、替换已构造 Definition 的内部程序或绕过领域操作以伪造支持。专属行为可以直接使用合法 Definition，公开接口支持的组合不受此限。
 

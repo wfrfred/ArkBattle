@@ -13,8 +13,9 @@ export type Caleido = Operator & ActionCapability<Caleido> & SkillCapability<Cal
 
 export function create(parameters: Parameters): Caleido["definition"] {
     const { attributes, talent, blockedElementalScale } = parameters;
-    const { action, skill } =
+    const selected =
         parameters.skill.type === "S1" ? createS1(parameters.skill) : createS2(parameters.skill);
+    const { action, skill } = selected;
 
     return {
         ...baseUnit(operatorId, { base: "DEFENDER", sub: "PRIMAL_PROTECTOR" }, parameters),
@@ -22,7 +23,8 @@ export function create(parameters: Parameters): Caleido["definition"] {
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [action],
+            definitions: selected.definitions,
+            select: (battle) => ({ state: battle, value: [action.id] }),
         },
         skill: { definition: skill },
     } satisfies Caleido["definition"];
