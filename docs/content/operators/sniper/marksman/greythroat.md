@@ -2,14 +2,15 @@
 
 ## 支持范围
 
-- 两个常规技能、精英天赋及 MAR-Y `uniequip_002_swllow` 全阶段。普通高台部署／返费。
+- 两个常规技能、精英天赋及 MAR-Y（`uniequip_002_swllow`）全阶段；普通高台部署、返费。
+- 验收：[灰喉测试](../../../../../test/content/operators/sniper/marksman/greythroat.test.js)。
 
 ## 关键机制与依据
 
-- [PRTS](https://prts.wiki/w/灰喉)：普通攻击、S1 与 S2 均优先空中目标；S1 一轮二连射，S2 每轮三连射。S1 的黑板 `cnt` 表示技能储能次数而非射击段数（`spData.maxChargeTime` 亦使用该数值）。
-- 顺风的暴击是逐次伤害计算独立判定；通过来源公式倍率表达，不将同一攻击的随机结果共享给所有子弹。MAR-Y 隐藏天赋键 `10` 独立于天赋 `1`，有攻击范围内的地面敌人时加攻速8，由 `marksman/module.ts` 提供该模组的攻速贡献。依据原表、PRTS 天赋备注。
-- Spine 的 `Attack_Loop`、`Skill_Loop`、`Skill_2_Loop` 原始 OnAttack 时间分别为 2/30 秒，2/30、8/30 秒，2/30、7/30、12/30 秒；每段 Loop 原长 1 秒，普通 Attack_Begin 原长 5/30 秒。引用仓库现有 Spine 的 `char_367_swllow/front/char_367_swllow.skel`。`char_367_swllow.494d46.ab` 普攻组件 PathID `-2086303885138527378`、ThreePartOneshotAnimation `6754435596003769198` 无 min/max 缩放限制，首轮包含起手，连续攻击仅包含 Loop。`[uc]skills.ab` S1 MultiRangedAttack `8912207019176787353` 和角色 Prefab 的 S2 MultiRangedAttack `5350948123774090094` 直接使用各自 Loop，均无每轮 Begin、等待所有 OnAttack 事件，缩放限制为 0.1 至 1。普通攻击与 S1 共享同一 Action 槽、攻击间隔及连续攻击会话；使用通用替代攻击流程，仅在实际起手机会激活 S1，激活后选敌，本轮固定连射时序定义、倍率及激活身份，结束或取消时结束该激活。S2 在准备阶段按持续技能是否开启采样连射配置。各段共享本轮锁定目标并独立生成弹道，公共 Attack 时序的首段为 `RELEASE`、后续为 `OUTPUT`，只在首段发布 ACTION_RELEASED（S2 的 ACTION 回复至多一次）；被取消的 Action 不再发射后续弹道。空闲无目标或攻击被取消后，下次普通攻击重新包含起手。
+- **S1 与顺风**：下一次实际攻击机会发动一个储能，二连射各次伤害独立判定暴击（倍率进入来源公式），不共享本轮随机结果；黑板 cnt 为储能次数，不是射击段数。激活后锁定目标，与普攻共享攻击槽、间隔、会话，结束或取消结束本轮激活。依据 [PRTS](https://prts.wiki/w/灰喉)、原表及[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/greythroat.md)。
+- **S2**：持续技能开启时按准备阶段采样三连射配置；各段共享本轮锁定目标，独立生成弹道，首段 RELEASE、后续 OUTPUT，一轮 ACTION 回复至多一次；取消不再发射后续弹道。普攻及两技能都优先空中。依据[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/greythroat.md)。
+- MAR-Y 隐藏天赋10独立于顺风，范围内地面敌人加攻速；[速射手分支](../../../../../test/content/operators/sniper/marksman/marksman.test.js)。
 
 ## 取舍与未核实项
 
-- 普通攻击、技能连射沿用 30 Hz Action 的动画缩放与标准单目标弹道；普通攻击首轮在起手结束时按当时攻速统一采样各段实际时刻，并受起手初始总预算限制；无起手的普通续轮、S1 与 S2 在开始时直接采样。S1 对原生普通攻击会话边界的影响未核实，保留项目共享会话政策。S2 技能配置另外声明 `Skill_2_Begin`（CastSkill `-7889940113240336155`），其技能启动等待未核实，不混入每轮攻击时序。采样后不再随攻速改写后续射击的时刻，不作原生动画事件派发的逐帧复刻。S2 技能模式切换中断旧执行并清攻击间隔，沿用已有 UnitMode 规则；已发射子弹沿用现有来源／目标退场与查询规则。
+- 普通攻击首轮有 Begin，连续轮只有 Loop；普通首轮在起手结束按当时攻速采样 Loop、受初始总预算约束，其余轮开始时采样，不再随攻速修改；空闲无目标或取消后重启 Begin。技能各轮没有 Begin。具体帧及缩放上下限见[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/greythroat.md)。S1 对原生会话边界、S2 技能启动等待未核实；S2 切换中断旧执行并清冷却，保持项目约定。
