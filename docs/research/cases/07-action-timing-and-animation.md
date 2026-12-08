@@ -193,9 +193,11 @@ ChargeRangedAttack 的特殊后摇只 yield 一次，但它是根引用的子组
 
 对确认进入 `BasicSkill.OnBeforeSkillStart` 的普通开启动画分支、未使用额外唱咏行为的技能，`PlayBeginAnimation` 先以请求速度 1 播放一次开场，读取动画入口返回的实际时长；正时长交给 `WaitForFixedSeconds`，之后才 `DoStartSkill` 执行启动回调。故开场既不同于技能有效持续期，也不是每轮攻击按攻速缩放的前摇。`SpineAnimator.PlayAnimation` 以请求速度乘 Mapper 的 authoredSpeed，再用原始动画长度除以该积，返回有效时长。因此原始 clip 长度不直接等于等待长度。
 
-`ActiveBuffAbility.OnWaitForPreDelay` 另由 `_waitForCasting` 决定是否进入 `EasyToStartAbility` 的前摇等待：为 false 时只 yield 一次，既不会按 `_preDelay` 再等待，也不会因 `_waitForAttackEvent=true` 等待攻击事件。哈洛德／安哲拉 S2 的实际技能均配置 `_playSkillBeginAnim=true`、`_waitForCasting=false`，正是这两条时间链的区分见证：两者默认皮肤的开场资源分别为 10F／20F，Mapper authoredSpeed 分别为 1／2，故标称开场均为 10F。不把哈洛德技能 Ability 上的 0.4 秒 preDelay 叠加到开场，也不把安哲拉的 OnAttack 等待标志作为开场释放条件。技能根在随后 `DoOnSpellStart` 才安装其持续 Buff，切换模式为实际配置的后继。开场与技能有效期应分别表达，项目可合并保存为一轮激活的不同阶段；SP 消费的精确时点和最小 yield 的帧内顺序仍不在本节确定范围。详见[技能开场取证](../evidence/skill-begin-20261208/README.md)。
+`ActiveBuffAbility.OnWaitForPreDelay` 另由 `_waitForCasting` 决定是否进入 `EasyToStartAbility` 的前摇等待：为 false 时只 yield 一次，既不会按 `_preDelay` 再等待，也不会因 `_waitForAttackEvent=true` 等待攻击事件。哈洛德／安哲拉 S2 的实际技能均配置 `_playSkillBeginAnim=true`、`_waitForCasting=false`，正是这两条时间链的区分见证：两者默认皮肤的开场资源分别为 10F／20F，Mapper authoredSpeed 分别为 1／2，故标称开场均为 10F。不把哈洛德技能 Ability 上的 0.4 秒 preDelay 叠加到开场，也不把安哲拉的 OnAttack 等待标志作为开场释放条件。技能根在随后 `DoOnSpellStart` 才安装其持续 Buff，切换模式为实际配置的后继。开场与技能有效期应分别表达；SP 支付时点见下文补证，最小 yield 的帧内顺序不作精确复刻。详见[技能开场取证](../evidence/skill-begin-20261208/README.md)。
 
 **同日 S-1 进一步核对镜匠、摆渡人 S2。** 两个普通 CastSkill 根实际进入同一开场路径；默认皮肤 Mapper 均为速度 1，开场分别 15／10 Tick，后续 ActiveBuffAbility 同为 `_waitForCasting=0`。CastSkill.DoCast 只在开场后实际 CastDirectly 成功时扣费；开场阶段不能作为已付费、已有技能有效期或已获得属性增益的时间。镜匠 ATK/MAX_HP 与伤害转换随实际 Buff 开始，摆渡人的溢出转换／旧屏障流失以切换模式为条件。普通开场遇到宿主不可使用 Ability（已核眩晕、冻结、浮空）且后继 Ability 尚未处于受保护前摇时可退出 SkillState，退出程序停止开场 coroutine；这不代表已开始的普通持续 Skill 也一起结束。实际 S2 的 `_uninterruptibleOnAbilityPredelay` 不保护开启动画。SP 回复的所有特殊情况、重复请求、退场全部路径及精确同帧顺序未穷尽。详见[同版实际绑定及支付／中断补证](../evidence/skill-begin-20261208/README.md#2026-12-08-s-1-补核普通-castskill-的开场与实际支付)。
+
+**开场期间 SP 回复补核。** 普通未付费开场不登记技能自身的阻回属性。温米 S2 提供实际多充能见证（20 SP／层、容量 40，标称开场 10 Tick）：槽未满的普通回复仍可推进；外部正增量、负增量和强制修改沿用各自的原有许可。开场本身不增加阻回限制，实际施放及其他效果的阻回政策分别处理。见[同版 SP 补证](../evidence/skill-begin-20261208/README.md#s-1-开场期间的-sp-回复)。
 
 ## 5. 玫兰莎：首次起手、续轮、收尾是不同事实
 

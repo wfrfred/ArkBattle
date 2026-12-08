@@ -82,6 +82,8 @@ nextRemaining = max(0, nextPeriod - elapsed)
 
 PRTS 的[异常效果](https://prts.wiki/w/异常效果)与该区分一致。[森西](https://prts.wiki/w/森西#技能)的普通外部增加会受阻回影响；[掠风](https://prts.wiki/w/掠风#技能)则有明确无视阻回的回复。这不能证明 MODIFY 名称本身代表强制操作。
 
+普通未付费技能开场本身不产生阻回；多充能未满槽时仍按原回复规则推进，自然回复、攻击／受击回复与外部增量继续遵守各自资格。参见[开场 SP 补证](../evidence/skill-begin-20261208/README.md#s-1-开场期间的-sp-回复)。
+
 ### 2.3 项目接口
 
 SP、弹药、持续时间与通知的项目契约集中于 [Skill](../../architecture/skill.md)，本案不保留接口草案或实现变迁。

@@ -14,7 +14,8 @@
         "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
         "records": [
           "native.json#/provenance/client/dll",
-          "s1-followup-native.json#/provenance/client/dll"
+          "s1-followup-native.json#/provenance/client/dll",
+          "s1-sp-native.json#/provenance/client/dll"
         ],
         "bytes": 225162728
       },
@@ -25,7 +26,8 @@
         "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
         "records": [
           "native.json#/provenance/client/metadata",
-          "s1-followup-native.json#/provenance/client/metadata"
+          "s1-followup-native.json#/provenance/client/metadata",
+          "s1-sp-native.json#/provenance/client/metadata"
         ],
         "bytes": 47084612
       }
@@ -34,7 +36,9 @@
       "config.json",
       "native.json",
       "s1-followup-config.json",
-      "s1-followup-native.json"
+      "s1-followup-native.json",
+      "s1-sp-config.json",
+      "s1-sp-native.json"
     ],
     "tool": {
       "script": {
@@ -71,6 +75,18 @@
         "kind": "record",
         "bytes": 107395,
         "sha256": "1baabb8488dad6e748fa00316d8ba64b4e9ddae2efeffd9b7ec88722834c7dc7"
+      },
+      {
+        "path": "s1-sp-config.json",
+        "kind": "record",
+        "bytes": 10083,
+        "sha256": "d388b6c0f8001ce261eb05b14a0e4909111d8db80d21b487b1592250882a3cb1"
+      },
+      {
+        "path": "s1-sp-native.json",
+        "kind": "record",
+        "bytes": 157995,
+        "sha256": "923a2c5dc8abe620ba319a73e55dab9e6cd3b060fbf180f55d1aed0d02daaae5"
       }
     ],
     "replay": {
@@ -163,12 +179,82 @@
           "address": "0x180745f20"
         },
         {
+          "index": 68032,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/0",
+            "s1-sp-native.json#/result/bodies/0/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_spRecoverStopped",
+          "address": "0x18074bea0"
+        },
+        {
+          "index": 68033,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/1",
+            "s1-sp-native.json#/result/bodies/1/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_spModifyStopped",
+          "address": "0x18074bc60"
+        },
+        {
           "index": 68151,
           "mode": "metadata",
           "records": [
             "native.json#/result/nativeMethods/0"
           ],
           "fullname": "Torappu.Battle.Entity.PlayAnimation"
+        },
+        {
+          "index": 68289,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/2",
+            "s1-sp-native.json#/result/bodies/2/method"
+          ],
+          "fullname": "Torappu.Battle.Entity/SpController.OnTakeDamage",
+          "address": "0x180766220"
+        },
+        {
+          "index": 68290,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/3",
+            "s1-sp-native.json#/result/bodies/3/method"
+          ],
+          "fullname": "Torappu.Battle.Entity/SpController.OnOutputAttackOrHeal",
+          "address": "0x180766120"
+        },
+        {
+          "index": 68292,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/4",
+            "s1-sp-native.json#/result/bodies/4/method"
+          ],
+          "fullname": "Torappu.Battle.Entity/SpController.OnTick",
+          "address": "0x180766350"
+        },
+        {
+          "index": 68293,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/5",
+            "s1-sp-native.json#/result/bodies/5/method"
+          ],
+          "fullname": "Torappu.Battle.Entity/SpController._RecoverMp",
+          "address": "0x180766ab0"
+        },
+        {
+          "index": 74673,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/6",
+            "s1-sp-native.json#/result/bodies/6/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.get_abnormalFlagMask",
+          "address": "0x1809cc920"
         },
         {
           "index": 74683,
@@ -196,6 +282,16 @@
           ],
           "fullname": "Torappu.Battle.BasicSkill.get_isUsedUp",
           "address": "0x1809cdc30"
+        },
+        {
+          "index": 74733,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/7",
+            "s1-sp-native.json#/result/bodies/7/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.set_registeredAsModifier",
+          "address": "0x1809cf820"
         },
         {
           "index": 74746,
@@ -228,6 +324,16 @@
           "address": "0x1809c6dc0"
         },
         {
+          "index": 74775,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/16",
+            "s1-sp-native.json#/result/bodies/16/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.OnCastSucceed",
+          "address": "0x1809c95b0"
+        },
+        {
           "index": 74782,
           "mode": "disasm",
           "records": [
@@ -248,6 +354,16 @@
           "address": "0x1809c72c0"
         },
         {
+          "index": 74786,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/12",
+            "s1-sp-native.json#/result/bodies/12/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.OnBeforeSkillBeginAnim",
+          "address": "0x1809c8d30"
+        },
+        {
           "index": 74787,
           "mode": "disasm",
           "records": [
@@ -256,6 +372,16 @@
           ],
           "fullname": "Torappu.Battle.BasicSkill.OnBeforeSkillStart",
           "address": "0x1809c8d90"
+        },
+        {
+          "index": 74798,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/8",
+            "s1-sp-native.json#/result/bodies/8/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.UpdateSpRecovery",
+          "address": "0x1809cc040"
         },
         {
           "index": 74838,
@@ -287,6 +413,16 @@
           ],
           "fullname": "Torappu.Battle.CastSkill.DoCast",
           "address": "0x1809d2210"
+        },
+        {
+          "index": 78192,
+          "mode": "disasm",
+          "records": [
+            "s1-sp-native.json#/result/bodies/15",
+            "s1-sp-native.json#/result/bodies/15/method"
+          ],
+          "fullname": "Torappu.Battle.Character.SwitchToSkillState",
+          "address": "0x180ac2ee0"
         },
         {
           "index": 78454,
@@ -416,7 +552,10 @@
             "s1-followup-config.json#/result/prefab/2",
             "s1-followup-config.json#/result/prefab/3",
             "s1-followup-config.json#/result/prefab/4",
-            "s1-followup-config.json#/result/prefab/5"
+            "s1-followup-config.json#/result/prefab/5",
+            "s1-sp-config.json#/result/prefab/0",
+            "s1-sp-config.json#/result/prefab/1",
+            "s1-sp-config.json#/result/prefab/2"
           ],
           "bytes": 1377178
         },
@@ -467,6 +606,18 @@
             "s1-followup-config.json#/result/mappers/1"
           ],
           "bytes": 6384651
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4081_warmy.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4081_warmy.ab",
+          "sha256": "0849f93dfd61723bb40dfdf8b1e4982e549446fa667f5a059a7b183b55c0fbc5",
+          "records": [
+            "s1-sp-config.json#/result/animations/0",
+            "s1-sp-config.json#/result/animations/1",
+            "s1-sp-config.json#/result/mappers/0"
+          ],
+          "bytes": 3103755
         }
       ]
     },

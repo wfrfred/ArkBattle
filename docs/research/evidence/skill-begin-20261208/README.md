@@ -62,3 +62,16 @@ uv run --locked "$skill/scripts/native.py" --game "$game" --out "$work/speed.jso
 本轮尚未闭合开场期间全部 SP 回复／外部 SP 变更限制、同一个技能的重复玩家请求在新施放前是否重新启动前摇、或每个退场原因如何退出状态机。由于满 SP、单层消耗是这两个实例的普通情况，不能从该情况直接推出有独立储存量或 SP 流失时的开场回复政策；它们也不能由项目现有阻回规则反推。开场中断条件读取的是宿主 `canUseAbility` 与后继 Ability 的前摇状态，而不是普通 Character Skill 启动资格的全部集合；不把沉默、缴械、静默、启动自定义门槛的一切变化自动等同于开场打断。至少保留已证实的控制路径，未核实的条件按范围标记。
 
 同一批次虚槽核对以 IL2CPPClass vtable 起点 `0x140`、每槽16字节计算：SkillState.OnTick 的 `+0x250` 为 BasicSkill/CastSkill.stateUninterruptible 槽17，后者调用 Ability `+0x2d0` 为槽25 isPredelay（AbilityStandard #64571 使用实例字段 `+0x136`）；CastSkill.DoCast 的虚函数 helper 槽 `0x24`（十进制36）为 CastDirectly。BasicSkill.Cast 的 `+0x270` 为槽19 IsAvailable。以上与同版 metadata 相符。
+
+
+## S-1 开场期间的 SP 回复
+
+同版静态路径补核：[s1-sp-config.json](s1-sp-config.json) 记录温米 S2 的普通 CastSkill 根、实际技能配置与默认皮肤的标称开场；[s1-sp-native.json](s1-sp-native.json) 保存决定回复及阻回登记的选择器和指纹。该技能开场 10 Tick，每层消耗 20 SP、容量 40 SP，`_allowSpRecoveryWhenAffecting=0`、无额外启动行为；因此余额 20–39 SP 时的开场能够区分未付费但未满槽与已经进入技能有效期。
+
+- `BasicSkill.OnBorn` #74771 只在 `isUsedUp` 时调用登记 setter #74733；普通成功施放的登记来自 `OnCastSucceed` #74775。`UpdateSpRecovery` #74798 在未耗尽分支根据回复政策及虚槽 26 `isAffecting` 维护同一登记；普通开场入口没有登记调用，默认 `OnBeforeSkillBeginAnim` #74786 为空。`get_abnormalFlagMask` #74673 只在已登记且不允许回复时提供阻回位。
+- `Entity.get_spRecoverStopped` #68032 读取属性异常位，不检查 SkillState 或开启动画。自然回复 #68292 在 `0x1807663db`、`0x1807663ed` 检查阻回及满槽后决定计时是否推进；受击／攻击回复 #68289／#68290 经 `_RecoverMp` #68293（`0x180766b1f`）检查阻回。
+- 外部普通 SP modifier #68220 在 `0x1807358ff` 检查技力封闭，正增量在 `0x18073599b` 检查阻回，负增量走 `0x1807359fa` 的许可路径；强制分支 `0x180735929` 绕过这些限制。
+
+结论：普通未付费开场本身不阻回，未满槽时自然回复继续推进；符合资格的受击、攻击及外部回复仍按原规则处理，不意味着开场能正常发动普通攻击。无需增加开场专用阻回限制。实际施放后的技能阻回、其他异常或特殊效果的限制保持独立。证据限于所核静态普通 CastSkill 路径，不推广至唱咏、额外启动行为、特殊 Buff 或 XLua 替换。
+
+复查同一版本可用 `native.py disasm 74771 74775 74798 74733 74786 74673 68032 68292 68289 68290 68293 68220`；指纹、相关虚槽、额外分支与 setter 调用候选见上述 JSON。

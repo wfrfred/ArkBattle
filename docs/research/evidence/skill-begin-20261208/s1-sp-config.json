@@ -1,0 +1,305 @@
+{
+  "provenance": {
+    "scope": "Selected actual S2 resource projection only; no game visual assets archived.",
+    "animationReader": "web/vendor/aue/packages/spine/src/index.js: readSkeleton and animationTimes",
+    "aueRevision": "b25523619c981cb1380928ffe96b0fcd67263e74"
+  },
+  "result": {
+    "prefab": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-7204588192292995993",
+        "hierarchy": [
+          "skchr_warmy_2"
+        ],
+        "scriptFile": {
+          "fileId": 1,
+          "guid": "00000000000000000000000000000000",
+          "type": 0,
+          "path": "archive:/CAB-658d74aab777086fc32b93f385be999a/CAB-658d74aab777086fc32b93f385be999a"
+        },
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6851783972288338031
+        },
+        "fields": {
+          "_playSkillBeginAnim": 1,
+          "_beginAnim": "Skill_2_Begin",
+          "_beginAnimDown": "",
+          "_beginAnimValidator": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_switchToState": 1,
+          "_useEscapeTime": 0,
+          "_uninterruptibleOnAbilityPredelay": 0,
+          "_stopAffectOnInterrupt": 0,
+          "_canUseInAbnormalState": 0,
+          "_canSilenced": 0,
+          "_allowSpRecoveryWhenAffecting": 0,
+          "_canCastWithNoSp": 0,
+          "_skipSpCheckInSkillState": 0,
+          "_checkHasTargetBeforeDoCast": 0,
+          "_allowNoTarget": 1,
+          "_extraAbilities": {
+            "Array": []
+          },
+          "_attachSignalIds": 0,
+          "_attackBlackboardModeIndex": 3,
+          "_maxTriggerTime": -1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-7960832888830886809",
+        "hierarchy": [
+          "skchr_warmy_2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7943132833301030580
+        },
+        "fields": {},
+        "buffs": [
+          {
+            "buffKey": "warmy_s_2[enhanced_check]",
+            "templateKey": "warmy_s_2[enhanced_check]",
+            "lifeTimeType": 2,
+            "durationKey": "duration"
+          }
+        ]
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-458771464050377625",
+        "hierarchy": [
+          "skchr_warmy_2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -4234909118878081699
+        },
+        "fields": {
+          "_waitForCasting": 0,
+          "_waitForAttackEvent": 1,
+          "_preDelay": 0.0
+        },
+        "buffs": [
+          {
+            "buffKey": "warmy_s_2[switch_mode]",
+            "templateKey": "warmy_s_2[switch_mode]",
+            "lifeTimeType": 1,
+            "durationKey": "duration_plus"
+          }
+        ]
+      }
+    ],
+    "animations": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4081_warmy.ab",
+        "sha256": "0849f93dfd61723bb40dfdf8b1e4982e549446fa667f5a059a7b183b55c0fbc5",
+        "bytes": 3103755,
+        "file": "CAB-6e25280320e94242c1b8c1e149058e84",
+        "pathId": "-9192615858965714382",
+        "name": "char_4081_warmy.skel",
+        "textAssetSha256": "11b74272516f7f5cd677250d1ec7ee20b9c93059b2ed838c0179ef3d867b2ffe",
+        "textAssetBytes": 236151,
+        "animationName": "Skill_2_Begin",
+        "version": "3.8.99",
+        "animation": {
+          "duration": 0.3333333432674408,
+          "hits": []
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4081_warmy.ab",
+        "sha256": "0849f93dfd61723bb40dfdf8b1e4982e549446fa667f5a059a7b183b55c0fbc5",
+        "bytes": 3103755,
+        "file": "CAB-6e25280320e94242c1b8c1e149058e84",
+        "pathId": "4299939533063613464",
+        "name": "char_4081_warmy.skel",
+        "textAssetSha256": "9f1d13d5e03b01073c7520c0bb1abd860f6701616f56359d707fd678b2b1adc4",
+        "textAssetBytes": 172743,
+        "animationName": "Skill_2_Begin",
+        "version": "3.8.99",
+        "animation": {
+          "duration": 0.3333333432674408,
+          "hits": []
+        }
+      }
+    ],
+    "mappers": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4081_warmy.ab",
+        "sha256": "0849f93dfd61723bb40dfdf8b1e4982e549446fa667f5a059a7b183b55c0fbc5",
+        "bytes": 3103755,
+        "file": "CAB-6e25280320e94242c1b8c1e149058e84",
+        "pathId": "3464914957931797574",
+        "hierarchy": [
+          "DefaultSkin"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7647785617504526080
+        },
+        "animations": [
+          {
+            "animKey": "Skill_2_Begin",
+            "animName": "Skill_2_Begin",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          }
+        ]
+      }
+    ],
+    "skillTable": {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+      "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+      "key": "skchr_warmy_2",
+      "levels": [
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 30,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 30,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 30,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 25,
+            "initSp": 5,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 25,
+            "initSp": 5,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 25,
+            "initSp": 5,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 10,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 10,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 12,
+            "increment": 1.0
+          }
+        },
+        {
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 12,
+            "increment": 1.0
+          }
+        }
+      ]
+    },
+    "rawTemplates": {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+      "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+      "events": {
+        "warmy_s_2[enhanced_check]": {
+          "ON_BUFF_START": [
+            "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp"
+          ]
+        },
+        "warmy_s_2[switch_mode]": {
+          "ON_BUFF_START": [
+            "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "Torappu.Battle.Action.Nodes+ClearCharacterSp, Assembly-CSharp"
+          ],
+          "ON_BUFF_FINISH": [
+            "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp"
+          ]
+        }
+      }
+    }
+  }
+}
