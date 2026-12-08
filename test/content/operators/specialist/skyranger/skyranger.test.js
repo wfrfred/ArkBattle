@@ -6,8 +6,11 @@ import { create } from "../../../../../dist/content/operators/specialist/skyrang
 import { resolve } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/parameters.js";
 import { acquire, release } from "../../../../../dist/core/battle/blocking/index.js";
 import { candidates, single } from "../../../../../dist/content/operators/specialist/skyranger/targeting.js";
+import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
+import { forHost } from "../../../../../dist/core/effect/index.js";
+import { liftoff } from "../../../../../dist/core/effects/liftoff.js";
 import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target, advanceUntil } from "../../../../helpers/scenario.js";
+import { placeOperator, target, advanceUntil, advanceTo } from "../../../../helpers/scenario.js";
 import { attribute } from "../../../../helpers/attribute.js";
 
 test("Skyranger single targeting accepts air and prioritizes a blocked unit outside its range", () => {
@@ -33,4 +36,21 @@ test("Skyranger single targeting accepts air and prioritizes a blocked unit outs
     assert.equal(state.events.find(e => e.type === "DAMAGE").targetUnitId, outside.ref.id);
     state = release(state, host.ref.get(state).blocker.relations);
     assert.deepEqual(single(state, host.ref.get(state)), [aircraft.ref]);
+});
+
+test("Skyranger liftoff keeps physical layer and switches blocking until landing completes", () => {
+    const parameters = resolve({
+        elite: 2, level: 70, potential: 5, trust: 100, module: null, skillIndex: 0, skillLevel: 10,
+    }, tables);
+    const host = placeOperator(battle(), create(parameters), [2, 1]);
+    const flying = state => forHost(state, host.ref).some(effect => effect.definition === liftoff && effect.lifecycle === "ACTIVE");
+    let state = host.state;
+    assert.equal(host.ref.get(state).layer.type, "GROUND");
+    assert.equal(host.ref.get(state).blocker.rule.layers[0], "AIR");
+    assert.ok(flying(state));
+    state = advanceTo(state, state.tick + 35);
+    state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
+    assert.ok(flying(state));
+    state = advanceUntil(state, current => !flying(current), 40);
+    assert.equal(host.ref.get(state).blocker.rule.layers[0], "GROUND");
 });
