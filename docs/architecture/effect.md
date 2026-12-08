@@ -246,6 +246,7 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 - `barrier(amount, endWhenDepleted?, priority)` 保存剩余额度，`setBarrierAmount` 允许明确更新及按耗尽政策结束；衰减、补充等具体业务归内容。非正工作值跳过；禁止 BLOCKED 时不耗盾；完整吸收取消伤害，部分吸收减少 NORMAL 工作值。FIXED 即使不允许改值，额度不足时仍会按吸收量消费。依据[抵挡及屏障研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
 - `shelter(ratio, priority)` 仅对正数 NORMAL 物理／法术伤害工作值减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
 - `fragile(ratio, priority)` 表达标准脆弱增伤比例，在 NORMAL 物理／法术／真实 HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。不响应元素伤害、LOSS、FIXED、Adjustment、已取消或非正工作值；不另区分攻击方式及环境来源。不同来源和期限共用 DEFAULT 覆盖组 `damage/fragile`，取最高比例，同级、候补时长及恢复顺序沿用普通覆盖组。与庇护等其他伤判按已登记的优先级及顺序正常结算。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)。
+- `artsFragile(ratio, priority)` 限于法术伤害，接收权限与普通脆弱相同；独立 DEFAULT 组 `damage/arts-fragile` 内取最高，与普通脆弱及其他接收效果按其优先级正常乘算。原生 `weak[magic][inf]`／`weak[magic][limit]` 共用 `weak[magic][bonus]`，与 `weak[bonus]` 独立；见[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)。
 
 ### 起飞与坚忍
 

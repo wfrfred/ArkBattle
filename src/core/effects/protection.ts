@@ -20,6 +20,7 @@ export {
     setBarrierAmount,
     shelter,
     fragile,
+    artsFragile,
     type BarrierState,
 } from "./protection/damage.js";
 

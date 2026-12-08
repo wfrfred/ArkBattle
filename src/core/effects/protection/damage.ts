@@ -212,21 +212,24 @@ export function shelter(ratio: number, priority = 0): Definition<object, Host> {
     );
 }
 
-export function fragile(ratio: number, priority = 0): Definition<object, Host> {
+function fragileFor(
+    id: string,
+    damageTypes: readonly DamageType[],
+    ratio: number,
+    priority: number,
+): Definition<object, Host> {
     assertNonnegativeNumber(ratio, "fragile ratio");
 
     return receivingEffect(
-        "damage/fragile",
-        { id: "damage/fragile", type: "DEFAULT", priority: ratio },
+        id,
+        { id, type: "DEFAULT", priority: ratio },
         () => ({}),
         priority,
         (battle, _self, context, pending) => {
             if (
                 pending.type !== "NORMAL" ||
                 pending.amount <= 0 ||
-                (context.calculated.type !== "PHYSICAL" &&
-                    context.calculated.type !== "ARTS" &&
-                    context.calculated.type !== "TRUE")
+                !damageTypes.includes(context.calculated.type)
             ) {
                 return { state: battle, value: pending };
             }
@@ -234,4 +237,12 @@ export function fragile(ratio: number, priority = 0): Definition<object, Host> {
             return { state: battle, value: { ...pending, amount: pending.amount * (1 + ratio) } };
         },
     );
+}
+
+export function fragile(ratio: number, priority = 0): Definition<object, Host> {
+    return fragileFor("damage/fragile", ["PHYSICAL", "ARTS", "TRUE"], ratio, priority);
+}
+
+export function artsFragile(ratio: number, priority = 0): Definition<object, Host> {
+    return fragileFor("damage/arts-fragile", ["ARTS"], ratio, priority);
 }

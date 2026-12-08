@@ -12,7 +12,7 @@ import * as damage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as decrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as rng from "../../../dist/core/common/rng.js";
-import { barrier, dodge, fragile, isBarrier, setBarrierAmount, shelter } from "../../../dist/core/effects/protection.js";
+import { artsFragile, barrier, dodge, fragile, isBarrier, setBarrierAmount, shelter } from "../../../dist/core/effects/protection.js";
 
 function fixture(overrides = {}) {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({
@@ -236,6 +236,16 @@ test("fragile amplifies the receiving amount after physical and arts formulas, i
     assert.equal(hit(fixed(modified, first), first, 100, "TRUE").value.application.hpLoss, 100);
     const sheltered = effects.install(modified, first, shelter(0.5), effectInitial);
     assert.equal(hit(sheltered.state, first, 100, "ARTS").value.application.hpLoss, 60);
+});
+
+test("arts fragile competes only with its own kind and multiplies ordinary fragile", () => {
+    const { state, first } = fixture({ resistance: attribute(20, 0, 100) });
+    const ordinary = effects.install(state, first, fragile(0.5), effectInitial);
+    const weaker = effects.install(ordinary.state, first, artsFragile(0.25), effectInitial);
+    const stronger = effects.install(weaker.state, first, artsFragile(0.5), effectInitial);
+    assert.equal(hit(stronger.state, first, 100, "ARTS").value.application.hpLoss, 180);
+    assert.equal(hit(stronger.state, first, 100, "PHYSICAL").value.application.hpLoss, 150);
+    assert.equal(hit(effects.remove(stronger.state, stronger.value), first, 100, "ARTS").value.application.hpLoss, 150);
 });
 
 test("fragile shares its strongest group across sources and reapplications, retaining each lifetime and hook position", () => {
