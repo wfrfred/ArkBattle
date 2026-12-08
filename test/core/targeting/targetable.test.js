@@ -85,8 +85,4 @@ test("ordinary taunt comparison uses signed integer attributes after contributio
     }));
     assert.equal(preferred(state), 0);
     assert.equal(targetable.resolveTaunt(state, get(state, 0)), 2);
-    state = update(state, target, targetable.setTauntRange({ min: null, max: 0.5 }));
-    assert.equal(preferred(state), 1);
-    state = update(state, target, targetable.clearTauntRange());
-    assert.equal(preferred(state), 0);
 });

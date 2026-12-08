@@ -231,18 +231,6 @@ test("a long immediate program completes while an immediate GOTO cycle yields", 
     assert.equal(current(cyclic).index, 0);
 });
 
-test("MOVE samples on entry, queries keep the sample and loop entry samples again", () => {
-    const instruction = { type: "MOVE", position: [0, 0], offset: [0.2, 0.2], randomizeOffset: true };
-    let state = battle([creation(plan([instruction, { type: "GOTO", index: 0 }]), { locomotion: movement })]);
-    const host = units.ref(get(state, 0));
-    const sample = current(state).current.offset;
-    assert.deepEqual(route.movementTarget(state, host).goal, sample);
-    state = ticks(state, 2);
-    assert.equal(current(state).current, null);
-    state = step(state, []);
-    assert.notDeepEqual(current(state).current.offset, sample);
-});
-
 test("TRACE holds its registered tile and control after arrival until explicitly restarted or removed", () => {
     let state = battle([creation(plan([wait(999)]), { locomotion: movement })]);
     const host = units.ref(get(state, 0));
@@ -466,6 +454,8 @@ test("random MOVE entry draws each axis exactly once even on entering an inactiv
     assert.equal(alternative.value.get(state).index, 0);
 
     state = update(state, host, route.removeContext(high.value));
+    assert.deepEqual(route.movementTarget(state, host).goal, alternative.value.get(state).current.offset);
+    assert.equal(state.execution.rngState, y.state);
     state = route.advance(state, host);
     assert.equal(alternative.value.get(state).current, null);
     assert.equal(state.execution.rngState, y.state);

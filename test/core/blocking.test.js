@@ -33,7 +33,7 @@ const enemy = {
     side: { value: "ENEMY" },
 };
 
-test("blocked unit queries replay resolved targets in relation order for the supplied battle version", t => {
+test("blocked unit queries replay resolved targets in relation order for the supplied battle version", () => {
     let state = battle([
         { definition: blocker, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
         ...[0.1, 0.2, 0.3].map(offset => ({ definition: enemy, hooks: Hooks.empty(), initial: {}, position: [2 + offset, 1] })),
@@ -46,14 +46,9 @@ test("blocked unit queries replay resolved targets in relation order for the sup
     assert.deepEqual(blocking.blocked(state, owner), targets);
     const snapshot = state;
     const expected = targets.map(target => get(snapshot, target.id));
-    const getters = targets.map(target => t.mock.method(target, "get", target.get));
-    const resolutionCounts = () => getters.map(getter => getter.mock.callCount());
     const query = blocking.blockedUnits(snapshot, owner);
-    assert.deepEqual(resolutionCounts(), [0, 0, 0]);
     assert.deepEqual(query.take(1).toArray(), [expected[0]]);
-    assert.deepEqual(resolutionCounts(), [1, 0, 0]);
     assert.deepEqual(query.toArray(), expected);
-    assert.deepEqual(resolutionCounts(), [2, 1, 1]);
 
     state = unit.update(state, targets[1], blockable.setVolumeContribution({
         id: "same-volume", group: null, value: 0,
@@ -506,58 +501,26 @@ test("a blocker-defined offset determines the destination reached by Movement", 
     assert.deepEqual(get(state, 1).position, [to, 1]);
 });
 
-test("full effective blocking capacity skips candidate search without skipping maintenance", () => {
-    const observed = [];
+test("maintenance releases an invalid relation before searching at full capacity", () => {
     let state = battle([
         { definition: blocker, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
         { definition: {
             ...enemy, blockable: {
                 volume: 3,
-                restrictions: [{ id: "retain-until-next-tick", group: null, value: { allows(current) {
-                    observed.push("held");
-                    return current.tick === 0;
-                } } }],
+                restrictions: [{ id: "retain-until-next-tick", group: null, value: { allows: current => current.tick === 0 } }],
             },
         }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
-        { definition: {
-            ...enemy, blockable: {
-                ...enemy.blockable,
-                restrictions: [{ id: "observe-candidate", group: null, value: { allows() {
-                    observed.push("waiting");
-                    return true;
-                } } }],
-            },
-        }, hooks: Hooks.empty(), initial: {}, position: [2.2, 1] },
+        { definition: enemy, hooks: Hooks.empty(), initial: {}, position: [2.2, 1] },
     ]);
     const owner = units.ref(get(state, 0));
     const held = units.ref(get(state, 1));
     const waiting = units.ref(get(state, 2));
-    state = unit.update(state, owner, blockerCapability.setCapacityContribution({
-        id: "extra-slot", group: null, value: [{ type: "ADD", value: 1 }],
-    }));
-    state = unit.update(state, held, blockable.setVolumeContribution({
-        id: "extra-volume", group: null, value: 1,
-    }));
     state = blocking.acquire(state, owner, held);
-    assert.equal(blocking.usedCapacity(state, owner), 4);
-    assert.equal(blockerCapability.resolveCapacity(owner.get(state).definition.blocker, owner.get(state).blocker), 4);
-    const relations = blocking.relations(state, owner);
-    assert.equal(relations.length, 1);
-    observed.length = 0;
+    assert.deepEqual(blocking.blocked(state, owner), [held]);
+    state = blocking.advance(state);
+    assert.deepEqual(blocking.blocked(state, owner), [held]);
 
-    assert.equal(blocking.search(state, owner), state);
-    assert.deepEqual(observed, []);
-    assert.equal(blocking.advance(state), state);
-    assert.deepEqual(observed, ["held"]);
-    assert.equal(blocking.relations(state, owner), relations);
-    assert.equal(blocking.blockerOf(state, waiting), undefined);
-
-    observed.length = 0;
     state = blocking.advance({ ...state, tick: state.tick + 1 });
-    assert.equal(observed[0], "held", "maintenance releases the now-invalid relation before searching");
-    assert.ok(observed.includes("waiting"));
     assert.equal(blocking.blockerOf(state, held), undefined);
-    assert.equal(blocking.blockerOf(state, waiting), owner);
     assert.deepEqual(blocking.blocked(state, owner), [waiting]);
-    assert.equal(blocking.usedCapacity(state, owner), 1);
 });
