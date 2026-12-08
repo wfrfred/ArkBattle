@@ -189,6 +189,12 @@ D = a * L
 
 ChargeRangedAttack 的特殊后摇只 yield 一次，但它是根引用的子组件。实际根在普通攻击与蓄能两条路径均进入 AbilityStandard.CastToTarget，继承 RangedAttack 的普通后摇：不等待弹道失效时，使用缓存动作预算减去已用时间的余量。不能将子组件的后摇替换根的执行占用。具体模式引用、MonoScript 及当前静态方法见[深靛取证批次](../evidence/indigo-attack-timing-20261208/README.md)。
 
+### 2026-12-08 补核：技能开场等待不等于 Ability 前摇
+
+对确认进入 `BasicSkill.OnBeforeSkillStart` 的普通开启动画分支、未使用额外唱咏行为的技能，`PlayBeginAnimation` 先以请求速度 1 播放一次开场，读取动画入口返回的实际时长；正时长交给 `WaitForFixedSeconds`，之后才 `DoStartSkill` 执行启动回调。故开场既不同于技能有效持续期，也不是每轮攻击按攻速缩放的前摇。`SpineAnimator.PlayAnimation` 以请求速度乘 Mapper 的 authoredSpeed，再用原始动画长度除以该积，返回有效时长。因此原始 clip 长度不直接等于等待长度。
+
+`ActiveBuffAbility.OnWaitForPreDelay` 另由 `_waitForCasting` 决定是否进入 `EasyToStartAbility` 的前摇等待：为 false 时只 yield 一次，既不会按 `_preDelay` 再等待，也不会因 `_waitForAttackEvent=true` 等待攻击事件。哈洛德／安哲拉 S2 的实际技能均配置 `_playSkillBeginAnim=true`、`_waitForCasting=false`，正是这两条时间链的区分见证：两者默认皮肤的开场资源分别为 10F／20F，Mapper authoredSpeed 分别为 1／2，故标称开场均为 10F。不把哈洛德技能 Ability 上的 0.4 秒 preDelay 叠加到开场，也不把安哲拉的 OnAttack 等待标志作为开场释放条件。技能根在随后 `DoOnSpellStart` 才安装其持续 Buff，切换模式为实际配置的后继。开场与技能有效期应分别表达，项目可合并保存为一轮激活的不同阶段；SP 消费的精确时点和最小 yield 的帧内顺序仍不在本节确定范围。详见[技能开场取证](../evidence/skill-begin-20261208/README.md)。
+
 ## 5. 玫兰莎：首次起手、续轮、收尾是不同事实
 
 真实 `char_208_melan` 的 MeleeAttack 同时挂 `ThreePartOneshotAnimation`：

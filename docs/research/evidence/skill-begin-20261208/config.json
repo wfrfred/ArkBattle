@@ -1,0 +1,239 @@
+{
+  "provenance": {
+    "scope": "Selected BasicSkill and ActiveBuffAbility resource fields; default-skin battle TextAsset animation summaries only.",
+    "animationReader": "web/vendor/aue/packages/spine/src/index.js: readSkeleton and animationTimes",
+    "aueRevision": "b25523619c981cb1380928ffe96b0fcd67263e74"
+  },
+  "result": {
+    "prefab": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-7030638212413200534",
+        "hierarchy": [
+          "skchr_harold_2"
+        ],
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6851783972288338031
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "fields": {
+          "_playSkillBeginAnim": 1,
+          "_beginAnim": "Skill_2_Begin",
+          "_beginAnimDown": "",
+          "_beginAnimValidator": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_switchToState": 1,
+          "_useEscapeTime": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "877567991258277738",
+        "hierarchy": [
+          "skchr_harold_2"
+        ],
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -4234909118878081699
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "fields": {
+          "_waitForCasting": 0,
+          "_waitForAttackEvent": 0,
+          "_preDelay": 0.4000000059604645,
+          "_updateLifetimeWhenSpellStart": 0,
+          "_escapeTime": 0.0,
+          "_interruptAbilityOnDetach": 1
+        },
+        "buffs": [
+          {
+            "buffKey": "harold_s_2_buff_1",
+            "templateKey": "switch_mode_restart_fsm",
+            "lifeTimeType": 1,
+            "durationKey": "duration"
+          },
+          {
+            "buffKey": "harold_s_2",
+            "templateKey": "harold_s_2",
+            "lifeTimeType": 1,
+            "durationKey": "duration"
+          }
+        ]
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "1918906694724569025",
+        "hierarchy": [
+          "skchr_cuttle_2"
+        ],
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6851783972288338031
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "fields": {
+          "_playSkillBeginAnim": 1,
+          "_beginAnim": "Skill2_Begin",
+          "_beginAnimDown": "",
+          "_beginAnimValidator": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_switchToState": 1,
+          "_useEscapeTime": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "2778203604185532353",
+        "hierarchy": [
+          "skchr_cuttle_2"
+        ],
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -4234909118878081699
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "bytes": 1377178,
+        "fields": {
+          "_waitForCasting": 0,
+          "_waitForAttackEvent": 1,
+          "_preDelay": 0.0,
+          "_updateLifetimeWhenSpellStart": 0,
+          "_escapeTime": 0.0,
+          "_interruptAbilityOnDetach": 0
+        },
+        "buffs": [
+          {
+            "buffKey": "cuttle_s_2",
+            "templateKey": "switch_mode_restart_fsm",
+            "lifeTimeType": 1,
+            "durationKey": ""
+          },
+          {
+            "buffKey": "cuttle_s_2[effect]",
+            "templateKey": "empty",
+            "lifeTimeType": 1,
+            "durationKey": ""
+          }
+        ]
+      }
+    ],
+    "animations": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4114_harold.ab",
+        "sha256": "3ac045eea177aec793cb46ee4272141b1d2c4b0f9261031b5df37b1de6503b2f",
+        "bytes": 6759146,
+        "file": "CAB-7bb26112dbfecec52f332021cde2afb2",
+        "pathId": "5705567785202942905",
+        "name": "char_4114_harold.skel",
+        "textAssetSha256": "bceb81363595222e0b562d3e35bfe6f7e846e659ba5b50c9829e3fbe60b8fc08",
+        "textAssetBytes": 179495,
+        "animationName": "Skill_2_Begin",
+        "version": "3.8.99",
+        "animation": {
+          "duration": 0.3333333432674408,
+          "hits": []
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4114_harold.ab",
+        "sha256": "3ac045eea177aec793cb46ee4272141b1d2c4b0f9261031b5df37b1de6503b2f",
+        "bytes": 6759146,
+        "file": "CAB-7bb26112dbfecec52f332021cde2afb2",
+        "pathId": "7338787313570618306",
+        "name": "char_4114_harold.skel",
+        "textAssetSha256": "695008b76346bdedbe986f14549685e544ddac8a0a6a41501d66976a9264d649",
+        "textAssetBytes": 292547,
+        "animationName": "Skill_2_Begin",
+        "version": "3.8.99",
+        "animation": {
+          "duration": 0.3333333432674408,
+          "hits": []
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_218_cuttle.ab",
+        "sha256": "d99ff608d27ba8ca34a8ccc711730037333652741c78fe96d84bac0c90d7f782",
+        "bytes": 3062983,
+        "file": "CAB-bf583459456a48df0d745707e3f36660",
+        "pathId": "-1862981462979190665",
+        "name": "char_218_cuttle.skel",
+        "textAssetSha256": "720c185f6f1c69e0b3b0c89b2d95299d71006d7f537095adc9e98b0d12fe547f",
+        "textAssetBytes": 144184,
+        "animationName": "Skill2_Begin",
+        "version": "3.8.99",
+        "animation": {
+          "duration": 0.6666666865348816,
+          "hits": []
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_218_cuttle.ab",
+        "sha256": "d99ff608d27ba8ca34a8ccc711730037333652741c78fe96d84bac0c90d7f782",
+        "bytes": 3062983,
+        "file": "CAB-bf583459456a48df0d745707e3f36660",
+        "pathId": "-465682628892735930",
+        "name": "char_218_cuttle.skel",
+        "textAssetSha256": "1f9a2091722c7ef03266449b2496ae96dad80804c702c8da4b103ad7ea48c718",
+        "textAssetBytes": 100676,
+        "animationName": "Skill2_Begin",
+        "version": "3.8.99",
+        "animation": {
+          "duration": 0.6666666865348816,
+          "hits": []
+        }
+      }
+    ],
+    "maps": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4114_harold.ab",
+        "sha256": "3ac045eea177aec793cb46ee4272141b1d2c4b0f9261031b5df37b1de6503b2f",
+        "bytes": 6759146,
+        "file": "CAB-7bb26112dbfecec52f332021cde2afb2",
+        "pathId": "7267999472676395011",
+        "owner": "DefaultSkin",
+        "animations": [
+          {
+            "animKey": "Skill_2_Begin",
+            "animName": "Skill_2_Begin",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          }
+        ]
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_218_cuttle.ab",
+        "sha256": "d99ff608d27ba8ca34a8ccc711730037333652741c78fe96d84bac0c90d7f782",
+        "bytes": 3062983,
+        "file": "CAB-bf583459456a48df0d745707e3f36660",
+        "pathId": "3279479110281237736",
+        "owner": "DefaultSkin",
+        "animations": [
+          {
+            "animKey": "Skill2_Begin",
+            "animName": "Skill2_Begin",
+            "loop": 0,
+            "speed": 2.0,
+            "ignoreMissing": 0
+          }
+        ]
+      }
+    ]
+  }
+}
