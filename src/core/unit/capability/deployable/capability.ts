@@ -16,6 +16,7 @@ export interface Definition extends Restrictions {
         readonly rate: number;
         readonly limit: "BASE_COST" | "DEPLOYMENT_COST";
     } | null;
+    readonly retreat?: (battle: BattleState, host: Ref<Unit & Deployable>) => BattleState;
 }
 
 export interface Restrictions {

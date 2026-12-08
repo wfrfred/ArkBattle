@@ -55,6 +55,11 @@ export function retreat(battle: BattleState, reference: Ref<Unit & Deployable>):
     }
 
     const self = reference.get(battle)!;
+    const custom = self.definition.deployable.retreat;
+    if (custom !== undefined) {
+        return custom(battle, reference);
+    }
+
     const amount = resolveRefund(self);
     if (amount !== null) {
         battle = dp.modify(battle, amount);

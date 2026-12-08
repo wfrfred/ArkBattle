@@ -12,6 +12,7 @@ import * as deck from "../../dist/core/battle/deployment/deck/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { available } from "../../dist/core/lifetime/index.js";
 import * as units from "../../dist/core/unit/index.js";
+import * as deployable from "../../dist/core/unit/capability/deployable/index.js";
 import * as damage from "../../dist/core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../dist/core/common/modifier.js";
 import { at } from "../../dist/core/battlefield/occupancy.js";
@@ -388,6 +389,36 @@ test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Reque
     ] };
     assert.equal(cards.canDeploy(state, rejected), false);
     assert.notEqual(cards.deploy(state, allowed).value, null);
+});
+
+test("a qualified custom retreat replaces both the default refund and terminal removal", () => {
+    const tilePosition = [2, 1];
+    const unitDefinition = {
+        ...operator,
+        deployable: {
+            ...operator.deployable,
+            retreat: (state, host) => units.update(state, host, deployable.setRestriction({
+                id: "retreat-handled", group: null, value: { allows: () => false },
+            })),
+        },
+    };
+    const initial = battle([], {
+        deployment: account,
+        initialCards: [{ definition: operatorCard, unitDefinition }],
+    });
+    const [card] = [...cards.all(initial)].map(cards.ref);
+    const deployed = cards.deploy(initial, {
+        card, tilePosition, direction: null, quote: null, restrictions: [],
+    });
+    const host = deployed.value;
+    const state = deployment.retreat(deployed.state, host);
+    assert.equal(state.deployment.dp.balance, deployed.state.deployment.dp.balance);
+    assert.equal(host.get(state).lifecycle, "ACTIVE");
+    assert.equal(at(state.battlefield, tilePosition).occupant, host);
+    assert.deepEqual(card.get(state).units, [host]);
+    assert.equal(state.deployment.slot.used, 1);
+    assert.equal(deployable.canRetreat(state, host), false);
+    assert.strictEqual(deployment.retreat(state, host), state);
 });
 
 test("retreat refunds before removal, and death delays global slot release independently of Card recovery", () => {
