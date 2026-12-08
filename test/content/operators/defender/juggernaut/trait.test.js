@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md#单位内容的归属).
+// Contract: [Branch](../../../../../docs/content/operators/defender/juggernaut/branch.md), [Mudrock](../../../../../docs/content/operators/defender/juggernaut/mudrock.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";

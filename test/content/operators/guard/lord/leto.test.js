@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md) and [Skill](../../../../../docs/architecture/skill.md).
+// Contract: [Leto](../../../../../docs/content/operators/guard/lord/leto.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

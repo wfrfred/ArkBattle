@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md).
+// Contract: [Greythroat](../../../../../docs/content/operators/sniper/marksman/greythroat.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

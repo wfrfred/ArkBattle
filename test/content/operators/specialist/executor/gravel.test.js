@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Effect](../../../../../docs/architecture/effect.md).
+// Contract: [Gravel](../../../../../docs/content/operators/specialist/executor/gravel.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

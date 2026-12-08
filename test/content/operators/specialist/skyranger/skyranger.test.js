@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Targeting](../../../../../docs/architecture/targeting.md).
+// Contract: [Cloudtrail](../../../../../docs/content/operators/specialist/skyranger/cloudtrail.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

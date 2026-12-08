@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Vitality](../../../../../docs/architecture/vitality.md).
+// Contract: [Specter](../../../../../docs/content/operators/guard/centurion/specter.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step, isContentEvent } from "../../../../../dist/core/battle/index.js";

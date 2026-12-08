@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md), [Skill](../../../../../docs/architecture/skill.md).
+// Contract: [Lappland](../../../../../docs/content/operators/guard/lord/lappland.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

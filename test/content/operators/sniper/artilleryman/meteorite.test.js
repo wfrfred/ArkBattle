@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md).
+// Contract: [Meteorite](../../../../../docs/content/operators/sniper/artilleryman/meteorite.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

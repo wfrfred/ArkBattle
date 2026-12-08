@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md) and [Resource](../../../../../docs/architecture/resource.md).
+// Contract: [Varkis](../../../../../docs/content/operators/guard/centurion/varkis.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
