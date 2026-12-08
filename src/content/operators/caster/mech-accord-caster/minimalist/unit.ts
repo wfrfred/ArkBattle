@@ -28,7 +28,12 @@ export function create(parameters: Parameters): Minimalist["definition"] {
             : createS2(parameters, skill);
 
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "MECH_ACCORD_CASTER" }, parameters),
+        ...baseUnit(
+            operatorId,
+            { base: "CASTER", sub: "MECH_ACCORD_CASTER" },
+            parameters,
+            "RANGED",
+        ),
         action: {
             engagementAttack: null,
             ...actionAttributes(

@@ -41,7 +41,7 @@ function combat(parameters: Parameters): Pick<Andreana["definition"], "action" |
 
 export function create(parameters: Parameters): Andreana["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "DEADEYE" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "DEADEYE" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: distanceDamage(parameters.distance),
     } satisfies Andreana["definition"];

@@ -28,7 +28,7 @@ export function create(parameters: Parameters): Kichisei["definition"] {
     const program = createSkill(parameters.skill, normal);
 
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters, "RANGED"),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

@@ -121,6 +121,9 @@ import * as kjera from "../../../dist/content/operators/caster/mech-accord-caste
 import * as kjeraUnit from "../../../dist/content/operators/caster/mech-accord-caster/kjera/unit.js";
 import * as minimalist from "../../../dist/content/operators/caster/mech-accord-caster/minimalist/parameters.js";
 import * as minimalistUnit from "../../../dist/content/operators/caster/mech-accord-caster/minimalist/unit.js";
+import * as swire from "../../../dist/content/operators/guard/instructor/swire/parameters.js";
+import * as swireUnit from "../../../dist/content/operators/guard/instructor/swire/unit.js";
+import { deploymentTypeTag } from "../../../dist/content/operators/common/deployment-type.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -179,6 +182,7 @@ const fiveStarRoster = [
     entry(fangTheFireSharpened, fangTheFireSharpenedUnit, 0, ["uniequip_002_fang2"]),
     entry(kjera, kjeraUnit, 1, ["uniequip_002_kjera"]),
     entry(minimalist, minimalistUnit, 1, ["uniequip_002_malist"]),
+    entry(swire, swireUnit, 0, ["uniequip_002_swire"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -248,6 +252,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_308_swire: ["TIME", "ACTION"],
     char_1036_fang2: ["TIME", null],
     char_4151_tinman: ["ACTION", "TIME"],
     char_4211_snhunt: ["ACTION", "TIME"],
@@ -277,6 +282,7 @@ test("each supported operator deploys its real card and binds each selected skil
         for (let skillIndex = 0; skillIndex < entry.skillCount; skillIndex++) {
             const selection = configuration(entry, skillIndex);
             const { parameters, definition, unitDefinition } = card(entry, selection);
+            assert.ok(unitDefinition.tags.filters.includes(deploymentTypeTag(tables.characters[entry.id].position)), entry.id);
             const skill = unitDefinition.skill.definition;
             const trigger = activationExceptions[entry.id] === undefined
                 ? "MANUAL" : activationExceptions[entry.id][skillIndex];

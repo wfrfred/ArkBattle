@@ -18,7 +18,7 @@ export function create(parameters: Parameters): Kaitou["definition"] {
     const selected = skill.type === "S1" ? createS1(skill, normal) : createS2(skill, normal);
 
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters, "RANGED"),
         hooks: talentHooks(parameters.talent).merge(burstDamage(parameters.burstDamageScale)),
         action: {
             engagementAttack: null,

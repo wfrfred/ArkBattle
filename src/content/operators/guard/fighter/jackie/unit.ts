@@ -15,7 +15,7 @@ export function create(parameters: Parameters): Jackie["definition"] {
     const selected = combat(parameters);
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "FIGHTER" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "FIGHTER" }, parameters, "MELEE"),
         hooks: selected.hooks,
         action: {
             engagementAttack: null,

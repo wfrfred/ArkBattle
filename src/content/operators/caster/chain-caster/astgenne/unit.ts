@@ -51,7 +51,7 @@ function combat(parameters: Parameters): Pick<Astgenne["definition"], "action" |
 
 export function create(parameters: Parameters): Astgenne["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "CHAIN_CASTER" }, parameters),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "CHAIN_CASTER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: createHooks(parameters.talent),
     } satisfies Astgenne["definition"];

@@ -22,7 +22,7 @@ export function create(parameters: Parameters) {
     });
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "CENTURION" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "CENTURION" }, parameters, "MELEE"),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

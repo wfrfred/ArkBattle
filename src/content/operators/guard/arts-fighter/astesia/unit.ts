@@ -49,7 +49,7 @@ function combat(parameters: Parameters): Pick<Astesia["definition"], "action" | 
 
 export function create(parameters: Parameters): Astesia["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters, "MELEE"),
         ...combat(parameters),
         hooks: createHooks(parameters.talent).merge(blockedArtsFragile(parameters.fragile)),
     } satisfies Astesia["definition"];

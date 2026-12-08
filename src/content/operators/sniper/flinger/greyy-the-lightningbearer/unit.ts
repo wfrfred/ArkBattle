@@ -31,7 +31,7 @@ export function create(parameters: Parameters): Greyy2["definition"] {
     );
     const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
     const base = {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "FLINGER" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "FLINGER" }, parameters, "RANGED"),
         hooks: sluggishDamage(parameters.sluggishScale),
     };
 

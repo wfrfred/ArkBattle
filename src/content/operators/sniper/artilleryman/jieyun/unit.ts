@@ -18,7 +18,7 @@ export function create(parameters: Parameters): Jieyun["definition"] {
         skill.type === "S1" ? createS1(skill, normal) : createS2(skill, normal, parameters.range);
 
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters, "RANGED"),
         hooks: talentHooks(parameters.talent).merge(
             fixedDefensePenetration(parameters.penetration),
         ),

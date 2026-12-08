@@ -41,7 +41,7 @@ function combat(parameters: Parameters): Pick<Aosta["definition"], "action" | "s
 
 export function create(parameters: Parameters): Aosta["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: closeRangeAttack(parameters.trait),
     };

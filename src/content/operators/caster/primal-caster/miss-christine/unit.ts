@@ -56,7 +56,7 @@ function combat(parameters: Parameters): Pick<Christ["definition"], "action" | "
 
 export function create(parameters: Parameters): Christ["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: talentHooks(parameters.talent)
             .merge(palsyingDamage(parameters.palsyingBonus))

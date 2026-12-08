@@ -15,7 +15,12 @@ export function create(parameters: Parameters): Kjera["definition"] {
     const program = skill.type === "S1" ? createS1(parameters, skill) : createS2(parameters, skill);
 
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "MECH_ACCORD_CASTER" }, parameters),
+        ...baseUnit(
+            operatorId,
+            { base: "CASTER", sub: "MECH_ACCORD_CASTER" },
+            parameters,
+            "RANGED",
+        ),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

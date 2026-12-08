@@ -55,7 +55,7 @@ function combat(parameters: Parameters): Pick<Mitm["definition"], "action" | "sk
 
 export function create(parameters: Parameters): Mitm["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
+        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: supplyHooks(
             tokenId,

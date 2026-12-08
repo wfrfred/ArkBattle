@@ -18,7 +18,7 @@ export function create(parameters: Parameters): Caleido["definition"] {
     const { action, skill } = selected;
 
     return {
-        ...baseUnit(operatorId, { base: "DEFENDER", sub: "PRIMAL_PROTECTOR" }, parameters),
+        ...baseUnit(operatorId, { base: "DEFENDER", sub: "PRIMAL_PROTECTOR" }, parameters, "MELEE"),
         hooks: talentHooks(talent).merge(blockedElementalDamage(blockedElementalScale)),
         action: {
             engagementAttack: null,

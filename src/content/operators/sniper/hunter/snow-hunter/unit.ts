@@ -52,7 +52,7 @@ function combat(parameters: Parameters): Pick<SnowHunter["definition"], "action"
 
 export function create(parameters: Parameters): SnowHunter["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "HUNTER" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "HUNTER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: hooks(parameters.talent),
     };

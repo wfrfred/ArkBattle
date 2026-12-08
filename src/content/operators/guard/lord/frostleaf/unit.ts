@@ -31,7 +31,7 @@ export function create(parameters: Parameters): Frostleaf["definition"] {
     const selected = combat(parameters, talent);
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters, "MELEE"),
         action: {
             engagementAttack: null,
             ...actionAttributes(

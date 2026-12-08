@@ -47,7 +47,7 @@ function combat(parameters: Parameters): Pick<Ripresa["definition"], "action" | 
 
 export function create(parameters: Parameters): Ripresa["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "SPLASH_CASTER" }, parameters),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "SPLASH_CASTER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: Hooks.empty(),
     };

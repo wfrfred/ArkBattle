@@ -27,6 +27,8 @@ import { calculateOffset } from "../../../core/battle/blocking/index.js";
 import type { TilePosition } from "../../../core/geometry/coordinate.js";
 import * as capabilities from "../../common/capabilities.js";
 import type { Attributes } from "./parameters/attributes.js";
+import type { Placement } from "./card.js";
+import { deploymentTypeTag } from "./deployment-type.js";
 
 export type Operator = Unit &
     Sided &
@@ -52,6 +54,7 @@ export function baseUnit(
         readonly groupTags: readonly string[];
         readonly range: readonly TilePosition[];
     },
+    placement: Placement,
 ) {
     const { attributes, groupTags } = parameters;
 
@@ -59,7 +62,7 @@ export function baseUnit(
         id,
         side: { value: "ALLY" },
         profession: { ...profession, extra: [] },
-        tags: { groups: groupTags, filters: [] },
+        tags: { groups: groupTags, filters: [deploymentTypeTag(placement)] },
         targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt),
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },

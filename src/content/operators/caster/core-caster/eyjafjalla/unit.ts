@@ -61,7 +61,7 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
 
 export function create(parameters: Parameters) {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "CORE_CASTER" }, parameters),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "CORE_CASTER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: talentHooks(parameters).merge(eliteHitSp(parameters.eliteHitSp)),
     } satisfies Definition;

@@ -52,7 +52,7 @@ function combat({
 
 export function create(parameters: Parameters): Tinman["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "ALCHEMIST" }, parameters),
+        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "ALCHEMIST" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: alcX(parameters.moduleRecovery),
     } satisfies Tinman["definition"];

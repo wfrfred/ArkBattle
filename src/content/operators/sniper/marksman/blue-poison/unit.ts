@@ -36,7 +36,7 @@ export function create(parameters: Parameters): BluePoison["definition"] {
     const programs = createPrograms(parameters);
 
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "MARKSMAN" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "MARKSMAN" }, parameters, "RANGED"),
         action: {
             engagementAttack: null,
             ...actionAttributes(

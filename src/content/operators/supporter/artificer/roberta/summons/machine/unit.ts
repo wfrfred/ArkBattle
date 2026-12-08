@@ -1,3 +1,4 @@
+import { deploymentTypeTag } from "../../../../../common/deployment-type.js";
 import * as capabilities from "../../../../../../common/capabilities.js";
 import { tokenId, type MachineParameters } from "../../parameters.js";
 import { hooks } from "./effect.js";
@@ -9,7 +10,7 @@ export function machine(owner: Owner, parameters: MachineParameters) {
         machineOwner: owner.reference,
         side: { value: "ALLY" } as const,
         profession: { base: "TOKEN", sub: null, extra: [] } as const,
-        tags: { groups: [], filters: [] },
+        tags: { groups: [], filters: [deploymentTypeTag("ALL")] },
         targetable: capabilities.targetable(
             "DEVICE",
             "CREATION_ORDER",

@@ -17,7 +17,7 @@ export function create(parameters: Parameters): Branch["definition"] {
     const normal = createNormal();
     const actionBase = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
     const base = {
-        ...baseUnit(operatorId, { base: "DEFENDER", sub: "JUGGERNAUT" }, parameters),
+        ...baseUnit(operatorId, { base: "DEFENDER", sub: "JUGGERNAUT" }, parameters, "MELEE"),
         hooks: trait
             .hooks(parameters.blockedDamageScale)
             .merge(talent.hooks(parameters.recoveryRatio, parameters.moduleDefense)),

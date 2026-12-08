@@ -23,7 +23,7 @@ export function create(parameters: Parameters): Greythroat["definition"] {
     const programs = createPrograms(parameters.skill);
 
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "MARKSMAN" }, parameters),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "MARKSMAN" }, parameters, "RANGED"),
         action: {
             engagementAttack: null,
             ...actionAttributes(

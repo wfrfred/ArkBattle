@@ -41,7 +41,7 @@ function combat(parameters: Parameters): Pick<Harold["definition"], "action" | "
 
 export function create(parameters: Parameters): Harold["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: createHooks(parameters.resistance),
     } satisfies Harold["definition"];

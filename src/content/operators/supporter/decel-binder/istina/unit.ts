@@ -53,7 +53,7 @@ function combat(parameters: Parameters): Pick<Istina["definition"], "action" | "
 
 export function create(parameters: Parameters): Istina["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: hooks(parameters.talent),
     };

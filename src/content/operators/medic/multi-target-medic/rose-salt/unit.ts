@@ -43,7 +43,7 @@ function combat(parameters: Parameters): Pick<RoseSalt["definition"], "action" |
 }
 export function create(parameters: Parameters): RoseSalt["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "MULTI_TARGET_MEDIC" }, parameters),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "MULTI_TARGET_MEDIC" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: createHooks(parameters.talent),
     } satisfies RoseSalt["definition"];

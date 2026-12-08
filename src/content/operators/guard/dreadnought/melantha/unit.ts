@@ -23,6 +23,7 @@ export function create(parameters: Parameters): Definition {
                 ...parameters,
                 range: parameters.attack.range,
             },
+            "MELEE",
         ),
         action: {
             engagementAttack: null,

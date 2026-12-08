@@ -16,7 +16,7 @@ export function create(parameters: Parameters): Ethan["definition"] {
     const selected = skill.type === "S1" ? createS1(skill, talent) : createS2(skill, talent);
 
     return {
-        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "AMBUSHER" }, parameters),
+        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "AMBUSHER" }, parameters, "MELEE"),
         hooks: evasion(dodgeChance).merge(moduleHooks("ethan/module-slow", slowScale)),
         action: {
             engagementAttack: null,

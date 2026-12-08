@@ -27,6 +27,7 @@ export function create(parameters: Parameters): Definition {
                 ...parameters,
                 range: parameters.normalAttack.range,
             },
+            "MELEE",
         ),
         hooks: talent
             .shieldHooks(parameters.shield)

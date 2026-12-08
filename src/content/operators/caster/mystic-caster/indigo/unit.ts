@@ -15,7 +15,7 @@ export function create(parameters: Parameters): Indigo["definition"] {
     const program = skill.type === "S1" ? createS1(parameters, skill) : createS2(parameters, skill);
 
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "MYSTIC_CASTER" }, parameters),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "MYSTIC_CASTER" }, parameters, "RANGED"),
         hooks: Hooks.empty(),
         action: {
             engagementAttack: null,

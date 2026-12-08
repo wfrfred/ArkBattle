@@ -65,7 +65,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
 
 export function create(parameters: Parameters): Podenco["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters, "RANGED"),
         ...combat(parameters),
         hooks: hooks(parameters).merge(
             recoverySpeed(parameters.recoverySpeed, parameters.recoveryRange),
