@@ -1,0 +1,165 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-08"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-08",
+    "client": {
+      "dll": null,
+      "metadata": null
+    },
+    "sourceRecords": [],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "bison.md",
+        "kind": "historical-report",
+        "bytes": 1850,
+        "sha256": "8fb823f96bae9a320111e7a60ca704516d8ee619df6d23fab9ffec62d6313abc"
+      },
+      {
+        "path": "branch.md",
+        "kind": "historical-report",
+        "bytes": 7357,
+        "sha256": "05e09cae7711219c777286a7c13858e9690f060df666c89ffa93ef290a9b15b9"
+      },
+      {
+        "path": "caleido.md",
+        "kind": "historical-report",
+        "bytes": 756,
+        "sha256": "38511b8e76d5cfae4f6ace462c1b81fe740965bbbc864cb017fca17ffbf25f73"
+      },
+      {
+        "path": "chestnut.md",
+        "kind": "historical-report",
+        "bytes": 1852,
+        "sha256": "65471bea83948754ec0979ec6f229903069f583dfc27d2039ad9704933beffcb"
+      },
+      {
+        "path": "cloudtrail.md",
+        "kind": "historical-report",
+        "bytes": 3456,
+        "sha256": "da8fc317e6bdf8d13ea382e585a77022b502dbb4fd14a431c56d6d3d0e064bdf"
+      },
+      {
+        "path": "earthspirit.md",
+        "kind": "historical-report",
+        "bytes": 980,
+        "sha256": "def10a36700bc9d7a5e6befc109f21bfb6ccbbe753e49e8ae2ab2ccd9d6faefc"
+      },
+      {
+        "path": "ethan.md",
+        "kind": "historical-report",
+        "bytes": 3242,
+        "sha256": "9b607eed986153ac34859d199b71fe00231af9047c7c7c03f2dd9c29bf07ec1c"
+      },
+      {
+        "path": "gravel.md",
+        "kind": "historical-report",
+        "bytes": 4496,
+        "sha256": "380422dfc913bed65c0c770ddb398aec9bbb8836cf9386fa05937684781dc93b"
+      },
+      {
+        "path": "greythroat.md",
+        "kind": "historical-report",
+        "bytes": 2783,
+        "sha256": "e342766ecbcc1a7de6bdd25366c848ffa45ba898f27cf23e83914965cbf8a278"
+      },
+      {
+        "path": "indigo.md",
+        "kind": "historical-report",
+        "bytes": 1954,
+        "sha256": "defbdf8ad08168a42e7cb7de3f84a3bc7567bb0e4d929ae2bdef74c5f39d2d3a"
+      },
+      {
+        "path": "jackie.md",
+        "kind": "historical-report",
+        "bytes": 1181,
+        "sha256": "9e464ea04245a44ddff0b3b646252a4334c69f0afebddd7e266b5a8b490e16ec"
+      },
+      {
+        "path": "lappland.md",
+        "kind": "historical-report",
+        "bytes": 2138,
+        "sha256": "b2c5bdbcc46acfb5856904fb6c7d8a69c287cd8d021dcd101173d6c96278895e"
+      },
+      {
+        "path": "leto.md",
+        "kind": "historical-report",
+        "bytes": 1031,
+        "sha256": "49273bb8cade88e003235a8d29afdfbf16a4bf374a87ef4871ffc9cd170b7771"
+      },
+      {
+        "path": "meteorite.md",
+        "kind": "historical-report",
+        "bytes": 995,
+        "sha256": "023d13548c257580fed2bddf222e389c92f78ccaf68ed38abedb526da7724280"
+      },
+      {
+        "path": "mudrock.md",
+        "kind": "historical-report",
+        "bytes": 2461,
+        "sha256": "2f40bcc229e501767d031952e62ccf66a5caf2658b2ecd1d6edaa750a1b2e98b"
+      },
+      {
+        "path": "podenco.md",
+        "kind": "historical-report",
+        "bytes": 4548,
+        "sha256": "0e7b4e7422d3a76ea0e006f17095d947a54bb086c74425f34d30821665fc71c1"
+      },
+      {
+        "path": "quercus.md",
+        "kind": "historical-report",
+        "bytes": 819,
+        "sha256": "87d7f32c68013c51c387b7ca3b33ba3279db6e90cc3fdddcde8d7c98e53c4f2b"
+      },
+      {
+        "path": "roberta.md",
+        "kind": "historical-report",
+        "bytes": 3193,
+        "sha256": "33c96f4bd241f9064f7420cb27922ff9785fe5eab40dc4aa2887e1bc66e1f048"
+      },
+      {
+        "path": "utage.md",
+        "kind": "historical-report",
+        "bytes": 3386,
+        "sha256": "ab351f0370ace80d8a06a1892f2d9c41ae2fa3c0f8247509a58fa0541e55ec1b"
+      },
+      {
+        "path": "varkis.md",
+        "kind": "historical-report",
+        "bytes": 2140,
+        "sha256": "ab72042a603caddafef2e131ff28ebba5c85a4718ce9e2b206c7c236c8716b37"
+      },
+      {
+        "path": "wild-mane.md",
+        "kind": "historical-report",
+        "bytes": 1816,
+        "sha256": "c638b6bfb045255f96995f5f202255b5d8817ff35bc9c85f5c24d09b9d9199b4"
+      }
+    ],
+    "replay": {
+      "methods": [],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

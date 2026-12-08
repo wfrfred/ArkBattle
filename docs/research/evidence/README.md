@@ -42,6 +42,7 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 
 | 批次 | 调查主题 |
 | --- | --- |
+| [operator-memo-bindings-20261208](operator-memo-bindings-20261208/README.md) | 内容备忘精简时迁移的历史干员配置定位；非新取证 |
 | [effect-recharge-and-contact-20261206](effect-recharge-and-contact-20261206/README.md) | Buff 周期停用／续接、泥岩满层充能与盾层资格、造型仪光环接触和受方效果独立性 |
 | [skill-silence-activation-20261129](skill-silence-activation-20261129/README.md) | 干员普通技能发动、异常强启与沉默的独立资格 |
 | [deployable-motion-20261127](deployable-motion-20261127/README.md) | Card 部署体、连续自主运动与推拉失衡的配置及原生证据 |
