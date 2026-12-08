@@ -107,6 +107,8 @@ import * as jieyun from "../../../dist/content/operators/sniper/artilleryman/jie
 import * as jieyunUnit from "../../../dist/content/operators/sniper/artilleryman/jieyun/unit.js";
 import * as greyy2 from "../../../dist/content/operators/sniper/flinger/greyy2/parameters.js";
 import * as greyy2Unit from "../../../dist/content/operators/sniper/flinger/greyy2/unit.js";
+import * as tinman from "../../../dist/content/operators/specialist/alchemist/tinman/parameters.js";
+import * as tinmanUnit from "../../../dist/content/operators/specialist/alchemist/tinman/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -158,6 +160,7 @@ const fiveStarRoster = [
     entry(christ, christUnit, 1, ["uniequip_002_christ"]),
     entry(jieyun, jieyunUnit, 1, ["uniequip_002_bdhkgt"]),
     entry(greyy2, greyy2Unit, 1, ["uniequip_002_greyy2"]),
+    entry(tinman, tinmanUnit, 1, ["uniequip_002_tinman"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -200,6 +203,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_4151_tinman: ["CONTENT", "MANUAL"],
     char_4139_papyrs: ["CONTENT", "MANUAL"],
     char_135_halo: ["CONTENT", "MANUAL"],
     char_4031_liesel: ["CONTENT", "MANUAL"],
@@ -223,6 +227,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_4151_tinman: ["ACTION", "TIME"],
     char_4078_bdhkgt: ["TIME", "ACTION"],
     char_129_bluep: ["ACTION", "TIME"],
     char_185_frncat: ["ACTION", "TIME"],
