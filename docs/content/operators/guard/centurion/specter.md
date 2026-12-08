@@ -2,16 +2,14 @@
 
 ## 支持范围
 
-支持普通战斗 E0–E2、所有合法等级／潜能／信赖、两技能、无模组及 CEN-X 1–3 级；不含卫戍专用政策。
-
-验收：天赋与模组阶段、S2 连续致命伤害及流失、自然恢复、技能结束后的眩晕及死亡、阻挡倍率逐目标读取及伙伴增伤清理。
+- `char_143_ghost`，群攻近卫；普通战斗 E0–E2、各合法养成组合、两技能、CEN-X（`uniequip_002_ghost`）全部阶段；不含卫戍专用政策。S1 及原天赋为常规属性增益（攻击、MaxHP、百分比自然回复），共享攻击及 X1 的阻挡对象倍率由群攻近卫分支承担。
+- 验收：[幽灵鲨测试](../../../../../test/content/operators/guard/centurion/specter.test.js)、[群攻近卫分支](../../../../../test/content/operators/guard/centurion/centurion.test.js)。
 
 ## 关键机制与依据
 
-- 原表 `char_143_ghost`、`skcom_atk_up[3]`、`skchr_ghost_2`、`uniequip_002_ghost` 与 [PRTS·幽灵鲨](https://prts.wiki/w/幽灵鲨) 核对：普攻上限为有效阻挡数且不低于1，先取自身阻挡单位，其余不比较仇恨，按出现顺序；天赋改变最大生命与百分比自然回复。[普通攻击组件归档](../../../../research/evidence/unit-audit-20261110/control-terrain/components.json) 的 MeleeAttack 绑定及本地 Spine 资产清单 `chars.char_143_ghost.spine` 的 Attack/Attack_Down 30帧、OnAttack 13帧。
-- S2 的生命下限属于 HP 应用阶段，不取消伤害。依据[特殊生命](../../../../research/cases/11-damage-apply-and-hp-application.md)与项目 [Vitality](../../../../architecture/vitality.md) 的 HP 提交干预契约，技能期间使用 lossCommitting 保留至少1HP（负生命容量存在时同时保留余量），结束清除干预并单独安装原有标准眩晕10秒；无额外不死状态机。
-- 模组 X1 起，由 `centurion/module.ts` 在每次伤害计算时对被阻挡或正在阻挡其他单位的目标应用攻击倍率1.1，不要求被自身阻挡。X2/3 在场期间向带 `abyssal` 势力组标记的我方干员提供伤害输出倍率1.03/1.05；非伤害的流失不当作普通伤害输出。作用域随来源退场结束，也支持迟到的同势力干员。
+- **S2 特殊生命下限**：技能内致命伤害及流失均保留至少 1 HP，并非取消伤害；若存在负生命容量也保留余量。技能结束解除限制并安置标准眩晕 10 秒，之后可死亡。依据 `skchr_ghost_2`、[特殊生命](../../../../research/cases/11-damage-apply-and-hp-application.md) 与 [Vitality](../../../../architecture/vitality.md) HP 提交干预。
+- **CEN-X 天赋升级**：X2/3 在场期间向同阵营、含 `abyssal` GroupTag 的单位提供伤害输出倍率（原生深海猎人干员）；不将 LOSS 当作伤害输出，晚入场者适用，来源离场清除。依据 `uniequip_002_ghost` 与 [PRTS·幽灵鲨](https://prts.wiki/w/幽灵鲨)。
 
 ## 取舍与未核实项
 
-- 沿用项目引擎基线，支持边界及本次机制依据见上文。
+- 普攻选敌按当前有效阻挡数（至少 1），自身阻挡优先、其他按出现顺序；X1 逐目标判定是否正在阻挡或被阻挡，不要求被自身阻挡。二者为分支规则，非个人天赋。普通攻击依据[组件归档](../../../../research/evidence/unit-audit-20261110/control-terrain/components.json)，本地 Spine `chars.char_143_ghost.spine` 的 Attack/Attack_Down 30F、OnAttack 13F。

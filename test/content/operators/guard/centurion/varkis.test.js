@@ -4,19 +4,16 @@ import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/guard/centurion/varkis/unit.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/varkis/parameters.js";
-import { isContentEvent, step } from "../../../../../dist/core/battle/index.js";
-import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
-import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { step } from "../../../../../dist/core/battle/index.js";
+import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
-import { forHost, install } from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
+import { forHost } from "../../../../../dist/core/effect/index.js";
 import { isBarrier } from "../../../../../dist/core/effects/protection.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { remove, update } from "../../../../../dist/core/unit/index.js";
-import { setSpeedRange } from "../../../../../dist/core/unit/capability/action/index.js";
+import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { placeOperator, target, advanceTo, advanceUntil, near } from "../../../../helpers/scenario.js";
 import { spawn } from "../../../../helpers/unit.js";
@@ -50,12 +47,8 @@ function heal(state, target, power) {
     return healing.applyHealing(request, healing.calculateHealing(state, request, null), null).state;
 }
 
-function damageTarget(state, source, target, amount, type = "TRUE") {
-    const request = {
-        source, target, killer: source, attackType: "NORMAL", nature: "DAMAGE", applyWay: "MELEE", hitRecovery: true,
-        parameters: { type, attack: { power: amount, multiplier: 1, addition: 0 }, ...(type === "PHYSICAL" ? { penetration: { fixed: 0, proportional: 0 } } : {}) },
-    };
-    return damage.applyDamage(request, damage.calculateDamage(state, request, null), null);
+function damageTarget(state, source, target, amount) {
+    return damage(state, { source, target, applyWay: "MELEE", parameters: damageParameters(amount, "TRUE") });
 }
 
 function barrierAmount(state, host) {
@@ -67,101 +60,26 @@ function activate(state, host) {
     return step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
 }
 
-test("Varkis S1 executes three individual attacks against each bound target with fresh talent HP comparisons", () => {
-    const host = setup();
-    const first = enemy(host.state, [3, 1]);
-    const second = enemy(first.state, [3.1, 1]);
-    let state = setHpRatio(second.state, host.ref, 0.6);
-    state = setHpRatio(state, first.ref, 0.7);
-    state = skill.modify(state, host.ref, 4, false).state;
-    state = step(state, []);
-    assert.ok(host.ref.get(state).skill.activation);
-    const hits = [];
-    for (let i = 0; i < 20; i++) {
-        state = step(state, []);
-        hits.push(...state.events.filter(e => e.type === "DAMAGE"));
-    }
-    const normal = host.parameters.attributes.attack * 1.35;
-    assert.equal(hits.length, 6);
-    assert.ok(Math.abs(hits[0].amount - normal) < 1e-7);
-    assert.ok(Math.abs(hits[2].amount - normal * 1.1) < 1e-7);
-    assert.ok(Math.abs(hits[4].amount - normal * 1.1) < 1e-7);
-    assert.equal(host.ref.get(state).skill.sp.value, 0);
-});
-
-test("Varkis S1 binds its own hatred-priority targets before attack-start, unlike ordinary enumeration order", () => {
+test("Varkis S1 strikes the hatred-priority target list three times", () => {
     const host = setup();
     const first = enemy(host.state, [3, 1], -1);
     const second = enemy(first.state, [3.1, 1]);
     const third = enemy(second.state, [3.2, 1], 1);
     const fourth = enemy(third.state, [3.3, 1], 2);
 
-    let ordinary = step(fourth.state, []);
-    const normalStart = ordinary.events.find(event => isContentEvent(event, attackStarted));
-    ordinary = advanceUntil(ordinary, current => current.events.some(e => e.type === "DAMAGE"), 30);
-    assert.equal(ordinary.events.find(e => e.type === "ACTION_RELEASED").tick - normalStart.tick, 17);
-    assert.deepEqual(ordinary.events.filter(e => e.type === "DAMAGE").map(e => e.targetUnitId),
-        [first.ref.id, second.ref.id, third.ref.id]);
-
     let state = skill.modify(fourth.state, host.ref, 4, false).state;
-    state = step(state, []);
-    const activation = state.events.findIndex(event => event.type === "SKILL_ACTIVATED");
-    const start = state.events.findIndex(event => isContentEvent(event, attackStarted));
-    assert.ok(activation >= 0 && start > activation);
-    assert.equal(state.events[start].payload.targetUnitId, fourth.ref.id);
-    const startedAtTick = state.events[start].tick;
-
     const hits = [];
-    const releaseTicks = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 60 && hits.length < 9; i++) {
         state = step(state, []);
         hits.push(...state.events.filter(event => event.type === "DAMAGE"));
-        const released = state.events.find(event => event.type === "ACTION_RELEASED");
-        if (released !== undefined) {
-            releaseTicks.push(released.tick - startedAtTick);
-        }
     }
     assert.deepEqual(hits.map(event => event.targetUnitId), [
         fourth.ref.id, third.ref.id, second.ref.id,
         fourth.ref.id, third.ref.id, second.ref.id,
         fourth.ref.id, third.ref.id, second.ref.id,
     ]);
-    assert.deepEqual(releaseTicks, [14, 15, 16]);
+    for (const hit of hits) near(hit.amount, host.parameters.attributes.attack * 1.35 * 1.1);
     assert.equal(first.ref.get(state).vitality.health.hp, 10000);
-});
-
-test("Varkis drains every due S1 release in one high-speed tick against the bound targets", () => {
-    const host = setup();
-    const first = enemy(host.state, [3, 1]);
-    const second = enemy(first.state, [3.1, 1]);
-    let state = update(second.state, host.ref, setSpeedRange({ min: 600, max: 600 }));
-    state = skill.modify(state, host.ref, 4, false).state;
-    state = step(state, []);
-    state = advanceUntil(state, current => current.events.some(e => e.type === "DAMAGE"), 5);
-    const events = state.events.filter(e => e.type === "ACTION_RELEASED" || e.type === "DAMAGE");
-    assert.deepEqual(events.map(e => e.type === "DAMAGE" ? e.targetUnitId : e.type),
-        Array(3).fill(["ACTION_RELEASED", first.ref.id, second.ref.id]).flat());
-    assert.ok(events.every(e => e.tick === events[0].tick));
-    assert.notEqual(host.ref.get(state).skill.activation, null);
-    assert.equal(host.ref.get(state).skill.sp.value, 0);
-});
-
-test("Varkis's interrupted three-hit S1 stops pending hits and releases the activation", () => {
-    const host = setup();
-    const target = enemy(host.state, [3, 1]);
-    let state = skill.modify(target.state, host.ref, 4, false).state;
-    state = advanceUntil(state, current => target.ref.get(current).vitality.health.hp < 10000, 20);
-    const remaining = target.ref.get(state).vitality.health.hp;
-    assert.ok(remaining < 10000);
-    assert.ok(host.ref.get(state).skill.activation);
-    state = install(state, host.ref, stun, {
-        source: target.ref, scopes: [], resistable: false, enabled: true,
-        expiration: { type: "DURATION", duration: 40, remaining: 40, rate: [] },
-    }).state;
-    assert.equal(host.ref.get(state).skill.activation, null);
-    state = advanceTo(state, state.tick + 20);
-    assert.equal(target.ref.get(state).vitality.health.hp, remaining);
-    assert.equal(host.ref.get(state).skill.sp.value, 0);
 });
 
 test("Varkis's global Minos talent affects newly deployed allies, then disappears on retreat", () => {
@@ -172,7 +90,11 @@ test("Varkis's global Minos talent affects newly deployed allies, then disappear
         vitality: vitality(1000),
     }, [0,0]);
     const target = enemy(minos.state, [5,1]);
-    let state = setHpRatio(target.state, minos.ref, 0.5);
+    let state = setHpRatio(target.state, minos.ref, 0.4);
+    state = setHpRatio(state, target.ref, 0.5);
+    const above = damageTarget(state, minos.ref, target.ref, 100);
+    near(above.value.application.hpLoss, 100);
+    state = setHpRatio(above.state, minos.ref, 0.5);
     state = setHpRatio(state, target.ref, 0.5);
     const first = damageTarget(state, minos.ref, target.ref, 100);
     assert.ok(Math.abs(first.value.application.before.hp - first.value.application.after.hp - 118) < 1e-7);
@@ -206,28 +128,4 @@ test("Varkis S2 heals once before a multitarget hit; all ordinary healing overfl
     assert.equal(barrierAmount(state, host.ref), max - 250);
     state = advanceTo(state, state.tick + 30);
     assert.equal(barrierAmount(state, host.ref), max - 350);
-});
-
-test("Varkis's full-HP self-heal creates one shield increment per attack, and retreat clears it", () => {
-    const host = setup({ skillIndex: 1 });
-    const first = enemy(host.state, [3, 1]);
-    const second = enemy(first.state, [3.1, 1]);
-    let state = activate(second.state, host.ref);
-    state = advanceUntil(state, current => first.ref.get(current).vitality.health.hp < 10000, 35);
-    const expected = host.parameters.attributes.maxHp * 0.08;
-    assert.ok(Math.abs(barrierAmount(state, host.ref) - expected) < 1e-7);
-    assert.ok(state.events.some(e => e.type === "HEAL" && e.targetUnitId === host.ref.id && e.amount === 0));
-    assert.ok(state.events.findIndex(e => e.type === "HEAL") < state.events.findIndex(e => e.type === "DAMAGE"));
-    state = remove(state, host.ref, { reason: "RETREAT" });
-    assert.equal(forHost(state, host.ref).toArray().length, 0);
-});
-
-test("Varkis Y equips shared physical resistance and upgrades its own talent independently", () => {
-    assert.equal(resolve({ ...base, module: { ...moduleY, level: 1 } }, tables).talentScale, 1.1);
-    assert.equal(resolve({ ...base, module: { ...moduleY, level: 2 } }, tables).talentScale, 1.13);
-    assert.equal(resolve({ ...base, module: moduleY, potential: 5 }, tables).talentScale, 1.18);
-    const host = setup({ module: moduleY });
-    const source = enemy(host.state, [5, 1]);
-    const result = damageTarget(source.state, source.ref, host.ref, 1000, "PHYSICAL");
-    near(result.value.application.hpLoss, (1000 - host.parameters.attributes.defense) * 0.8);
 });

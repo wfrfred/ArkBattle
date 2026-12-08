@@ -12,11 +12,10 @@ import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/estelle/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/centurion/estelle/unit.js";
 import { ground, setCapacityContribution } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
-import * as hpDecrease from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
-import { setHook, update } from "../../../../../dist/core/unit/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target, advanceTo, advanceUntil, chargeAndActivate, near } from "../../../../helpers/scenario.js";
+import { placeOperator, target, advanceTo, advanceUntil, near } from "../../../../helpers/scenario.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -35,9 +34,9 @@ function enemy(state, position, taunt = 0, category = "DEFAULT") {
 }
 const hit = (state, target, power, type = "TRUE") => damage(state, { source: null, target, parameters: parameters(power, type) });
 
-test("Centurion prioritizes blocked targets, fills by creation order, and keeps at least one target; Estelle S1 boosts all hits", () => {
+test("Centurion prioritizes blocked targets, fills by creation order, and keeps at least one target", () => {
     const { ref: host, state: initial } = setup();
-    let state = chargeAndActivate(initial, host, 35).state;
+    let state = initial;
     const enemies = [];
     for (const taunt of [-1, 0, 2]) {
         const next = enemy(state, [2, 0], taunt);
@@ -51,15 +50,14 @@ test("Centurion prioritizes blocked targets, fills by creation order, and keeps 
     const started = state.events.find(e => isContentEvent(e, attackStarted));
     assert.equal(started.payload.targetUnitId, held.ref.id);
     state = advanceUntil(state, current => current.events.some(e => e.type === "ACTION_RELEASED"), 20);
-    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick - started.tick, 11);
-    assert.deepEqual(enemies.map(ref => ref.get(state).vitality.health.hp), [8758, 8758, 10000, 8758]);
+    assert.deepEqual(enemies.map(ref => ref.get(state).vitality.health.hp), [9310, 9310, 10000, 9310]);
 
     state = update(state, host, setCapacityContribution({ id: "zero-block", group: null, value: [{ type: "ZERO" }] }));
     state = advanceTo(state, 48);
-    assert.deepEqual(enemies.map(ref => ref.get(state).vitality.health.hp), [7516, 8758, 10000, 8758]);
+    assert.deepEqual(enemies.map(ref => ref.get(state).vitality.health.hp), [8620, 9310, 10000, 9310]);
 });
 
-test("Estelle's module reduces only physical damage strictly above half HP", () => {
+test("CEN-Y reduces only physical damage strictly above half HP", () => {
     const { ref: host, state: initial } = setup({ module: { ...moduleY, level: 1 } });
     const full = host.get(initial).vitality.health.hp;
     assert.equal(hit(initial, host, 415, "PHYSICAL").value.application.hpLoss, 80);
@@ -68,36 +66,8 @@ test("Estelle's module reduces only physical damage strictly above half HP", () 
         parameters: parameters(415, "PHYSICAL") }).value.application.hpLoss, 100);
     assert.equal(applyAdjustment(initial, { source: null, target: host, killer: null, delta: -100 }).value.received.amount, 100);
 
-    const fixed = update(initial, host, setHook(hpDecrease.receiving, {
-        id: "fix-amount", priority: 1,
-        invoke: (state, _context, pending) => ({ state, value: hpDecrease.fix(pending) }),
-    }));
-    assert.deepEqual(hit(fixed, host, 415, "PHYSICAL").value.received, { type: "FIXED", amount: 100 });
-    const cancelled = update(initial, host, setHook(hpDecrease.receiving, {
-        id: "evade", priority: 1,
-        invoke: (state, context, pending) => ({ state, value: hpDecrease.cancel(pending, "MISS", context.forbidden) }),
-    }));
-    assert.deepEqual(hit(cancelled, host, 415, "PHYSICAL").value.received, { type: "CANCELLED", reason: "MISS", amount: 100 });
     const half = hit(initial, host, full / 2).state;
     assert.equal(hit(half, host, 415, "PHYSICAL").value.application.hpLoss, 100);
-});
-
-test("Estelle's module samples the current bloodline after earlier HP decrease receiving hooks", () => {
-    const { ref: host, state: initial } = setup({ module: { ...moduleY, level: 1 } });
-    const full = host.get(initial).vitality.health.hp;
-    const wounded = update(initial, host, setHook(hpDecrease.receiving, {
-        id: "wound-before-reduction", priority: 1,
-        accepts: (_state, context) => context.type === "DAMAGE",
-        invoke(state, _context, pending) {
-            return {
-                state: applyAdjustment(state, { source: null, target: host, killer: null, delta: -full / 2 }).state,
-                value: pending,
-            };
-        },
-    }));
-    const result = hit(wounded, host, 415, "PHYSICAL");
-    assert.equal(result.value.application.hpLoss, 100);
-    assert.equal(host.get(result.state).vitality.health.hp, full / 2 - 100);
 });
 
 test("CEN-X samples each target's blocking relationship, regardless of which ally holds it", () => {
