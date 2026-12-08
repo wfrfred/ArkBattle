@@ -6,6 +6,8 @@ import { target, near, placeOperator } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { create } from "../../../../../dist/content/operators/defender/juggernaut/branch/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/branch/parameters.js";
+import { create as createMudrock } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import { resolve as resolveMudrock } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { tables } from "../../../../helpers/tables.js";
 import { healing } from "../../../../../dist/core/battle/targeting/index.js";
 import { acquire, release, relations, blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
@@ -21,14 +23,18 @@ function juggernaut(state, tile, module = null) {
 test("Juggernaut trait excludes a wounded unit from ordinary healing on entry", () => {
     const medic = target(battle(), [0, 0], ally);
     const ordinary = target(medic.state, [1, 0], ally);
-    const host = juggernaut(ordinary.state, [2, 0]);
-    let state = host.state;
-    for (const ref of [ordinary.ref, host.ref]) {
-        state = damage(state, { source: null, target: ref, parameters: parameters(100, "TRUE") }).state;
+    const mudrock = placeOperator(ordinary.state, createMudrock(resolveMudrock(base, tables)), [2, 0]);
+    const branch = juggernaut(mudrock.state, [3, 0]);
+    let state = branch.state;
+    for (const ref of [ordinary.ref, mudrock.ref, branch.ref]) {
+        const before = ref.get(state).vitality.health.hp;
+        state = damage(state, { source: null, target: ref, nature: "LOSS", parameters: parameters(100, "TRUE") }).state;
+        assert.equal(ref.get(state).vitality.health.hp, before - 100);
     }
     const eligible = healing(medic.ref.get(state))(state);
     assert.equal(eligible(ordinary.ref.get(state)), true);
-    assert.equal(eligible(host.ref.get(state)), false);
+    assert.equal(eligible(mudrock.ref.get(state)), false);
+    assert.equal(eligible(branch.ref.get(state)), false);
 });
 
 test("UNY-X reduces ordinary damage only from its current blocked source", () => {

@@ -23,7 +23,7 @@ import { actionCapability } from "../../../../helpers/actions.js";
 import { battle } from "../../../../helpers/battle.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
-import { placeOperator, target, advanceTo, near } from "../../../../helpers/scenario.js";
+import { placeOperator, target, advanceTo, near, chargeAndActivate } from "../../../../helpers/scenario.js";
 
 const base = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 
@@ -36,8 +36,7 @@ function setup(overrides = {}) {
 }
 
 function activate(state, host) {
-    state = skills.modify(state, host, 100, false).state;
-    return skills.activate(state, skills.ref(host.get(state).skill), null);
+    return chargeAndActivate(state, host, 100);
 }
 
 function timed(duration) {
