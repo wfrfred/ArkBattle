@@ -99,7 +99,7 @@
 | [Data](data.md) | 养成与选中技能、天赋及模组按原表解析，入口拒绝未支持配置 | [干员参数](../../test/content/operators/parameters.test.js) |
 | [Data](data.md) | 敌人继承与关卡覆盖规范化 | [敌人参数](../../test/content/enemies/parameters.test.js) |
 | [Content](content.md)、[Data](data.md) | 关卡装配独立于编队、原表预置及波次解析绑定实际内容 | [关卡](../../test/content/level/create.test.js)、[预置](../../test/content/level/predefined.test.js)、[路线调度](../../test/content/level/route-schedule.test.js) |
-| [Content](content.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、共享冷却、弹药 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
+| [Content](content.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、共享冷却、弹药 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
 | [Content](content.md)、[Skill](skill.md) | 机会驱动替代攻击在实际攻击准备中激活，未启动执行时清理该轮激活 | [Replacement](../../test/content/actions/replacement.test.js) |
 | [Content](content.md) | 入场型光环在启用与目标入场时判断资格，子效果随所属作用域清理 | [Aura](../../test/content/common/aura.test.js) |
 | [Content](content.md)、[Targeting](targeting.md) | 公共战术选敌与仇恨、存在性查询、阻挡优先和无重复补齐 | [Content 选敌](../../test/content/common/targeting.test.js) |
