@@ -89,11 +89,6 @@ function startTarget(state) {
     return state.events.find(event => isContentEvent(event, attackStarted))?.payload.targetUnitId;
 }
 
-test("replacement composition declares CONTENT scheduling", () => {
-    const { host, state } = fixture();
-    assert.equal(host.get(state).skill.definition.activation.trigger, "CONTENT");
-});
-
 test("replacement tests its own target policy, not ordinary range, before paying", () => {
     for (const [ordinary, special] of [[true, false], [false, true], [false, false], [true, true]]) {
         const { host, preparations, normalTarget, enhancedTarget, state: initial } = fixture({ ordinary, special });

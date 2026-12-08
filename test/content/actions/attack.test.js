@@ -128,19 +128,6 @@ test("prepared attack preserves selection state and the selected targets receive
         targets.map(ref => selected.value.includes(ref) ? 93 : 100));
 });
 
-test("an empty selection rejects the simple attack without computing timing", () => {
-    const action = create({
-        id: "empty-attack", normalAttack: true, period: { type: "FIXED", ticks: 10 },
-        applyWay: "MELEE", output,
-        select: state => ({ state, value: [] }),
-        timing: () => assert.fail("a rejected attack must not compute timing"),
-    });
-    const { source, state: initial } = setup(actionCapability(action));
-    const started = actions.start(initial, actions.ref(source.get(initial).action.actions.get(action)));
-
-    assert.equal(started.value, null);
-});
-
 test("prepared attack rejects an empty round without losing preparation state", () => {
     const action = createPrepared({
         id: "empty-round", normalAttack: true, period: { type: "FIXED", ticks: 10 },

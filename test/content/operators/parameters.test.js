@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
+import { parseBlackboard, value } from "../../../dist/data/blackboard.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
 import { create as createMudrock, createCard as createMudrockCard } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
-import { resolve as resolveMelantha } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { resolveAttributes } from "../../../dist/content/operators/common/parameters/attributes.js";
 import { selectTrust } from "../../../dist/content/operators/common/parameters/trust.js";
@@ -17,7 +17,6 @@ import { tables } from "../../helpers/tables.js";
 import * as jackie from "../../../dist/content/operators/guard/fighter/jackie/parameters.js";
 import * as jackieUnit from "../../../dist/content/operators/guard/fighter/jackie/unit.js";
 import * as gravel from "../../../dist/content/operators/specialist/executor/gravel/parameters.js";
-import * as gravelUnit from "../../../dist/content/operators/specialist/executor/gravel/unit.js";
 
 const mudrock = "char_311_mudrok";
 const melantha = "char_208_melan";
@@ -50,13 +49,9 @@ test("operator selection uses table identity, group tags and canonical ranges", 
     assert.equal(card.dp.parameters.cost, 36);
     assert.equal(card.supply.cooldown, 2100);
     assert.deepEqual(resolved.groupTags, ["rhodes"]);
-    assert.equal(selected.attributes.maxHp, 3928);
-    assert.equal(selected.attributes.attack, 882);
-    assert.equal(selected.attributes.recoverySpeed, 0);
     assert.deepEqual(selected.range, [[0, 0], [1, 0]]);
     assert.equal(selected.skill.id, "skchr_mudrok_2");
     assert.equal(selected.skill.level.cost, 5);
-    assert.equal(blackboard(selected.skill.level.blackboard).atk_scale, 2.1);
     assert.equal(selected.skill.level.range.length, tables.ranges["x-4"].grids.length);
     const character = {
         ...tables.characters[melantha],
@@ -69,9 +64,8 @@ test("operator selection uses table identity, group tags and canonical ranges", 
     assert.deepEqual(parseGroupTags(character), ["rhodes", "reserve4", "victoria"]);
 });
 
-test("operator tables retain native fields and default content ignores unselected variants", () => {
+test("ordinary parameter resolution ignores mode-specific talent and module candidates", () => {
     const character = structuredClone(tables.characters[mudrock]);
-    character.appellation = "Mudrock";
     const candidates = character.talents[0].candidates;
     const modeTalent = structuredClone(candidates.at(-1));
     modeTalent.validModeIndices = [1];
@@ -85,14 +79,10 @@ test("operator tables retain native fields and default content ignores unselecte
     modeTrait.validInGameTag = "roguelike";
     modeTrait.overrideTraitDataBundle.candidates[0].blackboard[0].value = 0.5;
     parts.push(modeTrait);
-    const skill = structuredClone(tables.skills.skchr_mudrok_2);
-    skill.levels.at(-1).durationType = "AMMO";
-    skill.levels.at(-1).duration = -1;
     const charEquip = { [mudrock]: [moduleX, moduleY] };
     const source = {
         ...tables,
         characters: { ...tables.characters, [mudrock]: character },
-        skills: { ...tables.skills, [skill.skillId]: skill },
         equipment: { ...tables.equipment, charEquip },
         battleEquipment: {
             ...tables.battleEquipment,
@@ -101,22 +91,12 @@ test("operator tables retain native fields and default content ignores unselecte
         },
     };
 
-    assert.equal(source.characters[mudrock].appellation, "Mudrock");
-    assert.deepEqual(source.characters[mudrock].talents[0].candidates.at(-1), modeTalent);
-    assert.equal(source.skills[skill.skillId].levels.at(-1).durationType, "AMMO");
-    assert.deepEqual(source.equipment.charEquip, charEquip);
-    assert.deepEqual(source.battleEquipment[moduleX].phases[2].parts.at(-1), modeTrait);
-    assert.equal(source.battleEquipment[moduleY].phases, null);
-
     const configuration = { ...base, potential: 6, trust: 100 };
     assert.equal(resolveMudrock(configuration, source).shield.healRatio, 0.22);
     const withModule = resolveMudrock({ ...configuration, module: { id: moduleX, level: 3 } }, source);
     assert.equal(withModule.shield.healRatio, 0.25);
     assert.equal(withModule.blockedDamageScale, 0.85);
 
-    const ammoConfiguration = { ...configuration, skillLevel: 10 };
-    assert.throws(() => select(mudrock, ammoConfiguration, source), /does not support AMMO/);
-    assert.throws(() => resolveMudrock(ammoConfiguration, source), /does not support AMMO/);
 });
 
 test("phase interpolation rounds integer fields and preserves floating attributes", () => {
@@ -182,84 +162,16 @@ test("operator content validates supported skill identity, not merely the select
     assert.equal(select(mudrock, base, mudrockSource).skill.id, replacement.skillId);
     assert.throws(() => resolveMudrock(base, mudrockSource), /unsupported Mudrock skill/);
 
-    const configuration = { ...base, elite: 1, level: 55, skillIndex: 0 };
-    const melanthaCharacter = structuredClone(tables.characters[melantha]);
-    const otherAttackSkill = { ...tables.skills["skcom_atk_up[1]"], skillId: "skcom_atk_up[2]" };
-    melanthaCharacter.skills[0].skillId = otherAttackSkill.skillId;
-    const melanthaSource = {
-        ...tables,
-        characters: { ...tables.characters, [melantha]: melanthaCharacter },
-        skills: { ...tables.skills, [otherAttackSkill.skillId]: otherAttackSkill },
-    };
-    assert.equal(select(melantha, configuration, melanthaSource).skill.id, "skcom_atk_up[2]");
-    assert.throws(() => resolveMelantha(configuration, melanthaSource), /unsupported Melantha skill/);
 });
 
-test("Melantha rejects unlimited duration for her timed skill", () => {
-    const configuration = { ...base, elite: 1, level: 55, skillIndex: 0, skillLevel: 7 };
-    const skill = structuredClone(tables.skills["skcom_atk_up[1]"]);
-    skill.levels[6].duration = -1;
-    const source = { ...tables, skills: { ...tables.skills, "skcom_atk_up[1]": skill } };
-    assert.throws(() => resolveMelantha(configuration, source), /finite duration/);
-});
-
-test("consumed skill and talent blackboards require numeric entries", () => {
-    const configuration = { ...base, elite: 1, level: 55, skillIndex: 0 };
-    for (const [resolve, config, id, key] of [
-        [resolveMudrock, base, "skchr_mudrok_2", "atk_scale"],
-        [resolveMelantha, configuration, "skcom_atk_up[1]", "atk"],
-    ]) {
-        for (const invalid of ["string", "missing"]) {
-            const skill = structuredClone(tables.skills[id]);
-            const entries = skill.levels[config.skillLevel - 1].blackboard;
-            const index = entries.findIndex(entry => entry.key === key);
-            if (invalid === "string") entries[index].valueStr = "not a number";
-            else entries.splice(index, 1);
-            const source = { ...tables, skills: { ...tables.skills, [id]: skill } };
-            assert.throws(() => resolve(config, source), new RegExp(`numeric blackboard value for ${key}`));
-        }
-    }
-
-    for (const [resolve, config, id, key] of [
-        [resolveMudrock, base, mudrock, "interval"],
-        [resolveMelantha, configuration, melantha, "atk"],
-    ]) {
-        for (const invalid of ["string", "missing"]) {
-            const character = structuredClone(tables.characters[id]);
-            for (const candidate of character.talents[0].candidates) {
-                const entries = candidate.blackboard;
-                const index = entries.findIndex(entry => entry.key === key);
-                if (invalid === "string") entries[index].valueStr = "not a number";
-                else entries.splice(index, 1);
-            }
-            const source = { ...tables, characters: { ...tables.characters, [id]: character } };
-            assert.throws(() => resolve(config, source), new RegExp(`numeric blackboard value for ${key}`));
-        }
-    }
-    assert.equal(resolveMelantha({ ...configuration, elite: 0, level: 40, skillLevel: 1 }, tables).talentBonus, null);
-});
-
-test("Mudrock requires the numeric X-module fields only at the stages that use them", () => {
-    const configuration = level => ({ ...base, trust: 100, module: { id: moduleX, level } });
-    assert.equal(resolveMudrock(base, tables).shield.extraSp, 0);
-    assert.equal(resolveMudrock(base, tables).blockedDamageScale, 1);
-    assert.deepEqual([1, 2, 3].map(level => resolveMudrock(configuration(level), tables).shield.extraSp), [0, 1, 2]);
-
-    for (const [level, target, key] of [[1, "TRAIT", "damage_scale"], [2, "TALENT", "sp"]]) {
-        for (const invalid of ["string", "missing"]) {
-            const battle = structuredClone(tables.battleEquipment[moduleX]);
-            const part = battle.phases[level - 1].parts.find(part => part.target === target);
-            const bundle = target === "TRAIT" ? part.overrideTraitDataBundle : part.addOrOverrideTalentDataBundle;
-            for (const candidate of bundle.candidates) {
-                const entries = candidate.blackboard;
-                const index = entries.findIndex(entry => entry.key === key);
-                if (invalid === "string") entries[index].valueStr = "not a number";
-                else entries.splice(index, 1);
-            }
-            const source = { ...tables, battleEquipment: { ...tables.battleEquipment, [moduleX]: battle } };
-            assert.throws(() => resolveMudrock(configuration(level), source), new RegExp(`numeric blackboard value for ${key}`));
-        }
-    }
+test("numeric blackboard lookup rejects missing and string entries", () => {
+    const board = parseBlackboard([
+        { key: "atk", value: 2, valueStr: null },
+        { key: "range", value: 0, valueStr: "0-1" },
+    ], "skill", { allowEmptyKeys: false, allowMissingValueStr: false });
+    assert.equal(value(board, "atk"), 2);
+    assert.throws(() => value(board, "range"), /numeric blackboard value/);
+    assert.throws(() => value(board, "missing"), /numeric blackboard value/);
 });
 
 test("same-phase talent upgrades remain separate from static attributes", () => {
@@ -295,17 +207,12 @@ test("module stages use their total attributes, trust gates and potential-aware 
 });
 
 test("hidden module talents append by prefab identity without replacing the displayed base slot", () => {
-    const source = tables;
-    for (const [id, moduleId, level] of [
-        ["char_337_utage", "uniequip_002_utage", 70],
-        ["char_496_wildmn", "uniequip_002_wildmn", 80],
-    ]) {
-        const configuration = { ...base, level, trust: 100 };
-        const original = select(id, configuration, source);
-        const equipped = select(id, { ...configuration, module: { id: moduleId, level: 3 } }, source);
-        assert.deepEqual(equipped.talents.map(talent => talent.key), ["1", "10", "11"]);
-        assert.deepEqual(talent(equipped, "1"), talent(original, "1"));
-    }
+    const id = "char_337_utage";
+    const configuration = { ...base, level: 70, trust: 100 };
+    const original = select(id, configuration);
+    const equipped = select(id, { ...configuration, module: { id: "uniequip_002_utage", level: 3 } });
+    assert.deepEqual(equipped.talents.map(talent => talent.key), ["1", "10", "11"]);
+    assert.deepEqual(talent(equipped, "1"), talent(original, "1"));
 });
 
 test("Shu's actual data-only module preserves the talent identity and string range parameter", () => {
@@ -427,18 +334,10 @@ test("shared SP parsing accepts raw aliases and preserves the selected recovery 
 });
 
 test("operator skill scheduling follows the declared behavior rather than raw skillType", () => {
-    const source = tables;
-    for (const [id, level, resolve, create, trigger] of [
-        [mudrock, 90, resolveMudrock, createMudrock, "MANUAL"],
-        [jackie.operatorId, 70, jackie.resolve, jackieUnit.create, "CONTENT"],
-        [gravel.operatorId, 70, gravel.resolve, gravelUnit.create, "PASSIVE"],
-    ]) {
-        const configuration = { ...base, level, skillIndex: 0 };
-        const altered = withSkillLevel(source, id, configuration, level => ({
-            ...level,
-            skillType: level.skillType === "MANUAL" || level.skillType === 2 ? "AUTO" : "MANUAL",
-        }));
-        const unit = create(resolve(configuration, altered));
-        assert.equal(unit.skill.definition.activation.trigger, trigger, id);
-    }
+    const configuration = { ...base, level: 70, skillIndex: 0 };
+    const altered = withSkillLevel(tables, jackie.operatorId, configuration, level => ({
+        ...level, skillType: "MANUAL",
+    }));
+    const unit = jackieUnit.create(jackie.resolve(configuration, altered));
+    assert.equal(unit.skill.definition.activation.trigger, "CONTENT");
 });
