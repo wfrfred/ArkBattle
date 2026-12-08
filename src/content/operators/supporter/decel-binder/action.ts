@@ -34,8 +34,8 @@ export function slow(
     }).state;
 }
 
-export function normal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
-    const launch = singleTarget.create<Operator, { attack: number }>(
+export function createProjectile(id: string, durationTicks: number) {
+    return singleTarget.create<Operator, { attack: number }>(
         { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
         (battle, host, target, snapshot) => {
             battle = slow(
@@ -67,6 +67,27 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
                 .state;
         },
     );
+}
+
+export function selectTargets(battle: BattleState, self: Operator, maxTargets: number) {
+    return topK(
+        all(battle)
+            .filter(targeting.damage(self)(battle))
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(
+                targeting.inRange(
+                    self.position,
+                    fromTiles(self.range.tiles, self.occupancy.direction),
+                ),
+            ),
+        maxTargets,
+        hatred(battle),
+    ).map(ref);
+}
+
+export function normal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
+    const launch = createProjectile(id, durationTicks);
 
     return attack<Operator>({
         id: "normal-attack",
@@ -74,27 +95,10 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
-        select: (battle, host) => {
-            const self = host.get(battle)!;
-
-            return {
-                state: battle,
-                value: topK(
-                    all(battle)
-                        .filter(targeting.damage(self)(battle))
-                        .filter(targeting.inCategories(["DEFAULT"]))
-                        .filter(targeting.inLayers(["GROUND", "AIR"]))
-                        .filter(
-                            targeting.inRange(
-                                self.position,
-                                fromTiles(self.range.tiles, self.occupancy.direction),
-                            ),
-                        ),
-                    1,
-                    hatred(battle),
-                ).map(ref),
-            };
-        },
+        select: (battle, host) => ({
+            state: battle,
+            value: selectTargets(battle, host.get(battle)!, 1),
+        }),
         onStart: faceTarget,
         output: (battle, host, shot) =>
             launch(battle, host, shot.state.round.targets[0], {
