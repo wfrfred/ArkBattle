@@ -25,9 +25,9 @@ const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);
 const placement = tile => ({ occupancy: { tile, direction: "RIGHT" }, facing: { direction: "RIGHT" } });
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} ≈ ${expected}`);
 
-function ally(state, position, profession = "GUARD") {
+function ally(state, position, profession = "GUARD", extra = []) {
     const definition = unit(1, {
-        side: "ALLY", profession: { base: profession, sub: profession === "GUARD" ? "CENTURION" : "MEDIC", extra: [] }, tags: { groups: [], filters: [] },
+        side: "ALLY", profession: { base: profession, sub: profession === "GUARD" ? "CENTURION" : profession === "MEDIC" ? "MEDIC" : null, extra }, tags: { groups: [], filters: [] },
         vitality: vitality(1000, { defense: attribute(100) }),
     }).definition;
     return spawn(state, definition, position);
@@ -80,6 +80,14 @@ test("Bison X3 talent covers other professions, and S2 formation follows late ar
         assert.deepEqual(host.ref.get(state).range.tiles, p.range);
         state = remove(state, host.ref, { reason: "RETREAT" });
         near(resolveDefense(state, rear.ref.get(state)), 100);
+    }
+});
+
+test("Bison talent matches base professions rather than extra professions", () => {
+    for (const [module, profession] of [[null, "MEDIC"], [moduleX, "TOKEN"]]) {
+        const rear = ally(fixtureBattle(), [2, 0], profession, ["GUARD"]);
+        const host = spawn(rear.state, create(build({ module })), [3, 0], placement([3, 0]));
+        near(resolveDefense(host.state, rear.ref.get(host.state)), 100);
     }
 });
 

@@ -26,7 +26,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
               ],
               false,
           )
-        : profession(["GUARD", "VANGUARD"], true);
+        : profession(["GUARD", "VANGUARD"], false);
     const aura = protectionAura(
         "bison/cross-cover",
         parameters.range,
