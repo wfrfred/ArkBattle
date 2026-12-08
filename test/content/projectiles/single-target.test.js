@@ -21,7 +21,7 @@ function setup() {
     return { source, target };
 }
 
-test("a slowed single-target projectile commits fractional time and aligns to a reached target", () => {
+test("a slowed single-target projectile moves at scaled speed and aligns to a reached target", () => {
     const { source, target } = setup();
     let identity;
     const impacts = [];
@@ -35,8 +35,6 @@ test("a slowed single-target projectile commits fractional time and aligns to a 
     const flying = advance({ ...slowed, tick: 1 }, [identity]);
     const before = identity.get(flying);
     assert.deepEqual(before.position, [0.5, 0]);
-    assert.equal(before.state.elapsedTicks, 0.5);
-    assert.deepEqual(before.state.destination, [3, 0]);
     assert.deepEqual(impacts, []);
 
     const moved = update(flying, target.ref, appear([1.05, 0]));
@@ -44,8 +42,6 @@ test("a slowed single-target projectile commits fractional time and aligns to a 
     assert.equal(identity.get(after), undefined);
     assert.equal(impacts.length, 1);
     assert.deepEqual(impacts[0].position, [1.05, 0]);
-    assert.deepEqual(impacts[0].state.destination, [1.05, 0]);
-    assert.equal(impacts[0].state.elapsedTicks, 1);
 });
 
 

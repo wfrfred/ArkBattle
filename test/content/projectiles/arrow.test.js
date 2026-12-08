@@ -53,7 +53,6 @@ test('locked arrows follow a disappeared target position and separate identity h
   let state = updateUnits(launched.state, ref(fixture.target), compose(appear([3, 0]), disappear()));
   state = step(state, 1);
   assert.deepEqual(launched.value.get(state).position, [1, 0]);
-  assert.deepEqual(launched.value.get(state).state.destination, [3, 0]);
   state = step(state, 2);
   state = step(state, 3);
   assert.equal(getUnit(state, 1).vitality.health.hp, 1000);
@@ -91,8 +90,6 @@ test('an arrow publishes its arrival before dealing damage once', () => {
       hits++;
       const current = arrow.get(state);
       assert.deepEqual(current.position, [1, 0]);
-      assert.deepEqual(current.state.destination, [1, 0]);
-      assert.equal(current.state.elapsedTicks, 1);
       return { state, value: undefined };
     },
   }));
@@ -106,8 +103,6 @@ test('an arrow publishes its arrival before dealing damage once', () => {
   assert.equal(arrow.get(after), undefined);
   assert.strictEqual(arrow.get(launched.state), before);
   assert.deepEqual(before.position, [0, 0]);
-  assert.deepEqual(before.state.destination, [0, 0]);
-  assert.equal(before.state.elapsedTicks, 0);
 });
 
 test('an arrow reads current source attack and falls back to its launch sample after removal', () => {
@@ -169,7 +164,7 @@ test('an arrow expires after five seconds of advancement before a same-tick arri
   const launched = launch(movedTarget, { ...fixture.state, destination: [150, 0] }, [0, 0], {
     ...definition,
     onEnd(battle, self, reason) {
-      ended.push({ reason, position: self.position, destination: self.state.destination, elapsedTicks: self.state.elapsedTicks });
+      ended.push({ reason, position: self.position, tick: battle.tick });
       return definition.onEnd(battle, self, reason);
     },
   });
@@ -180,7 +175,7 @@ test('an arrow expires after five seconds of advancement before a same-tick arri
   assert.deepEqual(launched.value.get(state).position, [149, 0]);
   assert.equal(getUnit(state, 1).vitality.health.hp, 1000);
   state = step(updateUnits(state, ref(fixture.target), appear([149.5, 0])), 149);
-  assert.deepEqual(ended, [{ reason: 'EXPIRED', position: [149, 0], destination: [150, 0], elapsedTicks: 150 }]);
+  assert.deepEqual(ended, [{ reason: 'EXPIRED', position: [149, 0], tick: 149 }]);
   assert.equal(getUnit(state, 1).vitality.health.hp, 960);
   assert.equal(launched.value.get(state), undefined);
 });

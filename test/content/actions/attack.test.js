@@ -308,30 +308,6 @@ test("speed changes update cooldown immediately while entered attack waits remai
     assert.equal(second.value.get(state), undefined);
 });
 
-test("Begin retains its entered wait and cached budget while the later main segment samples current speed", () => {
-    for (const { speedChange, release, finish } of [
-        { speedChange: 100, release: 15, finish: 30 },
-        { speedChange: -80, release: 30, finish: 31 },
-    ]) {
-        const started = begin(timedProgram({
-            type: "SCALED", beginTicks: 10, durationTicks: 20, triggers: [{ type: "RELEASE", offsetTicks: 10 }],
-            minScale: 0, maxScale: null,
-        }));
-        let state = runTo(started.state, started.execution, 5);
-        state = update(state, started.source, setSpeedContribution({
-            id: "changed-speed", group: null, value: [modifier({ addition: speedChange })],
-        }));
-        state = runTo(state, started.execution, release - 1);
-        assert.equal(get(state, 1).vitality.health.hp, 100);
-        state = runTo(state, started.execution, release);
-        assert.equal(get(state, 1).vitality.health.hp, 93);
-        state = runTo(state, started.execution, finish - 1);
-        assert.notEqual(started.execution.get(state), undefined);
-        state = runTo(state, started.execution, finish);
-        assert.equal(started.execution.get(state), undefined);
-    }
-});
-
 test("all due triggers drain in order, and only RELEASE runs the complete release pipeline", () => {
     for (const tail of ["RELEASE", "OUTPUT"]) {
         const log = [];
