@@ -135,6 +135,9 @@ import * as pramanixUnit from "../../../dist/content/operators/supporter/hexer/p
 import * as czerny from "../../../dist/content/operators/defender/arts-protector/czerny/parameters.js";
 import * as czernyUnit from "../../../dist/content/operators/defender/arts-protector/czerny/unit.js";
 
+import * as highmore from "../../../dist/content/operators/guard/reaper/highmore/parameters.js";
+import * as highmoreUnit from "../../../dist/content/operators/guard/reaper/highmore/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -196,6 +199,7 @@ const fiveStarRoster = [
     entry(poncirus, poncirusUnit, 0, ["uniequip_002_buildr"]),
     entry(pramanix, pramanixUnit, 1, ["uniequip_002_slbell"]),
     entry(czerny, czernyUnit, 0, ["uniequip_002_pianst"]),
+    entry(highmore, highmoreUnit, 0, ["uniequip_002_highmo"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -238,6 +242,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_4066_highmo: ["CONTENT", "MANUAL"],
     char_488_buildr: ["AUTO", "MANUAL"],
     char_4245_alga: ["CONTENT", "MANUAL"],
     char_4054_malist: ["MANUAL", "CONTENT"],
@@ -267,6 +272,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_4066_highmo: ["ACTION", "TIME"],
     char_4245_alga: ["ACTION", "TIME"],
     char_308_swire: ["TIME", "ACTION"],
     char_1036_fang2: ["TIME", null],
