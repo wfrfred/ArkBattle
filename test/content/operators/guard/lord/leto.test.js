@@ -134,7 +134,9 @@ test("Leto S2 switches the running normal ranged swing and can use melee Combat 
     assert.equal(projectiles.all(state).toArray().length, 0);
 });
 
-test("Leto's upgraded student talent is distinct from the base module trait", () => {
+test("Leto's student talent unlock and upgrades are distinct from the base module trait", () => {
+    assert.equal(resolve({ ...base, elite: 0, level: 50, skillLevel: 4 }, tables).talentSpeed, 0);
+    assert.equal(resolve({ ...base, potential: 1, module: { ...moduleY, level: 1 } }, tables).talentSpeed, 21);
     assert.equal(resolve({ ...base, potential: 1, module: { ...moduleY, level: 2 } }, tables).talentSpeed, 27);
     assert.equal(resolve({ ...base, module: moduleY }, tables).talentSpeed, 35);
 });

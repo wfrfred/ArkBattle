@@ -80,6 +80,8 @@ test("Specter abyssal aura combines with CEN-X and applies to late allies until 
     near(other.ref.get(state).vitality.health.hp, 10000 - 510);
 });
 test("Specter's potential changes recovery per maximum HP and X2 introduces the abyssal talent", () => {
+    assert.equal(build({ elite: 0, level: 45, skillIndex: 0, skillLevel: 4 }).maxHpBonus, 0);
+    assert.equal(build({ elite: 1, level: 60, skillLevel: 7 }).recoveryRatio, 0);
     const potential = build({ potential: 5 });
     assert.equal(potential.maxHpBonus, 0.12);
     assert.equal(potential.recoveryRatio, 0.025);

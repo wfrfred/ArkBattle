@@ -52,7 +52,9 @@ test("nearby enemy deaths heal Estelle during S2 while ordinary healing selectio
     assert.equal(targeting.healing(host.get(state))(state)(host.get(state)), true);
 });
 
-test("Estelle Y's talent upgrade starts independently of the base trait", () => {
+test("Estelle death healing follows elite, potential and the independent Y talent upgrade", () => {
+    assert.equal(resolve({ ...base, elite: 0, level: 45, skillLevel: 4 }, tables).healing, null);
+    assert.equal(resolve({ ...base, elite: 1, level: 60, skillLevel: 7, potential: 5 }, tables).healing.ratio, 0.09);
     assert.equal(resolve({ ...base, module: { ...moduleY, level: 1 } }, tables).healing.ratio, 0.12);
     assert.equal(resolve({ ...base, module: { ...moduleY, level: 2 } }, tables).healing.ratio, 0.14);
 });

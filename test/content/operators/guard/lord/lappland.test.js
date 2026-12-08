@@ -67,7 +67,11 @@ function receive(state, target, type, power = 2000) {
     return applyDamage(request, calculateDamage(state, request, null), null);
 }
 
-test("Lappland module upgrades bind independent silence and fragile durations", () => {
+test("Lappland talent and module upgrades bind independent silence and fragile durations", () => {
+    assert.equal(resolve({ ...base, elite: 0, level: 50, skillLevel: 4 }, tables).silenceTicks, 0);
+    assert.equal(resolve({ ...base, elite: 1, level: 70, potential: 5, skillLevel: 7 }, tables).silenceTicks, 60);
+    assert.equal(resolve({ ...base, potential: 5 }, tables).silenceTicks, 180);
+    assert.equal(resolve({ ...base, module: moduleX(1) }, tables).fragile, null);
     const tier2 = resolve({ ...base, module: moduleX(2) }, tables);
     near(tier2.fragile.ratio, 0.04);
     assert.equal(tier2.silenceTicks, 180);
@@ -97,7 +101,7 @@ test("Normal ranged physical attack grants SP once at release, silence only on i
     near(damage(state)[0].amount, host.parameters.attributes.attack * 0.8 - 100);
     assert.equal(damage(state)[0].damageType, "PHYSICAL");
     assert.equal(isSilenced(state, target.ref), true);
-    const expiresAt = damage(state)[0].tick + host.parameters.silenceTicks;
+    const expiresAt = damage(state)[0].tick + 150;
     state = advanceTo(state, expiresAt);
     assert.equal(isSilenced(state, target.ref), true);
     assert.equal(isSilenced(step(state, []), target.ref), false);

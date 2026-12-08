@@ -222,7 +222,10 @@ test("Varkis's full-HP self-heal creates one shield increment per attack, and re
     assert.equal(forHost(state, host.ref).toArray().length, 0);
 });
 
-test("Varkis Y equips the shared physical resistance", () => {
+test("Varkis Y equips shared physical resistance and upgrades its own talent independently", () => {
+    assert.equal(resolve({ ...base, module: { ...moduleY, level: 1 } }, tables).talentScale, 1.1);
+    assert.equal(resolve({ ...base, module: { ...moduleY, level: 2 } }, tables).talentScale, 1.13);
+    assert.equal(resolve({ ...base, module: moduleY, potential: 5 }, tables).talentScale, 1.18);
     const host = setup({ module: moduleY });
     const source = enemy(host.state, [5, 1]);
     const result = damageTarget(source.state, source.ref, host.ref, 1000, "PHYSICAL");
