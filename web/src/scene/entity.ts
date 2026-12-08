@@ -53,6 +53,7 @@ export type ActivationView =
 export interface SkillView {
     readonly sp: SpView | null;
     readonly activation: ActivationView | null;
+    readonly startup: boolean;
     readonly canActivate: boolean;
     readonly trigger: "MANUAL" | "AUTO" | "PASSIVE" | null;
 }

@@ -452,6 +452,18 @@ test("projection reports real SP, activation eligibility, and live skill duratio
             },
         },
     });
+    const { create: createOpening } = await import("arkbattle/content/common/actions/startup.js");
+    const opening = createOpening("hud/startup", 4);
+    const opener = spawn("hud/opener", {
+        action: {
+            speed: attribute(100), interval: attribute(1), engagementAttack: null,
+            definitions: [opening], select: battle => ({ state: battle, value: [] }),
+        },
+        skill: skillDefinition("hud/opener-skill", { type: "TIME", durationTicks: 60 }, {
+            sp: { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+            activation: { startup: opening.id, requirement: 8, cost: 5 },
+        }),
+    });
     const noSkill = spawn("hud/boss", {
         side: { value: "ENEMY" }, rank: { value: "BOSS" }, tags: { groups: [], filters: [] },
     });
@@ -470,13 +482,13 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.equal(read(time).rank, null);
     assert.deepEqual(read(time).skill, {
         sp: { current: 10, max: 10, requirement: 8, cost: 5 },
-        activation: null, canActivate: false, trigger: "MANUAL",
+        activation: null, startup: false, canActivate: false, trigger: "MANUAL",
     });
     assert.deepEqual(read(passive).skill, {
-        sp: null, activation: { type: "INFINITE" }, canActivate: false, trigger: "PASSIVE",
+        sp: null, activation: { type: "INFINITE" }, startup: false, canActivate: false, trigger: "PASSIVE",
     });
     assert.deepEqual(read(ammo).skill, {
-        sp: null, activation: null, canActivate: true, trigger: "MANUAL",
+        sp: null, activation: null, startup: false, canActivate: true, trigger: "MANUAL",
     });
     const selectedSkill = ref => selectUiSnapshot(
         new BattleRunner(state), scenario, unitKeyForId(ref.id), null, null,
@@ -486,11 +498,20 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.deepEqual(selectedSkill(time).sp, { current: 10, max: 10 });
     assert.equal(selectedSkill(time).trigger, "MANUAL");
 
+    state = skills.request(state, opener.get(state).skill.ref).state;
+    assert.deepEqual(read(opener).skill, {
+        sp: { current: 10, max: 10, requirement: 8, cost: 5 },
+        activation: null, startup: true, canActivate: false, trigger: "MANUAL",
+    });
+    assert.equal(selectedSkill(opener).startup, true);
+    assert.equal(selectedSkill(opener).active, false);
+    assert.equal(selectedSkill(opener).canActivate, false);
+
     for (const trigger of ["AUTO", "CONTENT"]) {
         const source = spawn(`hud/${trigger}`, { skill: skillDefinition(`hud/${trigger}-skill`, { type: "INFINITE" }, {
             activation: { trigger },
         }) });
-        assert.deepEqual(read(source).skill, { sp: null, activation: null, canActivate: true, trigger: "AUTO" });
+        assert.deepEqual(read(source).skill, { sp: null, activation: null, startup: false, canActivate: true, trigger: "AUTO" });
         const runner = new BattleRunner(state);
         const selected = selectUiSnapshot(runner, scenario, unitKeyForId(source.id), null, null);
         assert.equal(selected.selectedUnit.skill.trigger, "AUTO");
@@ -506,7 +527,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.deepEqual(read(time).skill, {
         sp: { current: 5, max: 10, requirement: 8, cost: 5 },
         activation: { type: "TIME", remainingTicks: 60, totalTicks: 60 },
-        canActivate: false, trigger: "MANUAL",
+        startup: false, canActivate: false, trigger: "MANUAL",
     });
     state = step(state, []);
     state = skills.extendTime(state, activated.value, 15);

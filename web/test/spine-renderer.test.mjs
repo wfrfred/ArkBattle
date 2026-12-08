@@ -39,7 +39,7 @@ const fakeRuntime = () => {
                 elapsed: 0,
                 disposed: false,
                 animationDuration: (name) =>
-                    ["idle", "attack", "deploy", "die", "move", "stun", "skill"].includes(name)
+                    ["idle", "attack", "deploy", "die", "move", "stun", "skill", "begin"].includes(name)
                         ? 0.5
                         : undefined,
                 play(name, loop, scale) {
@@ -251,5 +251,43 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     assert.equal(renderer.pickUnit(ray()), null, "death ghost cannot be picked");
     frame(renderer, [], 1, [], 3);
     assert.equal(replacement.disposed, true);
+    renderer.dispose();
+});
+
+test("Spine startup plays Begin once, survives unrelated cancellation, and reconstructs on seek", async () => {
+    const runtime = fakeRuntime();
+    const model = {
+        ...resource,
+        animations: { ...resource.animations, skills: { 0: { begin: "begin", loop: "skill" } } },
+    };
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({ resolve: () => ({ front: model }) }),
+        loadRuntime: () => runtime,
+    });
+    const skill = { sp: null, startup: false, activation: null, canActivate: true, trigger: "MANUAL" };
+    const idle = [unit("u:1", "model", { skill })];
+    const opening = [unit("u:1", "model", { skill: { ...skill, startup: true, canActivate: false } })];
+    const active = [unit("u:1", "model", {
+        skill: { ...skill, activation: { type: "INFINITE" }, canActivate: false },
+    })];
+    await flush();
+    frame(renderer, idle, 0);
+    await flush();
+    frame(renderer, idle, 0);
+    const actor = runtime.actors[0];
+    frame(renderer, idle, 0.1, [{ type: "ATTACK_STARTED" }]);
+    frame(renderer, opening, 0.2, [{ type: "SKILL_STARTUP_STARTED" }, { type: "ACTION_CANCELLED" }]);
+    assert.equal(actor.log.at(-1)[0], "begin");
+    frame(renderer, opening, 0.4, [{ type: "ACTION_CANCELLED" }]);
+    assert.equal(actor.log.at(-1)[0], "begin");
+    frame(renderer, active, 0.8, [{ type: "SKILL_ACTIVATED" }, { type: "SKILL_STARTUP_ENDED" }]);
+    assert.deepEqual(actor.log.at(-1), ["skill", true, 1]);
+    assert.equal(actor.log.filter(([name]) => name === "begin").length, 1);
+
+    frame(renderer, opening, 0.3, [], 2);
+    assert.equal(actor.log.at(-1)[0], "begin", "seek into startup restores Begin");
+    frame(renderer, idle, 0.4, [{ type: "SKILL_STARTUP_ENDED" }], 2);
+    assert.equal(actor.log.at(-1)[0], "idle", "cancelled startup returns to ordinary idle");
     renderer.dispose();
 });

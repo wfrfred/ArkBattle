@@ -10,9 +10,10 @@ function sequence(value: SpineAnimation | undefined): SpineAnimationSequence {
 /** Cosmetic playback, deliberately independent of simulation/action timing internals. */
 export class ActorAnimation {
     private clip: string | null = null;
-    private mode: "rest" | "attack" | "skill" | "deploy" | "die" = "rest";
+    private mode: "rest" | "attack" | "skill" | "startup" | "deploy" | "die" = "rest";
     private remaining = 0;
     private skillActive = false;
+    private skillStartup = false;
     private moving = false;
     private stunned = false;
     private skill: SpineAnimationSequence = {};
@@ -39,21 +40,26 @@ export class ActorAnimation {
 
     settle(unit: UnitView, frame: SpineUnitFrame | undefined): void {
         this.skillActive = unit.skill !== null && unit.skill.activation !== null;
+        const startup = unit.skill?.startup ?? false;
+        const startupChanged = startup !== this.skillStartup;
+        this.skillStartup = startup;
         this.moving = frame?.moving ?? false;
         const stunned = unit.statuses.some((s) => s.kind === "STUN" || s.kind === "FROZEN");
         if (stunned !== this.stunned) {
             this.stunned = stunned;
             this.rest();
-        } else if (this.mode === "rest") {
+        } else if (startupChanged || this.mode === "rest") {
             this.rest();
         }
     }
 
-    reset(skillActive: boolean): void {
+    reset(skillActive: boolean, skillStartup = false): void {
         this.skillActive = skillActive;
+        this.skillStartup = skillStartup;
         this.moving = false;
         this.stunned = false;
         this.clip = null;
+        this.mode = "rest";
         this.rest();
     }
 
@@ -73,9 +79,22 @@ export class ActorAnimation {
                     this.rest();
                 }
                 break;
+            case "SKILL_STARTUP_STARTED":
+                this.skillStartup = true;
+                this.rest();
+                break;
+            case "SKILL_STARTUP_ENDED":
+                if (this.skillStartup) {
+                    this.skillStartup = false;
+                    this.rest();
+                }
+                break;
             case "SKILL_ACTIVATED":
                 this.skillActive = true;
-                if (this.skill.via !== "attack") {
+                if (this.skillStartup) {
+                    this.skillStartup = false;
+                    this.rest();
+                } else if (this.skill.via !== "attack") {
                     this.play(this.skill.begin ?? this.skill.loop, "skill");
                 }
                 break;
@@ -105,7 +124,7 @@ export class ActorAnimation {
         const consumed = Math.max(0, this.remaining);
         this.actor.advance(consumed);
         this.remaining = 0;
-        if (this.mode !== "die") {
+        if (this.mode !== "die" && this.mode !== "startup") {
             this.rest();
             this.actor.advance(seconds - consumed);
         }
@@ -120,7 +139,7 @@ export class ActorAnimation {
     }
 
     private attack(): void {
-        if (this.stunned) {
+        if (this.stunned || this.skillStartup) {
             return;
         }
         const normal = sequence(
@@ -134,6 +153,14 @@ export class ActorAnimation {
     }
 
     private rest(): void {
+        if (this.skillStartup && !this.stunned) {
+            if (this.mode === "startup") {
+                return;
+            }
+            if (this.play(this.skill.begin, "startup")) {
+                return;
+            }
+        }
         const idle = sequence(this.roles.idle).loop;
         const skillIdle =
             this.skillActive && this.skill.via !== "attack"

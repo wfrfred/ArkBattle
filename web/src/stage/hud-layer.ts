@@ -315,6 +315,9 @@ export class HudLayer {
             }
 
             const labels = unit.statuses.map(formatStatusBadge);
+            if (skill?.startup) {
+                labels.push("STARTUP");
+            }
             const badgeSig = labels.join("|");
             if (nodes.lastBadgeSignature !== badgeSig) {
                 nodes.lastBadgeSignature = badgeSig;

@@ -19,6 +19,7 @@ interface ActorEntry {
     readonly resource: SpineResource;
     readonly pending: SpineCue[];
     loading: boolean;
+    initialized: boolean;
     actor: SpineActor | null;
     animation: ActorAnimation | null;
 }
@@ -130,18 +131,28 @@ export class SpineUnitRenderer implements UnitRenderer {
                         : 1,
                 );
                 entry.animation?.configure(unit, metadata.get(unit.key));
-                if (reset) {
-                    // Infer the start mode from the first transition in the new
-                    // generation, never from an abandoned future's visual state.
-                    const firstSkillCue = frame.cues.find(
+                if (reset || !entry.initialized) {
+                    entry.initialized = true;
+                    const cues = [...entry.pending, ...(frame?.cues ?? [])];
+                    // Infer the start mode from queued transitions, rather than replaying
+                    // against the final snapshot or an abandoned future's visual state.
+                    const firstSkillCue = cues.find(
                         (cue) =>
                             cue.unitKey === unit.key &&
                             (cue.type === "SKILL_ACTIVATED" || cue.type === "SKILL_ENDED"),
+                    );
+                    const firstStartupCue = cues.find(
+                        (cue) =>
+                            cue.unitKey === unit.key &&
+                            (cue.type === "SKILL_STARTUP_STARTED" || cue.type === "SKILL_STARTUP_ENDED"),
                     );
                     entry.animation?.reset(
                         firstSkillCue === undefined
                             ? unit.skill !== null && unit.skill.activation !== null
                             : firstSkillCue.type === "SKILL_ENDED",
+                        firstStartupCue === undefined
+                            ? (unit.skill?.startup ?? false)
+                            : firstStartupCue.type === "SKILL_STARTUP_ENDED",
                     );
                 }
                 if (entry.animation !== null && entry.pending.length > 0) {
@@ -252,6 +263,7 @@ export class SpineUnitRenderer implements UnitRenderer {
             actor: null,
             animation: null,
             loading: true,
+            initialized: false,
             pending: [],
         };
         this.actors.set(key, entry);

@@ -9,6 +9,7 @@ import {
     hasSkill,
     hasSp,
     ref as skillRef,
+    startupExecution,
     type Trigger,
 } from "arkbattle/core/unit/capability/skill/index.js";
 import {
@@ -335,6 +336,7 @@ export function projectBattleSnapshot(
                       }
                     : null,
                 activation,
+                startup: startupExecution(unit) !== null,
                 canActivate: canActivate(battle, skillRef(unit.skill), null),
                 trigger: projectSkillTrigger(activationDef?.trigger),
             };

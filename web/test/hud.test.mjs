@@ -192,7 +192,7 @@ test("HUD separates SP fill, readiness, actual activation budget and EP recovery
     const camera = new BoardCamera();
     camera.fitMap(8, 12, 1200, 800);
     const sp = { current: 40, max: 40, requirement: 20, cost: 20 };
-    const skill = { sp, activation: null, canActivate: false, trigger: "MANUAL" };
+    const skill = { sp, activation: null, startup: false, canActivate: false, trigger: "MANUAL" };
     const initial = unit("test", [4, 4], {
         skill,
         ep: { phase: "INJURY", type: "BURN", current: 75, max: 100 },
@@ -224,6 +224,10 @@ test("HUD separates SP fill, readiness, actual activation budget and EP recovery
         sync({ skill: { ...skill, sp: { ...sp, current: 20 }, canActivate: true } });
         assert.equal(bar.children[0].style.width, "50.0%");
         assert.equal(marker.style.display, "block");
+        sync({ skill: { ...skill, startup: true, sp: { ...sp, current: 20 } } });
+        assert.equal(bar.children[0].style.width, "50.0%", "startup shows unpaid SP");
+        assert.equal(marker.style.display, "none");
+        assert.equal(find(root, "ark-unit-badge").textContent, "STARTUP");
         sync({ skill: { ...skill, trigger: "AUTO", canActivate: true } });
         assert.equal(marker.style.display, "none", "automatic skills are not manually ready");
         sync({ skill: { ...skill, sp: null, canActivate: true } });

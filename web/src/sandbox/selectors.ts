@@ -11,6 +11,7 @@ import {
     hasSkill,
     hasSp,
     ref as skillRef,
+    startupExecution,
 } from "arkbattle/core/unit/capability/skill/index.js";
 import {
     hasVitality,
@@ -61,6 +62,7 @@ export interface SelectedUnitSummary {
         readonly trigger: SkillView["trigger"];
         readonly sp: { readonly current: number; readonly max: number } | null;
         readonly active: boolean;
+        readonly startup: boolean;
         readonly canActivate: boolean;
         readonly hasStop: boolean;
         readonly hasRetrigger: boolean;
@@ -146,6 +148,7 @@ export function selectUiSnapshot(
                                 }
                               : null,
                           active: unit.skill.activation?.lifecycle === "ACTIVE",
+                          startup: startupExecution(unit) !== null,
                           canActivate: canActivate(battle, skillRef(unit.skill), null),
                           hasStop: Boolean(unit.skill.definition.activation?.operations?.STOP),
                           hasRetrigger: Boolean(

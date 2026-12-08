@@ -10,6 +10,8 @@ export interface SpineUnitFrame {
 export type SpineCueType =
     | "ATTACK_STARTED"
     | "ACTION_CANCELLED"
+    | "SKILL_STARTUP_STARTED"
+    | "SKILL_STARTUP_ENDED"
     | "SKILL_ACTIVATED"
     | "SKILL_ENDED"
     | "DEPLOYED"

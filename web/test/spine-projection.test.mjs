@@ -9,7 +9,7 @@ import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import * as units from "arkbattle/core/unit/index.js";
 import { resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
-import { attackStarted } from "arkbattle/content/common/actions/event.js";
+import { attackStarted, skillStartupStarted, skillStartupEnded } from "arkbattle/content/common/actions/event.js";
 import { Hooks } from "arkbattle/core/hook.js";
 import { modify } from "arkbattle/core/unit/capability/skill/index.js";
 import { create as createEyjafjalla } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/unit.js";
@@ -119,9 +119,11 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     const next = runner.stepOnce();
     const eventTime = next.tick / TICKS_PER_SECOND;
     const id = operator.ref.id;
-    let events = appendEvents({ ...next, events: [] }, [
+    let events = emitEvent({ ...next, events: [] }, skillStartupStarted, { sourceUnitId: id });
+    events = appendEvents(events, [
         { type: "SKILL_ACTIVATED", unitId: id, tick: next.tick },
     ]);
+    events = emitEvent(events, skillStartupEnded, { sourceUnitId: id });
     events = emitEvent(events, attackStarted, { sourceUnitId: id, targetUnitId: id });
     events = emitEvent(events, defineEvent(attackStarted.id), {
         sourceUnitId: id,
@@ -138,7 +140,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     projection.ingest(events);
     assert.deepEqual(
         projection.frame(deployed, 0.5).cues,
-        ["SKILL_ACTIVATED", "ATTACK_STARTED", "SKILL_ENDED", "ACTION_CANCELLED"]
+        ["SKILL_STARTUP_STARTED", "SKILL_ACTIVATED", "SKILL_STARTUP_ENDED", "ATTACK_STARTED", "SKILL_ENDED", "ACTION_CANCELLED"]
             .map((type) => ({ type, unitKey, timeSeconds: eventTime }))
             .concat([{ type: "REMOVED", unitKey, timeSeconds: eventTime, death: true }]),
     );

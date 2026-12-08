@@ -207,7 +207,7 @@ export function App() {
                     {view.selectedUnit.skill !== null && (
                         <div class="ark-skill-box">
                             <div class="ark-skill-meta">
-                                <span>技能 ({view.selectedUnit.skill.trigger ?? "NONE"})</span>
+                                <span>技能 ({view.selectedUnit.skill.trigger ?? "NONE"}){view.selectedUnit.skill.startup ? " · 开场中" : ""}</span>
                                 <strong>
                                     {view.selectedUnit.skill.active
                                         ? "激活中"
