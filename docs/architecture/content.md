@@ -40,6 +40,8 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。以子职业基础特性和 X／Y 模组一级特性核对行为归属（含原表以隐藏天赋表达的特性）；自首名接入即归对应子职业，不以已有多个调用者为条件。具体数值由参数解析提供，个体差异归所属机制，跨职业通用结算归 `content/common/`。标准 Capability、Effect 或资源请求能直接表达的配置无需额外包装。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 通过 Core 的公开领域入口操作战斗状态。
 
+共享建模区分**通用原语、公共配方与具体 Content**：原语表达机制族正交且稳定的事实；配方组合原语，明确自身适用范围；具体 Content 声明个体机制及真实差异。由实际消费者触发落地，但接口按固定版本已知机制族的变化轴设计；证据不足时保留在具体内容，不提前实现未验证的变体。沿用 Core 已有类型、生命周期及操作词汇，不为减代码另造平行概念。
+
 具体单位遵循以下装配原则：
 
 - **Unit 装配**：`unit.ts` 声明宿主类型，组合 Capability、Hook 和行为 Definition；干员的普攻、天赋、模组及技能在装配层清晰可见，复杂业务程序归所属机制模块，简短固定配置可直接保留。
@@ -96,7 +98,7 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 
 攻击工厂组合定时推进、释放与目标策略，显式提供 `normalAttack`、`applyWay` 及 `prepare`（简单有目标攻击可用 `select` 与 `timing`）、`output`，不解释声明式输出列表。具体异常政策在工厂产出后由所属机制组合，不由公共行动模板传递。常规强力击使用 [替代型攻击组合器](action.md#8-普通攻击释放-hook-与移动)：机会驱动 AUTO 使用强化行为的纯目标资格，发动成功后选定该轮行为与目标，准备失败负责收尾精确 Activation，不由普攻的私有状态反向授权。弹药行动工厂要求明确提供每次消耗的 `ammoPerAction` 和 `consumeAt`，正常输出后或已消费的行动结束时完成独立耗尽检查。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
-[链式结算](../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按固定段序结算各跳倍率；中途失效的目标不补选、不改变后续段序。首段弹道使用 [tracking.create](../../src/content/common/projectiles/tracking.ts) 统一管理追踪推进、缩放寿命与精确结束原因，返回实际 Projectile Ref；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../test/content/actions/chain.test.js)。
+[链式结算](../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按固定段序结算各跳倍率；中途失效的目标不补选、不改变后续段序。首段弹道使用 [tracking.standard](../../src/content/common/projectiles/tracking.ts) 的标准追踪运输配方，完整结束回调沿用 Core 契约；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../test/content/actions/chain.test.js)。
 
 [entryAura](../../src/content/common/aura.ts) 只组织启用时和后来单位入场时的资格采样及接收端子 Effect 安装；具体内容提供资格与子项，停用按已登记的精确子 Ref 清理。动态区域、接触和直接属性贡献仍由各自机制表达。
 

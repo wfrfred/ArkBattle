@@ -65,7 +65,8 @@ test("configured lifetime uses scaled time, expires before movement, and skips i
     const slowed = projectiles.setMoveContribution(launched, identity, { id: "slow", group: null, value: 0.5 });
     const flying = advance({ ...slowed, tick: 1 }, [identity]);
     assert.deepEqual(impacts, []);
-    const after = advance({ ...flying, tick: 2 }, [identity]);
+    const moved = update(flying, target.ref, appear([0.95, 0]));
+    const after = advance({ ...moved, tick: 2 }, [identity]);
     assert.equal(identity.get(after), undefined);
     assert.deepEqual(impacts, [{ position: [0.5, 0], recipient: target.ref }]);
 });

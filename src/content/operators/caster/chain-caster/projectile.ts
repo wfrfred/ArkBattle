@@ -6,7 +6,7 @@ import type { Ref } from "../../../../core/common/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
 import { sluggish } from "../../../../core/effects/abnormal/index.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
-import type { Projectile } from "../../../../core/projectile/index.js";
+import type { EndReason, Projectile } from "../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
@@ -26,7 +26,7 @@ export interface Chain {
 type Target = Unit & Vitality;
 
 interface Snapshot {
-    readonly source: Unit & Sided;
+    readonly selectionSource: Unit & Sided;
     readonly attack: number;
 }
 
@@ -66,8 +66,12 @@ function select(
 }
 
 function hit(chainConfig: Chain, attackScale: number) {
-    return (battle: BattleState, context: tracking.Impact<Operator, Target, Snapshot>) => {
-        const { source, target, snapshot, position, reason } = context;
+    return (
+        battle: BattleState,
+        self: tracking.Shot<Operator, Target, Snapshot>,
+        reason: EndReason,
+    ) => {
+        const { source, target, snapshot } = self.state;
         if (reason !== "ARRIVED" && reason !== "EXPIRED" && reason !== "EXPLICIT") {
             return battle;
         }
@@ -76,8 +80,8 @@ function hit(chainConfig: Chain, attackScale: number) {
             reason === "ARRIVED"
                 ? select(
                       battle,
-                      source.get(battle) ?? snapshot.source,
-                      position,
+                      source.get(battle) ?? snapshot.selectionSource,
+                      self.position,
                       chainConfig.maxTargets,
                   )
                 : [target];
@@ -131,7 +135,7 @@ function hit(chainConfig: Chain, attackScale: number) {
 }
 
 export function launcher(id: string, chainConfig: Chain, attackScale: number) {
-    const launch = tracking.create<Operator, Target, Snapshot>(
+    const launch = tracking.standard<Operator, Target, Snapshot>(
         { id, speedPerSecond: 8, lifetimeTicks: secondsToTicks(10) },
         hit(chainConfig, attackScale),
     );
@@ -146,6 +150,9 @@ export function launcher(id: string, chainConfig: Chain, attackScale: number) {
             return { state: battle, value: null };
         }
 
-        return launch(battle, host, target, { source, attack: resolveAttack(battle, source) });
+        return launch(battle, host, target, {
+            selectionSource: source,
+            attack: resolveAttack(battle, source),
+        });
     };
 }

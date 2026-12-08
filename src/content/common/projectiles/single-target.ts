@@ -13,20 +13,20 @@ export type { Parameters } from "./tracking.js";
 
 export function create<H extends Unit & Sided, S extends object>(
     parameters: tracking.Parameters,
-    impact: (
+    onHit: (
         battle: BattleState,
         source: Ref<H>,
         target: Ref<Unit & Vitality>,
         snapshot: S,
     ) => BattleState,
 ) {
-    const launch = tracking.create<H, Unit & Vitality, S>(
-        parameters,
-        (battle, { source, target, snapshot, reason }) =>
-            reason === "ELIMINATED" || !canReceiveHp(battle, target)
-                ? battle
-                : impact(battle, source, target, snapshot),
-    );
+    const launch = tracking.standard<H, Unit & Vitality, S>(parameters, (battle, self, reason) => {
+        const { source, target, snapshot } = self.state;
+
+        return reason === "ELIMINATED" || !canReceiveHp(battle, target)
+            ? battle
+            : onHit(battle, source, target, snapshot);
+    });
 
     return (
         battle: BattleState,

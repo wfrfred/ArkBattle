@@ -33,7 +33,7 @@ export type Attachment = (
 ) => BattleState;
 
 interface Snapshot {
-    readonly source: Unit & Sided;
+    readonly selectionSource: Unit & Sided;
     readonly attack: number;
 }
 
@@ -76,20 +76,23 @@ function select(
 }
 
 export function launcher(id: string, config: Chain, healingScale: number, attach: Attachment) {
-    const launch = tracking.create<Operator, Target, Snapshot>(
+    const launch = tracking.standard<Operator, Target, Snapshot>(
         { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
-        (battle, { source, target, position, reason, snapshot }) => {
-            let targets: readonly Ref<Target>[] = [];
-            if (reason === "ARRIVED") {
-                targets = select(
-                    battle,
-                    source.get(battle) ?? snapshot.source,
-                    position,
-                    config.maxTargets,
-                );
-            } else if (reason === "EXPIRED" || reason === "EXPLICIT") {
-                targets = [target];
+        (battle, self, reason) => {
+            if (reason !== "ARRIVED" && reason !== "EXPIRED" && reason !== "EXPLICIT") {
+                return battle;
             }
+
+            const { source, target, snapshot } = self.state;
+            const targets =
+                reason === "ARRIVED"
+                    ? select(
+                          battle,
+                          source.get(battle) ?? snapshot.selectionSource,
+                          self.position,
+                          config.maxTargets,
+                      )
+                    : [target];
 
             return chain.execute<Target>(
                 battle,
@@ -137,7 +140,7 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
         }
 
         return launch(battle, source, target, {
-            source: unit,
+            selectionSource: unit,
             attack: resolveAttack(battle, unit),
         });
     };

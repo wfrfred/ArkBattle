@@ -42,13 +42,56 @@ export function move(
     };
 }
 
-interface ShotState<H extends Unit, T extends Unit, S extends object> extends State {
+export interface FlightState extends State {
+    readonly elapsedTicks: number;
+}
+
+export interface Progress {
+    readonly position: WorldPosition;
+    readonly destination: WorldPosition;
+    readonly elapsedTicks: number;
+    readonly reason: Extract<projectiles.EndReason, "ARRIVED" | "EXPIRED"> | null;
+}
+
+export function advance(
+    battle: BattleState,
+    self: projectiles.Projectile<FlightState>,
+    speedPerTick: number,
+    deltaTicks: number,
+    lifetimeTicks: number,
+): Progress {
+    const elapsedTicks = self.state.elapsedTicks + deltaTicks;
+    if (elapsedTicks >= lifetimeTicks) {
+        return {
+            position: self.position,
+            destination: self.state.destination,
+            elapsedTicks,
+            reason: "EXPIRED",
+        };
+    }
+
+    const moved = move(battle, self, speedPerTick, deltaTicks);
+
+    return {
+        position: moved.position,
+        destination: moved.destination,
+        elapsedTicks,
+        reason: moved.reached ? "ARRIVED" : null,
+    };
+}
+
+interface ShotState<H extends Unit, T extends Unit, S extends object> extends FlightState {
     readonly source: Ref<H>;
     readonly target: Ref<T>;
     readonly snapshot: S;
-    readonly launchedAtTick: number;
-    readonly elapsedTicks: number;
 }
+
+type Capabilities = projectiles.Slowable & projectiles.Eliminatable;
+
+export type Shot<H extends Unit, T extends Unit, S extends object> = projectiles.Projectile<
+    ShotState<H, T, S>
+> &
+    Capabilities;
 
 export interface Parameters {
     readonly id: string;
@@ -56,19 +99,11 @@ export interface Parameters {
     readonly lifetimeTicks: number;
 }
 
-export interface Impact<H extends Unit, T extends Unit, S extends object> {
-    readonly source: Ref<H>;
-    readonly target: Ref<T>;
-    readonly snapshot: S;
-    readonly position: WorldPosition;
-    readonly reason: projectiles.EndReason;
-}
-
-export function create<H extends Unit & Sided, T extends Unit, S extends object>(
+export function standard<H extends Unit & Sided, T extends Unit, S extends object>(
     { id, speedPerSecond, lifetimeTicks }: Parameters,
-    impact: (battle: BattleState, context: Impact<H, T, S>) => BattleState,
+    onEnd: NonNullable<projectiles.Definition<ShotState<H, T, S>, Capabilities>["onEnd"]>,
 ) {
-    type Definition = projectiles.Definition<ShotState<H, T, S>, projectiles.Slowable> &
+    type Definition = projectiles.Definition<ShotState<H, T, S>, Capabilities> &
         projectiles.Eliminatable["definition"];
 
     const speedPerTick = perSecondToPerTick(speedPerSecond);
@@ -79,29 +114,22 @@ export function create<H extends Unit & Sided, T extends Unit, S extends object>
         eliminatable: true,
         onTick(battle, self) {
             const identity = ref(self);
-            const delta = projectiles.resolveMoveScale(self);
-            const elapsedTicks = self.state.elapsedTicks + delta;
-            if (elapsedTicks >= lifetimeTicks) {
-                battle = projectiles.update(battle, identity, {
-                    state: { ...self.state, elapsedTicks },
-                });
-
-                return projectiles.remove(battle, identity, "EXPIRED");
-            }
-
-            const moved = move(battle, self, speedPerTick, delta);
+            const deltaTicks = projectiles.resolveMoveScale(self);
+            const progress = advance(battle, self, speedPerTick, deltaTicks, lifetimeTicks);
             battle = projectiles.update(battle, identity, {
-                position: moved.position,
-                state: { ...self.state, elapsedTicks, destination: moved.destination },
+                position: progress.position,
+                state: {
+                    ...self.state,
+                    elapsedTicks: progress.elapsedTicks,
+                    destination: progress.destination,
+                },
             });
 
-            return moved.reached ? projectiles.remove(battle, identity, "ARRIVED") : battle;
+            return progress.reason === null
+                ? battle
+                : projectiles.remove(battle, identity, progress.reason);
         },
-        onEnd(battle, self, reason) {
-            const { source, target, snapshot } = self.state;
-
-            return impact(battle, { source, target, snapshot, position: self.position, reason });
-        },
+        onEnd,
     };
 
     return (
@@ -109,31 +137,29 @@ export function create<H extends Unit & Sided, T extends Unit, S extends object>
         host: Ref<H>,
         targetRef: Ref<T>,
         snapshot: S,
-    ): Result<Ref<projectiles.Projectile> | null> => {
+    ): Result<Ref<Shot<H, T, S>> | null> => {
         const source = host.get(battle);
         const target = targetRef.get(battle);
         if (source?.lifecycle !== "ACTIVE" || target?.lifecycle !== "ACTIVE") {
             return { state: battle, value: null };
         }
 
-        const initialized = projectiles.initialize<
-            ShotState<H, T, S>,
-            projectiles.Slowable,
-            Definition
-        >(battle, {
-            definition,
-            move: { contributions: [] },
-            side: source.side.value,
-            position: source.position,
-            state: {
-                source: host,
-                target: targetRef,
-                destination: target.position,
-                launchedAtTick: battle.tick,
-                elapsedTicks: 0,
-                snapshot,
+        const initialized = projectiles.initialize<ShotState<H, T, S>, Capabilities, Definition>(
+            battle,
+            {
+                definition,
+                move: { contributions: [] },
+                side: source.side.value,
+                position: source.position,
+                state: {
+                    source: host,
+                    target: targetRef,
+                    destination: target.position,
+                    elapsedTicks: 0,
+                    snapshot,
+                },
             },
-        });
+        );
 
         return {
             state: projectiles.add(initialized.state, initialized.value),

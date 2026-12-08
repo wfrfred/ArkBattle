@@ -70,7 +70,7 @@ Runtime 在整个 Tick 开始时固定弹道 Ref 候选，到 Projectile 阶段�
 
 `onTick` 决定本步如何运动。正常一个 Tick 的时间增量为 `1`，接入 `move` 后按有效倍率缩放。飞行和随飞行缩放的寿命消耗使用同一份 `deltaTicks`，累积时保留小数。抵达后的等待和周期业务按各自的计时规则推进。 [计时入口](../research/cases/17-projectile-stop-and-termination.md#22-逻各斯的敌方弹道选择减速与消除)
 
-Content 以纯函数计算运动结果。具体 `onTick` 通过运动原语读取目标位置，将本次运动与寿命等连续纯状态变化一次提交，再自行处理碰撞与业务后继。`motion.towards` 接收位置、目标、速度、`deltaTicks` 和抵达半径，先步进再判断剩余距离是否落在闭区间内，不因容差吸附位置。实际位移可覆盖剩余距离时抵达目标位置。线性步进可直接组合 `Vec2.add` 和 `Vec2.scale`。`tracking.move` 使用目标的实时位置或最后记忆位置，以统一的 0.1 格半径判断普通定速追踪抵达；抵达时目标身份仍有效则将收尾位置对齐目标，否则保留本次几何步进位置。返回位置、目的地及抵达事实，不修改战斗状态，也不负责命中、停止或寿命。追踪状态仅要求目标 Ref 与记忆位置，来源、发射时间与业务状态由各弹道保存。抛物线和绕行函数的签名随实际轨迹确定。 [运动案例](../research/cases/16-projectile-motion-and-hit-boundaries.md) · [原生抵达与位置修正](../research/evidence/eyjafjalla-20261129/actions/README.md) · [当前追踪](../../src/content/common/projectiles/tracking.ts)
+Content 以纯函数计算运动结果。具体 `onTick` 通过运动原语读取目标位置，将本次运动与寿命等连续纯状态变化一次提交，再自行处理碰撞与业务后继。`motion.towards` 接收位置、目标、速度、`deltaTicks` 和抵达半径，先步进再判断剩余距离是否落在闭区间内，不因容差吸附位置。实际位移可覆盖剩余距离时抵达目标位置。线性步进可直接组合 `Vec2.add` 和 `Vec2.scale`。`tracking.move` 使用目标的实时位置或最后记忆位置，以统一的 0.1 格半径判断普通定速追踪抵达；抵达时目标身份仍有效则将收尾位置对齐目标，否则保留本次几何步进位置。返回位置、目的地及抵达事实，不修改战斗状态，也不负责命中、停止或寿命。追踪状态仅要求目标 Ref 与记忆位置，来源、发射时间与业务状态由各弹道保存。普通飞行的 `tracking.advance` 在此基础上接收实际增量与寿命，先累计时间、若达到期限则返回 EXPIRED 并保留位置，否则追踪并报告 ARRIVED 或 null。它只返回本步位置、记忆目的地、累计时间和飞行结果，不发布状态或终结实例；外部能力、来源及抵达后业务由调用者声明。抛物线和绕行函数的签名随实际轨迹确定。 [普通根时间推进](../research/evidence/projectile-control-20261120/README.md) [运动案例](../research/cases/16-projectile-motion-and-hit-boundaries.md) · [原生抵达与位置修正](../research/evidence/eyjafjalla-20261129/actions/README.md) · [当前追踪](../../src/content/common/projectiles/tracking.ts)
 
 ## 6. 终止请求与 Finalize
 
@@ -110,7 +110,7 @@ export function remove(
 
 tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，暂时消失不回退记忆；身份失效才使用记忆位置。锁定原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable，最终资源接收仍独立判断。
 
-[单体追踪工厂](../../src/content/common/projectiles/single-target.ts) 显式声明 ID、每秒速度与寿命 Tick，保存类型化 HP 接收目标、来源、发射样本及飞行时间；支持变速与消除。普通即时终结的单体弹道（含普通弩箭）将抵达与普通停止合并为一次 onEnd 输出，不另存命中防重状态；成功消除不输出。原生抵达后立即 Stop 的内部多入口尚无已确认的普通单体玩法差异，故不复刻调用结构。点燃等范围／后继输出独立的弹道维护自己的阶段与命中记录。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害使用 Core [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求，再执行 Calculate／Apply，明确来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
+[tracking.standard](../../src/content/common/projectiles/tracking.ts) 是从有效单位向锁定目标发射的标准定速追踪配方，显式声明 ID、每秒速度及寿命 Tick；组合变速与消除资格，保存来源、目标、调用者的发射样本和飞行进度。飞行抵达或超时即请求相应 Core 结束原因，完整 `onEnd(battle, self, reason)` 由消费者提供，发射返回精确 Projectile Ref。不以该配方限制其他飞行方式、能力组合或抵达后业务。 [单体追踪工厂](../../src/content/common/projectiles/single-target.ts) 进一步要求 HP 接收目标，普通终结时复查目标资格并调用 onHit。普通即时终结的单体弹道（含普通弩箭）将抵达与普通停止合并为一次 onEnd 输出，不另存命中防重状态；成功消除不输出。原生抵达后立即 Stop 的内部多入口尚无已确认的普通单体玩法差异，故不复刻调用结构。点燃等范围／后继输出独立的弹道维护自己的阶段与命中记录。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害使用 Core [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求，再执行 Calculate／Apply，明确来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
 
 落点范围索敌由具体内容决定何时读取来源。空爆这类弹道可在发射时保存来源 Ref 与选敌所用的 Unit 样本，抵达时按 Ref 读取当前来源，身份失效时使用样本。`targeting.damage(source)` 绑定选定的来源，输出时传入当前 `BattleState`，再过滤当前落点的候选。 [空爆案例](../research/cases/33-targeting-and-targetable-pipeline.md#46-来源离场后的真实群攻弹道)
 
