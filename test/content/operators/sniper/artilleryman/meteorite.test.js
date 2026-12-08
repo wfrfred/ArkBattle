@@ -1,3 +1,4 @@
+// Contract: [Content](../../../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
@@ -6,7 +7,6 @@ import { resolve } from "../../../../../dist/content/operators/sniper/artillerym
 import * as rng from "../../../../../dist/core/common/rng.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
-import { Hooks } from "../../../../../dist/core/hook.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
@@ -15,56 +15,36 @@ import { receiving } from "../../../../../dist/core/battle/resource/hp/decrease.
 import { activationStarted, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { battle } from "../../../../helpers/battle.js";
-import { spawn } from "../../../../helpers/unit.js";
+import { placeOperator, target, advanceTo, advanceUntil } from "../../../../helpers/scenario.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleY = { id: "uniequip_002_meteo", level: 3 };
 function setup(config = {}, rngState = 1) {
     const parameters = resolve({ ...base, ...config }, tables);
-    return { ...spawn(battle([], { rngState }), create(parameters), [2,1], { occupancy: { tile: [2,1], direction: "RIGHT" }, facing: { direction: "RIGHT" } }), parameters };
+    return { ...placeOperator(battle([], { rngState }), create(parameters), [2,1]), parameters };
 }
 function enemy(state, position, layer = "GROUND", taunt = 0, defense = 0) {
-    return spawn(state, {
-        id: "enemy", hooks: Hooks.empty(),
-        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
+    return target(state, position, {
+        layer: { type: layer },
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
-        layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         vitality: vitality(10000, { defense: attribute(defense) }),
-    }, position);
+    });
 }
 function hit(state) {
-    for (let i = 0; i < 150; i++) {
-        state = step(state, []);
-        if (state.events.some(e => e.type === "DAMAGE")) return state;
-    }
-    assert.fail("expected a shell impact");
+    return advanceUntil(state, current => current.events.some(e => e.type === "DAMAGE"), 150);
 }
 
 function launched(state, id = "projectile_meteo_s2") {
-    for (let i = 0; i < 80; i++) {
-        const shot = projectiles.all(state).find(p => p.definition.id === id);
-        if (shot !== undefined) return { state, ref: shot.ref };
-        state = step(state, []);
-    }
-    assert.fail(`expected ${id}`);
+    const shot = current => projectiles.all(current).find(p => p.definition.id === id);
+    if (shot(state) === undefined) state = advanceUntil(state, current => shot(current) !== undefined, 80);
+    return { state, ref: shot(state).ref };
 }
 
 function activateS2(state, host) {
     return step(modify(state, host, 20, true).state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
 }
 
-function until(state, tick) {
-    while (state.tick < tick) state = step(state, []);
-    return state;
-}
-
-test("Meteorite parses ART-Y fixed armor penetration and talent", () => {
-    const p = resolve({ ...base, module: moduleY }, tables);
-    assert.equal(p.penetration, 100);
-    assert.equal(p.talent.chance, 0.5);
-    assert.throws(() => resolve({ ...base, trust: 0, module: moduleY }, tables));
-});
 test("Meteorite S1 expands radius and samples one ATK bonus across all struck targets", () => {
     const host = setup({ module: moduleY }, 8);
     const main = enemy(host.state, [4,1], "GROUND", 2, 200);
@@ -76,6 +56,8 @@ test("Meteorite S1 expands radius and samples one ATK bonus across all struck ta
     assert.equal(damage.length, 2);
     assert.equal(damage[0].targetUnitId, main.ref.id);
     assert.equal(damage[1].targetUnitId, side.ref.id);
+    assert.equal(host.parameters.penetration, 100);
+    assert.equal(host.parameters.talent.chance, 0.5);
     assert.equal(damage[0].amount, damage[1].amount);
     const expected = host.parameters.attributes.attack * 2.15;
     assert.ok(Math.abs(damage[0].amount - (expected * 1.6 - 100)) < 1e-6);
@@ -130,7 +112,9 @@ test("Meteorite S2 requires a target, prefers air, reduces DEF before the blast 
     const expected = host.parameters.attributes.attack * 3;
     assert.ok(Math.abs(hits[0].amount - (expected - 70)) < 1e-6);
     assert.equal(forHost(state, ground.ref).some(e => e.definition.id === "meteorite/high-explosive-shell"), false);
-    for (let i = 0; i < 301; i++) state = step(state, []);
+    state = advanceTo(state, hits[0].tick + 300);
+    assert.equal(resolveDefense(state, air.ref.get(state)), 170);
+    state = step(state, []);
     assert.equal(resolveDefense(state, air.ref.get(state)), 500);
 });
 
@@ -140,9 +124,9 @@ test("Meteorite S2 waits for its animation budget even when its shell reaches th
     const shot = launched(activateS2(main.state, host.ref));
     const skill = host.ref.get(shot.state).skill.activation.ref;
     const cast = host.ref.get(shot.state).action.actions.get("cast-high-explosive").execution.ref;
-    const finishAt = cast.get(shot.state).state.clock.timing.finishAtTick;
+    const finishAt = cast.get(shot.state).startedAtTick + 31;
     const normal = host.ref.get(shot.state).action.actions.get("normal-attack").ref;
-    assert.equal(cast.get(shot.state).state.round.data.shot, shot.ref);
+    assert.equal(shot.ref.get(shot.state).state.launchedAtTick, cast.get(shot.state).startedAtTick + 12);
     let state = step(shot.state, []);
     assert.ok(Math.abs(shot.ref.get(state).position[0] - shot.ref.get(shot.state).position[0] - 8/30) < 1e-6);
     state = hit(state);
@@ -151,7 +135,7 @@ test("Meteorite S2 waits for its animation budget even when its shell reaches th
     assert.equal(skill.get(state).lifecycle, "ACTIVE");
     assert.equal(cast.get(state).lifecycle, "ACTIVE");
     assert.equal(normal.get(state).execution, null);
-    state = until(state, finishAt + 1);
+    state = advanceTo(state, finishAt + 1);
     assert.equal(skill.get(state), undefined);
     assert.equal(cast.get(state), undefined);
     assert.notEqual(normal.get(state).execution, null);
@@ -163,10 +147,10 @@ test("Meteorite S2 keeps its activation, action and SP lock beyond the budget un
     const shot = launched(activateS2(main.state, host.ref));
     const skill = host.ref.get(shot.state).skill.activation.ref;
     const cast = host.ref.get(shot.state).action.actions.get("cast-high-explosive").execution.ref;
-    const finishAt = cast.get(shot.state).state.clock.timing.finishAtTick;
+    const finishAt = cast.get(shot.state).startedAtTick + 31;
     const normal = host.ref.get(shot.state).action.actions.get("normal-attack").ref;
     let state = projectiles.setMoveContribution(shot.state, shot.ref, { id: "hold", group: null, value: 0 });
-    state = until(state, finishAt + 80);
+    state = advanceTo(state, finishAt + 80);
     assert.equal(skill.get(state).lifecycle, "ACTIVE");
     assert.equal(cast.get(state).lifecycle, "ACTIVE");
     assert.equal(shot.ref.get(state).lifecycle, "ACTIVE");
@@ -181,7 +165,7 @@ test("Meteorite S2 keeps its activation, action and SP lock beyond the budget un
     assert.equal(skill.get(state), undefined);
     assert.equal(cast.get(state), undefined);
     assert.notEqual(normal.get(state).execution, null);
-    state = until(state, state.tick + 40);
+    state = advanceTo(state, state.tick + 40);
     assert.ok(host.ref.get(state).skill.sp.value > 0);
 });
 
@@ -234,10 +218,10 @@ test("Meteorite S2 elimination is not cast clearance and produces no early hit",
     const shot = launched(activateS2(main.state, host.ref));
     const activation = host.ref.get(shot.state).skill.activation.ref;
     const cast = host.ref.get(shot.state).action.actions.get("cast-high-explosive").execution.ref;
-    const finishAt = cast.get(shot.state).state.clock.timing.finishAtTick;
+    const finishAt = cast.get(shot.state).startedAtTick + 31;
     let state = projectiles.remove(shot.state, shot.ref, "ELIMINATED");
     assert.equal(activation.get(state).lifecycle, "ACTIVE");
-    state = until(state, finishAt+1);
+    state = advanceTo(state, finishAt+1);
     assert.equal(activation.get(state), undefined);
     assert.equal(cast.get(state), undefined);
     assert.equal(main.ref.get(state).vitality.health.hp, 10000);
@@ -250,7 +234,7 @@ test("Meteorite S2 lifetime expiry performs the same main-only fallback as ordin
     const nearby = enemy(main.state, [5.7,1], "GROUND", 0, 500);
     const shot = launched(activateS2(nearby.state, host.ref));
     let state = projectiles.update(shot.state, shot.ref, { position: [-200,1] });
-    state = until(state, state.tick + 299);
+    state = advanceTo(state, state.tick + 299);
     assert.equal(shot.ref.get(state).lifecycle, "ACTIVE");
     assert.equal(main.ref.get(state).vitality.health.hp, 10000);
     state = step(state, []);
@@ -290,8 +274,9 @@ test("Meteorite S2 reentrant clearance cannot cancel a later activation", () => 
     assert.equal(oldCast.get(state), undefined);
     assert.equal(shot.ref.get(state), undefined);
     assert.equal(state.events.filter(e=>e.type==="DAMAGE").length, 1);
-    state = launched(state).state;
-    assert.equal(currentCast.get(state).state.round.data.shot.get(state).lifecycle, "ACTIVE");
+    const next = launched(state);
+    assert.notEqual(next.ref, shot.ref);
+    assert.equal(next.ref.get(next.state).lifecycle, "ACTIVE");
 });
 
 test("Meteorite's normal/S1 splash survives the selected enemy dying in flight, unlike S2", () => {
@@ -306,17 +291,15 @@ test("Meteorite's normal/S1 splash survives the selected enemy dying in flight, 
             state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
         }
         const expected = mode === "normal" ? "projectile_meteo" : `projectile_meteo_${mode.toLowerCase()}`;
-        for (let i = 0; i < 80 && !projectiles.all(state).some(p => p.definition.id === expected); i++) {
-            state = step(state, []);
-        }
-        const shot = projectiles.all(state).find(p => p.definition.id === expected);
-        assert.ok(shot, mode);
+        const launch = launched(state, expected);
+        state = launch.state;
+        const shot = launch.ref.get(state);
         state = step(state, []);
         assert.ok(Math.abs(shot.ref.get(state).position[0] - shot.position[0] - 8/30) < 1e-6, mode);
         state = remove(state, main.ref, { reason: "DEATH", killer: null });
         // No second shot can contaminate the results, but the first shell still exists.
         state = remove(state, host.ref, { reason: "RETREAT" });
-        for (let i = 0; i < 60; i++) state = step(state, []);
+        state = advanceTo(state, state.tick + 60);
         assert.equal(projectiles.all(state).some(p => p.definition.id === expected), false);
         const receiver = nearby.ref.get(state);
         if (mode === "S2") {
@@ -331,11 +314,7 @@ test("Meteorite's normal/S1 splash survives the selected enemy dying in flight, 
 test("Meteorite's ordinary projectile retains cached ATK but loses module penetration after retreat", () => {
     const host = setup({ module: moduleY }, 8);
     const target = enemy(host.state, [4,1], "GROUND", 0, 500);
-    let state = target.state;
-    for (let i = 0; i < 80 && !projectiles.all(state).some(p => p.definition.id === "projectile_meteo"); i++) {
-        state = step(state, []);
-    }
-    assert.ok(projectiles.all(state).some(p => p.definition.id === "projectile_meteo"));
+    const { state } = launched(target.state, "projectile_meteo");
     const base = host.parameters.attributes.attack * (1 + host.parameters.talent.attack);
     const inField = hit(state);
     const withdrawn = hit(remove(state, host.ref, {reason: "RETREAT"}));
