@@ -2,21 +2,17 @@
 
 ## 支持范围
 
-- `char_4041_chnut`：普通治疗、S1、S2、地面单位元素损伤回复天赋及 `uniequip_002_chnut` 模组。基础回复比例、天赋、充能及连续治疗倍率来自原表黑板。
+- `char_4041_chnut`：普通治疗、S1、S2、地面元素损伤回复天赋及 `uniequip_002_chnut` 模组。
+- 验收：[褐果测试](../../../../../test/content/operators/medic/wandering-medic/chestnut.test.js)、[行医共享联合选敌](../../../../../test/content/operators/medic/wandering-medic/wandering-medic.test.js)。
 
 ## 关键机制与依据
 
-- 行医的联合选敌由 `wandering-medic/targeting.ts` 提供；目标集合是合格的 HP 治疗或 EP 回复候选的并集，EP 分支也排除禁疗目标。满 HP 但缺 EP 仍可选中；缺 HP 而处于元素爆发恢复的目标仍可因 HP 需求入选。
-- S1 优先比较有效 EP 的绝对剩余量，再比较 HP 比例；褐果 `skchr_chnut_1/SkillTrigger` 的 `AdvancedSelector`（PathID `5150379605545327938`，`_postFilter=38`）与 [Case 33 §5.3](../../../../research/cases/33-targeting-and-targetable-pipeline.md#53-混合-hpep-治疗) 的筛选机制一致。
-- 普攻及 S2 采用反向主次：先比较 HP 比例，再比较有效 EP 的绝对剩余量。当前角色包 `char_4041_chnut.69bbc5.ab`（SHA-256 `b8f1c09b2dc61177105cbce4799852be85d2d20002d1d03f7a80e2821a60a8ac`）中 Default、S2、S2(Down) 的 Attack/Selector（PathID 分别为 `-7371106351485015963`、`5303364042085771365`、`-8509694472890406811`）均为 `_postFilter=37`。上述三个选择器及技能包 `[uc]skills.9ad938.ab`（SHA-256 `7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0`）的 S1 选择器均配置 `_sortByTauntAtLast=0`，不追加嘲讽权重；原生比较量化后的权重相同按 UID 升序（Case 33）。项目有效 EP 取各类型当前 EP 中最小者，爆发恢复时按 maxEP，非 Elemental 单位按无穷大；同值使用 Ref ID 升序。
-- S1 消耗一层充能后取消普攻，立即开始独立 Action，在释放点直接进行两项回复；Action 结束或被中断时联动结束／取消技能，其他充能保留。见 `s1.ts`。
-- S2 开始及结束切换模式，中断当前治疗并清空同一行动槽的冷却（[Case 07](../../../../research/cases/07-action-timing-and-animation.md)）。持续期改变攻击范围及攻速；只有同一次 Activation 中连续向同一目标发射，才增加后续弹道的 HP 与 EP 回复倍率。换目标或重新开启技能不延续上一次倍率。见 `s2.ts`。
-- S2 `[uc]skills.ab` CastSkill PathID `4697159838207391344` 的 `_rangeIdModeIndex=1`、附加 mode 2 将 `3-2` 绑定两种持续治疗模式；`chnut_s_2[switch_mode]` 结束恢复默认。普通治疗读取单位当前 Range，S2 显式切换范围。S1 CastSkill `-1422709672307057342` 无单位范围覆写，独立施法的选择规则保持原实现。
-- HP、EP 分别计算及提交，不以实际 HP 回复量为 EP 回复的输入。EP 使用攻击力 × 分支比例 × 本轮倍率，并由来源 Output Hook 对位于 LOWLAND 地块的目标及 S1 技能期间分别追加乘区。见分支 `wandering-medic/healing.ts`、`chestnut/talent.ts`、`s1.ts` 与 [Case 29 §4](../../../../research/cases/29-hp-and-ep-healing-settlement.md#4-普通医师与行医的真实配置)。
-- 上轮读取普通治疗、S1 与 S2 的 Heal 系列组件均配置 `_applyEPHeal=true`，沿用同一案例记载的内置 HP 后追加 EP 分支。
+- 行医共享选敌是合格 HP 治疗或 EP 回复候选的并集，EP 也排除禁疗者；满 HP 缺 EP 可选中，缺 HP 但处于元素爆发恢复仍可因 HP 入选。普通与 S2 先比较 HP 比例、再比较有效 EP 绝对剩余量，S1 主次相反；同值不追加嘲讽，按 UID（项目 Ref ID）升序。项目有效 EP 为各类型当前 EP 中最小者，爆发恢复按 maxEP，非 Elemental 单位按无穷大。依据 [Case 33 §5.3](../../../../research/cases/33-targeting-and-targetable-pipeline.md#53-混合-hpep-治疗)与[选择器定位](../../../../research/evidence/operator-memo-bindings-20261208/chestnut.md)。
+- **S1·独立回复**：消耗一层充能，取消普通治疗并立即开始独立 Action，优先有效 EP、释放时直接分别回复 HP/EP；S1 为 EP 额外提供乘区。项目中缴械仅限制普通行动，不妨碍该独立技能；Action 结束或中断联动结束/取消本次 Activation，不消耗其他充能。S1 无单位范围覆写。依据 `skchr_chnut_1/SkillTrigger`（`_postFilter=38`）及 [Case 29 §4](../../../../research/cases/29-hp-and-ep-healing-settlement.md#4-普通医师与行医的真实配置)。
+- **S2·连续治疗**：技能起止取消现有治疗、清空同一行动槽冷却，并显式切换 Range 和攻速；只有同一 Activation 中连续向同一目标发射才提升后续弹道的两种回复倍率，换目标或重开不延续；范围 `3-2`，见[模式定位](../../../../research/evidence/operator-memo-bindings-20261208/chestnut.md)与 `s2.ts`。
+- **天赋·地面 EP 回复**：HP、EP 独立计算及提交，EP 用 ATK × 分支比例 × 本轮倍率，经来源 Output Hook 给 LOWLAND 地块目标追加乘区，不改变 HP 回复。依据原表天赋及 [Case 29 §4](../../../../research/cases/29-hp-and-ep-healing-settlement.md#4-普通医师与行医的真实配置)；普通、S1、S2 的 Heal 组件均配置 `_applyEPHeal=true`。
 
 ## 取舍与未核实项
 
-- S2 的连续治疗附件未保留直接配置证据；发射时采样连续倍率仍为实现选择。
-- 两次结算独立；治疗弹道来源失效时回退到缓存攻击力，来源 EP Output Hook 随来源消失。
-- [褐果测试](../../../../../test/content/operators/medic/wandering-medic/chestnut.test.js) 覆盖不同 maxEP 的绝对量排序、满血回复 EP、S1 充能及受控取消、S2 缩小范围和同目标连续倍率。
+- S2 连续治疗附件未保留直接配置证据；倍率在发射时采样仍是实现选择。治疗弹道来源失效退回缓存 ATK，来源 EP Output Hook 随来源消失。
+- 现行 S2 开启时强制 Facing 回到水平部署方向；空间范围使用 Occupancy 方向，尚无原生依据或独立战术意义，保留待核而不新增行为验收。
