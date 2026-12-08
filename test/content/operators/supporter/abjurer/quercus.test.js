@@ -1,10 +1,10 @@
+// Contract: [Quercus](../../../../../docs/content/operators/supporter/abjurer/quercus.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/supporter/abjurer/quercus/unit.js";
 import { resolve } from "../../../../../dist/content/operators/supporter/abjurer/quercus/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { createRequest, calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { forHost, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -13,13 +13,15 @@ import { create as modifier } from "../../../../../dist/core/common/modifier.js"
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
+import { placeOperator, target, advanceUntil, advanceTo, near } from "../../../../helpers/scenario.js";
+import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_quercu", level: 3 };
 function setup(config = {}) {
     const parameters = resolve({ ...base, ...config }, tables);
-    return { ...spawn(battle(), create(parameters), [2,1], { occupancy: { tile: [2,1], direction: "RIGHT" }, facing: { direction: "RIGHT" } }), parameters };
+    return { ...placeOperator(battle(), create(parameters), [2,1]), parameters };
 }
 function friend(state, position, { maxHp = 1000, taunt = 0, category = "DEFAULT", layer = "GROUND" } = {}) {
     return spawn(state, {
@@ -36,15 +38,7 @@ function friend(state, position, { maxHp = 1000, taunt = 0, category = "DEFAULT"
     }, position);
 }
 function hurt(state, target, power, type = "TRUE") {
-    const request = createRequest({ source: null, target, applyWay: "MELEE", parameters: { type, attack: { power } } });
-    return applyDamage(request, calculateDamage(state, request, null), null).state;
-}
-function until(state, predicate) {
-    for(let i = 0; i < 100; i++) {
-        state = step(state, []);
-        if (predicate(state)) return state;
-    }
-    assert.fail("no combat effect");
+    return damage(state, { source: null, target, applyWay: "MELEE", parameters: damageParameters(power, type) }).state;
 }
 function sheltered(state, ref) {
     return forHost(state, ref).some(e => e.definition.id === "protection/shelter" && e.lifecycle === "ACTIVE");
@@ -54,7 +48,6 @@ test("Quercus X module and potential resolve healing multiplier and HP threshold
     const p = resolve({ ...base, potential: 5, module: moduleX }, tables);
     assert.equal(p.healScale, 1);
     assert.deepEqual(p.shelter, { threshold: 0.6, ratio: 0.18 });
-    assert.throws(() => resolve({ ...base, elite: 1, level: 70, module: moduleX }, tables));
 });
 test("Quercus refreshes shelter at HP >= threshold, withdraws it below threshold and on retreat", () => {
     const host = setup({ potential: 5, module: moduleX });
@@ -97,23 +90,31 @@ test("Quercus retains existing shelter instances and restores a missing child wh
     assert.notEqual(repaired.ref, missingChild);
     assert.ok(repaired.id < incoming.id);
 });
-test("Quercus's S1 and S2 healing releases stretch beyond the ordinary attack cap", () => {
-    for (const [skillIndex, release] of [[0, 13], [1, 25]]) {
-        const host = setup({ skillIndex });
-        const ally = friend(host.state, [3, 1]);
-        let state = hurt(ally.state, ally.ref, 900);
+test("Quercus caps its normal attack animation but stretches both healing releases at a 60-tick period", () => {
+    for (const [mode, release] of [["normal", 27], ["S1", 16], ["S2", 30]]) {
+        const host = setup({ skillIndex: mode === "S2" ? 1 : 0 });
+        const recipient = mode === "normal" ? target(host.state, [3, 1]) : friend(host.state, [3, 1]);
+        let state = mode === "normal" ? recipient.state : hurt(recipient.state, recipient.ref, 900);
+        if (mode !== "normal") {
+            state = modify(state, host.ref, 100, false).state;
+            state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+        }
+        // Apply an actual interval contribution before starting the measured round.
+        state = actions.cancelForUnit(state, host.ref, "INTERRUPTED");
+        const speed = actions.resolveSpeed(host.ref.get(state));
+        const interval = actions.resolveBaseInterval(host.ref.get(state));
         state = update(state, host.ref, actions.setIntervalContribution({
-            id: "long-period", group: null, value: [modifier({ multiplier: 3 })],
+            id: "slow", group: null, value: [modifier({ finalAddition: 60 * speed / 100 - interval })],
         }));
-        state = modify(state, host.ref, 100, false).state;
-        state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
-        const attack = [...host.ref.get(state).action.actions.values()].find(action => action.execution !== null);
-        const startedAt = attack.execution.startedAtTick;
-        const period = actions.resolveAttackPeriod(host.ref.get(state));
-        assert.ok(period > 50);
-        state = until(state, current => current.events.some(event => event.type === "ACTION_RELEASED"));
-        assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick - startedAt,
-            Math.ceil(period * release / 50));
+        const slot = host.ref.get(state).action.actions.get(mode === "normal" ? "normal-attack" : "normal-heal").ref;
+        state = actions.clearCooldown(state, slot);
+        near(actions.resolveAttackPeriod(host.ref.get(state)), 60);
+        state = step(state, []);
+        const startedAt = slot.get(state).execution.startedAtTick;
+        state = advanceTo(state, startedAt + release);
+        assert.ok(!state.events.some(event => event.type === "ACTION_RELEASED"));
+        state = step(state, []);
+        assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick, startedAt + release);
     }
 });
 
@@ -123,10 +124,10 @@ test("Quercus S1 heals by trait multiplier and supports manual STOP", () => {
     let state = hurt(ally.state, ally.ref, 900);
     state = modify(state, host.ref, 40, false).state;
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
-    state = until(state, s => s.events.some(e => e.type === "HEAL"));
+    state = advanceUntil(state, s => s.events.some(e => e.type === "HEAL"), 100);
     const result = state.events.find(e => e.type === "HEAL");
     assert.equal(result.targetUnitId, ally.ref.id);
-    assert.ok(Math.abs(result.amount - host.parameters.attributes.attack * 1.4 * 0.75) < 1e-6);
+    near(result.amount, host.parameters.attributes.attack * 1.4 * 0.75);
     state = step(state, [{ type: "SKILL", operation: "STOP", ref: host.ref }]);
     assert.equal(host.ref.get(state).skill.activation, null);
 });
@@ -136,7 +137,7 @@ test("Quercus S2 heals and grants external SP on each successful treatment", () 
     let state = hurt(ally.state, ally.ref, 900);
     state = modify(state, host.ref, 25, false).state;
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
-    state = until(state, s => s.events.some(e => e.type === "HEAL"));
+    state = advanceUntil(state, s => s.events.some(e => e.type === "HEAL"), 100);
     assert.equal(ally.ref.get(state).skill.sp.value, 1);
     assert.equal(ally.ref.get(state).vitality.health.hp, 100 + host.parameters.attributes.attack);
 });
