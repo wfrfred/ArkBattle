@@ -138,6 +138,9 @@ import * as czernyUnit from "../../../dist/content/operators/defender/arts-prote
 import * as highmore from "../../../dist/content/operators/guard/reaper/highmore/parameters.js";
 import * as highmoreUnit from "../../../dist/content/operators/guard/reaper/highmore/unit.js";
 
+import * as ukusik from "../../../dist/content/operators/medic/chain-medic/ukusik/parameters.js";
+import * as ukusikUnit from "../../../dist/content/operators/medic/chain-medic/ukusik/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -200,6 +203,7 @@ const fiveStarRoster = [
     entry(pramanix, pramanixUnit, 1, ["uniequip_002_slbell"]),
     entry(czerny, czernyUnit, 0, ["uniequip_002_pianst"]),
     entry(highmore, highmoreUnit, 0, ["uniequip_002_highmo"]),
+    entry(ukusik, ukusikUnit, 1, ["uniequip_002_turdus"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
