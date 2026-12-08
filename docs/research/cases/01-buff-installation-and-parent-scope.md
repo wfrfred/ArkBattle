@@ -471,3 +471,11 @@ TokenCard.SpawnInternal 将自身 Card 交给 BattleController.CreateToken；后
 造型仪的实际 AuraAbility 将成功接触与受方 Buff 安装结果分开登记。退出接触或卸载清理相应实例；被拒装或提前结束的子 Buff 不使已成立接触失效。仅初次未通过目标资格的进入会重试。来源消失时其空间碰撞器停用，普通光环失去接触，重新出现可重新建立接触；未验证精确碰撞回调帧序。完整 Ability 卸载还可能触发造型仪撤退，不与暂时空间缺席等同。
 
 项目的接触状态应记录成立的作用关系，而不由接收实例是否仍存在反向决定。单一作用关系内的消耗库存、受方效果与空间存在性分别处理。
+
+### 11.1 普通接触与入场资格（2026-12-08 补核）
+
+[五类普通光环的实际配置与原生分支](../evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)（泥岩 S3、伏击客 X、夏栎、哈洛德、瑰盐 T1/S2）均使用普通 AuraAbility，而非 AuraAbilityRealCheck。普通 handler 只周期重试未通过入场资格的碰撞目标；RealCheck 是另一个 handler，会重验已成立的作用关系。普通成功接触不是持续满足选择器资格的同义词，受方独立 Buff 结束也不触发重新施加。
+
+原生进入/退出碰撞入口检查按来源阵营配置生成的碰撞层掩码、同一 mapLayer；空地 motion 属于之后的资格验证，不等同于上述层。普通 validator 检查相应 motion、category、TargetFree/AllyTargetFree 等，但没有 TargetSelector 单独的迷彩检查。夏栎 HP 阈值由受方模板管理而非入场 validator。配置中的离场／卸载移除规则和受方 Buff 覆盖组仍然分别处理。
+
+项目在当前二维模型中以空间存在、侧别和区域表达候选接触，以 motion、category、普通禁选、内容职业等表达入场条件；不因成功接触中的资格变化反向撤销关系。按项目 Tick 采样重试，不精确复制原生 handler 的 10 Tick ticker。原生 side／mapLayer 变化涉及物理层、当前层过滤及可能的碰撞器重启；本次未复测动态层变化的真实回调，项目近似不宣称与其精确等同。

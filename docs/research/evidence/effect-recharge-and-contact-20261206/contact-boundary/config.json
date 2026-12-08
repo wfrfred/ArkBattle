@@ -1,0 +1,606 @@
+{
+  "collectedOn": "2026-12-08",
+  "provenance": {
+    "scope": "Selected serialized fields; not runtime XLua or callback replay.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      }
+    },
+    "prefabs": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_492_quercu.4f0fc9.ab",
+        "bytes": 23811,
+        "sha256": "9009ede5bd04e6c39c5ff8ad124c68d4f187ad5723d45d8c183443c1cf830e6c"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4114_harold.3a02b1.ab",
+        "bytes": 24122,
+        "sha256": "962772b6a2e23df6c064ac405838de73fbf3cfdbbd0dc6c578cce73532256bb2"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4163_rosesa.a1d296.ab",
+        "bytes": 24178,
+        "sha256": "034a3ddcde7bf76b09aa457398fbce073ddf9b24dc71e04ac7c62426d650b6b7"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "bytes": 756668,
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+      }
+    ],
+    "scriptBundle": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+      "bytes": 487229,
+      "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6"
+    },
+    "decoder": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/special-redeploy-failure-20261122/extract_prefab.py",
+      "bytes": 9459,
+      "sha256": "d0e8bfe1021e1bc846545f6871dc83f47d694859c8dda36081d9590ac01a14ff"
+    },
+    "tool": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/effect-recharge-and-contact-20261206/contact-boundary/extract.py",
+      "bytes": 4350,
+      "sha256": "063505ebc7177cb1e1ec7a5ad1cda77e21483f7021ebb8d1fc1049749e75574b"
+    }
+  },
+  "result": [
+    {
+      "bundle": "charpack/char_492_quercu.4f0fc9.ab",
+      "serializedFile": "CAB-ed9acfa76e7babb54a563342f06301e4",
+      "auraPathId": "-9041218161622603165",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "quercu_t",
+          "templateKey": "damage_resistance_GE[aura]",
+          "disableOverride": false,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": 0.10000000149011612,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "-5342006929478735261",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 1,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 0,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "charpack/char_492_quercu.4f0fc9.ab",
+      "serializedFile": "CAB-ed9acfa76e7babb54a563342f06301e4",
+      "auraPathId": "5336823441623919203",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "quercu_t",
+          "templateKey": "damage_resistance_GE[aura]",
+          "disableOverride": false,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": 0.10000000149011612,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "-8569530038152222109",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 1,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 0,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "charpack/char_492_quercu.4f0fc9.ab",
+      "serializedFile": "CAB-ed9acfa76e7babb54a563342f06301e4",
+      "auraPathId": "6925130462380730979",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "quercus_t",
+          "templateKey": "damage_resistance_GE[aura]",
+          "disableOverride": false,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": 0.10000000149011612,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "-6098395983895090589",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 1,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 0,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "charpack/char_4114_harold.3a02b1.ab",
+      "serializedFile": "CAB-2a1a675c4c1eb6ddcf547f8b21b4b0cb",
+      "auraPathId": "-2736041084818351890",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "harold_t_1",
+          "templateKey": "harold_t_1",
+          "disableOverride": false,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "-594515245752182546",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 1,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 0,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "charpack/char_4163_rosesa.a1d296.ab",
+      "serializedFile": "CAB-a536d1f04083df2d24ab920ea8dd2016",
+      "auraPathId": "3942711374297053818",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "rosesa_s_2[ally]",
+          "templateKey": "rosesa_s_2[ally]",
+          "disableOverride": true,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "1024564192777419386",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 1,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 639,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "charpack/char_4163_rosesa.a1d296.ab",
+      "serializedFile": "CAB-a536d1f04083df2d24ab920ea8dd2016",
+      "auraPathId": "5055836479690324602",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "rosesa_t_1",
+          "templateKey": "heal_scale",
+          "disableOverride": true,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "6213959663654484602",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 1,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 639,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "auraPathId": "-5653823425127780868",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "mudrok_s_3[slow]",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": true,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "-430259048260768260",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 2,
+        "targetMotion": 3,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 0,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "auraPathId": "6379002364362395928",
+      "auraScript": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "auraFields": {
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": true,
+        "_removeBuffWhenAbilityDetached": true,
+        "_onlyAddBuffOnceForEachTarget": false,
+        "_ignoreOwnerFakeDeath": false
+      },
+      "buffs": [
+        {
+          "buffKey": "ethan_e_trait[slowdown]",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": false,
+          "priority": -1,
+          "lifeTimeType": true,
+          "lifeTime": 0.0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "isSilenceable": false
+        }
+      ],
+      "validatorPathId": "8140381528901456152",
+      "validatorScript": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "targetOptions": {
+        "targetSide": 2,
+        "targetMotion": 1,
+        "targetCategory": 1,
+        "enableAdvancedOptions": true,
+        "ignoreTargetFree": false,
+        "ignoreAllyTargetFree": false,
+        "ignoreHealFree": false,
+        "ignoreMotionMode": false,
+        "ignoreTargetSide": false,
+        "excludeSomeAbnormalFlags": false,
+        "containSomeAbnormalFlags": false,
+        "excludeAbnormalFlag": 0,
+        "containAbnormalFlag": 0,
+        "excludedBuffKeys": {
+          "Array": []
+        },
+        "purposeMask": 0,
+        "professionMask": 0,
+        "checkUnitType": false,
+        "unitTypeMask": 0,
+        "onlyIgnoreSomeOfTargetFreeCase": false,
+        "abnormalFlag": 0,
+        "abnormalCombo": 0
+      }
+    }
+  ]
+}

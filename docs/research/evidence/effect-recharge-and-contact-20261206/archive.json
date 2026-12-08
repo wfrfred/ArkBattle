@@ -2,10 +2,11 @@
   "provenance": {
     "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
     "collectedOn": [
-      "2026-12-06"
+      "2026-12-06",
+      "2026-12-08"
     ],
     "collectionDateSource": "record fields",
-    "organizedOn": "2026-12-06",
+    "organizedOn": "2026-12-08",
     "client": {
       "dll": {
         "kind": "dll",
@@ -17,6 +18,7 @@
           "buff/enabled-paths.json#/provenance/client/dll",
           "buff/fields.json#/provenance/client/dll",
           "buff/reenable-branch.json#/provenance/client/dll",
+          "contact-boundary/config.json#/provenance/client/dll",
           "mudrock/interval-literals.json#/provenance/dll",
           "mudrock/native-compact.json#/provenance/client/dll",
           "roberta/native.json#/provenance/client/dll"
@@ -33,6 +35,7 @@
           "buff/enabled-paths.json#/provenance/client/metadata",
           "buff/fields.json#/provenance/client/metadata",
           "buff/reenable-branch.json#/provenance/client/metadata",
+          "contact-boundary/config.json#/provenance/client/metadata",
           "mudrock/interval-literals.json#/provenance/metadata",
           "mudrock/native-compact.json#/provenance/client/metadata",
           "roberta/native.json#/provenance/client/metadata"
@@ -45,6 +48,7 @@
       "buff/enabled-paths.json",
       "buff/fields.json",
       "buff/reenable-branch.json",
+      "contact-boundary/config.json",
       "mudrock/configuration-compact.json",
       "mudrock/interval-literals.json",
       "mudrock/native-compact.json",
@@ -86,6 +90,18 @@
         "kind": "record",
         "bytes": 27510,
         "sha256": "a9dbd56dcdf8b92bd84b954a1667636cd1f860e4dffeb364fb8a4c37e1a5d043"
+      },
+      {
+        "path": "contact-boundary/config.json",
+        "kind": "record",
+        "bytes": 20381,
+        "sha256": "ed628f43abba150f455d470f6382385eff5b1a27fa28a04f9d1aaa91eaab2eea"
+      },
+      {
+        "path": "contact-boundary/extract.py",
+        "kind": "historical-script",
+        "bytes": 4350,
+        "sha256": "063505ebc7177cb1e1ec7a5ad1cda77e21483f7021ebb8d1fc1049749e75574b"
       },
       {
         "path": "mudrock/configuration-compact.json",
@@ -512,6 +528,67 @@
       "bundles": [
         {
           "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "contact-boundary/config.json#/provenance/scriptBundle",
+            "roberta/config.json#/provenance/scriptBundle"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_492_quercu.4f0fc9.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_492_quercu.4f0fc9.ab",
+          "sha256": "9009ede5bd04e6c39c5ff8ad124c68d4f187ad5723d45d8c183443c1cf830e6c",
+          "records": [
+            "contact-boundary/config.json#/provenance/prefabs/0"
+          ],
+          "bytes": 23811
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4114_harold.3a02b1.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4114_harold.3a02b1.ab",
+          "sha256": "962772b6a2e23df6c064ac405838de73fbf3cfdbbd0dc6c578cce73532256bb2",
+          "records": [
+            "contact-boundary/config.json#/provenance/prefabs/1"
+          ],
+          "bytes": 24122
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4163_rosesa.a1d296.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4163_rosesa.a1d296.ab",
+          "sha256": "034a3ddcde7bf76b09aa457398fbce073ddf9b24dc71e04ac7c62426d650b6b7",
+          "records": [
+            "contact-boundary/config.json#/provenance/prefabs/2"
+          ],
+          "bytes": 24178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "contact-boundary/config.json#/provenance/prefabs/3"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+          "records": [
+            "contact-boundary/config.json#/provenance/prefabs/4"
+          ],
+          "bytes": 756668
+        },
+        {
+          "kind": "bundle",
           "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_311_mudrok.19df37.ab",
           "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_311_mudrok.19df37.ab",
           "sha256": "ce39d2d697ea1d335be3a57c08e793cb2c43f00bbc596e238f7f43abfd68cb38",
@@ -551,16 +628,6 @@
             "roberta/config.json#/provenance/prefab"
           ],
           "bytes": 5092044
-        },
-        {
-          "kind": "bundle",
-          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
-          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
-          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
-          "records": [
-            "roberta/config.json#/provenance/scriptBundle"
-          ],
-          "bytes": 487229
         }
       ]
     },
