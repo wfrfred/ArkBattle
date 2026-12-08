@@ -49,11 +49,11 @@ function combat(
 
 export function create(parameters: Parameters) {
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters),
         ...combat(parameters),
     } satisfies Chestnut["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

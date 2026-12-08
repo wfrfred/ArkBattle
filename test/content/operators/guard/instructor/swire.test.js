@@ -6,14 +6,21 @@ import { tables } from "../../../../helpers/tables.js";
 import { advanceTo, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { resolve } from "../../../../../dist/content/operators/guard/instructor/swire/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/instructor/swire/unit.js";
-import { deploymentTypeTag } from "../../../../../dist/content/operators/common/deployment-type.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
 
 const configuration = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 function ally(state, position, placement) {
-    return target(state, position, { side: { value: "ALLY" }, tags: { groups: [], filters: [deploymentTypeTag(placement)] } });
+    return target(state, position, {
+        side: { value: "ALLY" },
+        occupancy: { slot: "OCCUPANT" },
+        deployable: {
+            placement,
+            retreatRestrictions: [{ id: "preplaced", group: null, value: { allows: () => false } }],
+            refund: null,
+        },
+    }, { occupancy: { tile: position, direction: null } });
 }
 const attack = (state, host) => resolveAttack(state, host.get(state));
 const relocate = (state, ref, position) => update(update(state, ref, disappear()), ref, appear(position));

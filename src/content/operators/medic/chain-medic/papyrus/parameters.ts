@@ -37,12 +37,8 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, trait, talents, skill, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_papyrs"],
-    );
+    const { attributes, groupTags, position, range, trait, talents, skill, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_papyrs"]);
     const talent = talents.find((candidate) => candidate.key === "1");
     const root =
         module === null
@@ -69,6 +65,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         chain,
         talent: {

@@ -1,0 +1,947 @@
+{
+  "checkedOn": "2026-12-09",
+  "tableCommit": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "prefabs": [
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "-8440696423114799842",
+      "hierarchy": [
+        "char_308_swire",
+        "Modes",
+        "Default",
+        "Talent",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 1846211657456155157
+      },
+      "value": {
+        "_targetOptions": {
+          "targetSide": 1,
+          "targetMotion": 3,
+          "targetCategory": 1,
+          "enableAdvancedOptions": 1,
+          "ignoreTargetFree": 1,
+          "ignoreAllyTargetFree": 0,
+          "ignoreHealFree": 1,
+          "ignoreMotionMode": 0,
+          "ignoreTargetSide": 0,
+          "excludeSomeAbnormalFlags": 0,
+          "containSomeAbnormalFlags": 0,
+          "excludeAbnormalFlag": 0,
+          "containAbnormalFlag": 0,
+          "excludedBuffKeys": {
+            "Array": []
+          },
+          "purposeMask": 0,
+          "professionMask": 0,
+          "checkUnitType": 0,
+          "unitTypeMask": 0,
+          "onlyIgnoreSomeOfTargetFreeCase": 0,
+          "abnormalFlag": 0,
+          "abnormalCombo": 0
+        },
+        "_buildableType": 1,
+        "_checkDeployPosition": 0,
+        "_deployPositionFromData": 3,
+        "_rarityMask": 63,
+        "_checkSkillAffecting": 0,
+        "_skillAffecting": 0,
+        "_checkHasSkill": 0,
+        "_hasSkill": 0,
+        "_checkSkillType": 0,
+        "_skillType": 0,
+        "_excludeSkillType": 1,
+        "_checkBlock": 0
+      },
+      "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "-5331803259003665122",
+      "hierarchy": [
+        "char_308_swire",
+        "Modes",
+        "S1",
+        "Talent",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 1846211657456155157
+      },
+      "value": {
+        "_targetOptions": {
+          "targetSide": 1,
+          "targetMotion": 3,
+          "targetCategory": 1,
+          "enableAdvancedOptions": 1,
+          "ignoreTargetFree": 1,
+          "ignoreAllyTargetFree": 0,
+          "ignoreHealFree": 1,
+          "ignoreMotionMode": 0,
+          "ignoreTargetSide": 0,
+          "excludeSomeAbnormalFlags": 0,
+          "containSomeAbnormalFlags": 0,
+          "excludeAbnormalFlag": 0,
+          "containAbnormalFlag": 0,
+          "excludedBuffKeys": {
+            "Array": []
+          },
+          "purposeMask": 0,
+          "professionMask": 0,
+          "checkUnitType": 0,
+          "unitTypeMask": 0,
+          "onlyIgnoreSomeOfTargetFreeCase": 0,
+          "abnormalFlag": 0,
+          "abnormalCombo": 0
+        },
+        "_buildableType": 1,
+        "_checkDeployPosition": 0,
+        "_deployPositionFromData": 3,
+        "_rarityMask": 63,
+        "_checkSkillAffecting": 0,
+        "_skillAffecting": 0,
+        "_checkHasSkill": 0,
+        "_hasSkill": 0,
+        "_checkSkillType": 0,
+        "_skillType": 0,
+        "_excludeSkillType": 1,
+        "_checkBlock": 0
+      },
+      "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "358813027779347742",
+      "hierarchy": [
+        "char_308_swire",
+        "Modes",
+        "S2",
+        "Talent",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 1846211657456155157
+      },
+      "value": {
+        "_targetOptions": {
+          "targetSide": 1,
+          "targetMotion": 3,
+          "targetCategory": 1,
+          "enableAdvancedOptions": 1,
+          "ignoreTargetFree": 1,
+          "ignoreAllyTargetFree": 0,
+          "ignoreHealFree": 1,
+          "ignoreMotionMode": 0,
+          "ignoreTargetSide": 0,
+          "excludeSomeAbnormalFlags": 0,
+          "containSomeAbnormalFlags": 0,
+          "excludeAbnormalFlag": 0,
+          "containAbnormalFlag": 0,
+          "excludedBuffKeys": {
+            "Array": []
+          },
+          "purposeMask": 0,
+          "professionMask": 0,
+          "checkUnitType": 0,
+          "unitTypeMask": 0,
+          "onlyIgnoreSomeOfTargetFreeCase": 0,
+          "abnormalFlag": 0,
+          "abnormalCombo": 0
+        },
+        "_buildableType": 1,
+        "_checkDeployPosition": 0,
+        "_deployPositionFromData": 3,
+        "_rarityMask": 63,
+        "_checkSkillAffecting": 0,
+        "_skillAffecting": 0,
+        "_checkHasSkill": 0,
+        "_hasSkill": 0,
+        "_checkSkillType": 0,
+        "_skillType": 0,
+        "_excludeSkillType": 1,
+        "_checkBlock": 0
+      },
+      "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4179_monstr.f28a0b.ab",
+      "file": "CAB-5a2366cc21233d2a7e158e492b9c32c5",
+      "pathId": "267648895035992040",
+      "hierarchy": [
+        "char_4179_monstr",
+        "Modes",
+        "S3_Reborn",
+        "Body",
+        "Talents",
+        "-1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "monstr[free_jump]",
+              "templateKey": "empty"
+            },
+            {
+              "buffKey": "monstr_s_3[bleeding]",
+              "templateKey": "monstr_s_3[bleeding]"
+            },
+            {
+              "buffKey": "monstr_s_3[reborned_passive]",
+              "templateKey": "monstr_s_3[reborned_passive]"
+            },
+            {
+              "buffKey": "monstr_s_3[sync_hp]",
+              "templateKey": "monstr_s_3[sync_hp]"
+            }
+          ]
+        }
+      },
+      "sha256": "c1ae6f1bad7fe9b577688ce1688bdc2314197ef5d5eaf3be20d88aca6113f386"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4123_ela.3d8a7e.ab",
+      "file": "CAB-46804b2c1597980f0a65171a063f8820",
+      "pathId": "-5624256884893682906",
+      "hierarchy": [
+        "char_4123_ela",
+        "Others",
+        "Direction",
+        "Talents",
+        "-1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -6008795561950521668
+      },
+      "value": {
+        "_overwriteTalentKey": "",
+        "_overwriteParentRangeId": 0,
+        "_checkValidBySkillIndex": {
+          "Array": []
+        },
+        "_options": {
+          "selector": {
+            "categoryMask": 0,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 1,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          },
+          "minCntToTrig": 0
+        },
+        "_dontOccupyDeployCnt": 0,
+        "_additionBuildableType": 0,
+        "_additionMask": 0,
+        "_ignoreBuildableTypeTileTypes": 0
+      },
+      "sha256": "140e4ea5ca9027fc24eb2d16b718c190b2bb70fd461813f2d1553352cb4ca01c"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+      "pathId": "-3662433209054992842",
+      "hierarchy": [
+        "trap_079_allydonq"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "value": {
+        "_buildCondition": {
+          "buildableType": 1,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 1,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "null",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        }
+      },
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+      "file": "CAB-425a845ff37dbe17e203e6b341c4f664",
+      "pathId": "-6692598461155940031",
+      "hierarchy": [
+        "trap_1106_achplat"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 7298368132990067154
+      },
+      "value": {
+        "_buildCondition": {
+          "buildableType": 1,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 1,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "[]",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 1,
+            "_verifySourceProfessions": 639,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 1000,
+            "_changeTargetGraphicColor": 1,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        },
+        "_sideType": 1,
+        "_category": 2,
+        "_withdrawable": 0,
+        "_ignoreParentWithdrawable": 1
+      },
+      "sha256": "90acdb02494a049aa8793b0781bd68421863773adbcc6f697b260a84e589b8d5"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+      "file": "CAB-425a845ff37dbe17e203e6b341c4f664",
+      "pathId": "4786829004467863995",
+      "hierarchy": [
+        "trap_1105_accrate"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 8709571290368341138
+      },
+      "value": {
+        "_buildCondition": {
+          "buildableType": 1,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 0,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "null",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        },
+        "_sideType": 1,
+        "_category": 4,
+        "_withdrawable": 1,
+        "_ignoreParentWithdrawable": 0
+      },
+      "sha256": "90acdb02494a049aa8793b0781bd68421863773adbcc6f697b260a84e589b8d5"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+      "pathId": "-1412019776481939327",
+      "hierarchy": [
+        "token_10002_kalts_mon3tr"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -795855429403065218
+      },
+      "value": {
+        "_buildCondition": {
+          "buildableType": 1,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 1,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "null",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        },
+        "_sideType": 1,
+        "_category": 1
+      },
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+      "pathId": "6760998331680630361",
+      "hierarchy": [
+        "trap_042_tidectrl"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 7298368132990067154
+      },
+      "value": {
+        "_buildCondition": {
+          "buildableType": 3,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 1,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "null",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        },
+        "_sideType": 1,
+        "_category": 2,
+        "_withdrawable": 0,
+        "_ignoreParentWithdrawable": 0
+      },
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+      "pathId": "6911101938113336802",
+      "hierarchy": [
+        "token_10014_bstalk_crab"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -7382772432706544639
+      },
+      "value": {
+        "_buildCondition": {
+          "buildableType": 1,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 0,
+          "limitByHostAttackRange": 1,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "null",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        },
+        "_sideType": 1,
+        "_category": 2,
+        "_withdrawable": 1,
+        "_ignoreParentWithdrawable": 0
+      },
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-6862924368663588313",
+      "hierarchy": [
+        "swire_equip_1_2_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 6209447281884870969
+      },
+      "value": {
+        "_distanceType": 2,
+        "_minManhattan": -1,
+        "_maxManhattan": -1,
+        "_minSquareDistance": -1,
+        "_maxSquareDistance": -1,
+        "_rangeId": "x-4",
+        "_checkType": 0,
+        "_needProfessionMask": 0,
+        "_professionMask": 0,
+        "_needBuildableType": 1,
+        "_buildableType": 1,
+        "_forceCheckSide": 1,
+        "_checkSide": 1,
+        "_reverseToggle": 0,
+        "_tags": {
+          "Array": []
+        }
+      }
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "891128842375855376",
+      "hierarchy": [
+        "swire_equip_1_3_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 6209447281884870969
+      },
+      "value": {
+        "_distanceType": 2,
+        "_minManhattan": -1,
+        "_maxManhattan": -1,
+        "_minSquareDistance": -1,
+        "_maxSquareDistance": -1,
+        "_rangeId": "x-4",
+        "_checkType": 0,
+        "_needProfessionMask": 0,
+        "_professionMask": 0,
+        "_needBuildableType": 1,
+        "_buildableType": 1,
+        "_forceCheckSide": 1,
+        "_checkSide": 1,
+        "_reverseToggle": 0,
+        "_tags": {
+          "Array": []
+        }
+      }
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "339831042594506014",
+      "hierarchy": [
+        "char_308_swire",
+        "Modes",
+        "Default",
+        "Talent",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 9073738633337710967
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_overrideSignalId": "",
+        "_interruptAbilityOnDetach": 0,
+        "_attachPassiveBuffsOnDummy": 1,
+        "_ignoreIfOwnerDead": 0,
+        "_forceAsDmgOrHealAbility": 0,
+        "_passiveBuffs": {
+          "Array": []
+        },
+        "_selfOption": 2,
+        "_removeBuffWhenTargetLeave": 1,
+        "_removeBuffWhenAbilityDetached": 1,
+        "_onlyAddBuffOnceForEachTarget": 0,
+        "_effects": {
+          "Array": []
+        },
+        "_createEffectOnDummy": 1,
+        "_targetValidator": {
+          "m_FileID": 0,
+          "m_PathID": -8440696423114799842
+        },
+        "_ignoreOwnerFakeDeath": 0
+      },
+      "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "4455094038833726750",
+      "hierarchy": [
+        "char_308_swire",
+        "Modes",
+        "S2",
+        "Talent",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 9073738633337710967
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_overrideSignalId": "",
+        "_interruptAbilityOnDetach": 0,
+        "_attachPassiveBuffsOnDummy": 1,
+        "_ignoreIfOwnerDead": 0,
+        "_forceAsDmgOrHealAbility": 0,
+        "_passiveBuffs": {
+          "Array": []
+        },
+        "_selfOption": 2,
+        "_removeBuffWhenTargetLeave": 1,
+        "_removeBuffWhenAbilityDetached": 1,
+        "_onlyAddBuffOnceForEachTarget": 0,
+        "_effects": {
+          "Array": []
+        },
+        "_createEffectOnDummy": 1,
+        "_targetValidator": {
+          "m_FileID": 0,
+          "m_PathID": 358813027779347742
+        },
+        "_ignoreOwnerFakeDeath": 0
+      },
+      "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "8303828102948717854",
+      "hierarchy": [
+        "char_308_swire",
+        "Modes",
+        "S1",
+        "Talent",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 9073738633337710967
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_overrideSignalId": "",
+        "_interruptAbilityOnDetach": 0,
+        "_attachPassiveBuffsOnDummy": 1,
+        "_ignoreIfOwnerDead": 0,
+        "_forceAsDmgOrHealAbility": 0,
+        "_passiveBuffs": {
+          "Array": []
+        },
+        "_selfOption": 2,
+        "_removeBuffWhenTargetLeave": 1,
+        "_removeBuffWhenAbilityDetached": 1,
+        "_onlyAddBuffOnceForEachTarget": 0,
+        "_effects": {
+          "Array": []
+        },
+        "_createEffectOnDummy": 1,
+        "_targetValidator": {
+          "m_FileID": 0,
+          "m_PathID": -5331803259003665122
+        },
+        "_ignoreOwnerFakeDeath": 0
+      },
+      "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+    }
+  ],
+  "tableSelections": [
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/trap_042_tidectrl/position",
+      "value": "NONE"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/trap_1105_accrate/position",
+      "value": "NONE"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/trap_1106_achplat/position",
+      "value": "NONE"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/trap_079_allydonq/position",
+      "value": "MELEE"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/char_308_swire/position",
+      "value": "MELEE"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/char_4179_monstr/position",
+      "value": "RANGED"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "pointer": "/char_4123_ela/position",
+      "value": "RANGED"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+      "pointer": "/monstr_s_3[reborned_passive]/eventToActions/ON_BUFF_START/9",
+      "value": {
+        "$type": "Torappu.Battle.Action.Nodes+SetAdditonalBuildCondition, Assembly-CSharp",
+        "_target": "BUFF_OWNER",
+        "_buildableType": "RANGED",
+        "_advancedBuildableMask": "NONE",
+        "_additional": false
+      }
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro2/level_rogue2_1-1.json",
+      "sha256": "c07fc7deaa5d7abcea628af2f54a7b8f23c8b12e0a4b74ef875af3cbb1b0d529",
+      "pointer": "/predefines/tokenInsts/7",
+      "value": {
+        "position": {
+          "row": 1,
+          "col": 7
+        },
+        "direction": "LEFT",
+        "hidden": true,
+        "alias": null,
+        "uniEquipIds": null,
+        "showSpIllust": false,
+        "masterInfos": null,
+        "inst": {
+          "characterKey": "trap_079_allydonq",
+          "level": 1,
+          "phase": "PHASE_0",
+          "favorPoint": 0,
+          "potentialRank": 0
+        },
+        "skillIndex": 0,
+        "mainSkillLvl": 1,
+        "skinId": "",
+        "tmplId": null,
+        "overrideSkillBlackboard": null,
+        "overrideTalents": null
+      }
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro2/level_rogue2_1-1.json",
+      "sha256": "c07fc7deaa5d7abcea628af2f54a7b8f23c8b12e0a4b74ef875af3cbb1b0d529",
+      "pointer": "/waves/0/fragments/0/actions/8",
+      "value": {
+        "actionType": "ACTIVATE_PREDEFINED",
+        "managedByScheduler": true,
+        "key": "trap_079_allydonq",
+        "count": 1,
+        "preDelay": 0.0,
+        "interval": 1.0,
+        "routeIndex": 8,
+        "blockFragment": false,
+        "autoPreviewRoute": false,
+        "autoDisplayEnemyInfo": false,
+        "isUnharmfulAndAlwaysCountAsKilled": false,
+        "hiddenGroup": "allydonq",
+        "randomSpawnGroupKey": null,
+        "randomSpawnGroupPackKey": null,
+        "randomType": "ALWAYS",
+        "refreshType": "ALWAYS",
+        "weight": 15,
+        "dontBlockWave": false,
+        "forceBlockWaveInBranch": false
+      }
+    }
+  ]
+}

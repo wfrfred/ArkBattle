@@ -46,12 +46,8 @@ function resolveSkill({ id, level }: SelectedSkill, jumpMultiplier: number) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, skill, talents, trait, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_halo"],
-    );
+    const { attributes, groupTags, position, range, skill, talents, trait, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_halo"]);
 
     const talent = talents.find((entry) => entry.key === "1");
     const attackJumpMultiplier = module === null ? 0.85 : value(trait, "attack@chain.atk_scale");
@@ -59,6 +55,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const result = {
         attributes,
         groupTags,
+        position,
         range,
         chain: {
             maxTargets: value(trait, "attack@chain.max_target"),

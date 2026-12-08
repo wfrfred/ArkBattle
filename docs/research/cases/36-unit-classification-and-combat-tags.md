@@ -1,6 +1,6 @@
 # 单位分类与战斗标签
 
-研究日期：2026-11-14，2026-11-18 补核召唤物、装置与资料组合、豆苗磐蟹的实体类别切换，以及攻击方式的形态汇总和实际模组绑定。问题是原生单位有哪些可被战斗程序查询的分类事实、它们从哪里建立、哪些会变化，以及实际内容读取哪一项。调查涵盖通用战斗、干员／敌人／召唤物／装置和代表内容；不涉及生息演算、保全派驻、船运寻路。原件、输入指纹和复跑入口见[分类批次](../evidence/unit-classification-20261114/README.md)、[组合批次](../evidence/unit-classification-composition-20261118/README.md)、[类别切换批次](../evidence/entity-category-20261118/README.md)与[攻击方式补证](../evidence/attack-way-20261118/README.md)。
+研究日期：2026-11-14，2026-12-09 补核有效部署类型与自主移动边界，2026-11-18 补核召唤物、装置与资料组合、豆苗磐蟹的实体类别切换，以及攻击方式的形态汇总和实际模组绑定。问题是原生单位有哪些可被战斗程序查询的分类事实、它们从哪里建立、哪些会变化，以及实际内容读取哪一项。调查涵盖通用战斗、干员／敌人／召唤物／装置和代表内容；不涉及生息演算、保全派驻、船运寻路。原件、输入指纹和复跑入口见[分类批次](../evidence/unit-classification-20261114/README.md)、[组合批次](../evidence/unit-classification-composition-20261118/README.md)、[类别切换批次](../evidence/entity-category-20261118/README.md)与[攻击方式补证](../evidence/attack-way-20261118/README.md)。
 
 本案整理原生需求，不确定 ArkBattle 的新字段、Capability 或标签 API。静态客户端正文、资源绑定、社区说明分别记录；没有执行实机，也没有取得活跃 XLua 的运行结果。
 
@@ -13,7 +13,8 @@
 | 单位类型掩码 | `CheckEntityUnitType` 按 CHARACTER／ENEMY／TOKEN 位作类测试；Token／Trap 也可能通过 CHARACTER 位 | 不是三个互斥身份，也不是阵营 |
 | 阵营与玩家侧 | `BObject.side`、`playerSide` 分别存储，TargetOptions 有相应资格分支 | ALLY 不等于 Character；PlayerSide 不应直接当成 ALLY／ENEMY |
 | 职业与附加职业 | Character 数据保存基础 profession；共享数据另存 extraProfession；Selector 可选择是否检查附加职业 | 分支、单位实现类和阵营不能代替职业资格 |
-| 分支与部署位置 | 角色表分别提供 `subProfessionId` 与 `position`；实际静态记录存在 TOKEN 职业、executor 分支的镜中虚影 | 部署位置的 MELEE／RANGED 不能当作 Enemy.applyWay，分支不能反推职业 |
+| 分支与原表部署位置 | 角色表分别提供 `subProfessionId` 与 `position`；实际静态记录存在 TOKEN 职业、executor 分支的镜中虚影 | 原表位置不是有效部署类型，MELEE／RANGED 不能当作 Enemy.applyWay，分支不能反推职业 |
+| 有效部署类型 | Character 的 Prefab 基础 BuildCondition 与实例追加条件合并；诗怀雅的 AdvancedCharacterValidator、X 模组查询 | 不等于原表位置、当前格位、可撤退／卡牌资格或移动身份 |
 | 运动身份 | EnemyData 的 motion、实例空地身份及其切换由移动／Layer 消费，见 Case 15、21 | FLY 不等于 RANGED，也不等于 drone 标签 |
 | 敌人标签／FilterTag | Enemy 的 FilterTag 查询读 `Enemy.data.enemyTags`；Character 默认实现与 Trap 实现另有行为 | 不是全部 Unit 共用的档案种族字段 |
 | 角色阵营／组织标签 | Character 的 GroupTag 查询读取角色数据与额外组标签；与 FilterTag 使用不同入口 | 不是战斗 Side，也不与 enemyTags 通用 |
@@ -105,6 +106,16 @@ TOKEN资料也不只有统一的分支：镜中虚影是 TOKEN／executor；`tra
 筛选标签也不由Enemy独占。`trap_042_tidectrl` 涨潮控制的实际 Trap Prefab 含 `_filterTag=['redman_exclude','storm']`，卫戍 act2autochess m04 有可见预置和技能选择；Trap的查询读取这一数组，同时其职业／组织查询仍走角色资料路径。其 `_sideType=1` 是ALLY；另一实际Trap资源 `trap_317_ubprison` 禁闭所的 `_sideType=2` 则是ENEMY。因此不能以“角色只有组织标签、敌人只有战斗标签”，或以敌我阵营为联合分支前提。该例不声称两条标签的全部实际消费者均已展开。
 
 以上事实约束项目抽象：创建途径、敌我阵营和分类资料必须分别解释；原生继承不自动成为项目类型层次。职业资料与Enemy级别资料在已核路径中分属不同数据来源，可以据此评估资料联合，但本批不将有限样本提升为禁止组合的全局规则，也不确定 Capability 数量、分支名或字段归属。
+
+### 2.8 有效部署类型与自主移动（2026-12-09）
+
+Character 的原表 `position` 由数据转换器保留为 `deployPositionFromData`；当前有效 BuildableType 则由 Prefab 基础 `_buildCondition` 与实例 `m_additionalBuildCondition` 按位 OR 获得。取值 NONE／MELEE／RANGED／ALL 对应 0／1／2／3。当前项目已登记的 55 个干员原表位置与实际根组件基础值一致，但涨潮控制、阻隔工事、射击台的原表均为 NONE，根组件分别为 ALL、MELEE、MELEE。因此原表映射仅能作为经核实的装配便利，不是原生通用公式。
+
+诗怀雅普通天赋在 Default、S1、S2 的实际 `AdvancedCharacterValidator` 配置启用 MELEE 有效类型检查、关闭原表位置检查。它在普通目标资格之外作 Character 类测试，并对当前有效类型作掩码相交；召唤物与装置不因 Token／Trap 类身份被该测试排除，但还需满足 ALLY、DEFAULT、距离、存活、自身排除等各自条件。其 X 模组也读取有效类型。猎潮的骑士的实际 Character 根基础为 MELEE，关卡存在条件激活的普通预置实例；这种实例不能撤退，但仍通过类型与默认类别这一单项资格。相反，射击台等装置有 MELEE 却不符合普通 DEFAULT 类别筛选。由此部署类型不是仅属于可撤退卡牌的资料。
+
+有效类型并非永远静态。Mon3tr S3_Reborn 模式实际绑定的被动在 Buff 开始调用 `SetAdditonalBuildCondition`，把追加类型重设为 RANGED。普通 Character.BuildAt 也会将 Card 的追加条件传给新入场实例。当前所在格、可部署许可的其他门禁、可撤退性及职业均有独立判断；不从卡牌许可变化推定任意在场单位随之改变。细节见[部署类型补证](../evidence/placement-20261209/README.md)。
+
+对主体自主持续移动与有效部署类型的交集，当前 598 个基础与缓存组包合计扫出 1701 个含 BuildCondition 的组件，按初始 MELEE、ALLY、DEFAULT 粗筛有 614 个根（含重复）；未命中已知主体移动控制器或自主追踪能力绑定。角色技能的动画、弹道、特殊再部署不能当作主体路线积分。实际可自主移动的友方莱塔尼亚小节／乐部是 Enemy 实现，不能通过上述 Character 类检查。故当前支持内容未发现迫使两种能力并存的真实配置正例，但该范围未穷尽泛用节点、特殊资源与运行时绑定，不证明全游戏永远互斥。格位分类与移动能力是不同事实，编译期组合约束仍需项目自行决定。[扫描范围、候选及限制](../evidence/placement-20261209/README.md#负证据有效类型与自主移动的实际交集)
 
 ## 3. 初始化与变化范围
 

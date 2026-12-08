@@ -8,12 +8,8 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_150_snakek";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_snakek"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_snakek"]);
     const { id, level } = skill;
     const { cost, duration, blackboard } = level;
     if (id !== "skcom_def_up[2]" && id !== "skchr_snakek_2") {
@@ -25,6 +21,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         blockedDefense: module === null ? 0 : value(trait, "def"),
         defenseSpecialization: talent === undefined ? 0 : value(talent.blackboard, "def"),

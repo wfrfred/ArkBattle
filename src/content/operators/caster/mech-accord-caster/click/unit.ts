@@ -15,12 +15,7 @@ export function create(parameters: Parameters): Click["definition"] {
     const program = skill.type === "S1" ? createS1(parameters, skill) : createS2(parameters, skill);
 
     return {
-        ...baseUnit(
-            operatorId,
-            { base: "CASTER", sub: "MECH_ACCORD_CASTER" },
-            parameters,
-            "RANGED",
-        ),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "MECH_ACCORD_CASTER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(
@@ -34,6 +29,6 @@ export function create(parameters: Parameters): Click["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

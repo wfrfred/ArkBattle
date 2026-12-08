@@ -125,7 +125,6 @@ import * as swire from "../../../dist/content/operators/guard/instructor/swire/p
 import * as swireUnit from "../../../dist/content/operators/guard/instructor/swire/unit.js";
 import * as olga from "../../../dist/content/operators/guard/instructor/olga/parameters.js";
 import * as olgaUnit from "../../../dist/content/operators/guard/instructor/olga/unit.js";
-import { deploymentTypeTag } from "../../../dist/content/operators/common/deployment-type.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -287,7 +286,7 @@ test("each supported operator deploys its real card and binds each selected skil
         for (let skillIndex = 0; skillIndex < entry.skillCount; skillIndex++) {
             const selection = configuration(entry, skillIndex);
             const { parameters, definition, unitDefinition } = card(entry, selection);
-            assert.ok(unitDefinition.tags.filters.includes(deploymentTypeTag(tables.characters[entry.id].position)), entry.id);
+            assert.equal(unitDefinition.deployable.placement, tables.characters[entry.id].position, entry.id);
             const skill = unitDefinition.skill.definition;
             const trigger = activationExceptions[entry.id] === undefined
                 ? "MANUAL" : activationExceptions[entry.id][skillIndex];

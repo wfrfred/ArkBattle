@@ -1,0 +1,941 @@
+{
+  "table": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+  "tableSha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+  "rows": [
+    {
+      "id": "char_135_halo",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/chain-caster/astgenne/parameters.ts",
+      "status": "match",
+      "bundle": "char_135_halo.3c7e70.ab",
+      "file": "CAB-b27c4181c04552e9729bd81d30fbb756",
+      "pathId": "8113119677307038368",
+      "rootPathId": "3049295227687348896",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_180_amgoat",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/core-caster/eyjafjalla/parameters.ts",
+      "status": "match",
+      "bundle": "char_180_amgoat.965758.ab",
+      "file": "CAB-7cd3804e89a63bd92d6250fce66a5d34",
+      "pathId": "-9088785073334467613",
+      "rootPathId": "4757003855357789155",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_328_cammou",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/mech-accord-caster/click/parameters.ts",
+      "status": "match",
+      "bundle": "char_328_cammou.75152a.ab",
+      "file": "CAB-0621dfbc9798d7ba38cb8d27106b1343",
+      "pathId": "639646784692988198",
+      "rootPathId": "2952404618119588134",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4013_kjera",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/mech-accord-caster/kjera/parameters.ts",
+      "status": "match",
+      "bundle": "char_4013_kjera.9f5ece.ab",
+      "file": "CAB-10bbcd68ec87da079c551e00c65130ac",
+      "pathId": "8982731156359581251",
+      "rootPathId": "2341312962087718467",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4054_malist",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/mech-accord-caster/minimalist/parameters.ts",
+      "status": "match",
+      "bundle": "char_4054_malist.7f297d.ab",
+      "file": "CAB-75fbb832456cb2d372d45310125b9df2",
+      "pathId": "4487698420425838140",
+      "rootPathId": "-6362630880368505284",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_469_indigo",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/mystic-caster/indigo/parameters.ts",
+      "status": "match",
+      "bundle": "char_469_indigo.74c987.ab",
+      "file": "CAB-e86574498e5e240418c90764d3e3dc6e",
+      "pathId": "3181639632952176130",
+      "rootPathId": "-1095695675245515262",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_499_kaitou",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/primal-caster/diamante/parameters.ts",
+      "status": "match",
+      "bundle": "char_499_kaitou.9f416e.ab",
+      "file": "CAB-6a291e88bb997528afe2c53f087d875c",
+      "pathId": "4963581406209562605",
+      "rootPathId": "-5655479601838958611",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4198_christ",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/primal-caster/miss-christine/parameters.ts",
+      "status": "match",
+      "bundle": "char_4198_christ.3956b1.ab",
+      "file": "CAB-6066a7fe456a0e72161df36fb4e9760b",
+      "pathId": "6320127984437656497",
+      "rootPathId": "2486212094875564977",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4031_liesel",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/caster/splash-caster/ripresa/parameters.ts",
+      "status": "match",
+      "bundle": "char_4031_liesel.4dea81.ab",
+      "file": "CAB-bbb7888d919f662b22537022a601693b",
+      "pathId": "4592835079874066595",
+      "rootPathId": "1183039058796132515",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4207_branch",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/juggernaut/branch/parameters.ts",
+      "status": "match",
+      "bundle": "char_4207_branch.3ea8ba.ab",
+      "file": "CAB-fde414dddcfd5b73478f34338ec5747a",
+      "pathId": "6497422275200480538",
+      "rootPathId": "-8222249375032347366",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_311_mudrok",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/juggernaut/mudrock/parameters.ts",
+      "status": "match",
+      "bundle": "char_311_mudrok.19df37.ab",
+      "file": "CAB-d0d07c59305464049e780ccb732095f7",
+      "pathId": "-1968475389821955920",
+      "rootPathId": "1013697082732728496",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_4169_caledo",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/primal-protector/caleido/parameters.ts",
+      "status": "match",
+      "bundle": "char_4169_caledo.f57596.ab",
+      "file": "CAB-75afdcd7954c0cebcd5d8f81edf4c07a",
+      "pathId": "6718476060059083756",
+      "rootPathId": "8928306691521815532",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_325_bison",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/protector/bison/parameters.ts",
+      "status": "match",
+      "bundle": "char_325_bison.9420f0.ab",
+      "file": "CAB-7efd7ac38c5bc9c6f76f3b43e1dead35",
+      "pathId": "-6434334486144100820",
+      "rootPathId": "5891298552037496364",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_381_bubble",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/protector/bubble/parameters.ts",
+      "status": "match",
+      "bundle": "char_381_bubble.42665e.ab",
+      "file": "CAB-ff3466d394b225d493f862145d602c84",
+      "pathId": "-2592679074336952396",
+      "rootPathId": "-5830135097784815692",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_150_snakek",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/protector/cuora/parameters.ts",
+      "status": "match",
+      "bundle": "char_150_snakek.2646a8.ab",
+      "file": "CAB-74f842c9656fec4d0475f3b47304e2fe",
+      "pathId": "5093570177699449095",
+      "rootPathId": "-4592155201847981817",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_199_yak",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/defender/protector/matterhorn/parameters.ts",
+      "status": "match",
+      "bundle": "char_199_yak.0b1d8f.ab",
+      "file": "CAB-5a2f7b88c37f43d8063b99ba343d0268",
+      "pathId": "-59186557495709032",
+      "rootPathId": "6131763696559813272",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_274_astesi",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/arts-fighter/astesia/parameters.ts",
+      "status": "match",
+      "bundle": "char_274_astesi.2eeab9.ab",
+      "file": "CAB-aa0aad4b7ec7cb554787aec3518a9bcb",
+      "pathId": "-7657594632943668421",
+      "rootPathId": "2640530669628388155",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_185_frncat",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/arts-fighter/mousse/parameters.ts",
+      "status": "match",
+      "bundle": "char_185_frncat.2c25e6.ab",
+      "file": "CAB-003f9e491a56323b977cf8dbd480515d",
+      "pathId": "-4392095311812142737",
+      "rootPathId": "3925057642273593711",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_333_sidero",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/arts-fighter/sideroca/parameters.ts",
+      "status": "match",
+      "bundle": "char_333_sidero.41270b.ab",
+      "file": "CAB-ff2a1b2cb023abc0a686ef26d269a477",
+      "pathId": "-8452890237699924161",
+      "rootPathId": "-2815719597655433409",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_127_estell",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/centurion/estelle/parameters.ts",
+      "status": "match",
+      "bundle": "char_127_estell.9dbb2f.ab",
+      "file": "CAB-f5e9a879ebcde72ec863e1c1cc6edf38",
+      "pathId": "-2121127548365093093",
+      "rootPathId": "913991013341087515",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_143_ghost",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/centurion/specter/parameters.ts",
+      "status": "match",
+      "bundle": "char_143_ghost.4f1d82.ab",
+      "file": "CAB-8b896c558ef7d3fd8ac2abdc7b695081",
+      "pathId": "-3753109357703913105",
+      "rootPathId": "5269656257333829999",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_4166_varkis",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/centurion/varkis/parameters.ts",
+      "status": "match",
+      "bundle": "char_4166_varkis.f5a936.ab",
+      "file": "CAB-4e422ba5e1fbf2a511e4d1d57c8e416b",
+      "pathId": "-3877606644064671766",
+      "rootPathId": "-871830701235460118",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_208_melan",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/dreadnought/melantha/parameters.ts",
+      "status": "match",
+      "bundle": "char_208_melan.52202a.ab",
+      "file": "CAB-c518fbd9711849842012b25373a79182",
+      "pathId": "-7356919617350662683",
+      "rootPathId": "-4610240308966193691",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_347_jaksel",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/fighter/jackie/parameters.ts",
+      "status": "match",
+      "bundle": "char_347_jaksel.c327d0.ab",
+      "file": "CAB-35e493267fb0863687db4569a92060cc",
+      "pathId": "2752628821157563447",
+      "rootPathId": "-1795227108054053833",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_4245_alga",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/instructor/olga/parameters.ts",
+      "status": "match",
+      "bundle": "char_4245_alga.7228c2.ab",
+      "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+      "pathId": "-6371625916641303921",
+      "rootPathId": "7548739571423847055",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_308_swire",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/instructor/swire/parameters.ts",
+      "status": "match",
+      "bundle": "char_308_swire.0b5ea2.ab",
+      "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+      "pathId": "-554822600831007458",
+      "rootPathId": "-3086811987943488226",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_193_frostl",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/lord/frostleaf/parameters.ts",
+      "status": "match",
+      "bundle": "char_193_frostl.6e405c.ab",
+      "file": "CAB-233d4dc16a927e94bc497624381608fb",
+      "pathId": "1819039063849919250",
+      "rootPathId": "-7694646536603671790",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_140_whitew",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/lord/lappland/parameters.ts",
+      "status": "match",
+      "bundle": "char_140_whitew.528e79.ab",
+      "file": "CAB-d74709b5f4ca649435fc5e2ceab2d737",
+      "pathId": "-2733970871556299343",
+      "rootPathId": "5668208177020609969",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_194_leto",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/lord/leto/parameters.ts",
+      "status": "match",
+      "bundle": "char_194_leto.6cc4b3.ab",
+      "file": "CAB-ac475d5a1ee7c2806b2224104a7bcd5e",
+      "pathId": "-4239336345274443425",
+      "rootPathId": "5688314381951670623",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_337_utage",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/guard/soloblade/utage/parameters.ts",
+      "status": "match",
+      "bundle": "char_337_utage.a1c8a0.ab",
+      "file": "CAB-a035d87924ef579e118770d1b910a7e1",
+      "pathId": "-7638153123789731668",
+      "rootPathId": "-808266175848118100",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_4139_papyrs",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/medic/chain-medic/papyrus/parameters.ts",
+      "status": "match",
+      "bundle": "char_4139_papyrs.4d223a.ab",
+      "file": "CAB-8b8b397fca5604f32ae9e124a4c582eb",
+      "pathId": "399770964133917448",
+      "rootPathId": "-4810999548807171320",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4163_rosesa",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/medic/multi-target-medic/rose-salt/parameters.ts",
+      "status": "match",
+      "bundle": "char_4163_rosesa.a1d296.ab",
+      "file": "CAB-a536d1f04083df2d24ab920ea8dd2016",
+      "pathId": "-4597453197356615046",
+      "rootPathId": "-2224003431352681862",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4041_chnut",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/medic/wandering-medic/chestnut/parameters.ts",
+      "status": "match",
+      "bundle": "char_4041_chnut.69bbc5.ab",
+      "file": "CAB-eb2c5dcda6a5ce55caa9221730eff81f",
+      "pathId": "-6081742717874329499",
+      "rootPathId": "3309726571926988901",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4114_harold",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/medic/wandering-medic/harold/parameters.ts",
+      "status": "match",
+      "bundle": "char_4114_harold.3a02b1.ab",
+      "file": "CAB-2a1a675c4c1eb6ddcf547f8b21b4b0cb",
+      "pathId": "-7813329591729645330",
+      "rootPathId": "-5185920162815600402",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4078_bdhkgt",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/artilleryman/jieyun/parameters.ts",
+      "status": "match",
+      "bundle": "char_4078_bdhkgt.eb4a36.ab",
+      "file": "CAB-75bfef33b2e4e79c2d238907dcab830a",
+      "pathId": "682664417894183950",
+      "rootPathId": "4921428021985719310",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_219_meteo",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/artilleryman/meteorite/parameters.ts",
+      "status": "match",
+      "bundle": "char_219_meteo.a5fa2f.ab",
+      "file": "CAB-88d5f577dcd35bbfc90ebb3b85b5c66e",
+      "pathId": "-4846815311941592812",
+      "rootPathId": "4235609029269068052",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_218_cuttle",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/deadeye/andreana/parameters.ts",
+      "status": "match",
+      "bundle": "char_218_cuttle.b187cd.ab",
+      "file": "CAB-1b66cac5e7d4cad3d499d72fd58456eb",
+      "pathId": "7567327377193001555",
+      "rootPathId": "7375387136293233235",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_1027_greyy2",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/flinger/greyy-the-lightningbearer/parameters.ts",
+      "status": "match",
+      "bundle": "char_1027_greyy2.ec2e8e.ab",
+      "file": "CAB-6d0f9b76807ab5e64965627ccd098c5f",
+      "pathId": "-4070396532752579516",
+      "rootPathId": "362980805575312452",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4211_snhunt",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/hunter/snow-hunter/parameters.ts",
+      "status": "match",
+      "bundle": "char_4211_snhunt.8599b9.ab",
+      "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+      "pathId": "4770463335279255669",
+      "rootPathId": "-3413998459335122827",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_129_bluep",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/marksman/blue-poison/parameters.ts",
+      "status": "match",
+      "bundle": "char_129_bluep.2edfee.ab",
+      "file": "CAB-0424d3214186e410a552c9426eb5f2e8",
+      "pathId": "4464325747159935448",
+      "rootPathId": "-6612218041466607144",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_367_swllow",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/marksman/greythroat/parameters.ts",
+      "status": "match",
+      "bundle": "char_367_swllow.494d46.ab",
+      "file": "CAB-8719399f2fbde511a3e05b07173be684",
+      "pathId": "4243974405748030318",
+      "rootPathId": "3073184951737383790",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_346_aosta",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/spreadshooter/aosta/parameters.ts",
+      "status": "match",
+      "bundle": "char_346_aosta.008713.ab",
+      "file": "CAB-ae4a57a95832b9b55bdd6bf586712fdb",
+      "pathId": "8378225538624984354",
+      "rootPathId": "752764233789281570",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4203_kichi",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/sniper/spreadshooter/kichisei/parameters.ts",
+      "status": "match",
+      "bundle": "char_4203_kichi.693800.ab",
+      "file": "CAB-480571610201063435fc2f5b134547fb",
+      "pathId": "662338088178359548",
+      "rootPathId": "6139855581696892156",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_4151_tinman",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/specialist/alchemist/tin-man/parameters.ts",
+      "status": "match",
+      "bundle": "char_4151_tinman.fbb611.ab",
+      "file": "CAB-2fc9bd647e8b7d4f71dc75b70916003f",
+      "pathId": "-2374285412544882766",
+      "rootPathId": "-1205097120874833998",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_355_ethan",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/specialist/ambusher/ethan/parameters.ts",
+      "status": "match",
+      "bundle": "char_355_ethan.5827ec.ab",
+      "file": "CAB-681f8129d13f6198813b03be78f32326",
+      "pathId": "2965809260762382971",
+      "rootPathId": "901787710017913467",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_237_gravel",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/specialist/executor/gravel/parameters.ts",
+      "status": "match",
+      "bundle": "char_237_gravel.031592.ab",
+      "file": "CAB-97c5e50e2ab297f6a35d58dbf04e8e10",
+      "pathId": "1039191086177686422",
+      "rootPathId": "-4364449984758967402",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_4165_ctrail",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/specialist/skyranger/cloudtrail/parameters.ts",
+      "status": "match",
+      "bundle": "char_4165_ctrail.1e5030.ab",
+      "file": "CAB-daba28777f27bfcd485e45d0ea7077f0",
+      "pathId": "2327042303583796090",
+      "rootPathId": "2333267744799610",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_492_quercu",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/supporter/abjurer/quercus/parameters.ts",
+      "status": "match",
+      "bundle": "char_492_quercu.4f0fc9.ab",
+      "file": "CAB-ed9acfa76e7babb54a563342f06301e4",
+      "pathId": "2357495278704437859",
+      "rootPathId": "-3993684887870854557",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_484_robrta",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/supporter/artificer/roberta/parameters.ts",
+      "status": "match",
+      "bundle": "char_484_robrta.d9963b.ab",
+      "file": "CAB-ceee0dbff9b1b2547cec55b7b2e26218",
+      "pathId": "-4523046619379757143",
+      "rootPathId": "-1101237706993856599",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_183_skgoat",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/supporter/decel-binder/earthspirit/parameters.ts",
+      "status": "match",
+      "bundle": "char_183_skgoat.5070e7.ab",
+      "file": "CAB-8939f322aea1702a38612c938869bb32",
+      "pathId": "-6282325910955582514",
+      "rootPathId": "-1543013125344879666",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_195_glassb",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/supporter/decel-binder/istina/parameters.ts",
+      "status": "match",
+      "bundle": "char_195_glassb.e56ce2.ab",
+      "file": "CAB-9710af1c68b7f0ed15bbbe2f73ea0955",
+      "pathId": "3626753744088567688",
+      "rootPathId": "1444080965421600648",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_258_podego",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/supporter/decel-binder/podenco/parameters.ts",
+      "status": "match",
+      "bundle": "char_258_podego.9cb7cf.ab",
+      "file": "CAB-fcd507a6b36aa56efb1417005324f375",
+      "pathId": "-1988318333970736081",
+      "rootPathId": "4613043800543927343",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    },
+    {
+      "id": "char_1036_fang2",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/vanguard/charger/fang-the-fire-sharpened/parameters.ts",
+      "status": "match",
+      "bundle": "char_1036_fang2.4e87cb.ab",
+      "file": "CAB-60b1c39652c080578d67eb6a1ffe8b8c",
+      "pathId": "6591632118000185920",
+      "rootPathId": "-2352878132907937216",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_496_wildmn",
+      "rawPosition": "MELEE",
+      "source": "src/content/operators/vanguard/charger/wild-mane/parameters.ts",
+      "status": "match",
+      "bundle": "char_496_wildmn.a77fbe.ab",
+      "file": "CAB-f174fda2898ea1af047fa4db787d5ea8",
+      "pathId": "2174730060211031599",
+      "rootPathId": "-7150329261211972049",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 1,
+      "base": "MELEE"
+    },
+    {
+      "id": "char_4147_mitm",
+      "rawPosition": "RANGED",
+      "source": "src/content/operators/vanguard/tactician/mitm/parameters.ts",
+      "status": "match",
+      "bundle": "char_4147_mitm.c46194.ab",
+      "file": "CAB-3c937f0e85c9b244cda1a11fe85006d3",
+      "pathId": "-8952244402197090812",
+      "rootPathId": "-2265037156483322364",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "baseValue": 2,
+      "base": "RANGED"
+    }
+  ]
+}

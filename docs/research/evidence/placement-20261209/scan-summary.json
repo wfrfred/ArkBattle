@@ -1,0 +1,161 @@
+{
+  "checkedOn": "2026-12-09",
+  "scriptSource": {
+    "path": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+    "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6"
+  },
+  "totals": {
+    "bundles": 598,
+    "components": 42107,
+    "roots": 1701,
+    "candidates": 1492,
+    "unknown": 0,
+    "errors": 0,
+    "initialMatches": 614
+  },
+  "rootScripts": {
+    "Character": 485,
+    "Token": 67,
+    "Trap": 1064,
+    "MapDependentTrap": 44,
+    "BossHudTrap": 2,
+    "RallyPoint": 9,
+    "PropLikeStaticBlockToken": 1,
+    "GiantTrap": 15,
+    "SandboxResTrap": 4,
+    "SandboxV3ResTrap": 8,
+    "PropLikeTrap": 2
+  },
+  "candidateScripts": {
+    "ShadowController": 1478,
+    "Kalts2S3TransportCharacterSelector": 2,
+    "RangedAttackWithControllProjectile": 1,
+    "GridPositionRange": 9,
+    "AttractProjectileTraceTargetToOwner": 2
+  },
+  "candidateExamples": {
+    "ShadowController": {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_002_amiya.9eaddd.ab",
+      "file": "CAB-27c9fafc580d4bc767aaf82b8496f97a",
+      "id": "-3887060071574306714",
+      "hierarchy": [
+        "char_002_amiya",
+        "Others",
+        "Shadow"
+      ],
+      "script": {
+        "id": "-2368896203154538901",
+        "name": "ShadowController",
+        "cl": "ShadowController",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "pointer": {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "-2368896203154538901"
+      },
+      "enabled": 1
+    },
+    "Kalts2S3TransportCharacterSelector": {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1052_kalts2.a053d8.ab",
+      "file": "CAB-9f91da3a576bbe3aad2aece933113030",
+      "id": "-5841978077489111457",
+      "hierarchy": [
+        "char_1052_kalts2",
+        "Others",
+        "Direction",
+        "CommonAbility",
+        "S3OperatorSelector",
+        "Selector"
+      ],
+      "script": {
+        "id": "1914496865854594901",
+        "name": "Kalts2S3TransportCharacterSelector",
+        "cl": "Kalts2S3TransportCharacterSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "pointer": {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "1914496865854594901"
+      },
+      "enabled": 1
+    },
+    "RangedAttackWithControllProjectile": {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_2012_typhon.618421.ab",
+      "file": "CAB-de4c0fe691f0dc7ebfaa5bbd67d6a1a3",
+      "id": "-5466442290565860356",
+      "hierarchy": [
+        "char_2012_typhon",
+        "Modes",
+        "S3",
+        "Body",
+        "GeneralAbilities",
+        "Aim"
+      ],
+      "script": {
+        "id": "473336688850941062",
+        "name": "RangedAttackWithControllProjectile",
+        "cl": "RangedAttackWithControllProjectile",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "pointer": {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "473336688850941062"
+      },
+      "enabled": 1
+    },
+    "GridPositionRange": {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_2027_wang.51a2db.ab",
+      "file": "CAB-069e79729a89bb86566d77419a07dddf",
+      "id": "-8015070007668957368",
+      "hierarchy": [
+        "char_2027_wang",
+        "Modes",
+        "S2",
+        "Body",
+        "GeneralAbilities",
+        "SpawnToken",
+        "Selector"
+      ],
+      "script": {
+        "id": "-8899880357857888750",
+        "name": "GridPositionRange",
+        "cl": "GridPositionRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "pointer": {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "-8899880357857888750"
+      },
+      "enabled": 1
+    },
+    "AttractProjectileTraceTargetToOwner": {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_5.301c87.ab",
+      "file": "CAB-d45134594599a24ae95f928a8f1b3420",
+      "id": "8970720855830763007",
+      "hierarchy": [
+        "trap_550_xb2ltr",
+        "Others",
+        "Direction",
+        "Talents",
+        "1",
+        "ProjectileAura"
+      ],
+      "script": {
+        "id": "3282950944262039569",
+        "name": "AttractProjectileTraceTargetToOwner",
+        "cl": "AttractProjectileTraceTargetToOwner",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "pointer": {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "id": "3282950944262039569"
+      },
+      "enabled": 1
+    }
+  }
+}

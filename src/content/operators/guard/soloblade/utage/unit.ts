@@ -28,7 +28,7 @@ export function create(parameters: Parameters) {
     const selected = combat(skill);
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "SOLOBLADE" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "SOLOBLADE" }, parameters),
         hooks: attackHealing(parameters.heal)
             .merge(berserkHooks(parameters.berserk))
             .merge(lowHpShelter(parameters.shelter))
@@ -42,6 +42,6 @@ export function create(parameters: Parameters) {
     } satisfies Utage["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

@@ -8,12 +8,8 @@ import { resolveStandard } from "../../../common/parameters/resolve.js";
 export const operatorId = "char_4078_bdhkgt";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, range, groupTags, skill, talents, trait, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_bdhkgt"],
-    );
+    const { attributes, range, groupTags, position, skill, talents, trait, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_bdhkgt"]);
     const talent = talents.find((entry) => entry.key === "1");
     const { blackboard, cost, duration } = skill.level;
     const base = { id: skill.id, cost };
@@ -26,6 +22,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attributes,
         range,
         groupTags,
+        position,
         talent:
             talent === undefined
                 ? null

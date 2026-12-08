@@ -34,7 +34,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 
 开场手牌的每一项绑定一份 `definition` 和一份 `unitDefinition`。Card Definition 描述卡牌政策和程序。Unit Definition 描述场上单位，并提供卡牌部署所需的 `occupancy` 和 `deployable`。部署时默认复用该 Unit Definition，可由本次构造前 Hook 调整。多张 Card 可以共用一份 Unit Definition，各有独立身份和资源。
 
-Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格部署提供 Occupancy 和 Facing 初值。Deployable 和 Locomotion 互斥；Route 依赖 Locomotion，因此 Card 绑定的蓝图既不含 Route，也不含 Locomotion，无需新增 Card Initial。这是基于现有研究范围的项目构造约束；部署单位仍可通过明确的位置变更和特殊重部署完成内容移动，不依赖自主积分。依据见[部署单位与自主运动调查](../research/evidence/deployable-motion-20261127/README.md)。
+Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格部署提供 Occupancy 和 Facing 初值。Deployable 和 Locomotion 互斥；Route 依赖 Locomotion，因此 Card 绑定的蓝图既不含 Route，也不含 Locomotion，无需新增 Card Initial。这是基于现有研究范围的项目构造约束；部署单位仍可通过明确的位置变更和特殊重部署完成内容移动，不依赖自主积分。依据见[部署单位与自主运动调查](../research/evidence/deployable-motion-20261127/README.md)及[有效部署类型与自主移动复核](../research/evidence/placement-20261209/README.md)。
 
 `card.initialize(battle, { definition, unitDefinition })` 检查 Definition 与私有状态和策略的配对，创建 Ref、运行 Card Definition 的初始化并返回完整实例。`card.add(battle, self)` 接收已合法构造的 `Card`，将完整实例按 Ref 登记，并把新卡追加到当前牌序末尾，同时登记 Lifetime。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`card.all(battle)` 与 `deck.ordered(battle)` 返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
 
@@ -102,7 +102,7 @@ Deployable 单向依赖 Occupancy，与 Locomotion 互斥。初始来源为空�
 
 `Deployable.Definition.refund` 声明默认返费倍率和上限规则，`null` 表示禁止返费。`setDeployment` 接收采样的基础费用与本次 COST，根据 Unit 的规则计算实例上限。`BASE_COST` 取基础费用，`DEPLOYMENT_COST` 取基础费用与本次 COST 的较大值。`Deployable.State.refund` 保存本次返费倍率和数值上限，未配置部署事实时为 `null`。 [Deployable 部署操作](../../src/core/unit/capability/deployable/operations.ts)
 
-[Placement](../../src/core/placement.ts) 是 Tile 与 Deployable 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
+[Placement](../../src/core/placement.ts) 是 Tile、Deployable 与 Content Card 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
 
 预置单位也可装配 Deployable，并通过撤退限制禁止手撤；Deployable.card 只是来源关系，不是 Lifetime 依赖。
 

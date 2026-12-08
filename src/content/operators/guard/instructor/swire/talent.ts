@@ -11,6 +11,7 @@ import {
     side,
     type Sided,
 } from "../../../../../core/unit/capability/classification/index.js";
+import { placement } from "../../../../../core/unit/capability/deployable/index.js";
 import {
     hasOccupancy,
     type Occupancy,
@@ -21,7 +22,6 @@ import { allowsRestrictions } from "../../../../../core/unit/capability/targetab
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import { contactAura } from "../../../../common/aura.js";
-import { meleeDeploymentType } from "../../../common/deployment-type.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = units.Unit & Sided & Occupancy;
@@ -35,7 +35,7 @@ export function nearbyMelee(battle: BattleState, source: Host, range: readonly T
         .filter((target) => ref(target) !== ref(source))
         .filter(living)
         .filter(isPresent)
-        .filter(meleeDeploymentType)
+        .filter(placement(["MELEE", "ALL"]))
         .filter(targeting.inRange(source.position, fromTiles(range, source.occupancy.direction)));
 }
 

@@ -46,14 +46,14 @@ export function create(parameters: Parameters): WildMane["definition"] {
     const { refundLimit, killDp } = parameters;
 
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "CHARGER" }, parameters, "MELEE"),
-        deployable: trait.deployable(refundLimit),
+        ...baseUnit(operatorId, { base: "VANGUARD", sub: "CHARGER" }, parameters),
+        deployable: trait.deployable(parameters.position, refundLimit),
         shifter: { baseForceLevel: { default: 0, min: null, max: null } },
         ...combat(parameters),
         hooks: trait.hooks(killDp).merge(talent.hooks(parameters.talent)),
     } satisfies WildMane["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

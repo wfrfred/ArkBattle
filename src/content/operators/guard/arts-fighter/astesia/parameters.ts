@@ -46,17 +46,14 @@ function resolveTalent(talent: Talent, defenseEnabled: boolean) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, skill, talents, trait, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_astesi"],
-    );
+    const { attributes, groupTags, position, range, skill, talents, trait, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_astesi"]);
     const talent = talents.find((entry) => entry.key === "1");
 
     return {
         attributes,
         groupTags,
+        position,
         range,
         skill: resolveSkill(skill),
         talent:

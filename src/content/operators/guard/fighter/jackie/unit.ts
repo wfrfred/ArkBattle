@@ -15,7 +15,7 @@ export function create(parameters: Parameters): Jackie["definition"] {
     const selected = combat(parameters);
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "FIGHTER" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "FIGHTER" }, parameters),
         hooks: selected.hooks,
         action: {
             engagementAttack: null,
@@ -47,6 +47,6 @@ function combat(parameters: Parameters) {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

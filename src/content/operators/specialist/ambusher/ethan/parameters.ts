@@ -40,7 +40,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, range, groupTags, skill, talents, trait } = resolveStandard(
+    const { attributes, range, groupTags, position, skill, talents, trait } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -59,6 +59,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attributes,
         range,
         groupTags,
+        position,
         skill: resolveSkill(skill),
         dodgeChance: value(trait, "prob"),
         talent:

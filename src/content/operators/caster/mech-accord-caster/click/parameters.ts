@@ -13,6 +13,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const {
         attributes,
         groupTags,
+        position,
         range,
         trait,
         talents,
@@ -48,6 +49,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         skill: skill(),
         attackSpeed: talent === undefined ? 0 : value(talent.blackboard, "attack_speed"),

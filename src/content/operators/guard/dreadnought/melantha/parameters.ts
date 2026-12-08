@@ -15,6 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const {
         attributes,
         groupTags,
+        position,
         range,
         skill: { id, level },
         talents,
@@ -32,6 +33,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     return {
         groupTags,
+        position,
         attributes,
         attack: { range },
         s1: {

@@ -39,12 +39,8 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_fang2"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_fang2"]);
     const refundLimit: RefundLimit = module === null ? "BASE_COST" : "DEPLOYMENT_COST";
     if (module !== null) {
         const refund = talents.find((entry) => entry.key === "10");
@@ -58,6 +54,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         killDp: value(trait, "cost"),
         refundLimit,

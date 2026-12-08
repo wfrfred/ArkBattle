@@ -1,4 +1,3 @@
-import { deploymentTypeTag } from "../../../../common/deployment-type.js";
 import { calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import { blocker, sides } from "../../../../../../core/unit/capability/blocking/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
@@ -13,7 +12,7 @@ export function base(owner: Owner, parameters: CarParameters) {
         tacticianOwner: owner.reference,
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
-        tags: { groups: [], filters: [deploymentTypeTag("MELEE")] },
+        tags: { groups: [], filters: [] },
         targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt),
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
@@ -26,7 +25,7 @@ export function base(owner: Owner, parameters: CarParameters) {
             rule: blocker.ground,
             restrictions: [{ id: "blocking/sides", group: null, value: sides("ENEMY") }],
         },
-        deployable: { placement: "MELEE" as const, retreatRestrictions: [], refund: null },
+        deployable: { placement: parameters.position, retreatRestrictions: [], refund: null },
         vitality: capabilities.vitality(attributes),
         offense: capabilities.offense(attributes.attack),
     } as const;

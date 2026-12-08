@@ -9,12 +9,8 @@ import type { RefundLimit } from "../trait.js";
 export const operatorId = "char_496_wildmn";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_wildmn"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_wildmn"]);
     const talent = talents.find((entry) => entry.key === "1");
     const cooldown = talents.find((candidate) => candidate.key === "11");
     const refundLimit: RefundLimit = module === null ? "BASE_COST" : "DEPLOYMENT_COST";
@@ -40,6 +36,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 (cooldown === undefined ? 0 : value(cooldown.blackboard, "respawn_time")),
         },
         groupTags,
+        position,
         range,
         killDp: value(trait, "cost"),
         refundLimit,

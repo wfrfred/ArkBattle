@@ -51,7 +51,7 @@ Profession 专指八职业，BaseProfession 另包含 TOKEN／TRAP。职业 Defi
 
 职业与子职业标识采用英服正式名称的大写形式，词间使用下划线；尚无英服正式名称的新分支暂用规范化的原表 ID，正式名称发布后迁移标识，不保留旧别名，也不引入运行时国际化。当前仅 SUPPORTIVE_RANGER 属于此临时命名情形。MEDIC 可同时是职业与子职业标识，由所属配对字段区分，不另造名称。命名依据见[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)。
 
-Tags 的 `groups` 是组织归属，`filters` 是战斗筛选标签。两者独立匹配，数组显式提供；不装配 Tags 或集合为空均不匹配。标签由 [Content](data.md#静态配置与数值) 规范化；干员档案种族不自动成为筛选标签，装置的标签也不规定其受选策略。
+Tags 的 `groups` 是组织归属，`filters` 仅承载原生战斗筛选标签（FilterTag），不作为其他领域事实的字符串容器。两者独立匹配，数组显式提供；不装配 Tags 或集合为空均不匹配。标签由 [Content](data.md#静态配置与数值) 规范化；干员档案种族不自动成为筛选标签，装置的标签也不规定其受选策略。
 
 `hasSide`／`hasProfession`／`hasRank`／`hasTags` 守卫活 Unit 对应 Definition 与 State，保留已有类型信息；各 `has*Definition` 只守卫静态 Unit Definition（例如 Card 对应的单位）。过滤器工厂 `side(value)`、`profession(values, includeExtra)`、`subProfession(values)`、`rank(values)`、`groupTag(tag)`、`filterTag(tag)` 直接接受 Unit，缺少对应能力则不匹配。它们返回布尔值，不从匹配失败推断能力缺失。职业匹配显式决定是否纳入额外职业。资料查询不检查存活、空间存在或受选资格，不推进状态。
 

@@ -1,3 +1,4 @@
+import type { Placement } from "../../../../../core/placement.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { assertPositiveSafeInteger } from "../../../../../core/common/assert.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
@@ -13,7 +14,7 @@ import { resolveAttributes, type Attributes } from "../../../common/parameters/a
 import { selectRange } from "../../../common/parameters/range.js";
 import { selectTrust } from "../../../common/parameters/trust.js";
 import { resolveTalents } from "../../../common/parameters/talent.js";
-import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { parsePlacement, resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../../../data/blackboard.js";
 import { deviceSupply } from "../module.js";
@@ -25,6 +26,7 @@ export const tokenId = "token_10018_robrta_mach";
 const moduleId = "uniequip_002_robrta";
 
 export interface MachineParameters {
+    readonly position: Placement;
     readonly attributes: Pick<
         Attributes,
         "maxHp" | "defense" | "resistance" | "recoverySpeed" | "taunt" | "cost" | "redeployTime"
@@ -50,6 +52,7 @@ export type Skill = {
 );
 
 export interface Parameters {
+    readonly position: Exclude<Placement, "NONE">;
     readonly attributes: Attributes;
     readonly groupTags: readonly string[];
     readonly range: readonly TilePosition[];
@@ -112,10 +115,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     return {
         attributes: standard.attributes,
+        position: standard.position,
         groupTags: standard.groupTags,
         range: standard.range,
         skill,
         machine: {
+            position: parsePlacement(token.position),
             attributes: {
                 maxHp: attributes.maxHp,
                 defense: attributes.defense,

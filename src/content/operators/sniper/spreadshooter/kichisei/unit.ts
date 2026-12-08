@@ -28,7 +28,7 @@ export function create(parameters: Parameters): Kichisei["definition"] {
     const program = createSkill(parameters.skill, normal);
 
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
@@ -45,6 +45,6 @@ export function create(parameters: Parameters): Kichisei["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

@@ -8,12 +8,8 @@ import { resolveSp } from "../../../common/parameters/skill.js";
 export const operatorId = "char_143_ghost";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_ghost"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_ghost"]);
     const regeneration = talents.find((candidate) => candidate.key === "1");
     const abyssal = talents.find((candidate) => candidate.key === "2");
     const { id, level } = skill;
@@ -33,6 +29,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         maxHpBonus: regeneration === undefined ? 0 : value(regeneration.blackboard, "max_hp"),
         recoveryRatio:

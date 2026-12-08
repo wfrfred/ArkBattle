@@ -9,7 +9,7 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_258_podego";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, skill } = resolveStandard(
+    const { attributes, groupTags, position, range, talents, trait, skill } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -20,6 +20,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const base = {
         attributes,
         groupTags,
+        position,
         range,
         slowTicks: secondsToTicks(value(trait, "sluggish")),
         gardener:

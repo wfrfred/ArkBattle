@@ -41,12 +41,12 @@ function combat(parameters: Parameters): Pick<Andreana["definition"], "action" |
 
 export function create(parameters: Parameters): Andreana["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "DEADEYE" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "DEADEYE" }, parameters),
         ...combat(parameters),
         hooks: distanceDamage(parameters.distance),
     } satisfies Andreana["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

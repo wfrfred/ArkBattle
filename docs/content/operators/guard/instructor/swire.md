@@ -8,10 +8,10 @@
 
 ## 关键机制与依据
 
-- **天赋·近距离作战指导**：周围 3×3 内其他近战部署类型友方（原始部署类型 MELEE、ALL）获得攻击力百分比增加，不依职业、普通攻击途径或当前地块判断；不包含自身，符合条件的召唤物亦可受益。光环随接触建立及解除，同天赋按通常效果分组竞争。依据原表天赋键 `1`、范围 `x-4`，及实际 Prefab Talent/1 的 `buildableType=1`、`selfOption=2` 与 `removeBuffWhenTargetLeave=true`，另见 [PRTS](https://prts.wiki/w/诗怀雅)。
+- **天赋·近距离作战指导**：周围 3×3 内其他近战部署类型友方（有效部署类型 MELEE、ALL）获得攻击力百分比增加。原生读取当前 `Character.buildCondition.buildableType` 并按掩码匹配，包含基础与追加许可，不依原表静态位置、撤退资格、职业、普通攻击途径或当前地块判断；不包含自身，符合条件的召唤物亦可受益。光环随接触建立及解除，同天赋按通常效果分组竞争。依据原表天赋键 `1`、范围 `x-4`，及实际 Prefab Talent/1 的 `buildableType=1`、`selfOption=2` 与 `removeBuffWhenTargetLeave=true`，另见[有效部署类型调查](../../../../research/evidence/placement-20261209/README.md)及 [PRTS](https://prts.wiki/w/诗怀雅)。
 - **S1·指挥调度**：自动回复、手动开启，扩大的是天赋范围而不是普攻范围，天赋倍率按技能黑板 `talent_scale`；技能结束恢复原天赋范围及倍率。对应 `skchr_swire_1` 及实际 Talent 节点 `applyTalentScale=1, applyTalentRange=1`。
 - **S2·协同作战**：攻击回复、手动开启；自身攻击力增加并倍增天赋效果，不扩大天赋范围。对应 `skchr_swire_2` 及实际 Talent 节点 `applyTalentScale=1, applyTalentRange=0`。
-- **INS-X·二级起**：存在另一近战部署类型友方处于固定 `x-4` 范围内时，每隔 4/3 秒（按模组等级）获得 1 SP；失去资格清除周期计时，再达到条件后重新计时。此条件与天赋技能范围独立，技能阻回仍有效。依据 `swire_equip_1_2_p1` / `swire_equip_1_3_p1`、新增天赋键 `10`，实际 TogglePassiveAbility 的 `rangeId=x-4`、`needBuildableType=1`，以及 `modify_sp[trigger]` 的 `forceFlag=false`。
+- **INS-X·二级起**：存在另一有效部署类型包含近战的友方处于固定 `x-4` 范围内时，每隔 4/3 秒（按模组等级）获得 1 SP；失去资格清除周期计时，再达到条件后重新计时。此条件与天赋技能范围独立，技能阻回仍有效。依据 `swire_equip_1_2_p1` / `swire_equip_1_3_p1`、新增天赋键 `10`，实际 TogglePassiveAbility 的 `rangeId=x-4`、`needBuildableType=1`，以及 `modify_sp[trigger]` 的 `forceFlag=false`。原生模组检查同样读取当前 `buildCondition.buildableType`。
 
 ## 取舍与未核实项
 

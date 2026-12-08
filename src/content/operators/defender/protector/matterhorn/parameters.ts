@@ -8,7 +8,7 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_199_yak";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, skill } = resolveStandard(
+    const { attributes, groupTags, position, range, talents, skill } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -25,6 +25,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         resistanceBonus: talent === undefined ? 0 : value(talent.blackboard, "magic_resistance"),
         skill: {

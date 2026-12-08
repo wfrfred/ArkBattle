@@ -8,7 +8,7 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_4165_ctrail";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, skill } = resolveStandard(
+    const { attributes, groupTags, position, range, talents, skill } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -29,6 +29,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const base = {
         attributes,
         groupTags,
+        position,
         range,
         groundDefense: turbulence === undefined ? 0 : value(turbulence.blackboard, "def"),
         airScale: turbulence === undefined ? 1 : value(turbulence.blackboard, "atk_scale"),

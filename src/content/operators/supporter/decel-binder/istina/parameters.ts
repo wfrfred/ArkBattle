@@ -8,7 +8,7 @@ import { resolveSp } from "../../../common/parameters/skill.js";
 export const operatorId = "char_195_glassb";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, skill, trait } = resolveStandard(
+    const { attributes, groupTags, position, range, talents, skill, trait } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -19,6 +19,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const base = {
         attributes,
         groupTags,
+        position,
         range,
         slowTicks: secondsToTicks(value(trait, "sluggish")),
         talent:

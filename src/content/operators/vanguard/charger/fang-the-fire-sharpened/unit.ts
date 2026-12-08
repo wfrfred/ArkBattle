@@ -56,8 +56,8 @@ function combat(
 
 export function create(parameters: Parameters): FangTheFireSharpened["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "CHARGER" }, parameters, "MELEE"),
-        deployable: trait.deployable(parameters.refundLimit),
+        ...baseUnit(operatorId, { base: "VANGUARD", sub: "CHARGER" }, parameters),
+        deployable: trait.deployable(parameters.position, parameters.refundLimit),
         ...combat(parameters),
     };
 }

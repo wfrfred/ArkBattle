@@ -8,12 +8,8 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_219_meteo";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, range, groupTags, skill, talents, trait, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_meteo"],
-    );
+    const { attributes, range, groupTags, position, skill, talents, trait, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_meteo"]);
     const talent = talents.find((entry) => entry.key === "1");
     if (skill.id !== "skchr_meteo_1" && skill.id !== "skchr_meteo_2") {
         throw new TypeError(`unsupported skill ${skill.id} for ${operatorId}`);
@@ -26,6 +22,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attributes,
         range,
         groupTags,
+        position,
         talent:
             talent === undefined
                 ? null

@@ -8,12 +8,8 @@ import { resolveSp } from "../../../common/parameters/skill.js";
 export const operatorId = "char_218_cuttle";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_cuttle"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_cuttle"]);
     const talent = talents.find((candidate) => candidate.key === "1");
     const distance =
         module === null
@@ -30,6 +26,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const base = {
         attributes,
         groupTags,
+        position,
         range,
         distance,
         speed: talent === undefined ? 0 : value(talent.blackboard, "attack_speed"),

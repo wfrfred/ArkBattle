@@ -43,11 +43,11 @@ function combat(parameters: Parameters): Pick<RoseSalt["definition"], "action" |
 }
 export function create(parameters: Parameters): RoseSalt["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "MULTI_TARGET_MEDIC" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "MULTI_TARGET_MEDIC" }, parameters),
         ...combat(parameters),
         hooks: createHooks(parameters.talent),
     } satisfies RoseSalt["definition"];
 }
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

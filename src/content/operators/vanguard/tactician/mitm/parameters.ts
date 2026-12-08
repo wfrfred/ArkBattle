@@ -2,10 +2,11 @@ import { value } from "../../../../../data/blackboard.js";
 import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
+import type { Placement } from "../../../../../core/placement.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
-import { resolveStandard } from "../../../common/parameters/resolve.js";
+import { parsePlacement, resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveAttributes, type Attributes } from "../../../common/parameters/attributes.js";
 import { resolveTalents } from "../../../common/parameters/talent.js";
 import { selectTrust } from "../../../common/parameters/trust.js";
@@ -19,6 +20,7 @@ export const tokenId = "token_10037_mitm_trshrb";
 const moduleId = "uniequip_002_mitm";
 
 export interface CarParameters {
+    readonly position: Placement;
     readonly attributes: Attributes;
     readonly range: readonly TilePosition[];
     readonly refreshTicks: number;
@@ -55,6 +57,7 @@ export type Skill = {
 );
 
 export interface Parameters {
+    readonly position: Exclude<Placement, "NONE">;
     readonly attributes: Attributes;
     readonly groupTags: readonly string[];
     readonly range: readonly TilePosition[];
@@ -114,10 +117,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     return {
         attributes: standard.attributes,
+        position: standard.position,
         groupTags: standard.groupTags,
         range: standard.range,
         blockedScale: value(standard.trait, "atk_scale"),
         car: {
+            position: parsePlacement(token.position),
             attributes,
             range: selectRange(token, tables.ranges, configuration.elite),
             refreshTicks: secondsToTicks(value(tokenBoard, "interval")),

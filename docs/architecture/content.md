@@ -136,7 +136,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。 原始部署类型作为静态战斗筛选事实由 Content 装配为 `deployment-type/{melee|ranged|all}` 的 `Tags.filters`，与 Card 摆放限制及当前地格独立；普通基型显式接收原始类型，召唤物按其实际原表配置。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。 罗比菈塔与战术家的召唤物通过[主人身份查询](../../src/content/operators/common/summon-owner.ts)共享 Card ／预置 Unit 的身份解析及当前在场主人查询；各自的供牌、召唤物生命周期和所属关系规则仍留在对应内容。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的部署限制（当前已接入 55 名均与[实际 Prefab 初值](../research/evidence/placement-20261209/README.md)一致）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。 罗比菈塔与战术家的召唤物通过[主人身份查询](../../src/content/operators/common/summon-owner.ts)共享 Card ／预置 Unit 的身份解析及当前在场主人查询；各自的供牌、召唤物生命周期和所属关系规则仍留在对应内容。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &

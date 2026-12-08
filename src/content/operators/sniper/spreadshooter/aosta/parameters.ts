@@ -37,7 +37,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, trait, talents, skill } = resolveStandard(
+    const { attributes, groupTags, position, range, trait, talents, skill } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -48,6 +48,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         trait: { range: parseRange(tables.ranges, "1-3"), scale: value(trait, "atk_scale") },
         talent:

@@ -52,12 +52,12 @@ function combat({
 
 export function create(parameters: Parameters): Tinman["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "ALCHEMIST" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "ALCHEMIST" }, parameters),
         ...combat(parameters),
         hooks: alcX(parameters.moduleRecovery),
     } satisfies Tinman["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

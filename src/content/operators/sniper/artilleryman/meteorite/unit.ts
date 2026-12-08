@@ -45,12 +45,12 @@ function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" 
 
 export function create(parameters: Parameters): Meteorite["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters),
         ...combat(parameters),
         hooks: fixedDefensePenetration(parameters.penetration),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

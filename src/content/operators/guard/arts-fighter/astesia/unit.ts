@@ -49,12 +49,12 @@ function combat(parameters: Parameters): Pick<Astesia["definition"], "action" | 
 
 export function create(parameters: Parameters): Astesia["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters),
         ...combat(parameters),
         hooks: createHooks(parameters.talent).merge(blockedArtsFragile(parameters.fragile)),
     } satisfies Astesia["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

@@ -8,7 +8,7 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_492_quercu";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, range, groupTags, skill, talents, trait } = resolveStandard(
+    const { attributes, range, groupTags, position, skill, talents, trait } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -26,6 +26,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attributes,
         range,
         groupTags,
+        position,
         healScale: value(trait, "heal_scale"),
         shelter:
             talent === undefined

@@ -44,12 +44,12 @@ function combat(parameters: Parameters): Pick<Leto["definition"], "action" | "sk
 
 export function create(parameters: Parameters): Leto["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters),
         ...combat(parameters),
         hooks: rangeSpeed(parameters.module),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

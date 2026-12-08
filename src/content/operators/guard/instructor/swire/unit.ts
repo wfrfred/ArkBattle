@@ -19,7 +19,7 @@ export function create(parameters: Parameters): Swire["definition"] {
     const talent = createTalent(parameters);
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "INSTRUCTOR" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "INSTRUCTOR" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
@@ -41,6 +41,6 @@ export function create(parameters: Parameters): Swire["definition"] {
     } satisfies Swire["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

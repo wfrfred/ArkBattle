@@ -15,7 +15,7 @@ export function create(parameters: Parameters): Specter["definition"] {
     const { attributes, skill } = parameters;
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "CENTURION" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "CENTURION" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
@@ -35,6 +35,6 @@ export function create(parameters: Parameters): Specter["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

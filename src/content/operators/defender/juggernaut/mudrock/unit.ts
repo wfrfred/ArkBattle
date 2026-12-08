@@ -27,7 +27,6 @@ export function create(parameters: Parameters): Definition {
                 ...parameters,
                 range: parameters.normalAttack.range,
             },
-            "MELEE",
         ),
         hooks: talent
             .shieldHooks(parameters.shield)
@@ -74,6 +73,6 @@ export function create(parameters: Parameters): Definition {
     } satisfies Definition;
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

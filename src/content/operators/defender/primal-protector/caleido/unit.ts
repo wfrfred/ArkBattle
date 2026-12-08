@@ -18,7 +18,7 @@ export function create(parameters: Parameters): Caleido["definition"] {
     const { action, skill } = selected;
 
     return {
-        ...baseUnit(operatorId, { base: "DEFENDER", sub: "PRIMAL_PROTECTOR" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "DEFENDER", sub: "PRIMAL_PROTECTOR" }, parameters),
         hooks: talentHooks(talent).merge(blockedElementalDamage(blockedElementalScale)),
         action: {
             engagementAttack: null,
@@ -30,6 +30,6 @@ export function create(parameters: Parameters): Caleido["definition"] {
     } satisfies Caleido["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

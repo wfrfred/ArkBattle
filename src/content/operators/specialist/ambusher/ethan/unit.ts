@@ -16,7 +16,7 @@ export function create(parameters: Parameters): Ethan["definition"] {
     const selected = skill.type === "S1" ? createS1(skill, talent) : createS2(skill, talent);
 
     return {
-        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "AMBUSHER" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "AMBUSHER" }, parameters),
         hooks: evasion(dodgeChance).merge(moduleHooks("ethan/module-slow", slowScale)),
         action: {
             engagementAttack: null,
@@ -27,6 +27,6 @@ export function create(parameters: Parameters): Ethan["definition"] {
     } satisfies Ethan["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

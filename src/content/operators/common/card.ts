@@ -14,10 +14,10 @@ import type { State as BattleState } from "../../../core/battle/index.js";
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
 import { ref, type Unit } from "../../../core/unit/index.js";
 
-export type Placement = "MELEE" | "RANGED" | "ALL";
+import type { Placement } from "../../../core/placement.js";
 
 export interface Parameters {
-    readonly placement: Placement;
+    readonly placement: Exclude<Placement, "NONE">;
     readonly cost: number;
     readonly redeployTime: number;
 }

@@ -41,12 +41,12 @@ function combat(parameters: Parameters): Pick<Harold["definition"], "action" | "
 
 export function create(parameters: Parameters): Harold["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters),
         ...combat(parameters),
         hooks: createHooks(parameters.resistance),
     } satisfies Harold["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

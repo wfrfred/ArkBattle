@@ -52,12 +52,12 @@ function combat(parameters: Parameters): Pick<SnowHunter["definition"], "action"
 
 export function create(parameters: Parameters): SnowHunter["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "HUNTER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "HUNTER" }, parameters),
         ...combat(parameters),
         hooks: hooks(parameters.talent),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

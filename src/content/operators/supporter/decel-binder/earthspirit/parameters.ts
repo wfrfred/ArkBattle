@@ -8,7 +8,7 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_183_skgoat";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, skill } = resolveStandard(
+    const { attributes, groupTags, position, range, talents, trait, skill } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -17,7 +17,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const talent = talents.find((talent) => talent.key === "1");
     const extension = talent === undefined ? 0 : value(talent.blackboard, "sluggish");
     const slow = value(trait, "sluggish");
-    const base = { attributes, groupTags, range, slowTicks: secondsToTicks(slow + extension) };
+    const base = {
+        attributes,
+        groupTags,
+        position,
+        range,
+        slowTicks: secondsToTicks(slow + extension),
+    };
     const { id, level } = skill;
     const common = {
         id,

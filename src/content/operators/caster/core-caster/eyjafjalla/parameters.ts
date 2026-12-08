@@ -63,7 +63,7 @@ export type Volcano = Extract<ReturnType<typeof resolveSkill>, { type: "S3" }>;
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     const module = configuration.module;
-    const { attributes, groupTags, range, skill, talents, trait } = resolveStandard(
+    const { attributes, groupTags, position, range, skill, talents, trait } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -75,6 +75,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     return {
         groupTags,
+        position,
         attributes,
         range,
         skill: resolveSkill(skill),

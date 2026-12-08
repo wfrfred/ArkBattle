@@ -20,7 +20,7 @@ export function create(parameters: Parameters): Quercus["definition"] {
             : createS2(s, parameters.healScale, normal);
 
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ABJURER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ABJURER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(
@@ -35,6 +35,6 @@ export function create(parameters: Parameters): Quercus["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

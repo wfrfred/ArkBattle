@@ -36,18 +36,15 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, range, groupTags, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_whitew"],
-    );
+    const { attributes, range, groupTags, position, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_whitew"]);
     const talent = talents.find((entry) => entry.key === "1");
 
     return {
         attributes,
         range,
         groupTags,
+        position,
         rangedScale: value(trait, "atk_scale"),
         artsScale: module === null ? 0 : value(trait, "atk_scale_m"),
         silenceTicks:

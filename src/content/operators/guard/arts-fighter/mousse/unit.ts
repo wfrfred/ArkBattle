@@ -19,7 +19,7 @@ export function create(parameters: Parameters): Mousse["definition"] {
             : { attack: createNormal(doubleChance), skill: createS2(skill) };
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters),
         hooks: freeAttackSpeed(speed),
         action: {
             engagementAttack: null,
@@ -30,6 +30,6 @@ export function create(parameters: Parameters): Mousse["definition"] {
     } satisfies Mousse["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

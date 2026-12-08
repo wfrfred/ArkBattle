@@ -43,7 +43,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, range, groupTags, talents, trait, skill } = resolveStandard(
+    const { attributes, range, groupTags, position, talents, trait, skill } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -58,6 +58,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attributes,
         range,
         groupTags,
+        position,
         unblockedScale: value(trait, "atk_scale"),
         talent: {
             attack: value(talent.blackboard, "alga[atk_up].atk"),

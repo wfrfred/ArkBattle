@@ -26,13 +26,13 @@ export function createCarUnit(owner: Owner, parameters: CarParameters): Car["def
         spawn(clearDefense(battle, host), host),
     );
 
+    const definition = base(owner, parameters);
+
     return {
-        ...base(owner, parameters),
+        ...definition,
         rallyPoint: true,
         deployable: {
-            placement: "MELEE" as const,
-            retreatRestrictions: [],
-            refund: null,
+            ...definition.deployable,
             retreat: rally.retreat,
         },
         action: {

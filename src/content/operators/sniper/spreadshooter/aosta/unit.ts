@@ -41,12 +41,12 @@ function combat(parameters: Parameters): Pick<Aosta["definition"], "action" | "s
 
 export function create(parameters: Parameters): Aosta["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters),
         ...combat(parameters),
         hooks: closeRangeAttack(parameters.trait),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

@@ -23,7 +23,6 @@ export function create(parameters: Parameters): Definition {
                 ...parameters,
                 range: parameters.attack.range,
             },
-            "MELEE",
         ),
         action: {
             engagementAttack: null,
@@ -35,6 +34,6 @@ export function create(parameters: Parameters): Definition {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

@@ -8,12 +8,8 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_237_gravel";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, module, skill } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_gravel"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, module, skill } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_gravel"]);
     const { id, level } = skill;
     const { blackboard } = level;
     if (id !== "skchr_gravel_1" && id !== "skchr_gravel_2") {
@@ -31,6 +27,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             cost: attributes.cost + (talent === undefined ? 0 : value(talent.blackboard, "cost")),
         },
         groupTags,
+        position,
         range,
         aura:
             talent?.key === "1+"

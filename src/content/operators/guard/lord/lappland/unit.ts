@@ -46,12 +46,12 @@ function combat(parameters: Parameters): Pick<Lappland["definition"], "action" |
 
 export function create(parameters: Parameters): Lappland["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters),
         ...combat(parameters),
         hooks: artsDamage(parameters.artsScale),
     } satisfies Lappland["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

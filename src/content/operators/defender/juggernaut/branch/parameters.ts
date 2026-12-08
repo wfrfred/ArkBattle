@@ -8,12 +8,8 @@ import { value } from "../../../../../data/blackboard.js";
 export const operatorId = "char_4207_branch";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, skill, trait, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_branch"],
-    );
+    const { attributes, groupTags, position, range, talents, skill, trait, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_branch"]);
 
     const { id, level } = skill;
     const { blackboard, cost, duration } = level;
@@ -29,6 +25,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         recoveryRatio: talent === undefined ? null : value(talent.blackboard, "hp_ratio"),
         moduleDefense: skillDefense === undefined ? null : value(skillDefense.blackboard, "def"),

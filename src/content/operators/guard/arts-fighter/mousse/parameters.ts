@@ -39,7 +39,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, skill, talents, trait } = resolveStandard(
+    const { attributes, groupTags, position, range, skill, talents, trait } = resolveStandard(
         operatorId,
         configuration,
         tables,
@@ -50,6 +50,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     return {
         attributes,
         groupTags,
+        position,
         range,
         skill: resolveSkill(skill),
         doubleChance: talent === undefined ? 0 : value(talent.blackboard, "prob"),

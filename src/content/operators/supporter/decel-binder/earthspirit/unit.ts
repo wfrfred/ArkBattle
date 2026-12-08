@@ -26,7 +26,7 @@ export function create(p: Parameters): Earthspirit["definition"] {
     );
 
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, p, "RANGED"),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, p),
         skill: {
             definition: p.skill.type === "S1" ? createS1(p.skill) : createS2(p.skill, p.slowTicks),
         },
@@ -47,6 +47,6 @@ export function create(p: Parameters): Earthspirit["definition"] {
     } satisfies Earthspirit["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

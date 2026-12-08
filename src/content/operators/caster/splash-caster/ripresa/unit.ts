@@ -47,12 +47,12 @@ function combat(parameters: Parameters): Pick<Ripresa["definition"], "action" | 
 
 export function create(parameters: Parameters): Ripresa["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "SPLASH_CASTER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "SPLASH_CASTER" }, parameters),
         ...combat(parameters),
         hooks: Hooks.empty(),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

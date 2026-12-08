@@ -31,7 +31,7 @@ export function create(parameters: Parameters): Frostleaf["definition"] {
     const selected = combat(parameters, talent);
 
     return {
-        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(
@@ -45,6 +45,6 @@ export function create(parameters: Parameters): Frostleaf["definition"] {
     } satisfies Frostleaf["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

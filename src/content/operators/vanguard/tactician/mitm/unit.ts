@@ -55,7 +55,7 @@ function combat(parameters: Parameters): Pick<Mitm["definition"], "action" | "sk
 
 export function create(parameters: Parameters): Mitm["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
         ...combat(parameters),
         hooks: supplyHooks(
             tokenId,
@@ -65,6 +65,6 @@ export function create(parameters: Parameters): Mitm["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

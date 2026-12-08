@@ -44,12 +44,12 @@ function combat(parameters: Parameters): Pick<Papyrus["definition"], "action" | 
 
 export function create(parameters: Parameters): Papyrus["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "CHAIN_MEDIC" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "CHAIN_MEDIC" }, parameters),
         ...combat(parameters),
         hooks: Hooks.empty(),
     } satisfies Papyrus["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

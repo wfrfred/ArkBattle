@@ -31,6 +31,9 @@ description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人�
 2. 对照 [Content 架构](../../../docs/architecture/content.md) 及[共享入口](../../../docs/architecture/content.md#core-标准机制与-content-共享工厂)，核对同类行为与实际共享机制，确定所属职责、状态所有权、构造期选择、生命周期及合法运行操作，而非沿原生实现结构分配模块。
 3. 需要改变 Core 契约、新增标准效果、扩展表达力不足的 Content 公共模板，或取舍有明显战术影响且尚未确认的机制时，暂停受影响部分，按[架构审查](../arkbattle-architecture-review/SKILL.md)说明缺口、最小方案与影响，由用户确认后继续。其他不受影响的部分继续。遵守[公共工厂封装边界](../../../docs/architecture/content.md#core-标准机制与-content-共享工厂)，不以绕过封装代替机制支持；既有公开契约内的组合及配置扩展可直接实现。
 
+- 禁止将非原生 FilterTag 的领域概念或自造合成标签塞入 `Tags.filters`。
+- 禁止为规避 Core 表达力缺口在公共基型上打匿名补丁，或采用破坏语义边界的绕路方案；发现 Core 缺口必须先暂停受影响部分，汇报机制证据与最小契约方案，待用户确认后再继续。
+
 ## 实现与验收
 
 - 按 [AGENTS.md](../../../AGENTS.md)、[接口约定](../../../docs/architecture/api-conventions.md) 与 [函数式内核](../../../docs/architecture/functional-core.md) 实现，保留精确类型配对、状态接续及必要的重入资格检查；遵守全仓注释原则。

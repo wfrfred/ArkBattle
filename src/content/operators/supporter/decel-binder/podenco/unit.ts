@@ -65,7 +65,7 @@ function combat(parameters: Parameters): Pick<Podenco["definition"], "action" | 
 
 export function create(parameters: Parameters): Podenco["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters),
         ...combat(parameters),
         hooks: hooks(parameters).merge(
             recoverySpeed(parameters.recoverySpeed, parameters.recoveryRange),
@@ -73,6 +73,6 @@ export function create(parameters: Parameters): Podenco["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

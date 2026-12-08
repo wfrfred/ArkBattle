@@ -61,12 +61,12 @@ function combat(parameters: Parameters): Pick<Definition, "action" | "skill"> {
 
 export function create(parameters: Parameters) {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "CORE_CASTER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "CORE_CASTER" }, parameters),
         ...combat(parameters),
         hooks: talentHooks(parameters).merge(eliteHitSp(parameters.eliteHitSp)),
     } satisfies Definition;
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

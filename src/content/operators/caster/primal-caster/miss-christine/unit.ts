@@ -56,7 +56,7 @@ function combat(parameters: Parameters): Pick<Christ["definition"], "action" | "
 
 export function create(parameters: Parameters): Christ["definition"] {
     return {
-        ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters, "RANGED"),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters),
         ...combat(parameters),
         hooks: talentHooks(parameters.talent)
             .merge(palsyingDamage(parameters.palsyingBonus))
@@ -64,6 +64,6 @@ export function create(parameters: Parameters): Christ["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

@@ -15,7 +15,7 @@ export function create(parameters: Parameters) {
     const attack = createNormal();
 
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
@@ -31,6 +31,6 @@ export function create(parameters: Parameters) {
     } satisfies Roberta["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }

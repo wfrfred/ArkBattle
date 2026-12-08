@@ -42,18 +42,15 @@ function resolveSkill({ id, level }: SelectedSkill) {
 }
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
-    const { attributes, groupTags, range, talents, trait, skill, module } = resolveStandard(
-        operatorId,
-        configuration,
-        tables,
-        ["uniequip_002_frostl"],
-    );
+    const { attributes, groupTags, position, range, talents, trait, skill, module } =
+        resolveStandard(operatorId, configuration, tables, ["uniequip_002_frostl"]);
     const cover = talents.find((entry) => entry.key === "1");
     const cold = talents.find((entry) => entry.key === "10");
 
     return {
         attributes,
         groupTags,
+        position,
         range: cover === undefined ? range : parseRange(tables.ranges, cover.rangeId),
         baseAttackTimeDelta: cover === undefined ? 0 : value(cover.blackboard, "base_attack_time"),
         rangedScale: value(trait, "atk_scale"),

@@ -17,7 +17,7 @@ export function create(parameters: Parameters): Branch["definition"] {
     const normal = createNormal();
     const actionBase = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
     const base = {
-        ...baseUnit(operatorId, { base: "DEFENDER", sub: "JUGGERNAUT" }, parameters, "MELEE"),
+        ...baseUnit(operatorId, { base: "DEFENDER", sub: "JUGGERNAUT" }, parameters),
         hooks: trait
             .hooks(parameters.blockedDamageScale)
             .merge(talent.hooks(parameters.recoveryRatio, parameters.moduleDefense)),
@@ -45,6 +45,6 @@ export function create(parameters: Parameters): Branch["definition"] {
     } satisfies Branch["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: "MELEE" });
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
 }
