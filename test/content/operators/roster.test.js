@@ -113,6 +113,8 @@ import * as snowHunter from "../../../dist/content/operators/sniper/hunter/snow-
 import * as snowHunterUnit from "../../../dist/content/operators/sniper/hunter/snow-hunter/unit.js";
 import * as mitm from "../../../dist/content/operators/vanguard/tactician/mitm/parameters.js";
 import * as mitmUnit from "../../../dist/content/operators/vanguard/tactician/mitm/unit.js";
+import * as kichisei from "../../../dist/content/operators/sniper/spreadshooter/kichisei/parameters.js";
+import * as kichiseiUnit from "../../../dist/content/operators/sniper/spreadshooter/kichisei/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -167,6 +169,7 @@ const fiveStarRoster = [
     entry(tinMan, tinManUnit, 1, ["uniequip_002_tinman"]),
     entry(snowHunter, snowHunterUnit, 1, ["uniequip_002_snhunt"]),
     entry(mitm, mitmUnit, 1, ["uniequip_002_mitm"]),
+    entry(kichisei, kichiseiUnit, 1, ["uniequip_002_kichi"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);

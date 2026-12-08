@@ -9,15 +9,19 @@ import { turn } from "../../../../core/unit/capability/facing/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
-import { create as attack, type SingleScaledAttackTiming } from "../../../common/actions/attack.js";
+import {
+    create as attack,
+    type AttackDefinition,
+    type SingleScaledAttackTiming,
+} from "../../../common/actions/attack.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 type Target = Unit & Vitality;
 
-export type Attachment = (
+export type Attachment<H extends Operator = Operator> = (
     battle: BattleState,
-    source: Operator,
+    source: H,
     target: Ref<Target>,
 ) => BattleState;
 
@@ -37,17 +41,19 @@ function targets(battle: BattleState, source: Operator) {
     ).map(ref);
 }
 
-export function createAttack(
+export function createAttack<H extends Operator = Operator>(
     id: string,
     timing: SingleScaledAttackTiming,
-    attachments: readonly Attachment[],
+    attachments: readonly Attachment<H>[],
+    afterOutput?: AttackDefinition<H>["afterOutput"],
 ) {
-    return attack<Operator>({
+    return attack<H>({
         id,
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing,
+        ...(afterOutput === undefined ? {} : { afterOutput }),
         select: (battle, host) => ({ state: battle, value: targets(battle, host.get(battle)!) }),
         onStart(battle, host) {
             const source = host.get(battle)!;
