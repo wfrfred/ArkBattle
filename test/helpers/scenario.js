@@ -3,6 +3,7 @@ import { Hooks } from "../../dist/core/hook.js";
 import { step } from "../../dist/core/battle/index.js";
 import { attribute, vitality } from "./attribute.js";
 import { spawn } from "./unit.js";
+import * as skills from "../../dist/core/unit/capability/skill/index.js";
 
 export function placeOperator(state, definition, tile) {
     return spawn(state, definition, tile, {
@@ -27,6 +28,20 @@ export function advanceTo(state, tick) {
     assert.ok(Number.isSafeInteger(tick) && tick >= state.tick, "invalid target tick");
     while (state.tick < tick) state = step(state, []);
     return state;
+}
+
+export function advanceUntil(state, predicate, limit) {
+    assert.ok(Number.isSafeInteger(limit) && limit >= 0, "invalid Tick budget");
+    for (let i = 0; i < limit; i++) {
+        state = step(state, []);
+        if (predicate(state)) return state;
+    }
+    assert.fail("expected battle result did not occur within the Tick budget");
+}
+
+export function chargeAndActivate(state, host, amount) {
+    state = skills.modify(state, host, amount, false).state;
+    return skills.activate(state, skills.ref(host.get(state).skill), null);
 }
 
 export function near(actual, expected, tolerance = 1e-7) {

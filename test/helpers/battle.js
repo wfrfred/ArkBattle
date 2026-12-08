@@ -18,7 +18,7 @@ export function createBattleState(battlefield) {
 }
 
 export function battle(initialUnits = [], {
-    rows = 3, columns = 8, initialCards = [], initialEffects = [], ...options
+    rows = 3, columns = 8, siteCondition = null, initialCards = [], initialEffects = [], ...options
 } = {}) {
     const definition = {
         terrain: normal.create({}),
@@ -28,7 +28,7 @@ export function battle(initialUnits = [], {
             passability: "ALL",
             walkCost: 1,
             allowsBlocking: true,
-            siteCondition: null,
+            siteCondition,
             collision: null,
         },
     };
