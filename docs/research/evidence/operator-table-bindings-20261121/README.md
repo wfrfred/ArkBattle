@@ -9,7 +9,7 @@
 | [装备登记](equipment-registry.json) | `uniequip_table.json`，选取泥岩的 `charEquip` 与三个装备条目的身份及解锁。 |
 | [模组阶段](equipment-parts.json) | `battle_equip_table.json`，选取泥岩 X、Y 阶段属性与候选，另取黍的字符串黑板和迷迭香的新增／覆写正例。 |
 
-角色与技能输入来自 [固定表 `63c7cec7`](https://github.com/Kengxxiao/ArknightsGameData/tree/63c7cec73c3858d0ae913f85cc89af3cef4d744f/zh_CN/gamedata/excel)，与[原始文件 Git blob 和 SHA-256](../route-operations-20261107/data-source-verification.json)比对一致。装备输入来自 [固定表 `17759cc8`](https://github.com/Kengxxiao/ArknightsGameData/tree/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/excel)，完整文件指纹见[前次配置摘录](../unit-audit-20261110/operator-config/configuration.json)。范围 `1-1`／`x-4` 使用仓库[已筛选夹具](../../../../test/fixtures/arknights/main-mode-units.json)的 `ranges` 段，夹具声明版本为 `17759cc8`，SHA-256 为 `53d0c51a46f346015138c9598fc28029694dca1533dc3f5848b1123d2ef3289e`。跨批次只对照这里列出的引用与取值，表镜像和客户端静态证据各自固定版本。
+角色与技能输入来自 [固定表 `63c7cec7`](https://github.com/Kengxxiao/ArknightsGameData/tree/63c7cec73c3858d0ae913f85cc89af3cef4d744f/zh_CN/gamedata/excel)，与[原始文件 Git blob 和 SHA-256](../route-operations-20261107/data-source-verification.json)比对一致。装备输入来自 [固定表 `17759cc8`](https://github.com/Kengxxiao/ArknightsGameData/tree/17759cc8cdf37388414145d16262a3a06f3ab25e/zh_CN/gamedata/excel)，完整文件指纹见[前次配置摘录](../unit-audit-20261110/operator-config/configuration.json)。范围 `1-1`／`x-4` 使用历史[原表摘录](main-mode-units.json)的 `ranges` 段，夹具声明版本为 `17759cc8`，SHA-256 为 `53d0c51a46f346015138c9598fc28029694dca1533dc3f5848b1123d2ef3289e`。跨批次只对照这里列出的引用与取值，表镜像和客户端静态证据各自固定版本。
 
 2026-11-21 对照 [PRTS 泥岩](https://prts.wiki/index.php?title=泥岩&oldid=446594)与 [PRTS 玫兰莎](https://prts.wiki/index.php?title=玫兰莎&oldid=442324)的技能开放和分级数值。JSON 结构与路径以固定镜像的表为依据，PRTS 用于玩法互证。
 

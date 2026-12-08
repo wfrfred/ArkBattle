@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createLevel } from "../../../dist/content/level/create.js";
-import { parseEnemyDatabase } from "../../../dist/data/enemy-database.js";
+import { enemyDatabase } from "../../helpers/enemy-database.js";
 import { initialize, initialCard, step } from "../../../dist/core/battle/index.js";
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
 import { retreat } from "../../../dist/core/battle/deployment/index.js";
 import { at } from "../../../dist/core/battlefield/occupancy.js";
 import { all } from "../../../dist/core/unit/index.js";
-import { tables } from "../../helpers/operator.js";
+import { tables } from "../../helpers/tables.js";
 import { resolve } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import { create, createCard } from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 
@@ -20,12 +20,8 @@ function scenario() {
     const rawCrate = fixture("level_act1autochess_m02").predefines.tokenInsts.find(
         ({ inst }) => inst.characterKey === "trap_1105_accrate",
     );
-    const enemyDatabase = parseEnemyDatabase(fixture("main-mode-units"));
     const sources = {
-        tables: {
-            characters: { ...tables.characters, trap_1105_accrate: fixture("character_trap_1105_accrate") },
-            skills: { ...tables.skills, sktok_accrate: fixture("skill_sktok_accrate") },
-        },
+        tables,
         enemyDatabase,
         tileDeploymentPrefabs: [
             { prefabKey: "tile_floor", components: [{ fields: { _tileKey: "tile_floor", _advancedBuildableMask: 1 } }] },

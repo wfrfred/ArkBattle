@@ -10,7 +10,7 @@ import * as skills from "../../../../../dist/core/unit/skill/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 
 const root = new URL("../../../../../", import.meta.url);
-const fixture = "test/fixtures/arknights/main-mode-units.json";
+const fixture = "docs/research/evidence/operator-table-bindings-20261121/main-mode-units.json";
 const data = JSON.parse(readFileSync(new URL(fixture, root)));
 const profile = prepare(
     { id: "char_208_melan", record: data.characters.char_208_melan },

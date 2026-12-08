@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Effect](../../../../../docs/architecture/effect.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mystic-caster/indigo/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/mystic-caster/indigo/unit.js";
 import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
@@ -17,7 +17,6 @@ import { next } from "../../../../../dist/core/common/rng.js";
 import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
-const tables = await loadTables();
 const moduleX = { id: "uniequip_002_indigo", level: 3 };
 
 test("Indigo's stored energy survives an interrupted windup and S1 releases all four module charges at its current scale", () => {

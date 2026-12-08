@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/protector/bubble/parameters.js";
 import { create } from "../../../../../dist/content/operators/defender/protector/bubble/unit.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
@@ -21,7 +21,6 @@ import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_bubble", level: 3 };
 function setup(overrides = {}) {

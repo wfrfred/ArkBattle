@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/soloblade/utage/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/soloblade/utage/unit.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
@@ -20,7 +20,6 @@ import { attribute, vitality as defineVitality } from "../../../../helpers/attri
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 
-const tables = await loadTables();
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_utage", level: 3 };
 const build = (configuration = {}) => resolve({ ...base, ...configuration }, tables);

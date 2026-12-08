@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
-import { loadTables } from "../../../dist/data/load.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
 import { create as createMudrock, createCard as createMudrockCard } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve as resolveMelantha } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
@@ -14,7 +13,7 @@ import { selectModule } from "../../../dist/content/operators/common/parameters/
 import { selectSkill, resolveSp } from "../../../dist/content/operators/common/parameters/skill.js";
 import { resolveTalents } from "../../../dist/content/operators/common/parameters/talent.js";
 import { resolveTrait } from "../../../dist/content/operators/common/parameters/trait.js";
-import { tables } from "../../helpers/operator.js";
+import { tables } from "../../helpers/tables.js";
 import * as jackie from "../../../dist/content/operators/guard/fighter/jackie/parameters.js";
 import * as jackieUnit from "../../../dist/content/operators/guard/fighter/jackie/unit.js";
 import * as gravel from "../../../dist/content/operators/specialist/executor/gravel/parameters.js";
@@ -198,8 +197,9 @@ test("operator content validates supported skill identity, not merely the select
 
 test("Melantha rejects unlimited duration for her timed skill", () => {
     const configuration = { ...base, elite: 1, level: 55, skillIndex: 0, skillLevel: 7 };
-    const source = structuredClone(tables);
-    source.skills["skcom_atk_up[1]"].levels[6].duration = -1;
+    const skill = structuredClone(tables.skills["skcom_atk_up[1]"]);
+    skill.levels[6].duration = -1;
+    const source = { ...tables, skills: { ...tables.skills, "skcom_atk_up[1]": skill } };
     assert.throws(() => resolveMelantha(configuration, source), /finite duration/);
 });
 
@@ -294,8 +294,8 @@ test("module stages use their total attributes, trust gates and potential-aware 
     assert.equal(talent(y, "2").damage_resistance, 0.35);
 });
 
-test("hidden module talents append by prefab identity without replacing the displayed base slot", async () => {
-    const source = await loadTables();
+test("hidden module talents append by prefab identity without replacing the displayed base slot", () => {
+    const source = tables;
     for (const [id, moduleId, level] of [
         ["char_337_utage", "uniequip_002_utage", 70],
         ["char_496_wildmn", "uniequip_002_wildmn", 80],
@@ -308,8 +308,8 @@ test("hidden module talents append by prefab identity without replacing the disp
     }
 });
 
-test("Shu's actual data-only module preserves the talent identity and string range parameter", async () => {
-    const source = await loadTables();
+test("Shu's actual data-only module preserves the talent identity and string range parameter", () => {
+    const source = tables;
     const id = "char_2025_shu";
     const configuration = { ...base, trust: 100, module: { id: "uniequip_002_shu", level: 3 } };
     const character = record(source.characters[id], "operator character record");
@@ -345,8 +345,8 @@ function withSkillLevel(source, id, configuration, change, skillLevel = configur
     };
 }
 
-test("real rarity boundaries accept unpromoted operators and enforce level and module unlocks", async () => {
-    const source = await loadTables();
+test("real rarity boundaries accept unpromoted operators and enforce level and module unlocks", () => {
+    const source = tables;
     for (const [id, maxLevel, module, moduleLevel] of [
         ["char_127_estell", 70, "uniequip_002_estell", 40],
         ["char_140_whitew", 80, "uniequip_002_whitew", 50],
@@ -378,8 +378,8 @@ test("selected skill duration mode is validated independently of the operator", 
     }
 });
 
-test("shared SP parsing accepts raw aliases and preserves the selected recovery values", async () => {
-    const source = await loadTables();
+test("shared SP parsing accepts raw aliases and preserves the selected recovery values", () => {
+    const source = tables;
     for (const [id, skillIndex, recovery, aliases, increment] of [
         [mudrock, 0, "TIME", ["INCREASE_WITH_TIME", 1], 0.5],
         [jackie.operatorId, 0, "ACTION", ["INCREASE_WHEN_ATTACK", 2], 2],
@@ -426,8 +426,8 @@ test("shared SP parsing accepts raw aliases and preserves the selected recovery 
     assert.deepEqual(resolveSp(choose(unselected), "TIME"), resolveSp(choose(source), "TIME"));
 });
 
-test("operator skill scheduling follows the declared behavior rather than raw skillType", async () => {
-    const source = await loadTables();
+test("operator skill scheduling follows the declared behavior rather than raw skillType", () => {
+    const source = tables;
     for (const [id, level, resolve, create, trigger] of [
         [mudrock, 90, resolveMudrock, createMudrock, "MANUAL"],
         [jackie.operatorId, 70, jackie.resolve, jackieUnit.create, "CONTENT"],

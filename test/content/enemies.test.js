@@ -11,8 +11,7 @@ import * as blockingQueries from "../../dist/core/battle/blocking/index.js";
 import { advance as advanceBlocking, release as releaseBlocking } from "../../dist/core/battle/blocking/index.js";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { parseEnemyDatabase } from '../../dist/data/enemy-database.js';
+import { enemyDatabase as database } from '../helpers/enemy-database.js';
 import { resolve as resolveHound } from '../../dist/content/enemies/hound/parameters.js';
 import { resolve as resolveCrossbowman } from '../../dist/content/enemies/crossbowman/parameters.js';
 import { create as createHound } from '../../dist/content/enemies/hound/unit.js';
@@ -39,8 +38,6 @@ import { advance as advanceSchedule } from '../../dist/core/battle/schedule/inde
 import { battle as createBattle } from '../helpers/battle.js';
 import { effectInitial } from "../helpers/effect.js";
 
-const fixture = JSON.parse(readFileSync(new URL('../fixtures/arknights/main-mode-units.json', import.meta.url), 'utf8'));
-const database = parseEnemyDatabase(fixture);
 const houndParameters = (level = 0, overwrittenData) =>
   resolveHound({ level, overwrittenData }, database.get('enemy_1000_gopro'));
 const crossbowman = (level = 0, overwrittenData) =>

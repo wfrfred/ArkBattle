@@ -1,7 +1,7 @@
 // Contract: [content](../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../dist/data/load.js";
+import { tables } from "../../helpers/tables.js";
 import { initialize, initialCard } from "../../../dist/core/battle/index.js";
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
 import { create as createMap } from "../../../dist/core/battlefield/map/map.js";
@@ -71,7 +71,6 @@ import * as branchUnit from "../../../dist/content/operators/defender/juggernaut
 import * as melantha from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import * as melanthaUnit from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 
-const tables = await loadTables();
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {

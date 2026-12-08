@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Projectile](../../../../../docs/architecture/projectile.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/unit.js";
 import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
@@ -17,7 +17,6 @@ import { next } from "../../../../../dist/core/common/rng.js";
 import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
-const tables = await loadTables();
 const moduleY = { id: "uniequip_002_cammou", level: 3 };
 
 test("Click's coordinated attacks ramp to the module cap, change targets independently of S1 ATK, and reset on switching enemies", () => {

@@ -16,6 +16,7 @@ import { isCompleted, triggerBranch } from "../../../dist/core/battle/schedule/i
 import { remove } from "../../../dist/core/unit/operations.js";
 import { all, ref } from "../../../dist/core/unit/query.js";
 import { get } from "../../helpers/battle.js";
+import { enemyDatabase } from "../../helpers/enemy-database.js";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../fixtures/arknights/${name}.json`, import.meta.url), "utf8"));
 
@@ -219,7 +220,6 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
             lifePointReduce: { m_defined: true, m_value: 3 },
         } },
     ];
-    const records = fixture("main-mode-units").enemies;
     const map = parseBattlefieldMap(raw.mapData, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
     const definition = {
         id: "scheduled-unit", hooks: Hooks.empty(),
@@ -230,7 +230,7 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
         actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
         branches: ["uncounted"],
     }, (reference) => {
-        const record = records.find(({ Key }) => Key === reference.id);
+        const record = enemyDatabase.get(reference.id);
         const parameters = (reference.id === enemy ? resolveCrossbowman : resolveHound)(reference, record);
         assert.equal("delayToBornTicks" in parameters, false);
         const { notCountInTotal, lifePointLoss } = parameters;

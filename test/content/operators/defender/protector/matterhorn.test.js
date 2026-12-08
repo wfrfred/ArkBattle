@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Vitality](../../../../../docs/architecture/vitality.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/protector/matterhorn/parameters.js";
 import { create } from "../../../../../dist/content/operators/defender/protector/matterhorn/unit.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -10,7 +10,6 @@ import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocki
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
-const tables = await loadTables();
 const base = { elite: 2, level: 70, potential: 1, skillIndex: 0, skillLevel: 10, trust: 100, module: null };
 const moduleY = { id: "uniequip_002_yak", level: 3 };
 function setup(configuration = {}) {

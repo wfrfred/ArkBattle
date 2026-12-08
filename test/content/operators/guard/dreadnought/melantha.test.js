@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "../../../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 import { resolve } from "../../../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
-import { tables } from "../../../../helpers/operator.js";
+import { tables } from "../../../../helpers/tables.js";
 import { initialize, getUnit } from "../../../../helpers/unit.js";
 import { createBattleState } from "../../../../helpers/battle.js";
 import { add, remove, update } from "../../../../../dist/core/unit/operations.js";

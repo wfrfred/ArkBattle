@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/fighter/jackie/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/fighter/jackie/unit.js";
 import { advanceActions, step } from "../../../../../dist/core/battle/step.js";
@@ -17,7 +17,6 @@ import { chance } from "../../../../../dist/core/common/rng.js";
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 
-const tables = await loadTables();
 const profile = {elite: 2, level: 70, potential: 5, trust: 100, module: {id: "uniequip_002_jaksel", level: 3}, skillIndex: 0, skillLevel: 10};
 function setup(skillIndex, seed = 0) {
     let state = fixtureBattle();

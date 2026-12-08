@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Effect](../../../../../docs/architecture/effect.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/ambusher/ethan/parameters.js";
 import { create } from "../../../../../dist/content/operators/specialist/ambusher/ethan/unit.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
@@ -20,7 +20,6 @@ import { damage, parameters } from "../../../../helpers/vitality.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_ethan", level: 3 };
 const build = overrides => resolve({ ...profile, ...overrides }, tables);

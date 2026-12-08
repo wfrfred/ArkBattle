@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Effect](../../../../../docs/architecture/effect.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/executor/gravel/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/specialist/executor/gravel/unit.js";
 import { create as createOperatorCard } from "../../../../../dist/content/operators/common/card.js";
@@ -26,7 +26,6 @@ import { damage, parameters } from "../../../../helpers/vitality.js";
 import { definition as skillDefinition } from "../../../../helpers/skill.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_gravel", level: 3 };
 const placement = { occupancy: { tile: [0, 0], direction: "RIGHT" }, facing: { direction: "RIGHT" } };

@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Skill](../../../../../docs/architecture/skill.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/arts-fighter/mousse/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/arts-fighter/mousse/unit.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
@@ -17,7 +17,6 @@ import { silence, stun } from "../../../../../dist/core/effects/abnormal/index.j
 import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 
-const tables = await loadTables();
 const profile = {elite: 2, level: 70, potential: 5, trust: 100, module: {id: "uniequip_002_frncat", level: 3}, skillIndex: 0, skillLevel: 10};
 function setup(configuration = profile, position = [1, 0]) {
     const actor = spawn(fixtureBattle(), create(resolve(configuration, tables)), [0,0], {

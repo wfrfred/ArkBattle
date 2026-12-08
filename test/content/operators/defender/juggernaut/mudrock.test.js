@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { create } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { isMudrockShield } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/talent.js";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -33,7 +33,6 @@ import { create as modifier } from "../../../../../dist/core/common/modifier.js"
 import { appear } from "../../../../../dist/core/unit/capability/presence/operations.js";
 import { turn } from "../../../../../dist/core/unit/capability/facing/index.js";
 
-const tables = await loadTables();
 const base = { module: null, elite: 2, level: 90, potential: 1, skillIndex: 1, skillLevel: 7, trust: 100 };
 const moduleX = "uniequip_002_mudrok";
 const x3 = { module: { id: moduleX, level: 3 } };

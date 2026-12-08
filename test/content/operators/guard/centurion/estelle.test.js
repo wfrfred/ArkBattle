@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Targeting](../../../../../docs/architecture/targeting.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/estelle/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/centurion/estelle/unit.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
@@ -18,7 +18,6 @@ import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
-const tables = await loadTables();
 const base = { elite: 2, level: 70, potential: 1, skillIndex: 0, skillLevel: 10, trust: 100, module: null };
 const moduleY = { id: "uniequip_002_estell", level: 3 };
 const position = [1, 0];

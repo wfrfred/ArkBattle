@@ -1,7 +1,7 @@
 // Contract: [operator configuration](../../../../../docs/architecture/data.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tables } from "../../../../helpers/operator.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 
 const base = { elite: 0, level: 1, skillIndex: 0, skillLevel: 1, potential: 1, trust: 0, module: null };

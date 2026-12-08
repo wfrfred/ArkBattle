@@ -1,15 +1,11 @@
 // Contract: [content](../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseEnemyDatabase, selectEnemyLayers } from "../../../dist/data/enemy-database.js";
+import { selectEnemyLayers } from "../../../dist/data/enemy-database.js";
 import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
 import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/crossbowman/parameters.js";
 
-const fixture = JSON.parse(readFileSync(
-    new URL("../../fixtures/arknights/main-mode-units.json", import.meta.url), "utf8",
-));
-const database = parseEnemyDatabase(fixture);
+import { enemyDatabase as database } from "../../helpers/enemy-database.js";
 const rawEnemy = id => database.get(id);
 const parameters = (id, level = 0, overwrittenData) =>
     (id === "enemy_1000_gopro" ? resolveHound : resolveCrossbowman)({ level, overwrittenData }, rawEnemy(id));

@@ -1,7 +1,7 @@
 // Contract: [operator content](../../../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/unit.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -21,7 +21,6 @@ import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 
-const tables = await loadTables();
 const config = { elite: 2, level: 70, potential: 5, trust: 100, module: null, skillIndex: 1, skillLevel: 10 };
 function cloud(state = battle(), override = {}) {
     const parameters = resolve({ ...config, ...override }, tables);

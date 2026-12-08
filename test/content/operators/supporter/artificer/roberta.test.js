@@ -1,7 +1,7 @@
 // Contract: docs/architecture/content.md; deployment.md; effects.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { create, createCard } from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
 import { isMachineShield } from "../../../../../dist/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
@@ -23,7 +23,6 @@ import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
-const tables = await loadTables();
 const base = { elite: 2, level: 70, potential: 5, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 const module = { id: "uniequip_002_robrta", level: 3 };
 

@@ -19,6 +19,8 @@ node docs/research/evidence/skill-audit-20261117/sustain/probe-stop.mjs
 
 `content.py` 复用已有配置解码器，读取路径和依赖指纹均在输出中记录；完整角色表／技能表仍需已有缓存，不把摘录冒充原始资料。
 
+历史 probe 结果保留当时的输入路径及指纹；后续原表摘录已移至 [历史资料](../../operator-table-bindings-20261121/main-mode-units.json)，不保证不同历史版本的字节相同。
+
 ## Fever 不单独证明需要改造 TIME
 
 实际 `skchr_mortis_1` 的 FeverCommonBehaviour（PathID `6052952230982506290`）启用 `_updateAbilityCooldown` 与 `_updateCoolDownIfInterrupt`，不是只有环境模板存在。

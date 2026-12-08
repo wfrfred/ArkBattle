@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Vitality](../../../../../docs/architecture/vitality.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/protector/cuora/parameters.js";
 import { create } from "../../../../../dist/content/operators/defender/protector/cuora/unit.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
@@ -18,7 +18,6 @@ import { unit } from "../../../../helpers/action-fixture.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
-const tables = await loadTables();
 const moduleX = { id: "uniequip_002_snakek", level: 3 };
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: moduleX };
 function setup(overrides = {}) {

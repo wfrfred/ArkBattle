@@ -17,4 +17,4 @@ python3 .agents/skills/arkbattle-native-research/scripts/assets.py "$bundle" \
   --out .cache/native-research/eyjafjalla/character
 ```
 
-养成复核以 `character_table.json` 的 `/char_180_amgoat` 为入口，沿 `skills[].skillId` 与各阶段 `rangeId` 查询技能、范围表。模组从 `uniequip_table.json` 的 `charEquip.char_180_amgoat` 定位，再查 `battle_equip_table.json` 的逐阶段特性与天赋覆写。`uniequip_001_amgoat` 是证章，两种战斗模组分别是 `uniequip_002_amgoat` 和 `uniequip_003_amgoat`。两种模组同为精二 60 级解锁，升到二、三级另需达到对应信赖门槛。测试使用同版表的[定向摘录](../../../../test/fixtures/arknights/main-mode-units.json)。
+养成复核以 `character_table.json` 的 `/char_180_amgoat` 为入口，沿 `skills[].skillId` 与各阶段 `rangeId` 查询技能、范围表。模组从 `uniequip_table.json` 的 `charEquip.char_180_amgoat` 定位，再查 `battle_equip_table.json` 的逐阶段特性与天赋覆写。`uniequip_001_amgoat` 是证章，两种战斗模组分别是 `uniequip_002_amgoat` 和 `uniequip_003_amgoat`。两种模组同为精二 60 级解锁，升到二、三级另需达到对应信赖门槛。当时测试使用同版表的[定向摘录](../operator-table-bindings-20261121/main-mode-units.json)；当前内容测试读取固定原表。

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { spawn } from "../../../../helpers/unit.js";
 import { battle } from "../../../../helpers/battle.js";
 import { vitality, attribute } from "../../../../helpers/attribute.js";
-import { tables } from "../../../../helpers/operator.js";
+import { tables } from "../../../../helpers/tables.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import * as units from "../../../../../dist/core/unit/index.js";

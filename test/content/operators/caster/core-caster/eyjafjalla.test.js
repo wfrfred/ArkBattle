@@ -1,7 +1,7 @@
 // Contract: [operator content](../../../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tables } from "../../../../helpers/operator.js";
+import { tables } from "../../../../helpers/tables.js";
 import levelFixture from "../../../../fixtures/arknights/level_act1autochess_01.json" with { type: "json" };
 import { operatorId, resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";

@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Effect](../../../../../docs/architecture/effect.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/protector/bison/parameters.js";
 import { create } from "../../../../../dist/content/operators/defender/protector/bison/unit.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
@@ -18,7 +18,6 @@ import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
 import { unit } from "../../../../helpers/action-fixture.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 70, trust: 100, potential: 1, skillIndex: 1, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_bison", level: 3 };
 const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);

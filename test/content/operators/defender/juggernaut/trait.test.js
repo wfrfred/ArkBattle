@@ -6,14 +6,13 @@ import { target, near, placeOperator } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { create } from "../../../../../dist/content/operators/defender/juggernaut/branch/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/branch/parameters.js";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { healing } from "../../../../../dist/core/battle/targeting/index.js";
 import { acquire, release, relations, blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { fix, receiving } from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { setHook, update } from "../../../../../dist/core/unit/index.js";
 
 const ally = { side: { value: "ALLY" } };
-const tables = await loadTables();
 const base = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 function juggernaut(state, tile, module = null) {
     return placeOperator(state, create(resolve({ ...base, module }, tables)), tile);

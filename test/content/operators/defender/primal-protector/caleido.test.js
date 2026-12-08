@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Elemental](../../../../../docs/architecture/elemental.md), [Resource](../../../../../docs/architecture/resource.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/primal-protector/caleido/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/defender/primal-protector/caleido/unit.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -23,7 +23,6 @@ import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { battle } from "../../../../helpers/battle.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_caledo", level: 3 };
 

@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/parameters.js";
 import { create } from "../../../../../dist/content/operators/medic/wandering-medic/chestnut/unit.js";
 import { targets } from "../../../../../dist/content/operators/medic/wandering-medic/targeting.js";
@@ -23,7 +23,6 @@ import { unit } from "../../../../helpers/action-fixture.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { battle } from "../../../../helpers/battle.js";
 
-const tables = await loadTables();
 const base = {elite: 2, level: 70, potential: 5, skillLevel: 10, module: {id: "uniequip_002_chnut", level: 3}, trust: 100, skillIndex: 0};
 const attack = 389 + 35 + 15 + 30;
 const groundScale = 1.3;

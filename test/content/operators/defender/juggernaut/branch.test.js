@@ -18,14 +18,13 @@ import * as vitality from "../../../../../dist/core/unit/capability/vitality/ind
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { setHook, update } from "../../../../../dist/core/unit/index.js";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { actionCapability } from "../../../../helpers/actions.js";
 import { battle } from "../../../../helpers/battle.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { placeOperator, target, advanceTo, near } from "../../../../helpers/scenario.js";
 
-const tables = await loadTables();
 const base = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 
 const build = overrides => resolve({ ...base, ...overrides }, tables);

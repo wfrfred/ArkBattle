@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Vitality](../../../../../docs/architecture/vitality.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/specter/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/centurion/specter/unit.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -16,7 +16,6 @@ import { unit } from "../../../../helpers/action-fixture.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { attribute } from "../../../../helpers/attribute.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 70, trust: 100, potential: 1, skillIndex: 1, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_ghost", level: 3 };
 const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);

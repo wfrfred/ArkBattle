@@ -1,5 +1,4 @@
 // Fixed-seed, gameplay-shaped scenarios built from pinned game data, without Web.
-import fixture from "../../../test/fixtures/arknights/main-mode-units.json" with { type: "json" };
 import { initialize, initialEffect, initialUnit } from "../../../dist/core/battle/index.js";
 import * as battlefieldHooks from "../../../dist/core/battle/unit-hook.js";
 import { create as createMap } from "../../../dist/core/battlefield/map/map.js";
@@ -12,7 +11,7 @@ import * as units from "../../../dist/core/unit/index.js";
 import * as action from "../../../dist/core/unit/capability/action/index.js";
 import * as skill from "../../../dist/core/unit/capability/skill/index.js";
 import { normal } from "../../../dist/content/terrain/definition.js";
-import { loadTables } from "../../../dist/data/load.js";
+import { loadTables, loadEnemyDatabase } from "../../../dist/data/load.js";
 import { create as createHound } from "../../../dist/content/enemies/hound/unit.js";
 import {
     resolve as resolveHound,
@@ -60,8 +59,6 @@ const BATTLE_TICKS = 70 * TICKS_PER_SECOND;
 const EXTREME_HP = 1_000_000;
 
 async function loadRoster() {
-    // The compact test fixture only has three operators. Resolve all nine from
-    // the pinned game-data checkout once (outside the timed runs).
     const tables = await loadTables();
     // The defenders occupy two lanes; operators on rows 0 and 3 occupy high ground.
     return [
@@ -78,6 +75,7 @@ async function loadRoster() {
 }
 
 const operators = await loadRoster();
+const enemyDatabase = await loadEnemyDatabase();
 
 function isAlly(unit) {
     return unit.side?.value === "ALLY";
@@ -192,11 +190,11 @@ function enemyDefinitions(extreme) {
     const config = { level: 0, overwrittenData: null };
     const hound = resolveHound(
         config,
-        fixture.enemies.find((entry) => entry.Key === houndId),
+        enemyDatabase.get(houndId),
     );
     const crossbowman = resolveCrossbowman(
         config,
-        fixture.enemies.find((entry) => entry.Key === crossbowmanId),
+        enemyDatabase.get(crossbowmanId),
     );
     // "Invincible" effects remove attack eligibility. Extra HP instead preserves real
     // damage, hit recovery, statuses, targeting, projectiles and blocking.

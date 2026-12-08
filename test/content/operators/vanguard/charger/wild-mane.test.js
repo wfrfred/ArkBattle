@@ -1,7 +1,7 @@
 // Contract: [Content](../../../../../docs/architecture/content.md), [Deployment](../../../../../docs/architecture/deployment.md), [Navigation](../../../../../docs/architecture/navigation.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
 import { create as createOperatorCard } from "../../../../../dist/content/operators/common/card.js";
@@ -20,7 +20,6 @@ import { unit } from "../../../../helpers/action-fixture.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
-const tables = await loadTables();
 const profile = { elite: 2, level: 70, trust: 100, potential: 1, skillIndex: 1, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_wildmn", level: 3 };
 const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);

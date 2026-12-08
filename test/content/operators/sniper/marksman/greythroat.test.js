@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadTables } from "../../../../../dist/data/load.js";
+import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/sniper/marksman/greythroat/unit.js";
 import { resolve } from "../../../../../dist/content/operators/sniper/marksman/greythroat/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -18,7 +18,6 @@ import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
-const tables = await loadTables();
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleY = { id: "uniequip_002_swllow", level: 3 };
 function setup(config = {}, rngState = 1) {

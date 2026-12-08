@@ -17,7 +17,7 @@ import { resolve as resolveEyjafjalla } from "arkbattle/content/operators/caster
 import { battle } from "../../test/helpers/battle.js";
 import { spawn } from "../../test/helpers/unit.js";
 import { attribute, vitality } from "../../test/helpers/attribute.js";
-import { tables } from "../../test/helpers/operator.js";
+import { tables } from "../../test/helpers/tables.js";
 
 const webRoot = path.resolve(new URL("..", import.meta.url).pathname);
 let server;
