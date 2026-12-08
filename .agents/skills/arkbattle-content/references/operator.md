@@ -25,4 +25,4 @@
 | Card 与基础费用 | [operators/common/card.ts](../../../../src/content/operators/common/card.ts) |
 | 选敌资格与空间组合、仇恨及普通近战策略 | [core/battle/targeting/](../../../../src/core/battle/targeting/)、[content/common/targeting.ts](../../../../src/content/common/targeting.ts) |
 
-行为测试按基础职业和子职业放在 `test/content/operators/` 下；内容备忘、支持范围与验收遵循上层流程。
+行为测试按基础职业和子职业放在 `test/content/operators/` 下；按[测试规范](../../../../test/README.md#content-四层验收)确定单干员验收范围。
