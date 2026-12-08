@@ -3,10 +3,6 @@ import { get as getTile } from "../../dist/core/battlefield/map/map.js";
 import { Hooks } from "../../dist/core/hook.js";
 import { dp } from "../../dist/core/battle/deployment/deck/card/index.js";
 
-export function createDefinition({ retreatRestrictions = [], refund = null } = {}) {
-    return { retreatRestrictions, refund };
-}
-
 export function createCardDefinition({
     cost = 0, redeployTicks = 0, slots = 0,
     consumption = 1, stock = 1, stockLimit = 1, activeLimit = 1,
