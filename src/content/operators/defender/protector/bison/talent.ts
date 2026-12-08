@@ -1,12 +1,9 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
-import {
-    matchesProfession,
-    type Classification,
-} from "../../../../../core/unit/capability/classification/index.js";
+import { profession } from "../../../../../core/unit/capability/classification/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { entered, ref, update, type Unit } from "../../../../../core/unit/index.js";
+import { entered, ref, update } from "../../../../../core/unit/index.js";
 import { protectionAura } from "./protection-aura.js";
 import type { Parameters } from "./parameters.js";
 
@@ -16,8 +13,20 @@ export function talent(parameters: Parameters["talent"]): Hooks {
     }
 
     const accepts = parameters.allProfessions
-        ? (target: Unit & Classification) => target.definition.classification.type === "OPERATOR"
-        : (target: Unit & Classification) => matchesProfession(target, ["GUARD", "VANGUARD"], true);
+        ? profession(
+              [
+                  "VANGUARD",
+                  "GUARD",
+                  "DEFENDER",
+                  "SNIPER",
+                  "CASTER",
+                  "MEDIC",
+                  "SUPPORTER",
+                  "SPECIALIST",
+              ],
+              false,
+          )
+        : profession(["GUARD", "VANGUARD"], true);
     const aura = protectionAura(
         "bison/cross-cover",
         parameters.range,

@@ -18,7 +18,7 @@ export function create(parameters: Parameters): Definition {
     return {
         ...baseUnit(
             operatorId,
-            { profession: "GUARD", subProfession: "DREADNOUGHT" },
+            { base: "GUARD", sub: "DREADNOUGHT" },
             {
                 ...parameters,
                 range: parameters.attack.range,

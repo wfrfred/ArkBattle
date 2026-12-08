@@ -7,11 +7,7 @@ import type { Ref } from "../../core/common/ref.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { fromTiles } from "../../core/geometry/range.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
-import {
-    hasClassification,
-    isType,
-    type Classification,
-} from "../../core/unit/capability/classification/index.js";
+import { hasRank, side, type Sided } from "../../core/unit/capability/classification/index.js";
 import type { Blocker } from "../../core/unit/capability/blocking/index.js";
 import { resolveTaunt, type Targetable } from "../../core/unit/capability/targetable/capability.js";
 import { hasRoute, remainingDistance } from "../../core/unit/capability/route/index.js";
@@ -74,18 +70,11 @@ export function hatred(battle: BattleState): (left: Target, right: Target) => nu
         compareWeights(weight(left), weight(right)) || left.ref.id - right.ref.id;
 }
 
-export const presentEnemy = and<Unit>(
-    living,
-    isPresent,
-    (unit) =>
-        hasClassification(unit) &&
-        isType(unit, "ENEMY") &&
-        unit.definition.classification.side === "ENEMY",
-);
+export const presentEnemy = and<Unit>(living, isPresent, side("ENEMY"), hasRank);
 
 function meleeSources(
     battle: BattleState,
-    self: Unit & Classification & Occupancy & Blocker,
+    self: Unit & Sided & Occupancy & Blocker,
     range: readonly TilePosition[],
 ) {
     const eligible = targeting.damage(self)(battle);
@@ -105,7 +94,7 @@ function meleeSources(
 
 export function hasMelee(
     battle: BattleState,
-    self: Unit & Classification & Occupancy & Blocker,
+    self: Unit & Sided & Occupancy & Blocker,
     range: readonly TilePosition[],
 ): boolean {
     const { blocked, inRange } = meleeSources(battle, self, range);
@@ -115,7 +104,7 @@ export function hasMelee(
 
 export function melee(
     battle: BattleState,
-    self: Unit & Classification & Occupancy & Blocker,
+    self: Unit & Sided & Occupancy & Blocker,
     range: readonly TilePosition[],
     count: number,
     compare = hatred(battle),

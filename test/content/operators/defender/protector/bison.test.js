@@ -27,7 +27,7 @@ const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-7,
 
 function ally(state, position, profession = "GUARD") {
     const definition = unit(1, {
-        classification: { type: "OPERATOR", side: "ALLY", profession, subProfession: profession === "GUARD" ? "CENTURION" : "MEDIC", extraProfessions: [], groupTags: [] },
+        side: "ALLY", profession: { base: profession, sub: profession === "GUARD" ? "CENTURION" : "MEDIC", extra: [] }, tags: { groups: [], filters: [] },
         vitality: vitality(1000, { defense: attribute(100) }),
     }).definition;
     return spawn(state, definition, position);
@@ -133,7 +133,7 @@ test("Bison removes a departed recipient's contribution immediately and reattach
     const p = build();
     const rear = spawn(fixtureBattle(), {
         ...unit(1, {
-            classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "CENTURION", extraProfessions: [], groupTags: [] },
+            side: "ALLY", profession: { base: "GUARD", sub: "CENTURION", extra: [] }, tags: { groups: [], filters: [] },
             vitality: vitality(1000, { defense: attribute(100) }),
         }).definition,
         presence: {},

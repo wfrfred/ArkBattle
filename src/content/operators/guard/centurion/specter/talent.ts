@@ -1,7 +1,7 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
 import { entryAura } from "../../../../common/aura.js";
-import { alliedGroup } from "../../../common/unit.js";
+import { groupTag, side } from "../../../../../core/unit/capability/classification/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
@@ -16,6 +16,9 @@ import {
     type Unit,
 } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
+
+const allySide = side("ALLY");
+const abyssalGroup = groupTag("abyssal");
 
 const id = "specter/abyssal-experience";
 
@@ -47,8 +50,10 @@ function abyssalAura(scale: number) {
             update(battle, self.ref.host, removeHook(damage.output, `@effect/${self.id}/damage`)),
     } satisfies Definition<object, Unit>;
 
-    return entryAura(id, child, (_battle, _source, target): target is Unit =>
-        alliedGroup(target, "abyssal"),
+    return entryAura(
+        id,
+        child,
+        (_battle, _source, target): target is Unit => allySide(target) && abyssalGroup(target),
     );
 }
 

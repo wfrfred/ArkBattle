@@ -44,7 +44,7 @@ function combat(parameters: Parameters): Pick<Leto["definition"], "action" | "sk
 
 export function create(parameters: Parameters): Leto["definition"] {
     return {
-        ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters),
         ...combat(parameters),
         hooks: rangeSpeed(parameters.module),
     };

@@ -25,7 +25,7 @@ function setup(config = {}) {
 function friend(state, position, { maxHp = 1000, taunt = 0, category = "DEFAULT", layer = "GROUND" } = {}) {
     return spawn(state, {
         id: "ally", hooks: Hooks.empty(),
-        classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "FIGHTER", groupTags: [], extraProfessions: [] },
+        side: { value: "ALLY" }, profession: { base: "GUARD", sub: "FIGHTER", extra: [] }, tags: { groups: [], filters: [] },
         targetable: { category, hatred: "CREATION_ORDER", taunt: attribute(taunt, -2, 2), restrictions: [] },
         ...(layer === null ? {} : { layer: { type: layer } }),
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },

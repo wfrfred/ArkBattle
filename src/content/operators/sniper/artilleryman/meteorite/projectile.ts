@@ -174,7 +174,7 @@ export function launcher(id: string, shell: Shell) {
             battle,
             {
                 definition,
-                side: source.definition.classification.side,
+                side: source.side.value,
                 position: source.position,
                 move: { contributions: [] },
                 state: {

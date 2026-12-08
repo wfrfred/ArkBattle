@@ -1,7 +1,7 @@
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
-import { hasClassification } from "../../../../core/unit/capability/classification/index.js";
+import { hasSide } from "../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { hasRange } from "../../../../core/unit/capability/range/index.js";
@@ -20,7 +20,7 @@ export function groundSpeed(speed: number): Hooks {
         invoke(battle, previous) {
             const unit = ref(previous).get(battle)!;
             if (
-                !hasClassification(unit) ||
+                !hasSide(unit) ||
                 !hasLayer(unit) ||
                 !hasRange(unit) ||
                 !hasOccupancy(unit) ||

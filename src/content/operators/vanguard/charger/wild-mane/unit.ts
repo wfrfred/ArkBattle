@@ -46,7 +46,7 @@ export function create(parameters: Parameters): WildMane["definition"] {
     const { refundLimit, killDp } = parameters;
 
     return {
-        ...baseUnit(operatorId, { profession: "VANGUARD", subProfession: "CHARGER" }, parameters),
+        ...baseUnit(operatorId, { base: "VANGUARD", sub: "CHARGER" }, parameters),
         deployable: trait.deployable(refundLimit),
         shifter: { baseForceLevel: { default: 0, min: null, max: null } },
         ...combat(parameters),

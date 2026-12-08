@@ -2,7 +2,7 @@ import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
-import { hasClassification } from "arkbattle/core/unit/capability/classification/index.js";
+import { hasSide, hasProfession, hasRank } from "arkbattle/core/unit/capability/classification/index.js";
 import { hasVitality, resolveMaxHp } from "arkbattle/core/unit/capability/vitality/index.js";
 import {
     canActivate,
@@ -272,21 +272,20 @@ export function projectBattleSnapshot(
 
         const key = unitKeyForId(unit.ref.id);
 
-        let side: UnitSide = "NEUTRAL";
-        let role: UnitRole = "OTHER";
-        let rank: UnitSnapshot["rank"] = null;
-        let profession: string | null = null;
-
-        if (hasClassification(unit)) {
-            const cls = unit.definition.classification;
-            side = cls.side;
-            role = cls.type;
-            if (cls.type === "OPERATOR") {
-                profession = cls.profession;
-            } else if (cls.type === "ENEMY") {
-                rank = cls.rank;
-            }
+        const side: UnitSide = hasSide(unit) ? unit.side.value : "NEUTRAL";
+        const base = hasProfession(unit) ? unit.definition.profession.base : null;
+        const rank = hasRank(unit) ? unit.definition.rank.value : null;
+        let role: UnitRole;
+        if (base === "TOKEN") {
+            role = "SUMMON";
+        } else if (base === "TRAP") {
+            role = "DEVICE";
+        } else if (base !== null) {
+            role = "OPERATOR";
+        } else {
+            role = rank === null ? "OTHER" : "ENEMY";
         }
+        const profession = role === "OPERATOR" ? base : null;
 
         const occupancySlot: OccupancySlot | null = hasOccupancy(unit)
             ? unit.definition.occupancy.slot

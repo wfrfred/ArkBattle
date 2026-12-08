@@ -7,12 +7,9 @@ export function machine(owner: Owner, parameters: MachineParameters) {
     const definition = {
         id: tokenId,
         machineOwner: owner.reference,
-        classification: {
-            type: "SUMMON",
-            side: "ALLY",
-            subProfession: null,
-            groupTags: [],
-        } as const,
+        side: { value: "ALLY" } as const,
+        profession: { base: "TOKEN", sub: null, extra: [] } as const,
+        tags: { groups: [], filters: [] },
         targetable: capabilities.targetable(
             "DEVICE",
             "CREATION_ORDER",

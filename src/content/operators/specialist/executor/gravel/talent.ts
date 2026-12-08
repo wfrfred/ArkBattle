@@ -6,8 +6,8 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
-    hasClassification,
-    hasClassificationDefinition,
+    side,
+    hasTagsDefinition,
 } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
@@ -16,6 +16,8 @@ import * as units from "../../../../../core/unit/index.js";
 import { entryAura } from "../../../../common/aura.js";
 import { resolveBaseDeploymentCost } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
+
+const allySide = side("ALLY");
 
 const inDefaultCategory = inCategories(["DEFAULT"]);
 
@@ -35,8 +37,7 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
             isPresent(target) &&
             vitality.hasVitality(target) &&
             vitality.isAlive(target) &&
-            hasClassification(target) &&
-            target.definition.classification.side === "ALLY" &&
+            allySide(target) &&
             inDefaultCategory(target) &&
             allowsRestrictions(state, source)(target) &&
             resolveBaseDeploymentCost(state, target) <= maxCost
@@ -71,11 +72,7 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
 function kazimierz(card: cards.Card): boolean {
     const definition = card.unitDefinition;
 
-    return (
-        hasClassificationDefinition(definition) &&
-        definition.classification.type === "OPERATOR" &&
-        definition.classification.groupTags.includes("kazimierz")
-    );
+    return hasTagsDefinition(definition) && definition.tags.groups.includes("kazimierz");
 }
 
 function shortenRedeployment(battle: BattleState, ticks: number): BattleState {

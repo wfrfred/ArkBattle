@@ -11,10 +11,10 @@ import {
     type Attack as BaseAttack,
 } from "../../common/actions/attack.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
-import type { Classification } from "../../../core/unit/capability/classification/index.js";
+import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 
-export type Host = Classification & Blockable & Offense;
+export type Host = Sided & Blockable & Offense;
 
 export type Attack = BaseAttack<object, object, Host>;
 

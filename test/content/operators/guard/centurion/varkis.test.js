@@ -39,7 +39,7 @@ function setup(config = {}) {
 function enemy(state, position, taunt = 0) {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
         vitality: vitality(10000),
         layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
@@ -180,7 +180,7 @@ test("Varkis's global Minos talent affects newly deployed allies, then disappear
     const host = setup({ module: moduleY, potential: 5 });
     const minos = spawn(host.state, {
         id: "minos", hooks: Hooks.empty(),
-        classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "INSTRUCTOR", extraProfessions: [], groupTags: ["minos"] },
+        side: { value: "ALLY" }, tags: { groups: ["minos"], filters: [] },
         vitality: vitality(1000),
     }, [0,0]);
     const target = enemy(minos.state, [5,1]);

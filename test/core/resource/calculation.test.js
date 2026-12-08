@@ -32,7 +32,7 @@ const healingRequest = (source, target, power) => ({
 
 function elementalDefinition(config = {}, hooks = Hooks.empty()) {
     return {
-        id: "ep-receiver", hooks, presence: {}, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
+        id: "ep-receiver", hooks, presence: {}, side: { value: "ALLY" },
         elemental: { ...defineElemental(allyBursts), ...config },
     };
 }

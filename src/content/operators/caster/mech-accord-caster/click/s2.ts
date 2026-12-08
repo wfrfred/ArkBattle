@@ -194,7 +194,7 @@ function synchronized(
 
         const initialized = projectiles.initialize<Lock, object, typeof remote>(battle, {
             definition: remote,
-            side: source.definition.classification.side,
+            side: source.side.value,
             position: targetUnit.position,
             state: {
                 host,

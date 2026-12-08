@@ -22,7 +22,7 @@ export function create(parameters: Parameters): Definition {
     const base = {
         ...baseUnit(
             operatorId,
-            { profession: "DEFENDER", subProfession: "JUGGERNAUT" },
+            { base: "DEFENDER", sub: "JUGGERNAUT" },
             {
                 ...parameters,
                 range: parameters.normalAttack.range,

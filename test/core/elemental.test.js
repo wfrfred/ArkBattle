@@ -22,13 +22,13 @@ import { hasTargetable } from "../../dist/core/unit/capability/targetable/capabi
 import { allyBursts, neural as neuralBurst, necrosis as necrosisBurst } from "../../dist/core/effects/elemental/index.js";
 
 const elementalReceiver = {
-    id: "ep-receiver", hooks: Hooks.empty(), presence: {}, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
+    id: "ep-receiver", hooks: Hooks.empty(), presence: {}, side: { value: "ALLY" },
     vitality: defineVitality(10000, { resistance: defineAttribute(50, 0, 100) }),
     elemental: defineElemental(allyBursts),
 };
 
 const recoveringElementalReceiver = {
-    id: "ep-receiver", hooks: Hooks.empty(), presence: {}, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
+    id: "ep-receiver", hooks: Hooks.empty(), presence: {}, side: { value: "ALLY" },
     targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
     elemental: defineElemental(allyBursts, 15),
 };

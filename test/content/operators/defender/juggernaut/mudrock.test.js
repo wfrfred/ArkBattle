@@ -43,7 +43,7 @@ const baseAttack = 882;
 const enemy = (id, position, fields = {}) => initialize({ id, position, initial: { locomotion: { mode: "WALK" } }, definition: {
     id: "enemy", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
     vitality: vitality(10000),
-    classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" }, layer: { type: "GROUND" },
+    side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] }, layer: { type: "GROUND" },
     hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
     locomotion: { halfBodyWidth: 0, speed: attribute(0.1, 0), steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } },
     ...fields,
@@ -154,8 +154,8 @@ test("Mudrock's shield pauses recharge while disabled and resumes its remaining 
 
 test("module X uses current max HP for shield healing and distinguishes blocked Sarkaz sources", () => {
     const fixture = setup({ module: { id: moduleX, level: 3 } }, [
-        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
-        enemy(2, [5, 0], { classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
+        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: ["sarkaz"] } }),
+        enemy(2, [5, 0], { side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: ["sarkaz"] } }),
         enemy(3, [6, 0]),
     ]);
     let battle = update(fixture.battle, ref(fixture.unit), setMaxHpContribution({
@@ -172,7 +172,7 @@ test("module X uses current max HP for shield healing and distinguishes blocked 
 
 test("APPLY-03: Mudrock requires a successful block for shield costs and benefits", () => {
     const fixture = setup({ module: { id: moduleX, level: 3 } }, [
-        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
+        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: ["sarkaz"] } }),
     ]);
     const ready = advanceEffectsUntil(wound(fixture.battle), 270);
     const battle = update(ready, ref(fixture.unit), setHook(hpDamage.beforeReceive, {
@@ -821,8 +821,8 @@ test("Mudrock's shield uses default receiving priority and retains its position 
 
 test("Mudrock's independent Sarkaz and module reductions do not depend on shield lifecycle", () => {
     const fixture = setup({ module: { id: moduleX, level: 3 } }, [
-        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
-        enemy(2, [5, 0], { classification: { type: "ENEMY", side: "ENEMY", filterTags: ["sarkaz"], rank: "NORMAL" } }),
+        enemy(1, [0.6, 0], { blockable: { volume: 1, restrictions: [] }, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: ["sarkaz"] } }),
+        enemy(2, [5, 0], { side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: ["sarkaz"] } }),
         enemy(3, [6, 0]),
     ]);
     const host = ref(fixture.unit);

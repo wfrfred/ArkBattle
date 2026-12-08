@@ -7,12 +7,20 @@ import type * as skills from "../../../../../core/unit/capability/skill/index.js
 import * as units from "../../../../../core/unit/index.js";
 import type { Leto } from "./unit.js";
 import { entryAura } from "../../../../common/aura.js";
-import { alliedGroup } from "../../../common/unit.js";
+import { groupTag, side } from "../../../../../core/unit/capability/classification/index.js";
+
+const allySide = side("ALLY");
+const studentGroup = groupTag("student");
 
 const talentId = "leto/student-speed";
 
 export function student(target: units.Unit): boolean {
-    return target.lifecycle === "ACTIVE" && isPresent(target) && alliedGroup(target, "student");
+    return (
+        target.lifecycle === "ACTIVE" &&
+        isPresent(target) &&
+        allySide(target) &&
+        studentGroup(target)
+    );
 }
 
 export function studentAura(speed: number) {

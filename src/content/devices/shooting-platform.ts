@@ -48,12 +48,9 @@ export function create(parameters: Parameters): Definition {
 
     return {
         id: "trap_1106_achplat",
-        classification: {
-            type: "DEVICE",
-            side: "ALLY",
-            filterTags: ["SANDBOX_FACTORY"],
-            groupTags,
-        },
+        side: { value: "ALLY" },
+        profession: { base: "TRAP", sub: null, extra: [] },
+        tags: { groups: groupTags, filters: ["SANDBOX_FACTORY"] },
         targetable: targetable("DEVICE", "CREATION_ORDER", taunt),
         vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
         deployable: { retreatRestrictions: [], refund: null },

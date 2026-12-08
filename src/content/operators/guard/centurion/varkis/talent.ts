@@ -7,8 +7,11 @@ import { hasVitality, hpRatio } from "../../../../../core/unit/capability/vitali
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import { entryAura } from "../../../../common/aura.js";
-import { alliedGroup } from "../../../common/unit.js";
+import { groupTag, side } from "../../../../../core/unit/capability/classification/index.js";
 import { physicalResistance } from "../module.js";
+
+const allySide = side("ALLY");
+const minosGroup = groupTag("minos");
 
 const id = "varkis/minos-talent";
 
@@ -62,7 +65,7 @@ function aura(scale: number) {
         `${id}/aura`,
         child,
         (_battle, _source, target): target is units.Unit =>
-            isPresent(target) && alliedGroup(target, "minos"),
+            isPresent(target) && allySide(target) && minosGroup(target),
     );
 }
 

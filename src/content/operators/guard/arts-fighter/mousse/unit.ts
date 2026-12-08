@@ -19,7 +19,7 @@ export function create(parameters: Parameters): Mousse["definition"] {
             : { attack: createNormal(doubleChance), skill: createS2(skill) };
 
     return {
-        ...baseUnit(operatorId, { profession: "GUARD", subProfession: "ARTS_FIGHTER" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters),
         hooks: freeAttackSpeed(speed),
         action: {
             engagementAttack: null,

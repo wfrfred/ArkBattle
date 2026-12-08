@@ -3,7 +3,7 @@ import { update as updateUnit } from "../unit/operations.js";
 import type { Definition } from "../effect/index.js";
 import type { Unit } from "../unit/index.js";
 import { blocker } from "../unit/capability/blocking/index.js";
-import { areHostile, hasClassification } from "../unit/capability/classification/index.js";
+import { areHostile, hasSide } from "../unit/capability/classification/index.js";
 import { hasLayer } from "../unit/capability/layer/index.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 
@@ -37,9 +37,7 @@ function restriction(
 }
 
 const allowsSameSide: targetable.Restriction["allows"] = (_battle, { source, target: owner }) =>
-    !hasClassification(source) ||
-    !hasClassification(owner) ||
-    source.definition.classification.side === owner.definition.classification.side;
+    !hasSide(source) || !hasSide(owner) || source.side.value === owner.side.value;
 
 export const invisibleRestriction: targetable.Restriction = {
     allows: allowsSameSide,
@@ -47,9 +45,7 @@ export const invisibleRestriction: targetable.Restriction = {
 
 export const camouflageRestriction: targetable.Restriction = {
     allows(_battle, { source, target: owner }) {
-        return (
-            !hasClassification(source) || !hasClassification(owner) || !areHostile(source, owner)
-        );
+        return !hasSide(source) || !hasSide(owner) || !areHostile(source, owner);
     },
 };
 
@@ -59,11 +55,7 @@ export const untargetableRestriction: targetable.Restriction = {
 
 export const allyUntargetableRestriction: targetable.Restriction = {
     allows(_battle, { source, target: owner }) {
-        return (
-            !hasClassification(source) ||
-            !hasClassification(owner) ||
-            source.definition.classification.side !== owner.definition.classification.side
-        );
+        return !hasSide(source) || !hasSide(owner) || source.side.value !== owner.side.value;
     },
 };
 

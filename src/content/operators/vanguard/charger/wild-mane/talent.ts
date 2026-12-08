@@ -3,7 +3,7 @@ import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/index.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { hasClassificationDefinition } from "../../../../../core/unit/capability/classification/index.js";
+import { hasProfessionDefinition } from "../../../../../core/unit/capability/classification/index.js";
 import { entered, ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
@@ -12,11 +12,7 @@ const id = "wild-mane/forward";
 function isGuard(card: cards.Card): boolean {
     const definition = card.unitDefinition;
 
-    return (
-        hasClassificationDefinition(definition) &&
-        definition.classification.type === "OPERATOR" &&
-        definition.classification.profession === "GUARD"
-    );
+    return hasProfessionDefinition(definition) && definition.profession.base === "GUARD";
 }
 
 function reduceGuardCosts(

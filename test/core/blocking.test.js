@@ -30,7 +30,7 @@ const enemy = {
     hooks: Hooks.empty(),
     blockable: { volume: 1, restrictions: [] },
     layer: { type: "GROUND" },
-    classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] },
+    side: { value: "ENEMY" },
 };
 
 test("blocked unit queries replay resolved targets in relation order for the supplied battle version", t => {
@@ -138,7 +138,7 @@ test("search and maintenance use effective pair restrictions, volume, layers and
             position: [2, 1],
             initial: { occupancy: { tile: [2, 0], direction: null } },
         },
-        { definition: { ...enemy, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] } }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
+        { definition: { ...enemy, side: { value: "ALLY" } }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
         { definition: { ...enemy, layer: { type: "AIR" } }, hooks: Hooks.empty(), initial: {}, position: [2.15, 1] },
         { definition: { ...enemy, blockable: { volume: 2, restrictions: [] } }, hooks: Hooks.empty(), initial: {}, position: [2.2, 1] },
         {
@@ -294,7 +294,7 @@ test("layer and blocking rule settlements release current relations acquired by 
                 blocker: { ...blocker.blocker, rule: { ...blockerCapability.ground, radius: 1 } },
                 layer: { type: "GROUND" },
             }, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
-            { definition: { ...enemy, classification: { type: "DEVICE", side: "NEUTRAL", filterTags: [], groupTags: [] } }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
+            { definition: { ...enemy, side: { value: "NEUTRAL" } }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
             { definition: { ...enemy, layer: { type: targetLayer } }, hooks: Hooks.empty(), initial: {}, position: [2.2, 1] },
         ]);
         const owner = units.ref(get(state, 0));

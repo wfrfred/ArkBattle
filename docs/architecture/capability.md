@@ -36,21 +36,26 @@ Definition 由 Content 或调用方组装，可以调用已有工厂静态绑定
 
 ## Classification
 
-Classification 按需装配，Definition 保存静态分类资料，配对的 State 为空。Content 明确单位类别：OPERATOR、SUMMON、DEVICE 或 ENEMY；它们不建立 Unit 的行为继承，也不自动赋予 Capability。公共字段只有 side，其他事实按类别限定，所有静态数组显式提供。
+`classification/` 组织四项独立的资料 Capability，由 Content 按实际单位组合，不建立统一实体类别或行为继承关系。
 
-OPERATOR 保存 groupTags、八职业之一、对应 subProfession 及 extraProfessions；合法职业与子职业配对由 professions 表确定，两者使用闭合的大写标识。SUMMON 保存 groupTags，没有八职业，可复用子职业或明确为 null；DEVICE 保存 groupTags 与 filterTags，没有职业及子职业；ENEMY 保存 filterTags 与 NORMAL／ELITE／BOSS 级别。召唤物复用 EXECUTOR 不使其成为 SPECIALIST 干员，额外职业也不改写基础职业与子职业。
+| 能力 | Definition | State |
+| --- | --- | --- |
+| Sided | `value: Side`（ALLY／ENEMY／NEUTRAL） | 当前 `value: Side`，初始化为 Definition 值 |
+| ProfessionCapability | `base`、`sub`、`extra` | 空 |
+| Ranked | `value: Rank`（NORMAL／ELITE／BOSS） | 空 |
+| Tags | `groups`、`filters` | 空 |
+
+Side 是当前阵营，战斗查询读取 State；本轮不提供换阵营操作。普通敌对判定为恰有一方 ENEMY，ALLY 与 NEUTRAL 不因此敌对。`areHostile` 只要求双方具有 Sided；阵营不自动决定完整索敌、受伤或阻挡资格。
+
+Profession 专指八职业，BaseProfession 另包含 TOKEN／TRAP。职业 Definition 的判别联合以 `base` 对应合法的 `sub`：八职业与所属子职业配对，TOKEN 可复用任一子职业或为 null，TRAP 的子职业为 null。`extra` 保存额外八职业，不改变基础职业与子职业；召唤物复用 EXECUTOR 不使其成为 SPECIALIST。Rank 是战斗阶级，与阵营、职业、移动和仇恨策略独立。
 
 职业与子职业标识采用英服正式名称的大写形式，词间使用下划线；尚无英服正式名称的新分支暂用规范化的原表 ID，正式名称发布后迁移标识，不保留旧别名，也不引入运行时国际化。当前仅 SUPPORTIVE_RANGER 属于此临时命名情形。MEDIC 可同时是职业与子职业标识，由所属配对字段区分，不另造名称。命名依据见[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)。
 
-类别、阵营与创建方式分别独立：ALLY／ENEMY／NEUTRAL 不决定单位类别，部署、调度或召唤操作也不自动改分类。原生依据见[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)及[我方 Enemy 召唤物](../research/cases/32-leithanien-summons-blocking-and-movement.md)；明确游戏类别、单一 Capability 与空 State 是项目组织选择，不复刻原生 Character／Token／Trap 类链。
+Tags 的 `groups` 是组织归属，`filters` 是战斗筛选标签。两者独立匹配，数组显式提供；不装配 Tags 或集合为空均不匹配。标签由 [Content](data.md#静态配置与数值) 规范化；干员档案种族不自动成为筛选标签，装置的标签也不规定其受选策略。
 
-filterTags 是战斗筛选标签，groupTags 是组织归属，两者分别查询，类别没有对应字段时返回 false。标签由 [Content](data.md#静态配置与数值) 规范化并按类别绑定；干员档案种族不自动成为 filterTags，装置的筛选标签也不定义其索敌策略。职业匹配由调用者明确是否包含额外职业；子职业可匹配 OPERATOR 与 SUMMON，级别只匹配 ENEMY，类别不符则返回 false。
+`hasSide`／`hasProfession`／`hasRank`／`hasTags` 守卫活 Unit 对应 Definition 与 State，保留已有类型信息；各 `has*Definition` 只守卫静态 Unit Definition（例如 Card 对应的单位）。过滤器工厂 `side(value)`、`profession(values, includeExtra)`、`subProfession(values)`、`rank(values)`、`groupTag(tag)`、`filterTag(tag)` 直接接受 Unit，缺少对应能力则不匹配。它们返回布尔值，不从匹配失败推断能力缺失。职业匹配显式决定是否纳入额外职业。资料查询不检查存活、空间存在或受选资格，不推进状态。
 
-hasClassificationDefinition 守卫静态 Unit Definition（例如 Card 对应的单位），hasClassification 同时守卫活 Unit 的 Definition 与 State；指定明确类别的 isType 提供类别守卫，均保留已有类型信息；isType 接收动态类别时只返回布尔值。matchesProfession／matchesSubProfession／matchesRank 也只返回布尔资格，不从匹配失败推断其他类别。需要类别字段时，先用 isType 收窄，再组合匹配条件。查询不检查存活、空间存在或受选资格，也不推进状态。泥岩等内容通过公共标签查询，不读取其他内容的完整 Profile。
-
-普通敌对判定为一方 ENEMY、另一方非 ENEMY；ALLY 与 NEUTRAL 不因此敌对。阵营只作为具体业务输入，不自动决定索敌、受伤或阻挡资格。Blocking 的目标阵营由显式二元限制表达。空地身份、运动方式和本笔攻击途径继续由各自领域提供，不由分类或标签推导。
-
-单位攻击方式由 [Action](action.md#攻击方式) 汇总。受选类别和类筛选的剩余需求见 [Tactical 语义](tactical-semantics.md)。
+出生方式、阵营、资料能力与行为能力分别独立。[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)及[我方 Enemy 召唤物](../research/cases/32-leithanien-summons-blocking-and-movement.md)说明原生类、职业与阵营并非同一事实；项目不复刻 Character／Token／Trap／Enemy 继承树。单位攻击方式由 [Action](action.md#攻击方式) 汇总；受选类别、运动及阻挡关系仍由各自领域提供。实际尚未覆盖的类筛选见 [Tactical 语义](tactical-semantics.md)。
 
 ## 属性与贡献
 

@@ -1,9 +1,5 @@
 import type { Unit } from "../../unit/unit.js";
-import {
-    areHostile,
-    hasClassification,
-    type Classification,
-} from "../../unit/capability/classification/index.js";
+import { areHostile, hasSide, type Sided } from "../../unit/capability/classification/index.js";
 import { hasHitbox } from "../../unit/capability/hitbox/capability.js";
 import { hasLayer, type Layer, type Type as LayerType } from "../../unit/capability/layer/index.js";
 import * as presence from "../../unit/capability/presence/capability.js";
@@ -45,39 +41,39 @@ export function inLayers(
 }
 
 export function damage(
-    source: Unit & Classification,
+    source: Unit & Sided,
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit>(target: U) => target is U & Targetable & Vitality & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Vitality & Sided {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit>(target: U): target is U & Targetable & Vitality & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Vitality & Sided =>
             hasTargetable(target) &&
             living(target) &&
             presence.isPresent(target) &&
-            hasClassification(target) &&
+            hasSide(target) &&
             areHostile(source, target) &&
             allows(target);
     };
 }
 
 export function healing(
-    source: Unit & Classification,
+    source: Unit & Sided,
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit>(target: U) => target is U & Targetable & Vitality & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Vitality & Sided {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit>(target: U): target is U & Targetable & Vitality & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Vitality & Sided =>
             hasTargetable(target) &&
             living(target) &&
             presence.isPresent(target) &&
-            hasClassification(target) &&
-            source.definition.classification.side === target.definition.classification.side &&
+            hasSide(target) &&
+            source.side.value === target.side.value &&
             hpRatio(target) < 1 &&
             !forHost(battle, ref(target)).some(
                 (effect) => effect.definition === healFree && effect.lifecycle === "ACTIVE",
@@ -87,44 +83,44 @@ export function healing(
 }
 
 export function elementDamage(
-    source: Unit & Classification,
+    source: Unit & Sided,
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit>(target: U) => target is U & Targetable & Elemental & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Elemental & Sided {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit>(target: U): target is U & Targetable & Elemental & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Elemental & Sided =>
             hasTargetable(target) &&
             presence.isPresent(target) &&
             hasElemental(target) &&
             available(target) &&
             !isRecovering(target) &&
-            hasClassification(target) &&
-            target.definition.classification.side !== "NEUTRAL" &&
+            hasSide(target) &&
+            target.side.value !== "NEUTRAL" &&
             areHostile(source, target) &&
             allows(target);
     };
 }
 
 export function elementHealing(
-    source: Unit & Classification,
+    source: Unit & Sided,
     ignore?: (restriction: Restriction) => boolean,
 ): (
     battle: BattleState,
-) => <U extends Unit>(target: U) => target is U & Targetable & Elemental & Classification {
+) => <U extends Unit>(target: U) => target is U & Targetable & Elemental & Sided {
     return (battle) => {
         const allows = allowsRestrictions(battle, source, ignore);
 
-        return <U extends Unit>(target: U): target is U & Targetable & Elemental & Classification =>
+        return <U extends Unit>(target: U): target is U & Targetable & Elemental & Sided =>
             hasTargetable(target) &&
             presence.isPresent(target) &&
             hasElemental(target) &&
             available(target) &&
             !isRecovering(target) &&
-            hasClassification(target) &&
-            source.definition.classification.side === target.definition.classification.side &&
+            hasSide(target) &&
+            source.side.value === target.side.value &&
             resolveDamageRatio(battle, target) > 0 &&
             allows(target);
     };

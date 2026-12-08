@@ -10,17 +10,14 @@ import {
     type Effect,
 } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
-import {
-    hasClassification,
-    type Classification,
-} from "../../../../core/unit/capability/classification/index.js";
+import { hasSide, type Sided } from "../../../../core/unit/capability/classification/index.js";
 import * as locomotion from "../../../../core/unit/capability/locomotion/index.js";
 import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { hasRange, type Range } from "../../../../core/unit/capability/range/index.js";
 import { entered, update, type Unit } from "../../../../core/unit/index.js";
 import { candidates } from "./targeting.js";
 
-type Host = Unit & Classification & Occupancy & Range;
+type Host = Unit & Sided & Occupancy & Range;
 
 type Target = Unit & locomotion.Locomotion;
 
@@ -157,7 +154,7 @@ export function moduleHooks(scale: number | null): Hooks {
         id: "ambusher/module-aura",
         priority: 0,
         invoke(battle, self) {
-            if (!hasClassification(self) || !hasOccupancy(self) || !hasRange(self)) {
+            if (!hasSide(self) || !hasOccupancy(self) || !hasRange(self)) {
                 return { state: battle, value: undefined };
             }
 

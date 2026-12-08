@@ -86,9 +86,15 @@ export type Profession = keyof typeof PROFESSIONS;
 
 export type SubProfession<P extends Profession = Profession> = (typeof PROFESSIONS)[P][number];
 
-export type ProfessionDefinition<P extends Profession = Profession> = {
+export type BaseProfession = Profession | "TOKEN" | "TRAP";
+
+export type ProfessionPair<P extends BaseProfession = BaseProfession> = {
     readonly [K in P]: {
-        readonly profession: K;
-        readonly subProfession: SubProfession<K>;
+        readonly base: K;
+        readonly sub: K extends Profession
+            ? SubProfession<K>
+            : K extends "TOKEN"
+              ? SubProfession | null
+              : null;
     };
 }[P];

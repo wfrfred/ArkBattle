@@ -27,9 +27,7 @@ const moduleX = "uniequip_002_amgoat";
 const moduleY = { id: "uniequip_003_amgoat", level: 3 };
 const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] };
 const caster = {
-    id: "caster", hooks: Hooks.empty(), classification: {
-        type: "OPERATOR", side: "ALLY", profession: "CASTER", subProfession: "CORE_CASTER", extraProfessions: [], groupTags: [],
-    },
+    id: "caster", hooks: Hooks.empty(), side: { value: "ALLY" }, profession: { base: "CASTER", sub: "CORE_CASTER", extra: [] }, tags: { groups: [], filters: [] },
     offense: { attack: attribute(100) }, targetable, vitality: vitality(1000), presence: {},
     occupancy: { slot: "OCCUPANT" }, deployable: { retreatRestrictions: [], refund: null },
 };
@@ -46,7 +44,7 @@ function enemy(state, position, rank, layer = "AIR") {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(), targetable: { ...targetable, hatred: "ROUTE_DISTANCE" }, vitality: vitality(1000), presence: {},
         ...(layer === null ? {} : { layer: { type: layer } }),
-        classification: { type: "ENEMY", side: "ENEMY", rank, filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: rank }, tags: { groups: [], filters: [] },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 1 } },
     }, position);
 }

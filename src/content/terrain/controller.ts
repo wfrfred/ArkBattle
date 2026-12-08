@@ -13,11 +13,14 @@ import type { Definition as EffectDefinition, Effect } from "../../core/effect/i
 
 import { hasLayer } from "../../core/unit/capability/layer/capability.js";
 import * as presence from "../../core/unit/capability/presence/index.js";
-import { hasClassification } from "../../core/unit/capability/classification/index.js";
+import { side } from "../../core/unit/capability/classification/index.js";
 import { hasTargetable } from "../../core/unit/capability/targetable/capability.js";
 import { invisible } from "../../core/effects/visibility.js";
 import * as terrain from "./definition.js";
 import { createDeepseaEffect, createInfectionEffect, createMireEffect } from "./effects.js";
+
+const enemySide = side("ENEMY");
+const allySide = side("ALLY");
 
 export interface Contact {
     readonly index: number;
@@ -255,10 +258,7 @@ export function createTerrainEffect(
         return create(terrain.deepsea, indices, {
             id: "terrain/deepsea/controller",
             retainOnLeave: false,
-            accepts: (unit) =>
-                onGround(unit) &&
-                hasClassification(unit) &&
-                unit.definition.classification.side === "ENEMY",
+            accepts: (unit) => onGround(unit) && enemySide(unit),
             enter: (battle, unit, params, scopes) =>
                 effects.install(battle, units.ref(unit), createDeepseaEffect(params), {
                     source: null,
@@ -275,10 +275,7 @@ export function createTerrainEffect(
         return create(terrain.smog, indices, {
             id: "terrain/smog/controller",
             retainOnLeave: false,
-            accepts: (unit) =>
-                hasClassification(unit) &&
-                unit.definition.classification.side === "ALLY" &&
-                inDefaultCategory(unit),
+            accepts: (unit) => allySide(unit) && inDefaultCategory(unit),
             enter: (battle, unit, _params, scopes) =>
                 hasTargetable(unit)
                     ? effects.install(battle, units.ref(unit), invisible, {
@@ -295,10 +292,7 @@ export function createTerrainEffect(
         return create(terrain.hole, indices, {
             id: "terrain/hole/controller",
             retainOnLeave: false,
-            accepts: (unit) =>
-                onGround(unit) &&
-                hasClassification(unit) &&
-                unit.definition.classification.side === "ENEMY",
+            accepts: (unit) => onGround(unit) && enemySide(unit),
             enter: (battle, unit) => ({
                 state: units.remove(battle, units.ref(unit), { reason: "DEATH", killer: null }),
                 value: null,

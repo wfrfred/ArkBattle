@@ -80,7 +80,7 @@ async function loadRoster() {
 const operators = await loadRoster();
 
 function isAlly(unit) {
-    return unit.definition.classification?.side === "ALLY";
+    return unit.side?.value === "ALLY";
 }
 
 function maximumAttackSpeed() {

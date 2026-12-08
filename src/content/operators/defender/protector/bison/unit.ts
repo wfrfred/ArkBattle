@@ -16,7 +16,7 @@ export function create(parameters: Parameters): Bison["definition"] {
     const { attributes } = parameters;
 
     return {
-        ...baseUnit(operatorId, { profession: "DEFENDER", subProfession: "PROTECTOR" }, parameters),
+        ...baseUnit(operatorId, { base: "DEFENDER", sub: "PROTECTOR" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

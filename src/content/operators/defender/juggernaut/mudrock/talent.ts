@@ -1,9 +1,6 @@
 import { Hooks } from "../../../../../core/hook.js";
 import * as unitHooks from "../../../../../core/unit/hook.js";
-import {
-    hasClassification,
-    hasFilterTag,
-} from "../../../../../core/unit/capability/classification/index.js";
+import { filterTag } from "../../../../../core/unit/capability/classification/index.js";
 import {
     entered,
     ref,
@@ -22,6 +19,8 @@ import {
     install,
 } from "../../../../../core/effect/index.js";
 import { healSelf } from "./healing.js";
+
+const sarkazTag = filterTag("sarkaz");
 
 export interface ShieldState {
     readonly layers: number;
@@ -43,7 +42,7 @@ export function isMudrockShield(effect: Effect): effect is Effect<ShieldState, U
 }
 
 function hasSarkazTag(unit: Unit | undefined): boolean {
-    return unit !== undefined && hasClassification(unit) && hasFilterTag(unit, "sarkaz");
+    return unit !== undefined && sarkazTag(unit);
 }
 
 function shieldEffect({

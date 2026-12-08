@@ -56,7 +56,7 @@ export interface Definition<S extends object = object, T extends object = object
 
 ### 弹道阵营
 
-`Side` 定义在 `core/side.ts`，由 Projectile 和单位 Classification 共用。`initialize()` 的 `Input` 要求创建方传入 `side: Side`，弹道在实例上保存该值。继承原弹道归属时，创建方直接传入原弹道的 `side`。来源离场后，选择器仍读取弹道自身阵营。 [阵营取证](../research/cases/17-projectile-stop-and-termination.md#22-逻各斯的敌方弹道选择减速与消除)
+`Side` 定义在 `core/side.ts`，由 Projectile 和单位 Sided 共用。`initialize()` 的 `Input` 要求创建方传入 `side: Side`，弹道在实例上保存该值。继承原弹道归属时，创建方直接传入原弹道的 `side`。来源离场后，选择器仍读取弹道自身阵营。 [阵营取证](../research/cases/17-projectile-stop-and-termination.md#22-逻各斯的敌方弹道选择减速与消除)
 
 ## 5. 时间推进
 

@@ -17,7 +17,7 @@ function character(position, taunt) {
         definition: {
             id: "character", hooks: Hooks.empty(),
             targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(taunt, -2, 2), restrictions: [] },
-            classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] },
+            side: { value: "ALLY" },
         },
     };
 }
@@ -27,7 +27,7 @@ function enemy(position, destination, taunt = 0, side = "ENEMY") {
     const definition = {
         ...creation.definition, id: "enemy",
         targetable: { ...creation.definition.targetable, hatred: "ROUTE_DISTANCE" },
-        classification: { type: "ENEMY", side, rank: "NORMAL", filterTags: [] },
+        side: { value: side }, rank: { value: "NORMAL" },
     };
     if (destination === undefined) return { ...creation, definition };
     return {
@@ -75,13 +75,11 @@ test("ordinary hatred treats unavailable route distance as zero and uses weight 
     assert.deepEqual(ids(sort(candidates(state).toArray().reverse(), hatred(state))), [0, 2, 4, 1, 3]);
 });
 
-
 test("ordinary hatred follows the declared policy even without classification", () => {
     const routed = enemy([1, 0], [7, 0], 1);
-    const { classification, ...unclassified } = routed.definition;
-    const operator = character([0, 1], 1).definition.classification;
+    const { side, rank, ...unclassified } = routed.definition;
     const state = battle([
-        { ...routed, definition: { ...unclassified, classification: operator } },
+        { ...routed, definition: { ...unclassified, side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] } } },
         { ...routed, definition: unclassified },
         { ...routed, definition: {
             ...routed.definition,
@@ -93,15 +91,16 @@ test("ordinary hatred follows the declared policy even without classification", 
     assert.deepEqual(ids(sort(candidates(state), hatred(state))), [2, 0, 1, 3]);
 });
 
-test("present enemy counts living enemy identities without ordinary target eligibility", () => {
+test("present enemy counts living ranked enemies without ordinary target eligibility", () => {
     const { targetable, ...definition } = enemy([0, 1]).definition;
     const counted = { ...definition, vitality: vitality(100), presence: {} };
-    const ally = { ...counted, classification: { ...counted.classification, side: "ALLY" } };
-    const device = {
-        ...counted, classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] },
-    };
+    const ally = { ...counted, side: { value: "ALLY" } };
+    const neutral = { ...counted, side: { value: "NEUTRAL" } };
+    const { rank, ...unranked } = counted;
+    const device = { ...unranked, profession: { base: "TRAP", sub: null, extra: [] } };
+    const { side, ...withoutSide } = counted;
     const { vitality: omitted, ...withoutVitality } = counted;
-    let state = battle([counted, ally, device, counted, withoutVitality].map((definition, x) => ({
+    let state = battle([counted, ally, device, counted, withoutVitality, neutral, withoutSide].map((definition, x) => ({
         definition, position: [x, 1], hooks: Hooks.empty(), initial: {},
     })));
     assert.deepEqual(ids(all(state).filter(presentEnemy).toArray()), [0, 3]);

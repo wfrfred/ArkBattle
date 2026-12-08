@@ -237,7 +237,7 @@ export function launch(
     const initialized = projectiles.initialize<State, projectiles.Slowable, Projectile>(battle, {
         move: { contributions: [] },
         definition: projectile,
-        side: source.definition.classification.side,
+        side: source.side.value,
         position: source.position,
         state: {
             source: host,

@@ -1,11 +1,10 @@
 import { sourceFormula } from "../../../../core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../core/hook.js";
-import {
-    hasClassification,
-    matchesRank,
-} from "../../../../core/unit/capability/classification/index.js";
+import { rank } from "../../../../core/unit/capability/classification/index.js";
 import { hasSkill, modify } from "../../../../core/unit/capability/skill/index.js";
 import { ref } from "../../../../core/unit/index.js";
+
+const eliteRank = rank(["ELITE", "BOSS"]);
 
 export function eliteHitSp(sp: number): Hooks {
     if (sp <= 0) {
@@ -22,8 +21,7 @@ export function eliteHitSp(sp: number): Hooks {
                 source !== undefined &&
                 hasSkill(source) &&
                 target !== undefined &&
-                hasClassification(target) &&
-                matchesRank(target, ["ELITE", "BOSS"])
+                eliteRank(target)
             ) {
                 state = modify(state, ref(source), sp, false).state;
             }

@@ -45,11 +45,7 @@ function combat(parameters: Parameters): Pick<Meteorite["definition"], "action" 
 
 export function create(parameters: Parameters): Meteorite["definition"] {
     return {
-        ...baseUnit(
-            operatorId,
-            { profession: "SNIPER", subProfession: "ARTILLERYMAN" },
-            parameters,
-        ),
+        ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters),
         ...combat(parameters),
         hooks: Hooks.empty(),
     };

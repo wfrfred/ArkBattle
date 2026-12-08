@@ -36,7 +36,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 `content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。干员按 `content/operators/{profession}/{subprofession}/{unit}/` 组织，职业及子职业目录使用 [Classification](capability.md#classification) 当前标识的小写形式，多词用连字符分隔（lower kebab-case）。已接入的干员为[玫兰莎](../../src/content/operators/guard/dreadnought/melantha)、[泥岩（S1/S2/S3、UNY-X）](../../src/content/operators/defender/juggernaut/mudrock)、[艾雅法拉](../../src/content/operators/caster/core-caster/eyjafjalla)、[艾丝黛尔](../../src/content/operators/guard/centurion/estelle)、[慕斯](../../src/content/operators/guard/arts-fighter/mousse)、[角峰](../../src/content/operators/defender/protector/matterhorn)、[深靛](../../src/content/operators/caster/mystic-caster/indigo)、[卡达](../../src/content/operators/caster/mech-accord-caster/click)、[杰克](../../src/content/operators/guard/fighter/jackie)、[霜叶](../../src/content/operators/guard/lord/frostleaf)、[褐果](../../src/content/operators/medic/wandering-medic/chestnut)、[地灵](../../src/content/operators/supporter/decel-binder/earthspirit)、[泡泡](../../src/content/operators/defender/protector/bubble)、[砾](../../src/content/operators/specialist/executor/gravel)、[云迹](../../src/content/operators/specialist/skyranger/cloudtrail)、[蛇屠箱](../../src/content/operators/defender/protector/cuora)、[波登可](../../src/content/operators/supporter/decel-binder/podenco)、[宴](../../src/content/operators/guard/soloblade/utage)、[伊桑](../../src/content/operators/specialist/ambusher/ethan)、[罗比菈塔](../../src/content/operators/supporter/artificer/roberta)、[幽灵鲨](../../src/content/operators/guard/centurion/specter)、[野鬃](../../src/content/operators/vanguard/charger/wild-mane)、[灰喉](../../src/content/operators/sniper/marksman/greythroat)、[摆渡人](../../src/content/operators/guard/centurion/varkis)、[夏栎](../../src/content/operators/supporter/abjurer/quercus)、[拜松](../../src/content/operators/defender/protector/bison)、[烈夏](../../src/content/operators/guard/lord/leto)、[陨星](../../src/content/operators/sniper/artilleryman/meteorite)、[折桠（S1/S2、UNY-X）](../../src/content/operators/defender/juggernaut/branch)、[镜匠（S1/S2、PRP-X）](../../src/content/operators/defender/primal-protector/caleido)和[拉普兰德（S1/S2、LOR-X）](../../src/content/operators/guard/lord/lappland)。对应的具名干员测试在 `test/content/operators/` 下保持相同职业和子职业层次，例如 `guard/dreadnought/melantha.test.js` 和 `defender/juggernaut/mudrock.test.js`。以干员的基础职业及子职业作为目录归属，额外职业不改变目录，也不因此自动获得行为。
 
-包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。召唤物的战斗身份由 `Classification<"SUMMON">` 表达，目录归属用于组织代码。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
+包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。专属召唤物按实际玩法装配职业（如 TOKEN）、阵营、阶级或标签等资料能力，目录归属不决定这些事实。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 
 共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。以子职业基础特性和 X／Y 模组一级特性核对行为归属（含原表以隐藏天赋表达的特性）；自首名接入即归对应子职业，不以已有多个调用者为条件。具体数值由参数解析提供，个体差异归所属机制，跨职业通用结算归 `content/common/`。标准 Capability、Effect 或资源请求能直接表达的配置无需额外包装。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 通过 Core 的公开领域入口操作战斗状态。
 
@@ -126,11 +126,13 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 表达装置身份，地块装置另行组合自身能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &
-    Classification<"OPERATOR"> &
+    Sided &
+    ProfessionCapability<Profession> &
+    Tags &
     Vitality &
     Elemental &
     Offense &
@@ -143,7 +145,9 @@ type Operator = Unit &
     Deployable;
 
 type Enemy = Unit &
-    Classification<"ENEMY"> &
+    Sided &
+    Ranked &
+    Tags &
     Vitality &
     Elemental &
     Offense &
@@ -152,7 +156,7 @@ type Enemy = Unit &
     Hitbox &
     Facing;
 
-type Device = Unit & Classification<"DEVICE">;
+type Device = Unit & Sided & ProfessionCapability<"TRAP"> & Tags;
 ```
 
 普通原生角色默认具备阻挡能力，因此 `Blocker` 属于 `Operator` 的基础组合。零阻挡以容量 `0` 表达，高台等情况依照地块和阻挡规则资格结算。[原生阻挡证据](../research/cases/23-blocker-and-blockable-roles.md) · [阻挡资格](blocking.md#关系资格与-restriction)

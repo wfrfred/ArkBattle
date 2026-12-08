@@ -51,7 +51,7 @@ function fixture(ignoreRestrictions = [], asBlocker = false, normalAttack = fals
             ...(index === 2 ? {} : ((index === 0) === asBlocker
                 ? { blocker: { calculateOffset: blocking.calculateOffset, capacity: 1, rule: { ...blocker.ground, radius: 2 }, restrictions: [] } }
                 : { blockable: { volume: 1, restrictions: [] } })),
-            classification: { side, type: "DEVICE", filterTags: [], groupTags: [] },
+            side: { value: side },
             ...(index === 0 ? {
                 action: { speed: attribute(100, 20), interval: attribute(10), engagementAttack: null, definitions: actionDefinitions },
                 skill: { definition: skill },

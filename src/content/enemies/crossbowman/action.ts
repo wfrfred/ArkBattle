@@ -18,11 +18,11 @@ import { resolveAttack, type Offense } from "../../../core/unit/capability/offen
 
 import { canReceiveHp, isAlive } from "../../../core/unit/capability/vitality/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
-import type { Classification } from "../../../core/unit/capability/classification/index.js";
+import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import { topK } from "../../../core/common/collection/order.js";
 import { arrowApplyWay, createArrow } from "./projectile.js";
 
-export type Host = Classification & Blockable & Offense;
+export type Host = Sided & Blockable & Offense;
 
 export type Attack = BaseAttack<object, object, Host>;
 
@@ -110,7 +110,7 @@ export function createRanged(rangeRadius: number): Attack {
 
             const initialized = projectiles.initialize(state, {
                 definition: projectile,
-                side: source.definition.classification.side,
+                side: source.side.value,
                 position: source.position,
                 state: {
                     source: units.ref(source),

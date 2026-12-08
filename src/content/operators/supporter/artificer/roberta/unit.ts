@@ -15,11 +15,7 @@ export function create(parameters: Parameters) {
     const attack = createNormal();
 
     return {
-        ...baseUnit(
-            operatorId,
-            { profession: "SUPPORTER", subProfession: "ARTIFICER" },
-            parameters,
-        ),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

@@ -30,7 +30,7 @@ const setup = (configuration = {}) => spawn(fixtureBattle(), create(build(config
 function target(state, side = "ENEMY", position = [2, 0]) {
     return spawn(state, {
         id: "target", hooks: Hooks.empty(),
-        classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+        side: { value: side }, profession: { base: "TRAP", sub: null, extra: [] }, tags: { groups: [], filters: [] },
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
         layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", radius: 0.1, offset: [0, 0] } },
         vitality: defineVitality(10000),

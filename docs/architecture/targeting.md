@@ -20,7 +20,7 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 
 ## 标准资格
 
-标准谓词要求来源具有 Classification，接受异构 Unit，证明 Targetable、所需资源能力与分类，保留输入已有的其他能力。inCategories 与 inLayers 独立筛选受选类别和运动层，分别证明 Targetable 与 Layer；资源资格不隐含这些限制。这里只消费 side，不按单位类别猜阵营：
+标准谓词要求来源具有 Sided，接受异构 Unit，证明 Targetable、所需资源能力与 Sided，保留输入已有的其他能力。inCategories 与 inLayers 独立筛选受选类别和运动层，分别证明 Targetable 与 Layer；资源资格不隐含这些限制。这里只消费 side，不按单位类别猜阵营：
 
 | 谓词 | 政策 |
 | --- | --- |
@@ -41,11 +41,11 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 
 无朝向的格子范围为空：fromTiles 返回空几何，containsTile 不匹配任何格子。具备 [Range Capability](capability.md#range) 的单位提供当前有效的 RIGHT 相对格集合；普通攻击或明确读取攻击范围的内容可以从该状态取值，并按 Occupancy.direction 通过 `geometry/range.fromTiles` 形成查询几何。这个单位事实与显式 Shape 数组的几何 Range 不同。以地格为对象的机制明确选择来源根格或 Occupancy.tile 作为原点；需要检查目标登记格而非根格时直接组合 `geometry/range.containsTile`，不将两种位置事实互相代替。独立范围作用仍可直接传入其他几何，无需伪造宿主的攻击范围或改变其当前 Range。
 
-Content 的 `presentEnemy` 组合 Vitality 存活、Presence、敌方阵营及 Enemy 类别，不要求 Targetable、Layer 或 Hitbox；DEC-X 与 LOR-Y 分别组合该资格与根格归属，判断存在性／数量。空间存在与纯几何归属分开，暂时消失的范围存在性取舍见[项目政策](tactical-semantics.md#已确认的项目政策)。
+Content 的 `presentEnemy` 组合 Vitality 存活、Presence、敌方阵营及 Ranked 能力，不要求 Targetable、Layer 或 Hitbox；DEC-X 与 LOR-Y 分别组合该资格与根格归属，判断存在性／数量。空间存在与纯几何归属分开，暂时消失的范围存在性取舍见[项目政策](tactical-semantics.md#已确认的项目政策)。
 
 普通比较器提供距离平方、有效 HP 比例、有效嘲讽、普通仇恨及来源实际阻挡顺序，内容选择适用比较政策，distance 不等于普通仇恨。路线优先政策使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override。
 
-普通仇恨只要求目标具备 Targetable，按 Definition 显式声明的 hatred 策略计算，不依赖 Classification 或当前 side。设 t 为有效嘲讽，项目采用以下公式：
+普通仇恨只要求目标具备 Targetable，按 Definition 显式声明的 hatred 策略计算，不依赖资料分类能力或当前 side。设 t 为有效嘲讽，项目采用以下公式：
 
 | Hatred 策略 | 仇恨 |
 | --- | --- |
@@ -64,7 +64,7 @@ Content 普通范围选敌由单位来源、资源资格、受选类别、运动
 
 ## Targetable
 
-Definition 提供初始受选类别，State 保存当前类别，内容通过 setCategory 切换。inCategories 读取当前值，普通范围查询纳入 DEFAULT，特殊选择可显式纳入 DEVICE 或 OBSTACLE。类别筛选和受选限制分别判断，阻挡直选按内容决定是否筛选类别。单位身份由 Classification 表达。
+Definition 提供初始受选类别，State 保存当前类别，内容通过 setCategory 切换。inCategories 读取当前值，普通范围查询纳入 DEFAULT，特殊选择可显式纳入 DEVICE 或 OBSTACLE。类别筛选和受选限制分别判断，阻挡直选按内容决定是否筛选类别。受选类别与职业、阶级和标签等资料能力独立。
 
 Definition 明确不可变的 hatred 策略、基础 taunt 与固有限制，State 保存嘲讽贡献及固有／动态的同一限制集合。固有限制重复登记 ID 在构造处拒绝。嘲讽按有效贡献和属性公式取偶舍入，允许负值，不另存派生仇恨。
 

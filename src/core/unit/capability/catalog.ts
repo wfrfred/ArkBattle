@@ -1,7 +1,10 @@
 import * as action from "./action/capability.js";
-import * as classification from "./classification/index.js";
 import * as blockable from "./blocking/blockable/blockable.js";
 import * as blocker from "./blocking/blocker/blocker.js";
+import * as profession from "./classification/profession.js";
+import * as rank from "./classification/rank.js";
+import * as side from "./classification/side.js";
+import * as tags from "./classification/tags.js";
 import * as deployable from "./deployable/capability.js";
 import * as elemental from "./elemental/capability.js";
 import * as facing from "./facing/capability.js";
@@ -29,7 +32,10 @@ export const initializers = {
     action: action.initialize,
     skill: skill.initialize,
     elemental: elemental.initialize,
-    classification: classification.initialize,
+    side: side.initialize,
+    profession: profession.initialize,
+    rank: rank.initialize,
+    tags: tags.initialize,
     layer: layer.initialize,
     hitbox: hitbox.initialize,
     blocker: blocker.initialize,

@@ -5,10 +5,11 @@ import {
     type Blocker,
 } from "../../../core/unit/capability/blocking/index.js";
 import {
-    hasClassification,
-    hasGroupTag,
-    type Classification,
-    type ProfessionDefinition,
+    type Sided,
+    type ProfessionCapability,
+    type Profession,
+    type ProfessionPair,
+    type Tags,
 } from "../../../core/unit/capability/classification/index.js";
 import type { Deployable } from "../../../core/unit/capability/deployable/index.js";
 import type { Elemental } from "../../../core/unit/capability/elemental/index.js";
@@ -28,7 +29,9 @@ import * as capabilities from "../../common/capabilities.js";
 import type { Attributes } from "./parameters/attributes.js";
 
 export type Operator = Unit &
-    Classification<"OPERATOR"> &
+    Sided &
+    ProfessionCapability<Profession> &
+    Tags &
     Vitality &
     Elemental &
     Offense &
@@ -45,7 +48,7 @@ export type Operator = Unit &
 
 export function baseUnit(
     id: string,
-    profession: ProfessionDefinition,
+    profession: ProfessionPair<Profession>,
     parameters: {
         readonly attributes: Attributes;
         readonly groupTags: readonly string[];
@@ -57,13 +60,9 @@ export function baseUnit(
     return {
         id,
         baseDeploymentCost: attributes.cost,
-        classification: {
-            type: "OPERATOR",
-            side: "ALLY",
-            ...profession,
-            extraProfessions: [],
-            groupTags,
-        },
+        side: { value: "ALLY" },
+        profession: { ...profession, extra: [] },
+        tags: { groups: groupTags, filters: [] },
         targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt),
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
@@ -86,13 +85,4 @@ export function baseUnit(
             bursts: allyBursts,
         }),
     } satisfies Omit<Operator["definition"], "hooks">;
-}
-
-export function alliedGroup(unit: Unit, tag: string): boolean {
-    return (
-        hasClassification(unit) &&
-        unit.definition.classification.type === "OPERATOR" &&
-        unit.definition.classification.side === "ALLY" &&
-        hasGroupTag(unit, tag)
-    );
 }

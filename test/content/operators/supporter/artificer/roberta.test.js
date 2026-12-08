@@ -106,7 +106,7 @@ test("machine deploys without consuming an operator slot, grants independent def
     const { state: deployed, value: machine } = deploy(initial, machineCard, [0, 0]);
     let state = deployed;
     assert.equal(machineCard.get(state).supply.stock, 2);
-    assert.equal(machine.get(state).definition.classification.type, "SUMMON");
+    assert.equal(machine.get(state).definition.profession.base, "TOKEN");
     assert.equal(machine.get(state).targetable.category, "DEVICE");
     assert.equal(cards.dp.resolveCost(state, machineCard.get(state)), 3);
     assert.equal(vitality.resolveDefense(state, owner.get(state)), p.attributes.defense * 1.43);
@@ -259,7 +259,15 @@ test("the same machine retains its remaining shield charges when the protected o
     const hit = damage(state, { source: null, target: other.ref, parameters: parameters(50, "TRUE") });
     assert.equal(hit.value.received.reason, "BLOCKED");
     state = remove(hit.state, other.ref, { reason: "RETREAT" });
-    const replacement = spawn(state, create(p), [4, 0], { occupancy: { tile: [4, 0], direction: "RIGHT" }, facing: { direction: "RIGHT" } });
+    const trap = spawn(state, {
+        ...create(p), profession: { base: "TRAP", sub: null, extra: [] },
+    }, [4, 0], { occupancy: { tile: [4, 0], direction: "RIGHT" }, facing: { direction: "RIGHT" } });
+    state = advanceEffects(trap.state, 1);
+    assert.equal(vitality.resolveDefense(state, trap.ref.get(state)), p.attributes.defense);
+    state = remove(state, trap.ref, { reason: "RETREAT" });
+    const replacement = spawn(state, {
+        ...create(p), profession: { base: "TOKEN", sub: null, extra: [] },
+    }, [4, 0], { occupancy: { tile: [4, 0], direction: "RIGHT" }, facing: { direction: "RIGHT" } });
     state = advanceEffects(replacement.state, 1);
     assert.equal(vitality.resolveDefense(state, replacement.ref.get(state)), p.attributes.defense * 1.33);
     const blocked = damage(state, { source: null, target: replacement.ref, parameters: parameters(50, "TRUE") });

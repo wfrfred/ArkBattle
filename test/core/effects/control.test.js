@@ -67,7 +67,7 @@ function active(state, host, definition) {
 function controlBattle(content, side = "ENEMY") {
     const definition = {
         ...content.definition,
-        classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+        side: { value: side },
         vitality: defineVitality(100, { resistance: defineAttribute(50, 0, 100) }),
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0), restrictions: [] },
     };

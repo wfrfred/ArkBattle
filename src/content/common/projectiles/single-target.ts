@@ -3,7 +3,7 @@ import { assertNonnegativeSafeInteger } from "../../../core/common/assert.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { perSecondToPerTick } from "../../../core/tick.js";
-import type { Classification } from "../../../core/unit/capability/classification/index.js";
+import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import {
     canReceiveHp,
     isAlive,
@@ -26,7 +26,7 @@ export interface Parameters {
     readonly lifetimeTicks: number;
 }
 
-export function create<H extends Unit & Classification, S extends object>(
+export function create<H extends Unit & Sided, S extends object>(
     { id, speedPerSecond, lifetimeTicks }: Parameters,
     impact: (
         battle: BattleState,
@@ -92,7 +92,7 @@ export function create<H extends Unit & Classification, S extends object>(
             {
                 definition,
                 move: { contributions: [] },
-                side: source.definition.classification.side,
+                side: source.side.value,
                 position: source.position,
                 state: {
                     source: host,

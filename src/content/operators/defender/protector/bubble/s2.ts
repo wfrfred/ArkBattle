@@ -9,7 +9,9 @@ import { compose, update, ref, setHook, removeHook } from "../../../../../core/u
 import type { Bubble } from "./unit.js";
 import type { Parameters } from "./parameters.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
+import { side } from "../../../../../core/unit/capability/classification/index.js";
+
+const enemySide = side("ENEMY");
 
 function reflection(id: string, scale: number): ReceivingHook {
     return {
@@ -27,8 +29,7 @@ function reflection(id: string, scale: number): ReceivingHook {
                 source?.lifecycle !== "ACTIVE" ||
                 !vitality.hasVitality(source) ||
                 !vitality.isAlive(source) ||
-                !hasClassification(source) ||
-                source.definition.classification.side !== "ENEMY"
+                !enemySide(source)
             ) {
                 return { state: battle, value: pending };
             }

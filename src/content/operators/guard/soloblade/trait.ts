@@ -7,8 +7,10 @@ import { healFree } from "../../../../core/effects/protection.js";
 import { install } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as units from "../../../../core/unit/index.js";
-import { hasClassification } from "../../../../core/unit/capability/classification/index.js";
+import { side } from "../../../../core/unit/capability/classification/index.js";
 import { hasVitality, isAlive } from "../../../../core/unit/capability/vitality/index.js";
+
+const enemySide = side("ENEMY");
 
 export function attackHealing(amount: number): Hooks {
     return Hooks.empty()
@@ -36,12 +38,7 @@ export function attackHealing(amount: number): Hooks {
             accepts(battle, { request }) {
                 const target = request.target.get(battle);
 
-                return (
-                    request.nature !== "LOSS" &&
-                    target !== undefined &&
-                    hasClassification(target) &&
-                    target.definition.classification.side === "ENEMY"
-                );
+                return request.nature !== "LOSS" && target !== undefined && enemySide(target);
             },
             invoke(battle, { request }, value) {
                 const host = request.source?.get(battle);

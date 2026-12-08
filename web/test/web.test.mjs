@@ -397,6 +397,31 @@ test("projection reports elemental recovery independently of the root effect, an
     assert.equal(selected?.blockCurrent, 2);
 });
 
+test("projection derives visual roles from independent profession and rank, not side", async () => {
+    const { Hooks } = await import("arkbattle/core/hook.js");
+    const units = await import("arkbattle/core/unit/index.js");
+    const { projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const scenario = createSandboxScenario({ squadSeed: 1 });
+    let state = scenario.createInitialState();
+    const cases = [
+        [{ side: { value: "ALLY" }, rank: { value: "BOSS" } }, "ALLY", "ENEMY", null, "BOSS"],
+        [{ side: { value: "ENEMY" }, profession: { base: "TOKEN", sub: null, extra: [] } }, "ENEMY", "SUMMON", null, null],
+        [{ side: { value: "ENEMY" }, profession: { base: "TRAP", sub: null, extra: [] } }, "ENEMY", "DEVICE", null, null],
+        [{ side: { value: "NEUTRAL" }, profession: { base: "GUARD", sub: "LORD", extra: [] } }, "NEUTRAL", "OPERATOR", "GUARD", null],
+        [{ side: { value: "ENEMY" } }, "ENEMY", "OTHER", null, null],
+    ];
+    for (const [definition, side, role, profession, rank] of cases) {
+        const initialized = units.initialize(state, {
+            definition: { id: `visual/${role}`, hooks: Hooks.empty(), ...definition },
+            position: [0, 0], hooks: Hooks.empty(), initial: {},
+        });
+        state = units.add(initialized.state, initialized.value);
+        const projected = projectBattleSnapshot(state, scenario.resolveLabel).units.find(unit => unit.id === initialized.value.ref.id);
+        assert.deepEqual([projected.side, projected.role, projected.profession, projected.rank], [side, role, profession, rank]);
+    }
+});
+
 test("projection reports real SP, activation eligibility, and live skill durations", async () => {
     const { step } = await import("arkbattle/core/battle/index.js");
     const { Hooks } = await import("arkbattle/core/hook.js");
@@ -428,7 +453,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
         },
     });
     const noSkill = spawn("hud/boss", {
-        classification: { type: "ENEMY", side: "ENEMY", rank: "BOSS", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "BOSS" }, tags: { groups: [], filters: [] },
     });
     const time = spawn("hud/time", { skill: skillDefinition("hud/time-skill", { type: "TIME", durationTicks: 60 }, {
         sp: { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },

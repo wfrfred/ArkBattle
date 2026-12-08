@@ -63,7 +63,7 @@ export function unit(
         vitality: vitality(hp),
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] }, presence: {},
         offense: { attack: attribute(10) },
-        classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+        side: { value: side },
         layer: { type: "GROUND" },
         hitbox: { shape: hit },
         ...(capability === undefined ? {} : { action: capability }),

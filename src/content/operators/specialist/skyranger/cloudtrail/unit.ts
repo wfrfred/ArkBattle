@@ -18,11 +18,7 @@ export function create(parameters: Parameters): Cloudtrail["definition"] {
     const behavior = skill.type === "S1" ? createS1(skill) : createS2(skill);
 
     return {
-        ...baseUnit(
-            operatorId,
-            { profession: "SPECIALIST", subProfession: "SKYRANGER" },
-            parameters,
-        ),
+        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "SKYRANGER" }, parameters),
         skill: { definition: behavior.skill },
         hooks: talent.hooks(groundDefense, airScale),
         action: {

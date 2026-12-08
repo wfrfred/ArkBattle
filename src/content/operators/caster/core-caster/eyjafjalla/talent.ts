@@ -19,9 +19,9 @@ import {
     setSpeedContribution,
 } from "../../../../../core/unit/capability/action/index.js";
 import {
-    hasClassification,
-    matchesProfession,
-    matchesRank,
+    side,
+    profession,
+    rank,
 } from "../../../../../core/unit/capability/classification/index.js";
 import { hasDeployable } from "../../../../../core/unit/capability/deployable/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
@@ -37,6 +37,11 @@ import { hasSkill, modify } from "../../../../../core/unit/capability/skill/inde
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Parameters } from "./parameters.js";
+
+const allySide = side("ALLY");
+const enemySide = side("ENEMY");
+const casterProfession = profession(["CASTER"], false);
+const eliteRank = rank(["ELITE", "BOSS"]);
 
 const inDefaultCategory = inCategories(["DEFAULT"]);
 
@@ -82,9 +87,8 @@ function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<obj
                 if (
                     target?.lifecycle !== "ACTIVE" ||
                     !hasOffense(target) ||
-                    !hasClassification(target) ||
-                    target.definition.classification.side !== "ALLY" ||
-                    !matchesProfession(target, ["CASTER"], false)
+                    !allySide(target) ||
+                    !casterProfession(target)
                 ) {
                     return state;
                 }
@@ -153,12 +157,8 @@ function hasElite(
         .filter(isPresent)
         .filter(hasLayer)
         .filter(inCategories(["DEFAULT"]))
-        .filter(hasClassification)
-        .filter(
-            (target) =>
-                target.definition.classification.side === "ENEMY" &&
-                matchesRank(target, ["ELITE", "BOSS"]),
-        )
+        .filter(enemySide)
+        .filter(eliteRank)
         .some(
             by(
                 (target) => World.toTile(target.position),

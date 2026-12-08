@@ -33,7 +33,7 @@ export function holder(id = 10, { position = [2, 1], capacity = 1, rule = { ...b
         definition: {
             id: `blocking-holder-${id}`,
             hooks: Hooks.empty(),
-            ...(side === undefined ? {} : { classification: { type: "DEVICE", side, filterTags: [], groupTags: [] } }),
+            ...(side === undefined ? {} : { side: { value: side } }),
             presence: {}, vitality: vitality(100),
             blocker: { calculateOffset: blocking.calculateOffset, rule, capacity, restrictions: [{ id: "opposing-side", value: sides("ENEMY"), group: null }] },
             ...definition,
@@ -47,7 +47,7 @@ export function target(id = 20, { position = [2.25, 1], volume = 1, layer = "GRO
         definition: {
             id: `blocking-target-${id}`,
             hooks: Hooks.empty(),
-            ...(side === undefined ? {} : { classification: { type: "DEVICE", side, filterTags: [], groupTags: [] } }),
+            ...(side === undefined ? {} : { side: { value: side } }),
             presence: {}, vitality: vitality(100),
             layer: { type: layer }, blockable: { volume, restrictions: [] },
             ...definition,

@@ -36,18 +36,14 @@ function podenco(state = battle(), override = {}) {
 }
 function enemy(state, position, layer = "GROUND", hooks = Hooks.empty()) {
     return spawn(state, {
-        id: "enemy", hooks, classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
+        id: "enemy", hooks, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { ...targetable, hatred: "ROUTE_DISTANCE" }, layer: { type: layer }, vitality: vitality(20000),
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
     }, position);
 }
 function ally(state, position, profession = "SUPPORTER") {
     return spawn(state, {
-        id: "ally", hooks: Hooks.empty(), classification: {
-            type: "OPERATOR", side: "ALLY", profession,
-            subProfession: profession === "SUPPORTER" ? "DECEL_BINDER" : "CORE_CASTER",
-            extraProfessions: [], groupTags: [],
-        },
+        id: "ally", hooks: Hooks.empty(), side: { value: "ALLY" }, profession: { base: profession, sub: profession === "SUPPORTER" ? "DECEL_BINDER" : "CORE_CASTER", extra: [] }, tags: { groups: [], filters: [] },
         layer: { type: "GROUND" }, targetable, vitality: vitality(10000), offense: { attack: attribute(100) },
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         action: { speed: attribute(100), interval: attribute(30), engagementAttack: null, definitions: [] },
@@ -276,9 +272,7 @@ test("Ordinary attack applies the trait's finite sluggish and does not apply sil
 test("Silence may end an enemy action that removes the source; the same spore hit uses the cached launch attack", () => {
     const host = podenco();
     const target = spawn(host.state, {
-        id: "interrupting-enemy", hooks: Hooks.empty(), classification: {
-            type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [],
-        },
+        id: "interrupting-enemy", hooks: Hooks.empty(), side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { ...targetable, hatred: "ROUTE_DISTANCE" }, layer: { type: "GROUND" }, vitality: vitality(20000),
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         action: {
@@ -388,7 +382,7 @@ test("DEC-X counts living, present enemy-side entities by grid even when not eli
 
     const hidden = spawn(state, {
         id: "hidden-enemy", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         vitality: vitality(1000), presence: {},
         targetable: { ...targetable, category: "DEVICE", hatred: "ROUTE_DISTANCE" },
     }, [4, 1]);

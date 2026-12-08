@@ -20,7 +20,7 @@ export function create(parameters: Parameters): Quercus["definition"] {
             : createS2(s, parameters.healScale, normal);
 
     return {
-        ...baseUnit(operatorId, { profession: "SUPPORTER", subProfession: "ABJURER" }, parameters),
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ABJURER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(

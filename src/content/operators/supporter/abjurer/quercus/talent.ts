@@ -12,7 +12,7 @@ import {
 } from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
+import { hasSide, side } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
@@ -38,7 +38,7 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
         const source = self.ref.host.get(battle);
         if (
             source?.lifecycle !== "ACTIVE" ||
-            !hasClassification(source) ||
+            !hasSide(source) ||
             !hasOccupancy(source) ||
             !hasRange(source) ||
             source.occupancy.direction === null
@@ -52,13 +52,8 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition
         );
         const allows = allowsRestrictions(battle, source);
         const wanted = all(battle)
-            .filter(hasClassification)
-            .filter(
-                (target) =>
-                    target.lifecycle === "ACTIVE" &&
-                    isPresent(target) &&
-                    target.definition.classification.side === source.definition.classification.side,
-            )
+            .filter(side(source.side.value))
+            .filter((target) => target.lifecycle === "ACTIVE" && isPresent(target))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(hasLayer)
             .filter(allows)

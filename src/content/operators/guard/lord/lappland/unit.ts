@@ -46,7 +46,7 @@ function combat(parameters: Parameters): Pick<Lappland["definition"], "action" |
 
 export function create(parameters: Parameters): Lappland["definition"] {
     return {
-        ...baseUnit(operatorId, { profession: "GUARD", subProfession: "LORD" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "LORD" }, parameters),
         ...combat(parameters),
         hooks: artsDamage(parameters.artsScale),
     } satisfies Lappland["definition"];

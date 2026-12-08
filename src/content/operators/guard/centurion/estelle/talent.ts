@@ -3,7 +3,7 @@ import { inCategories, inRange } from "../../../../../core/battle/targeting/inde
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { fromTiles, type Range } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
+import { side } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
 import {
     hasVitality,
@@ -15,6 +15,8 @@ import { ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import type { Parameters } from "./parameters.js";
 import { physicalResistance } from "../module.js";
+
+const enemySide = side("ENEMY");
 
 const inDefaultCategory = inCategories(["DEFAULT"]);
 
@@ -34,8 +36,7 @@ function selfHealing(
                 owner?.lifecycle === "ACTIVE" &&
                 isPresent(owner) &&
                 isPresent(fallen) &&
-                hasClassification(fallen) &&
-                fallen.definition.classification.side === "ENEMY" &&
+                enemySide(fallen) &&
                 inDefaultCategory(fallen) &&
                 inRange(owner.position, range)(fallen)
             );

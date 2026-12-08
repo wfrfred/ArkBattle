@@ -1,5 +1,5 @@
 import type { Unit } from "../../core/unit/index.js";
-import type { Classification } from "../../core/unit/capability/classification/index.js";
+import type { Sided, Ranked, Tags } from "../../core/unit/capability/classification/index.js";
 import type { Elemental } from "../../core/unit/capability/elemental/index.js";
 import type { Facing } from "../../core/unit/capability/facing/index.js";
 import type { Hitbox } from "../../core/unit/capability/hitbox/capability.js";
@@ -9,7 +9,9 @@ import type { Targetable } from "../../core/unit/capability/targetable/capabilit
 import type { Vitality } from "../../core/unit/capability/vitality/index.js";
 
 export type Enemy = Unit &
-    Classification<"ENEMY"> &
+    Sided &
+    Ranked &
+    Tags &
     Vitality &
     Elemental &
     Offense &

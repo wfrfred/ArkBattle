@@ -11,11 +11,7 @@ import { hooks } from "./talent.js";
 export type Gravel = Operator & ActionCapability<Gravel> & SkillCapability<Gravel>;
 
 export function create(parameters: Parameters): Gravel["definition"] {
-    const base = baseUnit(
-        operatorId,
-        { profession: "SPECIALIST", subProfession: "EXECUTOR" },
-        parameters,
-    );
+    const base = baseUnit(operatorId, { base: "SPECIALIST", sub: "EXECUTOR" }, parameters);
     const { attributes, refundRate, skill } = parameters;
 
     return {

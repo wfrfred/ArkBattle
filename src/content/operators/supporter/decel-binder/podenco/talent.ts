@@ -5,10 +5,7 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import {
-    hasClassification,
-    matchesProfession,
-} from "../../../../../core/unit/capability/classification/index.js";
+import { hasSide, profession } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import {
     hasOffense,
@@ -21,6 +18,7 @@ import * as units from "../../../../../core/unit/index.js";
 import { entryAura } from "../../../../common/aura.js";
 import type { Parameters } from "./parameters.js";
 
+const supporterProfession = profession(["SUPPORTER"], false);
 const inDefaultCategory = inCategories(["DEFAULT"]);
 
 const id = "podenco/gardener";
@@ -103,11 +101,11 @@ function gardener(talent: NonNullable<Parameters["gardener"]>) {
         `${id}/aura`,
         child,
         (battle, source, target): target is units.Unit =>
-            hasClassification(source) &&
+            hasSide(source) &&
             isPresent(target) &&
-            hasClassification(target) &&
-            target.definition.classification.side === source.definition.classification.side &&
-            matchesProfession(target, ["SUPPORTER"], false) &&
+            hasSide(target) &&
+            target.side.value === source.side.value &&
+            supporterProfession(target) &&
             hasLayer(target) &&
             inDefaultCategory(target) &&
             allowsRestrictions(battle, source)(target),

@@ -33,7 +33,7 @@ function fixture() {
         hooks: Hooks.empty(), position: [x, 0],
         definition: {
             id: "traveller", hooks: Hooks.empty(),
-            classification: { type: "DEVICE", side: x === 1 ? "ENEMY" : "ALLY", filterTags: [], groupTags: [] },
+            side: { value: x === 1 ? "ENEMY" : "ALLY" },
             vitality: vitality(10000),
             elemental: defineElemental(enemyBursts),
             layer: { type: "GROUND" },

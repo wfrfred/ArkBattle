@@ -6,7 +6,7 @@ import {
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { hasClassification } from "../../../../../core/unit/capability/classification/index.js";
+import { hasSide } from "../../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { ref, update, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
@@ -56,7 +56,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
             const source = context.request.source?.get(battle);
             if (
                 host === undefined ||
-                !hasClassification(host) ||
+                !hasSide(host) ||
                 source === undefined ||
                 !inCategories(["DEFAULT"])(source) ||
                 !offense.hasOffense(source) ||

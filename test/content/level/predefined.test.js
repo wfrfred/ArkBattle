@@ -52,17 +52,17 @@ test("real hidden devices preserve placement, static classification and target c
     assert.deepEqual(crate.position, [4, 12]);
     assert.deepEqual(crate.occupancy.tile, [4, 12]);
     assert.equal(occupancyAt(battle.battlefield, [4, 12]).occupant, crate.ref);
-    assert.deepEqual(crate.definition.classification, {
-        type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [],
-    });
+    assert.deepEqual(crate.definition.side, { value: "ALLY" });
+    assert.deepEqual(crate.definition.profession, { base: "TRAP", sub: null, extra: [] });
+    assert.deepEqual(crate.definition.tags, { groups: [], filters: [] });
     assert.equal(crate.targetable.category, "OBSTACLE");
     const initializedPlatform = initializeUnit(battle, platformCreation.unit);
     battle = add(initializedPlatform.state, initializedPlatform.value);
     const platform = [...battle.battlefield.units.values()]
         .find(unit => unit.definition.id === "trap_1106_achplat");
-    assert.deepEqual(platform.definition.classification, {
-        type: "DEVICE", side: "ALLY", filterTags: ["SANDBOX_FACTORY"], groupTags: [],
-    });
+    assert.deepEqual(platform.definition.side, { value: "ALLY" });
+    assert.deepEqual(platform.definition.profession, { base: "TRAP", sub: null, extra: [] });
+    assert.deepEqual(platform.definition.tags, { groups: [], filters: ["SANDBOX_FACTORY"] });
     assert.equal(platform.targetable.category, "DEVICE");
     assert.equal(platform.definition.vitality.maxHp.default, 100);
     assert.equal(platform.definition.vitality.recoverySpeed.default, 0);
@@ -80,9 +80,9 @@ test("real hidden devices preserve placement, static classification and target c
         frame.data.tauntLevel = 0;
     }
     const modifiedPlatform = parsePredefined(platformData.instance, platformData.tables).unit;
-    assert.deepEqual(modifiedPlatform.definition.classification, {
-        type: "DEVICE", side: "ALLY", filterTags: ["SANDBOX_FACTORY"], groupTags: ["laterano", "kazimierz"],
-    });
+    assert.deepEqual(modifiedPlatform.definition.side, { value: "ALLY" });
+    assert.deepEqual(modifiedPlatform.definition.profession, { base: "TRAP", sub: null, extra: [] });
+    assert.deepEqual(modifiedPlatform.definition.tags, { groups: ["laterano", "kazimierz"], filters: ["SANDBOX_FACTORY"] });
     assert.equal(modifiedPlatform.definition.targetable.category, "DEVICE");
     assert.equal(modifiedPlatform.definition.vitality.maxHp.default, 200);
     assert.equal(modifiedPlatform.definition.vitality.recoverySpeed.default, 5);

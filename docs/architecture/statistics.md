@@ -22,7 +22,7 @@
 | `NORMAL` | Finished 和 Killed 各加一 | 仅 Finished 加一 |
 | `ALWAYS_KILLED` | Finished 和 Killed 各加一 | Finished 和 Killed 各加一 |
 
-不参与统计的个体不登记。计数资格是本次出生的事实，不由 Classification、Unit Definition、Schedule Wait 或是否有 Vitality 推断。`Schedule.Spawn` 显式提供 `statistics: Policy | null`，null 不登记；Battle 的开场 Unit 输入不提供该字段，初始化不自动登记。其他创建者若需要计数，在 `Unit.initialize` 之后、`Unit.add` 之前调用 `statistics.register(battle, ref, policy)` 一次；不修改通用 Unit 构造或登记契约。这样 entered 中的即时结算也可读到已登记资格。
+不参与统计的个体不登记。计数资格是本次出生的事实，不由资料能力、Unit Definition、Schedule Wait 或是否有 Vitality 推断。`Schedule.Spawn` 显式提供 `statistics: Policy | null`，null 不登记；Battle 的开场 Unit 输入不提供该字段，初始化不自动登记。其他创建者若需要计数，在 `Unit.initialize` 之后、`Unit.add` 之前调用 `statistics.register(battle, ref, policy)` 一次；不修改通用 Unit 构造或登记契约。这样 entered 中的即时结算也可读到已登记资格。
 
 ## 个体结算
 

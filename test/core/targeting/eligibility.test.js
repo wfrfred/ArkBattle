@@ -26,7 +26,7 @@ const living = {
     id: "target", hooks: Hooks.empty(),
     targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
     vitality: defineVitality(100),
-    classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] }, layer: { type: "GROUND" },
+    side: { value: "ENEMY" }, layer: { type: "GROUND" },
 };
 const ids = candidates => Array.from(candidates, target => target.ref.id);
 const candidates = units.all;
@@ -45,11 +45,11 @@ function injure(state, target, power) {
 test("standard HP eligibility is independent of the chosen range origin and uses current spatial facts", () => {
     const hitbox = { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.7 } };
     let state = battle([
-        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] } }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), side: { value: "ALLY" } }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, hitbox }, position: [2.6, 1] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, hitbox }, position: [2.6, 1] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, presence: {} }, position: [2.6, 1] },
-        { hooks: Hooks.empty(), initial: {}, definition: { ...living, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] }, hitbox }, position: [1, 1] },
+        { hooks: Hooks.empty(), initial: {}, definition: { ...living, side: { value: "ALLY" }, hitbox }, position: [1, 1] },
     ]);
     state = update(state, units.ref(get(state, 2)), setType("AIR"));
     const source = get(state, 0);
@@ -72,7 +72,7 @@ test("standard HP eligibility is independent of the chosen range origin and uses
 
 test("a stored damage filter evaluates restrictions with the supplied battle state", () => {
     const initial = battle([
-        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] } }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), side: { value: "ALLY" } }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: living, position: [1, 0] },
     ]);
     const enabledAt = initial.tick + 1;
@@ -92,15 +92,15 @@ test("standard eligibility guards accept heterogeneous units and preserve defini
     const { targetable: omittedTargetable, ...withoutTargetable } = full;
     const { vitality: omittedVitality, ...withoutVitality } = full;
     const { elemental: omittedElemental, ...withoutElemental } = full;
-    const { classification: omittedClassification, ...withoutClassification } = full;
+    const { side: omittedSide, ...withoutSide } = full;
     const { layer: omittedLayer, ...withoutLayer } = full;
     const source = side => ({
         id: "source", hooks: Hooks.empty(),
-        classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+        side: { value: side },
     });
     let state = battle([
         source("ALLY"), source("ENEMY"), full, withoutTargetable, withoutVitality,
-        withoutElemental, withoutClassification, withoutLayer,
+        withoutElemental, withoutSide, withoutLayer,
     ].map((definition, x) => ({ definition, hooks: Hooks.empty(), initial: {}, position: [x, 1] })));
     for (const id of [2, 3, 5, 6, 7]) state = wound(state, units.ref(get(state, id)), 50);
     for (const id of [2, 3, 4, 6, 7]) state = injure(state, units.ref(get(state, id)), 200).state;
@@ -141,7 +141,7 @@ test("standard eligibility guards accept heterogeneous units and preserve defini
 
 test("mixed healing keeps HP or EP demand while only an ACTIVE healFree marker restricts HP selection", () => {
     const patient = {
-        ...living, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
+        ...living, side: { value: "ALLY" },
         elemental: defineElemental(enemyBursts),
     };
     let state = battle([
@@ -190,13 +190,13 @@ test("mixed healing keeps HP or EP demand while only an ACTIVE healFree marker r
 test("EP selection checks current resource eligibility without executing reception Restrictions", () => {
     const receiver = {
         id: "ep-receiver", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
-        classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
+        side: { value: "ALLY" },
         elemental: defineElemental(enemyBursts),
     };
     let state = battle([
-        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), classification: { type: "DEVICE", side: "ENEMY", filterTags: [], groupTags: [] } }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), side: { value: "ENEMY" } }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: receiver, position: [1, 0] },
-        { hooks: Hooks.empty(), initial: {}, definition: { ...receiver, classification: { type: "DEVICE", side: "NEUTRAL", filterTags: [], groupTags: [] } }, position: [2, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: { ...receiver, side: { value: "NEUTRAL" } }, position: [2, 0] },
     ]);
     const target = units.ref(get(state, 1));
     let damageChecks = 0;

@@ -28,7 +28,7 @@ export function create(parameters: Parameters) {
     const selected = combat(skill);
 
     return {
-        ...baseUnit(operatorId, { profession: "GUARD", subProfession: "SOLOBLADE" }, parameters),
+        ...baseUnit(operatorId, { base: "GUARD", sub: "SOLOBLADE" }, parameters),
         hooks: attackHealing(parameters.heal)
             .merge(berserkHooks(parameters.berserk))
             .merge(lowHpShelter(parameters.shelter))

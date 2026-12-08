@@ -75,7 +75,7 @@ test("Specter X blocked multiplier applies per target and abyssal aura applies t
     const enemy = spawn(initial, unit(1, { hp: 10000, blockable: { volume: 1, restrictions: [] } }).definition, [3.5, 0]);
     const other = spawn(enemy.state, unit(2, { hp: 10000 }).definition, [4, 0]);
     const ally = spawn(other.state, unit(3, {
-        classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: ["abyssal"] },
+        side: "ALLY", profession: { base: "TOKEN", sub: null, extra: [] }, tags: { groups: ["abyssal"], filters: [] },
         offense: { attack: attribute(100) },
     }).definition, [5, 0]);
     let state = blocking.acquire(ally.state, host, enemy.ref);

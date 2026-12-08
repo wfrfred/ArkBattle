@@ -10,7 +10,10 @@ import { invincible, healFree } from "../../../../../../../core/effects/protecti
 import { Hooks } from "../../../../../../../core/hook.js";
 import { Tile } from "../../../../../../../core/geometry/coordinate.js";
 import { available } from "../../../../../../../core/lifetime/index.js";
-import { hasClassification } from "../../../../../../../core/unit/capability/classification/index.js";
+import {
+    side,
+    profession,
+} from "../../../../../../../core/unit/capability/classification/index.js";
 import { hasOccupancy } from "../../../../../../../core/unit/capability/occupancy/index.js";
 import { isPresent } from "../../../../../../../core/unit/capability/presence/index.js";
 import {
@@ -28,6 +31,22 @@ import {
     type Unit,
 } from "../../../../../../../core/unit/index.js";
 import type { MachineParameters } from "../../parameters.js";
+
+const allySide = side("ALLY");
+const eligibleProfession = profession(
+    [
+        "VANGUARD",
+        "GUARD",
+        "DEFENDER",
+        "SNIPER",
+        "CASTER",
+        "MEDIC",
+        "SUPPORTER",
+        "SPECIALIST",
+        "TOKEN",
+    ],
+    false,
+);
 
 const inDefaultCategory = inCategories(["DEFAULT"]);
 
@@ -157,10 +176,8 @@ function findTarget(
             target?.lifecycle === "ACTIVE" &&
             isPresent(target) &&
             (placement === "MELEE" || placement === "ALL") &&
-            hasClassification(target) &&
-            target.definition.classification.side === "ALLY" &&
-            (target.definition.classification.type === "OPERATOR" ||
-                target.definition.classification.type === "SUMMON") &&
+            allySide(target) &&
+            eligibleProfession(target) &&
             inDefaultCategory(target) &&
             allowsRestrictions(battle, machine)(target) &&
             vitality.hasVitality(target) &&

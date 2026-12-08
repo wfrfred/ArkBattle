@@ -140,10 +140,10 @@ function counts(state) {
     let enemies = 0;
     let operators = 0;
     for (const unit of state.battlefield.units.values()) {
-        const classification = unit.definition.classification;
-        if (classification?.side === "ALLY") allies++;
-        if (classification?.side === "ENEMY") enemies++;
-        if (classification?.type === "OPERATOR") operators++;
+        if (unit.side?.value === "ALLY") allies++;
+        if (unit.side?.value === "ENEMY") enemies++;
+        const profession = unit.definition.profession?.base;
+        if (profession !== undefined && profession !== "TOKEN" && profession !== "TRAP") operators++;
     }
     return {
         units: state.battlefield.units.size,

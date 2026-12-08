@@ -15,11 +15,7 @@ export function create(parameters: Parameters): Click["definition"] {
     const program = skill.type === "S1" ? createS1(parameters, skill) : createS2(parameters, skill);
 
     return {
-        ...baseUnit(
-            operatorId,
-            { profession: "CASTER", subProfession: "MECH_ACCORD_CASTER" },
-            parameters,
-        ),
+        ...baseUnit(operatorId, { base: "CASTER", sub: "MECH_ACCORD_CASTER" }, parameters),
         action: {
             engagementAttack: null,
             ...actionAttributes(

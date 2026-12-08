@@ -49,11 +49,7 @@ function combat(
 
 export function create(parameters: Parameters) {
     return {
-        ...baseUnit(
-            operatorId,
-            { profession: "MEDIC", subProfession: "WANDERING_MEDIC" },
-            parameters,
-        ),
+        ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters),
         ...combat(parameters),
     } satisfies Chestnut["definition"];
 }

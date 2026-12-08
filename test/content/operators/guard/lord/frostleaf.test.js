@@ -31,7 +31,7 @@ function setup(config = {}, rngState = 7) {
 function spawnEnemy(state, position, { blockable = false, layer = "GROUND" } = {}) {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: stat(0, -2, 2), restrictions: [] },
         layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         vitality: vitality(10000),

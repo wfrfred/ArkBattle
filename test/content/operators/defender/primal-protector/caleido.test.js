@@ -40,7 +40,7 @@ function setup(overrides = {}) {
 function enemy(state, position, options = {}) {
     return spawn(state, unit(1, {
         hp: 10000,
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: "ENEMY", rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
         blockable: { volume: 1, restrictions: [] },
         elemental: { ...elementalFixture(enemyBursts), maxEp: attribute(2000, 1) },

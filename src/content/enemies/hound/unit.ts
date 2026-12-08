@@ -53,12 +53,9 @@ export function create(parameters: Parameters) {
             recoverySpeed: parameters.recoverySpeed,
         }),
         offense: offense(parameters.attack),
-        classification: {
-            type: "ENEMY",
-            side: "ENEMY",
-            filterTags: parameters.filterTags,
-            rank: parameters.rank,
-        },
+        side: { value: "ENEMY" },
+        rank: { value: parameters.rank },
+        tags: { groups: [], filters: parameters.filterTags },
         layer: { type: "GROUND" },
         hitbox: {
             shape: { type: "CIRCLE", offset: [0, 0], radius: 0.2 },

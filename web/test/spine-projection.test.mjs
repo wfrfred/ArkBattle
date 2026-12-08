@@ -161,7 +161,7 @@ test("a real Ignition attack activates its skill before choosing the attack anim
     });
     const target = spawn(caster.state, {
         id: "ignition-target", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0), restrictions: [] },
         layer: { type: "GROUND" }, vitality: vitality(10000),
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },

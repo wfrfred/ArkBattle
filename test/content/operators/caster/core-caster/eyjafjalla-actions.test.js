@@ -28,7 +28,7 @@ function caster(configuration, rngState = 7) {
 function enemy(state, position, layer = "GROUND") {
     return spawn(state, {
         id: "target", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0), restrictions: [] },
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
         layer: { type: layer }, vitality: vitality(10000, { resistance: attribute(60, 0, 100) }),
     }, position);

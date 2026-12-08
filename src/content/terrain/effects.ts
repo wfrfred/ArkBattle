@@ -20,10 +20,12 @@ import * as locomotion from "../../core/unit/capability/locomotion/index.js";
 import { shiftable } from "../../core/unit/capability/shifting/index.js";
 
 import { hasVitality } from "../../core/unit/capability/vitality/index.js";
-import { hasClassification } from "../../core/unit/capability/classification/index.js";
+import { side } from "../../core/unit/capability/classification/index.js";
 import * as modifier from "../../core/common/modifier.js";
 import { TICKS_PER_SECOND } from "../../core/tick.js";
 import type { DeepseaParams, InfectionParams, MireParams } from "./definition.js";
+
+const enemySide = side("ENEMY");
 
 interface Modifiers {
     readonly attack: modifier.Modifier | null;
@@ -195,8 +197,7 @@ export function createMireEffect(params: MireParams): Definition<MireState, Unit
             }
 
             const unit = self.ref.host.get(battle)!;
-            const enemy =
-                hasClassification(unit) && unit.definition.classification.side === "ENEMY";
+            const enemy = enemySide(unit);
 
             return changeModifiers(
                 battle,
@@ -212,8 +213,7 @@ export function createMireEffect(params: MireParams): Definition<MireState, Unit
 
             const unit = self.ref.host.get(battle)!;
 
-            const enemy =
-                hasClassification(unit) && unit.definition.classification.side === "ENEMY";
+            const enemy = enemySide(unit);
             const gain =
                 enemy &&
                 shiftable.hasShiftable(unit) &&

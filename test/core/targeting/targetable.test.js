@@ -17,7 +17,7 @@ import {
 import { effectInitial } from "../../helpers/effect.js";
 
 const definition = (side, restrictions = [], taunt = 0) => ({
-    id: `targetable-${side}`, hooks: Hooks.empty(), classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+    id: `targetable-${side}`, hooks: Hooks.empty(), side: { value: side },
     targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: { default: taunt, min: -2, max: 2 }, restrictions },
 });
 const creation = (side, restrictions, taunt) => ({

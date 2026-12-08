@@ -37,7 +37,7 @@ function setup(config = {}) {
 function student(state, tags, ready, accepts = true) {
     return spawn(state, {
         id: "student-example", hooks: Hooks.empty(),
-        classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "LORD", extraProfessions: [], groupTags: tags },
+        side: { value: "ALLY" }, tags: { groups: tags, filters: [] },
         vitality: vitality(1000),
         action: { speed: attribute(100, 20), interval: attribute(39), engagementAttack: null, definitions: [] },
         skill: { definition: {
@@ -57,7 +57,7 @@ function student(state, tags, ready, accepts = true) {
 function enemy(state, position, layer = "GROUND", blockable = false) {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
         vitality: vitality(10000),
         layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
@@ -186,24 +186,22 @@ test("Leto's legal elite, module and potential combinations resolve actual talen
     assert.throws(() => resolve({ ...base, elite: 0, level: 50, skillLevel: 4, skillIndex: 1 }, tables));
 });
 
-test("LOR-Y counts living, present enemy-class, enemy-side units independently of attack eligibility", () => {
+test("LOR-Y counts living, present ranked, enemy-side units independently of attack eligibility", () => {
     const host = setup({ module: moduleY });
     const first = enemy(host.state, [3, 1]);
     const definition = {
         id: "enemy-marker", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
     };
     const marker = spawn(first.state, definition, [4, 1]);
     const friendlyEnemy = spawn(marker.state, {
         ...definition, vitality: vitality(1000),
-        classification: { ...definition.classification, side: "ALLY" },
+        side: { value: "ALLY" },
     }, [4, 1]);
+    const { rank, ...unranked } = definition;
     const hostileOperator = spawn(friendlyEnemy.state, {
-        ...definition, vitality: vitality(1000),
-        classification: {
-            type: "OPERATOR", side: "ENEMY", profession: "GUARD", subProfession: "LORD",
-            extraProfessions: [], groupTags: [],
-        },
+        ...unranked, vitality: vitality(1000),
+        side: { value: "ENEMY" }, profession: { base: "GUARD", sub: "LORD", extra: [] }, tags: { groups: [], filters: [] },
     }, [4, 1]);
     let state = step(hostileOperator.state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 100);

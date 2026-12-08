@@ -30,7 +30,7 @@ function setup(configuration = {}) {
 function enemy(state, position, taunt = 0, category = "DEFAULT") {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         layer: { type: "GROUND" },
         targetable: { category, hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
         hitbox: { shape: { type: "CIRCLE", radius: 0.1, offset: [0, 0] } },

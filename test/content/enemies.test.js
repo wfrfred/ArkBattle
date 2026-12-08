@@ -69,7 +69,7 @@ function advanceActionUntil(state, reference, untilTick) {
 
 function guard(id, position, blockCapacity = 1, restrictions = []) {
   return initialize({ id, position, definition: { hooks: Hooks.empty(),
-    id: 'test-guard', targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions }, vitality: vitality(1000, { defense: attribute(40) }), classification: { type: "OPERATOR", side: 'ALLY', profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] }, layer: { type: 'GROUND' },
+    id: 'test-guard', targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions }, vitality: vitality(1000, { defense: attribute(40) }), side: { value: 'ALLY' }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] }, layer: { type: 'GROUND' },
     hitbox: { shape: { type: 'CIRCLE', offset: [0, 0], radius: 0.2 } },
     blocker: { calculateOffset: blockingQueries.calculateOffset, capacity: blockCapacity, rule: blocker.ground, restrictions: [] },
   } });
@@ -94,7 +94,7 @@ test('walking enemy content binds configured combat attributes without interpret
   assert.deepEqual(regenerating.locomotion.steeringParameters, { steeringFactor: 8 / 30, maxSteeringForce: 10 / 900 });
   assert.equal(regenerating.route.alwaysCheckCurrentPoint, false);
   assert.equal(regenerating.vitality.recoverySpeed.default, 20);
-  assert.equal(regenerating.classification.rank, 'BOSS');
+  assert.equal(regenerating.rank.value, 'BOSS');
   assert.equal(regenerating.elemental.maxEp.default, 2000);
   assert.equal(regenerating.elemental.elementResistance.default, 30);
   assert.equal(regenerating.elemental.damageResistance.default, 45);

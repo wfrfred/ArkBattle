@@ -17,11 +17,7 @@ export function create(parameters: Parameters): Caleido["definition"] {
         parameters.skill.type === "S1" ? createS1(parameters.skill) : createS2(parameters.skill);
 
     return {
-        ...baseUnit(
-            operatorId,
-            { profession: "DEFENDER", subProfession: "PRIMAL_PROTECTOR" },
-            parameters,
-        ),
+        ...baseUnit(operatorId, { base: "DEFENDER", sub: "PRIMAL_PROTECTOR" }, parameters),
         hooks: talentHooks(talent).merge(blockedElementalDamage(blockedElementalScale)),
         action: {
             engagementAttack: null,

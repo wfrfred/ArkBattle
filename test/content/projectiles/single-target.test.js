@@ -13,7 +13,7 @@ import * as singleTarget from "../../../dist/content/common/projectiles/single-t
 function setup() {
     const source = spawn(fixtureBattle(), {
         id: "source", hooks: Hooks.empty(),
-        classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
     }, [0, 0]);
     const target = spawn(source.state, {
         id: "target", hooks: Hooks.empty(), vitality: vitality(1000), presence: {},

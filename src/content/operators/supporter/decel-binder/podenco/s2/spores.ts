@@ -274,7 +274,7 @@ export function spores(skill: Skill) {
             battle,
             {
                 definition,
-                side: launchSource.definition.classification.side,
+                side: launchSource.side.value,
                 position: launchSource.position,
                 move: { contributions: [] },
                 state: {

@@ -139,7 +139,7 @@ test("Wild Mane S2 mode switch and directional versus corrected radial force", (
 function guardDefinition() {
     return {
         id: "guard", hooks: Hooks.empty(),
-        classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] },
+        side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] },
         vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
         deployable: { retreatRestrictions: [], refund: null },
     };

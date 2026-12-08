@@ -26,12 +26,9 @@ export function create(parameters: Parameters): Definition {
 
     return {
         id: "trap_1105_accrate",
-        classification: {
-            type: "DEVICE",
-            side: "ALLY",
-            filterTags: [],
-            groupTags,
-        },
+        side: { value: "ALLY" },
+        profession: { base: "TRAP", sub: null, extra: [] },
+        tags: { groups: groupTags, filters: [] },
         targetable: targetable("OBSTACLE", "CREATION_ORDER", taunt),
         vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
         deployable: { retreatRestrictions: [], refund: null },

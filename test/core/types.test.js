@@ -37,7 +37,7 @@ import type { Layer } from ${module("unit/capability/layer/index")};
 import type { Occupancy } from ${module("unit/capability/occupancy/index")};
 import type { Plan } from ${module("unit/capability/route/index")};
 import type { Spawn } from ${module("battle/schedule/index")};
-import type { Targetable } from ${module("unit/capability/targetable/capability")};
+import type { Hatred, Targetable, Definition as TargetableDefinition } from ${module("unit/capability/targetable/capability")};
 import { setAttackContribution, resolveAttack, type Offense } from ${module("unit/capability/offense/index")};
 import * as attack from ${module("../content/common/actions/attack")};
 import * as timed from ${module("../content/common/actions/timed")};
@@ -201,16 +201,80 @@ if (ranges.hasRangeDefinition(previewDefinition)) {
     previewDefinition.range.tiles satisfies readonly TilePosition[];
     previewDefinition satisfies cards.UnitDefinition;
 }
-if (classification.hasClassificationDefinition(previewDefinition)) {
+if (classification.hasSideDefinition(previewDefinition)) {
     previewDefinition.marker satisfies 'retained';
     previewDefinition satisfies cards.UnitDefinition;
-    previewDefinition.classification satisfies classification.Definition;
-    if (previewDefinition.classification.type === 'OPERATOR') {
-        previewDefinition.classification.profession satisfies classification.Profession;
-    }
-    // @ts-expect-error a static Definition does not establish a runtime Unit capability.
-    classification.matchesProfession(previewDefinition, ['GUARD'], false);
+    previewDefinition.side satisfies classification.SideDefinition;
+    // @ts-expect-error the Definition alone does not establish a runtime capability.
+    classification.side('ALLY')(previewDefinition);
 }
+if (classification.hasProfessionDefinition(previewDefinition)) {
+    previewDefinition.marker satisfies 'retained';
+    previewDefinition satisfies cards.UnitDefinition;
+    previewDefinition.profession satisfies classification.ProfessionDefinition;
+    if (previewDefinition.profession.base === 'GUARD') {
+        previewDefinition.profession.sub satisfies classification.SubProfession<'GUARD'>;
+    }
+    // @ts-expect-error the Definition alone does not establish a runtime capability.
+    classification.hasProfession(previewDefinition);
+}
+if (classification.hasRankDefinition(previewDefinition)) {
+    previewDefinition.marker satisfies 'retained';
+    previewDefinition satisfies cards.UnitDefinition;
+    previewDefinition.rank satisfies classification.RankDefinition;
+    // @ts-expect-error the Definition alone does not establish a runtime capability.
+    classification.rank(['NORMAL'])(previewDefinition);
+}
+if (classification.hasTagsDefinition(previewDefinition)) {
+    previewDefinition.marker satisfies 'retained';
+    previewDefinition satisfies cards.UnitDefinition;
+    previewDefinition.tags satisfies classification.TagsDefinition;
+    // @ts-expect-error the Definition alone does not establish a runtime capability.
+    classification.groupTag('rhodes')(previewDefinition);
+}
+
+const sideOnlyDefinition = { ...bare.definition, side: { value: 'ALLY' } } as const;
+const professionOnlyDefinition = { ...bare.definition, profession: { base: 'GUARD', sub: 'DREADNOUGHT', extra: [] } } as const;
+const rankOnlyDefinition = { ...bare.definition, rank: { value: 'NORMAL' } } as const;
+const tagsOnlyDefinition = { ...bare.definition, tags: { groups: ['rhodes'], filters: [] } } as const;
+const sideOnly = initialize(battle, { definition: sideOnlyDefinition, position: [0, 0], hooks: Hooks.empty(), initial: {} }).value;
+const professionOnly = initialize(battle, { definition: professionOnlyDefinition, position: [0, 0], hooks: Hooks.empty(), initial: {} }).value;
+const rankOnly = initialize(battle, { definition: rankOnlyDefinition, position: [0, 0], hooks: Hooks.empty(), initial: {} }).value;
+const tagsOnly = initialize(battle, { definition: tagsOnlyDefinition, position: [0, 0], hooks: Hooks.empty(), initial: {} }).value;
+sideOnly satisfies Unit & classification.Sided;
+professionOnly satisfies Unit & classification.ProfessionCapability<'GUARD'>;
+rankOnly satisfies Unit & classification.Ranked;
+tagsOnly satisfies Unit & classification.Tags;
+// @ts-expect-error installing Side does not install Profession.
+sideOnly.profession;
+// @ts-expect-error installing Profession does not install Rank.
+professionOnly.rank;
+// @ts-expect-error installing Rank does not install Tags.
+rankOnly.tags;
+// @ts-expect-error installing Tags does not install Side.
+tagsOnly.side;
+if (classification.hasProfessionDefinition(professionOnlyDefinition)) {
+    professionOnlyDefinition.profession.base satisfies 'GUARD';
+    professionOnlyDefinition.profession.sub satisfies 'DREADNOUGHT';
+}
+if (classification.hasProfession(professionOnly)) {
+    professionOnly satisfies Unit & classification.ProfessionCapability<'GUARD'>;
+    professionOnly.definition.profession.sub satisfies 'DREADNOUGHT';
+}
+for (const candidate of allUnits(battle).filter(actions.hasAction).filter(classification.hasSide)
+    .filter(classification.hasProfession).filter(classification.hasRank).filter(classification.hasTags)) {
+    candidate satisfies Unit & actions.ActionCapability & classification.Sided & classification.ProfessionCapability & classification.Ranked & classification.Tags;
+}
+// @ts-expect-error hostility specifically requires Side, even when another classification capability exists.
+classification.areHostile(professionOnly, sideOnly);
+// @ts-expect-error a matching value is not proof of Side.
+allUnits(battle).filter(classification.side('ALLY')).find(() => true)!.side;
+// @ts-expect-error a matching value is not proof of Profession.
+allUnits(battle).filter(classification.profession(['GUARD'], true)).find(() => true)!.profession;
+// @ts-expect-error a matching value is not proof of Rank.
+allUnits(battle).filter(classification.rank(['BOSS'])).find(() => true)!.rank;
+// @ts-expect-error a matching value is not proof of Tags.
+allUnits(battle).filter(classification.groupTag('rhodes')).find(() => true)!.tags;
 for (const candidate of allUnits(battle).filter(actions.hasAction).filter(ranges.hasRange)) {
     candidate satisfies Unit & ranges.Range & actions.ActionCapability;
 }
@@ -224,30 +288,37 @@ sources.toArray() satisfies readonly ((Unit & Layer) | (Unit & vitality.Vitality
 sources.map(ref).toArray() satisfies readonly Ref<Unit>[];
 // @ts-expect-error concatenating different capability proofs does not prove both.
 sources.toArray() satisfies readonly (Unit & Layer & vitality.Vitality)[];
+declare const targetableDefinition: TargetableDefinition;
+const { hatred: hatredPolicy, ...withoutHatred } = targetableDefinition;
+hatredPolicy satisfies Hatred;
+// @ts-expect-error targetable construction requires an explicit hatred policy.
+withoutHatred satisfies TargetableDefinition;
 declare const compared: Unit & vitality.Vitality & Targetable;
+// @ts-expect-error hatred belongs to Definition, not runtime State.
+compared.targetable.hatred;
 const compareHealing = chain(targeting.hpRatio, targeting.taunt(battle));
 compareHealing(compared, compared);
 // @ts-expect-error every comparator's requirement must be provided.
 compareHealing(fallbackUnit, fallbackUnit);
 // @ts-expect-error comparison requires at least one comparator.
 chain();
-declare const targetingSource: Unit & classification.Classification;
+declare const targetingSource: Unit & classification.Sided;
 const candidates = allUnits(battle).filter(actions.hasAction);
 for (const target of candidates.filter(targeting.damage(targetingSource)(battle))
     .filter(targeting.inLayers(['GROUND'])).filter(targeting.inCategories(['DEFAULT']))) {
-    target satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & vitality.Vitality & Layer;
+    target satisfies Unit & actions.ActionCapability & classification.Sided & Targetable & vitality.Vitality & Layer;
 }
 for (const patient of candidates.filter(targeting.healing(targetingSource)(battle))) {
-    patient satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & vitality.Vitality;
+    patient satisfies Unit & actions.ActionCapability & classification.Sided & Targetable & vitality.Vitality;
 }
 for (const target of candidates.filter(targeting.elementDamage(targetingSource)(battle))) {
-    target satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & elemental.Elemental;
+    target satisfies Unit & actions.ActionCapability & classification.Sided & Targetable & elemental.Elemental;
 }
 for (const patient of candidates.filter(targeting.elementHealing(targetingSource)(battle))) {
-    patient satisfies Unit & actions.ActionCapability & classification.Classification & Targetable & elemental.Elemental;
+    patient satisfies Unit & actions.ActionCapability & classification.Sided & Targetable & elemental.Elemental;
 }
 const selectedDamageTarget = allUnits(battle).find(targeting.damage(targetingSource)(battle));
-selectedDamageTarget satisfies (Unit & classification.Classification & Targetable & vitality.Vitality) | undefined;
+selectedDamageTarget satisfies (Unit & classification.Sided & Targetable & vitality.Vitality) | undefined;
 for (const target of candidates.filter(targeting.inLayers(['AIR'])).filter(targeting.inCategories(['DEFAULT']))) {
     target satisfies Unit & actions.ActionCapability & Layer & Targetable;
 }
@@ -300,22 +371,54 @@ whenCapable(armed).next satisfies Armed;
 // @ts-expect-error the guard must establish the capability required by the conditional change.
 optional(skills.hasSkill, actionRestriction);
 
-declare const candidate: (Unit & actions.ActionCapability & classification.Classification<'OPERATOR' | 'SUMMON'>);
-if (classification.isType(candidate, 'OPERATOR')) {
-    candidate satisfies Unit & actions.ActionCapability & classification.Classification<'OPERATOR'>;
+declare const sideCandidate: Unit & classification.Sided;
+if (!classification.side('ALLY')(sideCandidate)) {
+    sideCandidate satisfies Unit & classification.Sided;
+    // @ts-expect-error a failed match does not narrow the capability.
+    sideCandidate satisfies never;
 }
-declare const category: classification.Type;
-if (!classification.isType(candidate, category)) {
-    // @ts-expect-error a failed comparison to a dynamic category cannot rule out all categories.
-    candidate satisfies never;
+declare const professionCandidate: Unit & (classification.ProfessionCapability<'GUARD'> | classification.ProfessionCapability<'TOKEN'>);
+if (!classification.profession(['CASTER'], true)(professionCandidate)) {
+    // @ts-expect-error a GUARD with no extra CASTER profession is still possible after a failed match.
+    professionCandidate satisfies classification.ProfessionCapability<'TOKEN'>;
 }
-declare const professionCandidate: Unit & (classification.Classification<'OPERATOR'> | classification.Classification<'SUMMON'>);
-if (!classification.matchesProfession(professionCandidate, ['CASTER'], true)) {
-    // @ts-expect-error another operator profession is still possible after a failed match.
-    professionCandidate satisfies classification.Classification<'SUMMON'>;
+declare const subCandidate: Unit & (classification.ProfessionCapability<'SPECIALIST'> | classification.ProfessionCapability<'TRAP'>);
+if (!classification.subProfession(['EXECUTOR'])(subCandidate)) {
+    // @ts-expect-error another Specialist subprofession is still possible after a failed match.
+    subCandidate satisfies classification.ProfessionCapability<'TRAP'>;
 }
-// @ts-expect-error configured professions accept only their own sub-professions.
-const wrongProfession: classification.Definition = { type: 'OPERATOR', side: 'ALLY', groupTags: [], profession: 'CASTER', subProfession: 'EXECUTOR', extraProfessions: [] };
+declare const rankCandidate: Unit & classification.Ranked;
+if (!classification.rank(['BOSS'])(rankCandidate)) {
+    // @ts-expect-error a failed match does not narrow the capability.
+    rankCandidate satisfies never;
+}
+declare const tagsCandidate: Unit & classification.Tags;
+if (!classification.groupTag('rhodes')(tagsCandidate)) {
+    // @ts-expect-error a failed match does not narrow the capability.
+    tagsCandidate satisfies never;
+}
+if (!classification.filterTag('sarkaz')(tagsCandidate)) {
+    // @ts-expect-error a failed match does not narrow the capability.
+    tagsCandidate satisfies never;
+}
+
+({ base: 'TOKEN', sub: null, extra: [] }) satisfies classification.ProfessionDefinition<'TOKEN'>;
+({ base: 'TOKEN', sub: 'EXECUTOR', extra: [] }) satisfies classification.ProfessionDefinition<'TOKEN'>;
+({ base: 'TRAP', sub: null, extra: [] }) satisfies classification.ProfessionDefinition<'TRAP'>;
+// @ts-expect-error configured professions accept only their own subprofessions.
+({ base: 'CASTER', sub: 'EXECUTOR', extra: [] }) satisfies classification.ProfessionDefinition;
+// @ts-expect-error configured professions require a real subprofession.
+({ base: 'CASTER', sub: null, extra: [] }) satisfies classification.ProfessionDefinition;
+// @ts-expect-error TRAP cannot have a real subprofession.
+({ base: 'TRAP', sub: 'EXECUTOR', extra: [] }) satisfies classification.ProfessionDefinition;
+// @ts-expect-error extra professions remain the eight real professions.
+({ base: 'GUARD', sub: 'DREADNOUGHT', extra: ['TOKEN'] }) satisfies classification.ProfessionDefinition;
+// @ts-expect-error a TOKEN is not one of the eight real professions.
+'TOKEN' satisfies classification.Profession;
+// @ts-expect-error a TRAP is not one of the eight real professions.
+'TRAP' satisfies classification.Profession;
+'TOKEN' satisfies classification.BaseProfession;
+'TRAP' satisfies classification.BaseProfession;
 
 // Typed identities distinguish persistent, execution and erased views.
 const owner = ref(armed);

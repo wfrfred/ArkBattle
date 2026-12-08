@@ -185,7 +185,7 @@ test("mire preserves its stacking clock across adjacent tiles and uses effective
     const patch = terrain.mire.create(mireParams);
     const enemy = {
         ...combat,
-        classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" },
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
         locomotion: {
             speed: attribute(1), halfBodyWidth: 0,
             steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 },
@@ -234,7 +234,7 @@ test("deepsea checks contact every tick while damage keeps its one-second cycle"
     const configured = setup([terrain.normal.create({}), terrain.deepsea.create(deepseaParams)], [
         unit(0, {
             ...combat,
-            classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" },
+            side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
             layer: { type: "GROUND" },
         }),
     ], [terrain.deepsea]);
@@ -266,7 +266,7 @@ test("deepsea checks contact every tick while damage keeps its one-second cycle"
 test("deepsea and holes affect ground enemies, including a unit pushed into a hole", () => {
     const natures = [];
     const configured = setup([terrain.deepsea.create(deepseaParams), terrain.hole.create({})], [
-        unit(0, { ...combat, classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" }, layer: { type: "GROUND" },
+        unit(0, { ...combat, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] }, layer: { type: "GROUND" },
             locomotion: { speed: attribute(1), halfBodyWidth: 0.1,
                 steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 } },
             shiftable: {
@@ -284,8 +284,8 @@ test("deepsea and holes affect ground enemies, including a unit pushed into a ho
                 },
             }),
         }),
-        unit(0, { ...combat, classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] }, layer: { type: "GROUND" } }),
-        unit(0, { ...combat, classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" }, layer: { type: "AIR" } }),
+        unit(0, { ...combat, side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] }, layer: { type: "GROUND" } }),
+        unit(0, { ...combat, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] }, layer: { type: "AIR" } }),
     ], [terrain.deepsea, terrain.hole]);
     let battle = until(configured.battle, 2);
     assert.deepEqual(natures, ["DAMAGE"]);
@@ -306,12 +306,12 @@ test("deepsea and holes affect ground enemies, including a unit pushed into a ho
 
 test("smog keeps allied ground and airborne units invisible through blocking until they leave", () => {
     const configured = setup([terrain.smog.create({}), terrain.normal.create({})], [
-        unit(0, { vitality: combat.vitality, classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] }, targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
+        unit(0, { vitality: combat.vitality, side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] }, targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
             blocker: { calculateOffset, capacity: 1, rule: { ...blocker.ground, radius: 0.7 }, restrictions: [] } }),
-        unit(0, { classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" }, layer: { type: "GROUND" }, blockable: { volume: 1, restrictions: [] } }),
-        unit(0, { vitality: combat.vitality, classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] },
+        unit(0, { side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] }, layer: { type: "GROUND" }, blockable: { volume: 1, restrictions: [] } }),
+        unit(0, { vitality: combat.vitality, side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] },
             layer: { type: "AIR" }, targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] } }),
-        unit(0, { vitality: combat.vitality, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
+        unit(0, { vitality: combat.vitality, side: { value: "ALLY" }, profession: { base: "TRAP", sub: null, extra: [] }, tags: { groups: [], filters: [] },
             targetable: { category: "DEVICE", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] } }),
     ], [terrain.smog]);
     let battle = step(configured.battle, []);
