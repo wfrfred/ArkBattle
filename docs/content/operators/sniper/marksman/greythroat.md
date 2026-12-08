@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 两个常规技能、精英天赋及 MAR-Y（`uniequip_002_swllow`）全阶段；普通高台部署、返费。
-- MAR-Y 隐藏天赋10独立于顺风，范围内地面敌人加攻速；[速射手分支](../../../../../test/content/operators/sniper/marksman/marksman.test.js)。
+- MAR-Y 隐藏天赋10独立于顺风，范围内地面敌人加攻速，普通禁选不影响存在性判断（`[uc]equips.77da25.ab` 的 `swllow_equip_1_{1,2,3}_p1` TargetValidator 的 `ignoreTargetFree=true`，逻辑在场仍为必要条件）；[速射手分支](../../../../../test/content/operators/sniper/marksman/marksman.test.js)。
 - 验收：[灰喉测试](../../../../../test/content/operators/sniper/marksman/greythroat.test.js)。
 
 ## 关键机制与依据

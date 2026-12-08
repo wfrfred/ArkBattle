@@ -31,7 +31,7 @@ export function groundSpeed(speed: number): Hooks {
             }
 
             const enabled = all(battle)
-                .filter(targeting.damage(unit)(battle))
+                .filter(targeting.damage(unit, () => true)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
                 .filter(targeting.inLayers(["GROUND"]))
                 .filter(
