@@ -184,3 +184,9 @@ R_b = max(0, 各 raw flag 的 S_f)
 普通 `palsy[stack]` 的 ON_ABILITY_START 检查 PALSY Immune，再按合格 ATTACK_OR_COMBAT 安装独立触发项；ON_BUFF_TRIGGER 先尝试创建 `palsying`（允许 AddBuff 失败），再消费层数，最后 TriggerPalsy。当前原生 Enemy.OnTriggerPalsy #78796 在 0x180aecda2 调用有效 PALSYING getter（0x180749db9 查询 flag 40），为 false 于 0x180aecda9 跳到 0x180aece46 直接返回；有效震颤才进入 0x180aece09 的 DoFinish 和状态机切换。故只具有 PALSYING Immune／Anti 而可被 PALSY 触发时，标准剩余层仍被消费，但在无其他有效 PALSYING 时本次震颤不取消攻击，不产生该控制状态。反过来 PALSY Immune 或 Anti 不自动停用或结束已经独立存在的震颤。实际 `palsy_trigger` 有两秒延迟和多个独立事件，普通模板的已置入触发和强制 ON_BUFF_TRIGGER 路径没有显式重新检查 PALSY Immune；这不等价于持续轮询免疫，已有触发项与后置获得免疫的精确时序尚不穷尽。项目目前简化在 beforeRelease 处观察麻痹触发，若沿用该建模选择，需在此检查 PALSY Immune 并保留已有层及其自然掉层，不能因此宣称已复刻独立延迟触发。直接赋予 PALSYING 的 0.5s 控制仍依附其自身身份。
 
 以上为标准模板及已核普通原生分支的静态结论，未运行客户端、未确认热更新。不会把原生具体配置的额外回调强制推广到所有同类 Effect／复合实例，也不将逐 flag 语义机械地扩张为每个 Definition 的全件免疫。
+
+## 10. 麻痹震颤有效边沿
+
+2026-12-08 补核（D，固定镜像原表）。Miss.Christine 的天赋附着程序 `christ_t_1[damage]`（`gamedata/battle/buff_template_data.json`）在 `ON_ABNORMAL_FLAG_DIRTY` 读取宿主的 PALSYING，将当前值记录在 `isPalsyingCur`，仅当前为 1 且 `isPalsyingBef` 为 0 时结算 ELEMENT / NORMAL / NONE 伤害，最后将当前值写回旧值。因此订阅的是有效震颤的上升沿，并非 PALSY 层数消费、行动中断事件或每份震颤实例。重叠有效实例不形成新的边沿；免疫导致的抑制及重新生效按有效旗标理解。无需为该问题追查客户端反编译。
+
+项目在标准 [PALSYING 实现](../../../src/core/effects/abnormal/paralysis.ts) 发布宿主级同步 Hook，伤害及天赋附着仍归具体内容。此处不扩大原生独立延迟程序的已支持范围。

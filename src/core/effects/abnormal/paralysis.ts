@@ -17,8 +17,9 @@ import { setHook, removeHook } from "../../unit/hook.js";
 import { acquired, remainingResistance, resolveResistance, type Resistance } from "./resistance.js";
 import { compose } from "../../unit/change.js";
 import type { State as BattleState } from "../../battle/state.js";
+import { dispatch, key, type Hook } from "../../hook.js";
 
-import { immunity, anti, hasImmunity, hasEffectiveEffect } from "./rules.js";
+import { immunity, anti, hasImmunity, hasEffectiveEffect, isEffectiveEffect } from "./rules.js";
 
 export interface ParalysisExemptAction {
     readonly paralysisExempt: true;
@@ -38,16 +39,36 @@ export function isParalysisExemptAction<D extends ActionInstance["definition"]>(
 
 const palsyingRestriction: Restriction<unknown> = { allows: () => false };
 
+export const palsyingStarted = key<Hook<Ref<Unit>, void>, Unit>("palsying.started");
+
 export const palsying: EffectDefinition<object, Unit> = {
     id: "elemental/neural/palsying",
     group: null,
     initialize: () => ({}),
     onEnable(battle, self) {
+        const host = self.ref.host;
+        const first = !effects
+            .forHost(battle, host)
+            .some(
+                (other) =>
+                    other.id !== self.id &&
+                    other.definition === palsying &&
+                    isEffectiveEffect(battle, other),
+            );
         battle = update(
             battle,
-            self.ref.host,
+            host,
             controlRestrictions(`@effect/${self.id}/palsying`, true, palsyingRestriction),
         );
+
+        const current = ref(self).get(battle);
+        if (first && current !== undefined && isEffectiveEffect(battle, current)) {
+            battle = dispatch(battle, host, undefined, {
+                candidates: (state) => host.get(state)?.hooks.get(palsyingStarted) ?? [],
+                find: (state, id) => host.get(state)?.hooks.find(palsyingStarted, id),
+                stop: (state) => host.get(state)?.lifecycle !== "ACTIVE",
+            }).state;
+        }
 
         return interruptForEffect(battle, self);
     },

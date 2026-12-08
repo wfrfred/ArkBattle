@@ -47,7 +47,7 @@
 | [Effect](effect.md) | 寒冷与冻结的专属抗性作用于对应期限，不把派生项的抗性错误传播到父项 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |
 | [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空改变层级及施力资格 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |
 | [Effect](effect.md)、[Navigation](navigation.md) | 恐惧／诱导按实际资格接管路线，来源、到期与旧路线恢复 | [诱导移动](../../test/core/effects/induced-movement.test.js) |
-| [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效 | [麻痹](../../test/core/effects/paralysis.test.js) |
+| [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效；有效震颤从无到有同步通知 | [麻痹](../../test/core/effects/paralysis.test.js) |
 | [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序 | [保护](../../test/core/effects/protection.test.js) |
 | [Effect](effect.md) | 坚忍的生命采样与独立属性绑定；起飞的层级与阻挡变化 | [坚忍](../../test/core/effects/berserk.test.js)、[起飞](../../test/core/effects/liftoff.test.js) |
 

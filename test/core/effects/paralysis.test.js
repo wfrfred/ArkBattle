@@ -10,7 +10,7 @@ import * as elemental from "../../../dist/core/unit/capability/elemental/index.j
 import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { paralysisMechanism, palsying, acquired, resistance, abnormalResistance, paralysisExemptAction, stunAnti } from "../../../dist/core/effects/abnormal/index.js";
+import { paralysisMechanism, palsying, palsyingStarted, palsyingImmunity, acquired, resistance, abnormalResistance, paralysisExemptAction, stunAnti } from "../../../dist/core/effects/abnormal/index.js";
 import { beforeRelease, dispatchBeforeRelease } from "../../../dist/core/unit/capability/action/release.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
@@ -74,6 +74,32 @@ test("a paralysis-exempt release preserves layers and does not shake, while a su
     assert.deepEqual(interrupted.value, { type: "INTERRUPT", recoveryTicks: 15 });
     assert.equal(layers(interrupted.state, host), 2);
     assert.equal(shaking(interrupted.state, host), true);
+});
+
+test("palsyingStarted observes effective tremor edges rather than charge consumption or overlapping instances", () => {
+    const { state, host } = setup();
+    const starts = [];
+    let current = units.update(state, host, units.setHook(palsyingStarted, {
+        id: "observe-tremor", priority: 0,
+        invoke(state, target) {
+            starts.push(target);
+            return { state, value: undefined };
+        },
+    }));
+    const immune = effects.install(current, host, palsyingImmunity, effectInitial);
+    current = burst(immune.state, host);
+    const execution = actions.start(current, actions.ref(host.get(current).action.actions.get(action)));
+    current = dispatchBeforeRelease(execution.state, execution.value).state;
+    assert.deepEqual(starts, []);
+
+    current = effects.remove(current, immune.value);
+    assert.deepEqual(starts, [host]);
+    const overlapping = effects.install(current, host, palsying, effectInitial);
+    assert.deepEqual(starts, [host]);
+    current = advance(overlapping.state, 15);
+    current = effects.remove(current, overlapping.value);
+    effects.install(current, host, palsying, effectInitial);
+    assert.deepEqual(starts, [host, host]);
 });
 
 test("ordinary resistance samples a fixed decay period, changes only at the next successful layer drop", () => {

@@ -28,6 +28,7 @@ export {
     isParalysisExemptAction,
     paralysisMechanism,
     palsying,
+    palsyingStarted,
     paralysisImmunity,
     paralysisAnti,
     palsyingImmunity,

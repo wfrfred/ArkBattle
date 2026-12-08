@@ -29,6 +29,8 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 麻痹层与独立震颤的行为位于 [abnormal/paralysis.ts](../../src/core/effects/abnormal/paralysis.ts)，神经爆发只调用标准施加程序。`paralysisImmunity` 拒绝标准加层／补满及当前 beforeRelease 层消耗，但不暂停已有层的自然衰减；`paralysisAnti` 拒绝并结束麻痹层实例。二者均不直接处理既有独立震颤。`palsyingImmunity` 与 `palsyingAnti` 仅作用于 PALSYING：普通麻痹消耗仍成立，若没有有效震颤则不发出攻击中断及固定恢复指令。`paralysisExemptAction(definition)` 声明具体 Action 的释放豁免：不消费麻痹层，不产生相应震颤或中断恢复，也不改变宿主免疫、已有层和自然掉层时钟。已武装的原生独立延迟程序仍在上述支持边界外，见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md)。
 
+`palsyingStarted` 是宿主 Hook，独立震颤实际从无到有时同步通知（含直接赋予、免疫解除后重新生效）。安装控制限制后、执行震颤行动中断前派发，以当前宿主 Ref 为上下文；多个有效震颤重叠时不重复通知。麻痹层消耗但震颤被拒绝或抑制、自然掉层及其他行动取消均不触发。该入口供具体内容订阅，不改变标准伤害或麻痹层消费规则。依据见 [Case 19 §10](../research/cases/19-effect-selection-and-immunity.md#10-麻痹震颤有效边沿)。
+
 ### 凋亡的普通周期与减攻
 
 凋亡的周期不消费恢复预算或根已推进寿命，而由各根私有的普通世界 Tick 计时，每 30 次 ACTIVE Tick 产生一脉冲。我方预设每脉冲扣 SP 并结算法术伤害，根结束清理封技与阻止 SP 回复；敌方预设结算元素伤害，并按实际经过的有效秒数从初始减攻比例逐秒线性恢复；`attackReductionDurationTicks` 配置独立曲线时长（标准 15 秒），不因根被缩时而加速。达到该时长时减攻贡献撤销，若低恢复速度令根继续存续，周期输出仍继续；根提前结束则当即清理持续减攻和未来周期。恢复预算或根寿命的暂停不会单独暂停有效周期。该实现以私有 elapsedTicks 及脉冲间隔表达原生非根 key 子程序的普通步长，不需额外创建专用定时 Effect，依据[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#141-恢复变速不等于所有爆发业务变速)。
