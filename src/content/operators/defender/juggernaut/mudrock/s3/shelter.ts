@@ -1,45 +1,39 @@
+import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
-import type { State as BattleState } from "../../../../../../core/battle/index.js";
-import { diff } from "../../../../../../core/common/collection/diff.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
-import {
-    composeEffect,
-    install,
-    ref,
-    remove,
-    setState,
-    type Definition,
-    type Effect,
-} from "../../../../../../core/effect/index.js";
+import { composeEffect, ref, type Definition } from "../../../../../../core/effect/index.js";
 import {
     frozenAnti,
     silenceAnti,
     stunAnti,
 } from "../../../../../../core/effects/abnormal/index.js";
 import { invincible } from "../../../../../../core/effects/protection.js";
+import { camouflageRestriction } from "../../../../../../core/effects/visibility.js";
 import * as action from "../../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import * as locomotion from "../../../../../../core/unit/capability/locomotion/index.js";
+import { side } from "../../../../../../core/unit/capability/classification/index.js";
 import { all, compose, update, type Unit } from "../../../../../../core/unit/index.js";
+import { contactAura } from "../../../../../common/aura.js";
 import type { Parameters } from "../parameters.js";
 import type { Mudrock } from "../unit.js";
 
 type Target = Unit & locomotion.Locomotion;
 
-type Child = Ref<Effect<object, Target>>;
-
 type S3 = Extract<Parameters["skill"], { type: "S3" }>;
 
-interface ShelterState {
-    readonly targets: ReadonlyMap<Ref<Target>, Child>;
-}
-
 export function createShelter({ range, moveSpeed }: S3) {
+    const slowId = "mudrock/s3-slow";
     const slow: Definition<object, Target> = {
-        id: "mudrock/s3-slow",
-        group: null,
+        id: slowId,
+        group: {
+            id: slowId,
+            type: "DEFAULT",
+            priority: -1,
+            partition: (battle, source) =>
+                source === null ? null : (cardForUnit(battle, source) ?? source),
+        },
         initialize: () => ({}),
         onEnable: (battle, self) =>
             update(
@@ -59,91 +53,32 @@ export function createShelter({ range, moveSpeed }: S3) {
             ),
     };
 
-    function refresh(battle: BattleState, self: Effect<ShelterState, Mudrock>): BattleState {
-        const host = self.ref.host.get(battle);
-        if (host?.lifecycle !== "ACTIVE") {
-            return battle;
-        }
+    const aura = contactAura<object, Mudrock, Target>(
+        "mudrock/s3-aura",
+        slow,
+        (battle, source) =>
+            all(battle)
+                .filter(side("ENEMY"))
+                .filter(
+                    targeting.inRange(
+                        source.position,
+                        fromTiles(range, source.occupancy.direction),
+                    ),
+                ),
+        (battle, source, target): target is Target =>
+            targeting.damage(
+                source,
+                (restriction) => restriction === camouflageRestriction,
+            )(battle)(target) &&
+            targeting.inCategories(["DEFAULT"])(target) &&
+            targeting.inLayers(["GROUND", "AIR"])(target) &&
+            locomotion.hasLocomotion(target),
+    );
 
-        const identity = ref(self);
-        const wanted = all(battle)
-            .filter(targeting.damage(host)(battle))
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(targeting.inRange(host.position, fromTiles(range, host.occupancy.direction)))
-            .filter(locomotion.hasLocomotion)
-            .map(ref);
-
-        const previous = self.state.targets;
-        let live: Map<Ref<Target>, Child> | undefined;
-
-        for (const [target, child] of previous) {
-            if (child.get(battle) === undefined) {
-                live ??= new Map(previous);
-                live.delete(target);
-            }
-        }
-
-        if (live !== undefined) {
-            battle = setState(battle, identity, { targets: live });
-        }
-
-        const { removed, added } = diff((live ?? previous).keys(), wanted);
-
-        for (const target of removed) {
-            const current = identity.get(battle);
-            if (current?.lifecycle !== "ACTIVE") {
-                return battle;
-            }
-
-            const child = current.state.targets.get(target);
-            if (child === undefined) {
-                continue;
-            }
-
-            const remaining = new Map(current.state.targets);
-            remaining.delete(target);
-            battle = setState(battle, identity, { targets: remaining });
-            battle = remove(battle, child);
-        }
-
-        for (const target of added) {
-            const current = identity.get(battle);
-            if (current?.lifecycle !== "ACTIVE") {
-                return battle;
-            }
-            if (current.state.targets.has(target)) {
-                continue;
-            }
-
-            const installed = install(battle, target, slow, {
-                source: self.ref.host,
-                scopes: [identity],
-                resistable: false,
-                expiration: { type: "INFINITE" },
-                enabled: true,
-            });
-            battle = installed.state;
-
-            if (installed.value !== null) {
-                const latest = identity.get(battle);
-                if (latest?.lifecycle !== "ACTIVE") {
-                    return remove(battle, installed.value);
-                }
-
-                battle = setState(battle, identity, {
-                    targets: new Map(latest.state.targets).set(target, installed.value),
-                });
-            }
-        }
-
-        return battle;
-    }
-
-    const lock: Definition<ShelterState, Mudrock> = {
+    const lock: Definition<object, Mudrock> = {
         id: "mudrock/s3-lock",
         group: null,
-        initialize: () => ({ targets: new Map() }),
+        initialize: () => ({}),
         onEnable(battle, self) {
             const id = `@effect/${self.id}/mudrock-shelter`;
             const restriction = { id, group: null, value: { allows: () => false } };
@@ -157,26 +92,16 @@ export function createShelter({ range, moveSpeed }: S3) {
                 return battle;
             }
 
-            battle = action.cancelForUnit(battle, self.ref.host, "MODE_CHANGED");
-            const current = ref(self).get(battle);
-
-            return current?.lifecycle === "ACTIVE" ? refresh(battle, current) : battle;
+            return action.cancelForUnit(battle, self.ref.host, "MODE_CHANGED");
         },
-        onTick: refresh,
         onDisable(battle, self) {
             const id = `@effect/${self.id}/mudrock-shelter`;
-            battle = setState(battle, ref(self), { targets: new Map() });
-            battle = update(
+
+            return update(
                 battle,
                 self.ref.host,
                 compose(action.removeRestriction(id), blocker.removeRestriction(id)),
             );
-
-            for (const child of self.state.targets.values()) {
-                battle = remove(battle, child);
-            }
-
-            return battle;
         },
     };
 
@@ -186,5 +111,5 @@ export function createShelter({ range, moveSpeed }: S3) {
         initialize: () => ({}),
     };
 
-    return composeEffect(shelter, [invincible, stunAnti, frozenAnti, silenceAnti, lock]);
+    return composeEffect(shelter, [invincible, stunAnti, frozenAnti, silenceAnti, lock, aura]);
 }
