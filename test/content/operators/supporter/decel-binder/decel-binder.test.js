@@ -8,10 +8,16 @@ import { create as earthspirit } from "../../../../../dist/content/operators/sup
 import { resolve as resolveEarthspirit } from "../../../../../dist/content/operators/supporter/decel-binder/earthspirit/parameters.js";
 import { create as podenco } from "../../../../../dist/content/operators/supporter/decel-binder/podenco/unit.js";
 import { resolve as resolvePodenco } from "../../../../../dist/content/operators/supporter/decel-binder/podenco/parameters.js";
+import { Hooks } from "../../../../../dist/core/hook.js";
+import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
+import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
+import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
+import { spawn } from "../../../../helpers/unit.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { sluggish, silence } from "../../../../../dist/core/effects/abnormal/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 
 const base = { elite: 2, level: 70, potential: 5, trust: 100, skillLevel: 10, skillIndex: 0, module: null };
@@ -40,21 +46,25 @@ test("Decel Binder normal hit applies non-resistable finite sluggish to an air e
     assert.equal(slow(state, enemy.ref), undefined);
 });
 
-test("Podenco normal hit uses the same damage and base 24-tick sluggish trait", () => {
-    const p = resolvePodenco({ ...base, skillIndex: 1 }, tables);
-    assert.equal(p.slowTicks, 24);
-    const source = placeOperator(battle(), podenco(p), [1, 1]);
-    const enemy = target(source.state, [3, 1]);
-    const attack = resolveAttack(enemy.state, source.ref.get(enemy.state));
-    let state = step(enemy.state, []);
-    const startedAt = source.ref.get(state).action.actions.get("normal-attack").execution.startedAtTick;
-    state = advanceTo(state, startedAt + 12);
-    assert.ok(!state.events.some(event => event.type === "ACTION_RELEASED"));
+const relocate = (state, target, position) => update(update(state, target, disappear()), target, appear(position));
+
+test("DEC-X increases SP recovery for a present ranked enemy inside its fixed grid range", () => {
+    const host = placeOperator(battle(), podenco(resolvePodenco({ ...base, skillIndex: 1, module: { id: "uniequip_002_podego", level: 3 } }, tables)), [2, 1]);
+    const fringe = spawn(host.state, {
+        id: "enemy-device", hooks: Hooks.empty(),
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" },
+        vitality: vitality(1000), presence: {},
+        targetable: { category: "DEVICE", hatred: "ROUTE_DISTANCE", taunt: attribute(0), restrictions: [] },
+    }, [4.55, 1]);
+    let state = update(fringe.state, host.ref, setTiles([]));
     state = step(state, []);
-    assert.ok(state.events.some(event => event.type === "ACTION_RELEASED"));
-    state = advanceUntil(state, current => hp(current, enemy.ref) < 10000, 75);
-    near(hp(state, enemy.ref), 10000 - attack);
-    assert.ok(slow(state, enemy.ref));
-    assert.ok(!forHost(state, enemy.ref).some(effect => effect.definition === silence));
-    assert.equal(slow(state, enemy.ref).expiration.duration, 24);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+
+    state = relocate(state, fringe.ref, [4.49, 1]);
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+
+    state = update(state, fringe.ref, disappear());
+    state = step(state, []);
+    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
 });

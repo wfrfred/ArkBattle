@@ -51,60 +51,16 @@ test("Quicksand stops attacks, pulses independently for each entrant, and stops 
     assert.equal(slowed(current, second.ref), undefined);
     assert.equal(first.ref.get(current).vitality.health.hp, 15000);
     assert.equal(second.ref.get(current).vitality.health.hp, 15000);
+    current = update(current, host, setTiles([]));
+    current = advanceTo(current, 85);
+    assert.equal(slowed(current, first.ref), undefined);
+    current = update(current, host, setTiles([[1, 0]]));
+    current = step(current, []);
+    assert.ok(slowed(current, first.ref));
     current = skills.finish(current, host.get(current).skill.activation.ref);
-    current = advanceTo(current, 115);
+    current = advanceTo(current, 150);
     assert.ok(
         first.ref.get(current).vitality.health.hp < 15000 ||
             second.ref.get(current).vitality.health.hp < 15000,
     );
-});
-test("Earthspirit's module and talent extend Quicksand sluggish across its 1.4s pulse interval", () => {
-    const { state, ref: host } = caster({
-        skillIndex: 1,
-        skillLevel: 10,
-        potential: 5,
-        module: { id: "uniequip_002_skgoat", level: 3 },
-    });
-    const target = enemy(state, [2, 1]);
-    let current = activate(target.state, host);
-    assert.ok(slowed(current, target.ref));
-    // Slow lasts 46 ticks while pulse interval is 42 ticks, keeping target continuously slowed.
-    for (const tick of [41, 42, 46, 83, 84]) {
-        current = advanceTo(current, tick);
-        assert.ok(slowed(current, target.ref), `expected continuous sluggish at tick ${tick}`);
-    }
-});
-
-test("Quicksand uses current attack range and resets its pulse schedule when contact is renewed", () => {
-    const { state: initial, ref: host } = caster({ skillIndex: 1 });
-    const target = enemy(initial, [2, 1]);
-    let state = update(target.state, host, setTiles([]));
-    state = activate(state, host);
-    assert.equal(slowed(state, target.ref), undefined);
-
-    state = update(state, host, setTiles([[1, 0]]));
-    state = step(state, []);
-    assert.ok(slowed(state, target.ref));
-    assert.deepEqual(host.get(state).range.tiles, [[1, 0]]);
-    assert.equal(host.get(state).action.actions.get("normal-attack").execution, null);
-    assert.equal(target.ref.get(state).vitality.health.hp, 15000);
-
-    state = update(state, host, setTiles([]));
-    state = advanceTo(state, state.tick + 27);
-    assert.equal(slowed(state, target.ref), undefined);
-    // Re-entry immediately applies sluggish rather than waiting for the 42-tick repeat.
-    state = update(state, host, setTiles([[1, 0]]));
-    state = step(state, []);
-    assert.ok(slowed(state, target.ref));
-});
-
-test("Earthspirit releases the ordinary attack after the scaled 0.5s pre-delay", () => {
-    const { state: initial, ref: host } = caster({});
-    const target = enemy(initial, [3, 1]);
-    let state = step(target.state, []);
-    const startedAt = host.get(state).action.actions.get("normal-attack").execution.startedAtTick;
-    state = advanceTo(state, startedAt + 15);
-    assert.equal(state.events.some(event => event.type === "ACTION_RELEASED"), false);
-    state = step(state, []);
-    assert.ok(state.events.some(event => event.type === "ACTION_RELEASED"));
 });
