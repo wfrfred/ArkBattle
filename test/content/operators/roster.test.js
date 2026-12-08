@@ -71,6 +71,9 @@ import * as branchUnit from "../../../dist/content/operators/defender/juggernaut
 import * as melantha from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import * as melanthaUnit from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 
+import * as bluePoison from "../../../dist/content/operators/sniper/marksman/blue-poison/parameters.js";
+import * as bluePoisonUnit from "../../../dist/content/operators/sniper/marksman/blue-poison/unit.js";
+
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -107,6 +110,7 @@ const fiveStarRoster = [
     entry(meteorite, meteoriteUnit, 1, ["uniequip_002_meteo"]),
     entry(branch, branchUnit, 0, ["uniequip_002_branch"]),
     entry(caleido, caleidoUnit, 0, ["uniequip_002_caledo"]),
+    entry(bluePoison, bluePoisonUnit, 1, ["uniequip_002_bluep"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -149,6 +153,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_129_bluep: ["CONTENT", "MANUAL"],
     char_180_amgoat: ["MANUAL", "CONTENT", "MANUAL"],
     char_311_mudrok: ["MANUAL", "AUTO", "MANUAL"],
     char_185_frncat: [null, "MANUAL"],
@@ -167,6 +172,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_129_bluep: ["ACTION", "TIME"],
     char_185_frncat: ["ACTION", "TIME"],
     char_140_whitew: ["ACTION", "ACTION"],
     char_347_jaksel: ["ACTION", "TIME"],

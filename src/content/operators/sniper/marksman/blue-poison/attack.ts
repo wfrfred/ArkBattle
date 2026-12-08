@@ -1,0 +1,102 @@
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
+import type { Ref } from "../../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../../../core/unit/index.js";
+import {
+    faceTarget,
+    type PreparedAttackDefinition,
+    type SingleScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
+import { targets } from "../targeting.js";
+import type { Parameters } from "./parameters.js";
+import { createTalent } from "./talent.js";
+import type { BluePoison } from "./unit.js";
+
+export const normalTiming: SingleScaledAttackTiming = {
+    type: "SCALED",
+    beginTicks: 0,
+    durationTicks: 30,
+    minScale: 0.1,
+    maxScale: 1,
+    triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+};
+
+export const slot = {
+    id: "normal-attack",
+    normalAttack: true,
+    applyWay: "RANGED",
+    period: { type: "ATTACK_SPEED" },
+    initialize: (battle: BattleState) => ({ state: battle, value: {} }),
+} as const;
+
+export function createLaunch(talent: Parameters["talent"], scale: number) {
+    const attach = createTalent(talent, scale);
+    const launch = singleTarget.create<BluePoison, { readonly power: number }>(
+        { id: "projectile_bluep", speedPerSecond: 10, lifetimeTicks: secondsToTicks(5) },
+        (battle, host, target, snapshot) => {
+            battle = attach?.(battle, host, target) ?? battle;
+
+            if (!canReceiveHp(battle, target)) {
+                return battle;
+            }
+
+            const attacker = host.get(battle);
+            const request = damage.createRequest({
+                source: attacker === undefined ? null : host,
+                target,
+                applyWay: "RANGED",
+                parameters: {
+                    type: "PHYSICAL",
+                    attack: {
+                        power:
+                            attacker === undefined
+                                ? snapshot.power
+                                : resolveAttack(battle, attacker),
+                        multiplier: scale,
+                    },
+                },
+            });
+
+            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
+                .state;
+        },
+    );
+
+    return (
+        battle: BattleState,
+        host: Ref<BluePoison>,
+        receivers: readonly Ref<Unit & Vitality>[],
+    ) => {
+        const power = resolveAttack(battle, host.get(battle)!);
+
+        for (const target of receivers) {
+            battle = launch(battle, host, target, { power });
+        }
+
+        return battle;
+    };
+}
+
+export type Launch = ReturnType<typeof createLaunch>;
+
+export function normal(launch: Launch) {
+    return {
+        prepare: (battle, host) => ({
+            state: battle,
+            value: {
+                targets: targets(battle, host.get(battle)!, 1),
+                timing: normalTiming,
+                data: {},
+            },
+        }),
+        onStart: faceTarget,
+        output: (battle, host, self) => launch(battle, host, self.state.round.targets),
+    } satisfies Pick<
+        PreparedAttackDefinition<object, object, BluePoison>,
+        "prepare" | "onStart" | "output"
+    >;
+}
