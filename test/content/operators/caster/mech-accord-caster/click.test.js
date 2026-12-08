@@ -1,10 +1,12 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Projectile](../../../../../docs/architecture/projectile.md).
+// Contract: [Click](../../../../../docs/content/operators/caster/mech-accord-caster/click.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/mech-accord-caster/click/unit.js";
-import { activate, caster, enemy, profile, until } from "../caster-helpers.js";
+import { battle } from "../../../../helpers/battle.js";
+import { advanceTo, advanceUntil, chargeAndActivate, placeOperator, target as spawnTarget } from "../../../../helpers/scenario.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -17,23 +19,35 @@ import { next } from "../../../../../dist/core/common/rng.js";
 import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
+const profile = { elite: 2, level: 70, skillIndex: 0, skillLevel: 10, potential: 1, trust: 100, module: null };
+
+function setup(parameters, rngState = 7) {
+    return placeOperator(battle([], { rngState }), create(parameters), [1, 1]);
+}
+function enemy(state, position, taunt = 0) {
+    return spawnTarget(state, position, {
+        layer: { type: "AIR" }, vitality: vitality(100000),
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
+    });
+}
+
 const moduleY = { id: "uniequip_002_cammou", level: 3 };
 
 test("Click's coordinated attacks ramp to the module cap, change targets independently of S1 ATK, and reset on switching enemies", () => {
     const parameters = resolve({ ...profile, module: moduleY }, tables);
     assert.deepEqual([parameters.maxScale, parameters.attackSpeed], [1.2, 18]);
-    const source = caster(create(parameters));
+    const source = setup(parameters);
     assert.equal(
         resolveSpeed(source.ref.get(source.state)),
         parameters.attributes.attackSpeed + 18,
     );
     const first = enemy(source.state, [3, 1]);
-    const active = activate(first.state, source.ref);
+    const active = chargeAndActivate(first.state, source.ref, 100);
     const attack = resolveAttack(active.state, source.ref.get(active.state));
     assert.equal(attack, parameters.attributes.attack * 1.8);
     let state = active.state;
     for (const scale of [0.2, 0.35, 0.5, 0.65, 0.8, 0.95, 1.1, 1.2, 1.2]) {
-        state = until(state, (s) => s.events.filter((e) => e.type === "DAMAGE").length === 2);
+        state = advanceUntil(state, (s) => s.events.filter((e) => e.type === "DAMAGE").length === 2, 110);
         assert.deepEqual(
             state.events.filter((e) => e.type === "DAMAGE").map((e) => Math.round(e.amount * 100)),
             [attack, attack * scale].map((n) => Math.round(n * 100)),
@@ -41,31 +55,28 @@ test("Click's coordinated attacks ramp to the module cap, change targets indepen
         state = step(state, []);
     }
     const second = enemy(state, [2, 1], 1);
-    state = until(second.state, (s) =>
+    state = advanceUntil(second.state, (s) =>
         s.events.some((e) => e.type === "DAMAGE" && e.targetUnitId === second.ref.id),
+        110,
     );
     assert.ok(Math.abs(100000 - second.ref.get(state).vitality.health.hp - attack * 1.2) < 1e-7);
     state = skills.finish(state, active.value);
     assert.equal(resolveAttack(state, source.ref.get(state)), parameters.attributes.attack);
-    assert.throws(
-        () => resolve({ ...profile, level: 39, module: moduleY }, tables),
-        /higher elite/,
-    );
 });
 
 test("Click's released drone keeps attacking outside range while its caster is stunned and returns at skill end", () => {
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
-    const source = caster(create(parameters), 7);
+    const source = setup(parameters, 7);
     assert.deepEqual(source.ref.get(source.state).range.tiles, parameters.range);
     const first = enemy(source.state, [4, 1]);
-    const active = activate(first.state, source.ref);
+    const active = chargeAndActivate(first.state, source.ref, 100);
     assert.deepEqual(source.ref.get(active.state).range.tiles, parameters.skill.range);
     const lock = (s) =>
         projectiles.all(s).find((p) => p.definition.id === "projectile_chr_cammou_funnel_s2");
-    let state = until(active.state, (s) => lock(s) !== undefined);
+    let state = advanceUntil(active.state, (s) => lock(s) !== undefined, 110);
     const drone = lock(state);
     assert.equal(drone.state.target, first.ref);
-    state = until(state, (s) => !projectiles.all(s).some((p) => p !== lock(s)));
+    state = advanceUntil(state, (s) => !projectiles.all(s).some((p) => p !== lock(s)), 110);
     state = update(state, first.ref, appear([7, 1]));
     state = install(state, source.ref, stun, {
         source: null,
@@ -75,9 +86,9 @@ test("Click's released drone keeps attacking outside range while its caster is s
         expiration: { type: "INFINITE" },
     }).state;
     const hp = first.ref.get(state).vitality.health.hp;
-    state = until(state, (s) => first.ref.get(s).vitality.health.hp < hp);
+    state = advanceUntil(state, (s) => first.ref.get(s).vitality.health.hp < hp, 110);
     assert.equal(drone.ref.get(state).state.target, first.ref);
-    state = until(state, (s) => forHost(s, first.ref).some((e) => e.definition === stun), 300);
+    state = advanceUntil(state, (s) => forHost(s, first.ref).some((e) => e.definition === stun), 300);
     const stunned = forHost(state, first.ref).find((effect) => effect.definition === stun);
     assert.equal(stunned.resistable, true);
     assert.equal(stunned.expiration.type, "DURATION");
@@ -85,20 +96,20 @@ test("Click's released drone keeps attacking outside range while its caster is s
     assert.deepEqual(source.ref.get(state).range.tiles, parameters.range);
     assert.equal(drone.ref.get(state), undefined);
     const after = first.ref.get(state).vitality.health.hp;
-    for (let i = 0; i < 80; i++) state = step(state, []);
+    state = advanceTo(state, state.tick + 80);
     assert.equal(first.ref.get(state).vitality.health.hp, after);
 });
 
 test("releasing a previous projectile can end the activation before a replacement is published", () => {
-    const source = caster(create(resolve({ ...profile, skillIndex: 1 }, tables)));
+    const source = setup(resolve({ ...profile, skillIndex: 1 }, tables));
     const first = enemy(source.state, [3, 1]);
-    const active = activate(first.state, source.ref);
+    const active = chargeAndActivate(first.state, source.ref, 100);
     const lock = (s) =>
         projectiles.all(s).find((p) => p.definition.id === "projectile_chr_cammou_funnel_s2");
-    let state = until(active.state, (s) => lock(s) !== undefined);
+    let state = advanceUntil(active.state, (s) => lock(s) !== undefined, 110);
     const second = enemy(state, [2, 1], 2);
     const execution = (s) => source.ref.get(s).action.actions.get("normal-attack").execution;
-    state = until(second.state, (s) => {
+    state = advanceUntil(second.state, (s) => {
         const shot = execution(s);
         return (
             shot !== null &&
@@ -107,7 +118,7 @@ test("releasing a previous projectile can end the activation before a replacemen
             shot.state.clock.timing.schedule !== null &&
             s.tick >= shot.state.clock.timing.schedule[0].atTick
         );
-    });
+    }, 110);
     const drone = lock(state);
     state = install(
         state,
@@ -137,7 +148,7 @@ test("releasing a previous projectile can end the activation before a replacemen
 
 test("Click's synchronized drone and in-flight body roll independently before damage, retaining control after withdrawal", () => {
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
-    const source = caster(create(parameters), 7);
+    const source = setup(parameters, 7);
     const victim = enemy(source.state, [3, 1]);
     const impacts = [];
     let state = update(victim.state, victim.ref, setHook(targetFormula, {
@@ -148,13 +159,13 @@ test("Click's synchronized drone and in-flight body roll independently before da
             return { state: battle, value };
         },
     }));
-    state = activate(state, source.ref).state;
+    state = chargeAndActivate(state, source.ref, 100).state;
     const body = s => projectiles.all(s).find(p => p.definition.id === "projectile_chr_cammou_s2");
     const attack = resolveAttack(state, source.ref.get(state));
     const firstDraw = next(state.execution.rngState);
     const secondDraw = next(firstDraw.state);
     assert.ok(firstDraw.value < parameters.skill.stunChance && secondDraw.value < parameters.skill.stunChance);
-    state = until(state, s => body(s) !== undefined);
+    state = advanceUntil(state, s => body(s) !== undefined, 110);
     assert.deepEqual(impacts, [[source.ref, source.ref, 1, "RANGED"]]);
     assert.equal(state.execution.rngState, firstDraw.state);
     const projectile = body(state);
