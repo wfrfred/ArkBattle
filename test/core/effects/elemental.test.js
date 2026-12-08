@@ -20,6 +20,7 @@ import { resolveAttack } from "../../../dist/core/unit/capability/offense/index.
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import { elementValues, setContribution } from "../../../dist/core/unit/capability/elemental/index.js";
+import { weaken } from "../../../dist/core/effects/attribute.js";
 import { allyBursts, enemyBursts, necrosis } from "../../../dist/core/effects/elemental/index.js";
 import { stun, silenceable, isSilenced, paralysisExemptAction } from "../../../dist/core/effects/abnormal/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
@@ -156,6 +157,7 @@ test('elemental execution: necrosis root lifetime follows recovery speed but per
   const started = element(receiverBattle('ENEMY'), 'NECROSIS');
   const ended = effects.remove(advance(started.state, 29), started.value.application.burst, "CANCELLED");
   assert.equal(getUnit(ended, 0).vitality.health.hp, 100000);
+  assert.equal(power(ended), 100);
   assert.deepEqual(getUnit(ended, 0).elemental.ep, elementValues(1000 * 29 / 450));
   assert.ok(getUnit(ended, 0).elemental.recovery);
 });
@@ -165,12 +167,15 @@ test('necrosis removes attack reduction at a non-second boundary but continues d
     durationTicks: 90, damagePerSecond: 10,
     attackReductionRatio: 0.5, attackReductionDurationTicks: 45,
   });
-  let work = element(receiverBattle('ENEMY', {
+  const started = element(receiverBattle('ENEMY', {
     elemental: defineElemental({ ...enemyBursts, NECROSIS: burst }),
-  }), 'NECROSIS').state;
-
+  }), 'NECROSIS');
+  const other = effects.install(started.state, started.value.application.burst.host, weaken(0.25), effectInitial);
+  let work = other.state;
   assert.equal(power(work), 50);
   work = advance(work, 30);
+  assert.equal(power(work), 75);
+  work = effects.remove(work, other.value);
   near(power(work), 100 * (1 - 0.5 * (1 - 30 / 45)));
   work = advance(work, 44);
   near(power(work), 100 * (1 - 0.5 * (1 - 30 / 45)));

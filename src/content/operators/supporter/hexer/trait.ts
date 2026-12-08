@@ -3,7 +3,7 @@ import type { Ref } from "../../../../core/common/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
 import { hasOffense } from "../../../../core/unit/capability/offense/index.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
-import { weaken } from "../../../common/effects/weaken.js";
+import { weaken } from "../../../../core/effects/attribute.js";
 
 export interface Module {
     readonly reduction: number;

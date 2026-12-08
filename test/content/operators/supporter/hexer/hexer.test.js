@@ -15,7 +15,7 @@ test("UMD-X attaches its timed attack weakening to an actual hit", () => {
     const source = placeOperator(battle(), create(p), [2, 1]);
     const enemy = target(source.state, [3, 1]);
     let state = advanceUntil(enemy.state, current => enemy.ref.get(current).vitality.health.hp < 10000, 80);
-    near(resolveAttack(state, enemy.ref.get(state)), 10 * (1 + p.module.reduction));
+    near(resolveAttack(state, enemy.ref.get(state)), 10 * (1 - p.module.reduction));
     state = retreat(state, source.ref);
     state = advanceTo(state, state.tick + p.module.durationTicks + 1);
     assert.equal(resolveAttack(state, enemy.ref.get(state)), 10);

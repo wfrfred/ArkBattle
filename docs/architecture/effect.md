@@ -206,7 +206,7 @@ Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候�
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、attribute、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 Elemental 拥有 EP 与唯一 Recovery；标准元素 Effect 通过 `burst.create` 装配具有独立寿命的根 Definition，实现伤害、控制、修正和周期业务。恢复控制器追踪本轮根关联但不拥有根的 Lifetime，参见 [Elemental](elemental.md)。
 
@@ -250,6 +250,10 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 - `shelter(ratio, priority)` 仅对正数 NORMAL 物理／法术伤害工作值减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
 - `fragile(ratio, priority)` 表达标准脆弱增伤比例，在 NORMAL 物理／法术／真实 HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。不响应元素伤害、LOSS、FIXED、Adjustment、已取消或非正工作值；不另区分攻击方式及环境来源。不同来源和期限共用 DEFAULT 覆盖组 `damage/fragile`，取最高比例，同级、候补时长及恢复顺序沿用普通覆盖组。与庇护等其他伤判按已登记的优先级及顺序正常结算。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)。
 - `artsFragile(ratio, priority)` 限于法术伤害，接收权限与普通脆弱相同；独立 DEFAULT 组 `damage/arts-fragile` 内取最高，与普通脆弱及其他接收效果按其优先级正常乘算。原生 `weak[magic][inf]`／`weak[magic][limit]` 共用 `weak[magic][bonus]`，与 `weak[bonus]` 独立；见[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)。
+
+### 标准属性效果
+
+[attribute](../../src/core/effects/attribute.ts) 提供 `weaken(ratio)`：正减益比例必须在 `[0, 1]`，所有来源的标准虚弱共享 `attribute/weaken` DEFAULT 组，取最高比例，各候补独立保留寿命；生效时攻击力最终倍率为 `1 - ratio`，与非虚弱的普通攻击属性修正独立结算。具体施加时机、期限、来源及依赖由消费者声明。依据[虚弱竞争组补核](../research/evidence/weaken-20261209/README.md)。
 
 ### 起飞与坚忍
 

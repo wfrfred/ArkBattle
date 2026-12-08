@@ -1,0 +1,375 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-09",
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "bytes": 756668,
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+        "bytes": 2255782,
+        "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+      }
+    ],
+    "mirrorSources": [
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "bytes": 181081,
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      },
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "bytes": 11916803,
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "bytes": 5926229,
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      }
+    ],
+    "scope": "Selected configuration fields only; no execution or hotfix verification."
+  },
+  "result": {
+    "prefabs": [
+      {
+        "name": "skchr_frncat_1",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "75376970400420682",
+        "objectSha256": "8b145942f583c04cc13683edf9dc0f3f943e71144465c5071d77433971836722",
+        "pointer": "/_additiveActiveBuffs/Array/0",
+        "buff": {
+          "buffKey": "frncat_s_1[debuff]",
+          "loadFromDB": 0,
+          "templateKey": "empty",
+          "disableOverride": 0,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": 1,
+          "lifeTimeType": 1,
+          "durationKey": "",
+          "priority": -1,
+          "priorityBBKeys": {
+            "Array": []
+          },
+          "stripBlackboardParamsWithBuffKey": 1,
+          "attributeModifiers": {
+            "Array": [
+              {
+                "attributeType": 1,
+                "formulaItem": 1,
+                "value": 0.0,
+                "loadFromBlackboard": 1,
+                "fetchBaseValueFromSourceEntity": 0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "skchr_tinman_1",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-3864122712601635940",
+        "objectSha256": "564e707f1bac530c8926cb7936de3e352259adb96cfdf84f6b40cf207892a65a",
+        "pointer": "/_activeBuffs/Array/0",
+        "buff": {
+          "buffKey": "tinman_s_1[creator]",
+          "loadFromDB": 0,
+          "templateKey": "tinman_s_1[creator]",
+          "disableOverride": 1,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": 0,
+          "lifeTimeType": 2,
+          "durationKey": "duration",
+          "priority": -1,
+          "priorityBBKeys": {
+            "Array": []
+          },
+          "stripBlackboardParamsWithBuffKey": 0,
+          "attributeModifiers": {
+            "Array": []
+          }
+        }
+      },
+      {
+        "name": "slbell_equip_1_1_p1",
+        "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+        "pathId": "762515236578020841",
+        "objectSha256": "568916b8252fb77db5ee0a025b76fffa5de1c1f8a268a8f28fcba5b3ad9d6e04",
+        "pointer": "/_buffs/Array/0",
+        "buff": {
+          "buffKey": "slbell_e_002_tr",
+          "loadFromDB": 0,
+          "templateKey": "output_attr_down[atk]",
+          "disableOverride": 0,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": 0,
+          "lifeTimeType": 2,
+          "durationKey": "duration",
+          "priority": -1,
+          "priorityBBKeys": {
+            "Array": []
+          },
+          "stripBlackboardParamsWithBuffKey": 0,
+          "attributeModifiers": {
+            "Array": []
+          }
+        }
+      },
+      {
+        "name": "slbell_equip_1_2_p1",
+        "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+        "pathId": "3368293978382456121",
+        "objectSha256": "9ac1b8d6c195dc6b46d4dc520ec9b0332ec6c59a9d77a51114638906f0135dd0",
+        "pointer": "/_buffs/Array/0",
+        "buff": {
+          "buffKey": "slbell_e_002_tr",
+          "loadFromDB": 0,
+          "templateKey": "output_attr_down[atk]",
+          "disableOverride": 0,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": 0,
+          "lifeTimeType": 2,
+          "durationKey": "duration",
+          "priority": -1,
+          "priorityBBKeys": {
+            "Array": []
+          },
+          "stripBlackboardParamsWithBuffKey": 0,
+          "attributeModifiers": {
+            "Array": []
+          }
+        }
+      },
+      {
+        "name": "slbell_equip_1_3_p1",
+        "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+        "pathId": "1473720125506194708",
+        "objectSha256": "4eac39d00e77487878f210f2e422a0a7507896c6ffcbddc84bca9a6e64f03250",
+        "pointer": "/_buffs/Array/0",
+        "buff": {
+          "buffKey": "slbell_e_002_tr",
+          "loadFromDB": 0,
+          "templateKey": "output_attr_down[atk]",
+          "disableOverride": 0,
+          "overrideKey": "",
+          "overrideType": 0,
+          "independentCharacterSource": 0,
+          "lifeTimeType": 2,
+          "durationKey": "duration",
+          "priority": -1,
+          "priorityBBKeys": {
+            "Array": []
+          },
+          "stripBlackboardParamsWithBuffKey": 0,
+          "attributeModifiers": {
+            "Array": []
+          }
+        }
+      }
+    ],
+    "holder": {
+      "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+      "pathId": "6070581171229484677",
+      "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+      "actions": [
+        {
+          "templateIndex": 1168,
+          "templateKey": "ep_break_dark[ratio_atk]",
+          "event": 2,
+          "actionIndex": 2,
+          "actionType": "Torappu.Battle.Action.Nodes+CreateBuff",
+          "buff": {
+            "buffKey": "attr_down[atk]",
+            "loadFromDB": true,
+            "templateKey": "empty",
+            "disableOverride": false,
+            "overrideKey": null,
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "lifeTimeType": "LIMITED",
+            "durationKey": null,
+            "priority": -1,
+            "priorityBBKeys": [],
+            "stripBlackboardParamsWithBuffKey": false,
+            "attributeModifiers": []
+          },
+          "owner": "BUFF_OWNER",
+          "derived": true,
+          "finishWithParent": true
+        },
+        {
+          "templateIndex": 1168,
+          "templateKey": "ep_break_dark[ratio_atk]",
+          "event": 0,
+          "actionIndex": 2,
+          "actionType": "Torappu.Battle.Action.Nodes+CreateBuff",
+          "buff": {
+            "buffKey": "attr_down[atk]",
+            "loadFromDB": true,
+            "templateKey": "empty",
+            "disableOverride": false,
+            "overrideKey": null,
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "lifeTimeType": "LIMITED",
+            "durationKey": null,
+            "priority": -1,
+            "priorityBBKeys": [],
+            "stripBlackboardParamsWithBuffKey": false,
+            "attributeModifiers": []
+          },
+          "owner": "BUFF_OWNER",
+          "derived": true,
+          "finishWithParent": true
+        },
+        {
+          "templateIndex": 5855,
+          "templateKey": "tinman_s_1[creator]",
+          "event": 0,
+          "actionIndex": 1,
+          "actionType": "Torappu.Battle.Action.Nodes+CreateBuff",
+          "buff": {
+            "buffKey": "tinman_s_1[dot]",
+            "loadFromDB": false,
+            "templateKey": "tinman_s_1[dot]",
+            "disableOverride": true,
+            "overrideKey": null,
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "lifeTimeType": "INFINITY",
+            "durationKey": "duration",
+            "priority": -1,
+            "priorityBBKeys": [],
+            "stripBlackboardParamsWithBuffKey": false,
+            "attributeModifiers": []
+          },
+          "owner": "BUFF_OWNER",
+          "derived": true,
+          "finishWithParent": true
+        },
+        {
+          "templateIndex": 5856,
+          "templateKey": "tinman_s_1[dot]",
+          "event": 0,
+          "actionIndex": 0,
+          "actionType": "Torappu.Battle.Action.Nodes+CreateBuff",
+          "buff": {
+            "buffKey": "attr_down[atk][inf]",
+            "loadFromDB": true,
+            "templateKey": "empty",
+            "disableOverride": false,
+            "overrideKey": null,
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "lifeTimeType": "LIMITED",
+            "durationKey": null,
+            "priority": -1,
+            "priorityBBKeys": [],
+            "stripBlackboardParamsWithBuffKey": false,
+            "attributeModifiers": []
+          },
+          "owner": "BUFF_OWNER",
+          "derived": true,
+          "finishWithParent": true
+        },
+        {
+          "templateIndex": 6998,
+          "templateKey": "output_attr_down[atk]",
+          "event": 11,
+          "actionIndex": 0,
+          "actionType": "Torappu.Battle.Action.Nodes+CreateBuffById",
+          "buffKey": "attr_down[atk]",
+          "owner": "MODIFIER_TARGET",
+          "derived": false,
+          "finishWithParent": false
+        }
+      ]
+    },
+    "buffDB": {
+      "attr_down[atk]": {
+        "buffKey": "attr_down[atk]",
+        "loadFromDB": false,
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "independentCharacterSource": false,
+        "lifeTimeType": "LIMITED",
+        "durationKey": null,
+        "priority": -1,
+        "priorityBBKeys": [
+          "atk"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "attributeModifiers": [
+          {
+            "attributeType": "ATK",
+            "formulaItem": "FINAL_SCALER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+          }
+        ]
+      },
+      "attr_down[atk][inf]": {
+        "buffKey": "attr_down[atk]",
+        "loadFromDB": false,
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": "attr_down[atk]",
+        "overrideType": "DEFAULT",
+        "independentCharacterSource": false,
+        "lifeTimeType": "INFINITY",
+        "durationKey": null,
+        "priority": -1,
+        "priorityBBKeys": [
+          "atk"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "attributeModifiers": [
+          {
+            "attributeType": "ATK",
+            "formulaItem": "FINAL_SCALER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+          }
+        ]
+      }
+    },
+    "maxSkillParams": {
+      "skchr_tinman_1": {
+        "atk": -0.3
+      },
+      "skchr_frncat_1": {
+        "frncat_s_1[debuff].atk": -0.4,
+        "frncat_s_1[debuff].duration": 5.0
+      }
+    },
+    "hexerModuleTraitParams": [
+      {
+        "atk": -0.1,
+        "duration": 2.0
+      },
+      {
+        "atk": -0.1,
+        "duration": 2.0
+      },
+      {
+        "atk": -0.1,
+        "duration": 2.0
+      }
+    ]
+  }
+}

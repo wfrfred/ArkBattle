@@ -14,7 +14,7 @@ import type { Sided } from "../../../../../core/unit/capability/classification/i
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
-import { weaken } from "../../../../common/effects/weaken.js";
+import { weaken } from "../../../../../core/effects/attribute.js";
 import { launch, type AlchemyUnit } from "../alchemy-unit.js";
 import type { Parameters } from "./parameters.js";
 import { damageTaken } from "./talent.js";

@@ -36,7 +36,7 @@ test("S1 contact installs independent damage and weaken; after source retreat th
     const shot = projectiles.ref(field(state));
     state = remove(state,tinman.ref,{reason:"RETREAT"});
     state = advanceUntil(state,s=>shot.get(s)?.state.phase==="FIELD",90);
-    near(resolveAttack(state,enemy.ref.get(state)),10*(1+p.skill.weaken));
+    near(resolveAttack(state,enemy.ref.get(state)),10*(1-p.skill.weaken));
     const before = enemy.ref.get(state).vitality.health.hp;
     state = advanceUntil(state,s=>enemy.ref.get(s).vitality.health.hp<before,40);
     near(before-enemy.ref.get(state).vitality.health.hp,power*p.skill.damageScale*p.talent);

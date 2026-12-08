@@ -49,6 +49,7 @@
 | [Effect](effect.md)、[Navigation](navigation.md) | 恐惧／诱导按实际资格接管路线，来源、到期与旧路线恢复 | [诱导移动](../../test/core/effects/induced-movement.test.js) |
 | [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效；有效震颤从无到有同步通知 | [麻痹](../../test/core/effects/paralysis.test.js) |
 | [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序 | [保护](../../test/core/effects/protection.test.js) |
+| [Effect](effect.md#标准属性效果) | 虚弱跨来源取最强，候补恢复，与普通降攻独立最终乘算 | [属性效果](../../test/core/effects/attribute.test.js) |
 | [Effect](effect.md) | 坚忍的生命采样与独立属性绑定；起飞的层级与阻挡变化 | [坚忍](../../test/core/effects/berserk.test.js)、[起飞](../../test/core/effects/liftoff.test.js) |
 
 ## Battlefield、空间与调度

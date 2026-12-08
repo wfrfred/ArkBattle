@@ -12,7 +12,7 @@
 - **T2**：解锁后普通与 S2 攻击的名单上限由 `attack@max_target` 提供；X2/X3 目标各自概率寒冷，参数来自天赋覆盖。
 - **S1**：技能期间使用直接法术攻击形态，名单上限由技能参数提供，射程内地空敌人的攻速获得直接加算修正；接触结束或技能到期移除。
 - **S2**：范围内敌方 DEF、RES 获得最终乘区减益；与普攻伤害结算及 T1 血线控制独立。实际 Skill/Passive 的两个属性 Modifier 均采用 formulaItem 3。S1/S2 接触效果均声明独立角色来源，按来源 Card（无 Card 按 Unit Ref）分区竞争；与 T1 同名共享接触控制器不同。
-- **UMD-X**：使用原表 trait override 的 `atk`、`duration`。复用锡人已存在的 `attr-down/attack` 虚弱组，按最强最终倍率竞争；见 [PRTS](https://prts.wiki/w/初雪)。
+- **UMD-X**：使用原表 trait override 的 `atk`、`duration`。使用 [Core 标准虚弱](../../../../architecture/effect.md#标准属性效果)，将原表负降攻数值转为正比例，跨来源按最高比例竞争；见 [PRTS](https://prts.wiki/w/初雪)。
 
 ## 取舍与未核实项
 

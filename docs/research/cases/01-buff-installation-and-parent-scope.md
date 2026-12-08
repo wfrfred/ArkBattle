@@ -479,3 +479,7 @@ TokenCard.SpawnInternal 将自身 Card 交给 BattleController.CreateToken；后
 原生进入/退出碰撞入口检查按来源阵营配置生成的碰撞层掩码、同一 mapLayer；空地 motion 属于之后的资格验证，不等同于上述层。普通 validator 检查相应 motion、category、TargetFree/AllyTargetFree 等，但没有 TargetSelector 单独的迷彩检查。夏栎 HP 阈值由受方模板管理而非入场 validator。配置中的离场／卸载移除规则和受方 Buff 覆盖组仍然分别处理。
 
 项目在当前二维模型中以空间存在、侧别和区域表达候选接触，以 motion、category、普通禁选、内容职业等表达入场条件；不因成功接触中的资格变化反向撤销关系。按项目 Tick 采样重试，不精确复制原生 handler 的 10 Tick ticker。原生 side／mapLayer 变化涉及物理层、当前层过滤及可能的碰撞器重启；本次未复测动态层变化的真实回调，项目近似不宣称与其精确等同。
+
+## 12. 标准虚弱（2026-12-09 补核）
+
+[专项配置证据](../evidence/weaken-20261209/README.md)闭合锡人 S1、削弱者 UMD-X 与凋亡元素爆发的实际绑定。标准虚弱的有限、无限 BuffDB 条目 `attr_down[atk]`、`attr_down[atk][inf]` 最终共享 `attr_down[atk]` 覆盖键，DEFAULT，不按来源隔离；黑板 atk 的绝对值决定自动优先级（原生整数优先级有量化），ATK FINAL_SCALER 将负数降攻比例转换为 1+atk。结合 §8.1、§8.3、§9.2，标准同名虚弱取强、保留期限独立的候补，作用于最终攻击属性而非本笔伤害。慕斯 S1 的专属 `frncat_s_1[debuff]` 是按角色牌分区的普通 MULTIPLIER 降攻，非标准虚弱组成员。结论限于静态普通配置与既有普通分支，项目不复制原生数值舍入及未核实的特化。

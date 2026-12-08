@@ -106,7 +106,7 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 
 [entryAura](../../src/content/common/aura.ts) 只组织启用时和后来单位入场时的资格采样及接收端子 Effect 安装；具体内容提供资格与子项，停用按已登记的精确子 Ref 清理。[contactAura](../../src/content/common/aura.ts) 每 Tick 采样单位空间接触并判定尚未成立的进入资格；成立接触不因子效果拒装、结束或进入资格改变而重建。接触拥有的子项、精确清理与两种生命周期区别见 [Effect](effect.md#8-aura-的支持边界)。具体子项负责条件、动态贡献与独立残留，弹道接触场不强行复用单位配方。
 
-[毒效果](../../src/content/common/effects/poison.ts) 复用原生 `poison` 模板的持续伤害程序：同一 Effect ID 按目标 EXTEND，重复附加保留首次威力、周期相位及程序来源；每秒结算法术伤害，普通伤害来源为空，击杀归属保留原施加者。不同原生 Buff 身份由调用者给出，具体持续时间及威力来自选中配置。验收见[共享毒效果](../../test/content/common/poison.test.js)。 [虚弱](../../src/content/common/effects/weaken.ts) 复用同名战斗属性减益的 DEFAULT 竞争及最终攻击倍率程序；具体持续时间及能力附加时机由消费者声明。
+[毒效果](../../src/content/common/effects/poison.ts) 复用原生 `poison` 模板的持续伤害程序：同一 Effect ID 按目标 EXTEND，重复附加保留首次威力、周期相位及程序来源；每秒结算法术伤害，普通伤害来源为空，击杀归属保留原施加者。不同原生 Buff 身份由调用者给出，具体持续时间及威力来自选中配置。验收见[共享毒效果](../../test/content/common/poison.test.js)。
 
 具体敌人的解析器只接受已实现的 Prefab、运动方式及能力配置；任意替换模型不能自动复用普通行为。共享敌人解析器读取原表眩晕免疫事实，由具体内容判断能否实现；现有普通敌人仍拒绝眩晕免疫。被阻挡体积由具体内容明确配置，不使用原表 `blockCnt`（阻挡容量）推导体积；现有近战及远程普通敌人体积为 1。固定转向、避让宽度、路点策略和出生延迟等不要求场景传入；特殊行动选择与独立冷却由具体内容组织。[敌人数据接入](data.md#敌人静态资料)
 

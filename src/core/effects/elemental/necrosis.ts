@@ -1,17 +1,14 @@
-import { update } from "../../unit/operations.js";
 import { TICKS_PER_SECOND } from "../../tick.js";
 import { assertPositiveSafeInteger } from "../../common/assert.js";
 import type { State as BattleState } from "../../battle/state.js";
 import { blockSkillActivation, blockSpRecovery } from "../abnormal/skill-restrictions.js";
-import * as modifier from "../../common/modifier.js";
 import * as effects from "../../effect/operations.js";
 import * as units from "../../unit/query.js";
 import { modify } from "../../unit/capability/skill/sp.js";
-import {
-    hasOffense,
-    setAttackContribution,
-    removeAttackContribution,
-} from "../../unit/capability/offense/capability.js";
+import { hasOffense } from "../../unit/capability/offense/capability.js";
+import { weaken } from "../attribute.js";
+import type { Ref } from "../../common/ref.js";
+import type { Effect } from "../../effect/effect.js";
 import { hasSkill } from "../../unit/capability/skill/capability.js";
 import { Type } from "../../unit/capability/elemental/capability.js";
 import { hurt } from "./damage.js";
@@ -41,9 +38,9 @@ interface ClockState extends State {
     readonly elapsedTicks: number;
 }
 
-function advanceClock(
+function advanceClock<S extends ClockState>(
     battle: BattleState,
-    self: Burst<ClockState>,
+    self: Burst<S>,
     elapsedTicks: number,
 ): BattleState {
     return effects.setState(battle, ref(self), { ...self.state, elapsedTicks });
@@ -97,58 +94,80 @@ export function createSpDrain(parameters: SpDrainParameters): Definition<ClockSt
     });
 }
 
+interface ReductionState extends ClockState {
+    readonly reduction: Ref<Effect> | null;
+}
+
 export function createAttackReduction(
     parameters: AttackReductionParameters,
-): Definition<ClockState> {
+): Definition<ReductionState> {
     assertPositiveSafeInteger(
         parameters.attackReductionDurationTicks,
         "necrosis attack reduction duration",
     );
+    const initialReduction = weaken(parameters.attackReductionRatio);
 
     function updateAttack(
         battle: BattleState,
-        self: Burst<ClockState>,
+        reference: Ref<Burst<ReductionState>>,
         elapsedTicks: number | null,
     ): BattleState {
-        const unit = self.ref.host.get(battle)!;
-        if (!hasOffense(unit)) {
+        const self = reference.get(battle);
+        if (self === undefined) {
             return battle;
         }
 
-        const id = `@effect/${self.id}/attack`;
+        const previous = self.state.reduction;
+        if (previous !== null) {
+            battle = effects.setState(battle, reference, { ...self.state, reduction: null });
+            battle = effects.remove(battle, previous);
+        }
         if (elapsedTicks === null || elapsedTicks >= parameters.attackReductionDurationTicks) {
-            return update(battle, units.ref(unit), removeAttackContribution(id));
+            return battle;
         }
 
-        const scaler =
-            1 -
-            parameters.attackReductionRatio *
-                (1 - elapsedTicks / parameters.attackReductionDurationTicks);
+        const unit = availableHost(battle, reference);
+        const current = reference.get(battle);
+        if (unit === undefined || !hasOffense(unit) || current?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
 
-        return update(
-            battle,
-            units.ref(unit),
-            setAttackContribution({
-                id,
-                group: null,
-                value: [modifier.create({ finalScaler: scaler })],
-            }),
-        );
+        const definition =
+            elapsedTicks === 0
+                ? initialReduction
+                : weaken(
+                      parameters.attackReductionRatio *
+                          (1 - elapsedTicks / parameters.attackReductionDurationTicks),
+                  );
+        const installed = effects.install(battle, units.ref(unit), definition, {
+            source: self.source,
+            scopes: [reference],
+            resistable: false,
+            expiration: { type: "INFINITE" },
+            enabled: true,
+        });
+        battle = installed.state;
+        const latest = reference.get(battle);
+        if (latest?.lifecycle !== "ACTIVE") {
+            return installed.value === null ? battle : effects.remove(battle, installed.value);
+        }
+
+        return effects.setState(battle, reference, { ...latest.state, reduction: installed.value });
     }
 
-    return create<ClockState>({
+    return create<ReductionState>({
         id: "elemental/necrosis/attack-reduction",
         durationTicks: parameters.durationTicks,
-        initialize: () => ({ type: Type.NECROSIS, elapsedTicks: 0 }),
+        initialize: () => ({ type: Type.NECROSIS, elapsedTicks: 0, reduction: null }),
         onEnable: (battle, self) =>
             updateAttack(
                 battle,
-                self,
+                ref(self),
                 self.state.elapsedTicks >= parameters.attackReductionDurationTicks
                     ? null
                     : Math.floor(self.state.elapsedTicks / TICKS_PER_SECOND) * TICKS_PER_SECOND,
             ),
-        onDisable: (battle, self) => updateAttack(battle, self, null),
+        onDisable: (battle, self) => updateAttack(battle, ref(self), null),
         onTick(battle, self) {
             const reference = ref(self);
             const elapsedTicks = self.state.elapsedTicks + 1;
@@ -175,7 +194,7 @@ export function createAttackReduction(
                 return battle;
             }
 
-            return updateAttack(battle, self, elapsedTicks);
+            return updateAttack(battle, reference, elapsedTicks);
         },
     });
 }

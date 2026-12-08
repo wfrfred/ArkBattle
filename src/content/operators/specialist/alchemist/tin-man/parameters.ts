@@ -23,7 +23,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
                 ...common,
                 type: "S1" as const,
                 sp: resolveSp(level, "ACTION"),
-                weaken: value(blackboard, "atk"),
+                weaken: -value(blackboard, "atk"),
             };
 
         case "skchr_tinman_2":

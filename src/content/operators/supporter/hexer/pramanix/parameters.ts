@@ -68,7 +68,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             module === null
                 ? null
                 : {
-                      reduction: value(trait, "atk"),
+                      reduction: -value(trait, "atk"),
                       durationTicks: secondsToTicks(value(trait, "duration")),
                   },
         skill: resolveSkill(skill),
