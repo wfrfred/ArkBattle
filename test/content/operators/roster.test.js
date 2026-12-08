@@ -123,6 +123,8 @@ import * as minimalist from "../../../dist/content/operators/caster/mech-accord-
 import * as minimalistUnit from "../../../dist/content/operators/caster/mech-accord-caster/minimalist/unit.js";
 import * as swire from "../../../dist/content/operators/guard/instructor/swire/parameters.js";
 import * as swireUnit from "../../../dist/content/operators/guard/instructor/swire/unit.js";
+import * as olga from "../../../dist/content/operators/guard/instructor/olga/parameters.js";
+import * as olgaUnit from "../../../dist/content/operators/guard/instructor/olga/unit.js";
 import { deploymentTypeTag } from "../../../dist/content/operators/common/deployment-type.js";
 
 // The actual coverage list belongs to this test, not to production Content.
@@ -183,6 +185,7 @@ const fiveStarRoster = [
     entry(kjera, kjeraUnit, 1, ["uniequip_002_kjera"]),
     entry(minimalist, minimalistUnit, 1, ["uniequip_002_malist"]),
     entry(swire, swireUnit, 0, ["uniequip_002_swire"]),
+    entry(olga, olgaUnit, 0, ["uniequip_002_alga"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -225,6 +228,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_4245_alga: ["CONTENT", "MANUAL"],
     char_4054_malist: ["MANUAL", "CONTENT"],
     char_1036_fang2: ["CONTENT", "PASSIVE"],
     char_4151_tinman: ["CONTENT", "MANUAL"],
@@ -252,6 +256,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_4245_alga: ["ACTION", "TIME"],
     char_308_swire: ["TIME", "ACTION"],
     char_1036_fang2: ["TIME", null],
     char_4151_tinman: ["ACTION", "TIME"],
