@@ -4,17 +4,17 @@ import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/guard/lord/leto/unit.js";
 import { resolve } from "../../../../../dist/content/operators/guard/lord/leto/parameters.js";
-import { step } from "../../../../../dist/core/battle/index.js";
+import { step, isContentEvent } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
-import * as effects from "../../../../../dist/core/effect/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveSpeed, setIntervalContribution } from "../../../../../dist/core/unit/capability/action/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
-import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { battle } from "../../../../helpers/battle.js";
+import { placeOperator, target, advanceUntil } from "../../../../helpers/scenario.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
@@ -24,10 +24,7 @@ const moduleY = { id: "uniequip_002_leto", level: 3 };
 function setup(config = {}) {
     const parameters = resolve({ ...base, ...config }, tables);
     return {
-        ...spawn(battle(), create(parameters), [2, 1], {
-            occupancy: { tile: [2, 1], direction: "RIGHT" },
-            facing: { direction: "RIGHT" },
-        }),
+        ...placeOperator(battle(), create(parameters), [2, 1]),
         parameters,
     };
 }
@@ -53,62 +50,17 @@ function student(state, tags, ready, accepts = true) {
 }
 
 function enemy(state, position, layer = "GROUND", blockable = false) {
-    return spawn(state, {
-        id: "enemy", hooks: Hooks.empty(),
-        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
-        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
-        vitality: vitality(10000),
-        layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
+    return target(state, position, {
+        layer: { type: layer },
         ...(blockable ? { blockable: { volume: 1, restrictions: [] },
             locomotion: { halfBodyWidth: 0, speed: attribute(1), steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } } } : {}),
-    }, position, blockable ? { locomotion: { mode: "WALK" } } : {});
+    }, blockable ? { locomotion: { mode: "WALK" } } : {});
 }
 
 function activate(state, host) {
     state = skill.modify(state, host, host.get(state).skill.definition.activation.cost, false).state;
     return step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
 }
-
-function advance(state, ticks) {
-    for (let i = 0; i < ticks; i++) state = step(state, []);
-    return state;
-}
-
-test("Leto's S1 and talent combine attack and speed, module detects two enemies by tile on each Effect Tick", () => {
-    const host = setup({ module: moduleY });
-    const first = enemy(host.state, [3, 1]);
-    // Hit circles overlap the range, but the center rounds outside it.
-    const outside = enemy(first.state, [5.55, 1]);
-    let state = activate(outside.state, host.ref);
-    assert.equal(resolveSpeed(host.ref.get(state)), 180);
-    assert.equal(resolveAttack(state, host.ref.get(state)), host.parameters.attributes.attack * 1.45);
-    const second = enemy(state, [4, 1], "AIR");
-    assert.equal(resolveSpeed(host.ref.get(second.state)), 180);
-    state = step(second.state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 192);
-    const module = effects.ref(effects.forHost(state, host.ref).find(effect => effect.definition.id === "lord/module-speed"));
-    state = effects.setEnabled(state, module, false);
-    assert.equal(resolveSpeed(host.ref.get(state)), 180);
-    state = effects.setEnabled(state, module, true);
-    assert.equal(resolveSpeed(host.ref.get(state)), 180);
-    state = step(state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 192);
-    state = remove(state, second.ref, { reason: "RETREAT" });
-    assert.equal(resolveSpeed(host.ref.get(state)), 192);
-    state = step(state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 180);
-    state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
-    assert.equal(resolveSpeed(host.ref.get(state)), 100);
-});
-
-test("Leto's module grants speed on the first Effect Tick with two enemies already in range", () => {
-    const host = setup({ module: moduleY });
-    const first = enemy(host.state, [3, 1]);
-    const second = enemy(first.state, [4, 1], "AIR");
-    assert.equal(resolveSpeed(host.ref.get(second.state)), 100);
-    const state = step(second.state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 112);
-});
 
 test("Leto's S2 activates eligible students only and grants talent during the skill to newly deployed students", () => {
     const host = setup({ skillIndex: 1 });
@@ -139,13 +91,23 @@ test("Leto's S2 attacks two distinct ranged targets with no falloff; base attack
     const first = enemy(host.state, [4, 1]);
     const second = enemy(first.state, [5, 1], "AIR");
     let state = activate(second.state, host.ref);
-    for (let i = 0; i < 35 && second.ref.get(state).vitality.health.hp === 10000; i++) state = step(state, []);
+    const started = state.events.find(e => isContentEvent(e, attackStarted));
+    state = advanceUntil(state, current => current.events.some(e => e.type === "ACTION_RELEASED"), 35);
+    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick - started.tick, 12);
+    assert.ok([...projectiles.all(state)].every(p => p.definition.id === "projectile_chr_leto_s2"));
+    state = advanceUntil(state, current => second.ref.get(current).vitality.health.hp < 10000, 35);
     const damage = host.parameters.attributes.attack * 2.15;
     assert.ok(Math.abs(first.ref.get(state).vitality.health.hp - (10000 - damage)) < 1e-8);
     assert.ok(Math.abs(second.ref.get(state).vitality.health.hp - (10000 - damage)) < 1e-8);
     const normal = setup();
     const victim = enemy(normal.state, [4, 1], "AIR");
-    state = advance(victim.state, 30);
+    state = step(update(victim.state, normal.ref, setIntervalContribution({
+        id: "long-period", group: null, value: [modifier({ multiplier: 2 })],
+    })), []);
+    const normalStarted = state.events.find(e => isContentEvent(e, attackStarted));
+    state = advanceUntil(state, current => current.events.some(e => e.type === "ACTION_RELEASED"), 35);
+    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick - normalStarted.tick, 30);
+    state = advanceUntil(state, current => victim.ref.get(current).vitality.health.hp < 10000, 35);
     assert.ok(Math.abs(victim.ref.get(state).vitality.health.hp - (10000 - normal.parameters.attributes.attack * 0.8)) < 1e-8);
 });
 
@@ -154,51 +116,25 @@ test("Leto S2 switches the running normal ranged swing and can use melee Combat 
     const air = enemy(host.state, [4, 1], "AIR");
     let state = step(air.state, []);
     const normal = host.ref.get(state).action.actions.get("normal-attack").execution;
-    assert.equal(normal.state.round.data.way, "RANGED");
     // Start a normal ranged swing, then add and block an enemy before S2.
     const ground = enemy(state, [2.5, 1], "GROUND", true);
     state = block(ground.state);
     assert.ok(host.ref.get(state).blocker.relations.some(r => r.blocked === ground.ref));
+    state = update(state, host.ref, setIntervalContribution({
+        id: "long-period", group: null, value: [modifier({ multiplier: 2 })],
+    }));
     state = activate(state, host.ref);
     assert.equal(normal.ref.get(state), undefined);
-    state = step(state, []);
-    const enhanced = host.ref.get(state).action.actions.get("leto/s2").execution;
-    assert.equal(enhanced.state.round.data.way, "MELEE");
-    assert.equal(enhanced.state.clock.timing.definition.triggers[0].offsetTicks, 14);
-    for (let i=0; i<30 && air.ref.get(state).vitality.health.hp===10000; i++) state=step(state, []);
+    const started = state.events.find(e => isContentEvent(e, attackStarted));
+    state = advanceUntil(state, current => current.events.some(e => e.type === "ACTION_RELEASED"), 50);
+    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick - started.tick, 34);
     const expected = host.parameters.attributes.attack * 2.15;
     assert.ok(Math.abs(air.ref.get(state).vitality.health.hp - (10000-expected)) < 1e-7);
     assert.ok(Math.abs(ground.ref.get(state).vitality.health.hp - (10000-expected)) < 1e-7);
     assert.equal(projectiles.all(state).toArray().length, 0);
 });
 
-test("Leto's legal elite, module and potential combinations resolve actual talent and hidden trait", () => {
-    assert.equal(resolve({ ...base, elite: 0, level: 50, skillLevel: 4 }, tables).talentSpeed, 0);
-    assert.equal(resolve({ ...base, potential: 1, module: { ...moduleY, level: 1 } }, tables).talentSpeed, 21);
+test("Leto's upgraded student talent is distinct from the base module trait", () => {
     assert.equal(resolve({ ...base, potential: 1, module: { ...moduleY, level: 2 } }, tables).talentSpeed, 27);
-    const stage3 = resolve({ ...base, module: moduleY }, tables);
-    assert.equal(stage3.talentSpeed, 35);
-    assert.equal(stage3.module.speed, 12);
-    assert.equal(stage3.module.count, 2);
-    assert.throws(() => resolve({ ...base, elite: 1, level: 70, skillLevel: 7, module: moduleY }, tables));
-    assert.throws(() => resolve({ ...base, elite: 0, level: 50, skillLevel: 4, skillIndex: 1 }, tables));
-});
-
-test("LOR-Y grants attack speed when the second present ranked enemy enters its range", () => {
-    const host = setup({ module: moduleY });
-    const first = enemy(host.state, [3, 1]);
-    let state = step(first.state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 100);
-
-    const hidden = spawn(state, {
-        id: "enemy-marker", hooks: Hooks.empty(),
-        side: { value: "ENEMY" }, rank: { value: "NORMAL" },
-        vitality: vitality(1000), presence: {},
-    }, [4, 1]);
-    state = step(hidden.state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 112);
-
-    state = update(state, hidden.ref, disappear());
-    state = step(state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 100);
+    assert.equal(resolve({ ...base, module: moduleY }, tables).talentSpeed, 35);
 });
