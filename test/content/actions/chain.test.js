@@ -37,7 +37,7 @@ test("a configured chain locks a unique ordered path and advances each output wi
         candidates: previous => all(initial).filter(eligible).filter(targeting.inRange(previous.position, range)),
         compare: previous => chain(targeting.taunt(initial), targeting.distance(previous.position)),
     });
-    assert.deepEqual(locked, [first.ref, second.ref, third.ref]);
+    assert.deepEqual(locked, [first.ref, second.ref, third.ref].map(target => ({ target, free: false })));
 
     const calls = [];
     const final = execute(initial, locked, 0.5, (state, recipient, multiplier) => {
@@ -55,4 +55,39 @@ test("a configured chain locks a unique ordered path and advances each output wi
     assert.deepEqual(final.events.filter(event => event.type === "DAMAGE").map(event => [event.targetUnitId, event.amount]), [
         [first.ref.id, 100], [third.ref.id, 25],
     ]);
+});
+
+test("a locked free segment does not spend a target slot or attenuate the next output", () => {
+    const first = candidate(battle(), [1, 1], 0);
+    const free = candidate(first.state, [2, 1], 0);
+    const third = candidate(free.state, [3, 1], 0);
+    const beyond = candidate(third.state, [4, 1], 0);
+    const initial = beyond.state;
+    const range = [{ type: "CIRCLE", offset: [0, 0], radius: 1 }];
+    const evaluated = [];
+
+    const locked = select(first.ref.get(initial), {
+        maxTargets: 2,
+        candidates: previous => all(initial).filter(targeting.inRange(previous.position, range)),
+        compare: previous => targeting.distance(previous.position),
+        freeSegment: target => {
+            evaluated.push(target.ref);
+            return target.ref === free.ref || target.ref === beyond.ref;
+        },
+    });
+    assert.deepEqual(evaluated, [first.ref, free.ref, third.ref]);
+    assert.deepEqual(locked, [
+        { target: first.ref, free: false },
+        { target: free.ref, free: true },
+        { target: third.ref, free: false },
+    ]);
+
+    const calls = [];
+    const final = execute(initial, locked, 0.5, (state, recipient, multiplier) => {
+        calls.push([recipient, multiplier]);
+        return recipient === first.ref ? remove(state, free.ref, { reason: "SCRIPT" }) : state;
+    });
+    assert.deepEqual(calls, [[first.ref, 1], [free.ref, 0.5], [third.ref, 0.5]]);
+    assert.deepEqual(evaluated, [first.ref, free.ref, third.ref]);
+    assert.equal(free.ref.get(final), undefined);
 });

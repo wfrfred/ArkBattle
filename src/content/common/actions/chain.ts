@@ -12,20 +12,35 @@ export interface Selection<T extends Unit> {
     readonly maxTargets: number;
     readonly candidates: (previous: T) => Query<T>;
     readonly compare: (previous: T) => (left: T, right: T) => number;
+    readonly freeSegment?: (target: T) => boolean;
 }
+
+export type Segment<T extends Unit> = Readonly<{
+    target: Ref<T>;
+    free: boolean;
+}>;
 
 export function select<T extends Unit>(
     initial: T,
-    { maxTargets, candidates, compare }: Selection<T>,
-): readonly Ref<T>[] {
+    { maxTargets, candidates, compare, freeSegment }: Selection<T>,
+): readonly Segment<T>[] {
     assertNonnegativeSafeInteger(maxTargets, "chain maxTargets");
     const visited = new Set<Ref<T>>();
+    const segments: Segment<T>[] = [];
+    let paid = 0;
     let current = initial;
 
-    while (visited.size < maxTargets) {
-        visited.add(ref(current));
+    while (paid < maxTargets) {
+        const target = ref(current);
+        const free = freeSegment?.(current) ?? false;
+        visited.add(target);
+        segments.push({ target, free });
 
-        if (visited.size === maxTargets) {
+        if (!free) {
+            paid++;
+        }
+
+        if (paid === maxTargets) {
             break;
         }
 
@@ -41,12 +56,12 @@ export function select<T extends Unit>(
         current = next;
     }
 
-    return [...visited];
+    return segments;
 }
 
 export function execute<T extends Unit>(
     battle: BattleState,
-    targets: Iterable<Ref<T>>,
+    segments: Iterable<Segment<T>>,
     jumpMultiplier: number,
     output: (battle: BattleState, target: Ref<T>, multiplier: number) => BattleState,
 ): BattleState {
@@ -54,9 +69,12 @@ export function execute<T extends Unit>(
     let multiplier = 1;
 
     // Locked slots keep their ordinal even when the output rejects a target.
-    for (const target of targets) {
+    for (const { target, free } of segments) {
         battle = output(battle, target, multiplier);
-        multiplier *= jumpMultiplier;
+
+        if (!free) {
+            multiplier *= jumpMultiplier;
+        }
     }
 
     return battle;

@@ -84,7 +84,7 @@ function hit(chainConfig: Chain, attackScale: number) {
                       self.position,
                       chainConfig.maxTargets,
                   )
-                : [target];
+                : [{ target, free: false }];
 
         return chain.execute<Target>(
             battle,

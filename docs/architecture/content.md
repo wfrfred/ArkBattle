@@ -100,7 +100,7 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 
 攻击工厂组合定时推进、释放与目标策略，显式提供 `normalAttack`、`applyWay` 及 `prepare`（简单有目标攻击可用 `select` 与 `timing`）、`output`，不解释声明式输出列表。具体异常政策在工厂产出后由所属机制组合，不由公共行动模板传递。常规强力击使用 [替代型攻击组合器](action.md#8-普通攻击释放-hook-与移动)：机会驱动 AUTO 使用强化行为的纯目标资格，发动成功后选定该轮行为与目标，准备失败负责收尾精确 Activation，不由普攻的私有状态反向授权。弹药行动工厂要求明确提供每次消耗的 `ammoPerAction` 和 `consumeAt`，正常输出后或已消费的行动结束时完成独立耗尽检查。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
-[链式结算](../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按固定段序结算各跳倍率；中途失效的目标不补选、不改变后续段序。首段弹道使用 [tracking.standard](../../src/content/common/projectiles/tracking.ts) 的标准追踪运输配方，完整结束回调沿用 Core 契约；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../test/content/actions/chain.test.js)。
+[链式结算](../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按锁定段计划结算各跳倍率；选中时可标识免费段，不占目标预算也不衰减下一跳，付费预算用尽即停止；中途失效的目标不补选、不改变锁定计划。链愈师配方的本段受疗倍率独立计算，不传递后续段；命中附件同时获得发射时来源快照与当前可用来源，确保离场后仍可区分实际来源身份。首段弹道使用 [tracking.standard](../../src/content/common/projectiles/tracking.ts) 的标准追踪运输配方，完整结束回调沿用 Core 契约；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../test/content/actions/chain.test.js)。
 
 [抵达周期窗口](../../src/content/common/projectiles/arrival-pulse.ts) 只约定抵达时立即首击、独立驻留期限和后续周期，相位保留且不补发错过的脉冲；期满优先于命中。具体技能负责移动、命中资格、输出及占用关系。逐目标接触冷却、接触光环不复用该配方。验收见[共享周期窗口](../../test/content/projectiles/arrival-pulse.test.js)。
 

@@ -23,6 +23,8 @@ import { isHealFree, priority, recipients, type Target } from "./targeting.js";
 export interface Chain {
     readonly maxTargets: number;
     readonly jumpMultiplier: number;
+    readonly freeSegment?: (source: Unit & Sided, target: Target) => boolean;
+    readonly recipientMultiplier?: (source: Ref<Operator>, target: Ref<Target>) => number;
 }
 
 export type Attachment = (
@@ -30,6 +32,7 @@ export type Attachment = (
     source: Ref<Operator> | null,
     target: Ref<Target>,
     attack: number,
+    selectionSource: Unit & Sided,
 ) => BattleState;
 
 interface Snapshot {
@@ -51,12 +54,7 @@ const adjacentTiles: readonly TilePosition[] = [
 
 const rootTile = (unit: Unit) => World.toTile(unit.position);
 
-function select(
-    battle: BattleState,
-    source: Unit & Sided,
-    position: WorldPosition,
-    maxTargets: number,
-) {
+function select(battle: BattleState, source: Unit & Sided, position: WorldPosition, config: Chain) {
     const eligible = recipients(battle, source);
     const [primary] = topK(
         eligible.filter(by(rootTile, containsTile(World.toTile(position), [[0, 0]], "RIGHT"))),
@@ -68,7 +66,8 @@ function select(
     }
 
     return chain.select(primary, {
-        maxTargets,
+        maxTargets: config.maxTargets,
+        freeSegment: (target) => config.freeSegment?.(source, target) ?? false,
         candidates: (previous) =>
             eligible.filter(by(rootTile, containsTile(rootTile(previous), adjacentTiles, "RIGHT"))),
         compare: () => priority,
@@ -90,9 +89,9 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                           battle,
                           source.get(battle) ?? snapshot.selectionSource,
                           self.position,
-                          config.maxTargets,
+                          config,
                       )
-                    : [target];
+                    : [{ target, free: false }];
 
             return chain.execute<Target>(
                 battle,
@@ -107,7 +106,7 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                     const attacker = current === undefined ? null : source;
                     const attack =
                         current === undefined ? snapshot.attack : resolveAttack(battle, current);
-                    battle = attach(battle, attacker, receiver, attack);
+                    battle = attach(battle, attacker, receiver, attack, snapshot.selectionSource);
 
                     if (!canReceiveHp(battle, receiver)) {
                         return battle;
@@ -116,7 +115,13 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                     const request = {
                         source: source.get(battle) === undefined ? null : source,
                         target: receiver,
-                        parameters: { power: attack, multiplier: healingScale * multiplier },
+                        parameters: {
+                            power: attack,
+                            multiplier:
+                                healingScale *
+                                multiplier *
+                                (config.recipientMultiplier?.(source, receiver) ?? 1),
+                        },
                     };
 
                     return healing.applyHealing(
