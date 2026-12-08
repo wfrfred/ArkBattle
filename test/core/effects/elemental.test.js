@@ -206,7 +206,7 @@ function battle(preset, type) {
   });
   const actor = (side, attack) => ({
     id: side, hooks: Hooks.empty(), vitality: defineVitality(100000, { defense: defineAttribute(500), resistance: defineAttribute(50, 0, 100) }),
-    targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [] }, classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
+    targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] }, classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
     hitbox: { shape: hit }, action: actionCapability(attack),
   });
   return createBattle([
@@ -262,7 +262,7 @@ test('mania counts non-exempt releases once and each skill activation, caps self
     { hooks: Hooks.empty(), initial: {}, position: [1, 0], definition: {
       id: 'blocked-output', classification: { type: "DEVICE", side: 'ENEMY', filterTags: [], groupTags: [] },
       vitality: defineVitality(100000),
-      targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [] }, hitbox: { shape: hit },
+      targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] }, hitbox: { shape: hit },
       hooks: Hooks.empty().set(hpDecrease.receiving, {
         priority: 0,
         id: 'block-output',

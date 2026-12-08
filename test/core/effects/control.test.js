@@ -69,7 +69,7 @@ function controlBattle(content, side = "ENEMY") {
         ...content.definition,
         classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
         vitality: defineVitality(100, { resistance: defineAttribute(50, 0, 100) }),
-        targetable: { category: "DEFAULT", taunt: defineAttribute(0), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0), restrictions: [] },
     };
     return battle([
         { hooks: Hooks.empty(), definition, position: [1, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } },

@@ -434,7 +434,7 @@ test("interrupted attack, successful release, and damage output are separate bus
     const target = {
         id: "target",
         hooks: Hooks.empty(),
-        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
         vitality: vitality(100),
     };
     let state = battle([

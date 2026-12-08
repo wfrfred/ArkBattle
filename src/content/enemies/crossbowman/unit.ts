@@ -100,7 +100,7 @@ export function create(parameters: Parameters) {
         },
         route: { alwaysCheckCurrentPoint: false },
         presence: {},
-        targetable: targetable("DEFAULT", parameters.taunt),
+        targetable: targetable("DEFAULT", "ROUTE_DISTANCE", parameters.taunt),
         action: {
             engagementAttack: melee.id,
             ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),

@@ -58,7 +58,7 @@ function enemy(state, position, layer = "GROUND", blockable = false) {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(),
         classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
-        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
         vitality: vitality(10000),
         layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         ...(blockable ? { blockable: { volume: 1, restrictions: [] },
@@ -210,7 +210,7 @@ test("LOR-Y counts living, present enemy-class, enemy-side units independently o
 
     const hidden = spawn(state, {
         ...definition, vitality: vitality(1000), presence: {},
-        targetable: { category: "OBSTACLE", taunt: attribute(0), restrictions: [] },
+        targetable: { category: "OBSTACLE", hatred: "ROUTE_DISTANCE", taunt: attribute(0), restrictions: [] },
     }, [4, 1]);
     state = effects.install(hidden.state, hidden.ref, invisible, {
         source: null, scopes: [], resistable: false,

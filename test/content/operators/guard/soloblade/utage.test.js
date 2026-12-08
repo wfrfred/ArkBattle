@@ -31,7 +31,7 @@ function target(state, side = "ENEMY", position = [2, 0]) {
     return spawn(state, {
         id: "target", hooks: Hooks.empty(),
         classification: { type: "DEVICE", side, filterTags: [], groupTags: [] },
-        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
         layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", radius: 0.1, offset: [0, 0] } },
         vitality: defineVitality(10000),
         blockable: { volume: 1, restrictions: [] },

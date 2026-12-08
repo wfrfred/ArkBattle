@@ -76,7 +76,7 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 
 公开契约无法表达已确认的共享机制时，应在所属层明确缺口并调整共享抽象；不得在调用端改写模板私有状态、替换已构造 Definition 的内部程序或绕过领域操作以伪造支持。专属行为可以直接使用合法 Definition，公开接口支持的组合不受此限。
 
-`content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, taunt)` 要求显式指定受选类别和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。干员类别的 Blocker、Deployable 及普通 Unit 基型装配归 `content/operators/common/unit.ts`。
+`content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, hatred, taunt)` 要求显式指定受选类别、仇恨策略和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。干员类别的 Blocker、Deployable 及普通 Unit 基型装配归 `content/operators/common/unit.ts`。
 
 常用共享入口如下，接口声明以源码为准，具体机制遵循对应领域契约。
 

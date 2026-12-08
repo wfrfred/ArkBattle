@@ -64,7 +64,7 @@ export function baseUnit(
             extraProfessions: [],
             groupTags,
         },
-        targetable: capabilities.targetable("DEFAULT", attributes.taunt),
+        targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt),
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         facing: { restrictions: [] },

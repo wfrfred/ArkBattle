@@ -40,7 +40,7 @@ function fixture(ignoreRestrictions = [], asBlocker = false, normalAttack = fals
         id: "actor", hooks: Hooks.empty(),
         vitality: vitality(1000),
         elemental: elemental(enemyBursts),
-        targetable: { category: "DEFAULT", taunt: attribute(0), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
         layer: { type: "GROUND" },
     };
     const state = battle([["ENEMY", 1], ["ALLY", 1.5], ["ENEMY", 0.5]].map(([side, x], index) => ({

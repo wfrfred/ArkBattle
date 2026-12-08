@@ -41,7 +41,7 @@ const baseMaxHp = 4428;
 const moduleXMaxHp = 4828;
 const baseAttack = 882;
 const enemy = (id, position, fields = {}) => initialize({ id, position, initial: { locomotion: { mode: "WALK" } }, definition: {
-    id: "enemy", hooks: Hooks.empty(), targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+    id: "enemy", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
     vitality: vitality(10000),
     classification: { type: "ENEMY", side: "ENEMY", filterTags: [], rank: "NORMAL" }, layer: { type: "GROUND" },
     hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
@@ -727,7 +727,7 @@ test("S3 attacks the block-count limit with a blocked prefix and UID-ordered ran
     const fixture = setup({ skillIndex: 2 }, [
         enemy(1, [1, 0]),
         enemy(2, [1, 0]),
-        enemy(3, [1, 0], { targetable: { category: "DEFAULT", taunt: attribute(2, -2, 2), restrictions: [] } }),
+        enemy(3, [1, 0], { targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(2, -2, 2), restrictions: [] } }),
         enemy(4, [0, 2]),
         enemy(8, [0.6, 0], { blockable: { volume: 1, restrictions: [] } }),
     ]);

@@ -51,7 +51,7 @@ test("Unit construction requires unique restriction IDs within each capability l
     const definition = {
         id: "restricted", hooks: Hooks.empty(),
         facing: { restrictions: [blocked] },
-        targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [blocked] },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [blocked] },
     };
     const input = { definition, hooks: Hooks.empty(), position: [0, 0], initial: { facing: { direction: "RIGHT" } } };
     const initial = battle();

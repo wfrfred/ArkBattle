@@ -27,7 +27,7 @@ import { damage, parameters as damageParameters } from "../../../../helpers/vita
 const tables = await loadTables();
 const config = { elite: 2, level: 70, potential: 5, trust: 100, module: null, skillIndex: 1, skillLevel: 10 };
 const moduleX = { id: "uniequip_002_podego", level: 3 };
-const targetable = { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] };
+const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] };
 function podenco(state = battle(), override = {}) {
     const parameters = resolve({ ...config, ...override }, tables);
     return { parameters, ...spawn(state, create(parameters), [2,1], {
@@ -37,7 +37,7 @@ function podenco(state = battle(), override = {}) {
 function enemy(state, position, layer = "GROUND", hooks = Hooks.empty()) {
     return spawn(state, {
         id: "enemy", hooks, classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
-        targetable, layer: { type: layer }, vitality: vitality(20000),
+        targetable: { ...targetable, hatred: "ROUTE_DISTANCE" }, layer: { type: layer }, vitality: vitality(20000),
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
     }, position);
 }
@@ -279,7 +279,7 @@ test("Silence may end an enemy action that removes the source; the same spore hi
         id: "interrupting-enemy", hooks: Hooks.empty(), classification: {
             type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [],
         },
-        targetable, layer: { type: "GROUND" }, vitality: vitality(20000),
+        targetable: { ...targetable, hatred: "ROUTE_DISTANCE" }, layer: { type: "GROUND" }, vitality: vitality(20000),
         hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         action: {
             speed: attribute(100), interval: attribute(30),
@@ -390,7 +390,7 @@ test("DEC-X counts living, present enemy-side entities by grid even when not eli
         id: "hidden-enemy", hooks: Hooks.empty(),
         classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
         vitality: vitality(1000), presence: {},
-        targetable: { ...targetable, category: "DEVICE" },
+        targetable: { ...targetable, category: "DEVICE", hatred: "ROUTE_DISTANCE" },
     }, [4, 1]);
     state = install(hidden.state, hidden.ref, invisible, {
         source: null, scopes: [], resistable: false,

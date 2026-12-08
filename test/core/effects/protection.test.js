@@ -20,7 +20,7 @@ function fixture(overrides = {}) {
             id: "actor",
             hooks: Hooks.empty(),
             vitality: vitality(1000, overrides),
-            targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+            targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
         },
         position: [index, 1], initial: {}, hooks: Hooks.empty(),
     })));

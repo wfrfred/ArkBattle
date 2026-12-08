@@ -16,7 +16,7 @@ function character(position, taunt) {
         position, hooks: Hooks.empty(), initial: {},
         definition: {
             id: "character", hooks: Hooks.empty(),
-            targetable: { category: "DEFAULT", taunt: attribute(taunt, -2, 2), restrictions: [] },
+            targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(taunt, -2, 2), restrictions: [] },
             classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] },
         },
     };
@@ -26,6 +26,7 @@ function enemy(position, destination, taunt = 0, side = "ENEMY") {
     const creation = character(position, taunt);
     const definition = {
         ...creation.definition, id: "enemy",
+        targetable: { ...creation.definition.targetable, hatred: "ROUTE_DISTANCE" },
         classification: { type: "ENEMY", side, rank: "NORMAL", filterTags: [] },
     };
     if (destination === undefined) return { ...creation, definition };
@@ -74,6 +75,23 @@ test("ordinary hatred treats unavailable route distance as zero and uses weight 
     assert.deepEqual(ids(sort(candidates(state).toArray().reverse(), hatred(state))), [0, 2, 4, 1, 3]);
 });
 
+
+test("ordinary hatred follows the declared policy even without classification", () => {
+    const routed = enemy([1, 0], [7, 0], 1);
+    const { classification, ...unclassified } = routed.definition;
+    const operator = character([0, 1], 1).definition.classification;
+    const state = battle([
+        { ...routed, definition: { ...unclassified, classification: operator } },
+        { ...routed, definition: unclassified },
+        { ...routed, definition: {
+            ...routed.definition,
+            targetable: { ...routed.definition.targetable, hatred: "CREATION_ORDER" },
+        } },
+        character([0, 2], 0),
+    ]);
+
+    assert.deepEqual(ids(sort(candidates(state), hatred(state))), [2, 0, 1, 3]);
+});
 
 test("present enemy counts living enemy identities without ordinary target eligibility", () => {
     const { targetable, ...definition } = enemy([0, 1]).definition;

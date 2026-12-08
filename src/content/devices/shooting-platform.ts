@@ -54,7 +54,7 @@ export function create(parameters: Parameters): Definition {
             filterTags: ["SANDBOX_FACTORY"],
             groupTags,
         },
-        targetable: targetable("DEVICE", taunt),
+        targetable: targetable("DEVICE", "CREATION_ORDER", taunt),
         vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
         deployable: { retreatRestrictions: [], refund: null },
         occupancy: {

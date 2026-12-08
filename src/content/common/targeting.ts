@@ -19,7 +19,7 @@ import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
 import { isPresent } from "../../core/unit/capability/presence/index.js";
 import { living } from "../../core/unit/capability/vitality/index.js";
 
-type Target = Unit & Targetable & Classification;
+type Target = Unit & Targetable;
 
 const HATRED_GAP = Math.fround(0.1);
 const LARGE_WEIGHT = 1_000_000;
@@ -56,7 +56,7 @@ export function hatred(battle: BattleState): (left: Target, right: Target) => nu
 
         const taunt = resolveTaunt(battle, target);
         let value: number;
-        if (target.definition.classification.type === "ENEMY") {
+        if (target.definition.targetable.hatred === "ROUTE_DISTANCE") {
             const distance = hasRoute(target) ? (remainingDistance(battle, target) ?? 0) : 0;
             const distanceWeight = Math.max(-1e8, Math.min(1e8, -Math.fround(distance)));
             value = -(Math.fround(1e8 * taunt) + distanceWeight);

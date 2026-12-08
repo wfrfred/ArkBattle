@@ -37,7 +37,7 @@ function fixture() {
             vitality: vitality(10000),
             elemental: defineElemental(enemyBursts),
             layer: { type: "GROUND" },
-            targetable: { category: "DEFAULT", taunt: attribute(0), restrictions: [] },
+            targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
             blockable: { volume: 1, restrictions: [] },
             route: { alwaysCheckCurrentPoint: true },
             locomotion: {

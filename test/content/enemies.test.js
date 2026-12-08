@@ -69,7 +69,7 @@ function advanceActionUntil(state, reference, untilTick) {
 
 function guard(id, position, blockCapacity = 1, restrictions = []) {
   return initialize({ id, position, definition: { hooks: Hooks.empty(),
-    id: 'test-guard', targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions }, vitality: vitality(1000, { defense: attribute(40) }), classification: { type: "OPERATOR", side: 'ALLY', profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] }, layer: { type: 'GROUND' },
+    id: 'test-guard', targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions }, vitality: vitality(1000, { defense: attribute(40) }), classification: { type: "OPERATOR", side: 'ALLY', profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] }, layer: { type: 'GROUND' },
     hitbox: { shape: { type: 'CIRCLE', offset: [0, 0], radius: 0.2 } },
     blocker: { calculateOffset: blockingQueries.calculateOffset, capacity: blockCapacity, rule: blocker.ground, restrictions: [] },
   } });

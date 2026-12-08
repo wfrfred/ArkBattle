@@ -30,7 +30,7 @@ test("liftoff switches blocking without changing Layer, and overlapping sources 
             hooks: Hooks.empty(),
             classification: classification("ALLY"),
             layer: { type: "GROUND" },
-            targetable: { category: "DEFAULT", taunt: { default: 0, min: -2, max: 2 }, restrictions: [] },
+            targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: { default: 0, min: -2, max: 2 }, restrictions: [] },
             blocker: {
                 capacity: 2, rule: blocker.ground, calculateOffset: blocking.calculateOffset,
                 restrictions: [{ id: "opponents", group: null, value: sides("ENEMY") }],

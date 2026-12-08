@@ -29,7 +29,7 @@ const elementalReceiver = {
 
 const recoveringElementalReceiver = {
     id: "ep-receiver", hooks: Hooks.empty(), presence: {}, classification: { type: "DEVICE", side: "ALLY", filterTags: [], groupTags: [] },
-    targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [] },
+    targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
     elemental: defineElemental(allyBursts, 15),
 };
 

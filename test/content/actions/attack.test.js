@@ -174,7 +174,7 @@ test("a release-only program needs no locked target but still runs the release p
 
 test("bound healing keeps its receivers when a later selection restriction would choose another patient", () => {
     const patient = {
-        id: "patient", hooks: Hooks.empty(), targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        id: "patient", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
         vitality: vitality(100), classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", extraProfessions: [], groupTags: [] },
     };
     const recipients = (state, source) => ({

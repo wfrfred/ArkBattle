@@ -37,7 +37,7 @@ function enemy(state, position, { blockable = false, layer = "GROUND", hooks = H
     return spawn(state, {
         id: "enemy", hooks,
         classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
-        targetable: { category: "DEFAULT", taunt: attribute(0, -2, 2), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(0, -2, 2), restrictions: [] },
         vitality: vitality(100000, { defense: attribute(100), resistance: attribute(20) }),
         layer: { type: layer }, hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
         ...(blockable ? {

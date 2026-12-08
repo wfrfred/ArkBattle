@@ -3,14 +3,20 @@ import type { Definition as ElementalDefinition } from "../../core/unit/capabili
 import type { Definition as OffenseDefinition } from "../../core/unit/capability/offense/index.js";
 import type {
     Category,
+    Hatred,
     Definition as TargetableDefinition,
 } from "../../core/unit/capability/targetable/capability.js";
 import type { Definition as VitalityDefinition } from "../../core/unit/capability/vitality/index.js";
 import { TICKS_PER_SECOND } from "../../core/tick.js";
 
-export function targetable(category: Category, taunt: number): TargetableDefinition {
+export function targetable(
+    category: Category,
+    hatred: Hatred,
+    taunt: number,
+): TargetableDefinition {
     return {
         category,
+        hatred,
         taunt: { default: taunt, min: -2, max: 2 },
         restrictions: [],
     };

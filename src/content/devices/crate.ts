@@ -32,7 +32,7 @@ export function create(parameters: Parameters): Definition {
             filterTags: [],
             groupTags,
         },
-        targetable: targetable("OBSTACLE", taunt),
+        targetable: targetable("OBSTACLE", "CREATION_ORDER", taunt),
         vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
         deployable: { retreatRestrictions: [], refund: null },
         occupancy: { slot: "OCCUPANT" },

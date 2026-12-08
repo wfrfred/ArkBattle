@@ -32,7 +32,7 @@ function cloud(state = battle(), override = {}) {
 function enemy(state, position, layer = "GROUND", taunt = 0) {
     return spawn(state, {
         id: "enemy", hooks: Hooks.empty(), classification: { type: "ENEMY", rank: "NORMAL", side: "ENEMY", filterTags: [] },
-        targetable: { category: "DEFAULT", taunt: attribute(taunt, -2, 2), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
         layer: { type: layer }, blockable: { volume: 1, restrictions: [] },
         vitality: vitality(20000), hitbox: { shape: { type: "CIRCLE", offset: [0,0], radius: 0.1 } },
     }, position);

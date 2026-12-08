@@ -170,7 +170,7 @@ function ally(state, id, cost, category = "DEFAULT") {
         side: "ALLY",
         baseDeploymentCost: cost,
         vitality: vitality(10000, { defense: attribute(100) }),
-        targetable: { category, taunt: attribute(0), restrictions: [] },
+        targetable: { category, hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
     }).definition, [id + 0.5, 0.5]);
 }
 
@@ -218,7 +218,7 @@ function dummy(id, groupTags) {
         id, hooks: Hooks.empty(),
         classification: { type: "OPERATOR", side: "ALLY", profession: "GUARD", subProfession: "DREADNOUGHT", groupTags, extraProfessions: [] },
         vitality: vitality(100, { defense: attribute(100) }),
-        targetable: { category: "DEFAULT", taunt: attribute(0), restrictions: [] },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
         occupancy: { slot: "OCCUPANT" }, deployable: { retreatRestrictions: [], refund: null },
     };
 }

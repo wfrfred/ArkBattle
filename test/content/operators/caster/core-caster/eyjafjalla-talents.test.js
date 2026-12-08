@@ -25,7 +25,7 @@ import { createRosterEffects } from "../../../../../dist/content/operators/caste
 const profile = { elite: 2, level: 90, potential: 3, trust: 100, module: null, skillIndex: 2, skillLevel: 7 };
 const moduleX = "uniequip_002_amgoat";
 const moduleY = { id: "uniequip_003_amgoat", level: 3 };
-const targetable = { category: "DEFAULT", taunt: attribute(0), restrictions: [] };
+const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] };
 const caster = {
     id: "caster", hooks: Hooks.empty(), classification: {
         type: "OPERATOR", side: "ALLY", profession: "CASTER", subProfession: "CORE_CASTER", extraProfessions: [], groupTags: [],
@@ -44,7 +44,7 @@ function receiver(state, tile, definition = groundCaster) {
 }
 function enemy(state, position, rank, layer = "AIR") {
     return spawn(state, {
-        id: "enemy", hooks: Hooks.empty(), targetable, vitality: vitality(1000), presence: {},
+        id: "enemy", hooks: Hooks.empty(), targetable: { ...targetable, hatred: "ROUTE_DISTANCE" }, vitality: vitality(1000), presence: {},
         ...(layer === null ? {} : { layer: { type: layer } }),
         classification: { type: "ENEMY", side: "ENEMY", rank, filterTags: [] },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 1 } },

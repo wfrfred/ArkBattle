@@ -174,7 +174,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty() }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "target", hooks: Hooks.empty(), targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [] }, vitality: defineVitality(100),
+            id: "target", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] }, vitality: defineVitality(100),
             skill: { definition: resource },
         }, position: [1, 0] },
     ]);
@@ -269,7 +269,7 @@ test("RESTRICTION-02: damage exemptions cover one mechanism through reentrant ch
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty() }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "target", hooks: Hooks.empty(), targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [] },
+            id: "target", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
             vitality: defineVitality(100),
         }, position: [1, 0] },
     ]);
@@ -711,7 +711,7 @@ test("HP-05/06: LOSS completes the shared pipeline against an invincible absent 
                 .set(hpDamage.sourceApplied, observe("sourceApplied")),
         }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "target", presence: {}, targetable: { category: "DEFAULT", taunt: defineAttribute(0, -2, 2), restrictions: [] },
+            id: "target", presence: {}, targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
             vitality: defineVitality(35, { defense: defineAttribute(20) }),
             skill: { definition: resource },
             hooks: Hooks.empty()

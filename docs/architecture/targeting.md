@@ -1,6 +1,6 @@
 # Targeting 与 Targetable
 
-目标选择是普通 Query 与集合算法的组合。Targeting 提供常用资格、类别筛选、几何条件和比较器；Targetable 拥有目标侧受选类别、受选限制及嘲讽。选择时机、绑定、重选与命中复验归调用业务，不存在另一套通用选择流程对象。
+目标选择是普通 Query 与集合算法的组合。Targeting 提供常用资格、类别筛选、几何条件和比较器；Targetable 拥有目标侧受选类别、受选限制、嘲讽及仇恨策略。选择时机、绑定、重选与命中复验归调用业务，不存在另一套通用选择流程对象。
 
 ## 查询组合
 
@@ -45,16 +45,16 @@ Content 的 `presentEnemy` 组合 Vitality 存活、Presence、敌方阵营及 E
 
 普通比较器提供距离平方、有效 HP 比例、有效嘲讽、普通仇恨及来源实际阻挡顺序，内容选择适用比较政策，distance 不等于普通仇恨。路线优先政策使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override。
 
-普通仇恨按目标 Classification 的实体类别而非当前 side 计算。设 t 为有效嘲讽，项目采用以下公式：
+普通仇恨只要求目标具备 Targetable，按 Definition 显式声明的 hatred 策略计算，不依赖 Classification 或当前 side。设 t 为有效嘲讽，项目采用以下公式：
 
-| 实体类别 | 仇恨 |
+| Hatred 策略 | 仇恨 |
 | --- | --- |
-| 非 ENEMY | `3e8 * t + clamp(UID, 0, 3e8)` |
-| ENEMY | `fround(1e8 * t) + clamp(-fround(remainingDistance), -1e8, 1e8)`；无 Route 或当前 Route 查询返回 undefined 时，距离项为 0。 |
+| CREATION_ORDER | `3e8 * t + clamp(UID, 0, 3e8)` |
+| ROUTE_DISTANCE | `fround(1e8 * t) + clamp(-fround(remainingDistance), -1e8, 1e8)`；无 Route 或当前 Route 查询返回 undefined 时，距离项为 0。 |
 
 混合候选直接比较仇恨取负后的权重 w（升序），不先比较嘲讽或按类别分组。设 g 为 float32 的 0.1：双方绝对权重严格小于 1e6 时比较 `floor(w / g)`；双方严格大于 1e6 时先比较 `floor(w)`，整数相同再比较 `floor((w - floor(w)) / g)`；跨区间或任一等于阈值时直接比较 w。仍相同则 UID 升序。分桶不等于绝对差小于 0.1 即平局。
 
-非 ENEMY 的 UID 项替代原生 Character 创建时间与同帧计数；ENEMY 无有效路线距离回退为 0 是明确项目政策。保留原生 Enemy 的 float32 转换，但用 JavaScript number 近似 FP 比较，不承诺 Q32.32 位精确复现，也不在战斗 State 中保存创建时间、序号或派生仇恨。依据见[原生普通仇恨公式与 FP 比较](../research/cases/33-targeting-and-targetable-pipeline.md#52-仇恨与路线来源)。
+CREATION_ORDER 的 UID 项替代原生 Character 创建时间与同帧计数；ROUTE_DISTANCE 无有效路线距离回退为 0 是明确项目政策。当前敌人声明 ROUTE_DISTANCE，干员及装置声明 CREATION_ORDER。保留原生 Enemy 的 float32 转换，但用 JavaScript number 近似 FP 比较，不承诺 Q32.32 位精确复现，也不在战斗 State 中保存创建时间、序号或派生仇恨。依据见[原生普通仇恨公式与 FP 比较](../research/cases/33-targeting-and-targetable-pipeline.md#52-仇恨与路线来源)。
 
 Content 普通范围选敌由单位来源、资源资格、受选类别、运动层及空间谓词组合，具体内容按需显式筛选。普通 HP 治疗选择有 Layer 的 DEFAULT 范围目标，用 `chain(targeting.hpRatio, hatred(battle))` 排序；速射手对空优先、行医 HP／EP 混合资格及排序归子职业。特殊溅射可显式豁免指定 Restriction，使用独立搜索原点与当前或历史来源，不依赖普通攻击范围。
 
@@ -66,7 +66,7 @@ Content 普通范围选敌由单位来源、资源资格、受选类别、运动
 
 Definition 提供初始受选类别，State 保存当前类别，内容通过 setCategory 切换。inCategories 读取当前值，普通范围查询纳入 DEFAULT，特殊选择可显式纳入 DEVICE 或 OBSTACLE。类别筛选和受选限制分别判断，阻挡直选按内容决定是否筛选类别。单位身份由 Classification 表达。
 
-Definition 明确基础 taunt 与固有限制，State 保存嘲讽贡献及固有／动态的同一限制集合。固有限制重复登记 ID 在构造处拒绝。嘲讽按有效贡献和属性公式取偶舍入，允许负值，不另存派生仇恨。
+Definition 明确不可变的 hatred 策略、基础 taunt 与固有限制，State 保存嘲讽贡献及固有／动态的同一限制集合。固有限制重复登记 ID 在构造处拒绝。嘲讽按有效贡献和属性公式取偶舍入，允许负值，不另存派生仇恨。
 
 限制使用精确 `{ source, target }` 纯 Context；allowsRestrictions 返回目标谓词，不读取完整查询程序、不解释用途枚举或失效 Ref。普通内容通过标准资格隐藏限制细节，特殊内容才直接组合它。
 

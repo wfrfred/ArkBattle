@@ -13,8 +13,11 @@ import {
 
 export type Category = "DEFAULT" | "DEVICE" | "OBSTACLE";
 
+export type Hatred = "CREATION_ORDER" | "ROUTE_DISTANCE";
+
 export interface Definition extends Restrictions {
     readonly category: Category;
+    readonly hatred: Hatred;
     readonly taunt: attribute.Definition;
 }
 

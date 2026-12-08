@@ -13,7 +13,11 @@ export function machine(owner: Owner, parameters: MachineParameters) {
             subProfession: null,
             groupTags: [],
         } as const,
-        targetable: capabilities.targetable("DEVICE", parameters.attributes.taunt),
+        targetable: capabilities.targetable(
+            "DEVICE",
+            "CREATION_ORDER",
+            parameters.attributes.taunt,
+        ),
         vitality: capabilities.vitality(parameters.attributes),
         layer: { type: "GROUND" } as const,
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } } as const,

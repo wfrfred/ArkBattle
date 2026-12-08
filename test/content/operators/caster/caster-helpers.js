@@ -29,7 +29,7 @@ export function enemy(state, position, taunt = 0) {
             hooks: Hooks.empty(),
             presence: {},
             classification: { type: "ENEMY", side: "ENEMY", rank: "NORMAL", filterTags: [] },
-            targetable: { category: "DEFAULT", taunt: attribute(taunt), restrictions: [] },
+            targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(taunt), restrictions: [] },
             hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
             layer: { type: "AIR" },
             vitality: vitality(100000),
