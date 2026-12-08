@@ -34,9 +34,8 @@ interface State extends tracking.State {
     readonly sourcePartition: Ref<Lifetime>;
 }
 
-type Projectile = projectiles.Definition<State, projectiles.Slowable> & {
-    readonly eliminatable: true;
-};
+type Projectile = projectiles.Definition<State, projectiles.Slowable> &
+    projectiles.Eliminatable["definition"];
 
 function resistanceReduction(
     ratio: number,

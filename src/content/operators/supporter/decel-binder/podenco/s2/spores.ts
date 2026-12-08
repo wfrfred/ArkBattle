@@ -38,9 +38,8 @@ const radius: Range = [{ type: "CIRCLE", offset: [0, 0], radius: 0.9 }];
 const interval = secondsToTicks(1);
 
 export function spores(skill: Skill) {
-    type Definition = projectiles.Definition<Cloud, projectiles.Slowable> & {
-        readonly eliminatable: true;
-    };
+    type Definition = projectiles.Definition<Cloud, projectiles.Slowable> &
+        projectiles.Eliminatable["definition"];
 
     function installContact(
         battle: BattleState,

@@ -42,9 +42,8 @@ interface State extends tracking.State {
     readonly launchedAtTick: number;
 }
 
-type Projectile = projectiles.Definition<State, projectiles.Slowable> & {
-    readonly eliminatable: true;
-};
+type Projectile = projectiles.Definition<State, projectiles.Slowable> &
+    projectiles.Eliminatable["definition"];
 
 export type ShotRef = Ref<projectiles.Projectile<State>>;
 

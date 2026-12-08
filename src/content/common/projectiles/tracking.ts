@@ -68,9 +68,8 @@ export function create<H extends Unit & Sided, T extends Unit, S extends object>
     { id, speedPerSecond, lifetimeTicks }: Parameters,
     impact: (battle: BattleState, context: Impact<H, T, S>) => BattleState,
 ) {
-    type Definition = projectiles.Definition<ShotState<H, T, S>, projectiles.Slowable> & {
-        readonly eliminatable: true;
-    };
+    type Definition = projectiles.Definition<ShotState<H, T, S>, projectiles.Slowable> &
+        projectiles.Eliminatable["definition"];
 
     const speedPerTick = perSecondToPerTick(speedPerSecond);
     assertNonnegativeSafeInteger(lifetimeTicks, "projectile lifetimeTicks");
