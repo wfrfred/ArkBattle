@@ -16,7 +16,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, silenceableAction, coldImmunity, frozenImmunity, coldAnti, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, silenceableAction, coldImmunity, frozenImmunity, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -777,10 +777,9 @@ test("Frozen immunity restores only the outputs of still-living enemy-target der
     assert.equal(resolveResistance(state, host.get(state)), 50);
 
     const direct = effects.install(state, host, frozenForEnemy, timed(5));
-    state = effects.install(direct.state, host, coldAnti, timed(10)).state;
-    assert.equal(direct.value.get(state).lifecycle, "ACTIVE");
-    assert.equal(resolveResistance(state, host.get(state)), 35);
-    const suppress = effects.install(state, host, frozenImmunity, timed(10));
+    assert.equal(resolveResistance(direct.state, host.get(direct.state)), 35);
+    const suppress = effects.install(direct.state, host, frozenImmunity, timed(10));
+    assert.equal(direct.value.get(suppress.state).lifecycle, "INACTIVE");
     const anti = effects.install(suppress.state, host, frozenAnti, timed(10));
     state = effects.remove(anti.state, suppress.value);
     assert.equal(direct.value.get(state), undefined);

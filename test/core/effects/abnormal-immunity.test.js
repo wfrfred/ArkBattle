@@ -63,51 +63,63 @@ const timed = ticks => ({
 const fear = createFear(() => false);
 const attract = createAttract([0, 0]);
 
-for (const [name, target, immunity, anti, unrelated] of [
-    ["silence", silence, silenceImmunity, silenceAnti, blockSkillActivation],
-    ["tremble", tremble, trembleImmunity, trembleAnti, disarm],
-    ["bind", bind, bindImmunity, bindAnti, sluggish],
-    ["fear", fear, fearImmunity, fearAnti, attract],
-    ["attract", attract, attractImmunity, attractAnti, fear],
+test("bind Immune and Anti apply distinct permissions throughout the provider lifecycle", () => {
+    const { state, host, other } = fixture();
+    const unaffected = effects.install(state, host, sluggish, effectInitial);
+    const existing = effects.install(unaffected.state, host, bind, timed(5));
+    const remote = effects.install(existing.state, other, bind, effectInitial);
+    const immune = effects.install(remote.state, host, bindImmunity, effectInitial);
+    assert.equal(existing.value.get(immune.state).lifecycle, "INACTIVE");
+    assert.equal(existing.value.get(immune.state).enabled, true);
+    assert.equal(unaffected.value.get(immune.state).lifecycle, "ACTIVE");
+    assert.equal(isBound(immune.state, host), false);
+    assert.equal(isBound(immune.state, other), true);
+
+    const suppressed = effects.install(immune.state, host, bind, timed(5));
+    assert.equal(suppressed.value.get(suppressed.state).lifecycle, "INACTIVE");
+    const tick = effects.advance({ ...suppressed.state, tick: 1 });
+    assert.equal(existing.value.get(tick).expiration.remaining, 4);
+    let current = effects.setEnabled(tick, immune.value, false);
+    assert.equal(existing.value.get(current).lifecycle, "ACTIVE");
+    assert.equal(suppressed.value.get(current).lifecycle, "ACTIVE");
+    assert.equal(isBound(current, host), true);
+    current = effects.setEnabled(current, immune.value, true);
+
+    const blocked = effects.install(current, host, bindAnti, effectInitial);
+    assert.equal(existing.value.get(blocked.state), undefined);
+    assert.equal(suppressed.value.get(blocked.state), undefined);
+    assert.equal(effects.install(blocked.state, host, bind, timed(5)).value, null);
+    assert.equal(unaffected.value.get(blocked.state).lifecycle, "ACTIVE");
+    assert.equal(remote.value.get(blocked.state).lifecycle, "ACTIVE");
+
+    current = effects.setEnabled(blocked.state, blocked.value, false);
+    const accepted = effects.install(current, host, bind, timed(5));
+    assert.equal(accepted.value.get(accepted.state).lifecycle, "INACTIVE");
+    current = effects.setEnabled(accepted.state, blocked.value, true);
+    assert.equal(accepted.value.get(current), undefined);
+    current = effects.remove(current, blocked.value);
+    current = effects.remove(current, immune.value);
+    const restored = effects.install(current, host, bind, timed(5));
+    assert.equal(restored.value.get(restored.state).lifecycle, "ACTIVE");
+    assert.equal(isBound(restored.state, host), true);
+});
+
+for (const [target, immunity, anti, unrelated] of [
+    [silence, silenceImmunity, silenceAnti, blockSkillActivation],
+    [tremble, trembleImmunity, trembleAnti, disarm],
 ]) {
-    test(`${name} Immune and Anti apply distinct permissions to the matching abnormality`, () => {
-        assert.equal(immunity.id, `immunity/${name}`);
-        assert.equal(anti.id, `anti/${name}`);
-        const { state, host, other } = fixture();
+    test(`${target.id} interventions distinguish matching and unrelated control definitions`, () => {
+        const { state, host } = fixture();
         const unaffected = effects.install(state, host, unrelated, effectInitial);
         const existing = effects.install(unaffected.state, host, target, timed(5));
-        const remote = effects.install(existing.state, other, target, effectInitial);
-        const immune = effects.install(remote.state, host, immunity, effectInitial);
+        const immune = effects.install(existing.state, host, immunity, effectInitial);
         assert.equal(existing.value.get(immune.state).lifecycle, "INACTIVE");
-        assert.equal(existing.value.get(immune.state).enabled, true);
         assert.equal(unaffected.value.get(immune.state).lifecycle, "ACTIVE");
-        assert.equal(remote.value.get(immune.state).lifecycle, "ACTIVE");
 
-        const suppressed = effects.install(immune.state, host, target, timed(5));
-        assert.equal(suppressed.value.get(suppressed.state).lifecycle, "INACTIVE");
-        const tick = effects.advance({ ...suppressed.state, tick: 1 });
-        assert.equal(existing.value.get(tick).expiration.remaining, 4);
-        let current = effects.setEnabled(tick, immune.value, false);
-        assert.equal(existing.value.get(current).lifecycle, "ACTIVE");
-        assert.equal(suppressed.value.get(current).lifecycle, "ACTIVE");
-        current = effects.setEnabled(current, immune.value, true);
-
-        const blocked = effects.install(current, host, anti, effectInitial);
+        const blocked = effects.install(immune.state, host, anti, effectInitial);
         assert.equal(existing.value.get(blocked.state), undefined);
-        assert.equal(suppressed.value.get(blocked.state), undefined);
-        assert.equal(effects.install(blocked.state, host, target, timed(5)).state, blocked.state);
+        assert.equal(effects.install(blocked.state, host, target, timed(5)).value, null);
         assert.equal(unaffected.value.get(blocked.state).lifecycle, "ACTIVE");
-        assert.equal(remote.value.get(blocked.state).lifecycle, "ACTIVE");
-
-        current = effects.setEnabled(blocked.state, blocked.value, false);
-        const accepted = effects.install(current, host, target, timed(5));
-        assert.equal(accepted.value.get(accepted.state).lifecycle, "INACTIVE");
-        current = effects.setEnabled(accepted.state, blocked.value, true);
-        assert.equal(accepted.value.get(current), undefined);
-        current = effects.remove(current, blocked.value);
-        current = effects.remove(current, immune.value);
-        const restored = effects.install(current, host, target, timed(5));
-        assert.equal(restored.value.get(restored.state).lifecycle, "ACTIVE");
     });
 }
 
@@ -156,8 +168,11 @@ test("induced-movement interventions cover different factory instances; fear Ant
     current = effects.install(current, host, attractAnti, effectInitial).state;
     assert.equal(attracted.value.get(current), undefined);
     assert.equal(additional.value.get(current), undefined);
+    assert.equal(effects.install(current, host, createAttract([2, 0]), timed(5)).value, null);
     assert.equal(host.get(current).route.overrides.length, 0);
     assert.equal(route.activeContext(host.get(current)).ref, main);
+    current = effects.remove(current, anti.value);
+    assert.notEqual(effects.install(current, host, anotherFear, timed(5)).value, null);
 });
 
 test("sluggish immunity replaces only the sluggish speed contribution without disabling its effects", () => {

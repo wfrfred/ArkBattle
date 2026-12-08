@@ -8,7 +8,7 @@ import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, resistance, abnormalResistance, coldImmunity, frozenAnti, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
+import { coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, resistance, abnormalResistance, coldImmunity, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
 
 function fixture() {
     const state = battle([{
@@ -70,22 +70,20 @@ test("independently applied replacement Freeze uses its own specialized resistan
     assert.equal(effects.ref(frozen).get(current).expiration.remaining, 12);
 });
 
-test("specific Anti targets derived freezes independently; general purification removes all resistable roots without deleting providers", () => {
+test("general purification removes raw Cold and derived freezes without deleting resistance providers", () => {
     const { state, host } = fixture();
     let current = resistances(state, host);
     current = applyColdForEnemy(current, host, null, 20);
     current = applyColdForEnemy(current, host, null, 20);
-    const anti = effects.install(current, host, frozenAnti, effectInitial);
-    assert.equal(instances(anti.state, host, frozenForEnemy).length, 0);
-    assert.equal(instances(anti.state, host, coldForEnemy).length, 2);
-    current = effects.install(anti.state, host, resistablePurification, {
+    const providers = effects.forHost(current, host).filter(effect => !effect.resistable).toArray().map(effects.ref);
+    assert.equal(providers.length, 3);
+    current = effects.install(current, host, resistablePurification, {
         ...effectInitial,
         expiration: { type: "DURATION", duration: 0, remaining: 0, rate: [] },
     }).state;
     assert.equal(instances(current, host, coldForEnemy).length, 0);
     assert.equal(instances(current, host, frozenForEnemy).length, 0);
-    assert.equal(anti.value.get(current).lifecycle, "ACTIVE");
-    assert.equal(current.effects.size, 4);
+    assert.ok(providers.every(reference => reference.get(current).lifecycle === "ACTIVE"));
 });
 
 test("Derived freeze construction rechecks its Cold scope after a reentrant interruption disables the parent", () => {

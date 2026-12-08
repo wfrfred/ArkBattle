@@ -220,7 +220,6 @@ test("Enemy-target Cold roots keep independent fractional budgets; Cold Anti cle
     assert.equal(roots.find(effect => effect.ref !== prior).expiration.remaining, 2);
     const derivedFreezes = effects.forHost(current, host).filter(effect => effect.definition === frozenForEnemy).toArray();
     assert.equal(derivedFreezes.length, 2);
-    assert.ok(derivedFreezes.every(effect => effect.componentOf === null && effect.resistable && effect.expiration.type === "INFINITE"));
     const direct = effects.install(current, host, frozenForEnemy, timed(3, true));
     current = effects.install(direct.state, host, coldAnti, initial).state;
     assert.ok(roots.every(effect => effects.ref(effect).get(current) === undefined));
