@@ -15,7 +15,8 @@ import { resolveDefense } from "../../../../../dist/core/unit/capability/vitalit
 import { isBarrier } from "../../../../../dist/core/effects/protection.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target, advanceTo, near } from "../../../../helpers/scenario.js";
+import { target, advanceTo, near } from "../../../../helpers/scenario.js";
+import { spawn } from "../../../../helpers/unit.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -23,11 +24,15 @@ import { definition as skillDefinition } from "../../../../helpers/skill.js";
 
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_gravel", level: 3 };
-const scene = () => battle([], { rows: 1, columns: 32, siteCondition: normalSite, rngState: 7 });
-function setup(overrides = {}, initial = scene()) {
+function setup(overrides = {}) {
     const config = resolve({ ...profile, ...overrides }, tables);
-    const actor = placeOperator(initial, create(config), [0, 0]);
-    return { host: actor.ref, state: actor.state, config };
+    const initial = battle([], {
+        rows: 1, columns: 32, siteCondition: normalSite, rngState: 7,
+        deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
+        initialCards: [{ definition: createCard(config), unitDefinition: create(config) }],
+    });
+    const actor = deploy(initial, findCard(initial, "char_237_gravel"), [0, 0]);
+    return { host: actor.value, state: actor.state, config };
 }
 function activeBarrier(state, host) {
     return effects.forHost(state, host).filter(isBarrier).find(effect => effect.lifecycle === "ACTIVE");
@@ -137,32 +142,38 @@ test("Gravel X3 cuts only existing Kazimierz redeployment timers once", () => {
     assert.equal(kazimierz.get(state).supply.cooldown, 420);
 });
 
-test("Gravel aura samples the latest Card base cost on attachment rather than the increased price", () => {
+test("Gravel aura samples the Card's static origin cost, rejecting cardless units and ignoring redeployment and runtime cost changes", () => {
     const config = resolve(profile, tables);
     let state = battle([], {
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
         initialCards: [
             { definition: createCard(config), unitDefinition: create(config) },
             { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 1 }), unitDefinition: dummy("cheap", []) },
+            { definition: createOperatorCard({ placement: "MELEE", cost: 0, redeployTime: 1 }), unitDefinition: dummy("free", []) },
         ],
     });
     const gravel = findCard(state, "char_237_gravel");
     const cheap = findCard(state, "cheap");
+    const free = findCard(state, "free");
+    const cardless = spawn(state, dummy("cardless", []), [3, 0], { occupancy: { tile: [3, 0], direction: "RIGHT" } });
+    const freePlaced = deploy(cardless.state, free, [2, 0]);
+    state = freePlaced.state;
+    assert.equal(freePlaced.value.get(state).deployable.cost, 0);
     const first = deploy(state, cheap, [1, 0]);
     state = deployment.retreat(first.state, first.value);
     while (cheap.get(state).supply.cooldown > 0) state = step(state, []);
     const actor = deploy(state, gravel, [0, 0]);
-    const redeployed = deploy(actor.state, cheap, [1, 0]);
-    state = redeployed.state;
-    assert.equal(redeployed.value.get(state).deployable.cost, 13);
-    near(resolveDefense(state, redeployed.value.get(state)), 106);
-    state = replaceCard(state, cards.dp.setCostContribution(cheap.get(state), {
+    near(resolveDefense(actor.state, cardless.ref.get(actor.state)), 100);
+    near(resolveDefense(actor.state, freePlaced.value.get(actor.state)), 106);
+    state = replaceCard(actor.state, cards.dp.setCostContribution(cheap.get(actor.state), {
         id: "base-cost-change", group: null, value: cards.dp.create({ baseAddition: 2 }),
     }));
-    near(resolveDefense(state, redeployed.value.get(state)), 106);
-    state = step(state, []);
+    const redeployed = deploy(state, cheap, [1, 0]);
+    state = redeployed.state;
+    assert.equal(redeployed.value.get(state).deployable.cost, 16);
     near(resolveDefense(state, redeployed.value.get(state)), 106);
 
     state = units.remove(state, actor.value, { reason: "RETREAT" });
     near(resolveDefense(state, redeployed.value.get(state)), 100);
+    near(resolveDefense(state, freePlaced.value.get(state)), 100);
 });

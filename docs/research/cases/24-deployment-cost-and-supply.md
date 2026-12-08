@@ -54,6 +54,10 @@ cost = clamp(floor(rawCost × rawCostScale) + costDelta, 0, MAX_COST_CEIL)
 
 HE-7「以爱相连」刷出的赏金猎人扰乱者通过已启用的 `PassiveBuffAbility` 施加 `bthtms_t_1[max_cost]`，以 10 为幅度对账户上限执行减与还。该普通运行期路径从 `ModifyMaxCost` 走到 `BattleCostManager.SetMaxCost`，读取关卡已设置的 `MAX_COST_CEIL` 后写入阵营账户。卡牌费用公式仍读取 `MAX_COST_CEIL`，因此这次账户上限变化没有同步改变卡牌费用截断。证据覆盖该样本的普通分支。[关卡、Prefab、Buff 模板与原生调用](../evidence/dp-cap-20261122/README.md) [同版本卡牌费用公式](../evidence/deployment-recovery-20261101/cost-version/runtime-cost.json)
 
+### 原始费用的资格判定（2026-12-09）
+
+**N／I**　与当前费用 getter 不同，`OriginCostTargetValidator` 读取 Character.sharedData.originCost 的可空值：缺值直接拒绝，存在的零值正常比较。普通 Card 初始化在费用预处理后保存该值；所核运行费用汇总及再部署倍率路径不写此字段。卫戍模式升级的 `UpdateDeckAttributeData` 存在明确的重写路径，不能泛化为所有模式的恒定值。无 Card 自由生成的普通缺值场景应拒绝；未穷尽特殊生成路径及 XLua 覆盖。[原生分支、字段与复跑命令](../evidence/origin-cost-validator-20261209/README.md)
+
 ### PRTS 对照
 
 2026-10-31 查阅[部署费用·待部署区单位的部署费用](https://prts.wiki/w/部署费用#待部署区单位的部署费用)：社区公式区分初始费用、基础增减、再部署倍率与实时增减；普通再部署惩罚在撤退或被击倒后增加，最多两层，每层增加 0.5 倍率，特殊“移动”可不累积。该页面标注仍在编辑，并以客户端 2.7.71 为最近维护参考，具体例外应保留来源边界。

@@ -1,0 +1,215 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-09"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-09",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native-selection.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native-selection.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "native-selection.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "native-selection.json",
+        "kind": "record",
+        "bytes": 173107,
+        "sha256": "a05cc2ec4288e21883aabb9bbed8ac9353ba42263acf0ee9a1f2623890e57ece"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 23028,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/9"
+          ],
+          "fullname": "Torappu.AttributesCalculator.TryGetFinalData",
+          "address": "0x181ac97e0"
+        },
+        {
+          "index": 67350,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeSelections/1/records/2",
+            "native-selection.json#/nativeSelections/1/records/2/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_rawCost",
+          "address": "0x180705120"
+        },
+        {
+          "index": 67352,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeSelections/1/records/1",
+            "native-selection.json#/nativeSelections/1/records/1/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_rawCostData",
+          "address": "0x180705010"
+        },
+        {
+          "index": 67353,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeSelections/1/records/3",
+            "native-selection.json#/nativeSelections/1/records/3/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_cost",
+          "address": "0x180704010"
+        },
+        {
+          "index": 67396,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/6"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card._UpdateCardBuff",
+          "address": "0x180702930"
+        },
+        {
+          "index": 67440,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/1"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card._PreprocessCharCost",
+          "address": "0x180701b90"
+        },
+        {
+          "index": 67446,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/2"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.<UpdateDeckAttributeData>b__166_0",
+          "address": "0x180700a30"
+        },
+        {
+          "index": 67523,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/8"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/RuntimeCostModifier.ApplyFirstPass",
+          "address": "0x180726c40"
+        },
+        {
+          "index": 67577,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/0"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/<>c__DisplayClass168_0.<Init>b__0",
+          "address": "0x18072d620"
+        },
+        {
+          "index": 75534,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/7"
+          ],
+          "fullname": "Torappu.Battle.DecklikeRuntimeCostTalent/DecklikeRuntimeCostModifier.TryGetCostDelta",
+          "address": "0x1809fb460"
+        },
+        {
+          "index": 75569,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/5"
+          ],
+          "fullname": "Torappu.Battle.DeckTalentToAddCardCost/DeckModifierToAddCardCost.TryGetCardCostDelta",
+          "address": "0x1809f8dd0"
+        },
+        {
+          "index": 77862,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeSelections/0/records/0",
+            "native-selection.json#/nativeSelections/0/records/0/method"
+          ],
+          "fullname": "Torappu.Battle.OriginCostTargetValidator.SetData",
+          "address": "0x180ad6dd0"
+        },
+        {
+          "index": 77863,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeSelections/0/records/1",
+            "native-selection.json#/nativeSelections/0/records/1/method"
+          ],
+          "fullname": "Torappu.Battle.OriginCostTargetValidator.Validate",
+          "address": "0x180ad6f30"
+        },
+        {
+          "index": 78159,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeSelections/2/records/1",
+            "native-selection.json#/nativeSelections/2/records/1/method"
+          ],
+          "fullname": "Torappu.Battle.Character.get_sharedData",
+          "address": "0x180accff0"
+        },
+        {
+          "index": 80427,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/3"
+          ],
+          "fullname": "Torappu.Battle.BattleCharacterData/SharedData..ctor",
+          "address": "0x180b66a40"
+        },
+        {
+          "index": 85251,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/nativeMethods/4"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/HalfIdleGameMode._LevelUpCharacter"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

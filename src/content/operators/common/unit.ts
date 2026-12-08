@@ -42,9 +42,7 @@ export type Operator = Unit &
     Facing &
     Occupancy &
     Range &
-    Deployable & {
-        readonly definition: { readonly baseDeploymentCost: number };
-    };
+    Deployable;
 
 export function baseUnit(
     id: string,
@@ -59,7 +57,6 @@ export function baseUnit(
 
     return {
         id,
-        baseDeploymentCost: attributes.cost,
         side: { value: "ALLY" },
         profession: { ...profession, extra: [] },
         tags: { groups: groupTags, filters: [] },

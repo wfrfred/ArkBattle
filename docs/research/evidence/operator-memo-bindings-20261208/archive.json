@@ -5,7 +5,7 @@
       "2026-12-08"
     ],
     "collectionDateSource": "batch directory",
-    "organizedOn": "2026-12-08",
+    "organizedOn": "2026-12-09",
     "client": {
       "dll": null,
       "metadata": null
@@ -68,8 +68,8 @@
       {
         "path": "gravel.md",
         "kind": "historical-report",
-        "bytes": 4496,
-        "sha256": "380422dfc913bed65c0c770ddb398aec9bbb8836cf9386fa05937684781dc93b"
+        "bytes": 5037,
+        "sha256": "fe7aa705b117bba852d37d3354b0fbae67b471aba79bdc01279dce6441fa9ca5"
       },
       {
         "path": "greythroat.md",

@@ -92,7 +92,7 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 | 行动与输出 | [actions/](../../src/content/common/actions/)（含 timing、replacement）、[targeting.ts](../../src/content/common/targeting.ts)、[Resource](resource.md#请求分类)、[projectiles/](../../src/content/common/projectiles/) | [Action](action.md)、[Targeting](targeting.md)、[Resource](resource.md)、[Projectile](projectile.md) |
 | 数据读取与换算 | [data/](../../src/data/)、[core/tick.ts](../../src/core/tick.ts) | [共享读取与换算](data.md#共享读取与换算) |
 
-干员 Definition 保留已解析的 `baseDeploymentCost`，供依赖基础部署费用的内容使用。共享 `resolveBaseDeploymentCost(battle, unit)` 优先读取该单位关联 Card 当前基础费用，无关联 Card 时使用 Definition 中的基础费用；不以本次实付费用、再部署倍率或最终费用折算代替基础费用。没有费用配置的非部署单位按 0 处理。
+涉及原始费用资格时，共享 [`originCost(battle, unit)`](../../src/content/operators/common/card.ts) 只按关联 Card 的初始化静态 `definition.dp.parameters` 计算基础费用，不聚合运行时费用贡献、再部署涨费或最终费用折算。无关联 Card 返回 `null`，与真实 0 费卡区分；Unit Definition 不重复保存 Card 费用。
 
 普通干员近战和敌人攻击使用 [Targeting](targeting.md#空间与优先级) 的普通仇恨比较政策处理范围候选，已有阻挡关系前缀／直选独立于该排序；范围候选仍显式指定 Layer 与受选类别。具体技能可选择不同的排序、限额与名单绑定政策，输出不机械重做普通索敌。
 

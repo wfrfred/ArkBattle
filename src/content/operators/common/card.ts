@@ -64,14 +64,13 @@ export function create({
     };
 }
 
-export function resolveBaseDeploymentCost(battle: BattleState, unit: Unit): number {
+export function originCost(battle: BattleState, unit: Unit): number | null {
     const card = cardForUnit(battle, ref(unit))?.get(battle);
-    if (card !== undefined) {
-        return dp.resolveBaseCost(card);
+    if (card === undefined) {
+        return null;
     }
 
-    return "baseDeploymentCost" in unit.definition &&
-        typeof unit.definition.baseDeploymentCost === "number"
-        ? unit.definition.baseDeploymentCost
-        : 0;
+    const { cost, baseAddition } = card.definition.dp.parameters;
+
+    return Math.max(0, Math.floor(cost + baseAddition));
 }

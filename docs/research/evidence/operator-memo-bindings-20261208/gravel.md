@@ -11,3 +11,5 @@
 - **模组。** EXE-X 的 `withdraw_cost_recover_ratio=0.8` 依实际部署费用返还，非原默认基费上限；二／三级的 `remaining_respawn_time` 仅在部署时对正在再部署的卡西米尔干员 Card 缩短 3／5 秒。该操作扣当前计时而不改变后续周期，扣至零不为未冷却者存储额外余量，依据 [Case24](../../cases/24-deployment-cost-and-supply.md#银灰-x-与砾-x-的两个计时量) 和实际 [CardBuff 绑定](../card-rules-20261122/README.md#再部署计时)。
 
 - S2 额度按 PRTS 明示的最大容量同比例衰减。现有静态客户端（DLL SHA-256 `cf7956bf88a61986859ef55c026d231713e2d12cf69ffd9a19779ab491cf76ff`）的 `ModifyDynamicVar#98520` fallback 读取黑板修正速率与现值再按触发间隔扣量，`BlockDamage._AssignDynamicVar#99231` 写回消耗后的额度；这两个静态帮助方法不能单独闭合衰减速率来源或 XLua 运行覆盖。当前没有实机对照伤后衰减曲线，不将当前项目的比例政策称为客户端实测。
+
+> **2026-12-09 补正（历史原文仍保留）：** 上述「最新 Card 基础费用／无 Card 的资料费用／无意义费用按 0」为旧推论，已由 [OriginCostTargetValidator 原生复核](../origin-cost-validator-20261209/README.md) 修正。普通 native 读取 SharedData.originCost 的可空值，缺值直接拒绝；初始化 Card 快照值与运行费用分离，真实零费可参与比较。项目普通 Content 按静态 Card definition 基费取值，无 Card 拒绝；不覆盖卫戍升级重写等特殊路径。

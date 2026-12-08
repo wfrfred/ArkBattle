@@ -14,7 +14,7 @@ import { allowsRestrictions } from "../../../../../core/unit/capability/targetab
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import { entryAura } from "../../../../common/aura.js";
-import { resolveBaseDeploymentCost } from "../../../common/card.js";
+import { originCost } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
 const allySide = side("ALLY");
@@ -31,7 +31,7 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
         source: units.Unit,
         target: units.Unit,
     ): target is units.Unit & vitality.Vitality {
-        return (
+        if (!(
             source.lifecycle === "ACTIVE" &&
             target.lifecycle === "ACTIVE" &&
             isPresent(target) &&
@@ -39,9 +39,14 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
             vitality.isAlive(target) &&
             allySide(target) &&
             inDefaultCategory(target) &&
-            allowsRestrictions(state, source)(target) &&
-            resolveBaseDeploymentCost(state, target) <= maxCost
-        );
+            allowsRestrictions(state, source)(target)
+        )) {
+            return false;
+        }
+
+        const cost = originCost(state, target);
+
+        return cost !== null && cost <= maxCost;
     }
 
     const child = {
