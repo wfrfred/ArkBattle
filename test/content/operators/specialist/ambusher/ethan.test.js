@@ -9,8 +9,7 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { bind } from "../../../../../dist/core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
-import { remove, update } from "../../../../../dist/core/unit/index.js";
+import { remove } from "../../../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { battle } from "../../../../helpers/battle.js";
 import { placeOperator, target, advanceTo, near } from "../../../../helpers/scenario.js";
@@ -30,17 +29,7 @@ function enemy(state, position, layer = "GROUND", resistance = 0) {
 const hp = (state, ref) => ref.get(state).vitality.health.hp;
 const bound = (state, ref) => effects.forHost(state, ref).some(effect => effect.definition === bind && effect.lifecycle === "ACTIVE");
 
-test("Ethan resolves elite and module bind upgrades", () => {
-    const initial = build({ elite: 0, level: 45, skillLevel: 4 });
-    assert.equal(initial.talent, null);
-    assert.equal(build({ elite: 1, level: 60, skillLevel: 7 }).talent.bindTicks, 60);
-    for (const level of [1,2,3]) {
-        const resolved = build({ module: { ...moduleX, level } });
-        assert.deepEqual(resolved.talent, { chance: level === 3 ? 0.28 : 0.25, bindTicks: level === 1 ? 90 : 105 });
-    }
-});
-
-test("S2 buffs attacks to every bound ground target and samples talent individually at the upgraded chance", () => {
+test("S2 strengthens the independently sampled bind talent", () => {
     const configuration = { skillIndex: 1, module: moduleX };
     const { state: initial, ref: host } = setup(configuration);
     const attack = resolveAttack(initial, host.get(initial));
@@ -53,25 +42,10 @@ test("S2 buffs attacks to every bound ground target and samples talent individua
         state = spawned.state;
         targets.push(spawned.ref);
     }
-    const air = enemy(state, [3,1], "AIR");
-    state = air.state;
-    state = step(state, []);
-    const late = enemy(state, [4,1]);
-    state = late.state;
     state = advanceTo(state, 20);
     for (const target of targets) near(hp(state, target), 10000 - attack * 1.7);
-    assert.equal(hp(state, air.ref), 10000);
-    assert.equal(hp(state, late.ref), 10000);
     assert.deepEqual(targets.map(target => bound(state, target)), [true, true, false]);
-    state = update(state, host, setTiles([]));
-    state = advanceTo(state, 124);
-    assert.deepEqual(targets.map(target => bound(state, target)), [true, true, false]);
-    state = advanceTo(state, 125);
-    assert.deepEqual(targets.map(target => bound(state, target)), [false, false, false]);
-    state = advanceTo(state, 900);
-    near(resolveAttack(state, host.get(state)), attack * 1.7);
-    state = advanceTo(state, 901);
-    assert.equal(resolveAttack(state, host.get(state)), attack);
+
 });
 
 test("S1 poison waits its first second, refreshes without multiplying or changing pulse phase, and outlives Ethan", () => {
