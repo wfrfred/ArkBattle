@@ -100,6 +100,8 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 
 [链式结算](../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按固定段序结算各跳倍率；中途失效的目标不补选、不改变后续段序。首段弹道使用 [tracking.standard](../../src/content/common/projectiles/tracking.ts) 的标准追踪运输配方，完整结束回调沿用 Core 契约；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../test/content/actions/chain.test.js)。
 
+[抵达周期窗口](../../src/content/common/projectiles/arrival-pulse.ts) 只约定抵达时立即首击、独立驻留期限和后续周期，相位保留且不补发错过的脉冲；期满优先于命中。具体技能负责移动、命中资格、输出及占用关系。逐目标接触冷却、接触光环不复用该配方。验收见[共享周期窗口](../../test/content/projectiles/arrival-pulse.test.js)。
+
 [entryAura](../../src/content/common/aura.ts) 只组织启用时和后来单位入场时的资格采样及接收端子 Effect 安装；具体内容提供资格与子项，停用按已登记的精确子 Ref 清理。[contactAura](../../src/content/common/aura.ts) 每 Tick 采样单位空间接触并判定尚未成立的进入资格；成立接触不因子效果拒装、结束或进入资格改变而重建。接触拥有的子项、精确清理与两种生命周期区别见 [Effect](effect.md#8-aura-的支持边界)。具体子项负责条件、动态贡献与独立残留，弹道接触场不强行复用单位配方。
 
 [毒效果](../../src/content/common/effects/poison.ts) 复用原生 `poison` 模板的持续伤害程序：同一 Effect ID 按目标 EXTEND，重复附加保留首次威力、周期相位及程序来源；每秒结算法术伤害，普通伤害来源为空，击杀归属保留原施加者。不同原生 Buff 身份由调用者给出，具体持续时间及威力来自选中配置。验收见[共享毒效果](../../test/content/common/poison.test.js)。
