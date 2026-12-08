@@ -137,7 +137,7 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
     const bonus = actions.setIntervalContribution({
         id: skill.id,
         group: null,
-        value: [modifier({ addition: skill.interval })],
+        value: [modifier({ addition: skill.intervalDeltaTicks })],
     });
     const definition = {
         id: skill.id,

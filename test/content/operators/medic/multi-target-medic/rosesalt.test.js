@@ -13,6 +13,8 @@ import { resolve } from "../../../../../dist/content/operators/medic/multi-targe
 import { create } from "../../../../../dist/content/operators/medic/multi-target-medic/rosesalt/unit.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
+import { TICKS_PER_SECOND } from "../../../../../dist/core/tick.js";
+import { resolveBaseInterval } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -73,6 +75,10 @@ test("Deferred damage is split into independent loss clocks which survive skill 
     const outside = ally(friend.state, [7, 1]);
     const activated = chargeAndActivate(outside.state, host.ref, 100);
     let state = advanceTo(activated.state, activated.state.tick + 11);
+    near(
+        resolveBaseInterval(host.ref.get(state)),
+        p.attributes.baseAttackTime * TICKS_PER_SECOND + p.skill.intervalDeltaTicks,
+    );
     const permanent = {
         source: null,
         scopes: [],

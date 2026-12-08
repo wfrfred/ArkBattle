@@ -1,4 +1,4 @@
-import { secondsToTicks } from "../../../../../core/tick.js";
+import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import { value } from "../../../../../data/blackboard.js";
 import { parseRange } from "../../../../../data/range.js";
 import type { Tables } from "../../../../../data/tables.js";
@@ -31,7 +31,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
                 ...common,
                 type: "S2" as const,
                 durationTicks: secondsToTicks(level.duration),
-                interval: value(level.blackboard, "base_attack_time"),
+                intervalDeltaTicks: value(level.blackboard, "base_attack_time") * TICKS_PER_SECOND,
                 ratio,
                 intervalTicks,
                 lossTicks,
