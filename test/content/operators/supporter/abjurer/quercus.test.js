@@ -6,7 +6,9 @@ import { create } from "../../../../../dist/content/operators/supporter/abjurer/
 import { resolve } from "../../../../../dist/content/operators/supporter/abjurer/quercus/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { forHost } from "../../../../../dist/core/effect/index.js";
+import { forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
+import { allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
+import { increaseHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -42,7 +44,7 @@ function sheltered(state, ref) {
     return forHost(state, ref).some(e => e.definition.id === "protection/shelter" && e.lifecycle === "ACTIVE");
 }
 
-test("Quercus refreshes shelter at HP >= threshold, withdraws it below threshold and on retreat", () => {
+test("Quercus contact retains its HP controller below threshold and withdraws shelter on retreat", () => {
     const host = setup({ potential: 5, module: moduleX });
     const ally = friend(host.state, [3,1]);
     const distant = friend(ally.state, [6,1]);
@@ -54,11 +56,22 @@ test("Quercus refreshes shelter at HP >= threshold, withdraws it below threshold
     assert.equal(ally.ref.get(state).vitality.health.hp, 518);
     state = step(state, []);
     assert.equal(sheltered(state, ally.ref), false);
+    state = install(state, ally.ref, allyUntargetable, {
+        source: null, scopes: [], enabled: true, resistable: false, expiration: { type: "INFINITE" },
+    }).state;
+    state = increaseHp(state, ally.ref, 82).state;
+    state = step(state, []);
+    assert.equal(sheltered(state, ally.ref), true);
+    const activeShelter = forHost(state, ally.ref).find(e => e.definition.id === "protection/shelter");
+    state = removeEffect(state, activeShelter.ref);
+    state = step(state, []);
+    assert.equal(sheltered(state, ally.ref), true);
     const another = friend(state, [2,2]);
     state = step(another.state, []);
     assert.equal(sheltered(state, another.ref), true);
     state = remove(state, host.ref, { reason: "RETREAT" });
     assert.equal(sheltered(state, another.ref), false);
+    assert.equal(sheltered(state, ally.ref), false);
 });
 
 test("Quercus S2 heals and grants external SP on each successful treatment", () => {

@@ -1,7 +1,6 @@
 import { Hooks } from "../../../../../core/hook.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { diff } from "../../../../../core/common/collection/diff.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import {
     install,
@@ -12,139 +11,114 @@ import {
 } from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { hasSide, side } from "../../../../../core/unit/capability/classification/index.js";
+import {
+    hasSide,
+    side,
+    type Sided,
+} from "../../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
-import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import {
-    hasVitality,
     hpRatio,
-    isAlive,
+    living,
     type Vitality,
 } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, entered, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
-import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import { hasRange } from "../../../../../core/unit/capability/range/index.js";
+import {
+    hasOccupancy,
+    type Occupancy,
+} from "../../../../../core/unit/capability/occupancy/index.js";
+import { hasRange, type Range } from "../../../../../core/unit/capability/range/index.js";
+import { contactAura } from "../../../../common/aura.js";
 
-interface State {
-    readonly children: ReadonlyMap<Ref<Unit & Vitality>, Ref<Effect>>;
+type Host = Unit & Sided & Occupancy & Range;
+
+type Recipient = Unit & Vitality;
+
+interface ControllerState {
+    readonly shelter: Ref<Effect<object, Recipient>> | null;
 }
 
-export function aura(parameters: NonNullable<Parameters["shelter"]>): Definition<State, Unit> {
+function shelterController(
+    parameters: NonNullable<Parameters["shelter"]>,
+): Definition<ControllerState, Recipient> {
     const protection = shelter(parameters.ratio);
 
-    function refresh(battle: BattleState, self: Effect<State, Unit>): BattleState {
-        const source = self.ref.host.get(battle);
-        if (
-            source?.lifecycle !== "ACTIVE" ||
-            !hasSide(source) ||
-            !hasOccupancy(source) ||
-            !hasRange(source) ||
-            source.occupancy.direction === null
-        ) {
+    function refresh(battle: BattleState, self: Effect<ControllerState, Recipient>): BattleState {
+        const reference = ref(self);
+        const current = reference.get(battle);
+        const target = current?.ref.host.get(battle);
+        if (current?.lifecycle !== "ACTIVE" || !current.enabled || target?.lifecycle !== "ACTIVE") {
             return battle;
         }
 
-        const inRange = targeting.inRange(
-            source.position,
-            fromTiles(source.range.tiles, source.occupancy.direction),
-        );
-        const allows = allowsRestrictions(battle, source);
-        const wanted = all(battle)
-            .filter(side(source.side.value))
-            .filter((target) => target.lifecycle === "ACTIVE" && isPresent(target))
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(hasLayer)
-            .filter(allows)
-            .filter(hasVitality)
-            .filter((target) => isAlive(target) && hpRatio(target) >= parameters.threshold)
-            .filter(inRange)
-            .map(ref)
-            .toArray();
-        const children = new Map(self.state.children);
-        const reference = ref(self);
-
-        for (const [target, child] of children) {
-            if (child.get(battle) === undefined) {
-                children.delete(target);
-            }
-        }
-
-        let dirty = children.size !== self.state.children.size;
-
-        const publish = (state: BattleState) => {
-            if (!dirty) {
-                return state;
-            }
-
-            dirty = false;
-
-            return setState(state, reference, { children: new Map(children) });
-        };
-
-        const { removed, added } = diff(children.keys(), wanted);
-
-        for (const target of removed) {
-            const child = children.get(target)!;
-            children.delete(target);
-            dirty = true;
-
-            if (child.get(battle) !== undefined) {
-                battle = publish(battle);
-                battle = remove(battle, child);
-
-                if (reference.get(battle)?.lifecycle !== "ACTIVE") {
-                    return battle;
-                }
-            }
-        }
-        for (const target of added) {
-            const unit = target.get(battle);
-            if (unit?.lifecycle !== "ACTIVE" || !isAlive(unit)) {
-                continue;
-            }
-
-            battle = publish(battle);
-            const installed = install(battle, target, protection, {
-                source: self.ref.host,
-                scopes: [reference],
-                enabled: true,
-                resistable: false,
-                expiration: { type: "INFINITE" },
-            });
-            battle = installed.state;
-
-            if (reference.get(battle)?.lifecycle !== "ACTIVE") {
+        const previous = current.state.shelter;
+        if (hpRatio(target) < parameters.threshold) {
+            if (previous === null) {
                 return battle;
             }
-            if (installed.value === null) {
-                continue;
-            }
 
-            children.set(target, installed.value);
-            dirty = true;
+            battle = setState(battle, reference, { shelter: null });
+
+            return remove(battle, previous);
         }
 
-        return publish(battle);
+        const attached = previous?.get(battle);
+        if (attached !== undefined && attached.lifecycle !== "ENDING") {
+            return battle;
+        }
+
+        const installed = install(battle, current.ref.host, protection, {
+            source: current.source,
+            scopes: [reference],
+            enabled: true,
+            resistable: false,
+            expiration: { type: "INFINITE" },
+        });
+        battle = installed.state;
+
+        const latest = reference.get(battle);
+        if (latest?.lifecycle !== "ACTIVE" || !latest.enabled || latest.state !== current.state) {
+            return installed.value === null ? battle : remove(battle, installed.value);
+        }
+
+        return setState(battle, reference, { shelter: installed.value });
     }
 
     return {
-        id: "quercus/shelter-aura",
+        id: "quercus/shelter-controller",
         group: null,
-        initialize: () => ({ children: new Map() }),
+        initialize: () => ({ shelter: null }),
         onEnable: refresh,
         onTick: refresh,
         onDisable(battle, self) {
-            battle = setState(battle, ref(self), { children: new Map() });
+            battle = setState(battle, ref(self), { shelter: null });
 
-            for (const child of self.state.children.values()) {
-                battle = remove(battle, child);
-            }
-
-            return battle;
+            return self.state.shelter === null ? battle : remove(battle, self.state.shelter);
         },
     };
+}
+
+export function aura(parameters: NonNullable<Parameters["shelter"]>) {
+    return contactAura(
+        "quercus/shelter-aura",
+        shelterController(parameters),
+        (battle, source: Host) =>
+            all(battle)
+                .filter(side(source.side.value))
+                .filter(
+                    targeting.inRange(
+                        source.position,
+                        fromTiles(source.range.tiles, source.occupancy.direction),
+                    ),
+                ),
+        (battle, source, target): target is Recipient =>
+            living(target) &&
+            targeting.inCategories(["DEFAULT"])(target) &&
+            hasLayer(target) &&
+            allowsRestrictions(battle, source)(target),
+    );
 }
 
 export function hooks(parameters: Parameters) {
@@ -156,6 +130,10 @@ export function hooks(parameters: Parameters) {
               id: "quercus/talent",
               priority: 0,
               invoke(battle, host) {
+                  if (!hasSide(host) || !hasOccupancy(host) || !hasRange(host)) {
+                      return { state: battle, value: undefined };
+                  }
+
                   const source = ref(host);
 
                   return {
