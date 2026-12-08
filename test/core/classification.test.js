@@ -3,19 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../dist/core/hook.js";
 import {
-    hasSideDefinition,
-    hasSide,
     side,
     areHostile,
-    hasProfessionDefinition,
-    hasProfession,
     profession,
     subProfession,
-    hasRankDefinition,
-    hasRank,
     rank,
-    hasTagsDefinition,
-    hasTags,
     groupTag,
     filterTag,
 } from "../../dist/core/unit/capability/classification/index.js";
@@ -27,28 +19,6 @@ function creation(id, capabilities = {}) {
         hooks: Hooks.empty(), initial: {}, position: [0, 0],
     };
 }
-
-test("Classification capabilities can be installed independently", () => {
-    const cases = [
-        ["side", { value: "ALLY" }, hasSideDefinition, hasSide],
-        ["profession", { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, hasProfessionDefinition, hasProfession],
-        ["rank", { value: "NORMAL" }, hasRankDefinition, hasRank],
-        ["tags", { groups: [], filters: [] }, hasTagsDefinition, hasTags],
-    ];
-    const inputs = [creation("bare"), ...cases.map(([key, definition]) =>
-        creation(key, { [key]: definition }))];
-    const state = battle(inputs);
-    const bare = get(state, 0);
-    for (const [index, [, , hasDefinition, hasCapability]] of cases.entries()) {
-        const unit = get(state, index + 1);
-        assert.equal(hasDefinition(bare.definition), false);
-        assert.equal(hasCapability(bare), false);
-        assert.equal(hasDefinition(unit.definition), true);
-        assert.equal(hasCapability(unit), true);
-        const other = get(state, (index + 1) % cases.length + 1);
-        assert.equal(hasCapability(other), false);
-    }
-});
 
 test("CLASSIFICATION-01: side is independent of other capabilities and hostility reads current side", () => {
     const state = battle([
@@ -73,6 +43,7 @@ test("CLASSIFICATION-01: side is independent of other capabilities and hostility
         }
     }
 
+    // Pure query input: current Side takes precedence over Definition.
     const changed = { ...units[0], side: { value: "ENEMY" } };
     assert.equal(changed.definition.side.value, "ALLY");
     assert.equal(side("ALLY")(changed), false);

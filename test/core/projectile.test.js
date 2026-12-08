@@ -71,15 +71,15 @@ test("onEnter may synchronously remove its own registered instance", () => {
 
 test("the Projectile step skips a candidate removed earlier in the same step", () => {
     const observed = [];
-    const target = create(battle(), { id: "target", onTick(battle) {
-        observed.push("target");
-        return battle;
-    } });
-    const source = create(target.state, { id: "source", onTick(battle, self) {
+    const source = create(createBattle(), { id: "source", onTick(battle, self) {
         observed.push(["advance", projectiles.ref(self)]);
         return projectiles.remove(battle, target.value, "EXPLICIT");
     } });
-    const progressed = advance(source.state, [source.value, target.value]);
+    const target = create(source.state, { id: "target", onTick(battle) {
+        observed.push("target");
+        return battle;
+    } });
+    const progressed = stepBattle(target.state, []);
 
     assert.deepEqual(observed, [["advance", source.value]]);
     assert.equal(observed[0][1], source.value);

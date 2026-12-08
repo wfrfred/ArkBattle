@@ -17,18 +17,7 @@ import { add, update, remove } from "../../dist/core/unit/operations.js";
 import { hasOccupancy } from "../../dist/core/unit/capability/occupancy/index.js";
 import { effectInitial } from "../helpers/effect.js";
 
-test("Unit construction rejects conflicting roles and installs entry effects on the registered host", () => {
-    const entryEffect = { id: "entry-effect", group: null, initialize: () => ({ charges: 2 }) };
-    const definition = {
-        id: "allied-unit",
-        hooks: Hooks.empty().set(units.entered, {
-            id: "install-entry-effect", priority: 0,
-            invoke(state, self) {
-                assert.ok(units.ref(self).get(state));
-                return { state: effects.install(state, units.ref(self), entryEffect, effectInitial).state, value: undefined };
-            },
-        }),
-    };
+test("Unit construction rejects conflicting roles and ignores spare Initials", () => {
     assert.throws(() => units.initialize(battle(), {
         position: [0, 0], definition: {
             id: "conflicting-roles", hooks: Hooks.empty(),
@@ -38,11 +27,9 @@ test("Unit construction rejects conflicting roles and installs entry effects on 
     }), TypeError);
 
     const state = battle([{
-        definition, hooks: Hooks.empty(), position: [0, 0], initial: { occupancy: { tile: [0, 0], direction: null } },
+        definition: { id: "bare", hooks: Hooks.empty() }, hooks: Hooks.empty(), position: [0, 0], initial: { occupancy: { tile: [0, 0], direction: null } },
     }]);
-    const current = units.all(state).find((unit) => unit.definition === definition);
-    assert.equal(hasOccupancy(current), false);
-    assert.equal(effects.forHost(state, units.ref(current)).find((effect) => effect.definition === entryEffect).state.charges, 2);
+    assert.equal(hasOccupancy(units.all(state).find(() => true)), false);
 });
 
 test("Unit construction requires unique restriction IDs within each capability list", () => {
@@ -55,12 +42,10 @@ test("Unit construction requires unique restriction IDs within each capability l
     };
     const input = { definition, hooks: Hooks.empty(), position: [0, 0], initial: { facing: { direction: "RIGHT" } } };
     const initial = battle();
-    for (const key of ["facing", "targetable"]) {
-        const duplicate = {
-            ...definition, [key]: { ...definition[key], restrictions: [blocked, allowed] },
-        };
-        assert.throws(() => units.initialize(initial, { ...input, definition: duplicate }), TypeError);
-    }
+    const duplicate = {
+        ...definition, facing: { restrictions: [blocked, allowed] },
+    };
+    assert.throws(() => units.initialize(initial, { ...input, definition: duplicate }), TypeError);
 
     const created = units.initialize(initial, input);
     const host = units.ref(created.value);

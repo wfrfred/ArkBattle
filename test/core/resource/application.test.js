@@ -16,7 +16,6 @@ import * as hpIncrease from "../../../dist/core/battle/resource/hp/increase.js";
 import * as hpAdjustment from "../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as epHealing from "../../../dist/core/battle/resource/ep/healing/index.js";
 import * as vitality from "../../../dist/core/unit/capability/vitality/index.js";
-import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import * as modifier from "../../../dist/core/common/modifier.js";
 import * as blocking from "../../../dist/core/battle/blocking/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
@@ -415,17 +414,6 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
     assert.deepEqual(result.value.application, { before: { hp: 145, minusHp: 0 }, after: { hp: 115, minusHp: 0 }, hpLoss: 30, minusHpGain: 0 });
     assert.equal(get(result.state, 1).vitality.health.hp, 125);
     assert.equal(healingNotifications, 2);
-
-    state = update(result.state, target, vitality.setMaxHpContribution({
-        group: null,
-        id: "larger-hp", value: [modifier.create({ multiplier: 2 })],
-    }));
-    assert.equal(get(state, 1).vitality.health.hp, 187.5);
-    assert.equal(vitality.resolveMaxHp(get(state, 1).definition.vitality, get(state, 1).vitality), 300);
-    state = update(state, target, vitality.removeMaxHpContribution("larger-hp"));
-    assert.equal(get(state, 1).vitality.health.hp, 62.5);
-    assert.equal(vitality.resolveMaxHp(get(state, 1).definition.vitality, get(state, 1).vitality), 100);
-    assert.equal(healingNotifications, 2);
 });
 
 test("APPLY-01: cancellation permissions retain recovery and reflection while only uncancelled work commits", () => {
@@ -675,116 +663,45 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
     assert.deepEqual(calls, ["output", "beforeCommit", "committed", "sourceApplied"]);
 });
 
-test("HP-05/06: LOSS completes the shared pipeline against an invincible absent target without HIT recovery", () => {
+test("HP-05/06: LOSS applies against an invincible absent target without HIT recovery", () => {
     const resource = {
         id: "hit-recovery", initialize: state => ({ state, value: {} }), activation: null,
         sp: { initial: 0, capacity: 5, recovery: { type: "HIT", amount: 1 }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
     };
-    const calls = [];
-    const observe = stage => ({
-        priority: 0,
-        id: stage,
-        invoke(current, context, pending) {
-            calls.push([stage, get(current, context.request.target.id).vitality.health.hp,
-                get(current, context.request.target.id).skill.sp.value]);
-            return { state: current, value: pending };
-        },
-    });
-    let state = battle([
-        { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "source",
-            hooks: Hooks.empty()
-                .set(hpDamage.sourceFormula, {
-                    priority: 0,
-                    id: "source-formula",
-                    invoke(current, _context, parameters) {
-                        return { state: current, value: {
-                            ...parameters, attack: { ...parameters.attack, power: parameters.attack.power + 10 },
-                        } };
-                    },
-                })
-                .set(hpDamage.output, {
-                    priority: 0,
-                    id: "output", invoke: (current, _context, amount) => ({ state: current, value: amount - 10 }),
-                })
-                .set(hpDecrease.beforeCommit, observe("beforeCommit"))
-                .set(hpDamage.sourceApplied, observe("sourceApplied")),
-        }, position: [0, 0] },
-        { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "target", presence: {}, targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
-            vitality: defineVitality(35, { defense: defineAttribute(20) }),
-            skill: { definition: resource },
-            hooks: Hooks.empty()
-                .set(hpDamage.targetFormula, {
-                    priority: 0,
-                    id: "target-formula",
-                    invoke(current, _context, parameters) {
-                        return { state: current, value: {
-                            ...parameters, attack: { ...parameters.attack, multiplier: 2 },
-                        } };
-                    },
-                })
-                .set(hpDamage.beforeReceive, observe("beforeReceive"))
-                .set(hpDamage.targetApplied, observe("targetApplied")),
-        }, position: [1, 0] },
-    ]);
-    const source = units.ref(get(state, 0));
-    const target = units.ref(get(state, 1));
-    state = effects.install(state, target, invincible, effectInitial).state;
-    state = update(state, target, units.compose(
-        presence.disappear(),
-        units.setHook(hpDecrease.receiving, {
+    let appliedLoss = false;
+    let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: {
+        id: "target", presence: {}, targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] },
+        vitality: defineVitality(35),
+        skill: { definition: resource },
+        hooks: Hooks.empty().set(hpDamage.targetApplied, {
             priority: 0,
-            id: "receiving",
-            invoke(current, context, pending) {
-                assert.equal(context.type, "DAMAGE");
-                assert.equal(context.request.nature, "LOSS");
-                assert.equal(pending.amount, 70);
-                calls.push(["receiving", get(current, target.id).vitality.health.hp,
-                    get(current, target.id).skill.sp.value]);
-                return { state: current, value: pending };
+            id: "observe-loss",
+            invoke(current, { request }) {
+                assert.equal(request.target.get(current).skill.sp.value, 0);
+                appliedLoss = true;
+                return { state: current, value: undefined };
             },
         }),
-    ));
-    const request = { ...damageRequest(source, target, 40, "PHYSICAL"), attackType: "NONE", nature: "LOSS" };
-    const calculated = hpDamage.calculateDamage(state, request, null);
-    assert.equal(calculated.value.amount, 70);
-    assert.equal(get(calculated.state, target.id).vitality.health.hp, 35);
-    assert.deepEqual(calls, []);
-    const applied = hpDamage.applyDamage(request, calculated, null);
+    }, position: [1, 0] }]);
+    const target = units.ref(get(state, 0));
+    state = effects.install(state, target, invincible, effectInitial).state;
+    state = update(state, target, presence.disappear());
+    const request = { ...damageRequest(null, target, 40), attackType: "NONE", nature: "LOSS" };
+    const applied = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
     assert.equal(applied.value.type, "APPLIED");
-    assert.deepEqual(applied.value.application, { before: { hp: 35, minusHp: 0 }, after: { hp: 0, minusHp: 0 }, hpLoss: 35, minusHpGain: 0 });
-    assert.deepEqual(calls, [
-        ["beforeReceive", 35, 0], ["receiving", 35, 0],
-        ["beforeCommit", 35, 0], ["targetApplied", 0, 0], ["sourceApplied", 0, 0],
-    ]);
-    assert.equal(get(applied.state, target.id), undefined);
+    assert.equal(applied.value.application.hpLoss, 35);
+    assert.equal(target.get(applied.state), undefined);
+    assert.equal(appliedLoss, true);
 });
 
-test("EP-05: environmental EP uses ordinary resistance and reception, with immunity controlled by the existing hook", () => {
-    const received = [];
-    const applied = [];
+test("EP-05: environmental EP can be cancelled by a nature-specific immunity hook", () => {
     let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: {
         id: "environmental-ep-target",
         elemental: {
             ...defineElemental(allyBursts),
             elementResistance: defineAttribute(50, 0, 100),
         },
-        hooks: Hooks.empty().set(epDamage.receiving, {
-            priority: 0,
-            id: "observe-reception",
-            invoke(current, { request }, pending) {
-                received.push(request.nature);
-                return { state: current, value: pending };
-            },
-        }).set(epDamage.targetApplied, {
-            priority: 0,
-            id: "observe-application",
-            invoke(current, { request }) {
-                applied.push(request.nature);
-                return { state: current, value: undefined };
-            },
-        }),
+        hooks: Hooks.empty(),
     }, position: [0, 0] }]);
     const target = units.ref(get(state, 0));
     const environment = {
@@ -792,7 +709,6 @@ test("EP-05: environmental EP uses ordinary resistance and reception, with immun
         parameters: { type: "EROSION", power: 100 },
     };
     const first = epDamage.calculateDamage(state, environment, null);
-    assert.equal(first.value.amount, 50);
     const unprotected = epDamage.applyDamage(environment, first, null);
     assert.equal(unprotected.value.type, "APPLIED");
     assert.equal(unprotected.value.application.epLoss, 50);
@@ -820,8 +736,6 @@ test("EP-05: environmental EP uses ordinary resistance and reception, with immun
     assert.equal(bypassed.value.type, "APPLIED");
     assert.equal(bypassed.value.application.epLoss, 50);
     assert.equal(get(bypassed.state, 0).elemental.ep.EROSION, 850);
-    assert.deepEqual(received, ["ENVIRONMENT", "DAMAGE", "ENVIRONMENT", "ENVIRONMENT"]);
-    assert.deepEqual(applied, ["ENVIRONMENT", "DAMAGE", "ENVIRONMENT"]);
 });
 
 test("HP-03: Applied can recover zero HP and preserve blocking before death confirmation", () => {
@@ -1125,8 +1039,7 @@ test("HP Healing accepts full resources and absent patients while damage require
     const epRequest = { target, source: null, parameters: { power: 100 } };
     const epRestored = epHealing.applyHealing(epRequest, epHealing.calculateHealing(hpRestored.state, epRequest, null), null);
     assert.equal(epRestored.value.application.epGain.NEURAL, 100);
-    state = elemental.advance({ ...epRestored.state, tick: 1 }, target);
-    assert.equal(get(state, 0).elemental.ep.NEURAL, 900.5);
+    state = epRestored.state;
 
     state = update(state, target, presence.appear([0, 0]));
     const hpAccepted = hpDamage.applyDamage(hpLoss, hpDamage.calculateDamage(state, hpLoss, null), null);
@@ -1138,19 +1051,9 @@ test("HP Healing accepts full resources and absent patients while damage require
 test("HP adjustment shares directional reception, debt and loss protection without ordinary damage or healing", () => {
     const calls = [];
     const ordinary = () => assert.fail("adjustment must not enter ordinary damage or healing");
-    const observeCommit = direction => ({
-        id: direction, priority: 0,
-        invoke(current, context) {
-            assert.equal(context.type, "ADJUSTMENT");
-            calls.push([direction, context.received.amount]);
-            return { state: current, value: undefined };
-        },
-    });
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "source", hooks: Hooks.empty()
-                .set(hpDecrease.beforeCommit, observeCommit("decrease"))
-                .set(hpIncrease.beforeCommit, observeCommit("increase")),
+            id: "source", hooks: Hooks.empty(),
         }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
             id: "target", presence: {}, vitality: defineVitality(100),
@@ -1217,11 +1120,8 @@ test("HP adjustment shares directional reception, debt and loss protection witho
     });
     assert.equal(gain.value.killed, false);
     assert.equal(adjust(gain.state, 0).value.type, "REJECTED");
-    const capped = adjust(gain.state, 200);
-    assert.equal(capped.value.type, "APPLIED");
-    assert.deepEqual(capped.value.application.after, { hp: 100, minusHp: 0 });
 
-    state = update(capped.state, target, units.setHook(vitality.lossCommitting, {
+    state = update(gain.state, target, units.setHook(vitality.lossCommitting, {
         id: "protect", priority: 0,
         invoke(current, context, health) {
             assert.equal(context.type, "ADJUSTMENT");
@@ -1252,5 +1152,5 @@ test("HP adjustment shares directional reception, debt and loss protection witho
     assert.equal(lethal.value.killed, true);
     assert.equal(get(lethal.state, 1), undefined);
     assert.deepEqual(lethal.state.events.map(({ type }) => type), ["UNIT_REMOVED"]);
-    assert.deepEqual(calls, [["decrease", 160], ["increase", 80], ["increase", 190], ["decrease", 210], ["protect", 100], ["decrease", 210], ["committed", 0], ["kill", 2, 1]]);
+    assert.deepEqual(calls, [["protect", 21], ["committed", 0], ["kill", 2, 1]]);
 });

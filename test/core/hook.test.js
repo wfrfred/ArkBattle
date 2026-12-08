@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { battle } from "../helpers/battle.js";
 import * as units from "../../dist/core/unit/index.js";
 import { remove, update } from "../../dist/core/unit/operations.js";
-import * as hooks from "../../dist/core/hook.js";
 import * as effects from "../../dist/core/effect/index.js";
 import { entered as unitEntered, removed as unitRemoved, setHook, removeHook } from "../../dist/core/battle/unit-hook.js";
 import { battleEffectInitial, effectInitial } from "../helpers/effect.js";
@@ -23,60 +22,46 @@ test("Hook keys preserve identity and replacing an ID preserves its position", (
     assert.deepEqual(replaced.get(sameName), []);
 });
 
-test("Hook priority fixes this dispatch's order while replacement and nested dispatch read current registrations", () => {
-    let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: { id: "observed", hooks: Hooks.empty() }, position: [0, 0] }]);
-    const subject = units.all(state).find(() => true);
+test("Hook priority fixes outer dispatch order while synchronous entry reads current registrations", () => {
+    let state = battle();
     const calls = [];
-    let nested = false;
-    const options = {
-        candidates: (current) => current.unitHooks.get(unitRemoved),
-        find: (current, id) => current.unitHooks.find(unitRemoved, id),
+    const entry = id => ({ definition: { id, hooks: Hooks.empty() }, initial: {}, position: [0, 0], hooks: Hooks.empty() });
+    const enter = (current, id) => {
+        const initialized = units.initialize(current, entry(id));
+        return units.add(initialized.state, initialized.value);
     };
     const record = (id, priority) => ({
-        id,
-        priority,
-        invoke(current) {
-            calls.push([nested ? "nested" : "outer", id]);
+        id, priority,
+        invoke(current, self) {
+            calls.push([self.definition.id, id]);
             return { state: current, value: undefined };
         },
     });
-    state = setHook(state, unitRemoved, record("removed", 0));
-    state = setHook(state, unitRemoved, {
+    state = setHook(state, unitEntered, record("removed", 0));
+    state = setHook(state, unitEntered, {
         id: "replacement", priority: -10,
-        invoke() {
-            assert.fail("the old registration must not run");
+        invoke() { assert.fail("the old registration must not run"); },
+    });
+    state = setHook(state, unitEntered, record("z-tie", 0));
+    state = setHook(state, unitEntered, record("a-tie", 0));
+    state = setHook(state, unitEntered, {
+        id: "first", priority: 10,
+        invoke(current, self) {
+            calls.push([self.definition.id, "first"]);
+            if (self.definition.id !== "outer") return { state: current, value: undefined };
+            current = removeHook(current, unitEntered, "removed");
+            current = setHook(current, unitEntered, record("replacement", 100));
+            current = setHook(current, unitEntered, record("added", 1000));
+            return { state: enter(current, "nested"), value: undefined };
         },
     });
-    state = setHook(state, unitRemoved, record("z-tie", 0));
-    state = setHook(state, unitRemoved, record("a-tie", 0));
-    state = setHook(state, unitRemoved, {
-        id: "first",
-        priority: 10,
-        invoke(current, departure) {
-            calls.push([nested ? "nested" : "outer", "first"]);
-            if (nested) return { state: current, value: undefined };
-            assert.equal(units.ref(departure.unit).get(current), undefined);
-            current = removeHook(current, unitRemoved, "removed");
-            current = setHook(current, unitRemoved, record("replacement", 100));
-            current = setHook(current, unitRemoved, record("added", 1000));
-            nested = true;
-            const result = hooks.dispatch(current, departure, undefined, options);
-            nested = false;
-            return result;
-        },
-    });
-    remove(state, units.ref(subject), { reason: "SCRIPT" });
-
+    state = enter(state, "outer");
+    assert.equal(units.all(state).toArray().length, 2);
     assert.deepEqual(calls, [
         ["outer", "first"],
-        ["nested", "added"],
-        ["nested", "replacement"],
-        ["nested", "first"],
-        ["nested", "z-tie"],
-        ["nested", "a-tie"],
-        ["outer", "z-tie"],
-        ["outer", "a-tie"],
-        ["outer", "replacement"],
+        ["nested", "added"], ["nested", "replacement"], ["nested", "first"],
+        ["nested", "z-tie"], ["nested", "a-tie"],
+        ["outer", "z-tie"], ["outer", "a-tie"], ["outer", "replacement"],
     ]);
 });
 

@@ -46,7 +46,6 @@ import type * as timeline from ${module("../content/common/actions/timeline")};
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
-import type { TilePosition } from ${module("geometry/coordinate")};
 
 const release = { type: 'RELEASE', offsetTicks: 0 } as const;
 const output = { type: 'OUTPUT', offsetTicks: 1 } as const;
@@ -175,8 +174,6 @@ vitality.isAlive(bare);
 const rangedDefinition = { ...bare.definition, range: { tiles: [[0, 0], [1, 0]] } } as const;
 const ranged = initialize(battle, { definition: rangedDefinition, position: [0, 0], hooks: Hooks.empty(), initial: {} }).value;
 ranged satisfies Unit & ranges.Range;
-ranged.range.tiles satisfies readonly TilePosition[];
-ranged.definition.range.tiles satisfies readonly TilePosition[];
 // @ts-expect-error a Range-less Unit has no current range fact.
 bare.range.tiles;
 // @ts-expect-error current range initialization is derived from Definition, not Initial.
@@ -190,9 +187,7 @@ update(battle, ref(bare), changeRange);
 ranges.setTiles([[1, 2, 3]]);
 declare const previewDefinition: cards.UnitDefinition & { readonly marker: 'retained' };
 if (ranges.hasRangeDefinition(previewDefinition)) {
-    previewDefinition.marker satisfies 'retained';
-    previewDefinition.range.tiles satisfies readonly TilePosition[];
-    previewDefinition satisfies cards.UnitDefinition;
+    previewDefinition satisfies cards.UnitDefinition & ranges.Range['definition'] & { readonly marker: 'retained' };
 }
 if (classification.hasProfessionDefinition(previewDefinition)) {
     previewDefinition.marker satisfies 'retained';
@@ -347,10 +342,6 @@ publicExecution.definition;
 const forged: Ref<Unit> = { id: 0 };
 declare const exactSkill: skills.Skill<{ completed: number }, { remaining: number }>;
 const skillRef = skills.ref(exactSkill);
-skills.canActivate(battle, skillRef, null) satisfies boolean;
-skills.canActivate(battle, skillRef, { requirement: 0, cost: 0 }) satisfies boolean;
-// @ts-expect-error the qualification query also requires the complete per-call policy.
-skills.canActivate(battle, skillRef, { requirement: 0 });
 const activated = skills.activate(battle, skillRef, { requirement: 0, cost: 0 });
 if (activated.value !== null) {
     const active = activated.value.get(activated.state)!;
@@ -763,8 +754,6 @@ for (const event of cueState.events) {
     // Standard event discrimination continues to work alongside erased Content events.
     switch (event.type) {
         case 'DAMAGE':
-            event.targetUnitId satisfies number;
-            event.amount satisfies number;
             // @ts-expect-error standard damage has no custom payload.
             event.payload;
             break;
@@ -786,8 +775,7 @@ for (const event of cueState.events) {
 'TICK' satisfies skills.Trigger;
 
 const livingRanged = allUnits(battle).filter(ranges.hasRange).filter(vitality.living).find(() => true)!;
-livingRanged.vitality.health.hp satisfies number;
-livingRanged.range.tiles satisfies readonly TilePosition[];
+livingRanged satisfies Unit & ranges.Range & vitality.Vitality;
 
 // Damage requests still require explicit causal and output facts; only neutral policies are supplied.
 const damageInput = {

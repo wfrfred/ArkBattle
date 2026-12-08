@@ -256,6 +256,8 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
         },
     });
     const request = { card, tilePosition: [2, 1], direction: "LEFT", quote: null, restrictions: [] };
+    const duplicate = { group: null, id: "placement", value: { allows: () => true } };
+    assert.throws(() => cards.deploy(state, { ...request, restrictions: [duplicate, { ...duplicate }] }), /duplicate restriction identity/);
     const invalid = { ...request, quote: { dp: -1, stock: 1, slots: 1 } };
     for (const operation of [cards.canDeploy, cards.deploy]) {
         assert.throws(() => operation(state, invalid), RangeError);
@@ -338,7 +340,7 @@ test("DEPLOY-RESTRICTION-01: policy overrides retain resource and occupancy prer
     assert.equal(second.value.get(state).deployable.slots, 0);
 });
 
-test("Card Definition and DeployRequest each reject duplicate restriction IDs", () => {
+test("Card Definition rejects duplicate restriction IDs", () => {
     const restrictions = [
         { group: null, id: "placement", value: { allows: () => false } },
         { group: null, id: "placement", value: { allows: () => true } },
@@ -349,13 +351,9 @@ test("Card Definition and DeployRequest each reject duplicate restriction IDs", 
     });
 
     assert.throws(() => cards.initialize(state, {
-        definition: { ...operatorCard, restrictions: restrictions },
+        definition: { ...operatorCard, restrictions },
         unitDefinition: operator,
     }), /duplicate restriction identity/);
-
-    const card = cards.ref([...cards.all(state)][0]);
-    const request = { card, tilePosition: [2, 0], direction: null, quote: null, restrictions };
-    assert.throws(() => cards.deploy(state, request), /duplicate restriction identity/);
 });
 
 test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Request overrides are local", () => {
