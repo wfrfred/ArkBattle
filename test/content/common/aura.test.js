@@ -1,10 +1,11 @@
 // Contract: [Content](../../../docs/architecture/content.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { entryAura } from "../../../dist/content/common/aura.js";
+import { contactAura, entryAura } from "../../../dist/content/common/aura.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { step } from "../../../dist/core/battle/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
+import { appear } from "../../../dist/core/unit/capability/presence/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { battle } from "../../helpers/battle.js";
 import { spawn } from "../../helpers/unit.js";
@@ -115,4 +116,64 @@ test("reentrant re-enable retains the new recipient without publishing a duplica
     assert.equal(result.value.get(result.state).lifecycle, "ACTIVE");
     assert.equal(result.value.get(result.state).state.recipients.length, 1);
     assert.equal(effects.forHost(result.state, target.ref).toArray().length, 1);
+});
+
+function spatialUnit(state, id, position) {
+    return spawn(state, { id, hooks: Hooks.empty(), presence: {} }, position);
+}
+
+const overlapping = state => units.all(state).filter(target => target.position[0] === 1);
+
+test("a contact retries entry eligibility but does not replace refused or ended children until exit and reentry", () => {
+    const host = spatialUnit(battle(), "source", [0, 0]);
+    const first = spatialUnit(host.state, "first", [1, 0]);
+    const late = spatialUnit(first.state, "late", [1, 1]);
+    const denied = spatialUnit(late.state, "denied", [1, 2]);
+    const rule = { id: "deny-child", group: null, value: { allows: () => false } };
+    let state = effects.setAdmissionRestriction(denied.state, denied.ref, rule);
+    const aura = contactAura("area", child, overlapping, (state, _, target) =>
+        target.definition.id === "first" ? state.tick < 1
+            : target.definition.id !== "late" || state.tick >= 1);
+    const result = apply(state, host.ref, aura);
+    state = result.state;
+
+    const firstChild = effects.ref(effects.forHost(state, first.ref).find(() => true));
+    assert.equal(effects.forHost(state, late.ref).some(() => true), false);
+    assert.equal(effects.forHost(state, denied.ref).some(() => true), false);
+    state = step(step(effects.removeAdmissionRestriction(state, denied.ref, rule.id), []), []);
+    const lateChild = effects.ref(effects.forHost(state, late.ref).find(() => true));
+    assert.equal(firstChild.get(state).lifecycle, "ACTIVE");
+    assert.equal(effects.forHost(state, denied.ref).some(() => true), false);
+
+    state = step(effects.remove(state, lateChild), []);
+    assert.equal(effects.forHost(state, late.ref).some(() => true), false);
+    state = step(units.update(state, denied.ref, appear([2, 2])), []);
+    state = step(units.update(state, denied.ref, appear([1, 2])), []);
+    assert.equal(effects.forHost(state, denied.ref).some(() => true), true);
+    state = effects.remove(state, result.value);
+    assert.equal(firstChild.get(state), undefined);
+    assert.equal(effects.forHost(state, denied.ref).some(() => true), false);
+});
+
+test("a contact refresh cannot publish its old candidate list after a synchronous disable and reenable", () => {
+    const host = spatialUnit(battle(), "source", [0, 0]);
+    const first = spatialUnit(host.state, "first", [1, 0]);
+    const second = spatialUnit(first.state, "second", [1, 1]);
+    let toggled = false;
+    const interruptingChild = {
+        ...child,
+        onEnable(state, self) {
+            if (toggled) return state;
+            toggled = true;
+            state = units.update(state, second.ref, appear([2, 1]));
+            const parent = effects.forHost(state, self.source).find(effect => effect.definition.id === "area");
+            const identity = effects.ref(parent);
+            return effects.setEnabled(effects.setEnabled(state, identity, false), identity, true);
+        },
+    };
+
+    const result = apply(second.state, host.ref, contactAura("area", interruptingChild, overlapping, () => true));
+    assert.equal(result.value.get(result.state).lifecycle, "ACTIVE");
+    assert.equal(effects.forHost(result.state, first.ref).toArray().length, 1);
+    assert.equal(effects.forHost(result.state, second.ref).toArray().length, 0);
 });

@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as observers from "../../core/battle/unit-hook.js";
+import { diff } from "../../core/common/collection/diff.js";
 import { ref, type Ref } from "../../core/common/ref.js";
 import {
     install,
@@ -9,6 +10,7 @@ import {
     type Effect,
     type Group,
 } from "../../core/effect/index.js";
+import { isPresent } from "../../core/unit/capability/presence/index.js";
 import { all, type Unit } from "../../core/unit/index.js";
 
 export interface State {
@@ -117,6 +119,144 @@ export function entryAura<S extends object, H extends object>(
 
             for (const recipient of self.state.recipients) {
                 battle = remove(battle, recipient, "AURA_ENDED");
+            }
+
+            return battle;
+        },
+    };
+}
+
+export interface ContactState {
+    readonly contacts: ReadonlyMap<Ref<Unit>, Ref<Effect> | null>;
+    readonly generation: number;
+}
+
+export function contactAura<S extends object, H extends Unit, T extends object>(
+    id: string,
+    child: Definition<S, Unit & T>,
+    overlapping: (battle: BattleState, source: H) => Iterable<Unit>,
+    eligible: (battle: BattleState, source: H, target: Unit) => target is Unit & T,
+): Definition<ContactState, H> {
+    if (child.group !== null && child.group.type !== "DEFAULT") {
+        throw new TypeError("contact aura children must have independent identities");
+    }
+
+    function active(battle: BattleState, parent: Ref<Effect<ContactState, H>>, generation: number) {
+        const effect = parent.get(battle);
+        const host = effect?.ref.host.get(battle);
+
+        return effect?.lifecycle === "ACTIVE" &&
+            effect.enabled &&
+            effect.state.generation === generation &&
+            host?.lifecycle === "ACTIVE"
+            ? { effect, host }
+            : null;
+    }
+
+    function refresh(battle: BattleState, self: Effect<ContactState, H>): BattleState {
+        const parent = ref(self);
+        const { generation } = self.state;
+        const before = active(battle, parent, generation);
+        if (before === null) {
+            return battle;
+        }
+
+        const wanted = isPresent(before.host)
+            ? Array.from(overlapping(battle, before.host))
+                  .filter((target) => target.lifecycle === "ACTIVE" && isPresent(target))
+                  .map(ref)
+            : [];
+        const { removed, added } = diff(before.effect.state.contacts.keys(), wanted);
+
+        for (const target of removed) {
+            const latest = active(battle, parent, generation);
+            if (latest === null) {
+                return battle;
+            }
+
+            const attached = latest.effect.state.contacts.get(target);
+            if (attached === undefined) {
+                continue;
+            }
+
+            const remaining = new Map(latest.effect.state.contacts);
+            remaining.delete(target);
+            battle = setState(battle, parent, { generation, contacts: remaining });
+
+            if (attached !== null) {
+                battle = remove(battle, attached);
+            }
+        }
+
+        for (const target of added) {
+            const latest = active(battle, parent, generation);
+            if (latest === null) {
+                return battle;
+            }
+
+            const recipient = target.get(battle);
+            if (
+                latest.effect.state.contacts.has(target) ||
+                !isPresent(latest.host) ||
+                recipient?.lifecycle !== "ACTIVE" ||
+                !isPresent(recipient) ||
+                !eligible(battle, latest.host, recipient)
+            ) {
+                continue;
+            }
+
+            battle = setState(battle, parent, {
+                generation,
+                contacts: new Map(latest.effect.state.contacts).set(target, null),
+            });
+            const installed = install(battle, ref(recipient), child, {
+                source: latest.effect.source,
+                scopes: [parent],
+                resistable: false,
+                expiration: { type: "INFINITE" },
+                enabled: true,
+            });
+            battle = installed.state;
+
+            const attached = installed.value;
+            if (attached === null) {
+                continue;
+            }
+
+            const current = active(battle, parent, generation);
+            if (current?.effect.state.contacts.get(target) !== null) {
+                battle = remove(battle, attached);
+                continue;
+            }
+
+            const instance = attached.get(battle);
+            if (instance !== undefined && instance.lifecycle !== "ENDING") {
+                battle = setState(battle, parent, {
+                    generation,
+                    contacts: new Map(current.effect.state.contacts).set(target, attached),
+                });
+            }
+        }
+
+        return battle;
+    }
+
+    return {
+        id,
+        group: null,
+        initialize: () => ({ contacts: new Map(), generation: 0 }),
+        onEnable: refresh,
+        onTick: refresh,
+        onDisable(battle, self) {
+            battle = setState(battle, ref(self), {
+                contacts: new Map(),
+                generation: self.state.generation + 1,
+            });
+
+            for (const child of self.state.contacts.values()) {
+                if (child !== null) {
+                    battle = remove(battle, child);
+                }
             }
 
             return battle;
