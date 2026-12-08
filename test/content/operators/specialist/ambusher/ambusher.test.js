@@ -5,6 +5,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/ambusher/ethan/parameters.js";
 import { create } from "../../../../../dist/content/operators/specialist/ambusher/ethan/unit.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { forHost } from "../../../../../dist/core/effect/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 import * as presence from "../../../../../dist/core/unit/capability/presence/index.js";
@@ -37,16 +38,25 @@ test("branch evades physical and Arts independently of being untargetable, and t
     assert.equal(damage(state, { source: null, target: host, parameters: parameters(100, "TRUE") }).value.application.hpLoss, 100);
 });
 
-test("AMB-X applies independent move-speed factors, drops the child when target leaves, and cleans only its own source", () => {
+test("AMB-X keeps same-key candidates in one group, handing over on retreat and removing on exit", () => {
     const first = setup({ module: moduleX });
     const target = enemy(first.state, [3,1]);
     let state = step(target.state, []);
     near(moveSpeed(state, target.ref), 0.8);
     const second = setup({ module: moduleX }, state, [3,1]);
     state = second.state;
-    near(moveSpeed(state, target.ref), 0.64);
+    const slows = () => forHost(state, target.ref)
+        .filter(effect => effect.definition.id === "ethan/module-slow")
+        .toArray();
+    near(moveSpeed(state, target.ref), 0.8);
+    assert.equal(slows().length, 2);
+    assert.equal(slows().find(effect => effect.source === first.ref).lifecycle, "ACTIVE");
+    assert.equal(slows().find(effect => effect.source === second.ref).lifecycle, "INACTIVE");
     state = remove(state, first.ref, { reason: "RETREAT" });
     near(moveSpeed(state, target.ref), 0.8);
+    assert.equal(slows().length, 1);
+    assert.equal(slows()[0].source, second.ref);
+    assert.equal(slows()[0].lifecycle, "ACTIVE");
     state = update(state, target.ref, presence.disappear());
     state = update(state, target.ref, presence.appear([6,1]));
     state = step(state, []);

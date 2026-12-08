@@ -17,7 +17,7 @@ export function create(parameters: Parameters): Ethan["definition"] {
 
     return {
         ...baseUnit(operatorId, { base: "SPECIALIST", sub: "AMBUSHER" }, parameters),
-        hooks: evasion(dodgeChance).merge(moduleHooks(slowScale)),
+        hooks: evasion(dodgeChance).merge(moduleHooks("ethan/module-slow", slowScale)),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
