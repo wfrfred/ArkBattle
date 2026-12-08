@@ -150,6 +150,7 @@ test("standalone and integrated consumers resolve actual public package exports 
             assert.equal(typeof stage.BoardStage, "function");
             assert.equal(typeof stage.BoardPresentation, "function");
             assert.equal("BattleRunner" in stage, false);
+            assert.equal("BoardCamera" in stage, false);
             assert.equal("App" in stage, false);
             assert.equal("SpineUnitRenderer" in stage, false);
             assert.equal(typeof spine.SpineUnitRenderer, "function");

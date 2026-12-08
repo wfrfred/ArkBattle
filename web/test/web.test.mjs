@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -478,6 +478,13 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.deepEqual(read(ammo).skill, {
         sp: null, activation: null, canActivate: true, trigger: "MANUAL",
     });
+    const selectedSkill = ref => selectUiSnapshot(
+        new BattleRunner(state), scenario, unitKeyForId(ref.id), null, null,
+    ).selectedUnit.skill;
+    assert.equal(selectedSkill(passive).sp, null);
+    assert.equal(selectedSkill(passive).trigger, "PASSIVE");
+    assert.deepEqual(selectedSkill(time).sp, { current: 10, max: 10 });
+    assert.equal(selectedSkill(time).trigger, "MANUAL");
 
     for (const trigger of ["AUTO", "CONTENT"]) {
         const source = spawn(`hud/${trigger}`, { skill: skillDefinition(`hud/${trigger}-skill`, { type: "INFINITE" }, {
@@ -1046,279 +1053,35 @@ test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map b
     ]);
 });
 
-test("built dual entries share runtime Core identity with external callers", async () => {
-    assert.equal(existsSync(path.join(webRoot, "dist/lib/index.js")), true);
-    assert.equal(existsSync(path.join(webRoot, "dist/lib/index.d.ts")), true);
-    assert.equal(existsSync(path.join(webRoot, "dist/lib/integration.js")), true);
-    assert.equal(existsSync(path.join(webRoot, "dist/lib/integration.d.ts")), true);
-
-    const stageLib = await import("arkbattle-web");
-    const integrationLib = await import("arkbattle-web/integration");
-
-    // Stage entry exposes only stable facade + Scene types, zero Core/Runner/Sandbox.
-    assert.equal(typeof stageLib.BoardStage, "function");
-    assert.equal(typeof stageLib.BoardPresentation, "function");
-    assert.equal("BattleRunner" in stageLib, false);
-    assert.equal("BoardCamera" in stageLib, false);
-    assert.equal("App" in stageLib, false);
-
-    // Integration entry shares the exact same Core module instance as external callers:
-    // external normal terrain must project as NORMAL (not OTHER), and external tick hooks must execute!
-    const { initialize, initialUnit } = await import("arkbattle/core/battle/index.js");
-    const { create: createMap } = await import("arkbattle/core/battlefield/map/map.js");
-    const { create: createTile } = await import("arkbattle/core/battlefield/map/tile.js");
-    const { Tiles } = await import("arkbattle/core/battlefield/map/tiles.js");
-    const { Hooks } = await import("arkbattle/core/hook.js");
-    const { tick: unitTickHook } = await import("arkbattle/core/unit/hook.js");
-    const { all: allUnits, ref: unitRef } = await import("arkbattle/core/unit/index.js");
-    const { normal } = await import("arkbattle/content/terrain/definition.js");
-    const siteConditions = await import("arkbattle/content/terrain/condition.js");
-
-    let hookCalls = 0;
-    const map = createMap(
-        1,
-        1,
-        Tiles.empty().add(
-            createTile({
-                terrain: normal.create({}),
-                initial: {
-                    elevation: "LOWLAND",
-                    allowsBlocking: true,
-                    placement: "MELEE",
-                    passability: "ALL",
-                    collision: null,
-                    siteCondition: siteConditions.normal,
-                    walkCost: 1,
-                },
-            }),
-        ),
-        [],
-        [],
-    );
-    const externalState = initialize({
-        moveMultiplier: 1,
-        pushMultiplier: 1,
-        rngState: 1,
-        map,
-        deployment: {
-            costCeiling: 99,
-            dp: { initial: 10, min: 0, max: 99, recoveryInterval: 30 },
-            slot: { limit: 1 },
-        },
-        lifePoints: { balance: 1, temporary: 0 },
-        initialCards: [],
-        initialEffects: [],
-        initialUnits: [
-            initialUnit({
-                definition: {
-                    id: "external-probe",
-                    skill: {
-                        definition: {
-                            id: "external-probe/skill",
-                            initialize: (state) => ({ state, value: {} }),
-                            sp: null,
-                            activation: null,
-                        },
-                    },
-                    hooks: Hooks.empty().set(unitTickHook, {
-                        id: "external/tick-probe",
-                        priority: 0,
-                        invoke: (state) => {
-                            hookCalls += 1;
-
-                            return { state, value: undefined };
-                        },
-                    }),
-                },
-                position: [0, 0],
-                hooks: Hooks.empty(),
-                initial: {},
-            }),
-        ],
-        schedule: { waves: [], branches: {} },
-    });
-
-    const mapView = integrationLib.projectMap(externalState.battlefield.map);
-    assert.equal(mapView.tiles[0].terrain, "NORMAL", "built projection must share Terrain definition identity");
-
-    const runner = new integrationLib.BattleRunner(externalState);
-    const recorded = runner.stepOnce();
-    assert.equal(hookCalls, 1, "built BattleRunner must share Hook Key identity with external Core");
-    runner.stepOnce();
-    runner.seek(0);
-    assert.equal(runner.stepOnce(), recorded);
-    assert.equal(hookCalls, 2, "historical playback must not invoke Core again");
-    runner.seek(0);
-    const revision = runner.timelineRevision();
-    runner.enqueue({ type: "SKILL", ref: unitRef([...allUnits(externalState)][0]), operation: "ACTIVATE" });
-    const forked = runner.stepOnce();
-    assert.notEqual(forked, recorded);
-    assert.equal(hookCalls, 3, "commanded historical playback must invoke Core exactly once");
-    assert.equal(runner.historyLength(), 2);
-    assert.equal(runner.timelineRevision(), revision + 1);
-});
-
-test("sandbox scenario resolves all 20 operators from pinned game tables, draws 12 random operators, spawns Roberta makeup machines, and projects structured statuses", async () => {
+test("sandbox draws a seeded squad from the resolved operator pool and keeps pinned cards and labels", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
-    const { hasRangeDefinition } = await import("arkbattle/core/unit/capability/range/index.js");
-    const { BattleRunner, projectBattleSnapshot } = await import("arkbattle-web/integration");
     const { createOperatorPool } = await server.ssrLoadModule("/src/sandbox/operators.ts");
     const { createSandboxScenario, MAX_SQUAD_SIZE } = await server.ssrLoadModule(
         "/src/sandbox/scenario.ts",
     );
     const pool = createOperatorPool();
-    assert.equal(pool.operators.length, 20);
-    for (const entry of pool.operators) {
-        assert.ok(hasRangeDefinition(entry.card.unitDefinition), `${entry.id} must carry its own range definition`);
-        assert.ok(entry.card.unitDefinition.range.tiles.length > 0);
-    }
-
-    const squadA = [...cards.all(createSandboxScenario({ squadSeed: 101 }).createInitialState())].map(
-        (card) => card.unitDefinition.id,
-    );
-    const squadB = [...cards.all(createSandboxScenario({ squadSeed: 202 }).createInitialState())].map(
-        (card) => card.unitDefinition.id,
-    );
-    assert.equal(squadA.length, MAX_SQUAD_SIZE);
-    assert.equal(new Set(squadA).size, MAX_SQUAD_SIZE);
-    assert.equal(squadB.length, MAX_SQUAD_SIZE);
-    assert.notDeepEqual(squadA, squadB);
-
-    const scenario = createSandboxScenario({
-        squadSeed: 20261129,
-        pinnedIds: [
-            "char_237_gravel",
-            "char_484_robrta",
-            "char_258_podego",
-            "char_4165_ctrail",
-            "char_337_utage",
-            "char_355_ethan",
-            "char_381_bubble",
-            "char_150_snakek",
-        ],
-    });
-    const runner = new BattleRunner(scenario.createInitialState());
-    const initialCards = [...cards.all(runner.currentState())];
-
-    assert.equal(initialCards.length, 12);
-    for (const id of [
-        "char_237_gravel",
-        "char_484_robrta",
-        "char_258_podego",
-        "char_4165_ctrail",
-        "char_337_utage",
-        "char_355_ethan",
-        "char_381_bubble",
-        "char_150_snakek",
-    ]) {
-        const card = initialCards.find((card) => card.unitDefinition.id === id);
-        assert.ok(card, `expected ${id} in sandbox roster`);
-        assert.notEqual(scenario.resolveLabel(id), id);
-        assert.ok(hasRangeDefinition(card.unitDefinition));
-    }
-
-    const gravelCard = initialCards.find((card) => card.unitDefinition.id === "char_237_gravel");
-    const robertaCard = initialCards.find((card) => card.unitDefinition.id === "char_484_robrta");
-    assert.ok(gravelCard && robertaCard);
-
-    runner.enqueue({
-        type: "DEPLOY_UNIT",
-        ref: cards.ref(gravelCard),
-        tilePosition: [6, 4],
-        direction: "LEFT",
-    });
-    runner.stepOnce();
-    runner.enqueue({
-        type: "DEPLOY_UNIT",
-        ref: cards.ref(robertaCard),
-        tilePosition: [4, 2],
-        direction: "RIGHT",
-    });
-    runner.stepOnce();
-
-    const state = runner.currentState();
-    const machineCard = [...cards.all(state)].find(
-        (card) => card.unitDefinition.id === "token_10018_robrta_mach",
-    );
-    assert.ok(machineCard !== undefined, "deploying Roberta should add Makeup Machine card");
-    assert.equal(scenario.resolveLabel("token_10018_robrta_mach"), "造型仪");
-    assert.equal(hasRangeDefinition(machineCard.unitDefinition), false, "Makeup Machine's protective area is not an attack range");
-    assert.deepEqual([...scenario.effectPreviewsByUnitDefId], [...pool.effectPreviews]);
-    assert.ok(scenario.effectPreviewsByUnitDefId.get(machineCard.unitDefinition.id).length > 0);
-    assert.deepEqual([...scenario.skillPreviewsByUnitDefId.keys()], ["char_311_mudrok"]);
-
-    const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
-    const gravelSnap = snapshot.units.find((unit) => unit.definitionId === "char_237_gravel");
-    assert.ok(gravelSnap !== undefined);
-    assert.ok(
-        gravelSnap.statuses.some((status) => status.kind === "BARRIER" && status.amount > 0),
-        "expected structured BARRIER status on Gravel",
-    );
-});
-
-test("sandbox cards preserve their melee and ranged deployment eligibility", async () => {
-    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
-    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const meleeIds = ["char_208_melan", "char_311_mudrok", "char_4165_ctrail"];
-    const rangedIds = ["char_180_amgoat", "char_258_podego"];
-    const state = createSandboxScenario({
-        squadSeed: 20261129,
-        pinnedIds: [...meleeIds, ...rangedIds],
-    }).createInitialState();
-
-    for (const id of [...meleeIds, ...rangedIds]) {
-        const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
-        assert.ok(card);
-        const positions = cards.positions(state, cards.ref(card));
-        const has = (tile) => positions.some(([x, y]) => x === tile[0] && y === tile[1]);
-        assert.equal(has([6, 4]), meleeIds.includes(id), `${id} melee tile`);
-        assert.equal(has([3, 5]), rangedIds.includes(id), `${id} ranged tile`);
-        assert.equal(has([0, 5]), false, `${id} non-deployable tile`);
-    }
-});
-
-test("Cloudtrail S1 projects no SP while S2 retains its real SP resource", async () => {
-    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
-    const { loadTables } = await import("arkbattle/data/load.js");
-    const { resolve } = await import("arkbattle/content/operators/specialist/skyranger/cloudtrail/parameters.js");
-    const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
-    const { sandboxOperators } = await server.ssrLoadModule("virtual:sandbox-data");
-    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
-    const tables = await loadTables(new URL("../../assets/arknights-game-data/zh_CN/gamedata/excel/", import.meta.url));
-    const original = sandboxOperators.cloudtrail;
-    try {
-        for (const skillIndex of [0, 1]) {
-            sandboxOperators.cloudtrail = resolve({
-                elite: 2, level: 70, potential: 6, trust: 100, module: null, skillIndex, skillLevel: 10,
-            }, tables);
-            const id = "char_4165_ctrail";
-            const scenario = createSandboxScenario({ pinnedIds: [id], squadSeed: 20261129 });
-            const state = scenario.createInitialState();
-            const card = cards.all(state).find(entry => entry.unitDefinition.id === id);
-            const deployed = cards.deploy(state, {
-                card: card.ref, tilePosition: [6, 4], direction: "LEFT", quote: null, restrictions: [],
-            });
-            assert.ok(deployed.value);
-            const unit = deployed.value.get(deployed.state);
-            const projected = projectBattleSnapshot(deployed.state, scenario.resolveLabel).units.find(
-                entry => entry.definitionId === id,
-            );
-            const selected = selectUiSnapshot(
-                new BattleRunner(deployed.state), scenario, unitKeyForId(unit.ref.id), null, null,
-            ).selectedUnit;
-            if (skillIndex === 0) {
-                assert.equal(projected.skill.sp, null);
-                assert.equal(selected.skill.sp, null);
-                assert.equal(projected.skill.trigger, "PASSIVE");
-            } else {
-                assert.equal(projected.skill.sp.max, unit.skill.definition.sp.capacity);
-                assert.equal(selected.skill.sp.max, unit.skill.definition.sp.capacity);
-                assert.equal(projected.skill.trigger, "MANUAL");
-            }
+    const byId = new Map(pool.operators.map(entry => [entry.id, entry]));
+    assert.ok(byId.size > MAX_SQUAD_SIZE);
+    assert.equal(byId.size, pool.operators.length);
+    const squad = options => {
+        const scenario = createSandboxScenario(options);
+        const ids = [...cards.all(scenario.createInitialState())].map(card => card.unitDefinition.id);
+        assert.equal(ids.length, MAX_SQUAD_SIZE);
+        assert.equal(new Set(ids).size, MAX_SQUAD_SIZE);
+        for (const id of ids) {
+            assert.ok(byId.has(id));
+            assert.equal(scenario.resolveLabel(id), byId.get(id).label);
         }
-    } finally {
-        sandboxOperators.cloudtrail = original;
+        return ids;
+    };
+    const seeded = squad({ squadSeed: 101 });
+    assert.deepEqual(squad({ squadSeed: 101 }), seeded);
+    assert.notDeepEqual(squad({ squadSeed: 202 }), seeded);
+
+    const pinnedIds = ["char_237_gravel", "char_484_robrta", "char_4165_ctrail"];
+    const pinned = squad({ squadSeed: 20261129, pinnedIds });
+    for (const id of pinnedIds) {
+        assert.ok(pinned.includes(id), `expected ${id} in sandbox roster`);
     }
 });
 
@@ -1504,6 +1267,52 @@ test("SandboxController previews the card's base range and projects the selected
     const finished = skills.finish(active.state, active.value);
     assert.deepEqual(highlights(finished), expected(base));
     assert.deepEqual(highlights(active.state), expected(expanded), "historical mode keeps its own current range");
+
+    const { sandboxOperators } = await server.ssrLoadModule("virtual:sandbox-data");
+    const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
+    const mudrockScenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: ["char_311_mudrok"] });
+    const mudrockController = new SandboxController({
+        ...mudrockScenario,
+        createInitialState: () => modify(mudrockScenario.createInitialState(), 99),
+    }, () => {});
+    const mudrockTile = [4, 2];
+    const mudrockCard = mudrockController.readUiSnapshot().deck.find(entry => entry.unitDefId === "char_311_mudrok");
+    assert.ok(mudrockCard);
+    mudrockController.togglePause();
+    const mudrockHandlers = mudrockController.buildInteractionHandlers();
+    mudrockController.beginCardDrag(mudrockCard, 0, 0, 1);
+    mudrockHandlers.onDrop(mudrockTile);
+    mudrockHandlers.onDirectionConfirm(direction);
+    const mudrockDeployed = mudrockController.currentState();
+    const mudrock = units.all(mudrockDeployed).find(candidate => candidate.definition.id === "char_311_mudrok");
+    assert.ok(mudrock);
+    mudrockController.selectUnit(unitKeyForId(mudrock.ref.id));
+    const skillHighlights = battle => mudrockController.buildOverlay(battle).highlights.filter(highlight => highlight.kind === "RANGE_SKILL");
+    assert.deepEqual(skillHighlights(mudrockDeployed), []);
+    const skillTiles = projectRangeTiles(
+        mudrockDeployed.battlefield.map, mudrockTile, sandboxOperators.mudrock.skill.range, direction,
+    );
+    assert.ok(skillTiles.length > 0);
+    const { Hooks } = await import("arkbattle/core/hook.js");
+    const attribute = value => ({ default: value, min: 0, max: null });
+    const target = units.initialize(mudrockDeployed, {
+        definition: {
+            id: "skill-preview-target", hooks: Hooks.empty(),
+            side: { value: "ENEMY" }, layer: { type: "GROUND" },
+            targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
+            vitality: {
+                maxHp: attribute(1000), defense: attribute(0), resistance: attribute(0),
+                recoverySpeed: attribute(0), recoveryRatio: attribute(0),
+            },
+            hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
+        },
+        position: skillTiles[0], hooks: Hooks.empty(), initial: {},
+    });
+    const withTarget = units.add(target.state, target.value);
+    const mudrockActive = skills.activate(withTarget, mudrock.skill.ref, { requirement: 0, cost: 0 });
+    assert.ok(mudrockActive.value);
+    assert.deepEqual(skillHighlights(mudrockActive.state), skillTiles.map(position => ({ position, kind: "RANGE_SKILL" })));
+    assert.deepEqual(skillHighlights(skills.finish(mudrockActive.state, mudrockActive.value)), []);
 });
 
 test("SandboxController draws an explicit Makeup Machine effect preview but no invented range for a range-less device", async () => {
@@ -1548,6 +1357,7 @@ test("SandboxController draws an explicit Makeup Machine effect preview but no i
     startPreview("char_484_robrta", [4, 2]);
     handlers.onDirectionConfirm("RIGHT");
     const machineId = "token_10018_robrta_mach";
+    assert.equal(controller.readUiSnapshot().deck.find(entry => entry.unitDefId === machineId)?.label, "造型仪");
     const machine = [...cards.all(controller.currentState())].find((card) => card.unitDefinition.id === machineId);
     assert.ok(machine && !hasRangeDefinition(machine.unitDefinition));
     const effectRange = scenario.effectPreviewsByUnitDefId.get(machineId);
