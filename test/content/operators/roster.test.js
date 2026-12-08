@@ -119,6 +119,8 @@ import * as fangTheFireSharpened from "../../../dist/content/operators/vanguard/
 import * as fangTheFireSharpenedUnit from "../../../dist/content/operators/vanguard/charger/fang-the-fire-sharpened/unit.js";
 import * as kjera from "../../../dist/content/operators/caster/mech-accord-caster/kjera/parameters.js";
 import * as kjeraUnit from "../../../dist/content/operators/caster/mech-accord-caster/kjera/unit.js";
+import * as minimalist from "../../../dist/content/operators/caster/mech-accord-caster/minimalist/parameters.js";
+import * as minimalistUnit from "../../../dist/content/operators/caster/mech-accord-caster/minimalist/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -176,6 +178,7 @@ const fiveStarRoster = [
     entry(kichisei, kichiseiUnit, 1, ["uniequip_002_kichi"]),
     entry(fangTheFireSharpened, fangTheFireSharpenedUnit, 0, ["uniequip_002_fang2"]),
     entry(kjera, kjeraUnit, 1, ["uniequip_002_kjera"]),
+    entry(minimalist, minimalistUnit, 1, ["uniequip_002_malist"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -218,6 +221,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_4054_malist: ["MANUAL", "CONTENT"],
     char_1036_fang2: ["CONTENT", "PASSIVE"],
     char_4151_tinman: ["CONTENT", "MANUAL"],
     char_4211_snhunt: ["CONTENT", "MANUAL"],
