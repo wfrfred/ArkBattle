@@ -3,6 +3,7 @@
 ## 支持范围
 
 - `char_193_frostl`，领主；两项技能、天赋、X 模组 `uniequip_002_frostl` 全部阶段。基础天赋键 `1` 增大范围并延长基础攻击间隔；普通远近攻击及一级模组附伤为分支共享机制。
+- 一级模组独立附伤在主伤害接收前结算；附伤来源公式事件整体排除，目标公式及接收仍有效，`frostl_e_002_tr` 无 NORMAL 过滤，见[附加伤害研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
 - 验收：[霜叶测试](../../../../../test/content/operators/guard/lord/frostleaf.test.js)、[领主分支](../../../../../test/content/operators/guard/lord/lord.test.js)。
 
 ## 关键机制与依据
@@ -10,7 +11,6 @@
 - **S1 强化减速攻击**：免除通常的远攻倍率衰减，强化攻击按自身候选资格发动，激活后确定名单；绑定实际阻挡者也使用独立 S1 弹道和时序（40F/16F），命中时附加减速。依据 [PRTS 技能备注](https://prts.wiki/w/霜叶#技能) 与技能 `move_speed`、`duration` 参数。
 - **S2 减速束缚**：继续普通远近攻击规则，命中必定减速并按概率束缚，持续时间用 `debuff`，概率用 `prob`。依据固定表及既有 Prefab 配置核对。
 - **X 模组天赋升级**：新增天赋键 `10` 的寒冷与原天赋键 `1` 共存，并可和技能控制独立触发。寒冷沿用标准对敌模板 `applyColdForEnemy`；依据 `battle_equip_table.json`。
-- 一级模组独立附伤在主伤害接收前结算；附伤来源公式事件整体排除，目标公式及接收仍有效，`frostl_e_002_tr` 无 NORMAL 过滤，见[附加伤害研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
 
 ## 取舍与未核实项
 

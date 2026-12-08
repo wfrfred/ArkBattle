@@ -3,12 +3,13 @@
 ## 支持范围
 
 - `char_199_yak`：普攻、常驻法抗天赋、S1 体能强化、S2 抗寒体质和 Y 模组 `uniequip_002_yak` 各级，其余模组拒绝。常驻 RES 固定加值、模组阶段替换天赋候选；MaxHP、DEF、额外阻挡数进入基础属性。
+- S1、S2 均通过原表 `skchr_yak_1`、`skchr_yak_2` 的 `max_hp` 加入 MaxHP 乘法贡献，生效、卸载按 [Vitality 契约](../../../../architecture/vitality.md)同比例调整当前 HP，不构造治疗或伤害。S1 `hp_recovery_per_sec` 为固定自然回复速度而非普通治疗。
+- S2 的 `def`、`magic_resistance` 为乘法贡献；天赋法抗固定加值先进入基础 RES，再按 S2 比例放大。到期只撤销技能贡献，模组额外阻挡数不变。
 - 验收：[干员接入](../../../../../test/content/operators/roster.test.js)、[公共参数](../../../../../test/content/operators/parameters.test.js)、[Vitality](../../../../../test/core/vitality.test.js)。无独立干员特殊机制。
 
 ## 关键机制与依据
 
-- S1、S2 均通过原表 `skchr_yak_1`、`skchr_yak_2` 的 `max_hp` 加入 MaxHP 乘法贡献，生效、卸载按 [Vitality 契约](../../../../architecture/vitality.md)同比例调整当前 HP，不构造治疗或伤害。S1 `hp_recovery_per_sec` 为固定自然回复速度而非普通治疗。
-- S2 的 `def`、`magic_resistance` 为乘法贡献；天赋法抗固定加值先进入基础 RES，再按 S2 比例放大。到期只撤销技能贡献，模组额外阻挡数不变。
+- 无独立特殊语义；两技能沿用上述属性与自然回复契约。
 
 ## 取舍与未核实项
 
