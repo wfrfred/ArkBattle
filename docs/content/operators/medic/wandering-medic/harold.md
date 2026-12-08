@@ -7,7 +7,7 @@
 
 ## 关键机制与依据
 
-- **天赋·我即军营**：攻击范围内可选友方单位在已累计的元素损伤超过半槽时，接收的新元素损伤减免；按每笔损伤结算前的 EP 状态判断，不对穿过半槽阈值的同笔损伤追溯减免。范围变化及来源离场撤除保护。模组二、三级更新减免比例。依据 `harold_t_1` 的 `ON_APPLYING_MODIFIER`、`FilterByTargetEpRatio(LT, 0.5)` 与 `EpDamageScale`、[PRTS 哈洛德](https://prts.wiki/w/哈洛德)。
+- **天赋·我即军营**：攻击范围内进入时符合资格的友方单位在已累计的元素损伤超过半槽时，接收的新元素损伤减免；按每笔损伤结算前的 EP 状态判断，不对穿过半槽阈值的同笔损伤追溯减免。退出空间接触或光环卸载时撤除保护；已成立接触不因进入资格改变或子项提前结束重建。见[普通接触补核](../../../../research/evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)。模组二、三级更新减免比例。依据 `harold_t_1` 的 `ON_APPLYING_MODIFIER`、`FilterByTargetEpRatio(LT, 0.5)` 与 `EpDamageScale`、[PRTS 哈洛德](https://prts.wiki/w/哈洛德)。
 - **S2·重症优先**：切换 EP 优先治疗，攻速提升；每次 EP 回复计算时若目标元素损伤超过半槽，额外乘倍率，HP 回复不受该倍率影响。原生 S2 `_postFilter=38`，`harold_s_2` 的 `ON_OUTPUT_MODIFIER/IsElementHeal/FilterByTargetEpRatio`；切换使用 `switch_mode_restart_fsm`。依据 [Case 29](../../../../research/cases/29-hp-and-ep-healing-settlement.md)、[Case 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md) 与原表 `skchr_harold_2`。
 
 ## 取舍与未核实项

@@ -7,8 +7,8 @@
 
 ## 关键机制与依据
 
-- **天赋**：自身攻击力降低；范围内符合资格的八职业友军（非 TOKEN/TRAP）的普通受疗工作值按原表增加，离开范围或来源离场撤销。`rosesa_t_1` 模板监听 `ON_APPLYING_MODIFIER`，`IsHeal` 后乘 `heal_scale`；两个范围光环使用相同资格（charpack `char_4163_rosesa.a1d296.ab`，PathID `6213959663654484602` / `1024564192777419386`）。
-- **S2·延期伤害**：开场占用后缩短攻击间隔；范围内符合资格的友方干员的物理/法术 NORMAL 接收工作值晚期（priority -1000）按比例延期，真实/元素伤害、已取消或固定工作值和 LOSS 不参与。这里的 NORMAL 指可修改接收工作值，不限定普攻分类。每笔减去的数额独立平均分为五份（每秒一次、共五秒）；不同原伤各自持有实例与周期，离开光环、技能到期或原施加者离场不清除已承诺流失。周期输出使用确定 TRUE 金额及 `LOSS`、`hitRecovery=false`，不重复计算攻击公式。依据 `rosesa_s_2[ally]` 的 `ON_TAKE_DAMAGE/LOW_PRIORITY`、`DamageScale._cachedDeltaValueToBBKey` 及 `rosesa_s_2[bleed]` 的 `FixedValueDamage`；[PRTS](https://prts.wiki/w/瑰盐)；[生命流失取证](../../../../research/evidence/hp-loss-settlement-20261113/content/content.json)。
+- **天赋**：自身攻击力降低；范围内进入时符合资格的八职业友军（非 TOKEN/TRAP）的普通受疗工作值按原表增加，离开范围或来源离场撤销。`rosesa_t_1` 模板监听 `ON_APPLYING_MODIFIER`，`IsHeal` 后乘 `heal_scale`；两个范围光环均按接触建立子效果、退出移除，不因子项提前结束而补装；使用相同进入资格，见[普通接触补核](../../../../research/evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)（charpack `char_4163_rosesa.a1d296.ab`，PathID `6213959663654484602` / `1024564192777419386`）。
+- **S2·延期伤害**：开场占用后缩短攻击间隔；范围内进入时符合资格的友方干员的物理/法术 NORMAL 接收工作值晚期（priority -1000）按比例延期，真实/元素伤害、已取消或固定工作值和 LOSS 不参与。这里的 NORMAL 指可修改接收工作值，不限定普攻分类。每笔减去的数额独立平均分为五份（每秒一次、共五秒）；不同原伤各自持有实例与周期，离开光环、技能到期或原施加者离场不清除已承诺流失。周期输出使用确定 TRUE 金额及 `LOSS`、`hitRecovery=false`，不重复计算攻击公式。依据 `rosesa_s_2[ally]` 的 `ON_TAKE_DAMAGE/LOW_PRIORITY`、`DamageScale._cachedDeltaValueToBBKey` 及 `rosesa_s_2[bleed]` 的 `FixedValueDamage`；[PRTS](https://prts.wiki/w/瑰盐)；[生命流失取证](../../../../research/evidence/hp-loss-settlement-20261113/content/content.json)。
 
 ## 取舍与未核实项
 
