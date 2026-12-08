@@ -2,20 +2,17 @@
 
 ## 支持范围
 
-- 本源铁卫 `char_4169_caledo`，S1／S2、第一天赋、PRP-X `uniequip_002_caledo` 三阶段；养成／潜能／信赖及解锁边界由共享解析器统一校验。数据依据 2026-12-02 镜像提交 `9a71210244df6a1db918b9637a43418c4727a5fd` 对应原表。
-- 标准地面干员与独立 Card，初始阻挡容量三；主动技能强化攻击、转伤和恢复天赋沿用 Core 标准元素预设。
+- 本源铁卫 `char_4169_caledo`：S1／S2、天赋及 PRP-X（`uniequip_002_caledo`）三阶段，养成随固定原表；普通攻击与元素爆发沿用共享机制。
+- 验收：[镜匠测试](../../../../../test/content/operators/defender/primal-protector/caleido.test.js)。
 
 ## 关键机制与依据
 
-- [PRTS](https://prts.wiki/w/镜匠) 与 [实际绑定](../../../../research/evidence/anger-20261116/content.json)：普攻、S1、S2 Loop 的 BlockedOrAdvancedSelector 均先取自身合格阻挡者，再用范围候选补足；普攻上限一，强化攻击 `limitedMaxTargetNumToBlockedCnt=true`，`allowZeroBlockCntLimit=false`，即按当前阻挡容量取目标、下限一（[案例33](../../../../research/cases/33-targeting-and-targetable-pipeline.md)）。目标在攻击开始取得；S1 仅在有强化攻击目标且攻击时钟就绪时以替代型攻击发动，整个攻击执行期间阻回 SP，前摇失去目标不退款。S1 受击回复。
-- 本机默认皮肤 `chararts/char_4169_caledo.ab`（SHA-256 `46c2c1b305d4ed67c775ca30e37332348a7e77f237315761b8a1b7a78f2bb836`）中两个战斗 Spine 3.8.99 TextAsset（PathID `2375969281245765792`、`3140099130928972194`）均为普通、S1、S2 Loop 46F，OnAttack 在 13F，S2 Begin 15F。S2 装配 `switch_mode_restart_fsm`；模式切换取消旧攻击并清攻击冷却，技能开始后等待 15F 才进入强化攻击，结束切回普通攻击。
-- `caledo_s_1[damage]`／`caledo_s_2[damage]` 均为攻击主动附加 Buff 的 OnStart 节点，根据**当次当前攻击力**产生狂躁 EP；S1 的物理攻击倍率不乘进 EP，先处理附加损伤再独立处理主物理伤害。S2 攻击力和最大生命的直接乘算贡献分别和其他同类贡献加算；最大生命变化保留当前生命比例。
-- [案例25 §13–14](../../../../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04) 与 [当前绑定](../../../../research/evidence/caledo-s2-damage-talent-20261204/README.md)：S2 在 HP Receiving 按本笔未取消、正值的物法伤害工作量 D 发出新建普通 EP 请求（自身为来源、目标，D×15%），然后将 HP 工作量乘以 0.7；先前减伤会改变基数，先前取消不转换，后续取消不回滚已施加的 EP。恢复中 EP 准入拒收不阻止该次减伤。不能修改已 FIXED 的工作值，但仍检查正值转换资格；LOSS 及直接生命调整不参与。
-- 同步灼燃／侵蚀开始伤害可在恢复未建立时触发转伤；只有实际剩余狂躁 EP 被耗尽才重入。内层狂躁先开始恢复，外层的时间预算覆盖其时长，类型仍为狂躁，且最终全型清零。独立狂躁子效果并不随唯一恢复控制器一起结束。
-- 工匠的素养监听恢复开始／结束，在启用时亦读取恢复状态；自然回复最大生命比例，狂躁恢复用对应精英／潜能倍率，其他恢复用 2%。恢复结束即撤除贡献，不因独立狂躁输出尚存继续回复。模组阶段二／三额外贡献最大生命比例。
-- PRP-X 特性沿原表 `ep_damage_scale` 及 `equip_ep_damage_scale[block]` 模板（ON_OUTPUT_MODIFIER、CheckBlocked 检查 Buff Owner）；实际 EP 输出时有自身阻挡关系才乘 1.15。依 [PRTS](https://prts.wiki/w/镜匠#技能) S2 自身转出的狂躁损伤也适用该加成，并非只提升对所阻挡目标的损伤。
+- **S1·强化攻击**：受击回复，在攻击机会有目标时发动；附加狂躁损伤按当次当前攻击力计算，先于主物理伤害，且不乘主伤害倍率。S2 的附伤沿用同一机制；两种强化攻击均按当前有效阻挡容量（至少一）取目标，阻挡优先、范围补足。依据 `caledo_s_1[damage]`／`caledo_s_2[damage]` 与[实际绑定](../../../../research/evidence/anger-20261116/content.json)、[目标选择研究](../../../../research/cases/33-targeting-and-targetable-pipeline.md)。
+- **S2·转伤与双爆发**：未取消的正值物法伤害在 Receiving 阶段以当前工作量 D×15% 转出自身狂躁 EP，再将 HP 工作量乘以 0.7；FIXED 不修改 HP 工作量但仍可转换，LOSS 和 Adjustment 不参与。先前取消不转化，后续取消不回滚，恢复拒收也不阻止减伤。灼燃／侵蚀启动伤害可同步重入触发狂躁爆发，两个根独立存续，唯一恢复控制器保留内层类型、采用外层时间预算，五型 EP 归零。依据[案例25](../../../../research/cases/25-elemental-burst-recovery-timing.md#13-镜匠-s2-的爆发同步重入与唯一恢复控制器2026-12-04)与[转伤绑定](../../../../research/evidence/caledo-s2-damage-talent-20261204/README.md)。
+- **天赋·工匠的素养**：按实际唯一恢复控制器的类型提供最大生命比例自然回复，狂躁与其他类型倍率不同，恢复结束立即清除，不因狂躁输出仍存继续回复。模组升级另提高最大生命。依据[恢复控制器与天赋](../../../../research/cases/25-elemental-burst-recovery-timing.md)。
+- **PRP-X·自身转伤**：本源铁卫共享模组按实际自身阻挡关系放大元素输出；S2 转出的自身狂躁亦适用，不要求输出目标就是被阻挡者。依据 `ep_damage_scale`、`equip_ep_damage_scale[block]` 及 [PRTS](https://prts.wiki/w/镜匠#技能)。
 
 ## 取舍与未核实项
 
-- 沿用项目 30Hz 调度、当前标准索敌和接收契约。针对恢复天赋使用实际唯一控制器的类型与开始／结束通知，优先采用案例25的当前静态绑定位证据，而非按 PRTS 的多型存活效果描述轮询所有根。
-- 已归档证据针对普通静态 native 路径；特殊保护标志、特化 GameMode 及活跃热修未全面核实。
+- S1 延续本轮攻击阻回、不返还已支付 SP；S2 切换攻击形态，起手等待后进入强化输出，结束切回普攻；攻力和 MaxHP 增益与同类贡献加算，沿用标准 MaxHP 比例调整和项目 30 Hz 行动时序。所用动画绑定见[原配置定位](../../../../research/evidence/operator-memo-bindings-20261208/caleido.md)。
+- 当前恢复天赋采用静态原生绑定的唯一恢复周期，而非轮询独立爆发根；已归档证据限普通静态路径，特化 GameMode 及有效热修未全面核实。
