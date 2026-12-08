@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "scope": "Selected values from the repository-pinned raw tables.",
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd"
+  },
+  "result": [
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+      "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "bytes": 5926229,
+      "pointer": "/uniequip_002_cuttle/phases/0/parts/0/overrideTraitDataBundle/candidates/0",
+      "value": {
+        "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+        "unlockCondition": {
+          "phase": "PHASE_2",
+          "level": 50
+        },
+        "requiredPotentialRank": 0,
+        "blackboard": [
+          {
+            "key": "max_dist",
+            "value": 4.5,
+            "valueStr": null
+          },
+          {
+            "key": "min_dist",
+            "value": 1.0,
+            "valueStr": null
+          },
+          {
+            "key": "damage_scale",
+            "value": 0.15,
+            "valueStr": null
+          }
+        ],
+        "overrideDescripton": null,
+        "prefabKey": null,
+        "rangeId": null
+      }
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+      "bytes": 31640923,
+      "pointer": "/cuttle_e_trait",
+      "value": {
+        "templateKey": "cuttle_e_trait",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_OUTPUT_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+DamageScaleBaseOnDistance, Assembly-CSharp",
+              "_filterDamageType": false,
+              "_damageMask": "NONE",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_sourceType": "MODIFIER_SOURCE",
+              "_targetType": "MODIFIER_TARGET",
+              "_maxScale": 0.0,
+              "_minTriggerDistance": 0.0,
+              "_reverseDistance": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
