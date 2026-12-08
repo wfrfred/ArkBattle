@@ -14,3 +14,4 @@
 
 - 普攻/S1 实际等待攻击事件，55F/13F；S2 替换为 45F/13F，均 minScale=0.1、maxScale=1、DefaultSkin Mapper speed=1。S2 `BasicSkill.PlayBeginAnimation` 原长10F、倍率1；`_waitForCasting=0` 不增加前摇时间，完整技能有效期在开场结束后计时。参见 [Case07](../../../../research/cases/07-action-timing-and-animation.md)。治疗为直接输出，不模拟表现弹道。
 - 新流失实例源为光环来源（CreateBuff 默认继承当前 Buff.source，参见 [Case01](../../../../research/cases/01-buff-installation-and-parent-scope.md)）；来源失效时普通伤害 source 为 null，程序归属保留。原生 skipModifierEvent 由项目既有 LOSS 接收、提交及死亡政策表达，不新增另一套扣血协议。
+- 当前开场期间已经支付并占用 Activation；普通开场待实际施放成功才支付，启动期 SP 政策待 SKILL-01 对齐。 见[开场补核](../../../../research/evidence/skill-begin-20261208/README.md)。

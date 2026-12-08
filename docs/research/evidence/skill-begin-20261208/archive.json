@@ -13,7 +13,8 @@
         "gameRelativePath": "GameAssembly.dll",
         "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
         "records": [
-          "native.json#/provenance/client/dll"
+          "native.json#/provenance/client/dll",
+          "s1-followup-native.json#/provenance/client/dll"
         ],
         "bytes": 225162728
       },
@@ -23,14 +24,17 @@
         "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
         "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
         "records": [
-          "native.json#/provenance/client/metadata"
+          "native.json#/provenance/client/metadata",
+          "s1-followup-native.json#/provenance/client/metadata"
         ],
         "bytes": 47084612
       }
     },
     "sourceRecords": [
       "config.json",
-      "native.json"
+      "native.json",
+      "s1-followup-config.json",
+      "s1-followup-native.json"
     ],
     "tool": {
       "script": {
@@ -55,10 +59,59 @@
         "kind": "record",
         "bytes": 118541,
         "sha256": "41c0a8a95c63254bf592b85befa36ded53c788fd440378793042bf08468080a5"
+      },
+      {
+        "path": "s1-followup-config.json",
+        "kind": "record",
+        "bytes": 24970,
+        "sha256": "2f59cc4444298e419e359d885ca419655893c16b4b16a0c9536ae4dcca345f2a"
+      },
+      {
+        "path": "s1-followup-native.json",
+        "kind": "record",
+        "bytes": 107395,
+        "sha256": "1baabb8488dad6e748fa00316d8ba64b4e9ddae2efeffd9b7ec88722834c7dc7"
       }
     ],
     "replay": {
       "methods": [
+        {
+          "index": 64479,
+          "mode": "metadata",
+          "records": [
+            "s1-followup-native.json#/result/slotMethods/0"
+          ],
+          "fullname": "Torappu.Battle.Ability.get_isPredelay",
+          "address": "0x180608b70"
+        },
+        {
+          "index": 64498,
+          "mode": "metadata",
+          "records": [
+            "s1-followup-native.json#/result/slotMethods/1"
+          ],
+          "fullname": "Torappu.Battle.Ability.CastDirectly"
+        },
+        {
+          "index": 64571,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/11",
+            "s1-followup-native.json#/result/bodies/11/method"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.get_isPredelay",
+          "address": "0x180609df0"
+        },
+        {
+          "index": 64581,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/12",
+            "s1-followup-native.json#/result/bodies/12/method"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.CleanupForNextCast",
+          "address": "0x180604d70"
+        },
         {
           "index": 65112,
           "mode": "disasm",
@@ -100,12 +153,49 @@
           "address": "0x1806962c0"
         },
         {
+          "index": 67946,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/13",
+            "s1-followup-native.json#/result/bodies/13/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_canUseAbility",
+          "address": "0x180745f20"
+        },
+        {
           "index": 68151,
           "mode": "metadata",
           "records": [
             "native.json#/result/nativeMethods/0"
           ],
           "fullname": "Torappu.Battle.Entity.PlayAnimation"
+        },
+        {
+          "index": 74683,
+          "mode": "metadata",
+          "records": [
+            "s1-followup-native.json#/result/slotMethods/2"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.get_stateUninterruptible",
+          "address": "0x1809cf4f0"
+        },
+        {
+          "index": 74685,
+          "mode": "metadata",
+          "records": [
+            "s1-followup-native.json#/result/slotMethods/3"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.IsAvailable",
+          "address": "0x1809c7ff0"
+        },
+        {
+          "index": 74731,
+          "mode": "metadata",
+          "records": [
+            "s1-followup-native.json#/result/slotMethods/4"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.get_isUsedUp",
+          "address": "0x1809cdc30"
         },
         {
           "index": 74746,
@@ -116,6 +206,36 @@
           ],
           "fullname": "Torappu.Battle.BasicSkill.get_hasSkillBeginAnim",
           "address": "0x1809cd550"
+        },
+        {
+          "index": 74748,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/2",
+            "s1-followup-native.json#/result/bodies/2/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.get_hasChant",
+          "address": "0x1809cd460"
+        },
+        {
+          "index": 74758,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/0",
+            "s1-followup-native.json#/result/bodies/0/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.Cast",
+          "address": "0x1809c6dc0"
+        },
+        {
+          "index": 74782,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/1",
+            "s1-followup-native.json#/result/bodies/1/method"
+          ],
+          "fullname": "Torappu.Battle.BasicSkill.InterruptStartIfNot",
+          "address": "0x1809c7d00"
         },
         {
           "index": 74783,
@@ -148,6 +268,27 @@
           "address": "0x1809dc9a0"
         },
         {
+          "index": 74991,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/7",
+            "s1-followup-native.json#/result/bodies/7/method",
+            "s1-followup-native.json#/result/slotMethods/5"
+          ],
+          "fullname": "Torappu.Battle.CastSkill.get_stateUninterruptible",
+          "address": "0x1809d4890"
+        },
+        {
+          "index": 75005,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/15",
+            "s1-followup-native.json#/result/bodies/15/method"
+          ],
+          "fullname": "Torappu.Battle.CastSkill.DoCast",
+          "address": "0x1809d2210"
+        },
+        {
           "index": 78454,
           "mode": "disasm",
           "records": [
@@ -156,6 +297,16 @@
           ],
           "fullname": "Torappu.Battle.Character/States/SkillState.OnEnter",
           "address": "0x180afe040"
+        },
+        {
+          "index": 78456,
+          "mode": "disasm",
+          "records": [
+            "s1-followup-native.json#/result/bodies/3",
+            "s1-followup-native.json#/result/bodies/3/method"
+          ],
+          "fullname": "Torappu.Battle.Character/States/SkillState.OnExit",
+          "address": "0x180afe1c0"
         },
         {
           "index": 78457,
@@ -259,7 +410,13 @@
             "config.json#/result/prefab/0",
             "config.json#/result/prefab/1",
             "config.json#/result/prefab/2",
-            "config.json#/result/prefab/3"
+            "config.json#/result/prefab/3",
+            "s1-followup-config.json#/result/prefab/0",
+            "s1-followup-config.json#/result/prefab/1",
+            "s1-followup-config.json#/result/prefab/2",
+            "s1-followup-config.json#/result/prefab/3",
+            "s1-followup-config.json#/result/prefab/4",
+            "s1-followup-config.json#/result/prefab/5"
           ],
           "bytes": 1377178
         },
@@ -286,6 +443,30 @@
             "config.json#/result/maps/1"
           ],
           "bytes": 3062983
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4169_caledo.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4169_caledo.ab",
+          "sha256": "46c2c1b305d4ed67c775ca30e37332348a7e77f237315761b8a1b7a78f2bb836",
+          "records": [
+            "s1-followup-config.json#/result/animations/0",
+            "s1-followup-config.json#/result/animations/1",
+            "s1-followup-config.json#/result/mappers/0"
+          ],
+          "bytes": 6388497
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4166_varkis.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4166_varkis.ab",
+          "sha256": "114585423ad37d05f1d567a3c3a1b0e4a0daf4085187f5019810eda8330b07a4",
+          "records": [
+            "s1-followup-config.json#/result/animations/2",
+            "s1-followup-config.json#/result/animations/3",
+            "s1-followup-config.json#/result/mappers/1"
+          ],
+          "bytes": 6384651
         }
       ]
     },

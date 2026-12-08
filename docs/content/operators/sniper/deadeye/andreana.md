@@ -15,3 +15,4 @@
 
 - 本机 `charpack/char_218_cuttle.b187cd.ab` 两模式攻击能力 PathID `-4921553890148130221`／`196429802260619859`，均为攻速周期、等待攻击事件、最大缩放 1，Attack／Skill2_Loop 均 50F/21F；两弹道速度 15 格/s、寿命 7s，均锁定单目标。切换按项目模式重启策略；`BasicSkill.PlayBeginAnimation` 等待 `Skill2_Begin` 的原长 20F／配置播放倍率 2，即 10 Tick（`_waitForCasting=0`，不额外等待攻击事件），见[技能开场证据](../../../../research/evidence/skill-begin-20261208/README.md)，开场结束才安装增益，保留完整技能持续期；不清理已发出的普通或技能弹道。
 - 与项目其他追踪弹道统一，来源退场按缓存攻击力结算，不保留来源独立的 DEA-X 输出 Hook。
+- 当前开场期间已经支付并占用 Activation，普通原生路径的实际支付在开场完成后的成功施放；启动期 SP 政策待 SKILL-01 对齐。 见[开场补核](../../../../research/evidence/skill-begin-20261208/README.md)。

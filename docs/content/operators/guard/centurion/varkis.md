@@ -15,3 +15,4 @@
 
 - 原生通过临时 ES 向 BlockDamage 池转存；项目取实际 overflow（扣债务和已恢复 HP 后），使用标准 barrier，不另建 ES。溢出处理及屏障优先级 -1000。S2 开启／结束按标准模式切换清理旧攻击与冷却；保留开启预算。三段 S1 同 Tick 到期时依公共时序完整释放。
 - Y 模组高血物理减伤由分支处理，原生 `varkis_e_002_trait` Holder 事件 10、优先级 0，见[接收配置](../../../../research/evidence/reception-stages-20261115/content/programs.json)。后续阶段独立替换天赋倍率。
+- 原生 S2 的 10 Tick 开场先于实际 Cast；开场仍处于原模式，旧屏障按原政策流失，范围内治疗不能提前累积技能屏障。当前提前支付及激活期间门槛近似待 SKILL-01 处理。 见[开场补核](../../../../research/evidence/skill-begin-20261208/README.md)。

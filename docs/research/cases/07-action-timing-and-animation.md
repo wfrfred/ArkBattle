@@ -195,6 +195,8 @@ ChargeRangedAttack 的特殊后摇只 yield 一次，但它是根引用的子组
 
 `ActiveBuffAbility.OnWaitForPreDelay` 另由 `_waitForCasting` 决定是否进入 `EasyToStartAbility` 的前摇等待：为 false 时只 yield 一次，既不会按 `_preDelay` 再等待，也不会因 `_waitForAttackEvent=true` 等待攻击事件。哈洛德／安哲拉 S2 的实际技能均配置 `_playSkillBeginAnim=true`、`_waitForCasting=false`，正是这两条时间链的区分见证：两者默认皮肤的开场资源分别为 10F／20F，Mapper authoredSpeed 分别为 1／2，故标称开场均为 10F。不把哈洛德技能 Ability 上的 0.4 秒 preDelay 叠加到开场，也不把安哲拉的 OnAttack 等待标志作为开场释放条件。技能根在随后 `DoOnSpellStart` 才安装其持续 Buff，切换模式为实际配置的后继。开场与技能有效期应分别表达，项目可合并保存为一轮激活的不同阶段；SP 消费的精确时点和最小 yield 的帧内顺序仍不在本节确定范围。详见[技能开场取证](../evidence/skill-begin-20261208/README.md)。
 
+**同日 S-1 进一步核对镜匠、摆渡人 S2。** 两个普通 CastSkill 根实际进入同一开场路径；默认皮肤 Mapper 均为速度 1，开场分别 15／10 Tick，后续 ActiveBuffAbility 同为 `_waitForCasting=0`。CastSkill.DoCast 只在开场后实际 CastDirectly 成功时扣费；开场阶段不能作为已付费、已有技能有效期或已获得属性增益的时间。镜匠 ATK/MAX_HP 与伤害转换随实际 Buff 开始，摆渡人的溢出转换／旧屏障流失以切换模式为条件。普通开场遇到宿主不可使用 Ability（已核眩晕、冻结、浮空）且后继 Ability 尚未处于受保护前摇时可退出 SkillState，退出程序停止开场 coroutine；这不代表已开始的普通持续 Skill 也一起结束。实际 S2 的 `_uninterruptibleOnAbilityPredelay` 不保护开启动画。SP 回复的所有特殊情况、重复请求、退场全部路径及精确同帧顺序未穷尽。详见[同版实际绑定及支付／中断补证](../evidence/skill-begin-20261208/README.md#2026-12-08-s-1-补核普通-castskill-的开场与实际支付)。
+
 ## 5. 玫兰莎：首次起手、续轮、收尾是不同事实
 
 真实 `char_208_melan` 的 MeleeAttack 同时挂 `ThreePartOneshotAnimation`：

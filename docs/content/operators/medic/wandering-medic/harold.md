@@ -14,3 +14,4 @@
 
 - 本机 `charpack/char_4114_harold.3a02b1.ab` 中默认／S2 治疗 Ability 分别为 PathID `-530195965783500562`／`7613460257963186414`，均为攻速周期、等待攻击事件、无最大缩放限制、释放时锁定弹道。对应动画 50F/20F 与 50F/18F；弹速 7 格/s、寿命 10s。项目切换模式取消旧执行并清理新模式冷却，S2 `BasicSkill.PlayBeginAnimation` 等待 `Skill_2_Begin` 的 10F（`_waitForCasting=0`，不额外等待 ActiveBuffAbility 的 0.4s 前摇），见[技能开场证据](../../../../research/evidence/skill-begin-20261208/README.md)；开场结束才安装攻速与回复倍率，保留完整技能持续期，开场占用期间阻回。
 - EP 伤势沿用分支和 Core 的当前最少 EP 类型判定；治疗弹道在命中时读取仍在场的来源攻击力、来源退场回退快照。S2 的来源 EP Output Hook 随激活结束撤去。
+- 当前开场期间已经支付并占用 Activation，普通原生路径的实际支付在开场完成后的成功施放；启动期 SP 政策待 SKILL-01 对齐。 见[开场补核](../../../../research/evidence/skill-begin-20261208/README.md)。

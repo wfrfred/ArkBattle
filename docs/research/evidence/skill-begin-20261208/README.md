@@ -39,3 +39,26 @@ uv run --locked "$skill/scripts/native.py" --game "$game" --out "$work/speed.jso
 ```
 
 配置按 [config.json](config.json) 的 Bundle／SerializedFile／PathID 通过 `assets.py` 重提；Prefab 字段通过其类型树解码并投影。动画来源是 TextAsset 的 byte payload，由项目固定 AUE `web/vendor/aue`（revision 见 config）中 `packages/spine/src/index.js` 的 `readSkeleton`、`animationTimes` 提取所列 `animationName` 的 duration 与 OnAttack hit 时间，不使用渲染输出估计。全部为静态资源及非 XLua 替换分支的推导，未运行客户端进行逐帧观测，也不推广至唱咏、额外技能开始行为或其他特殊 Ability。
+
+## 2026-12-08 S-1 补核：普通 CastSkill 的开场与实际支付
+
+本次仍使用上述 DLL、metadata 和技能 Bundle 指纹，实际重读镜像角色的 CastSkill 根、ActiveBuffAbility 和默认皮肤 Mapper。字段／资源身份与原表选择保存于 [s1-followup-config.json](s1-followup-config.json)，下面的新增原生选择见 [s1-followup-native.json](s1-followup-native.json)。
+
+| 技能 | 根 CastSkill PathID | ActiveBuffAbility PathID | 开场标称等待 |
+| --- | --- | --- | --- |
+| 镜匠 S2 `skchr_caledo_2` | `-8140565636746925888` | `1376236928491366592` | 15 Tick（0.5 秒，Mapper speed=1） |
+| 摆渡人 S2 `skchr_varkis_2` | `6358811051311865391` | `6856692714232454703` | 10 Tick（10/30 秒，Mapper speed=1） |
+
+实际根 PPtr 指向 CastSkill，不是 CastSkillWithCost；两者同为 `_playSkillBeginAnim=1`、空 Validator、`_switchToState=1`，未装配 ChantBeforeSkill。正／背战斗 TextAsset 的开场长度一致且无 OnAttack 事件。后续 Ability 均为 `_waitForCasting=0`、`_waitForAttackEvent=1`、`_preDelay=0`，故不再叠加攻击事件等待。
+
+- **开场之前没有普通技能扣费。** 先等待，再经 SkillState._StartSkill #78457 的 `0x180afe7ac` 调 BasicSkill.Cast #74758（重走实际可用检查与 DoCast）。CastSkill.DoCast #75005 普通无目标分支在 `0x1809d279d` 调用 Ability CastDirectly（virtual slot 36），成功标志经 `0x1809d27a5–0x1809d27a8` 检查为真才在 `0x1809d27cf` 调 BasicSkill.ReduceSp #74797。因而开场请求被接受不等于已完成付费、已建立 Ability casting 或已进入技能开始通知；开场取消没有这笔已支付的 SP 可退。此处不重定义项目已有实际发动时的支付／通知原子顺序。
+- **普通开场可因控制而取消。** SkillState.OnTick #78455 的 `0x180afe359` 读取 Entity.canUseAbility #67946（包含眩晕、冻结、浮空检查）；不能使用时在 `0x180afe3b9` 检查 CastSkill.stateUninterruptible #74991。两名技能 `_uninterruptibleOnAbilityPredelay=1` 并不保护整段开场：该 getter 在 `0x1809d4930–0x1809d497c` 检查配置及 Ability 的虚槽 25（isPredelay），AbilityStandard #64571 读取当前 Ability 的 predelay 状态，#64581 清理该状态。此时尚未进入 Ability cast，故普通开场仍可因状态退出而中断。SkillState.OnExit #78456 在 `0x180afe23e` 调 InterruptStartIfNot #74782；后者在 `0x1809c7dc6` 调 BattleController.StopBattleCoroutine #66223，并清其句柄。不能把 Ability 前摇保护当作开场保护，也不能把该开场取消政策推广到已生效的持续期。宿主完整结束调用 Skill.OnOwnerFinish（Character.OnFinish #78284 的 `0x180abe5ef` 槽64），本轮未穷尽所有退场原因的状态机出口；项目至少须保证退场后 pending 程序无后续生效。
+- **有效期从实际施放开始。** 两者的 ActiveBuffAbility 都装配 `switch_mode_restart_fsm`，使用 mode=1、TIME duration（原表对应各技能等级的 duration），不是由开场消耗这段 Buff 时间。镜匠的切换 Buff 自带 ATK／MAX_HP 属性修正，另有同持续期的伤害转换 Buff，均在后续 Ability 的实际施加阶段生效；不是请求时已经获得增益而仅禁止攻击。摆渡人有额外 S2Passive 附着的 shield 与 effect，原表 shield 的 ON_APPLYING_MODIFIER 先检验当前 Mode=1 才准许治疗产生溢出；ON_BUFF_TRIGGER 检验非 mode 1 才推进流失。因此开场仍处于技能前模式，旧屏障可继续按原规则流失，外部治疗不会提前积累技能屏障。
+
+`_beginAnimValidator` 仅参与开场分支资格；未允许或没有正播放等待的普通路径无需引入等待。唱咏及其暂停、更改动作模式的后继行为、`_waitForCasting=1` 的真实 Ability 前摇都不是本次普通开场模型的一部分。TIME 完整时长、AMMO 和 INFINITE 的本轮预算不应以开场长度予以补偿或仿造为攻击周期；其他预算形态是否出现同类实际开场需按具体绑定核实，不以本次 TIME 技能外推。全部为非 XLua 替换的静态证据，未测定精确的同帧协程恢复顺序。
+
+新增指令可按本节地址用 `native.py disasm-at` 重提；方法索引由 `archive.json` 登记，字段通过 `native.py type` 重核。配置按记录的 Bundle／PathID 使用同批的方法重提。镜像表来源是仓库固定版本，读取 `skill_table.json` 的两个 skill key 与 `buff_template_data.json` 的两个 template key；并非另一次实机测量。
+
+本轮尚未闭合开场期间全部 SP 回复／外部 SP 变更限制、同一个技能的重复玩家请求在新施放前是否重新启动前摇、或每个退场原因如何退出状态机。由于满 SP、单层消耗是这两个实例的普通情况，不能从该情况直接推出有独立储存量或 SP 流失时的开场回复政策；它们也不能由项目现有阻回规则反推。开场中断条件读取的是宿主 `canUseAbility` 与后继 Ability 的前摇状态，而不是普通 Character Skill 启动资格的全部集合；不把沉默、缴械、静默、启动自定义门槛的一切变化自动等同于开场打断。至少保留已证实的控制路径，未核实的条件按范围标记。
+
+同一批次虚槽核对以 IL2CPPClass vtable 起点 `0x140`、每槽16字节计算：SkillState.OnTick 的 `+0x250` 为 BasicSkill/CastSkill.stateUninterruptible 槽17，后者调用 Ability `+0x2d0` 为槽25 isPredelay（AbilityStandard #64571 使用实例字段 `+0x136`）；CastSkill.DoCast 的虚函数 helper 槽 `0x24`（十进制36）为 CastDirectly。BasicSkill.Cast 的 `+0x270` 为槽19 IsAvailable。以上与同版 metadata 相符。
