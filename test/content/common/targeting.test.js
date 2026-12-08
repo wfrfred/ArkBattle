@@ -1,14 +1,17 @@
 // Contract: [targeting](../../../docs/architecture/targeting.md#空间与优先级).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hatred, presentEnemy } from "../../../dist/content/common/targeting.js";
+import { hatred, presentEnemy, melee, hasMelee } from "../../../dist/content/common/targeting.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import { all, ref, update } from "../../../dist/core/unit/index.js";
-import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
+import { hasTargetable, setCategory } from "../../../dist/core/unit/capability/targetable/capability.js";
 import { sort } from "../../../dist/core/common/collection/order.js";
 import { World } from "../../../dist/core/geometry/coordinate.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { battle, get } from "../../helpers/battle.js";
+import { target } from "../../helpers/scenario.js";
+import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
+import { acquire, calculateOffset } from "../../../dist/core/battle/blocking/index.js";
 import { disappear } from "../../../dist/core/unit/capability/presence/index.js";
 
 function character(position, taunt) {
@@ -106,4 +109,24 @@ test("present enemy counts living ranked enemies without ordinary target eligibi
     assert.deepEqual(ids(all(state).filter(presentEnemy).toArray()), [0, 3]);
     state = update(state, ref(get(state, 3)), disappear());
     assert.deepEqual(ids(all(state).filter(presentEnemy).toArray()), [0]);
+});
+
+test("ordinary melee takes the actual blocked target first and fills remaining slots without repeats", () => {
+    const actor = target(battle(), [0, 0], {
+        side: { value: "ALLY" }, occupancy: { slot: "OCCUPANT" },
+        blocker: { capacity: 1, rule: blocker.ground, restrictions: [], calculateOffset },
+    }, { occupancy: { tile: [0, 0], direction: "RIGHT" } });
+    const blocked = target(actor.state, [0.6, 0], { blockable: { volume: 1, restrictions: [] } });
+    const ranged = target(blocked.state, [1, 0]);
+    const air = target(ranged.state, [1, 0], { layer: { type: "AIR" } });
+    const device = target(air.state, [1, 0], {
+        targetable: { ...ranged.ref.get(air.state).definition.targetable, category: "DEVICE" },
+    });
+    let state = acquire(device.state, actor.ref, blocked.ref);
+    const select = count => melee(state, actor.ref.get(state), [[1, 0]], count);
+    assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
+    assert.deepEqual(select(5), [blocked.ref, ranged.ref]);
+    assert.equal(hasMelee(state, actor.ref.get(state), []), true);
+    state = update(state, blocked.ref, setCategory("DEVICE"));
+    assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
 });
