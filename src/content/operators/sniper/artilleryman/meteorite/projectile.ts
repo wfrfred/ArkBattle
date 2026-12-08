@@ -21,7 +21,6 @@ const SPEED_PER_SECOND = 8;
 interface Shell {
     readonly scale: number;
     readonly radius: number;
-    readonly penetration: number;
     readonly needsMain: boolean;
     readonly hitMainOnStop: boolean;
     readonly beforeImpact?: (
@@ -93,9 +92,6 @@ function explode(shell: Shell) {
                             owner === undefined ? cachedAttack : attack(battle, owner, attackBonus),
                         multiplier: shell.scale,
                     },
-                    penetration: {
-                        fixed: owner === undefined ? 0 : shell.penetration,
-                    },
                 },
             });
             battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
@@ -145,11 +141,10 @@ export function launcher(id: string, shell: Shell) {
     };
 }
 
-export function normal(penetration: number) {
+export function normal() {
     return launcher("projectile_meteo", {
         scale: 1,
         radius: NORMAL_SPLASH_RADIUS,
-        penetration,
         needsMain: false,
         hitMainOnStop: false,
     });

@@ -14,11 +14,10 @@ export function createS1(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
-    const { penetration, talent } = parameters;
+    const { talent } = parameters;
     const enhanced = projectile.launcher("projectile_meteo_s1", {
         scale: skill.scale,
         radius: 2,
-        penetration,
         needsMain: false,
         hitMainOnStop: false,
     });
@@ -27,7 +26,7 @@ export function createS1(
     return replacement.create<object, object, Meteorite>({
         ...normalSlot,
         skill,
-        normal: shot(projectile.normal(penetration), sampleTalent),
+        normal: shot(projectile.normal(), sampleTalent),
         enhanced: {
             ...shot(enhanced, sampleTalent),
             hasTarget: (battle, unit) =>

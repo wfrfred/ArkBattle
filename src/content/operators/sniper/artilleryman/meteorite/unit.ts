@@ -1,4 +1,4 @@
-import { Hooks } from "../../../../../core/hook.js";
+import { fixedDefensePenetration } from "../module.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
@@ -47,7 +47,7 @@ export function create(parameters: Parameters): Meteorite["definition"] {
     return {
         ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters),
         ...combat(parameters),
-        hooks: Hooks.empty(),
+        hooks: fixedDefensePenetration(parameters.penetration),
     };
 }
 

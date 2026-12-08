@@ -14,8 +14,8 @@ import { install, type Definition as EffectDefinition } from "../../../../../cor
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { NORMAL_SPLASH_RADIUS } from "../targeting.js";
-import { targets, type createNormal } from "./attack.js";
+import { NORMAL_SPLASH_RADIUS, selectTargets as targets } from "../targeting.js";
+import type { createNormal } from "./attack.js";
 
 type Target = Unit & vitality.Vitality;
 
@@ -57,7 +57,6 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
     const launch = projectile.launcher("projectile_meteo_s2", {
         scale: s.scale,
         radius: NORMAL_SPLASH_RADIUS,
-        penetration: parameters.penetration,
         needsMain: true,
         hitMainOnStop: true,
         beforeImpact: (battle, source, receiver) =>
