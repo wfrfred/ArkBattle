@@ -1,8 +1,8 @@
-// Contract: [Liesel](../../../../../docs/content/operators/caster/splash-caster/liesel.md).
+// Contract: [Ripresa](../../../../../docs/content/operators/caster/splash-caster/ripresa.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/caster/splash-caster/liesel/parameters.js";
-import { create } from "../../../../../dist/content/operators/caster/splash-caster/liesel/unit.js";
+import { resolve } from "../../../../../dist/content/operators/caster/splash-caster/ripresa/parameters.js";
+import { create } from "../../../../../dist/content/operators/caster/splash-caster/ripresa/unit.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
@@ -30,7 +30,7 @@ function changeAttack(state, host, addition) {
     return update(state, host, setAttackContribution({ id: "attack-test", group: null, value: [modifier({ addition })] }));
 }
 
-test("Liesel's S1 expands the hit list and applies the talent only when it contains at least three enemies", () => {
+test("Ripresa's S1 expands the hit list and applies the talent only when it contains at least three enemies", () => {
     const { ref, parameters, state: initialized } = setup(0);
     const primary = target(initialized, [4, 1]);
     const fringe = target(primary.state, [5.5, 1]);
@@ -46,7 +46,7 @@ test("Liesel's S1 expands the hit list and applies the talent only when it conta
     near(damageEvents(state)[0].amount, parameters.attributes.attack);
 });
 
-test("Liesel's S2 independently reselects primary targets, with no repeated primary when candidates run out", () => {
+test("Ripresa's S2 independently reselects primary targets, with no repeated primary when candidates run out", () => {
     const { ref, parameters, state: initialized } = setup(1);
     const first = target(initialized, [3, 1]);
     const second = target(first.state, [5.8, 1]);
@@ -74,7 +74,7 @@ test("Liesel's S2 independently reselects primary targets, with no repeated prim
     assert.equal(state.tick - firstImpact, 13);
 });
 
-test("Liesel's overlapping S2 impacts refresh one source-partitioned DoT without restarting its pulse phase", () => {
+test("Ripresa's overlapping S2 impacts refresh one source-partitioned DoT without restarting its pulse phase", () => {
     const { ref, parameters, state: initialized } = setup(1);
     const first = target(initialized, [3, 1]);
     const second = target(first.state, [4, 1]);
@@ -106,7 +106,7 @@ test("Liesel's overlapping S2 impacts refresh one source-partitioned DoT without
 });
 
 
-test("Liesel copies do not exclude one another's targets and retain independent periodic damage", () => {
+test("Ripresa copies do not exclude one another's targets and retain independent periodic damage", () => {
     const { ref: first, parameters, state: initialized } = setup(1);
     const second = placeOperator(initialized, create(parameters), [1, 1]);
     const victim = target(second.state, [3, 1]);

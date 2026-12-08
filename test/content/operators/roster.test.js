@@ -91,10 +91,10 @@ import * as andreanaUnit from "../../../dist/content/operators/sniper/deadeye/an
 
 import * as aosta from "../../../dist/content/operators/sniper/spreadshooter/aosta/parameters.js";
 import * as aostaUnit from "../../../dist/content/operators/sniper/spreadshooter/aosta/unit.js";
-import * as rosesalt from "../../../dist/content/operators/medic/multi-target-medic/rosesalt/parameters.js";
-import * as rosesaltUnit from "../../../dist/content/operators/medic/multi-target-medic/rosesalt/unit.js";
-import * as liesel from "../../../dist/content/operators/caster/splash-caster/liesel/parameters.js";
-import * as lieselUnit from "../../../dist/content/operators/caster/splash-caster/liesel/unit.js";
+import * as roseSalt from "../../../dist/content/operators/medic/multi-target-medic/rose-salt/parameters.js";
+import * as roseSaltUnit from "../../../dist/content/operators/medic/multi-target-medic/rose-salt/unit.js";
+import * as ripresa from "../../../dist/content/operators/caster/splash-caster/ripresa/parameters.js";
+import * as ripresaUnit from "../../../dist/content/operators/caster/splash-caster/ripresa/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -138,8 +138,8 @@ const fiveStarRoster = [
     entry(harold, haroldUnit, 1, ["uniequip_002_harold"]),
     entry(andreana, andreanaUnit, 1, ["uniequip_002_cuttle"]),
     entry(aosta, aostaUnit, 1, ["uniequip_002_aosta"]),
-    entry(rosesalt, rosesaltUnit, 1, ["uniequip_002_rosesa"]),
-    entry(liesel, lieselUnit, 1, ["uniequip_002_liesel"]),
+    entry(roseSalt, roseSaltUnit, 1, ["uniequip_002_rosesa"]),
+    entry(ripresa, ripresaUnit, 1, ["uniequip_002_liesel"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);

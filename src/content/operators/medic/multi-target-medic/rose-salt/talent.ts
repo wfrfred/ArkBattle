@@ -12,7 +12,7 @@ import { aura } from "./aura.js";
 import type { Parameters } from "./parameters.js";
 
 export function createHooks(talent: Parameters["talent"]) {
-    const id = "rosesalt/healing-aura";
+    const id = "rose-salt/healing-aura";
     const child: Definition<object, Unit & Vitality> = {
         id,
         group: null,

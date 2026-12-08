@@ -3,7 +3,7 @@ import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { primaryCandidates } from "../targeting.js";
 import { directAttack, normalDefinition, type Round } from "./attack.js";
 import type { Parameters } from "./parameters.js";
-import type { Liesel } from "./unit.js";
+import type { Ripresa } from "./unit.js";
 
 const timing: ScaledAttackTiming = {
     type: "SCALED",
@@ -20,7 +20,7 @@ export function createS1(
 ) {
     const normal = normalDefinition(parameters);
 
-    return replacement.create<object, Round, Liesel>({
+    return replacement.create<object, Round, Ripresa>({
         ...normal,
         normal,
         skill,

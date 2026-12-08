@@ -16,7 +16,7 @@ import { behavior } from "../action.js";
 import { timing, slot } from "./attack.js";
 import { aura } from "./aura.js";
 import type { Parameters } from "./parameters.js";
-import type { Rosesalt } from "./unit.js";
+import type { RoseSalt } from "./unit.js";
 
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
@@ -29,7 +29,7 @@ function loss(
     skill: Skill,
 ): EffectDefinition<{ readonly nextPulse: number; readonly amount: number }, Recipient> {
     return {
-        id: "rosesalt/deferred-loss",
+        id: "rose-salt/deferred-loss",
         group: null,
         initialize: (battle) => ({ amount, nextPulse: battle.tick + skill.intervalTicks }),
         onTick(battle, self) {
@@ -64,7 +64,7 @@ function loss(
 }
 
 function defer(skill: Skill): EffectDefinition<object, Recipient> {
-    const id = "rosesalt/damage-delay";
+    const id = "rose-salt/damage-delay";
 
     return {
         id,
@@ -128,12 +128,12 @@ function defer(skill: Skill): EffectDefinition<object, Recipient> {
 }
 
 export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
-    const attack = createPrepared<object, object, Rosesalt>({
+    const attack = createPrepared<object, object, RoseSalt>({
         ...slot,
-        id: "rosesalt/long-acting",
-        ...behavior<Rosesalt>({ ...timing, durationTicks: 45 }, 1),
+        id: "rose-salt/long-acting",
+        ...behavior<RoseSalt>({ ...timing, durationTicks: 45 }, 1),
     });
-    const field = aura("rosesalt/damage-delay-field", defer(skill));
+    const field = aura("rose-salt/damage-delay-field", defer(skill));
     const bonus = actions.setIntervalContribution({
         id: skill.id,
         group: null,
@@ -179,9 +179,9 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
                     normal,
                 ),
         },
-    } satisfies Definition<object, object, Rosesalt>;
+    } satisfies Definition<object, object, RoseSalt>;
 
-    const select: NonNullable<Rosesalt["definition"]["action"]["select"]> = (battle, self) => {
+    const select: NonNullable<RoseSalt["definition"]["action"]["select"]> = (battle, self) => {
         const active = self.skill.activation;
         if (active?.lifecycle !== "ACTIVE") {
             return { state: battle, value: [normal.id] };

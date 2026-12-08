@@ -10,7 +10,7 @@ import {
     type Vitality,
 } from "../../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../../core/unit/index.js";
-import type { Liesel } from "../unit.js";
+import type { Ripresa } from "../unit.js";
 import type { Parameters } from "../parameters.js";
 
 type Target = Unit & Vitality;
@@ -72,7 +72,7 @@ const definition: effects.Definition<Dot, Target> = {
 
 export function apply(
     battle: BattleState,
-    source: Ref<Liesel>,
+    source: Ref<Ripresa>,
     target: Ref<Target>,
     skill: Skill,
 ): BattleState {

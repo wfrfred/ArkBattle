@@ -1,8 +1,8 @@
 // Contract: [Splash Caster](../../../../../docs/content/operators/caster/splash-caster/splash-caster.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/caster/splash-caster/liesel/parameters.js";
-import { create } from "../../../../../dist/content/operators/caster/splash-caster/liesel/unit.js";
+import { resolve } from "../../../../../dist/content/operators/caster/splash-caster/ripresa/parameters.js";
+import { create } from "../../../../../dist/content/operators/caster/splash-caster/ripresa/unit.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceUntil, near, placeOperator, target } from "../../../../helpers/scenario.js";

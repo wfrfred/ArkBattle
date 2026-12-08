@@ -4,7 +4,7 @@ import {
     type SingleScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { behavior } from "../action.js";
-import type { Rosesalt } from "./unit.js";
+import type { RoseSalt } from "./unit.js";
 
 export const timing: SingleScaledAttackTiming = {
     type: "SCALED",
@@ -24,5 +24,5 @@ export const slot = {
 } as const;
 
 export function createNormal() {
-    return createPrepared<object, object, Rosesalt>({ ...slot, ...behavior<Rosesalt>(timing, 1) });
+    return createPrepared<object, object, RoseSalt>({ ...slot, ...behavior<RoseSalt>(timing, 1) });
 }

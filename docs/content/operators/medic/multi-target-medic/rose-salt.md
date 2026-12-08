@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4163_rosesa`：群愈（最多三个缺血友方目标、生命比例优先）、S1/S2、天赋及 `uniequip_002_rosesa`（RIN-X）三阶段。模组隐藏天赋键10覆盖单位范围；S1 使用常规充能替代治疗。
-- 验收：[瑰盐测试](../../../../../test/content/operators/medic/multi-target-medic/rosesalt.test.js)、[群愈师分支](../../../../../test/content/operators/medic/multi-target-medic/multi-target-medic.test.js)。
+- 验收：[瑰盐测试](../../../../../test/content/operators/medic/multi-target-medic/rose-salt.test.js)、[群愈师分支](../../../../../test/content/operators/medic/multi-target-medic/multi-target-medic.test.js)。
 
 ## 关键机制与依据
 

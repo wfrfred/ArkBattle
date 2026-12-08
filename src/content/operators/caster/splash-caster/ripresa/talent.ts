@@ -9,11 +9,11 @@ import {
 } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
-import type { Liesel } from "./unit.js";
+import type { Ripresa } from "./unit.js";
 
 export function splashDamage(
     battle: BattleState,
-    host: Ref<Liesel>,
+    host: Ref<Ripresa>,
     target: Ref<Unit & Vitality>,
     applyWay: damage.ApplyWay,
     attackScale: number,

@@ -8,7 +8,7 @@ import {
 } from "../../../../common/actions/attack.js";
 import { directSplashTargets, selectPrimary, NORMAL_SPLASH_RADIUS } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
-import type { Liesel } from "./unit.js";
+import type { Ripresa } from "./unit.js";
 import { splashDamage } from "./talent.js";
 
 export interface Round {
@@ -29,7 +29,7 @@ export function directAttack(
     timing: ScaledAttackTiming,
     radius: number,
     scale: number,
-): PreparedAttackDefinition<object, Round, Liesel> {
+): PreparedAttackDefinition<object, Round, Ripresa> {
     return {
         id: "normal-attack",
         normalAttack: true,

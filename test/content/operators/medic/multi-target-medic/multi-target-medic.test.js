@@ -1,11 +1,11 @@
-// Contract: [Multi-target medic](../../../../../docs/content/operators/medic/multi-target-medic/rosesalt.md).
+// Contract: [Multi-target medic](../../../../../docs/content/operators/medic/multi-target-medic/rose-salt.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { target, placeOperator, advanceUntil } from "../../../../helpers/scenario.js";
-import { resolve } from "../../../../../dist/content/operators/medic/multi-target-medic/rosesalt/parameters.js";
-import { create } from "../../../../../dist/content/operators/medic/multi-target-medic/rosesalt/unit.js";
+import { resolve } from "../../../../../dist/content/operators/medic/multi-target-medic/rose-salt/parameters.js";
+import { create } from "../../../../../dist/content/operators/medic/multi-target-medic/rose-salt/unit.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 
 test("Multi-target medic selects at most three of the most injured allies", () => {

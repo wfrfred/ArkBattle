@@ -6,7 +6,7 @@ import { ref, type Unit } from "../../../../../../core/unit/index.js";
 import { splashTargets } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
 import { splashDamage } from "../talent.js";
-import type { Liesel } from "../unit.js";
+import type { Ripresa } from "../unit.js";
 import * as dot from "./dot.js";
 
 type Target = Unit & Vitality;
@@ -15,7 +15,7 @@ type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
 interface State {
     readonly target: Ref<Target>;
-    readonly source: Ref<Liesel>;
+    readonly source: Ref<Ripresa>;
     readonly impactTick: number;
 }
 
@@ -92,7 +92,7 @@ export function launcher(talent: Parameters["talent"], skill: Skill) {
 
     return (
         battle: BattleState,
-        host: Ref<Liesel>,
+        host: Ref<Ripresa>,
         targetRef: Ref<Target>,
         index: number,
     ): BattleState => {

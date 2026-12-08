@@ -11,7 +11,7 @@ import { createRelease, type AttackTiming } from "../../../../../common/actions/
 import { hatred } from "../../../../../common/targeting.js";
 import { primaryCandidates } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
-import type { Liesel } from "../unit.js";
+import type { Ripresa } from "../unit.js";
 import { launcher } from "./projectile.js";
 
 type Target = Unit & Vitality;
@@ -53,7 +53,7 @@ function excluded(battle: BattleState, target: Ref<Target>, source: Ref<Unit>): 
 function createCast(parameters: Parameters, skill: Skill) {
     const launch = launcher(parameters.talent, skill);
 
-    return createRelease<object, { readonly activation: skills.ActivationRef }, Liesel>({
+    return createRelease<object, { readonly activation: skills.ActivationRef }, Ripresa>({
         id: "cast-finale",
         normalAttack: false,
         period: { type: "FIXED", ticks: 0 },
@@ -110,7 +110,7 @@ function createCast(parameters: Parameters, skill: Skill) {
 function createSkill(
     skill: Skill,
     cast: ReturnType<typeof createCast>,
-): skills.Definition<object, object, Liesel> {
+): skills.Definition<object, object, Ripresa> {
     return {
         id: skill.id,
         sp: skill.sp,

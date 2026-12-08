@@ -1,4 +1,4 @@
-// Contract: [Rosesalt](../../../../../docs/content/operators/medic/multi-target-medic/rosesalt.md).
+// Contract: [RoseSalt](../../../../../docs/content/operators/medic/multi-target-medic/rose-salt.md).
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
@@ -9,8 +9,8 @@ import {
     chargeAndActivate,
     near,
 } from "../../../../helpers/scenario.js";
-import { resolve } from "../../../../../dist/content/operators/medic/multi-target-medic/rosesalt/parameters.js";
-import { create } from "../../../../../dist/content/operators/medic/multi-target-medic/rosesalt/unit.js";
+import { resolve } from "../../../../../dist/content/operators/medic/multi-target-medic/rose-salt/parameters.js";
+import { create } from "../../../../../dist/content/operators/medic/multi-target-medic/rose-salt/unit.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import { TICKS_PER_SECOND } from "../../../../../dist/core/tick.js";
