@@ -92,7 +92,7 @@ export function prepare(
     return {
         state: battle,
         value: {
-            targets: targets(battle, unit),
+            targets: targets(battle, unit, 1),
             timing,
             data: { scale },
         },

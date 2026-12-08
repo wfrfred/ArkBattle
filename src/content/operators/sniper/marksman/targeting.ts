@@ -8,7 +8,7 @@ import { all } from "../../../../core/unit/index.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-export function targets(battle: BattleState, unit: Operator) {
+export function targets(battle: BattleState, unit: Operator, count: number) {
     const compare = chain(
         (a: Layer, b: Layer) => Number(b.layer.type === "AIR") - Number(a.layer.type === "AIR"),
         hatred(battle),
@@ -25,7 +25,7 @@ export function targets(battle: BattleState, unit: Operator) {
                     fromTiles(unit.range.tiles, unit.occupancy.direction),
                 ),
             ),
-        1,
+        count,
         compare,
     ).map(ref);
 }
