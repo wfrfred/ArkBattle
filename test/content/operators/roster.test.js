@@ -132,6 +132,9 @@ import * as poncirusUnit from "../../../dist/content/operators/vanguard/pioneer/
 import * as pramanix from "../../../dist/content/operators/supporter/hexer/pramanix/parameters.js";
 import * as pramanixUnit from "../../../dist/content/operators/supporter/hexer/pramanix/unit.js";
 
+import * as czerny from "../../../dist/content/operators/defender/arts-protector/czerny/parameters.js";
+import * as czernyUnit from "../../../dist/content/operators/defender/arts-protector/czerny/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -192,6 +195,7 @@ const fiveStarRoster = [
     entry(olga, olgaUnit, 0, ["uniequip_002_alga"]),
     entry(poncirus, poncirusUnit, 0, ["uniequip_002_buildr"]),
     entry(pramanix, pramanixUnit, 1, ["uniequip_002_slbell"]),
+    entry(czerny, czernyUnit, 0, ["uniequip_002_pianst"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
