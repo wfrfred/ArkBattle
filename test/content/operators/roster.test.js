@@ -111,6 +111,8 @@ import * as tinMan from "../../../dist/content/operators/specialist/alchemist/ti
 import * as tinManUnit from "../../../dist/content/operators/specialist/alchemist/tin-man/unit.js";
 import * as snowHunter from "../../../dist/content/operators/sniper/hunter/snow-hunter/parameters.js";
 import * as snowHunterUnit from "../../../dist/content/operators/sniper/hunter/snow-hunter/unit.js";
+import * as mitm from "../../../dist/content/operators/vanguard/tactician/mitm/parameters.js";
+import * as mitmUnit from "../../../dist/content/operators/vanguard/tactician/mitm/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -164,6 +166,7 @@ const fiveStarRoster = [
     entry(greyyTheLightningbearer, greyyTheLightningbearerUnit, 1, ["uniequip_002_greyy2"]),
     entry(tinMan, tinManUnit, 1, ["uniequip_002_tinman"]),
     entry(snowHunter, snowHunterUnit, 1, ["uniequip_002_snhunt"]),
+    entry(mitm, mitmUnit, 1, ["uniequip_002_mitm"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);

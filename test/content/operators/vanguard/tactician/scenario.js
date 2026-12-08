@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { tables } from "../../../../helpers/tables.js";
+import { battle } from "../../../../helpers/battle.js";
+import { create, createCard } from "../../../../../dist/content/operators/vanguard/tactician/mitm/unit.js";
+import { resolve, operatorId, tokenId } from "../../../../../dist/content/operators/vanguard/tactician/mitm/parameters.js";
+import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { all } from "../../../../../dist/core/unit/index.js";
+
+const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
+export const mod = { id: "uniequip_002_mitm", level: 3 };
+
+export function request(card, tilePosition, direction = null) {
+    return { card, tilePosition, direction, quote: null, restrictions: [] };
+}
+
+export function deploy(state, card, tile, direction = null) {
+    const placed = cards.deploy(state, request(card, tile, direction));
+    assert.ok(placed.value);
+    return placed;
+}
+
+export function setup(config = {}) {
+    const p = resolve({ ...profile, ...config }, tables);
+    const initial = battle([], {
+        initialCards: [{ definition: createCard(p), unitDefinition: create(p) }],
+        deployment: { costCeiling: 99, dp: { min: 0, max: 99, initial: 50, recoveryInterval: null }, slot: { limit: 1 } },
+    });
+    const ownerCard = cards.all(initial).find(card => card.unitDefinition.id === operatorId).ref;
+    const { state, value: owner } = deploy(initial, ownerCard, [2, 1], "RIGHT");
+    const tokenCard = cards.all(state).find(card => card.unitDefinition.id === tokenId).ref;
+    return { state, owner, ownerCard, tokenCard, p };
+}
+
+export function wrecks(state) {
+    return Array.from(all(state)).filter(unit => unit.definition.id === tokenId && unit.definition.rallyPoint !== true);
+}

@@ -156,6 +156,8 @@ Flower 首个计时 passive + RallyPointRebornTalent
 
 伺夜狼群另有生命层数和较早取消致命 Modifier 的程序，不应仅因为根脚本同为 RallyPoint 就与豆苗逐节点合并。`vigil_wolf_t_1[listener]`、`vigil_wolf_t_1[reborn]` 全文已保留；本批用豆苗闭合基础入口，不宣称已逐一验证所有召唤物技能。
 
+2026-12-09 补核渡桥樱桃三号：[当前版本证据](../evidence/mitm-rally-point-20261209/README.md)。RallyPoint 的普通撤退资格先走 Trap 门禁，再拒绝点态 category；合法手撤在 DEFAULT category 分支尝试将同实例 HP 置零。真实活车及 S2 防御车均有归零前监听，切点态并恢复共同不死资格，故沿普通 HP setter 保留同一实例；残骸无该监听，正常终结。点态恢复同 self 写回 MaxHP 并执行恢复通知，不走重新部署。S2 一次枚举已登记所属 token 时无形态门禁，而 START/FINISH 分别检查当前形态；若点态附着的 child 存续至恢复后的技能尾回调，仍可能触发撤离。该最后一项仅为静态条件推论，未穷尽 Buff admission 与 mode 切换清理，不作为通用 Buff 保留契约或实机结论。
+
 ## 6. 生命流失补核（2026-11-13）
 
 本轮补齐物理、法术、真实流失的配置与客户端应用链。证据为 [hp-loss-settlement-20261113](../evidence/hp-loss-settlement-20261113/README.md)：客户端 DLL `cf7956bf…`、metadata `e58fb854…`，关卡镜像固定为 `bee3f83c5d60590b5e1cd42b8d09d00ce32ab10d`。这是配置绑定与普通原生分支的静态核对，没有运行游戏，也没有验证 XLua 是否替换这些方法。镜像与安装资源各自记录版本，不宣称二者来自同一次发布。

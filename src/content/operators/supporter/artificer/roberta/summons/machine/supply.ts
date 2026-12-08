@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../../../../core/battle/index.js";
-import { cardForUnit } from "../../../../../../../core/battle/deployment/index.js";
 import * as card from "../../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../../core/battle/deployment/deck/operations.js";
 import type { Ref } from "../../../../../../../core/common/ref.js";
@@ -8,13 +7,7 @@ import { entered, removing, ref, type Unit } from "../../../../../../../core/uni
 import { tokenId, type MachineParameters } from "../../parameters.js";
 import { createCard } from "./card.js";
 import { machine } from "./unit.js";
-import type { Owner } from "./owner.js";
-
-function ownerOf(battle: BattleState, host: Ref<Unit>): Owner {
-    const reference = cardForUnit(battle, host);
-
-    return reference === null ? { type: "UNIT", reference: host } : { type: "CARD", reference };
-}
+import { ownerOf, type Owner } from "../../../../../common/summon-owner.js";
 
 function machineCard(battle: BattleState, owner: Owner): card.Card | undefined {
     return card

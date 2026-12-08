@@ -1,7 +1,7 @@
 import * as capabilities from "../../../../../../common/capabilities.js";
 import { tokenId, type MachineParameters } from "../../parameters.js";
 import { hooks } from "./effect.js";
-import { activeOwner, type Owner } from "./owner.js";
+import { activeOwner, type Owner } from "../../../../../common/summon-owner.js";
 
 export function machine(owner: Owner, parameters: MachineParameters) {
     const definition = {

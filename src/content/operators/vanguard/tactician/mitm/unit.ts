@@ -1,0 +1,70 @@
+import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
+import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import { actionAttributes } from "../../../../common/capabilities.js";
+import { create as createOperatorCard } from "../../../common/card.js";
+import { baseUnit, type Operator } from "../../../common/unit.js";
+import { supplyHooks } from "../card.js";
+import { blockedDamage } from "../trait.js";
+import { createNormal } from "./attack.js";
+import { operatorId, tokenId, type Parameters } from "./parameters.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
+import { createCarUnit } from "./summons/unit.js";
+
+export type Mitm = Operator & ActionCapability<Mitm> & SkillCapability<Mitm>;
+
+function combat(parameters: Parameters): Pick<Mitm["definition"], "action" | "skill"> {
+    const { attributes, skill } = parameters;
+    const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+    const normal = createNormal();
+    if (skill.type === "S1") {
+        const program = createS1(skill, normal);
+
+        return {
+            action: {
+                ...period,
+                engagementAttack: null,
+                definitions: [normal, program.cast],
+                select: (battle, self) => ({
+                    state: battle,
+                    value: self.skill.activation === null ? [normal.id] : [],
+                }),
+            },
+            skill: { definition: program.skill },
+        };
+    }
+
+    const program = createS2(skill, parameters.car.liveBlock, normal);
+
+    return {
+        action: {
+            ...period,
+            engagementAttack: null,
+            definitions: [normal, program.opening, program.attack],
+            select: (battle, self) => ({
+                state: battle,
+                value: [
+                    self.skill.activation?.lifecycle === "ACTIVE" ? program.attack.id : normal.id,
+                ],
+            }),
+        },
+        skill: { definition: program.skill },
+    };
+}
+
+export function create(parameters: Parameters): Mitm["definition"] {
+    return {
+        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
+        ...combat(parameters),
+        hooks: supplyHooks(
+            tokenId,
+            secondsToTicks(parameters.car.attributes.redeployTime),
+            (owner) => createCarUnit(owner, parameters.car),
+        ).merge(blockedDamage(parameters.blockedScale)),
+    };
+}
+
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: "RANGED" });
+}

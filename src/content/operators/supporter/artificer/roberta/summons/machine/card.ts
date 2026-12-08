@@ -7,7 +7,7 @@ import { Hooks } from "../../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../../core/tick.js";
 import { normal as normalSite } from "../../../../../../terrain/condition.js";
 import type { MachineParameters } from "../../parameters.js";
-import { activeOwner, type Owner } from "./owner.js";
+import { activeOwner, type Owner } from "../../../../../common/summon-owner.js";
 
 export function createCard(
     owner: Owner,
