@@ -10,7 +10,7 @@ import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { remove, setHook, update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { beforeRelease, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { install, forHost } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -108,17 +108,7 @@ test("releasing a previous projectile can end the activation before a replacemen
         projectiles.all(s).find((p) => p.definition.id === "projectile_chr_cammou_funnel_s2");
     let state = advanceUntil(active.state, (s) => lock(s) !== undefined, 110);
     const second = enemy(state, [2, 1], 2);
-    const execution = (s) => source.ref.get(s).action.actions.get("normal-attack").execution;
-    state = advanceUntil(second.state, (s) => {
-        const shot = execution(s);
-        return (
-            shot !== null &&
-            shot.state.round.targets[0] === second.ref &&
-            shot.state.clock.nextTrigger === 0 &&
-            shot.state.clock.timing.schedule !== null &&
-            s.tick >= shot.state.clock.timing.schedule[0].atTick
-        );
-    }, 110);
+    state = second.state;
     const drone = lock(state);
     state = install(
         state,
@@ -137,13 +127,19 @@ test("releasing a previous projectile can end the activation before a replacemen
             expiration: { type: "INFINITE" },
         },
     ).state;
-    state = remove(state, first.ref, { reason: "SCRIPT" });
-    const nextProjectileId = state.execution.nextProjectileId;
-    state = step(state, []);
-    assert.equal(active.value.get(state), undefined);
+    state = update(state, source.ref, setHook(beforeRelease, {
+        id: "lose-previous-target-at-release",
+        priority: 0,
+        invoke(battle, _context, directive) {
+            return { state: remove(battle, first.ref, { reason: "SCRIPT" }), value: directive };
+        },
+    }));
+    state = advanceUntil(state, s => active.value.get(s) === undefined, 110);
     assert.equal(lock(state), undefined);
     assert.equal(drone.ref.get(state), undefined);
-    assert.equal(state.execution.nextProjectileId, nextProjectileId + 1);
+    assert.ok(projectiles.all(state).some(p =>
+        p.definition.id === "projectile_chr_cammou_s2" && p.state.target === second.ref));
+    assert.equal(second.ref.get(state).vitality.health.hp, 100000);
 });
 
 test("Click's synchronized drone and in-flight body roll independently before damage, retaining control after withdrawal", () => {
