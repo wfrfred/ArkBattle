@@ -14,6 +14,7 @@
 | [函数式内核](functional-core.md) | 历史 State 保持可重放，候选查询、状态接续及异常不修改原输入 | [Runtime](../../test/core/runtime.test.js) |
 | [接口约定](api-conventions.md) | 可重放查询按需求值，组合保留顺序、短路和唯一性 | [Query](../../test/common/query.test.js) |
 | [接口约定](api-conventions.md) | 稳定排序和限量选取、集合差补及去重 | [Order](../../test/common/order.test.js)、[Diff](../../test/common/diff.test.js) |
+| [Effect](effect.md#6-时间推进) | 跳过错过的周期时保留原时间相位，不生成补发次数 | [Tick](../../test/common/tick.test.js) |
 | [接口约定](api-conventions.md) | 持久集合按键和身份访问，替换与历史版本语义一致 | [Store](../../test/common/store.test.js) |
 | [Attribute](attribute.md) | 有效贡献选择、独立来源组合、数值乘区与范围求值 | [Contribution](../../test/common/contribution.test.js)、[Modifier](../../test/common/modifier.test.js)、[Attribute](../../test/core/attribute.test.js) |
 | [函数式内核](functional-core.md) | 随机状态显式推进，重放确定，无放回及无消费边界 | [RNG](../../test/common/rng.test.js) |

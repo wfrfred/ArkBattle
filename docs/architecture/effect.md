@@ -139,7 +139,7 @@ Expiration 有三种形式：DURATION 保存完整重启预算 duration、当前
 
 ACTIVE／INACTIVE 先自动扣减并发布时间，再仅对 ACTIVE 调用 onTick；第三参数保存本次推进前的时间样本。扣量为本地有效贡献乘积与宿主有效 rate 贡献乘积之积，两套集合分别解析既有竞争规则，宿主贡献先以 `applies` 筛选再竞争，仅求值有效规则的 `factor`。没有剩余预算或本地有效零因子时不求值宿主倍率；空贡献走快速路径。有效因子及最终扣量有限非负，零因子压制其他乘算因子；不存储有效倍率缓存。随后重读实例和时间，按普通／STACK 政策到期。自动扣到零仍执行最后一次自身业务，回调续期或转换时间形式以最新结果为准。
 
-有效零倍率不自动扣时，但 ACTIVE 仍运行 onTick；DEADLINE／INFINITE 的 ACTIVE 实例也照常执行业务且不求值 rate。INACTIVE 不补发暂停期间的输出。周期相位归具体 Definition，宿主 rate 规则仅修正期限推进，不缩放世界帧、内部周期或 onTick 次数。依赖结束可能取消尚未轮到的子实例本轮回调；不新增特殊 Tick 排序或共享时钟。
+有效零倍率不自动扣时，但 ACTIVE 仍运行 onTick；DEADLINE／INFINITE 的 ACTIVE 实例也照常执行业务且不求值 rate。INACTIVE 不补发暂停期间的输出。周期相位归具体 Definition；需要保留绝对相位而跳过错过的周期时，使用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`（正周期，返回严格晚于当前 Tick 的最近原相位期限）。该纯查询不派发或补发输出，不代替业务的资格判定。宿主 rate 规则仅修正期限推进，不缩放世界帧、内部周期或 onTick 次数。依赖结束可能取消尚未轮到的子实例本轮回调；不新增特殊 Tick 排序或共享时钟。
 
 ### 必要回归场景
 

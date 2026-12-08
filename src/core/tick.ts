@@ -20,3 +20,13 @@ export function perSecondToPerTick(value: number): number {
 
     return value / TICKS_PER_SECOND;
 }
+
+export function nextPeriodicTick(
+    dueTick: number,
+    currentTick: number,
+    intervalTicks: number,
+): number {
+    return currentTick < dueTick
+        ? dueTick
+        : dueTick + (Math.floor((currentTick - dueTick) / intervalTicks) + 1) * intervalTicks;
+}

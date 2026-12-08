@@ -3,7 +3,7 @@ import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../../core/common/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
-import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
+import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../../../../core/tick.js";
 import { hasOffense, resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import {
     canReceiveHp,
@@ -48,9 +48,7 @@ const definition: effects.Definition<Dot, Target> = {
 
         battle = effects.setState(battle, effects.ref(self), {
             ...self.state,
-            nextPulse:
-                nextPulse +
-                (Math.floor((battle.tick - nextPulse) / TICKS_PER_SECOND) + 1) * TICKS_PER_SECOND,
+            nextPulse: nextPeriodicTick(nextPulse, battle.tick, TICKS_PER_SECOND),
         });
 
         const request = damage.createRequest({

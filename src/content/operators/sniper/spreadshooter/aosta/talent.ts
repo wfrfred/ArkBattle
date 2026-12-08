@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
+import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../../../core/tick.js";
 import { blockable } from "../../../../../core/unit/capability/blocking/index.js";
 import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
@@ -34,10 +34,7 @@ const bleeding: effects.Definition<Bleeding, Unit & Vitality> = {
             return battle;
         }
 
-        const nextPulse =
-            self.state.nextPulse +
-            (Math.floor((battle.tick - self.state.nextPulse) / TICKS_PER_SECOND) + 1) *
-                TICKS_PER_SECOND;
+        const nextPulse = nextPeriodicTick(self.state.nextPulse, battle.tick, TICKS_PER_SECOND);
         battle = effects.setState(battle, ref(self), { ...self.state, nextPulse });
 
         if (blockable.hasBlockable(target) && target.blockable.relation !== null) {

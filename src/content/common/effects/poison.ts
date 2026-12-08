@@ -6,7 +6,7 @@ import {
 } from "../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { install, ref, setState, type Definition } from "../../../core/effect/index.js";
-import { TICKS_PER_SECOND } from "../../../core/tick.js";
+import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../core/tick.js";
 import { isAlive, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 
@@ -29,10 +29,7 @@ export function create(id: string, power: number, durationTicks: number) {
                 return battle;
             }
 
-            const nextPulse =
-                self.state.nextPulse +
-                (Math.floor((battle.tick - self.state.nextPulse) / TICKS_PER_SECOND) + 1) *
-                    TICKS_PER_SECOND;
+            const nextPulse = nextPeriodicTick(self.state.nextPulse, battle.tick, TICKS_PER_SECOND);
             battle = setState(battle, ref(self), { nextPulse });
             const request = createRequest({
                 source: null,
