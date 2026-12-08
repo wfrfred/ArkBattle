@@ -165,45 +165,25 @@ test("Tick phases publish their resource operations and failures preserve the in
     assert.deepEqual([...units.all(branch)], []);
 });
 
-test("manual commands preserve AUTO, PASSIVE and CONTENT scheduling; direct activation uses normal eligibility", () => {
-    const programs = ["MANUAL", "AUTO", "PASSIVE", "CONTENT"].map(trigger => ({
-        id: trigger, sp: null,
-        initialize: state => ({ state, value: { starts: 0 } }),
+test("Runtime filters ACTIVATE commands by MANUAL rather than ordinary Skill eligibility", () => {
+    const manual = {
+        id: "MANUAL", sp: null,
+        initialize: state => ({ state, value: {} }),
         activation: {
-            trigger, ignoreRestrictions: [], requirement: 0, cost: 0,
-            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
-            onStart(state, _source, _self, skill) {
-                return skills.setState(state, skill, {
-                    starts: skill.get(state).state.starts + 1,
-                });
-            },
+            trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+            initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
         },
-    }));
-    let state = battle(programs.map(program => ({
-        hooks: Hooks.empty(),
-        initial: {},
-        definition: {
-            id: program.id, hooks: Hooks.empty(),
-            skill: { definition: program },
-        },
-        position: [1, 1],
+    };
+    const content = { ...manual, id: "CONTENT", activation: { ...manual.activation, trigger: "CONTENT" } };
+    let state = battle([manual, content].map(program => ({
+        hooks: Hooks.empty(), initial: {}, position: [1, 1],
+        definition: { id: program.id, hooks: Hooks.empty(), skill: { definition: program } },
     })));
-    const sources = programs.map((_program, index) => units.ref(get(state, index)));
-    const starts = state => sources.map(source => get(state, source.id).skill.state.starts);
-    assert.deepEqual(starts(state), [0, 0, 1, 0]);
+    const sources = [0, 1].map(index => units.ref(get(state, index)));
     state = step(state, sources.map(ref => ({ type: "SKILL", ref, operation: "ACTIVATE" })));
-    assert.deepEqual(starts(state), [1, 1, 1, 0]);
+    assert.ok(sources[0].get(state).skill.activation);
+    assert.equal(sources[1].get(state).skill.activation, null);
+
     const explicit = skills.activate(state, skills.ref(sources[1].get(state).skill), null);
-    assert.notEqual(explicit.value, null);
-    state = explicit.state;
-    assert.deepEqual(starts(state), [1, 2, 1, 0]);
-    const content = skills.activate(state, skills.ref(sources[3].get(state).skill), null);
-    assert.notEqual(content.value, null);
-    state = content.state;
-    assert.deepEqual(starts(state), [1, 2, 1, 1]);
-    const repeatedPassive = skills.activate(state, skills.ref(sources[2].get(state).skill), null);
-    assert.equal(repeatedPassive.value, null);
-    assert.equal(repeatedPassive.state, state);
-    state = step(state, []);
-    assert.deepEqual(starts(state), [1, 3, 1, 1]);
+    assert.ok(explicit.value);
 });

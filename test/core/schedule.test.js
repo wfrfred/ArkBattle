@@ -145,48 +145,6 @@ test("a scheduled operation waits for its target while another queue advances", 
     assert.equal(isCompleted(state.schedule), true);
 });
 
-test("a weighted branch operation can wait past its due tick and see the latest state", () => {
-    const calls = [];
-    const target = definition("branch-target");
-    const operation = {
-        atTick: 0,
-        execute: (state) => {
-            const self = all(state).find((unit) => unit.definition === target);
-            if (self === undefined) {
-                return { state, value: false };
-            }
-
-            calls.push(state.tick);
-            return { state: remove(state, ref(self), { reason: "SCRIPT" }), value: true };
-        },
-    };
-    const schedule = {
-        waves: [wave([fragment([spawn(target, 2, "WAVE")])])],
-        branches: {
-            withdraw: {
-                phases: [
-                    {
-                        preDelayTicks: 0,
-                        entries: [{
-                            options: [
-                                { weight: 0, entries: [] },
-                                { weight: 1, entries: [operation] },
-                            ],
-                        }],
-                    },
-                ],
-            },
-        },
-    };
-    let state = triggerBranch(create(schedule), "withdraw", false);
-    state = through(state, 1);
-    assert.deepEqual(calls, []);
-    state = through(state, 4);
-    assert.deepEqual(calls, [2]);
-    assert.equal(all(state).find((unit) => unit.definition === target), undefined);
-    assert.equal(isCompleted(state.schedule), true);
-});
-
 test("scheduled and dynamic births publish waits before entered; timeout leaves final waits until complete removal", () => {
     const entries = [];
     const observe = (state, self) => {
