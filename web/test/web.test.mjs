@@ -1063,6 +1063,7 @@ test("sandbox draws a seeded squad from the resolved operator pool and keeps pin
     const byId = new Map(pool.operators.map(entry => [entry.id, entry]));
     assert.ok(byId.size > MAX_SQUAD_SIZE);
     assert.equal(byId.size, pool.operators.length);
+    assert.equal(byId.get("char_237_gravel").label, "砾");
     const squad = options => {
         const scenario = createSandboxScenario(options);
         const ids = [...cards.all(scenario.createInitialState())].map(card => card.unitDefinition.id);
