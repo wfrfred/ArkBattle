@@ -68,3 +68,7 @@ N 为所列客户端指纹的静态方法／资源，W 为 PRTS 社区资料，I
 查找范围止于当前模板候选、上述具体组合和必要资格链。未核对所有客户端特化、动态位移、强制目标输入或活跃 XLua，也不人为制造这些场景作为默认架构的前提。不能据此证明全部原生程序可交换，或按原生事件编号逐项复制接口。
 
 项目 Calculate／Apply 边界、成功闪避通知与必要测试见 [Resource](../../architecture/resource.md)及[Verification](../../architecture/verification.md)。
+
+## 2026-12-09 补核：击杀去重与整轮攻击事件
+
+吉星的实际配置提供两种不同计数事实：天赋 ON_TARGET_KILLED 按 EnemyId 去重，后置 ON_OUTPUT_DAMAGE 的倍率不追溯已产生击杀的那一笔；S1 的 ON_AFTER_ATTACK 在整轮输出后累计攻击增益，S2 同一事件切换下一轮控制类别，而不是每个命中目标独立切换。实例见 [配置摘录](../evidence/3a-3b-mechanisms-20261209/README.md)。不以此推定其它同名天赋的去重键、末次攻击截止或全部事件优先级。

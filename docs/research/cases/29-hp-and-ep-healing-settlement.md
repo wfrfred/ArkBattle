@@ -189,3 +189,13 @@ SetHpSameToSource读取 `source.hp−target.hp`，零差直接返回；非零用
 - AverageHealViaHpUseAbilitySelector 与 HealSplitToUnionFindMembers 的当前 Holder 命中分别是 legion／sandbox 模板；完整体与定位已保存。[保全派驻卡牌](../../../assets/arknights-game-data/zh_CN/gamedata/excel/climb_tower_table.json#L13990)的 `/mainCards/card_tower_10` 明列战地援护无人机 `trap_726_cdrone` 及均摊生命／元素损伤治疗，印证 `legion_trap_cdrone_heal` 所属玩法。[生息演算单位配置](../../../assets/arknights-game-data/zh_CN/gamedata/excel/sandbox_perm_table.json#L108558)的 `/detail/SANDBOX_V3/sandbox_2/trapData/trap_546_xb2fmr2` 对应稻谷幼苗，当前[模板表](../../../assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json#L751792)的 `sandbox_v3_relic[paddy-share-heal]` 检查 `sandbox_v3_xb2fmr2` 专用治疗标记。以上为固定数据修订 `17759cc8cdf37388414145d16262a3a06f3ab25e` 的配置交叉证据，两组已查样本均属明确排除模式；Prefab 选择和其它玩法绑定仍按各自证据判断。
 - 满血重复setter通知的native行为已证，实际缇缇消费者已闭合；尚无该重复no-op改变结果的可达实例，故不推翻已定逐Tick自然回复近似，也不凭字段存在新增Hook。
 - 本轮不把“任意组合没实机跑过”用作省略上述实际资源机制的理由。新的不实现／简化须另获用户确认；原生 ES、债务、同步复制与复活恢复的项目组织各见对应架构，不在本案维护旧接口差距。
+
+**2026-12-09 风絮补核。** [Case 33](33-targeting-and-targetable-pipeline.md) 记录飞行阻挡优先主选择、第二主弹和溅射选择的实际配置及证据边界；这些独立的目标与发射阶段不能由 HP 接收规则推出。
+
+## 10. 输出计数回复、周期治疗与接触死亡（2026-12-09）
+
+配置及静态分支：群攻名单不按阻挡容量裁剪，容量限制的是 HP/EP 回复次数；每笔 ON_OUTPUT_DAMAGE 进入短时累计容器，SetStackCountViaBlockNum 读取当前阻挡属性写覆盖组最大层数，不是直接设每次回复量或已阻挡数。0.05s 短窗与 0.12s 逐次回复不同；出伤阶段响应，不需实际扣血（后被闪避仍可能计数）；固定 HP/EP 回复忽略普通禁疗，独立队列，HP 满血不阻断 EP。项目量化2/4 Tick，首笔立即消费为计时表达。
+
+实际配置：海沫 S2 接触敌方死亡回复来源当前 MaxHP 比例（ON_DEAD→BUFF_SOURCE），地空且忽略禁选、不要求自己击杀；附着共享 DEFAULT，先接触竞争。推断：候补接管沿普通组、项目 removing 阶段按既有依赖清理次序，不宣称原生帧序。
+
+见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 乌啾 S2 首次缓存与续期的不同事实见 [Case 01](01-buff-installation-and-parent-scope.md)；免费段见 [Case 26](26-arcane-circle-chain-silence.md)。

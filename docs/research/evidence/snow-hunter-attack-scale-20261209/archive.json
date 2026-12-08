@@ -14,6 +14,8 @@
         "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
         "records": [
           "native-selection.json#/provenance/client/dll",
+          "reload-native-selection.json#/provenance/client/dll",
+          "reload-type-selection.json#/provenance/client/dll",
           "type-selection.json#/provenance/client/dll"
         ],
         "bytes": 225162728
@@ -25,6 +27,8 @@
         "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
         "records": [
           "native-selection.json#/provenance/client/metadata",
+          "reload-native-selection.json#/provenance/client/metadata",
+          "reload-type-selection.json#/provenance/client/metadata",
           "type-selection.json#/provenance/client/metadata"
         ],
         "bytes": 47084612
@@ -33,6 +37,9 @@
     "sourceRecords": [
       "configuration.json",
       "native-selection.json",
+      "reload-configuration.json",
+      "reload-native-selection.json",
+      "reload-type-selection.json",
       "type-selection.json"
     ],
     "tool": {
@@ -60,6 +67,54 @@
         "sha256": "0ba6332030a559366432378f840882978a6d9489c6e6ce5dc02e8cbe9a71655d"
       },
       {
+        "path": "reload-configuration.json",
+        "kind": "record",
+        "bytes": 35999,
+        "sha256": "18a0d92394d333e9024fba441f5d65f943958484a41631dd2cac39f9d59b72da"
+      },
+      {
+        "path": "reload-native/0x180ae8e2b.asm",
+        "kind": "instructions",
+        "bytes": 9407,
+        "sha256": "9f4d35585a9e017e975ff3a89f50c3cb5d97050d7ff0cb6e9e886c3e382493a2"
+      },
+      {
+        "path": "reload-native/0x18104a940.asm",
+        "kind": "instructions",
+        "bytes": 2705,
+        "sha256": "c617ecba300a91a2a2ef8fc719f805c243d66471ae840ece5a993607e75395da"
+      },
+      {
+        "path": "reload-native/0x18104a9c9.asm",
+        "kind": "instructions",
+        "bytes": 1158,
+        "sha256": "7423991b7436679ecbfb408009aefd6e45acc7643c9e0c3a7aeb29cecaf8b0fd"
+      },
+      {
+        "path": "reload-native/0x18104aa09.asm",
+        "kind": "instructions",
+        "bytes": 1985,
+        "sha256": "865f8f7056001538a8f04426686d9c3ecf1e2e997b987903309d896908c284c7"
+      },
+      {
+        "path": "reload-native/0x181068423.asm",
+        "kind": "instructions",
+        "bytes": 8374,
+        "sha256": "5e0cc2a3178445c64603ff2ea5717479997b4f4c726559a6d773681af3190285"
+      },
+      {
+        "path": "reload-native-selection.json",
+        "kind": "record",
+        "bytes": 111676,
+        "sha256": "a83948af734666c41cd6aaf3def02aaa4caf7c53f6ea95f912229415ba03fc67"
+      },
+      {
+        "path": "reload-type-selection.json",
+        "kind": "record",
+        "bytes": 37126,
+        "sha256": "148d90d906324fc21509b2660920752c39e060bba0fe618c0bf479c25fe9b4ed"
+      },
+      {
         "path": "type-selection.json",
         "kind": "record",
         "bytes": 29320,
@@ -80,6 +135,17 @@
           "address": "0x180604b20"
         },
         {
+          "index": 68128,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/7",
+            "reload-native-selection.json#/result/7/method",
+            "reload-type-selection.json#/result/6/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Entity.IsStayStill",
+          "address": "0x180739680"
+        },
+        {
           "index": 75258,
           "mode": "disasm",
           "records": [
@@ -89,6 +155,48 @@
           ],
           "fullname": "Torappu.Battle.ReplacementSkill.OnCastFinish",
           "address": "0x1809ee3a0"
+        },
+        {
+          "index": 77639,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/0",
+            "reload-native-selection.json#/result/0/method",
+            "reload-type-selection.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.HunterBulletTrigger.Search",
+          "address": "0x180ad3230"
+        },
+        {
+          "index": 77640,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/1",
+            "reload-native-selection.json#/result/1/method",
+            "reload-type-selection.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.HunterBulletTrigger._CheckValid",
+          "address": "0x180ad32c0"
+        },
+        {
+          "index": 78598,
+          "mode": "metadata",
+          "records": [
+            "reload-type-selection.json#/result/9/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Enemy.get_isInRebornState",
+          "address": "0x180af8a30"
+        },
+        {
+          "index": 78770,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/8",
+            "reload-native-selection.json#/result/8/method",
+            "reload-type-selection.json#/result/8/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Enemy.IsStayStill",
+          "address": "0x180ae8dd0"
         },
         {
           "index": 93739,
@@ -109,6 +217,50 @@
           ],
           "fullname": "Torappu.Battle.Abilities.RangedAttack.OnCastStart",
           "address": "0x180f9a730"
+        },
+        {
+          "index": 96916,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/2",
+            "reload-native-selection.json#/result/2/method",
+            "reload-type-selection.json#/result/2/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ReloadAnimatedAbility.get_cooldown",
+          "address": "0x18104aaf0"
+        },
+        {
+          "index": 96919,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/3",
+            "reload-native-selection.json#/result/3/method",
+            "reload-type-selection.json#/result/2/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ReloadAnimatedAbility.OnCastStart",
+          "address": "0x18104a710"
+        },
+        {
+          "index": 96921,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/4",
+            "reload-native-selection.json#/result/4/method",
+            "reload-type-selection.json#/result/2/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ReloadAnimatedAbility._CalculateCooldown",
+          "address": "0x18104a8d0"
+        },
+        {
+          "index": 97433,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/5",
+            "reload-native-selection.json#/result/5/method",
+            "reload-type-selection.json#/result/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BuffToOwnerDuringAbility.OnEvent",
+          "address": "0x1810683e0"
         },
         {
           "index": 98236,
@@ -174,10 +326,70 @@
           ],
           "fullname": "Torappu.Battle.Action.Nodes/AtkScaleUp.Execute",
           "address": "0x181155190"
+        },
+        {
+          "index": 103005,
+          "mode": "disasm",
+          "records": [
+            "reload-native-selection.json#/result/6",
+            "reload-native-selection.json#/result/6/method",
+            "reload-type-selection.json#/result/4/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckEnemyIsStayStill.Execute",
+          "address": "0x1812229d0"
         }
       ],
-      "blocks": [],
+      "blocks": [
+        {
+          "address": "0x180ae8e2b",
+          "records": [
+            "reload-native/0x180ae8e2b.asm"
+          ]
+        },
+        {
+          "address": "0x18104a940",
+          "records": [
+            "reload-native/0x18104a940.asm"
+          ]
+        },
+        {
+          "address": "0x18104a9c9",
+          "records": [
+            "reload-native/0x18104a9c9.asm"
+          ]
+        },
+        {
+          "address": "0x18104aa09",
+          "records": [
+            "reload-native/0x18104aa09.asm"
+          ]
+        },
+        {
+          "address": "0x181068423",
+          "records": [
+            "reload-native/0x181068423.asm"
+          ]
+        }
+      ],
       "types": [
+        {
+          "name": "Torappu.Battle.Abilities.AbilitySelectableGroup",
+          "records": [
+            "reload-type-selection.json#/result/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.BuffToOwnerDuringAbility",
+          "records": [
+            "reload-type-selection.json#/result/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.ReloadAnimatedAbility",
+          "records": [
+            "reload-type-selection.json#/result/2"
+          ]
+        },
         {
           "name": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData",
           "records": [
@@ -203,13 +415,45 @@
           ]
         },
         {
+          "name": "Torappu.Battle.AbilityStandard/Event",
+          "records": [
+            "reload-type-selection.json#/result/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/CheckEnemyIsStayStill",
+          "records": [
+            "reload-type-selection.json#/result/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.HunterBulletTrigger",
+          "records": [
+            "reload-type-selection.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.HunterBulletTrigger/HunterBulletType",
+          "records": [
+            "reload-type-selection.json#/result/7"
+          ]
+        },
+        {
           "name": "Torappu.Battle.ReplacementSkill",
           "records": [
             "type-selection.json#/result/3"
           ]
         }
       ],
-      "constants": [],
+      "constants": [
+        {
+          "address": "0x1871b7e58",
+          "format": "<f",
+          "records": [
+            "reload-native-selection.json#/result/9"
+          ]
+        }
+      ],
       "bundles": [
         {
           "kind": "bundle",
@@ -219,8 +463,10 @@
           "records": [
             "configuration.json#/result/prefabs/0",
             "configuration.json#/result/prefabs/1",
-            "configuration.json#/result/prefabs/2"
-          ]
+            "configuration.json#/result/prefabs/2",
+            "reload-configuration.json#/provenance/bundles/2"
+          ],
+          "bytes": 28349
         },
         {
           "kind": "bundle",
@@ -232,8 +478,20 @@
             "configuration.json#/result/prefabs/4",
             "configuration.json#/result/prefabs/5",
             "configuration.json#/result/prefabs/6",
-            "configuration.json#/result/prefabs/7"
-          ]
+            "configuration.json#/result/prefabs/7",
+            "reload-configuration.json#/provenance/bundles/1"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "reload-configuration.json#/provenance/bundles/0"
+          ],
+          "bytes": 487229
         }
       ]
     },

@@ -1,0 +1,126 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-09",
+    "scope": "Read installed TextAsset skeleton timings at 30 frames/s; no resource copy or runtime observation.",
+    "sources": [
+      {
+        "path": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_422_aurora.ab",
+        "bytes": 6090930,
+        "sha256": "f037ec534ec4aee3ca9cfdaa92026f854ece1df69bccd728feba2f530bf60d3b"
+      },
+      {
+        "path": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4222_taraxa.ab",
+        "bytes": 5286173,
+        "sha256": "ee37de16260007772b152c5ed2585367fb288896524b5e889c874b365cefba19"
+      }
+    ],
+    "decoder": {
+      "path": "Arknights-Universal-Engine/packages/spine/src/skeleton.js",
+      "bytes": 6835,
+      "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a",
+      "equivalentPinnedReader": {
+        "path": "web/vendor/aue/packages/spine/src/skeleton.js",
+        "revision": "b25523619c981cb1380928ffe96b0fcd67263e74",
+        "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a"
+      }
+    }
+  },
+  "result": [
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_422_aurora.ab",
+      "file": "CAB-1502180434e1f2a2346769551f640e92",
+      "pathId": "-8938526557108533143",
+      "name": "char_422_aurora.skel",
+      "payloadSha256": "a27e937c8d17e1f7985807571ca0820d08ef086c6aa182c992071bdb50260569",
+      "animations": {
+        "Skill_2_Loop": {
+          "durationFrames": 60,
+          "eventFrames": [
+            9
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_422_aurora.ab",
+      "file": "CAB-1502180434e1f2a2346769551f640e92",
+      "pathId": "3931207931511691675",
+      "name": "char_422_aurora.skel",
+      "payloadSha256": "654eb112ccae747ed134d6641299b9be30fc80b78f7d880974640f235abb4c3b",
+      "animations": {
+        "Skill_2_Loop": {
+          "durationFrames": 60,
+          "eventFrames": [
+            9
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4222_taraxa.ab",
+      "file": "CAB-aa7c96cfa98a7cae3ac6460826ce8a34",
+      "pathId": "-5802832781925554490",
+      "name": "char_4222_taraxa.skel",
+      "payloadSha256": "2136160bcd2e302f3538ebe4fedd28507785447612127473be3b29033e65d3f0",
+      "animations": {
+        "Skill_1_Begin": {
+          "durationFrames": 30,
+          "eventFrames": [
+            10
+          ]
+        },
+        "Skill_1_End": {
+          "durationFrames": 30,
+          "eventFrames": [
+            5
+          ]
+        },
+        "Skill_2_Begin": {
+          "durationFrames": 30,
+          "eventFrames": [
+            10
+          ]
+        },
+        "Skill_2_End": {
+          "durationFrames": 30,
+          "eventFrames": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4222_taraxa.ab",
+      "file": "CAB-aa7c96cfa98a7cae3ac6460826ce8a34",
+      "pathId": "8928320716961685030",
+      "name": "char_4222_taraxa.skel",
+      "payloadSha256": "975b95e9d97a2571c0b31d9991f7e065375c1220345fb0c2518fb9da9dff932e",
+      "animations": {
+        "Skill_1_Begin": {
+          "durationFrames": 30,
+          "eventFrames": [
+            10
+          ]
+        },
+        "Skill_1_End": {
+          "durationFrames": 30,
+          "eventFrames": [
+            5
+          ]
+        },
+        "Skill_2_Begin": {
+          "durationFrames": 30,
+          "eventFrames": [
+            10
+          ]
+        },
+        "Skill_2_End": {
+          "durationFrames": 30,
+          "eventFrames": [
+            5
+          ]
+        }
+      }
+    }
+  ]
+}

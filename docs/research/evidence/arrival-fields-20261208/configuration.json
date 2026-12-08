@@ -1,0 +1,3184 @@
+{
+  "provenance": {
+    "scope": "Historical cache projection, checked against local matching object values and table revision; no gameplay observation. Bundle hashes measured at organization; projectiles/skills/character snow hashes also independently recorded in historical 2-D report.",
+    "tableRevision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "historicalExtracts": [
+      {
+        "name": "2c-fields-config.json",
+        "sha256": "4c1ec9501b4bc1f9f4c3adab393b5778bcbfcd0daa0c5124ad89e1dccd3a0c18"
+      },
+      {
+        "name": "2c-fields-equip.json",
+        "sha256": "d36e6374107180857ae3f9baaac7ca6e64619c3727ca895b18ffbd3c0df6627b"
+      },
+      {
+        "name": "2c-christ-character.json",
+        "sha256": "354cc48dd03b85be405fdbd2daa6936e13658046df710de074a6183c398180d8"
+      }
+    ],
+    "bundles": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+        "bytes": 487229,
+        "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+        "relative": "anon/76d3c22213155a6eeaed6d0e36b96036.bin"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "bytes": 756668,
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+        "relative": "battle/prefabs/[uc]equips.77da25.ab"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "bytes": 1943234,
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+        "relative": "battle/prefabs/[uc]projectiles.c4ef20.ab"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "relative": "battle/prefabs/[uc]skills.9ad938.ab"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4198_christ.3956b1.ab",
+        "bytes": 21920,
+        "sha256": "4d9e921ad939073fb7b335c70f6b2e1b9596db98545ff1a1488b565b2991b8b6",
+        "relative": "charpack/char_4198_christ.3956b1.ab"
+      }
+    ],
+    "decoder": "targeting-pipeline-20261109/content/extract_content.py"
+  },
+  "result": {
+    "prefabs": [
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-8111965405855820078",
+        "hierarchy": [
+          "projectile_chr_christ_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            51
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 5247176549481151122
+        },
+        "value": {
+          "_delayAfterReached": 1,
+          "_delayTime": 0.0
+        },
+        "monoScript": {
+          "id": "5247176549481151122",
+          "name": "ParacurveMovement",
+          "cl": "ParacurveMovement",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-6297594645437317065",
+        "hierarchy": [
+          "projectile_chr_greyy2_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            34,
+            35,
+            39,
+            43,
+            44,
+            45
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5673327578790077295
+        },
+        "value": {
+          "_hitPasserby": 0,
+          "_waitFirstPeriod": 0,
+          "_interval": 1.5,
+          "_intervalBbKey": "interval",
+          "_resetRangeSelectorByBB": 0,
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": -3488357894145146825
+          },
+          "_onlyCheckHitWhenReachTarget": 0,
+          "_onlyCheckHitWhenStop": 0
+        },
+        "monoScript": {
+          "id": "-5673327578790077295",
+          "name": "SelectorHitBehaviour",
+          "cl": "SelectorHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-5224044947979823743",
+        "hierarchy": [
+          "projectile_chr_tinman_s1_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            17,
+            20,
+            21,
+            25,
+            26,
+            148,
+            149,
+            150,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "value": {
+          "_keepAlreadyHitTime": -1.0,
+          "_stopWhenSourceInvalid": 0,
+          "_managedBySource": 0,
+          "_stopAfterMaxHit": 0,
+          "_projectileType": 1,
+          "_lifeTime": 100.0,
+          "_actionController": {
+            "_detachBuffsWhenTargetLeave": 1,
+            "_detachAllBuffsWhenStopped": 1,
+            "_onlyAddBuffsToTargetOnce": 0
+          }
+        },
+        "monoScript": {
+          "id": "-8797129986015012478",
+          "name": "SimpleProjectile",
+          "cl": "SimpleProjectile",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-4022482673135318436",
+        "hierarchy": [
+          "projectile_chr_bdhkgt_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            17,
+            20,
+            21,
+            25,
+            26,
+            148,
+            149,
+            150,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "value": {
+          "_keepAlreadyHitTime": 1.0,
+          "_stopWhenSourceInvalid": 0,
+          "_managedBySource": 0,
+          "_stopAfterMaxHit": 0,
+          "_projectileType": 0,
+          "_lifeTime": 10.0,
+          "_actionController": {
+            "_detachBuffsWhenTargetLeave": 0,
+            "_detachAllBuffsWhenStopped": 0,
+            "_onlyAddBuffsToTargetOnce": 0
+          }
+        },
+        "monoScript": {
+          "id": "-8797129986015012478",
+          "name": "SimpleProjectile",
+          "cl": "SimpleProjectile",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-3288338891746830975",
+        "hierarchy": [
+          "projectile_chr_tinman_s1_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            40,
+            43,
+            46,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 3471364953417697737
+        },
+        "value": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_rangeToLoad": {
+            "m_FileID": 0,
+            "m_PathID": 8500279987524015489
+          },
+          "_targetOptions": {
+            "targetSide": 2,
+            "targetMotion": 1,
+            "targetCategory": 1,
+            "enableAdvancedOptions": 1,
+            "ignoreTargetFree": 0,
+            "ignoreAllyTargetFree": 0,
+            "ignoreHealFree": 0,
+            "ignoreMotionMode": 0,
+            "ignoreTargetSide": 0,
+            "excludeSomeAbnormalFlags": 0,
+            "containSomeAbnormalFlags": 0,
+            "excludeAbnormalFlag": 0,
+            "containAbnormalFlag": 0,
+            "excludedBuffKeys": {
+              "Array": []
+            },
+            "purposeMask": 0,
+            "professionMask": 0,
+            "checkUnitType": 0,
+            "unitTypeMask": 0,
+            "onlyIgnoreSomeOfTargetFreeCase": 0,
+            "abnormalFlag": 0,
+            "abnormalCombo": 0
+          },
+          "_buffs": {
+            "Array": []
+          },
+          "_manuallyTickInterval": 0
+        },
+        "monoScript": {
+          "id": "3471364953417697737",
+          "name": "AuraHitBehaviour",
+          "cl": "AuraHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-2592335410035804182",
+        "hierarchy": [
+          "projectile_chr_tinman_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            17,
+            20,
+            21,
+            25,
+            26,
+            148,
+            149,
+            150,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "value": {
+          "_keepAlreadyHitTime": -1.0,
+          "_stopWhenSourceInvalid": 0,
+          "_managedBySource": 0,
+          "_stopAfterMaxHit": 0,
+          "_projectileType": 1,
+          "_lifeTime": 100.0,
+          "_actionController": {
+            "_detachBuffsWhenTargetLeave": 1,
+            "_detachAllBuffsWhenStopped": 1,
+            "_onlyAddBuffsToTargetOnce": 0
+          }
+        },
+        "monoScript": {
+          "id": "-8797129986015012478",
+          "name": "SimpleProjectile",
+          "cl": "SimpleProjectile",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-2429070142563909577",
+        "hierarchy": [
+          "projectile_chr_greyy2_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            53,
+            54,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            76,
+            77,
+            78,
+            79
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "value": {
+          "_delayAfterReached": 9.0,
+          "_clearTraceTargetWhenReached": 1
+        },
+        "monoScript": {
+          "id": "-1429203677512073985",
+          "name": "AdvancedMovement",
+          "cl": "AdvancedMovement",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-2371028308195723286",
+        "hierarchy": [
+          "projectile_chr_tinman_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            40,
+            43,
+            46,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 3471364953417697737
+        },
+        "value": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_rangeToLoad": {
+            "m_FileID": 0,
+            "m_PathID": -2919822034078779414
+          },
+          "_targetOptions": {
+            "targetSide": 3,
+            "targetMotion": 1,
+            "targetCategory": 1,
+            "enableAdvancedOptions": 1,
+            "ignoreTargetFree": 0,
+            "ignoreAllyTargetFree": 0,
+            "ignoreHealFree": 0,
+            "ignoreMotionMode": 0,
+            "ignoreTargetSide": 0,
+            "excludeSomeAbnormalFlags": 0,
+            "containSomeAbnormalFlags": 0,
+            "excludeAbnormalFlag": 0,
+            "containAbnormalFlag": 0,
+            "excludedBuffKeys": {
+              "Array": []
+            },
+            "purposeMask": 0,
+            "professionMask": 0,
+            "checkUnitType": 0,
+            "unitTypeMask": 0,
+            "onlyIgnoreSomeOfTargetFreeCase": 0,
+            "abnormalFlag": 0,
+            "abnormalCombo": 0
+          },
+          "_buffs": {
+            "Array": []
+          },
+          "_manuallyTickInterval": 0
+        },
+        "monoScript": {
+          "id": "3471364953417697737",
+          "name": "AuraHitBehaviour",
+          "cl": "AuraHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-1611150465618867620",
+        "hierarchy": [
+          "projectile_chr_bdhkgt_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 1296491413089695068
+        },
+        "value": {
+          "_onlyCheckHitWhenReachTarget": 0,
+          "_onlyCheckHitWhenStop": 0,
+          "_rangeToLoad": {
+            "m_FileID": 0,
+            "m_PathID": -3539448390825276836
+          },
+          "_targetOptions": {
+            "targetSide": 2,
+            "targetMotion": 3,
+            "targetCategory": 1,
+            "enableAdvancedOptions": 1,
+            "ignoreTargetFree": 0,
+            "ignoreAllyTargetFree": 0,
+            "ignoreHealFree": 0,
+            "ignoreMotionMode": 0,
+            "ignoreTargetSide": 0,
+            "excludeSomeAbnormalFlags": 0,
+            "containSomeAbnormalFlags": 0,
+            "excludeAbnormalFlag": 0,
+            "containAbnormalFlag": 0,
+            "excludedBuffKeys": {
+              "Array": []
+            },
+            "purposeMask": 0,
+            "professionMask": 0,
+            "checkUnitType": 0,
+            "unitTypeMask": 0,
+            "onlyIgnoreSomeOfTargetFreeCase": 0,
+            "abnormalFlag": 0,
+            "abnormalCombo": 0
+          }
+        },
+        "monoScript": {
+          "id": "1296491413089695068",
+          "name": "MultiHitBehaviour",
+          "cl": "MultiHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-1112745499180607790",
+        "hierarchy": [
+          "projectile_chr_christ_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            34,
+            35,
+            39,
+            43,
+            44,
+            45
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5673327578790077295
+        },
+        "value": {
+          "_hitPasserby": 0,
+          "_waitFirstPeriod": 0,
+          "_interval": 0.0,
+          "_intervalBbKey": "interval",
+          "_resetRangeSelectorByBB": 1,
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": -4246848956973984046
+          },
+          "_onlyCheckHitWhenReachTarget": 0,
+          "_onlyCheckHitWhenStop": 0
+        },
+        "monoScript": {
+          "id": "-5673327578790077295",
+          "name": "SelectorHitBehaviour",
+          "cl": "SelectorHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "452274746448361450",
+        "hierarchy": [
+          "projectile_chr_tinman_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            51
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 5247176549481151122
+        },
+        "value": {
+          "_delayAfterReached": 1,
+          "_delayTime": 10.0
+        },
+        "monoScript": {
+          "id": "5247176549481151122",
+          "name": "ParacurveMovement",
+          "cl": "ParacurveMovement",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "574573206818458204",
+        "hierarchy": [
+          "projectile_chr_bdhkgt_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            53,
+            54,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            76,
+            77,
+            78,
+            79
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "value": {
+          "_delayAfterReached": -1.0,
+          "_clearTraceTargetWhenReached": 1
+        },
+        "monoScript": {
+          "id": "-1429203677512073985",
+          "name": "AdvancedMovement",
+          "cl": "AdvancedMovement",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "2238008468737889665",
+        "hierarchy": [
+          "projectile_chr_tinman_s1_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            51
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 5247176549481151122
+        },
+        "value": {
+          "_delayAfterReached": 1,
+          "_delayTime": 10.0
+        },
+        "monoScript": {
+          "id": "5247176549481151122",
+          "name": "ParacurveMovement",
+          "cl": "ParacurveMovement",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "3874667769863307319",
+        "hierarchy": [
+          "projectile_chr_greyy2_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            17,
+            20,
+            21,
+            25,
+            26,
+            148,
+            149,
+            150,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "value": {
+          "_keepAlreadyHitTime": 0.10000000149011612,
+          "_stopWhenSourceInvalid": 0,
+          "_managedBySource": 0,
+          "_stopAfterMaxHit": 0,
+          "_projectileType": 0,
+          "_lifeTime": 20.0,
+          "_actionController": {
+            "_detachBuffsWhenTargetLeave": 0,
+            "_detachAllBuffsWhenStopped": 0,
+            "_onlyAddBuffsToTargetOnce": 0
+          }
+        },
+        "monoScript": {
+          "id": "-8797129986015012478",
+          "name": "SimpleProjectile",
+          "cl": "SimpleProjectile",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "6382329983443457746",
+        "hierarchy": [
+          "projectile_chr_christ_s2_logic"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            17,
+            20,
+            21,
+            25,
+            26,
+            148,
+            149,
+            150,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "value": {
+          "_keepAlreadyHitTime": 0.009999999776482582,
+          "_stopWhenSourceInvalid": 0,
+          "_managedBySource": 0,
+          "_stopAfterMaxHit": 0,
+          "_projectileType": 0,
+          "_lifeTime": 10.0,
+          "_actionController": {
+            "_detachBuffsWhenTargetLeave": 0,
+            "_detachAllBuffsWhenStopped": 0,
+            "_onlyAddBuffsToTargetOnce": 0
+          }
+        },
+        "monoScript": {
+          "id": "-8797129986015012478",
+          "name": "SimpleProjectile",
+          "cl": "SimpleProjectile",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-7652057504192749955",
+        "hierarchy": [
+          "skchr_tinman_2",
+          "HitEnemy"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            206,
+            207,
+            208,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            233
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 4156651312234227407
+        },
+        "value": {
+          "_projectileKey": "projectile_chr_tinman_s2",
+          "_waitForProjectileInvalid": 0,
+          "_fireAttackFinishWhenProjectileInvalid": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "buffKey": "tinman_s_2[buff]",
+                "templateKey": "tinman_s_2[buff]",
+                "disableOverride": 1,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 2,
+                "triggerCnt": 0,
+                "triggerInterval": 1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": 0.8999999761581421,
+                "blackboard": {
+                  "Array": []
+                }
+              },
+              {
+                "buffKey": "tinman_t_2",
+                "templateKey": "tinman_t_2",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "4156651312234227407",
+          "name": "RangedAttack",
+          "cl": "RangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-4574780865977429649",
+        "hierarchy": [
+          "skchr_bdhkgt_2"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191,
+            192,
+            196,
+            197,
+            201,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            223,
+            224,
+            225,
+            226,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8222068601188727010
+        },
+        "value": {
+          "_projectileKey": "projectile_chr_bdhkgt_s2",
+          "_waitForProjectileInvalid": 1,
+          "_fireAttackFinishWhenProjectileInvalid": 1,
+          "_minPostDelayWhenProjectileInvalid": 0.8999999761581421,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 6,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "buffKey": "bdhkgt_s_2",
+                "templateKey": "empty",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 1,
+                "durationKey": "slow_down_duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-8222068601188727010",
+          "name": "ProjectileToTileAbility",
+          "cl": "ProjectileToTileAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-4068769652025599049",
+        "hierarchy": [
+          "skchr_greyy2_2"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            206,
+            207,
+            208,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            233
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 4156651312234227407
+        },
+        "value": {
+          "_projectileKey": "projectile_chr_greyy2_s2",
+          "_waitForProjectileInvalid": 0,
+          "_fireAttackFinishWhenProjectileInvalid": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "buffKey": "greey2_t_1",
+                "templateKey": "greey2_t_1",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "4156651312234227407",
+          "name": "RangedAttack",
+          "cl": "RangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-3864122712601635940",
+        "hierarchy": [
+          "skchr_tinman_1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            206,
+            207,
+            208,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            233
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 4156651312234227407
+        },
+        "value": {
+          "_projectileKey": "projectile_chr_tinman_s1",
+          "_waitForProjectileInvalid": 0,
+          "_fireAttackFinishWhenProjectileInvalid": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "buffKey": "tinman_s_1[creator]",
+                "templateKey": "tinman_s_1[creator]",
+                "disableOverride": 1,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              },
+              {
+                "buffKey": "tinman_t_2",
+                "templateKey": "tinman_t_2",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "4156651312234227407",
+          "name": "RangedAttack",
+          "cl": "RangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-32333568376156583",
+        "hierarchy": [
+          "skchr_christ_2"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191,
+            192,
+            196,
+            197,
+            201,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            223,
+            224,
+            225,
+            226,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8222068601188727010
+        },
+        "value": {
+          "_projectileKey": "projectile_chr_christ_s2",
+          "_waitForProjectileInvalid": 1,
+          "_fireAttackFinishWhenProjectileInvalid": 1,
+          "_minPostDelayWhenProjectileInvalid": 0.16666699945926666,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "buffKey": "christ_s_2",
+                "templateKey": "christ_s_2",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "slow_down_duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-8222068601188727010",
+          "name": "ProjectileToTileAbility",
+          "cl": "ProjectileToTileAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "8539393682184380029",
+        "hierarchy": [
+          "skchr_tinman_2",
+          "HitTile"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191,
+            192,
+            196,
+            197,
+            201,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            223,
+            224,
+            225,
+            226,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8222068601188727010
+        },
+        "value": {
+          "_projectileKey": "projectile_chr_tinman_s2",
+          "_waitForProjectileInvalid": 0,
+          "_fireAttackFinishWhenProjectileInvalid": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "buffKey": "tinman_s_2[buff]",
+                "templateKey": "tinman_s_2[buff]",
+                "disableOverride": 1,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 2,
+                "triggerCnt": 0,
+                "triggerInterval": 1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": 0.8999999761581421,
+                "blackboard": {
+                  "Array": []
+                }
+              },
+              {
+                "buffKey": "tinman_t_2",
+                "templateKey": "tinman_t_2",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-8222068601188727010",
+          "name": "ProjectileToTileAbility",
+          "cl": "ProjectileToTileAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+        "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+        "pathId": "5375553344442643437",
+        "hierarchy": [
+          "tinman_equip_1_1_p1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            23
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1274229115713164980
+        },
+        "value": {
+          "_targetSide": 1,
+          "_verifyProjectileType": 1,
+          "_projectileType": 1,
+          "_graphicExclude": 1,
+          "_onlySourceIsMe": 0,
+          "_projectileKeys": {
+            "Array": []
+          }
+        },
+        "monoScript": {
+          "id": "-1274229115713164980",
+          "name": "ProjectileValidator",
+          "cl": "ProjectileValidator",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+        "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+        "pathId": "6102979240817243117",
+        "hierarchy": [
+          "tinman_equip_1_1_p1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 3060210309855295254
+        },
+        "value": {
+          "_buffs": {
+            "Array": [
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 14,
+                        "formulaItem": 0,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "buffKey": "tinman_e_002[tr]",
+                "templateKey": "empty",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "3060210309855295254",
+          "name": "AddBuffViaProjectileAuraBehaviour",
+          "cl": "AddBuffViaProjectileAuraBehaviour",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4198_christ.3956b1.ab",
+        "file": "CAB-6066a7fe456a0e72161df36fb4e9760b",
+        "pathId": "-4232068071321273423",
+        "hierarchy": [
+          "char_4198_christ",
+          "Others",
+          "Direction",
+          "Talents",
+          "1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -3637692038217913187
+        },
+        "value": {
+          "_targetOptions": {
+            "targetSide": 2,
+            "targetMotion": 3,
+            "targetCategory": 1,
+            "enableAdvancedOptions": 1,
+            "ignoreTargetFree": 0,
+            "ignoreAllyTargetFree": 0,
+            "ignoreHealFree": 0,
+            "ignoreMotionMode": 0,
+            "ignoreTargetSide": 0,
+            "excludeSomeAbnormalFlags": 0,
+            "containSomeAbnormalFlags": 0,
+            "excludeAbnormalFlag": 0,
+            "containAbnormalFlag": 0,
+            "excludedBuffKeys": {
+              "Array": []
+            },
+            "purposeMask": 0,
+            "professionMask": 0,
+            "checkUnitType": 0,
+            "unitTypeMask": 0,
+            "onlyIgnoreSomeOfTargetFreeCase": 0,
+            "abnormalFlag": 0,
+            "abnormalCombo": 0
+          }
+        },
+        "monoScript": {
+          "id": "-3637692038217913187",
+          "name": "TargetValidator",
+          "cl": "TargetValidator",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4198_christ.3956b1.ab",
+        "file": "CAB-6066a7fe456a0e72161df36fb4e9760b",
+        "pathId": "-211605380314858575",
+        "hierarchy": [
+          "char_4198_christ",
+          "Others",
+          "Direction",
+          "Talents",
+          "1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            143,
+            254,
+            255,
+            256,
+            257,
+            258,
+            265,
+            266,
+            269
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 9073738633337710967
+        },
+        "value": {
+          "_buffs": {
+            "Array": [
+              {
+                "buffKey": "christ_t_1[damage]",
+                "templateKey": "christ_t_1[damage]",
+                "disableOverride": 0,
+                "independentCharacterSource": 1,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          },
+          "_passiveBuffs": {
+            "Array": []
+          },
+          "_selfOption": 2,
+          "_removeBuffWhenTargetLeave": 1,
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_targetValidator": {
+            "m_FileID": 0,
+            "m_PathID": -4232068071321273423
+          }
+        },
+        "monoScript": {
+          "id": "9073738633337710967",
+          "name": "AuraAbility",
+          "cl": "AuraAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      }
+    ],
+    "tables": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+        "selections": [
+          {
+            "path": [
+              "tinman_s_1[creator]",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_BUFF_START": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterGameMode, Assembly-CSharp",
+                    "_gameModeType": "AUTOCHESS"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+EnsureBlackboardDefaultValue, Assembly-CSharp",
+                      "_defaultSettings": [
+                        {
+                          "key": "tinman_autochess_delay_min",
+                          "val": 0.0,
+                          "valStr": null,
+                          "overrideIfExists": true
+                        },
+                        {
+                          "key": "tinman_autochess_delay_max",
+                          "val": 1.0,
+                          "valStr": null,
+                          "overrideIfExists": true
+                        }
+                      ]
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+AssignRandomValueToBB, Assembly-CSharp",
+                      "_targetKey": "first_trigger_interval",
+                      "_minValueKey": "tinman_autochess_delay_min",
+                      "_maxValueKey": "tinman_autochess_delay_max"
+                    }
+                  ],
+                  "_failNodes": null
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "tinman_s_1[dot]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "tinman_s_1[dot]",
+                    "disableOverride": true,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": "tinman_s_1[audio]",
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "INFINITY",
+                    "triggerCnt": 0,
+                    "triggerInterval": 1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": 0.8999999761581421,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": true,
+                  "_hookEffectKeyFromSourceProjectile": false
+                }
+              ]
+            }
+          },
+          {
+            "path": [
+              "tinman_s_1[dot]",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_BUFF_START": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "attr_down[atk][inf]",
+                    "loadFromDB": true,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false
+                }
+              ],
+              "ON_BUFF_TRIGGER": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage, Assembly-CSharp",
+                  "_damageType": "MAGICAL",
+                  "_damageKey": "cached_atk",
+                  "_ignoreForSp": false,
+                  "_damageWithoutModify": false,
+                  "_attackType": "BUFF",
+                  "_isEnvDamage": false,
+                  "_isUndeadable": false,
+                  "_ignoreCancelReasonMask": "NONE",
+                  "_instantKillLikeDamage": false,
+                  "_isNotChangeableValue": false,
+                  "_multiplierByKey": false,
+                  "_multiplierKey": "cnt",
+                  "_modifierKey": "",
+                  "_setOriginalSource": true,
+                  "_originalSourceType": "BUFF_SOURCE"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateEffectHookProjectileEffect, Assembly-CSharp",
+                  "_targetType": "BUFF_OWNER",
+                  "_sourceType": "BUFF_SOURCE",
+                  "_effectKey": "tinman_skill_01_hit_01",
+                  "_useSourceFaceVactor": false,
+                  "_useSourceToTargetDirection": false,
+                  "_useConstDirection": false,
+                  "_constDirection": "UP",
+                  "_createEffectHoldBySource": false,
+                  "_createEffectConstDirectionHoldBySource": false,
+                  "_useAttackPlaybackSpeed": false,
+                  "_manualSetPlaybackSpeed": false,
+                  "_blackboardKey": "",
+                  "_playbackSpeed": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "path": [
+              "tinman_s_2[buff]",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_BUFF_TRIGGER": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterGameMode, Assembly-CSharp",
+                    "_gameModeType": "AUTOCHESS"
+                  },
+                  "_succeedNodes": null,
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+IfTargetSide, Assembly-CSharp",
+                      "_sideMask": "ENEMY",
+                      "_targetType": "BUFF_OWNER"
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+PlayAudio, Assembly-CSharp",
+                      "_target": "BUFF_OWNER",
+                      "_audioSignal": "tinman_s_2[audio]"
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+NoSourceDamage, Assembly-CSharp",
+                      "_damageType": "MAGICAL",
+                      "_damageKey": "cached_atk",
+                      "_ignoreForSp": false,
+                      "_damageWithoutModify": false,
+                      "_attackType": "BUFF",
+                      "_isEnvDamage": false,
+                      "_isUndeadable": false,
+                      "_ignoreCancelReasonMask": "NONE",
+                      "_instantKillLikeDamage": false,
+                      "_isNotChangeableValue": false,
+                      "_multiplierByKey": false,
+                      "_multiplierKey": "cnt",
+                      "_modifierKey": "",
+                      "_setOriginalSource": true,
+                      "_originalSourceType": "BUFF_SOURCE"
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CreateEffectHookProjectileEffect, Assembly-CSharp",
+                      "_targetType": "BUFF_OWNER",
+                      "_sourceType": "BUFF_SOURCE",
+                      "_effectKey": "tinman_skill_02_hit_01",
+                      "_useSourceFaceVactor": false,
+                      "_useSourceToTargetDirection": false,
+                      "_useConstDirection": false,
+                      "_constDirection": "UP",
+                      "_createEffectHoldBySource": false,
+                      "_createEffectConstDirectionHoldBySource": false,
+                      "_useAttackPlaybackSpeed": false,
+                      "_manualSetPlaybackSpeed": false,
+                      "_blackboardKey": "",
+                      "_playbackSpeed": 1.0
+                    }
+                  ]
+                }
+              ],
+              "ON_BUFF_START": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterGameMode, Assembly-CSharp",
+                    "_gameModeType": "AUTOCHESS"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                      "_conditionNode": {
+                        "$type": "Torappu.Battle.Action.Nodes+IfTargetSide, Assembly-CSharp",
+                        "_sideMask": "ENEMY",
+                        "_targetType": "BUFF_OWNER"
+                      },
+                      "_succeedNodes": [
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+EnsureBlackboardDefaultValue, Assembly-CSharp",
+                          "_defaultSettings": [
+                            {
+                              "key": "tinman_autochess_delay_min",
+                              "val": 0.0,
+                              "valStr": null,
+                              "overrideIfExists": true
+                            },
+                            {
+                              "key": "tinman_autochess_delay_max",
+                              "val": 1.0,
+                              "valStr": null,
+                              "overrideIfExists": true
+                            }
+                          ]
+                        },
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+AssignRandomValueToBB, Assembly-CSharp",
+                          "_targetKey": "first_trigger_interval",
+                          "_minValueKey": "tinman_autochess_delay_min",
+                          "_maxValueKey": "tinman_autochess_delay_max"
+                        },
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                          "_buff": {
+                            "attributes": {
+                              "abnormalFlags": [],
+                              "abnormalImmunes": [],
+                              "abnormalAntis": [],
+                              "abnormalCombos": [],
+                              "abnormalComboImmunes": [],
+                              "attributeModifiers": []
+                            },
+                            "buffKey": "tinman_s_2[damage][autochess]",
+                            "loadFromDB": false,
+                            "isDurableBuff": false,
+                            "isDamageMissable": false,
+                            "isSilenceable": false,
+                            "isStunnable": false,
+                            "isFreezable": false,
+                            "isLevitatable": false,
+                            "isGroundBoundable": false,
+                            "statusResistable": "AUTOMATIC",
+                            "templateKey": "tinman_s_2[damage][autochess]",
+                            "disableOverride": true,
+                            "overrideKey": null,
+                            "overrideType": "DEFAULT",
+                            "maxStackCnt": 1,
+                            "refreshRemainingTimeWhenStackMax": false,
+                            "clearAllStackCntWhenTimeUp": false,
+                            "maxValidStackCnt": -1,
+                            "independentCharacterSource": false,
+                            "overrideEffectKey": null,
+                            "overrideOnEventPriority": false,
+                            "onEventPriority": "DEFAULT",
+                            "audioSignal": null,
+                            "lifeTimeType": "INFINITY",
+                            "takeSnapshotWhenExtend": false,
+                            "durationKey": "duration",
+                            "remainingTimeKey": null,
+                            "lifeTime": 0.0,
+                            "triggerLifeType": "INFINITY",
+                            "triggerCnt": 0,
+                            "triggerInterval": 1.0,
+                            "waitFirstTriggerInterval": true,
+                            "firstTriggerInterval": 0.8999999761581421,
+                            "priority": -1,
+                            "priorityBBKeys": [],
+                            "stripBlackboardParamsWithBuffKey": false,
+                            "blackboard": [],
+                            "enableInitDirectionFromSource": false
+                          },
+                          "_buffOwner": "BUFF_OWNER",
+                          "_useSpecialBuffSource": false,
+                          "_specialBuffSource": "BUFF_SOURCE",
+                          "_isDerivedBuff": true,
+                          "_finishDerivedBuffIfParentFinish": true,
+                          "_inherateSourceProjectileFromParentBuff": true,
+                          "_hookEffectKeyFromSourceProjectile": false
+                        }
+                      ],
+                      "_failNodes": null
+                    }
+                  ],
+                  "_failNodes": null
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfTargetSide, Assembly-CSharp",
+                  "_sideMask": "ALLY",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                  "_inputKey": "cached_atk",
+                  "_outputKey": "hp_recovery_per_sec",
+                  "_multiplyParamKey": "hp_recovery_per_sec_ratio",
+                  "_dividedParamKey": null,
+                  "_useRemainder": false,
+                  "_addParamKey": null,
+                  "_minusParamKey": null,
+                  "_minValueKey": null,
+                  "_maxValueKey": null,
+                  "_finalAbs": true,
+                  "_finalCeil": false,
+                  "_finalFloor": false,
+                  "_finalRound": false,
+                  "_useAbilityBlackboard": false,
+                  "_abilityName": ""
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": [
+                        {
+                          "attributeType": "HP_RECOVERY_PER_SEC",
+                          "formulaItem": "ADDITION",
+                          "value": 0.0,
+                          "loadFromBlackboard": true,
+                          "fetchBaseValueFromSourceEntity": false
+                        }
+                      ]
+                    },
+                    "buffKey": "tinman_s_2[buff][ally]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": true,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "tinman_skill_02_heal_01",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false
+                }
+              ]
+            }
+          },
+          {
+            "path": [
+              "christ_t_1[damage]",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_ABNORMAL_FLAG_DIRTY": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalFlag, Assembly-CSharp",
+                    "_abnormalFlag": "PALSYING",
+                    "_targetType": "BUFF_OWNER",
+                    "_isUnset": false,
+                    "_abnormalFlagKey": ""
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                      "_blackboardKey": "isPalsyingCur",
+                      "_blackboardSource": "CURRENT",
+                      "_keySource": "CONSTANT",
+                      "_keyTargetType": "TARGET",
+                      "_value": 1.0,
+                      "_copyFromKey": null,
+                      "_assignString": false
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                      "_blackboardKey": "isPalsyingCur",
+                      "_blackboardSource": "CURRENT",
+                      "_keySource": "CONSTANT",
+                      "_keyTargetType": "TARGET",
+                      "_value": 0.0,
+                      "_copyFromKey": null,
+                      "_assignString": false
+                    }
+                  ]
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_anotherBuff": false,
+                    "_buffKey": null,
+                    "_blackboardKey": "isPalsyingCur",
+                    "_blackboardKeyFromBb": null,
+                    "_valueToCompare": 1,
+                    "_anotherKeyToCompare": null,
+                    "_condType": "EQUALS"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                      "_conditionNode": {
+                        "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+                        "_targetType": "BUFF_OWNER",
+                        "_anotherBuff": false,
+                        "_buffKey": null,
+                        "_blackboardKey": "isPalsyingBef",
+                        "_blackboardKeyFromBb": null,
+                        "_valueToCompare": 0,
+                        "_anotherKeyToCompare": null,
+                        "_condType": "EQUALS"
+                      },
+                      "_succeedNodes": [
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage, Assembly-CSharp",
+                          "_sourceType": "SOURCE",
+                          "_targetType": "BUFF_OWNER",
+                          "_damageType": "ELEMENT",
+                          "_atkScaleVar": "atk_scale",
+                          "_defaultAtkScale": 1.0,
+                          "_applyWay": "NONE",
+                          "_baseOnHostAtk": false,
+                          "_emitSourceOnCalculateDamage": false,
+                          "_attackType": "NORMAL",
+                          "_forceUseProjectileCachedAtk": false,
+                          "_ignoreForSp": false,
+                          "_ignoreMissFlag": "NONE",
+                          "_ignoreCancelReasonMask": "NONE",
+                          "_modifierKey": "christ_t_1[damage]",
+                          "_assignRealDamageToBB": false,
+                          "_assignFinalDamageToBB": false,
+                          "_skipModifierEvent": false,
+                          "_noSource": false,
+                          "_onlyUseSourceOnCalculateDamage": false,
+                          "_getCachedAtkFromBlackboard": false,
+                          "_cachedAtkKey": "atk",
+                          "_useSourceWhenUseCachedAtk": false,
+                          "_setSharedFlag": false,
+                          "_sharedFlagIndex": "IS_CONTINUOUS"
+                        },
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+                          "_targetType": "BUFF_OWNER",
+                          "_sourceType": "BUFF_SOURCE",
+                          "_effectKey": "christ_talent_hit_01",
+                          "_useSourceFaceVactor": false,
+                          "_useSourceToTargetDirection": false,
+                          "_useConstDirection": false,
+                          "_constDirection": "UP",
+                          "_createEffectHoldBySource": false,
+                          "_createEffectConstDirectionHoldBySource": false,
+                          "_useAttackPlaybackSpeed": false,
+                          "_manualSetPlaybackSpeed": false,
+                          "_blackboardKey": "",
+                          "_playbackSpeed": 1.0
+                        }
+                      ],
+                      "_failNodes": null
+                    }
+                  ],
+                  "_failNodes": null
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                  "_blackboardKey": "isPalsyingBef",
+                  "_blackboardSource": "CURRENT",
+                  "_keySource": "CONSTANT",
+                  "_keyTargetType": "TARGET",
+                  "_value": 0.0,
+                  "_copyFromKey": "isPalsyingCur",
+                  "_assignString": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+        "selections": [
+          {
+            "path": [
+              "skchr_bdhkgt_2",
+              "levels",
+              0,
+              "blackboard",
+              2
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_bdhkgt_2",
+              "levels",
+              0,
+              "blackboard",
+              4
+            ],
+            "value": {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_bdhkgt_2",
+              "levels",
+              9,
+              "blackboard",
+              2
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_bdhkgt_2",
+              "levels",
+              9,
+              "blackboard",
+              4
+            ],
+            "value": {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_greyy2_2",
+              "levels",
+              0,
+              "blackboard",
+              1
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 6.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_greyy2_2",
+              "levels",
+              0,
+              "blackboard",
+              3
+            ],
+            "value": {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_greyy2_2",
+              "levels",
+              9,
+              "blackboard",
+              1
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 12.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_greyy2_2",
+              "levels",
+              9,
+              "blackboard",
+              3
+            ],
+            "value": {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_christ_2",
+              "levels",
+              0,
+              "blackboard",
+              1
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 20.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_christ_2",
+              "levels",
+              0,
+              "blackboard",
+              3
+            ],
+            "value": {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_christ_2",
+              "levels",
+              9,
+              "blackboard",
+              1
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 20.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_christ_2",
+              "levels",
+              9,
+              "blackboard",
+              3
+            ],
+            "value": {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_tinman_1",
+              "levels",
+              0,
+              "blackboard",
+              0
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 8.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_tinman_1",
+              "levels",
+              9,
+              "blackboard",
+              0
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 10.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_tinman_2",
+              "levels",
+              0,
+              "blackboard",
+              0
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 10.0,
+              "valueStr": null
+            }
+          },
+          {
+            "path": [
+              "skchr_tinman_2",
+              "levels",
+              9,
+              "blackboard",
+              0
+            ],
+            "value": {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

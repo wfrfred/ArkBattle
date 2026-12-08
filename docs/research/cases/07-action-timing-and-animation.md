@@ -354,3 +354,7 @@ AbilityStandard.DoCastOnTargets
 **证实**：这个实际普通多目标近战路径没有在整次攻击开始时固定一份共用 ATK；每个目标进入伤害计算时重新读取。因此前一目标的同步结算若改变来源 ATK，后续目标会读到变更。这里证明的是采样位置，不声称已对任意天赋组合做实机逐帧测试。
 
 该结论不推广为所有 AOE、多段或弹道都必须相同。Projectile 预处理缓存、特殊伤害节点和独立技能可以采用不同采样时点；妮芙的路径另见[案例 27](27-attack-additions-and-damage-events.md)。
+
+## 13. 常驻弹匣与独占装填（雪猎，2026-12-08）
+
+**2026-12-08 补核：常驻弹匣的装填是独占行动，不是技能 AMMO。** 雪猎实际 AbilitySelectableGroup 在同一普通攻击组中择一执行 Attack、ReloadAttack 或 Reload。HunterBulletTrigger 校验库存满、非空未满、空三类；有合格普通目标且有弹则射击，空弹总允许装填，否则无目标且未满才装填，满弹无目标不装填。ReloadAttack 是带特殊起手的射击，不是增加库存。ReloadAnimatedAbility 按初始基础攻击间隔及固定攻速100计算装填冷却，不采用当前普通攻击间隔与攻速。各配套能力的 BuffToOwnerDuringAbility 在 ON_SPELL_END 提交耗弹／增弹；其时钟与弹道命中、动画后摇终结不同。空弹时的 HUN-X 额外加弹在成功装填的同一结算内受上限约束；起手不改变库存。S1 的实际 trigger 也只接受非空类别，SP 足够不意味着空弹可用。S2 无库存门槛／消费（其独立威力参见 [Case 27](27-attack-additions-and-damage-events.md)）。这些是实际绑定与普通 native 路径（配置及静态分支）；装填攻回通知、新敌进入装填时额外提前终止及首轮起手的预算细节尚未闭合（未闭合）。保留当前一轮 Action 的项目取舍不等于原生所有调度分支。见 [补核证据](../evidence/snow-hunter-attack-scale-20261209/README.md)。

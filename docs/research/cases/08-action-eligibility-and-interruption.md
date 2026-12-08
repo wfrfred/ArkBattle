@@ -175,3 +175,9 @@ EnemySkill 的候选资格、独立计时、次数、模式和选择，与 Abili
 | enemy_10002_trtrsl 接战槽引用空能力 | [接收阶段 Prefab](../evidence/reception-stages-20261115/content/selected-content.json)，441／428 |
 
 `CombatWrapper._DoCast`（78198）的实际选中能力与主接战能力按对象身份比较，而非按攻击方式比较，见[目标选择原件](../evidence/targeting-pipeline-20261109/binding/upstream/bodies.json)。当前项目以宿主定义中的接战攻击 ID 表达绑定；不复刻原生行为状态机。已核材料未证实同一能力在不同模式间由仅普通攻击改绑为接战攻击，不预建动态绑定系统。未进行实机或活跃 XLua 验证。
+
+## 10. 定时追加末击的启动与取消（2026-12-09）
+
+实际配置：车尔尼 S2 唯一 trigger 在 18.6s 先切空攻击 mode，再尝试带 canUseAbility 检查的 FinalAttack；实际固定 0.5s preDelay，waitForAttackEvent=0，因此伤害不是技能结束事件/启动即时，也非动画16F事件。推断：启动锁名单，释放逐目标按当前攻计算；受控启动失败/前摇取消可不发，单 trigger 不重试，技能不因此缩短。未闭合：SPECIFIED 尾部预算、个别控制及 ability 虚分派未闭合。
+
+见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 其主伤、反伤与额外伤害的划分见 [Case 38](38-damage-classification-and-permissions.md)。

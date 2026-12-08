@@ -1,0 +1,456 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-09"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-09",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native-selected.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native-selected.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "homebound-holder.json",
+      "native-selected.json",
+      "prefabs.json",
+      "tables.json",
+      "timing.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "homebound-holder.json",
+        "kind": "record",
+        "bytes": 50626,
+        "sha256": "b86a10408abc9411c0dadb39ae980faffdeeb97135c1dc72209ad3976e346535"
+      },
+      {
+        "path": "native-selected.json",
+        "kind": "record",
+        "bytes": 225447,
+        "sha256": "f7b32f82315717e06a666a5fec3ea5a219247ab0fa8b3ea4b0c6c58dad2b05be"
+      },
+      {
+        "path": "prefabs.json",
+        "kind": "record",
+        "bytes": 219249,
+        "sha256": "ec43c9c94904247ec2c7f3254ca344116de6381830bbbf4b1be1a0c93db6a06d"
+      },
+      {
+        "path": "replay-holder.py",
+        "kind": "historical-script",
+        "bytes": 2664,
+        "sha256": "a8d473ecc795f17ea4b63056ba7f45bc85d7ad3e97d3093701ff70bcbffe08ef"
+      },
+      {
+        "path": "replay-prefabs.py",
+        "kind": "historical-script",
+        "bytes": 3652,
+        "sha256": "42bff79a3e14287cfea04ba14aabf64c7ed955a572411828782a9d49560fb97f"
+      },
+      {
+        "path": "replay-timing.py",
+        "kind": "historical-script",
+        "bytes": 2501,
+        "sha256": "9734e10c6dfad8fa02658b13e0ac676556b06b0fb74f057166d5dda72e4018fb"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 43420,
+        "sha256": "9a1c6c91404f72c900b6bd7f086c89b95c3d00ecbe8ca59902a4749de3dc8f0a"
+      },
+      {
+        "path": "timing.json",
+        "kind": "record",
+        "bytes": 3751,
+        "sha256": "ecb7580311241a13dab0dee71546bdc073269aac3813228d3b871cbe2c443eda"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64595,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/0"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.ExecuteSpell",
+          "address": "0x180605c40"
+        },
+        {
+          "index": 64598,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/1"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.OnCastEnd",
+          "address": "0x180606c30"
+        },
+        {
+          "index": 66610,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/19"
+          ],
+          "fullname": "Torappu.Battle.Buff.CompareTo",
+          "address": "0x1806c0590"
+        },
+        {
+          "index": 66765,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/13"
+          ],
+          "fullname": "Torappu.Battle.Buff._CalculatePriority",
+          "address": "0x1806cac60"
+        },
+        {
+          "index": 68043,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/6"
+          ],
+          "fullname": "Torappu.Battle.Entity.isTargetFreeWithImmuneFlag",
+          "address": "0x18074ca80"
+        },
+        {
+          "index": 68062,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/7"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isCamouflage",
+          "address": "0x180748e70"
+        },
+        {
+          "index": 68245,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/14"
+          ],
+          "fullname": "Torappu.Battle.Entity._VerifyAbilityDamageMiss",
+          "address": "0x180744800"
+        },
+        {
+          "index": 68246,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/15"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnTakeDamage",
+          "address": "0x18073db90"
+        },
+        {
+          "index": 73032,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/16"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckIgnoreCancel",
+          "address": "0x180951900"
+        },
+        {
+          "index": 73033,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/20"
+          ],
+          "fullname": "Torappu.Battle.Modifier._CheckIgnoreMiss",
+          "address": "0x180953f80"
+        },
+        {
+          "index": 73383,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/17"
+          ],
+          "fullname": "Torappu.Battle.Projectile.Init",
+          "address": "0x18096d7f0"
+        },
+        {
+          "index": 73385,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/18"
+          ],
+          "fullname": "Torappu.Battle.Projectile.Init",
+          "address": "0x18096cfd0"
+        },
+        {
+          "index": 75087,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/2"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.OnTick",
+          "address": "0x1809e1210"
+        },
+        {
+          "index": 78691,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/8"
+          ],
+          "fullname": "Torappu.Battle.Enemy.RegisterBlocker",
+          "address": "0x180aedf40"
+        },
+        {
+          "index": 93298,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/21"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractBasicAttack.OnCastStart",
+          "address": "0x180f6e900"
+        },
+        {
+          "index": 93299,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/22"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractBasicAttack.OnCastEnd",
+          "address": "0x180f6e880"
+        },
+        {
+          "index": 95712,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/9"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AdvancedCompoundToggleChecker.OnTick",
+          "address": "0x180fea720"
+        },
+        {
+          "index": 95936,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/12"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ToggleablePassiveBuffAbility.OnToggleChanged",
+          "address": "0x180ffc260"
+        },
+        {
+          "index": 95937,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/11"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ToggleablePassiveBuffAbility._SetToggledInternal",
+          "address": "0x180ffc6b0"
+        },
+        {
+          "index": 95938,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/10"
+          ],
+          "fullname": "Torappu.Battle.Abilities.ToggleablePassiveBuffAbility._UpdateNextActiveTime",
+          "address": "0x180ffc870"
+        },
+        {
+          "index": 97515,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/3"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnEvent",
+          "address": "0x1810642a0"
+        },
+        {
+          "index": 97517,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/4"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.DealCountEvent",
+          "address": "0x1810638d0"
+        },
+        {
+          "index": 97525,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/5"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.ResetCount",
+          "address": "0x181064760"
+        },
+        {
+          "index": 99693,
+          "mode": "disasm",
+          "records": [
+            "native-selected.json#/result/23"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/UpdateBuffPriorityBlackboardValues.Execute",
+          "address": "0x181104f00"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.FilterUtil/FilterType",
+          "records": [
+            "native-selected.json#/enumFieldOrder"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "homebound-holder.json#/provenance/source"
+          ],
+          "bytes": 2255782
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "prefabs.json#/provenance/sources/0"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_422_aurora.ba5e2a.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_422_aurora.ba5e2a.ab",
+          "sha256": "cba3384c3999278dcb6b3a9c6a28e6c06ef7f558f21246b69638f9a21e3de1fb",
+          "records": [
+            "prefabs.json#/provenance/sources/1"
+          ],
+          "bytes": 26521
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+          "records": [
+            "prefabs.json#/provenance/sources/2"
+          ],
+          "bytes": 756668
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4137_udflow.31566b.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4137_udflow.31566b.ab",
+          "sha256": "c55f3bc513c666498a95ed621c3c115cf2eb633c5b4040ba639b7dad853eca0b",
+          "records": [
+            "prefabs.json#/provenance/sources/3"
+          ],
+          "bytes": 22403
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_base_0.67af8e.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_base_0.67af8e.ab",
+          "sha256": "e1340ad8eca0229dbd47f00606d6a498a5949c7d46d0f16e9a637002eec5073a",
+          "records": [
+            "prefabs.json#/provenance/sources/4"
+          ],
+          "bytes": 148250
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4232_hbound.8bd80b.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4232_hbound.8bd80b.ab",
+          "sha256": "0bdf1fccffd1291d3a4dce22a45817443307bff09f703d1a511383dd84903d47",
+          "records": [
+            "prefabs.json#/provenance/sources/5"
+          ],
+          "bytes": 20930
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "prefabs.json#/provenance/sources/6"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4222_taraxa.c6ccd5.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4222_taraxa.c6ccd5.ab",
+          "sha256": "8a6f3258ae247f0954022286ca6913c006bdcc87aec5db4a52b7ced25fc25b13",
+          "records": [
+            "prefabs.json#/provenance/sources/7"
+          ],
+          "bytes": 29955
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "prefabs.json#/provenance/sources/8"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_422_aurora.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_422_aurora.ab",
+          "sha256": "f037ec534ec4aee3ca9cfdaa92026f854ece1df69bccd728feba2f530bf60d3b",
+          "records": [
+            "timing.json#/provenance/sources/0"
+          ],
+          "bytes": 6090930
+        },
+        {
+          "kind": "bundle",
+          "path": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4222_taraxa.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4222_taraxa.ab",
+          "sha256": "ee37de16260007772b152c5ed2585367fb288896524b5e889c874b365cefba19",
+          "records": [
+            "timing.json#/provenance/sources/1"
+          ],
+          "bytes": 5286173
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

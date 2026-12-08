@@ -41,3 +41,9 @@
 - 本机静态分支与历史赛季配置已核查；未执行完整游戏或确认 XLua 覆盖，不把静态证据当作所有运行版本的观测。
 
 项目接入应按逐目标伤害事实组织，相关公共契约见 [Resource](../../architecture/resource.md)与[Content](../../architecture/content.md)。
+
+## 链式选择的免费段与倍率衰减（2026-12-09 补核）
+
+配置及静态分支：乌啾实际链选择和命中组件均有 freeJumpValidator，命中另有 atkScaleUpValidator。_HitTargets 对上一接收者免费资格为真则跳过下一段衰减，检查当前段资格另增加跳数预算；免费目标不是固定加链长或全局倍率，自身倍率不传播。名单固定、身份去重。未闭合及推断：付费预算用尽后能否尝试尚未选入的免费末位、重复同角色来源资格未闭合；_filterBuffSource=0 不支持把原生资格等同严格 Ref。项目采用仅自己、付费预算用尽即止。
+
+见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 通用链路原生尾段沿 [链式索敌既有证据](../evidence/chain-targeting-20261208/README.md)。

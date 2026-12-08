@@ -1,0 +1,1408 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sourceFiles": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "bytes": 11916803,
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "bytes": 15698022,
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "bytes": 5926229,
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "bytes": 53865,
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      }
+    ],
+    "scope": "Fixed table projections by keys and fields; AMMO counts are computed, not raw table fields."
+  },
+  "result": {
+    "skill_table.json": {
+      "ammo": {
+        "totalLevels": 11401,
+        "ammoLevels": 381,
+        "ammoSkills": 39,
+        "ammoDurationCounts": {
+          "0.0": 100,
+          "-1.0": 280,
+          "20.0": 1
+        },
+        "query": "iterate all skill entries /levels, filter durationType == AMMO; count duration and distinct skill IDs"
+      },
+      "selected": {
+        "skchr_aurora_2": {
+          "durationByLevel": [
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            },
+            {
+              "durationType": "AMMO",
+              "duration": 0.0
+            }
+          ],
+          "baseAttackTimeDeltaByLevel": [
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        "skchr_udflow_2": {
+          "1": {
+            "durationType": "NONE",
+            "duration": 15.0,
+            "rangeId": "3-2",
+            "prefabId": "skchr_udflow_2",
+            "blackboard": [
+              {
+                "key": "attack@sluggish",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          "M3": {
+            "durationType": "NONE",
+            "duration": 15.0,
+            "rangeId": "3-2",
+            "prefabId": "skchr_udflow_2",
+            "blackboard": [
+              {
+                "key": "attack@sluggish",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 4.0,
+                "valueStr": null
+              }
+            ]
+          }
+        },
+        "skchr_hbound_1": {
+          "1": {
+            "durationType": "NONE",
+            "duration": -1.0,
+            "rangeId": null,
+            "prefabId": "skchr_hbound_1",
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          "M3": {
+            "durationType": "NONE",
+            "duration": -1.0,
+            "rangeId": null,
+            "prefabId": "skchr_hbound_1",
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          }
+        },
+        "skchr_hbound_2": {
+          "1": {
+            "durationType": "NONE",
+            "duration": -1.0,
+            "rangeId": null,
+            "prefabId": "skchr_hbound_2",
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 0.11,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "move_speed",
+                "value": -0.5,
+                "valueStr": null
+              },
+              {
+                "key": "heavy_atk_scale",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          "M3": {
+            "durationType": "NONE",
+            "duration": -1.0,
+            "rangeId": null,
+            "prefabId": "skchr_hbound_2",
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "heavy_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          }
+        },
+        "skchr_taraxa_1": {
+          "1": {
+            "durationType": "NONE",
+            "duration": 40.0,
+            "rangeId": null,
+            "prefabId": "skchr_taraxa_1",
+            "blackboard": []
+          },
+          "M3": {
+            "durationType": "NONE",
+            "duration": 45.0,
+            "rangeId": null,
+            "prefabId": "skchr_taraxa_1",
+            "blackboard": []
+          }
+        },
+        "skchr_taraxa_2": {
+          "1": {
+            "durationType": "NONE",
+            "duration": 20.0,
+            "rangeId": null,
+            "prefabId": "skchr_taraxa_2",
+            "blackboard": [
+              {
+                "key": "attack@splash_num",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@heal_scale_2",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          },
+          "M3": {
+            "durationType": "NONE",
+            "duration": 25.0,
+            "rangeId": null,
+            "prefabId": "skchr_taraxa_2",
+            "blackboard": [
+              {
+                "key": "attack@splash_num",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@heal_scale_2",
+                "value": 0.5,
+                "valueStr": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "character_table.json": {
+      "char_422_aurora": {
+        "phases": [
+          {
+            "rangeId": "1-1",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 1.6
+              },
+              {
+                "level": 50,
+                "blockCnt": 1,
+                "baseAttackTime": 1.6
+              }
+            ]
+          },
+          {
+            "rangeId": "1-1",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 1.6
+              },
+              {
+                "level": 70,
+                "blockCnt": 1,
+                "baseAttackTime": 1.6
+              }
+            ]
+          },
+          {
+            "rangeId": "1-1",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 1.6
+              },
+              {
+                "level": 80,
+                "blockCnt": 1,
+                "baseAttackTime": 1.6
+              }
+            ]
+          }
+        ],
+        "talents": []
+      },
+      "char_4232_hbound": {
+        "phases": [
+          {
+            "rangeId": "2-1",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 1.5
+              },
+              {
+                "level": 50,
+                "blockCnt": 1,
+                "baseAttackTime": 1.5
+              }
+            ]
+          },
+          {
+            "rangeId": "2-1",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 1.5
+              },
+              {
+                "level": 70,
+                "blockCnt": 1,
+                "baseAttackTime": 1.5
+              }
+            ]
+          },
+          {
+            "rangeId": "3-5",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 1.5
+              },
+              {
+                "level": 80,
+                "blockCnt": 1,
+                "baseAttackTime": 1.5
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "hitrate",
+                    "value": -0.05,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "heavy_hitrate",
+                    "value": -0.09,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "value",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "hitrate",
+                    "value": -0.06,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "heavy_hitrate",
+                    "value": -0.11,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "value",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "hitrate",
+                    "value": -0.09,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "heavy_hitrate",
+                    "value": -0.13,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "value",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "hitrate",
+                    "value": -0.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "heavy_hitrate",
+                    "value": -0.15,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "value",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              }
+            ]
+          }
+        ]
+      },
+      "char_4222_taraxa": {
+        "phases": [
+          {
+            "rangeId": "y-2",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 2.85
+              },
+              {
+                "level": 50,
+                "blockCnt": 1,
+                "baseAttackTime": 2.85
+              }
+            ]
+          },
+          {
+            "rangeId": "y-6",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 2.85
+              },
+              {
+                "level": 70,
+                "blockCnt": 1,
+                "baseAttackTime": 2.85
+              }
+            ]
+          },
+          {
+            "rangeId": "y-6",
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "blockCnt": 1,
+                "baseAttackTime": 2.85
+              },
+              {
+                "level": 80,
+                "blockCnt": 1,
+                "baseAttackTime": 2.85
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.03,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.05,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.07,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.09,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.12,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "rangeId": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "battle_equip_table.json": {
+      "uniequip_002_udflow": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": "udflow_equip_1_1_p1",
+              "target": "TALENT",
+              "candidates": [
+                {
+                  "prefabKey": "10",
+                  "requiredPotentialRank": 0,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "blackboard": [],
+                  "isHideTalent": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": "udflow_equip_1_2_p1",
+              "target": "TALENT",
+              "candidates": [
+                {
+                  "prefabKey": "10",
+                  "requiredPotentialRank": 0,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "blackboard": [],
+                  "isHideTalent": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": "udflow_equip_1_3_p1",
+              "target": "TALENT",
+              "candidates": [
+                {
+                  "prefabKey": "10",
+                  "requiredPotentialRank": 0,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "blackboard": [],
+                  "isHideTalent": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "uniequip_002_hbound": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": "hbound_equip_1_1_p1",
+              "target": "TALENT",
+              "candidates": [
+                {
+                  "prefabKey": "10",
+                  "requiredPotentialRank": 0,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "blackboard": [
+                    {
+                      "key": "sp_recovery_per_sec",
+                      "value": 0.1,
+                      "valueStr": null
+                    }
+                  ],
+                  "isHideTalent": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": "hbound_equip_1_2_p1",
+              "target": "TALENT",
+              "candidates": [
+                {
+                  "prefabKey": "10",
+                  "requiredPotentialRank": 0,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "blackboard": [
+                    {
+                      "key": "sp_recovery_per_sec",
+                      "value": 0.1,
+                      "valueStr": null
+                    }
+                  ],
+                  "isHideTalent": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": "hbound_equip_1_3_p1",
+              "target": "TALENT",
+              "candidates": [
+                {
+                  "prefabKey": "10",
+                  "requiredPotentialRank": 0,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "blackboard": [
+                    {
+                      "key": "sp_recovery_per_sec",
+                      "value": 0.1,
+                      "valueStr": null
+                    }
+                  ],
+                  "isHideTalent": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "range_table.json": {
+      "3-2": {
+        "id": "3-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          }
+        ]
+      },
+      "x-4": {
+        "id": "x-4",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      }
+    },
+    "buff_template_data.json": {
+      "taraxa_t[aura]": {
+        "templateKey": "taraxa_t[aura]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_ENABLE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuff, Assembly-CSharp",
+              "_force": true,
+              "_triggerDerivedBuffs": false
+            }
+          ],
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+              "_conditionsNode": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CheckBlockMode, Assembly-CSharp",
+                  "_targetType": "BUFF_OWNER",
+                  "_blockMode": "FLY"
+                }
+              ],
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+                  "_conditionsNode": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                      "_targetType": "BUFF_OWNER",
+                      "_buffKeys": [
+                        "damage_resistance"
+                      ],
+                      "isAND": true,
+                      "_loadFromBlackboard": false,
+                      "_checkBuffSource": true,
+                      "_buffSourceType": "BUFF_SOURCE",
+                      "_checkSourceHost": false
+                    }
+                  ],
+                  "_succeedNodes": null,
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": [],
+                          "abnormalImmunes": [],
+                          "abnormalAntis": [],
+                          "abnormalCombos": [],
+                          "abnormalComboImmunes": [],
+                          "attributeModifiers": []
+                        },
+                        "buffKey": "damage_resistance[inf]",
+                        "loadFromDB": true,
+                        "isDurableBuff": false,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "taraxa_t[shield]",
+                        "disableOverride": false,
+                        "overrideKey": null,
+                        "overrideType": "UNIQUE",
+                        "maxStackCnt": 1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": false,
+                        "overrideEffectKey": null,
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": null,
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": false,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_buffOwner": "BUFF_OWNER",
+                      "_useSpecialBuffSource": false,
+                      "_specialBuffSource": "BUFF_SOURCE",
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": true,
+                      "_inherateSourceProjectileFromParentBuff": false,
+                      "_hookEffectKeyFromSourceProjectile": false
+                    }
+                  ],
+                  "_isAnd": false
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+                  "_conditionsNode": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                      "_targetType": "BUFF_OWNER",
+                      "_buffKeys": [
+                        "taraxa_t[block]"
+                      ],
+                      "isAND": true,
+                      "_loadFromBlackboard": false,
+                      "_checkBuffSource": false,
+                      "_buffSourceType": "BUFF_SOURCE",
+                      "_checkSourceHost": false
+                    }
+                  ],
+                  "_succeedNodes": null,
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": [],
+                          "abnormalImmunes": [],
+                          "abnormalAntis": [],
+                          "abnormalCombos": [],
+                          "abnormalComboImmunes": [],
+                          "attributeModifiers": [
+                            {
+                              "attributeType": "BLOCK_CNT",
+                              "formulaItem": "ADDITION",
+                              "value": 1.0,
+                              "loadFromBlackboard": true,
+                              "fetchBaseValueFromSourceEntity": false
+                            }
+                          ]
+                        },
+                        "buffKey": "taraxa_t[block]",
+                        "loadFromDB": false,
+                        "isDurableBuff": false,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "empty",
+                        "disableOverride": false,
+                        "overrideKey": "taraxa_t[block]",
+                        "overrideType": "UNIQUE",
+                        "maxStackCnt": 1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": false,
+                        "overrideEffectKey": null,
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": null,
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": false,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_buffOwner": "BUFF_OWNER",
+                      "_useSpecialBuffSource": false,
+                      "_specialBuffSource": "BUFF_SOURCE",
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": true,
+                      "_inherateSourceProjectileFromParentBuff": false,
+                      "_hookEffectKeyFromSourceProjectile": false
+                    }
+                  ],
+                  "_isAnd": false
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                  "_buffKey": "damage_resistance",
+                  "_loadFromBlackboard": false,
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true,
+                  "_targetType": "BUFF_OWNER",
+                  "_checkBuffSource": true,
+                  "_sourceType": "BUFF_SOURCE",
+                  "_alsoClearNullSource": false,
+                  "_finishHostBuff": false,
+                  "_excludeThisBuff": false,
+                  "_decCntKey": null,
+                  "_decCnt": 1
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                  "_buffKey": "taraxa_t[block]",
+                  "_loadFromBlackboard": false,
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true,
+                  "_targetType": "BUFF_OWNER",
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_SOURCE",
+                  "_alsoClearNullSource": false,
+                  "_finishHostBuff": false,
+                  "_excludeThisBuff": false,
+                  "_decCntKey": null,
+                  "_decCnt": 1
+                }
+              ],
+              "_isAnd": false
+            }
+          ],
+          "ON_OWNER_BLOCK_MODE_CHANGED": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuff, Assembly-CSharp",
+              "_force": true,
+              "_triggerDerivedBuffs": false
+            }
+          ]
+        }
+      },
+      "taraxa_fly_mode": {
+        "templateKey": "taraxa_fly_mode",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ChangeCharBlockMode, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_resetToDefault": false,
+              "_blockMode": "FLY"
+            }
+          ],
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ChangeCharBlockMode, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_resetToDefault": true,
+              "_blockMode": "WALK"
+            }
+          ]
+        }
+      },
+      "taraxa_try_ground": {
+        "templateKey": "taraxa_try_ground",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+              "_buffKey": "taraxa_fly_mode",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ModifyGraphicHolderHeight, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_offset": 0.0,
+              "_OffsetKey": "",
+              "_duration": 0.0,
+              "_durationKey": "",
+              "_audioSignalOnStop": "",
+              "_useGlobalPos": false
+            }
+          ]
+        }
+      },
+      "taraxa_switch_mode": {
+        "templateKey": "taraxa_switch_mode",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CheckUnitAlive, Assembly-CSharp",
+              "_ownerType": "BUFF_OWNER"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "BUFF_OWNER"
+            }
+          ]
+        }
+      },
+      "taraxa_fly": {
+        "templateKey": "taraxa_fly",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ModifyGraphicHolderHeight, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_offset": 0.0,
+              "_OffsetKey": "fly_height",
+              "_duration": 0.0,
+              "_durationKey": "fly_duration",
+              "_audioSignalOnStop": "",
+              "_useGlobalPos": false
+            }
+          ]
+        }
+      },
+      "taraxa_fly_end": {
+        "templateKey": "taraxa_fly_end",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ModifyGraphicHolderHeight, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_offset": 0.0,
+              "_OffsetKey": "",
+              "_duration": 0.0,
+              "_durationKey": "fly_end_duration",
+              "_audioSignalOnStop": "",
+              "_useGlobalPos": false
+            }
+          ]
+        }
+      },
+      "taraxa_s1[mode]": {
+        "templateKey": "taraxa_s1[mode]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "BUFF_OWNER"
+            }
+          ],
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 3,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "BUFF_OWNER"
+            }
+          ]
+        }
+      },
+      "taraxa_s2[mode]": {
+        "templateKey": "taraxa_s2[mode]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 4,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET"
+            }
+          ],
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 6,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET"
+            }
+          ]
+        }
+      },
+      "taraxa_s2[second_heal]": {
+        "templateKey": "taraxa_s2[second_heal]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_ABILITY_CAST_ON_TARGET": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CheckBlockMode, Assembly-CSharp",
+              "_targetType": "TARGET",
+              "_blockMode": "FLY"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+EmitProjectileUseAbilitySelector, Assembly-CSharp",
+              "_mountPoint": "MUZZLE",
+              "_ev": "ON_HIT_OBJECT",
+              "_actions": null,
+              "_overwriteActions": false,
+              "_sourceType": "BUFF_OWNER",
+              "_targetType": "BUFF_OWNER",
+              "_hookStartPoint": false,
+              "_startPointTarget": "BUFF_OWNER",
+              "_abilityName": "SecondSelector",
+              "_projectileKey": "projectile_chr_taraxa_s2_1",
+              "_useAbilityFromOther": false,
+              "_abilityOwner": "SOURCE",
+              "_buffDataList": [],
+              "_overwriteBuffs": false,
+              "_extraBlackboard": false,
+              "_overwriteBlackboard": false,
+              "_useMountPointGroup": false,
+              "_mountPointGroup": {
+                "loopType": "RANDOM",
+                "mountPoints": null
+              },
+              "_cacheAtkToActions": false,
+              "_emitCount": 1,
+              "_useProjectilePos": false,
+              "_excludeTarget": true,
+              "_excludeTargetType": "TARGET"
+            }
+          ]
+        }
+      },
+      "taraxa_s2[splash]": {
+        "templateKey": "taraxa_s2[splash]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+EmitProjectileUseAbilitySelector, Assembly-CSharp",
+              "_mountPoint": "HIT",
+              "_ev": "ON_HIT_OBJECT",
+              "_actions": null,
+              "_overwriteActions": false,
+              "_sourceType": "SOURCE",
+              "_targetType": "TARGET",
+              "_hookStartPoint": true,
+              "_startPointTarget": "BUFF_OWNER",
+              "_abilityName": "SplashSelector",
+              "_projectileKey": "projectile_chr_taraxa_s2_2",
+              "_useAbilityFromOther": false,
+              "_abilityOwner": "SOURCE",
+              "_buffDataList": [],
+              "_overwriteBuffs": false,
+              "_extraBlackboard": false,
+              "_overwriteBlackboard": false,
+              "_useMountPointGroup": false,
+              "_mountPointGroup": {
+                "loopType": "RANDOM",
+                "mountPoints": null
+              },
+              "_cacheAtkToActions": false,
+              "_emitCount": 1,
+              "_useProjectilePos": false,
+              "_excludeTarget": true,
+              "_excludeTargetType": "BUFF_OWNER"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

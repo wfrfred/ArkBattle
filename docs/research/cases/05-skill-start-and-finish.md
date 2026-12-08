@@ -53,3 +53,5 @@ Ability.StartCastingInternal：先设置 casting
 ### 2026-12-09：替代攻击的条件式前摇退款
 
 雪猎 S1 的 ReplacementSkill 启用 recoverSpIfTargetDead；静态 OnCastFinish 仅在 TARGET_DEAD、未实际施放且仍为当前 replacement 等条件下返还技力。实际 RangedAttack 允许无目标，故初始目标丢失并不自动证明会进入这条取消原因；重选或空施放的完整边界仍未闭合。详见[雪猎补核证据](../evidence/snow-hunter-attack-scale-20261209/README.md)。不推广为所有替代攻击的无条件退款。
+
+极光 S2 的末弹消费／结束分离实际配置及计数器分支见 [Case 09](09-skill-mechanisms-and-requirements.md) 的 2026-12-09 补核。

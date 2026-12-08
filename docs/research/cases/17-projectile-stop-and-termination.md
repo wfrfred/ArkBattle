@@ -173,3 +173,11 @@ ObjectManager 也先生成本次 Tick 名单，注销不会自动改写已生成
 当前客户端 `Projectile._InitInline` #72515 在普通初始化分支 `0x18091a936–0x18091a946` 将整数零转为 FP 并调用 `set_currentTime(0)`，其后 `0x18091aa67` 写入寿命。结合 2026-11-20 同版本 `Projectile.OnTick` 的累计与寿命检查，寿命从初始化为零的累计时钟开始，由推进时间消耗，而非由全局绝对时间直接比较。普通逻辑弩箭的配置寿命为 5 秒、抵达后延迟为零；当本次推进累计达到寿命，普通超时分支先 Stop 并直接返回，不执行同次 Movement，因而即便本次位移本可抵达，也执行普通超时的原目标保底政策，而不是几何抵达。其他延迟弹道可能通过 EnsureLifeTime 改写时钟，不推广为所有模板的绝对期限。
 
 证据：[初始化补核](../evidence/crossbow-lifetime-20261129/README.md)、[当前版本的时间累计](../evidence/projectile-control-20261120/README.md)、[寿命检查及 Stop 的返回顺序](../evidence/projectile-stop-20261021/entries/REPORT.md)。本次未核实 native scheduler 相对于释放帧的首次实际 OnTick；项目的固定候选规则属于项目调度契约。静态 native 分支不等于实际运行观测。
+
+## 2026-12-08 补核：抵达活动窗口的不同触发政策
+
+**2026-12-08 配置补核（配置与推断）：活动等待不定义统一的范围触发时钟。** 截云 S2 的 MultiHitBehaviour 在飞行及抵达后的接触窗口均允许命中，根命中历史保存时间为 1s；各目标独立下一次资格。承曦格雷伊、Miss.Christine S2 的 SelectorHitBehaviour 均配置 hitPasserby=false、waitFirstPeriod=false、interval 黑板键，结合 §5.2，属于抵达首次命中和后续统一周期重新索敌，不是每单位入场重新开始打点。锡人 S1/S2 实际为 AuraHitBehaviour，onlyCheckHitWhenReachTarget=true，附着后目标自己的周期 Buff 随接触存在，离开再进入重新取得接触程序；不等同于全场周期脉冲。三类驻留对象都可以在抵达后的活动等待运行，不能统一实现为静止物每 Tick 向所有目标输出。
+
+**施法占用与场的寿命独立（配置与推断）。** 截云、Miss.Christine 的实际 ProjectileToTileAbility 等待 projectile invalid，再计规定后摇；格雷伊 S2 与锡人 S1/S2 的发射能力则不等待投射物终结，多个独立场可并存。这些逻辑投射物的根 stopWhenSourceInvalid=false／managedBySource=false；不是“施法等待”或“来源存在”决定本身的活动寿命。个别来源取消、外部清弹与精确同帧期限先后未穷尽。见 [配置摘录](../evidence/arrival-fields-20261208/README.md)，旧客户端停止分支继续沿用本案证据。
+
+**炼金师 ALC-X 的候选是弹道身份，而非地面接触。** 锡人实际 ProjectileValidator 选取同阵营非 graphic 的 type=1 弹道，onlySourceIsMe=false，附着恢复属性增益；实际 S1/S2 逻辑根同为 type=1。未配置仅抵达后生效，支持飞行中和驻留的合格单元均参与，不按单元所有者过滤（配置及推断）。见 [实际绑定](../evidence/arrival-fields-20261208/README.md)。

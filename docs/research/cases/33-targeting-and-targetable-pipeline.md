@@ -367,3 +367,25 @@ Enemy 无运动 Cursor 时的距离按0处理；不是读取一个不存在的�
 5. 活跃 XLua 与特殊派生 Selector 可替换通用分支，本案未执行实机观测；静态普通链不证明所有动态组合最终结果相同。
 
 这些未决项分别限制具体配置或特殊路径；不重新推翻已经直接核实的普通流程，也不以“未穷尽全游戏”掩盖本案已明确的适用范围。
+
+## 9. 反隐、阻挡开关与实际多目标选择（2026-12-09）
+
+**2026-12-09 深巡 SPT-X／技术侦察兵（配置及静态分支）。** 深巡三阶模块 Aura 登记 `udflow_e_1` 的 abnormalImmunes=[9]（INVISIBLE），敌方普通类别、地空、ignoreTargetFree=1，随接触离开和能力卸载清除。技术侦察兵 talent_antiinvi 同样登记免疫9。它是目标侧有效异常查询的改变，可使尚未或后来获得的隐匿失效，并不删除原隐匿 Buff，也不只供 Aura 来源索敌。当前 Entity.get_isTargetFree 使用 GetAbnormalFlagWithImmune(9)，get_isCamouflage 也消费此免疫；后者在 CAMOUFLAGE(17) 后另查 INVISIBLE 免疫，因此 **这类反隐也抑制迷彩**，其他独立禁选条件不随之解除。重叠来源只要仍有有效登记，查询即保持免疫（普通组竞争与登记寿命依 Case 01，不把它解释为所有来源各自活动）。
+
+**传统敌人阻挡破隐（配置及静态分支）。** 隐形弩手 `enemy_1019_jshoot` 的 ToggleablePassiveBuffAbility 安装 common_t_invisible，checker 禁用条件含被阻挡，解除禁用后按 restoreDelay=3s 恢复；再次满足禁用条件会推迟恢复。潜伏者 `enemy_1009_lurker` 另有攻击禁用条件，技术侦察兵自身也有被阻挡的开关。普通 Tick 分支清/重挂该具体能力的 passive buffs，并非向被阻挡者登记 INVISIBLE 免疫。因此独立隐匿来源、迷彩不由此开关自动清除；不能泛化为任何 Blockable 一被阻挡就消除全部隐匿、松开立即恢复。
+
+**深巡 S2（实际配置，结合既有 Selector 静态证据）。** 活动技能的两朝向模式均实际绑定 MeleeAttack，而非沿直线飞行的 Projectile；释放时 BlockedOrAdvancedSelector 先取本体当前阻挡目标（可位于侧后方或技能范围外），再从 3-2（自身+前3格）地空普通范围候选按方向距离 postFilter=13 补足，总限额3/4，并在直接多目标输出中附停顿1s。具体释放策略含 alwaysIncludeTarget=1、alwaysPutIncludeTargetFirst=0，不据此把固定锁定目标和所有后来候选都解释为同一名单。技能 _rangeToShow 指向不同的 UdflowAdvancedSelector（_allowDistance=0.1），不是命中 selector。不要从视觉穿刺或显示范围推断弹道扫过的命中区。普通攻击另为追踪 RangedAttack，即使攻击自身阻挡者也不因此变成无弹道攻击。
+
+**风絮 S2（配置与部分推断）。** 主治疗选择 postFilter75（HP_RATIO_NOT_FULL_ASC_FLY_FIRST），优先实际 FLY 阻挡类型的未满血合格友方，再按血比；仅主目标 FLY 时 ON_ABILITY_CAST_ON_TARGET 的 second_heal 附件使用 SecondSelector 从本体范围另外选一名低血比伤员，排除首目标，不要求第二名 FLY。主弹的 splash 附件在命中目标处另行使用 SplashSelector，配置范围 x-4（中心3×3）、排除中心、按血比选择额外1→2名伤员，子弹倍率0.2→0.5且速度5，`_dontAddBuffs=1`。据实际节点/选择器静态配置推断额外同型主弹也继承 splash（`_overwriteBuffs=false`）、每枚独立以命中目标为中心而非本体范围交集，外围可超出本体射程，不做整轮去重或递归；尚未完整复核 EmitProjectileUseAbilitySelector 的继承方法体、来源退场后重新取得 SplashSelector 的路径和同血比平手，不宣称这些是已实机确认的结果。主弹本身非来源管理（_managedBySource=0），不可仅凭这一字段保证退场后能重新选择溅射对象。
+
+S1 与此不同：实际随机单伤员直接治疗，无上述两层弹道。该普通配置佐证治疗排序/额外选择与接收规则仍是不同阶段。
+
+[本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。 风絮飞行阻挡类型见 [Case 21](21-tippi-air-blocking.md)，治疗接收见 [Case 29](29-hp-and-ep-healing-settlement.md)。
+
+## 10. 教官的阻挡条件及特殊优先选择（2026-12-09）
+
+实际配置：两教官实际 Trait 按本 Buff owner 是否阻挡目标动态决定 AtkScaleUp，未设 ApplyWay 过滤；不是目标是否被任意单位阻挡。奥尔佳 Default/S2 合并普通范围与自身阻挡候选用 postFilter80，[PRTS 奥尔佳](https://prts.wiki/w/奥尔佳) 说明最高当前 ATK 的精英/领袖优先；同 ATK 平局 尚未闭合。条件光环看来源的范围及阻挡，范围检测地空默认类别并忽略通常禁选（已核同类 node），另有自身阻挡精英/领袖回退。
+
+见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 命中后的嘲讽和停顿作用域见 [Case 01](01-buff-installation-and-parent-scope.md)。
+
+免费链段不是固定增加跳数或整条链统一倍率；见 [Case 26](26-arcane-circle-chain-silence.md) 2026-12-09 的实际乌啾绑定。

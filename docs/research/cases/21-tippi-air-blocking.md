@@ -112,3 +112,9 @@ S1／S2 起飞模式 Attack 对象上的 BuffToOwner
 - **取得后的站位。** 普通取得将过近目标沿相对方向推至最小间距 0.5 格，另计算已有目标造成的分散，不主动拉近较远目标。迷狂牢笼覆盖这一结果：0.2 格内保留原位，超过时沿原方向将距离缩为随机的 0 至 0.2 格。二者都与接敌半径独立，覆盖的是站位终点而不是插值算法。[普通站位](../evidence/blocking-native-20261023/geometry/report.txt) · [迷狂牢笼与插值](22-block-positioning-and-interruption.md#L73)
 
 本节汇总既有静态客户端、配置与社区证据，不将原生字段直接确定为项目模型，也不将未验证的重验行为视为实战定论。
+
+## 8. 风絮实际起降与飞行阻挡天赋（2026-12-09）
+
+**2026-12-09 风絮实际配置补核（实际配置）。** 风絮初始 WALK/GROUND。两技能根无独立启动动作，mode Buff 开始切 FlyStart，起飞 CAST_START 装无限 `taraxa_fly_mode`（blockMode=FLY、MOTION_TARGET_FREE），起飞结束切循环，技能结束切 FlyEnd，到落地结束才移除飞行 Buff；持续期间包含起飞阶段，落地阶段仍具飞行阻挡。起飞与落地各30F。飞行阻挡类型不改自身 Layer。T1 `taraxa_t[aura]` 接触候选为当前范围内地空普通友方（含自身）；DEFAULT、非独立来源的控制 Buff 在 ON_BUFF_ENABLE / ON_OWNER_BLOCK_MODE_CHANGED 触发检查接收者 BlockMode=FLY，派生庇护与阻挡容量+1，不按自身物理 AIR 判定。改变回 WALK、离开接触、能力撤销时清除派生对象，多个同名风絮控制项不按来源相加容量。实际接触刷新／同 Tick 顺序未实机验证。
+
+[本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。 治疗队列与溅射补查见 [Case 33](33-targeting-and-targetable-pipeline.md)。

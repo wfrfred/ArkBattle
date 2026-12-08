@@ -190,3 +190,7 @@ R_b = max(0, 各 raw flag 的 S_f)
 2026-12-08 补核（D，固定镜像原表）。Miss.Christine 的天赋附着程序 `christ_t_1[damage]`（`gamedata/battle/buff_template_data.json`）在 `ON_ABNORMAL_FLAG_DIRTY` 读取宿主的 PALSYING，将当前值记录在 `isPalsyingCur`，仅当前为 1 且 `isPalsyingBef` 为 0 时结算 ELEMENT / NORMAL / NONE 伤害，最后将当前值写回旧值。因此订阅的是有效震颤的上升沿，并非 PALSY 层数消费、行动中断事件或每份震颤实例。重叠有效实例不形成新的边沿；免疫导致的抑制及重新生效按有效旗标理解。无需为该问题追查客户端反编译。
 
 项目在标准 [PALSYING 实现](../../../src/core/effects/abnormal/paralysis.ts) 发布宿主级同步 Hook，伤害及天赋附着仍归具体内容。此处不扩大原生独立延迟程序的已支持范围。
+
+[Miss.Christine T1 实际角色绑定与模板事件补证](../evidence/arrival-fields-20261208/README.md#misschristine-麻痹震颤附着补证)：绑定的天赋子项及 ON_ABNORMAL_FLAG_DIRTY 与上述震颤有效边沿一致。
+
+**2026-12-09 反隐免疫补核。** [Case 33](33-targeting-and-targetable-pipeline.md) 补齐深巡 SPT-X 和技术侦察兵的实际 INVISIBLE 免疫登记及迷彩查询、传统敌人阻挡切换；该免疫并非移除异常、也不等于普通 Blockable 全局破隐。

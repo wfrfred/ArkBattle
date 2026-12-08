@@ -1,0 +1,5092 @@
+{
+  "date": "2026-12-09",
+  "scope": "Current installed source re-read by historical CAB/PathID; selected fields verified against prior decoded cache. Turdus re-read from named roots and exact referenced components.",
+  "reader": {
+    "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/targeting-pipeline-20261109/content/extract_content.py",
+    "bytes": 12906,
+    "sha256": "37504c156e11e55c9c06174980fb1617281690ab3b01db9caa9dfd28937f5faa"
+  },
+  "result": [
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "bytes": 756668,
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+      },
+      "objects": [
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+          "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+          "pathId": "-8867854251593953163",
+          "hierarchy": [
+            "pianst_equip_1_2_p1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "1b7e30f5b1ab33f165b8d94d3bd018806b2378937b95715439519c57a02f8458",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "common_damage_on_take_damage",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "common_damage_on_take_damage",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "common_damage_on_output_damage",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "common_damage_on_output_damage",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+          "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+          "pathId": "-5589069887653701903",
+          "hierarchy": [
+            "pianst_equip_1_1_p1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "720a2f08022d05900bcc8eb95ca763584ff73a0207c7e082643794cecf234ebc",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "common_damage_on_take_damage",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "common_damage_on_take_damage",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "common_damage_on_output_damage",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "common_damage_on_output_damage",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+          "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+          "pathId": "4132703858495233147",
+          "hierarchy": [
+            "pianst_equip_1_3_p1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "856e6847d130cc2bbe17fb5e78d57a5c7f27fb779e9208a1c398bc96ccaf5dca",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "common_damage_on_take_damage",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "common_damage_on_take_damage",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "common_damage_on_output_damage",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "common_damage_on_output_damage",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "bytes": 1943234,
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      },
+      "objects": [
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-7586214494661659385",
+          "hierarchy": [
+            "projectile_chr_kjera_funnel_s2_1"
+          ],
+          "fields": [
+            "_preDelay",
+            "_useAbilityPlaybackSpeed",
+            "_customAbilityAlias"
+          ],
+          "objectSha256": "98108ea0dbeb8a4678f08f318c6fe23389a5b5e746c737115fc4c3434952203c",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 1296050445060774861
+          },
+          "value": {
+            "_preDelay": 0.6000000238418579,
+            "_useAbilityPlaybackSpeed": 1,
+            "_customAbilityAlias": "AttackS2"
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-7306074237671486982",
+          "hierarchy": [
+            "projectile_chr_turdus_s2"
+          ],
+          "fields": [
+            "_actionController"
+          ],
+          "objectSha256": "e7ff9b5d5c5126a6534a719d57673c01396e61c0c70d6492080fb0495b5d53aa",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -8797129986015012478
+          },
+          "value": {
+            "_actionController": {
+              "_detachBuffsWhenTargetLeave": 0,
+              "_detachAllBuffsWhenStopped": 0,
+              "_onlyAddBuffsToTraceTarget": 0,
+              "_onlyAddBuffsToTargetOnce": 0,
+              "_dontAddBuffs": 0,
+              "_excludeAttachments": 0,
+              "_useSelfBlackboard": 0,
+              "_extraBuffsInTheEnd": {
+                "Array": []
+              },
+              "_useExtraBuffsWhenStopHit": 0,
+              "_addExtraBuffsWhenReached": 0,
+              "_detachAllExtraBuffsWhenStopped": 0
+            }
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-5853899343360409308",
+          "hierarchy": [
+            "projectile_chr_turdus"
+          ],
+          "fields": [
+            "_buffs",
+            "_filterBuffSource"
+          ],
+          "objectSha256": "926115bd5da2a1ecc20119d7d58ff1f833b97f7a155eb34bbdab8a363618eb85",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -5482140055134904783
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                "turdus[atk_scale_up]"
+              ]
+            },
+            "_filterBuffSource": 0
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-4181973745462591196",
+          "hierarchy": [
+            "projectile_chr_turdus"
+          ],
+          "fields": [
+            "_buffs",
+            "_filterBuffSource"
+          ],
+          "objectSha256": "8de9b67ffc68d0e4ed425e9bc6645ed7b0807b07915a530bf64f72e2797d79f4",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -5482140055134904783
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                "turdus[free_jump]"
+              ]
+            },
+            "_filterBuffSource": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-4107490536281611873",
+          "hierarchy": [
+            "projectile_chr_kjera_funnel_s2_2"
+          ],
+          "fields": [
+            "_preDelay",
+            "_useAbilityPlaybackSpeed",
+            "_customAbilityAlias"
+          ],
+          "objectSha256": "1c40f4611aec986a77db22dea231c0d309fa77ebc8112437f7c1600f5ebc5874",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 1296050445060774861
+          },
+          "value": {
+            "_preDelay": 0.6000000238418579,
+            "_useAbilityPlaybackSpeed": 1,
+            "_customAbilityAlias": "AttackS2"
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-3691229456792008198",
+          "hierarchy": [
+            "projectile_chr_turdus_s2"
+          ],
+          "fields": [
+            "_buffs",
+            "_filterBuffSource"
+          ],
+          "objectSha256": "cd46062d0e80da40511b653b6de3c1af69ce08c06b8a9939ef454868f367b28a",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -5482140055134904783
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                "turdus[free_jump]"
+              ]
+            },
+            "_filterBuffSource": 0
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-2770162121418061318",
+          "hierarchy": [
+            "projectile_chr_turdus_s2",
+            "Selector"
+          ],
+          "fields": [
+            "_freeJumpValidator",
+            "_filterType",
+            "_useChainPrefix",
+            "_extraValidator",
+            "_targetMotion"
+          ],
+          "objectSha256": "2b7cfc2a73ef9a642d7c3df79361e7172e5459ccf0cf53a9699784d991db7cf2",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -1468647098034951646
+          },
+          "value": {
+            "_freeJumpValidator": {
+              "m_FileID": 0,
+              "m_PathID": 4567930093058345466
+            },
+            "_filterType": 39,
+            "_useChainPrefix": 1,
+            "_extraValidator": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_targetMotion": 3
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "-370214152963079900",
+          "hierarchy": [
+            "projectile_chr_turdus",
+            "Selector"
+          ],
+          "fields": [
+            "_buffs",
+            "_filterBuffSource"
+          ],
+          "objectSha256": "7a76226f861cc8a8201e657bbcc449687121737ff2ece21a8e7522a6fb6da8d5",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -5482140055134904783
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                "turdus[free_jump]"
+              ]
+            },
+            "_filterBuffSource": 0
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "1084759151177976314",
+          "hierarchy": [
+            "projectile_chr_turdus_s2"
+          ],
+          "fields": [
+            "_selector",
+            "_freeJumpValidator",
+            "_atkScaleUpValidator",
+            "_useChainPrefix",
+            "_selectTargetOnce"
+          ],
+          "objectSha256": "8bb35cfcdbdb13a240c04f329cead2ca10c68590ba29769b2cd8cf1e4af55b19",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 625440068090344525
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": -2770162121418061318
+            },
+            "_freeJumpValidator": {
+              "m_FileID": 0,
+              "m_PathID": -3691229456792008198
+            },
+            "_atkScaleUpValidator": {
+              "m_FileID": 0,
+              "m_PathID": 3794994516831717882
+            },
+            "_useChainPrefix": 1,
+            "_selectTargetOnce": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "1084996197124060423",
+          "hierarchy": [
+            "projectile_chr_kjera_funnel_s2_1"
+          ],
+          "fields": [
+            "_stopWhenSourceInvalid",
+            "_actionController"
+          ],
+          "objectSha256": "66d9d2c3e306ad5fba3ef80dff61a41d8a3a50ac2405f2f226d44d8d1dc36532",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -8797129986015012478
+          },
+          "value": {
+            "_stopWhenSourceInvalid": 1,
+            "_actionController": {
+              "_detachBuffsWhenTargetLeave": 0,
+              "_detachAllBuffsWhenStopped": 0,
+              "_onlyAddBuffsToTraceTarget": 0,
+              "_onlyAddBuffsToTargetOnce": 0,
+              "_dontAddBuffs": 0,
+              "_excludeAttachments": 0,
+              "_useSelfBlackboard": 0,
+              "_extraBuffsInTheEnd": {
+                "Array": []
+              },
+              "_useExtraBuffsWhenStopHit": 0,
+              "_addExtraBuffsWhenReached": 0,
+              "_detachAllExtraBuffsWhenStopped": 0
+            }
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "1835661483141513508",
+          "hierarchy": [
+            "projectile_chr_turdus"
+          ],
+          "fields": [
+            "_selector",
+            "_freeJumpValidator",
+            "_atkScaleUpValidator",
+            "_useChainPrefix",
+            "_selectTargetOnce"
+          ],
+          "objectSha256": "ed8ab7542f2797d3185ef353badec34e87a25c2d3ac66088aa418c0cbda633b1",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 625440068090344525
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 7509065347446423844
+            },
+            "_freeJumpValidator": {
+              "m_FileID": 0,
+              "m_PathID": -4181973745462591196
+            },
+            "_atkScaleUpValidator": {
+              "m_FileID": 0,
+              "m_PathID": -5853899343360409308
+            },
+            "_useChainPrefix": 1,
+            "_selectTargetOnce": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "3748132608829809055",
+          "hierarchy": [
+            "projectile_chr_kjera_funnel_s2_2"
+          ],
+          "fields": [
+            "_targetOptions",
+            "_waitFirstPeriod"
+          ],
+          "objectSha256": "fd602d1e6c2fd01aabc3e8ed8ce92732ca1033e4651716275ca7b031bec7df4f",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 8277912798430683777
+          },
+          "value": {
+            "_targetOptions": {
+              "targetSide": 2,
+              "targetMotion": 3,
+              "targetCategory": 1,
+              "enableAdvancedOptions": 1,
+              "ignoreTargetFree": 0,
+              "ignoreAllyTargetFree": 0,
+              "ignoreHealFree": 0,
+              "ignoreMotionMode": 0,
+              "ignoreTargetSide": 0,
+              "excludeSomeAbnormalFlags": 0,
+              "containSomeAbnormalFlags": 0,
+              "excludeAbnormalFlag": 0,
+              "containAbnormalFlag": 0,
+              "excludedBuffKeys": {
+                "Array": []
+              },
+              "purposeMask": 0,
+              "professionMask": 0,
+              "checkUnitType": 0,
+              "unitTypeMask": 0,
+              "onlyIgnoreSomeOfTargetFreeCase": 0,
+              "abnormalFlag": 0,
+              "abnormalCombo": 0
+            },
+            "_waitFirstPeriod": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "3794796392001167775",
+          "hierarchy": [
+            "projectile_chr_kjera_funnel_s2_2"
+          ],
+          "fields": [
+            "_stopWhenSourceInvalid",
+            "_actionController"
+          ],
+          "objectSha256": "636cf5949282824c4a8703c72100e4eafb1f61542ad61ecfb2203a26ce7dde44",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -8797129986015012478
+          },
+          "value": {
+            "_stopWhenSourceInvalid": 1,
+            "_actionController": {
+              "_detachBuffsWhenTargetLeave": 0,
+              "_detachAllBuffsWhenStopped": 0,
+              "_onlyAddBuffsToTraceTarget": 0,
+              "_onlyAddBuffsToTargetOnce": 0,
+              "_dontAddBuffs": 0,
+              "_excludeAttachments": 0,
+              "_useSelfBlackboard": 0,
+              "_extraBuffsInTheEnd": {
+                "Array": []
+              },
+              "_useExtraBuffsWhenStopHit": 0,
+              "_addExtraBuffsWhenReached": 0,
+              "_detachAllExtraBuffsWhenStopped": 0
+            }
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "3794994516831717882",
+          "hierarchy": [
+            "projectile_chr_turdus_s2"
+          ],
+          "fields": [
+            "_buffs",
+            "_filterBuffSource"
+          ],
+          "objectSha256": "32774026f20a93b89ee635426b70db0d03f3fba2786a1fbd0803525fa8a48f17",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -5482140055134904783
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                "turdus[atk_scale_up]"
+              ]
+            },
+            "_filterBuffSource": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "4233106783240828167",
+          "hierarchy": [
+            "projectile_chr_kjera_funnel_s2_1"
+          ],
+          "fields": [
+            "_targetOptions",
+            "_waitFirstPeriod"
+          ],
+          "objectSha256": "ad790296071dd41c8fe2e19b0390eea846aaeed2d7548ffcc39f639b601b67a0",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 8277912798430683777
+          },
+          "value": {
+            "_targetOptions": {
+              "targetSide": 2,
+              "targetMotion": 3,
+              "targetCategory": 1,
+              "enableAdvancedOptions": 1,
+              "ignoreTargetFree": 0,
+              "ignoreAllyTargetFree": 0,
+              "ignoreHealFree": 0,
+              "ignoreMotionMode": 0,
+              "ignoreTargetSide": 0,
+              "excludeSomeAbnormalFlags": 0,
+              "containSomeAbnormalFlags": 0,
+              "excludeAbnormalFlag": 0,
+              "containAbnormalFlag": 0,
+              "excludedBuffKeys": {
+                "Array": []
+              },
+              "purposeMask": 0,
+              "professionMask": 0,
+              "checkUnitType": 0,
+              "unitTypeMask": 0,
+              "onlyIgnoreSomeOfTargetFreeCase": 0,
+              "abnormalFlag": 0,
+              "abnormalCombo": 0
+            },
+            "_waitFirstPeriod": 0
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "4567930093058345466",
+          "hierarchy": [
+            "projectile_chr_turdus_s2",
+            "Selector"
+          ],
+          "fields": [
+            "_buffs",
+            "_filterBuffSource"
+          ],
+          "objectSha256": "f474f98f5d0826865771e74a870eff9205f2059b626f5e13e9cf9196c47a341d",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -5482140055134904783
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                "turdus[free_jump]"
+              ]
+            },
+            "_filterBuffSource": 0
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+          "pathId": "7509065347446423844",
+          "hierarchy": [
+            "projectile_chr_turdus",
+            "Selector"
+          ],
+          "fields": [
+            "_freeJumpValidator",
+            "_filterType",
+            "_useChainPrefix",
+            "_extraValidator",
+            "_targetMotion"
+          ],
+          "objectSha256": "00791d1d843b0e3a5d026029993cbfe6532016b8a373e4145369d8ad092cb04b",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -1468647098034951646
+          },
+          "value": {
+            "_freeJumpValidator": {
+              "m_FileID": 0,
+              "m_PathID": -370214152963079900
+            },
+            "_filterType": 39,
+            "_useChainPrefix": 1,
+            "_extraValidator": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_targetMotion": 3
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      "objects": [
+        {
+          "topic": "highmore",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-9033946886620419481",
+          "hierarchy": [
+            "skchr_highmo_2"
+          ],
+          "fields": [
+            "_targetOptions"
+          ],
+          "objectSha256": "b4b3b80648462cd54003ac581991fa472ec55241fb51ba71f8a5380ffbd07a7c",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -3637692038217913187
+          },
+          "value": {
+            "_targetOptions": {
+              "targetSide": 2,
+              "targetMotion": 3,
+              "targetCategory": 1,
+              "enableAdvancedOptions": 1,
+              "ignoreTargetFree": 1,
+              "ignoreAllyTargetFree": 0,
+              "ignoreHealFree": 0,
+              "ignoreMotionMode": 0,
+              "ignoreTargetSide": 0,
+              "excludeSomeAbnormalFlags": 0,
+              "containSomeAbnormalFlags": 0,
+              "excludeAbnormalFlag": 0,
+              "containAbnormalFlag": 0,
+              "excludedBuffKeys": {
+                "Array": []
+              },
+              "purposeMask": 0,
+              "professionMask": 0,
+              "checkUnitType": 0,
+              "unitTypeMask": 0,
+              "onlyIgnoreSomeOfTargetFreeCase": 0,
+              "abnormalFlag": 0,
+              "abnormalCombo": 0
+            }
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-8173364554418556208",
+          "hierarchy": [
+            "skchr_pianst_2"
+          ],
+          "fields": [
+            "_extraAbilities",
+            "_trigger",
+            "_attachSignalIds",
+            "_uninterruptibleOnAbilityPredelay",
+            "_playSkillBeginAnim",
+            "_stopAffectOnInterrupt"
+          ],
+          "objectSha256": "d525930f38e631a5f0c94e2a345660dd1911a6e3bbea68bc14ac8869e26f2082",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 6851783972288338031
+          },
+          "value": {
+            "_extraAbilities": {
+              "Array": [
+                {
+                  "m_FileID": 0,
+                  "m_PathID": 5212397898491097808
+                }
+              ]
+            },
+            "_trigger": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_attachSignalIds": 1,
+            "_uninterruptibleOnAbilityPredelay": 0,
+            "_playSkillBeginAnim": 0,
+            "_stopAffectOnInterrupt": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-7100181449093169718",
+          "hierarchy": [
+            "skchr_malist_2"
+          ],
+          "fields": [
+            "_additionalTimes",
+            "_triggerDelta",
+            "_waitAttackEventForAllAttacks",
+            "_projectileKey",
+            "_additionalProjectile",
+            "_additionalProjectiles",
+            "_splitDamage"
+          ],
+          "objectSha256": "2fb051ba72c18e73077d30ce13c494da56aaee7ac4720417c131be5eab2734bf",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -3698736381282439861
+          },
+          "value": {
+            "_additionalTimes": 1,
+            "_triggerDelta": 0.0,
+            "_waitAttackEventForAllAttacks": 1,
+            "_projectileKey": "projectile_chr_malist_s1s2",
+            "_additionalProjectile": "projectile_chr_malist_s2_2",
+            "_additionalProjectiles": {
+              "Array": []
+            },
+            "_splitDamage": 0
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-5845807107686141232",
+          "hierarchy": [
+            "skchr_pianst_2"
+          ],
+          "fields": [
+            "_buffs",
+            "_waitForCasting"
+          ],
+          "objectSha256": "676bb5b321148df2f9ac71025b2652af9d840c344f65805a14d6eaeecb7500aa",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -4234909118878081699
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 20,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        },
+                        {
+                          "attributeType": 0,
+                          "formulaItem": 1,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "pianst_s_2_buff_1",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "switch_mode_restart_fsm",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "pianst_skill_02_buff_01",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": [
+                      {
+                        "key": "mode",
+                        "value": 2.0,
+                        "valueStr": ""
+                      }
+                    ]
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "pianst_s_2_buff_2",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "pianst_s_2_buff_2",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "pianst_skill_02_buff_03",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 1,
+                  "triggerCnt": 1,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_waitForCasting": 0
+          }
+        },
+        {
+          "topic": "kichisei",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-3756736044455680610",
+          "hierarchy": [
+            "skchr_kichi_2"
+          ],
+          "fields": [
+            "_buffs",
+            "_passiveBuffs"
+          ],
+          "objectSha256": "93af78f2010b9f5a24264efcd999977d2e375f4d118d2ca9a40a81214644e5e3",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -4234909118878081699
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 8,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        },
+                        {
+                          "attributeType": 1,
+                          "formulaItem": 1,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "kichi_skchr_02[listener]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "kichi_skchr_02[listener]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "kichi_s_2[controller]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "switch_mode_restart_fsm",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "kichi_skill_02_buff_01",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": [
+                      {
+                        "key": "mode",
+                        "value": 2.0,
+                        "valueStr": ""
+                      }
+                    ]
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_passiveBuffs": {
+              "Array": []
+            }
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-3122680790344797488",
+          "hierarchy": [
+            "skchr_pianst_2",
+            "FinalAttack",
+            "Selector"
+          ],
+          "fields": [
+            "_rangeId",
+            "_useBlackboardRangeId"
+          ],
+          "objectSha256": "04552a812dd30975bb4963fb4b87cf2253793acbdc6d3c58cddcee191dc5aa53",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -4310568981281620583
+          },
+          "value": {
+            "_rangeId": "x-1",
+            "_useBlackboardRangeId": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-2408162207599903286",
+          "hierarchy": [
+            "skchr_malist_2",
+            "Funnel_s2"
+          ],
+          "fields": [
+            "_projectileKey",
+            "_metadata",
+            "_waitForAttackEvent"
+          ],
+          "objectSha256": "db83c42ab976923d10a9ad211bec60008fda79324703bfc415d45a1be54ab06a",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 8467056345579113949
+          },
+          "value": {
+            "_projectileKey": "projectile_chr_malist_funnel_2",
+            "_metadata": {
+              "namedAsAlias": "Funnel_s2",
+              "blackboardPrefix": ""
+            },
+            "_waitForAttackEvent": 1
+          }
+        },
+        {
+          "topic": "kichisei",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "-590856616279832664",
+          "hierarchy": [
+            "skchr_kichi_1"
+          ],
+          "fields": [
+            "_buffs",
+            "_passiveBuffs"
+          ],
+          "objectSha256": "8ed122dba37a8e796d3946701edac38fd23dad40b2b252b1bbe49465b58b3246",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -4234909118878081699
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "kichi_s_1[controller]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "switch_mode_restart_fsm",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "kichi_skill_01_buff_01",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": [
+                      {
+                        "key": "mode",
+                        "value": 1.0,
+                        "valueStr": ""
+                      }
+                    ]
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 8,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "kichi_skchr_01[listener]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "kichi_skchr_01[listener]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_passiveBuffs": {
+              "Array": []
+            }
+          }
+        },
+        {
+          "topic": "pramanix",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "551143001450788047",
+          "hierarchy": [
+            "skchr_slbell_1",
+            "Passive"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_selfOption",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "e903de0e8d168fa1f99d6361ad6ac7c86208ac003848a0046cac4813c9d98bd8",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 7,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "slbell_s_1[aura]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 1,
+                  "overrideEffectKey": "buff_weak",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_selfOption": 0,
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "1464632272457822928",
+          "hierarchy": [
+            "skchr_pianst_2",
+            "FinalAttack",
+            "Selector"
+          ],
+          "fields": [
+            "_targetSide",
+            "_targetMotion",
+            "_targetCategory",
+            "_limitTargetNum",
+            "_maxTargetKey",
+            "_maxNum"
+          ],
+          "objectSha256": "cba2773179c7a1b18c65a7e81108eb89568361b9af56abd12a7fb6a99ceb5dd9",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 7080728813803358465
+          },
+          "value": {
+            "_targetSide": 2,
+            "_targetMotion": 3,
+            "_targetCategory": 1,
+            "_limitTargetNum": 0,
+            "_maxTargetKey": "max_target",
+            "_maxNum": 1
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "3279361430658986098",
+          "hierarchy": [
+            "skchr_turdus_2"
+          ],
+          "fields": [
+            "_extraAbilities",
+            "_trigger",
+            "_playSkillBeginAnim"
+          ],
+          "objectSha256": "3cc4062d97f5e7a4d62f715bcba4384f88deb5a841817db3ca7b9090ca58e94e",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 6851783972288338031
+          },
+          "value": {
+            "_extraAbilities": {
+              "Array": []
+            },
+            "_trigger": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_playSkillBeginAnim": 0
+          }
+        },
+        {
+          "topic": "pramanix",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "4523421038739206367",
+          "hierarchy": [
+            "skchr_slbell_2",
+            "Passive"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_selfOption",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "de8bb14ff943987ef8829ad0b1b9fe890de8b954b3b8c737a63c6093a7d324e7",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 2,
+                          "formulaItem": 3,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        },
+                        {
+                          "attributeType": 3,
+                          "formulaItem": 3,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "slbell_s_2",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 1,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_selfOption": 0,
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "5212397898491097808",
+          "hierarchy": [
+            "skchr_pianst_2",
+            "FinalAttack"
+          ],
+          "fields": [
+            "_selector",
+            "_waitForAttackEvent",
+            "_preDelay",
+            "_timeMode",
+            "_atkScale",
+            "_atkScaleKey",
+            "_damageType",
+            "_selectTargetTiming",
+            "_selectTargetSource",
+            "_allowNoTarget",
+            "_alwaysIncludeTarget",
+            "_cooldown",
+            "_escapeTime",
+            "_ignorePalsyInterrupt",
+            "_affectedBySlowDown"
+          ],
+          "objectSha256": "bcfa69fbaf163a7415f520b52a564592961ce5b079f6ef9b22605a0131b5a691",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4381884627089348317
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 1464632272457822928
+            },
+            "_waitForAttackEvent": 0,
+            "_preDelay": 0.5,
+            "_timeMode": 2,
+            "_atkScale": 1.0,
+            "_atkScaleKey": "atk_scale",
+            "_damageType": 2,
+            "_selectTargetTiming": 0,
+            "_selectTargetSource": 1,
+            "_allowNoTarget": 1,
+            "_alwaysIncludeTarget": 0,
+            "_cooldown": 1.7000000476837158,
+            "_escapeTime": 1.0,
+            "_ignorePalsyInterrupt": 0,
+            "_affectedBySlowDown": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "6012146638247017930",
+          "hierarchy": [
+            "skchr_malist_2"
+          ],
+          "fields": [
+            "_extraAbilities",
+            "_attachSignalIds",
+            "_allowReplacementOnTick"
+          ],
+          "objectSha256": "da5d6f4621e6d60b1c1fa725fa06f17742c91cff3fb866585440d2da43c60833",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 6354921792805821228
+          },
+          "value": {
+            "_extraAbilities": {
+              "Array": [
+                {
+                  "m_FileID": 0,
+                  "m_PathID": -2408162207599903286
+                },
+                {
+                  "m_FileID": 0,
+                  "m_PathID": 1838614372018011594
+                }
+              ]
+            },
+            "_attachSignalIds": 1,
+            "_allowReplacementOnTick": 0
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "6701300086302158962",
+          "hierarchy": [
+            "skchr_turdus_2"
+          ],
+          "fields": [
+            "_activeBuffs",
+            "_projectileKey",
+            "_selector"
+          ],
+          "objectSha256": "ea0b8b611efd665b4dbaeefdd663ae9e8d360b58ba24b09a2d5c55e9bd0c26b6",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9150588117521808812
+          },
+          "value": {
+            "_activeBuffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "turdus_s2[try_camouflage]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "turdus_s2[try_camouflage]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 3,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "bonus_duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 2,
+                  "triggerCnt": 0,
+                  "triggerInterval": 0.10000000149011612,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "turdus_s2[continues_heal]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "turdus_s2[continues_heal]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 3,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 1,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 1,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "bonus_duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 2,
+                  "triggerCnt": 0,
+                  "triggerInterval": 1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 1,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_projectileKey": "projectile_chr_turdus_s2",
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 5396064924380344434
+            }
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+          "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+          "pathId": "8287586139102145127",
+          "hierarchy": [
+            "skchr_highmo_2"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "7bef695e418700411375751b26d65f06602e3f4f01b778e10bf952c91ff11c77",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "highmo_s_2[heal]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "highmo_s_2",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_174_slbell.29a647.ab",
+        "bytes": 22203,
+        "sha256": "7ed76b549498e4b9e96b5dc4d3d9a74ff2929b5b84f15cd6b8e78e55415d6a74"
+      },
+      "objects": [
+        {
+          "topic": "pramanix",
+          "bundle": "charpack/char_174_slbell.29a647.ab",
+          "file": "CAB-399b67549d4379e36fe5e0e8855d1331",
+          "pathId": "-8799858121465191643",
+          "hierarchy": [
+            "char_174_slbell",
+            "Others",
+            "Direction",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_selfOption",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "ad9b60ec3aad88d65036110b76186d2d5b48b6e8998fd784ae570334be59d76a",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "slbell_t_1",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "weak[aura]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 2,
+                  "triggerCnt": 0,
+                  "triggerInterval": 0.029999999329447746,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_selfOption": 0,
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_308_swire.0b5ea2.ab",
+        "bytes": 22904,
+        "sha256": "fd0a7c1808bf0fb97e92d580ec92ca933a6a097d37ceddd2d34f6f0dc0f4db13"
+      },
+      "objects": [
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_308_swire.0b5ea2.ab",
+          "file": "CAB-569e76f53e86b2caf0c64480b439dff1",
+          "pathId": "-8350904552108784354",
+          "hierarchy": [
+            "char_308_swire",
+            "Trait"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "ee41b1c5d274344eea0c625cf1597029926fefa298a30bd2adf8c2cf39a1ad6f",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "support_warrior_trait",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "support_warrior_trait",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4013_kjera.9f5ece.ab",
+        "bytes": 22808,
+        "sha256": "1be8ed0f42afa2b2144a3240e9656e580c50b28481ef5c3db22ef01c33ddbe3a"
+      },
+      "objects": [
+        {
+          "topic": "multi-funnel",
+          "bundle": "charpack/char_4013_kjera.9f5ece.ab",
+          "file": "CAB-10bbcd68ec87da079c551e00c65130ac",
+          "pathId": "-2520501851050635709",
+          "hierarchy": [
+            "char_4013_kjera",
+            "Modes",
+            "S2",
+            "Body",
+            "Funnel_0"
+          ],
+          "fields": [
+            "_selector",
+            "_projectileKey",
+            "_waitForProjectileInvalid",
+            "_fireAttackFinishWhenProjectileInvalid",
+            "_waitForAnimEndWhenProjectileInvalid",
+            "_timeMode",
+            "_waitForAttackEvent"
+          ],
+          "objectSha256": "33c24d5bf8dbb2385bcbe1349693c2dfe1081c6a04cb6182747a1129cdcf440f",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4156651312234227407
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 2943168315813891651
+            },
+            "_projectileKey": "projectile_chr_kjera_funnel_s2_1",
+            "_waitForProjectileInvalid": 1,
+            "_fireAttackFinishWhenProjectileInvalid": 1,
+            "_waitForAnimEndWhenProjectileInvalid": 0,
+            "_timeMode": 2,
+            "_waitForAttackEvent": 1
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "charpack/char_4013_kjera.9f5ece.ab",
+          "file": "CAB-10bbcd68ec87da079c551e00c65130ac",
+          "pathId": "-1422477260235174333",
+          "hierarchy": [
+            "char_4013_kjera",
+            "Modes",
+            "S2",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_funnelActions",
+            "_useExtraActiveCntAbility",
+            "_alwaysUseFunnelSelector",
+            "_projectileKey",
+            "_waitForProjectileInvalid"
+          ],
+          "objectSha256": "a20856e9f1c9bef9223c8a352bb60689df0b1449566ad09d505d4c65402837a4",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 8321546843274849810
+          },
+          "value": {
+            "_funnelActions": {
+              "Array": [
+                {
+                  "m_FileID": 0,
+                  "m_PathID": -2520501851050635709
+                },
+                {
+                  "m_FileID": 0,
+                  "m_PathID": 917755390460464707
+                }
+              ]
+            },
+            "_useExtraActiveCntAbility": 0,
+            "_alwaysUseFunnelSelector": 0,
+            "_projectileKey": "projectile_chr_kjera_s2",
+            "_waitForProjectileInvalid": 0
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "charpack/char_4013_kjera.9f5ece.ab",
+          "file": "CAB-10bbcd68ec87da079c551e00c65130ac",
+          "pathId": "208417094276320835",
+          "hierarchy": [
+            "char_4013_kjera",
+            "Modes",
+            "S2"
+          ],
+          "fields": [
+            "_attack",
+            "_generalAbilities"
+          ],
+          "objectSha256": "7340c1d147b742a758eea50156ce5a98a1d01b2d01515354634cc5a0b5ba115d",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 5390319429299248724
+          },
+          "value": {
+            "_attack": {
+              "m_FileID": 0,
+              "m_PathID": -1422477260235174333
+            },
+            "_generalAbilities": {
+              "Array": [
+                {
+                  "m_FileID": 0,
+                  "m_PathID": 8175306077470625347
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "charpack/char_4013_kjera.9f5ece.ab",
+          "file": "CAB-10bbcd68ec87da079c551e00c65130ac",
+          "pathId": "917755390460464707",
+          "hierarchy": [
+            "char_4013_kjera",
+            "Modes",
+            "S2",
+            "Body",
+            "Funnel_1"
+          ],
+          "fields": [
+            "_selector",
+            "_projectileKey",
+            "_waitForProjectileInvalid",
+            "_fireAttackFinishWhenProjectileInvalid",
+            "_waitForAnimEndWhenProjectileInvalid",
+            "_timeMode",
+            "_waitForAttackEvent"
+          ],
+          "objectSha256": "076fdf14c52716f59257a7684b7c457606319e60f06af3263f48b8adec6230a1",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4156651312234227407
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 3593887319720693315
+            },
+            "_projectileKey": "projectile_chr_kjera_funnel_s2_2",
+            "_waitForProjectileInvalid": 1,
+            "_fireAttackFinishWhenProjectileInvalid": 1,
+            "_waitForAnimEndWhenProjectileInvalid": 0,
+            "_timeMode": 2,
+            "_waitForAttackEvent": 1
+          }
+        },
+        {
+          "topic": "multi-funnel",
+          "bundle": "charpack/char_4013_kjera.9f5ece.ab",
+          "file": "CAB-10bbcd68ec87da079c551e00c65130ac",
+          "pathId": "8475613686932147779",
+          "hierarchy": [
+            "char_4013_kjera",
+            "Trait"
+          ],
+          "fields": [
+            "_initAtkScale",
+            "_deltaAtkScale",
+            "_maxAtkScale",
+            "_maxStackCnt",
+            "_normalAttackMultiFunnelsButSingleAbility",
+            "_useFunnelSearchNameAsDataKey"
+          ],
+          "objectSha256": "39ff9e8cfc433199ad3c4fdaf8b70e0dec828a08bcccb0e8670ddd99b34535c6",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 111904508721121941
+          },
+          "value": {
+            "_initAtkScale": 0.0,
+            "_deltaAtkScale": 0.0,
+            "_maxAtkScale": 0.0,
+            "_maxStackCnt": 0,
+            "_normalAttackMultiFunnelsButSingleAbility": 0,
+            "_useFunnelSearchNameAsDataKey": 0
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4047_pianst.d51499.ab",
+        "bytes": 22599,
+        "sha256": "792606d66b60f54decef887039b48c46f7460e2882c4c3e05a9a1a67dfea3689"
+      },
+      "objects": [
+        {
+          "topic": "czerny",
+          "bundle": "charpack/char_4047_pianst.d51499.ab",
+          "file": "CAB-b4791fc580d7cbd6b327477f632c8943",
+          "pathId": "237484498033387764",
+          "hierarchy": [
+            "char_4047_pianst",
+            "Modes",
+            "Empty"
+          ],
+          "fields": [
+            "_attack",
+            "_attackTrigger",
+            "_generalAbilities"
+          ],
+          "objectSha256": "317dd09e3f0470dc0d0af2bb2398a0293890c80a96f121ca33ca952fcfa276cb",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 5390319429299248724
+          },
+          "value": {
+            "_attack": {
+              "m_FileID": 0,
+              "m_PathID": 6840014403130960116
+            },
+            "_attackTrigger": {
+              "m_FileID": 0,
+              "m_PathID": 2126819908584155380
+            },
+            "_generalAbilities": {
+              "Array": []
+            }
+          }
+        },
+        {
+          "topic": "czerny",
+          "bundle": "charpack/char_4047_pianst.d51499.ab",
+          "file": "CAB-b4791fc580d7cbd6b327477f632c8943",
+          "pathId": "7149800021036968180",
+          "hierarchy": [
+            "char_4047_pianst",
+            "Others",
+            "Direction",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "cbf4949a42d30e890bb3b9a1ddae0a4fc7f791156e0c03b0c6cc496c478ebe90",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": [
+                        {
+                          "attributeType": 3,
+                          "formulaItem": 0,
+                          "value": 0.0,
+                          "loadFromBlackboard": 1,
+                          "fetchBaseValueFromSourceEntity": 0
+                        }
+                      ]
+                    }
+                  },
+                  "buffKey": "pianst_t_1",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "pianst_t_1",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4054_malist.7f297d.ab",
+        "bytes": 19976,
+        "sha256": "b0d5f7cf46e3e6ee6abe9a0e2b0e889a7facbe904d1a104511ccbc219fd765ce"
+      },
+      "objects": [
+        {
+          "topic": "multi-funnel",
+          "bundle": "charpack/char_4054_malist.7f297d.ab",
+          "file": "CAB-75fbb832456cb2d372d45310125b9df2",
+          "pathId": "-7822346840377504196",
+          "hierarchy": [
+            "char_4054_malist",
+            "Trait"
+          ],
+          "fields": [
+            "_initAtkScale",
+            "_deltaAtkScale",
+            "_maxAtkScale",
+            "_maxStackCnt",
+            "_normalAttackMultiFunnelsButSingleAbility",
+            "_useFunnelSearchNameAsDataKey"
+          ],
+          "objectSha256": "c564a6d571f858e991f3d67920585b62bc152e0ae7cfe443ae0c399aa05286bc",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 111904508721121941
+          },
+          "value": {
+            "_initAtkScale": 0.0,
+            "_deltaAtkScale": 0.0,
+            "_maxAtkScale": 0.0,
+            "_maxStackCnt": 0,
+            "_normalAttackMultiFunnelsButSingleAbility": 0,
+            "_useFunnelSearchNameAsDataKey": 0
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4066_highmo.1dfcce.ab",
+        "bytes": 24596,
+        "sha256": "09a8a0ec146d9f1d9b85b7700616f0fb2fcc394de6be0cad30e6727dceb45daa"
+      },
+      "objects": [
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "-7215115691762687720",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Modes",
+            "S2",
+            "Body",
+            "Attack",
+            "Selector"
+          ],
+          "fields": [
+            "_targetSide",
+            "_targetMotion",
+            "_targetCategory",
+            "_limitTargetNum",
+            "_limitedMaxTargetNumToBlockedCnt",
+            "_allowZeroBlockCntLimit"
+          ],
+          "objectSha256": "f1b32fbf263ee8a2add85532e012df47622c0719f85e5af16afb4539e19987d3",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 840206743537877183
+          },
+          "value": {
+            "_targetSide": 2,
+            "_targetMotion": 1,
+            "_targetCategory": 1,
+            "_limitTargetNum": 0,
+            "_limitedMaxTargetNumToBlockedCnt": 0,
+            "_allowZeroBlockCntLimit": 0
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "-5967323138016517864",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_selector",
+            "_attackType",
+            "_damageType"
+          ],
+          "objectSha256": "e6d7d3f4319290b09c4e627b0dec590250f248c4c44061a6bfb396e77f4faa47",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4381884627089348317
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": -648147867102977768
+            },
+            "_attackType": 1,
+            "_damageType": 1
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "-5461214096334233320",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Modes",
+            "S2",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_selector",
+            "_attackType",
+            "_damageType"
+          ],
+          "objectSha256": "7c53784547da57eb5f09cfb088e932dc33d731de0356a2d4a61972f416c77fb5",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4381884627089348317
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": -7215115691762687720
+            },
+            "_attackType": 1,
+            "_damageType": 1
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "-5430768075999649512",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Modes",
+            "S2",
+            "Body",
+            "GeneralAbilities",
+            "Ability0"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "30ad760ae9abd1873259ca5191f39c24e22808d2742d52dd8901fe25ac7652e1",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "highmo_s_2[heal]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "highmo_s_2",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "-2601225950135623400",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Others",
+            "Direction",
+            "Talents",
+            "2"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "eb9723cd739283f03f1246c6a94ab0e57ec36743532c6b9e860ba289063174d4",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "highmo_t_2",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "highmo_t_2",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "-648147867102977768",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack",
+            "Selector"
+          ],
+          "fields": [
+            "_targetSide",
+            "_targetMotion",
+            "_targetCategory",
+            "_limitTargetNum",
+            "_limitedMaxTargetNumToBlockedCnt",
+            "_allowZeroBlockCntLimit"
+          ],
+          "objectSha256": "2ac45787525962b5d4cbc24ec3b13ca651bede02d19625fd468e51f5b0b18911",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 840206743537877183
+          },
+          "value": {
+            "_targetSide": 2,
+            "_targetMotion": 1,
+            "_targetCategory": 1,
+            "_limitTargetNum": 0,
+            "_limitedMaxTargetNumToBlockedCnt": 0,
+            "_allowZeroBlockCntLimit": 0
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "1001522277699903768",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Trait"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "c963002a31cb1bc6642853f4ffe2b3641614300ea3b083355644bd84e021b38a",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": [
+                        7
+                      ]
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "highmo_trait",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "highmo_trait",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "highmore",
+          "bundle": "charpack/char_4066_highmo.1dfcce.ab",
+          "file": "CAB-6ebacae3e73f4e0169073de6cc31206d",
+          "pathId": "5611107971722207512",
+          "hierarchy": [
+            "char_4066_highmo",
+            "Modes",
+            "S2",
+            "Body",
+            "GeneralAbilities",
+            "Ability0"
+          ],
+          "fields": [
+            "_targetOptions"
+          ],
+          "objectSha256": "de7cebcce58d34765c2dacdddd1152a27bbd5a4dffd40d0d9676c9c3032e9f70",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -3637692038217913187
+          },
+          "value": {
+            "_targetOptions": {
+              "targetSide": 2,
+              "targetMotion": 3,
+              "targetCategory": 1,
+              "enableAdvancedOptions": 1,
+              "ignoreTargetFree": 1,
+              "ignoreAllyTargetFree": 0,
+              "ignoreHealFree": 0,
+              "ignoreMotionMode": 0,
+              "ignoreTargetSide": 0,
+              "excludeSomeAbnormalFlags": 0,
+              "containSomeAbnormalFlags": 0,
+              "excludeAbnormalFlag": 0,
+              "containAbnormalFlag": 0,
+              "excludedBuffKeys": {
+                "Array": []
+              },
+              "purposeMask": 0,
+              "professionMask": 0,
+              "checkUnitType": 0,
+              "unitTypeMask": 0,
+              "onlyIgnoreSomeOfTargetFreeCase": 0,
+              "abnormalFlag": 0,
+              "abnormalCombo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4203_kichi.693800.ab",
+        "bytes": 22944,
+        "sha256": "396370108ac4922cd869dda7acd6b89dde50031a1e5e47ba946c176d06f9a44e"
+      },
+      "objects": [
+        {
+          "topic": "kichisei",
+          "bundle": "charpack/char_4203_kichi.693800.ab",
+          "file": "CAB-480571610201063435fc2f5b134547fb",
+          "pathId": "3092502933765889276",
+          "hierarchy": [
+            "char_4203_kichi",
+            "Modes",
+            "S2",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_activeBuffs"
+          ],
+          "objectSha256": "c1b3cf87a21e8b7da3eef87c01b3b7a4b467168451b0314a207d9fe3100dc84b",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4381884627089348317
+          },
+          "value": {
+            "_activeBuffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "kichi_skchr_02[debuff]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "kichi_skchr_02[debuff]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 0,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "kichisei",
+          "bundle": "charpack/char_4203_kichi.693800.ab",
+          "file": "CAB-480571610201063435fc2f5b134547fb",
+          "pathId": "3886905455116360956",
+          "hierarchy": [
+            "char_4203_kichi",
+            "Others",
+            "Direction",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "371b8f2f44acf28702cd0ce48e1570d748441db3fb91fafe471553107c8118c8",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "kichi_t",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "kichi_t",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4224_turdus.9cf761.ab",
+        "bytes": 22747,
+        "sha256": "b2c8c4be0d731d57ef2ade9a7748bcb81452e91993a2c61b50ac03bc83586faa"
+      },
+      "objects": [
+        {
+          "topic": "ukusik",
+          "bundle": "charpack/char_4224_turdus.9cf761.ab",
+          "file": "CAB-c7c55f216baf95b8b627f8de311c0519",
+          "pathId": "-391704151884223576",
+          "hierarchy": [
+            "char_4224_turdus",
+            "Modes",
+            "S1",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_projectileKey"
+          ],
+          "objectSha256": "818f27c86b82801fcf95381c3d7a0c7dec19eefd28a1fe0d8295807d976225e2",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9150588117521808812
+          },
+          "value": {
+            "_projectileKey": "projectile_chr_turdus"
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "charpack/char_4224_turdus.9cf761.ab",
+          "file": "CAB-c7c55f216baf95b8b627f8de311c0519",
+          "pathId": "2502661310594362280",
+          "hierarchy": [
+            "char_4224_turdus",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_projectileKey"
+          ],
+          "objectSha256": "aac809846d96fa6fdd897240b65a28d95a88d579ffe230752a8f0fa0c502b91e",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9150588117521808812
+          },
+          "value": {
+            "_projectileKey": "projectile_chr_turdus"
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "charpack/char_4224_turdus.9cf761.ab",
+          "file": "CAB-c7c55f216baf95b8b627f8de311c0519",
+          "pathId": "3018107800042154920",
+          "hierarchy": [
+            "char_4224_turdus",
+            "Modes",
+            "S1",
+            "Body",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "eb225faa8dbbf52095260e2469c9d259abaa26deac66a5a909ead6375bc367c7",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "turdus[free_jump]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "turdus[atk_scale_up]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "ukusik",
+          "bundle": "charpack/char_4224_turdus.9cf761.ab",
+          "file": "CAB-c7c55f216baf95b8b627f8de311c0519",
+          "pathId": "3277177644709260200",
+          "hierarchy": [
+            "char_4224_turdus",
+            "Modes",
+            "Default",
+            "Body",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "9b9a5a4dc5ebc288ea5e6f858aca0a1fc5838e7a46cad70977d641259860906b",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "turdus[free_jump]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "turdus[atk_scale_up]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "empty",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4245_alga.7228c2.ab",
+        "bytes": 24562,
+        "sha256": "d2bdf417b43a4a69ac42762f930de3a3f950174eda29937c26bf4fd4aeeacb9c"
+      },
+      "objects": [
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-7416024699357551985",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_targetOptions"
+          ],
+          "objectSha256": "42f00914468172064defb690b213997d0bc55477682f42dc1766c3ee73224797",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -3637692038217913187
+          },
+          "value": {
+            "_targetOptions": {
+              "targetSide": 1,
+              "targetMotion": 3,
+              "targetCategory": 1,
+              "enableAdvancedOptions": 1,
+              "ignoreTargetFree": 0,
+              "ignoreAllyTargetFree": 0,
+              "ignoreHealFree": 0,
+              "ignoreMotionMode": 0,
+              "ignoreTargetSide": 0,
+              "excludeSomeAbnormalFlags": 0,
+              "containSomeAbnormalFlags": 0,
+              "excludeAbnormalFlag": 0,
+              "containAbnormalFlag": 0,
+              "excludedBuffKeys": {
+                "Array": []
+              },
+              "purposeMask": 0,
+              "professionMask": 639,
+              "checkUnitType": 0,
+              "unitTypeMask": 0,
+              "onlyIgnoreSomeOfTargetFreeCase": 0,
+              "abnormalFlag": 0,
+              "abnormalCombo": 0
+            }
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-6085682937033317745",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_startEvent",
+            "_endEvent",
+            "_buffs",
+            "_forceFinishBuffOnCastEnd"
+          ],
+          "objectSha256": "b59e685e4fd65f5632dd47849ef72896845b5c73206fadde6319057dfa41a831",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -7755558598337543512
+          },
+          "value": {
+            "_startEvent": 4,
+            "_endEvent": 3,
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "alga_2[try_add]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "alga_2[try_add]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_forceFinishBuffOnCastEnd": 0
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-5874347809636146545",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack",
+            "Selector",
+            "Selector0"
+          ],
+          "fields": [
+            "_maxTargetNum"
+          ],
+          "objectSha256": "2473f9a3874f31f42bf1673db60f14a3b60625f2296a9a86649d243bc415b870",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -7919333984999419049
+          },
+          "value": {
+            "_maxTargetNum": -1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-2920844332343745905",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_selector",
+            "_attackType",
+            "_damageType"
+          ],
+          "objectSha256": "cbbad398304413dff6d464dacf67fe8bd5acab078ed320beac5b8f313329a06d",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4381884627089348317
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 743818940356502159
+            },
+            "_attackType": 1,
+            "_damageType": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-423212535858978161",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Default",
+            "Body",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_targetOptions"
+          ],
+          "objectSha256": "c9f50b9de2f5c6a396a7677d631361024a3eb2cc75b233e0ec3cade8942cfef2",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -3637692038217913187
+          },
+          "value": {
+            "_targetOptions": {
+              "targetSide": 1,
+              "targetMotion": 3,
+              "targetCategory": 1,
+              "enableAdvancedOptions": 1,
+              "ignoreTargetFree": 0,
+              "ignoreAllyTargetFree": 0,
+              "ignoreHealFree": 0,
+              "ignoreMotionMode": 0,
+              "ignoreTargetSide": 0,
+              "excludeSomeAbnormalFlags": 0,
+              "containSomeAbnormalFlags": 0,
+              "excludeAbnormalFlag": 0,
+              "containAbnormalFlag": 0,
+              "excludedBuffKeys": {
+                "Array": []
+              },
+              "purposeMask": 0,
+              "professionMask": 639,
+              "checkUnitType": 0,
+              "unitTypeMask": 0,
+              "onlyIgnoreSomeOfTargetFreeCase": 0,
+              "abnormalFlag": 0,
+              "abnormalCombo": 0
+            }
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-420501724338707825",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Attack",
+            "Selector",
+            "Selector1"
+          ],
+          "fields": [
+            "_maxTargetNum"
+          ],
+          "objectSha256": "f6bae24c9e31a7a766f75c37d39c9fa871e18d06b35eba9f38cd6af32771cb52",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -7919333984999419049
+          },
+          "value": {
+            "_maxTargetNum": -1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "-187779647288237425",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Default",
+            "Body",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_targetValidator",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "4d0d283927003bfe1b59c2f07f063a130cd81b1478ae33d1966745f6dd76ad7c",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "alga[check_enemy]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "alga[check_enemy]",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 1,
+                  "overrideEffectKey": "alga_buff",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 2,
+                  "triggerCnt": 0,
+                  "triggerInterval": 0.10000000149011612,
+                  "waitFirstTriggerInterval": 0,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_targetValidator": {
+              "m_FileID": 0,
+              "m_PathID": -423212535858978161
+            },
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "743818940356502159",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack",
+            "Selector"
+          ],
+          "fields": [
+            "_selectorGroup",
+            "_postFilter",
+            "_sortAsSelectorOrder",
+            "_maxNum",
+            "_limitTargetNum"
+          ],
+          "objectSha256": "51f625cb0811a26e2bcbab1b92c2d53ef1691bd336e6705ddff0e004d88ce6ba",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 8825083085497120218
+          },
+          "value": {
+            "_selectorGroup": {
+              "Array": [
+                {
+                  "m_FileID": 0,
+                  "m_PathID": -5874347809636146545
+                },
+                {
+                  "m_FileID": 0,
+                  "m_PathID": 6416332712357405327
+                }
+              ]
+            },
+            "_postFilter": 80,
+            "_sortAsSelectorOrder": 0,
+            "_maxNum": 1,
+            "_limitTargetNum": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "1218851450183754383",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Talents",
+            "1"
+          ],
+          "fields": [
+            "_selector",
+            "_buffs",
+            "_targetValidator",
+            "_removeBuffWhenTargetLeave",
+            "_removeBuffWhenAbilityDetached"
+          ],
+          "objectSha256": "5741586d7f41f95ee107af3665546892cc88b5d7eb467d55a2c86fcf135b2afa",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 9073738633337710967
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 0
+            },
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "alga[check_enemy]",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "alga[check_enemy]",
+                  "disableOverride": 1,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "alga_buff",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 2,
+                  "triggerCnt": 0,
+                  "triggerInterval": 0.10000000149011612,
+                  "waitFirstTriggerInterval": 0,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            },
+            "_targetValidator": {
+              "m_FileID": 0,
+              "m_PathID": -7416024699357551985
+            },
+            "_removeBuffWhenTargetLeave": 1,
+            "_removeBuffWhenAbilityDetached": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "1900967512319730319",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Attack",
+            "Selector"
+          ],
+          "fields": [
+            "_selectorGroup",
+            "_postFilter",
+            "_sortAsSelectorOrder",
+            "_maxNum",
+            "_limitTargetNum"
+          ],
+          "objectSha256": "1712506c81f95384d21e5bcd19c1e6e3881ed8181d5da174b00589a8bee21796",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 8825083085497120218
+          },
+          "value": {
+            "_selectorGroup": {
+              "Array": [
+                {
+                  "m_FileID": 0,
+                  "m_PathID": 7703772197292614287
+                },
+                {
+                  "m_FileID": 0,
+                  "m_PathID": -420501724338707825
+                }
+              ]
+            },
+            "_postFilter": 80,
+            "_sortAsSelectorOrder": 0,
+            "_maxNum": 1,
+            "_limitTargetNum": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "2289222969962603151",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Attack"
+          ],
+          "fields": [
+            "_selector",
+            "_attackType",
+            "_damageType"
+          ],
+          "objectSha256": "429df2b9ff2e6be9d0d2525cc97f2fa6f025c45097deb61db65fcde8f80d8c52",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4381884627089348317
+          },
+          "value": {
+            "_selector": {
+              "m_FileID": 0,
+              "m_PathID": 1900967512319730319
+            },
+            "_attackType": 1,
+            "_damageType": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "6416332712357405327",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Default",
+            "Body",
+            "Attack",
+            "Selector",
+            "Selector1"
+          ],
+          "fields": [
+            "_targetSide",
+            "_targetMotion",
+            "_targetCategory",
+            "_postFilter",
+            "_ignoreTargetFree",
+            "_maxNum"
+          ],
+          "objectSha256": "f9b3333748fb3ac6a840b7881cbc09c88c6b8e61a4af3c8624e1b00a5e19b142",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 7080728813803358465
+          },
+          "value": {
+            "_targetSide": 2,
+            "_targetMotion": 1,
+            "_targetCategory": 1,
+            "_postFilter": 80,
+            "_ignoreTargetFree": 0,
+            "_maxNum": 1
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "7650263575498269327",
+          "hierarchy": [
+            "char_4245_alga",
+            "Others",
+            "Direction",
+            "Trait"
+          ],
+          "fields": [
+            "_buffs"
+          ],
+          "objectSha256": "f6ef120f8d4e21dcd91189c3fb7cc3ee340eba515c42ace22201ab59289d879d",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "value": {
+            "_buffs": {
+              "Array": [
+                {
+                  "attributes": {
+                    "abnormalFlags": {
+                      "Array": []
+                    },
+                    "abnormalImmunes": {
+                      "Array": []
+                    },
+                    "abnormalAntis": {
+                      "Array": []
+                    },
+                    "abnormalCombos": {
+                      "Array": []
+                    },
+                    "abnormalComboImmunes": {
+                      "Array": []
+                    },
+                    "attributeModifiers": {
+                      "Array": []
+                    }
+                  },
+                  "buffKey": "alga_tr",
+                  "loadFromDB": 0,
+                  "isDurableBuff": 0,
+                  "isDamageMissable": 0,
+                  "isSilenceable": 0,
+                  "isStunnable": 0,
+                  "isFreezable": 0,
+                  "isLevitatable": 0,
+                  "isGroundBoundable": 0,
+                  "statusResistable": 2,
+                  "templateKey": "alga_tr",
+                  "disableOverride": 0,
+                  "overrideKey": "",
+                  "overrideType": 0,
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": 0,
+                  "clearAllStackCntWhenTimeUp": 0,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": 0,
+                  "overrideEffectKey": "",
+                  "overrideOnEventPriority": 0,
+                  "onEventPriority": 0,
+                  "audioSignal": "",
+                  "lifeTimeType": 2,
+                  "takeSnapshotWhenExtend": 0,
+                  "durationKey": "duration",
+                  "remainingTimeKey": "",
+                  "lifeTime": 0.0,
+                  "triggerLifeType": 0,
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": 1,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": {
+                    "Array": []
+                  },
+                  "stripBlackboardParamsWithBuffKey": 0,
+                  "blackboard": {
+                    "Array": []
+                  },
+                  "enableInitDirectionFromSource": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "topic": "instructor",
+          "bundle": "charpack/char_4245_alga.7228c2.ab",
+          "file": "CAB-ae1307f2e6e31b7f834f8bbb152442af",
+          "pathId": "7703772197292614287",
+          "hierarchy": [
+            "char_4245_alga",
+            "Modes",
+            "Skill2",
+            "Body",
+            "Attack",
+            "Selector",
+            "Selector0"
+          ],
+          "fields": [
+            "_targetSide",
+            "_targetMotion",
+            "_targetCategory",
+            "_postFilter",
+            "_ignoreTargetFree",
+            "_maxNum"
+          ],
+          "objectSha256": "5860eb4e5beec5e8a950e135d9ab3623355fa4260e19e30cce3853f551d4f43b",
+          "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 7080728813803358465
+          },
+          "value": {
+            "_targetSide": 2,
+            "_targetMotion": 1,
+            "_targetCategory": 1,
+            "_postFilter": 80,
+            "_ignoreTargetFree": 0,
+            "_maxNum": 1
+          }
+        }
+      ]
+    }
+  ],
+  "scriptMapping": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+      "bytes": 487229,
+      "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+      "relative": "anon/76d3c22213155a6eeaed6d0e36b96036.bin"
+    },
+    "scripts": [
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-8797129986015012478",
+          "name": "SimpleProjectile",
+          "cl": "SimpleProjectile",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-7919333984999419049",
+          "name": "BlockedSelector",
+          "cl": "BlockedSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-7755558598337543512",
+          "name": "BuffToOwnerDuringAbility",
+          "cl": "BuffToOwnerDuringAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-5482140055134904783",
+          "name": "FilterBuffTargetValidator",
+          "cl": "FilterBuffTargetValidator",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-4310568981281620583",
+          "name": "ConstBoxRange",
+          "cl": "ConstBoxRange",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-4234909118878081699",
+          "name": "ActiveBuffAbility",
+          "cl": "ActiveBuffAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-3698736381282439861",
+          "name": "MultiRangedAttack",
+          "cl": "MultiRangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-3637692038217913187",
+          "name": "TargetValidator",
+          "cl": "TargetValidator",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "-1468647098034951646",
+          "name": "ChainedSelectorWithFilter",
+          "cl": "ChainedSelectorWithFilter",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "111904508721121941",
+          "name": "MultiFunnelTrait",
+          "cl": "MultiFunnelTrait",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "625440068090344525",
+          "name": "ChainLightningHitBehaviour",
+          "cl": "ChainLightningHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "840206743537877183",
+          "name": "BlockedOrAdvancedSelector",
+          "cl": "BlockedOrAdvancedSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "1296050445060774861",
+          "name": "TriggerAudioSignalBehaviour",
+          "cl": "TriggerAudioSignalBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "3800760148018415462",
+          "name": "PassiveBuffAbility",
+          "cl": "PassiveBuffAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "4156651312234227407",
+          "name": "RangedAttack",
+          "cl": "RangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "4381884627089348317",
+          "name": "MeleeAttack",
+          "cl": "MeleeAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "5390319429299248724",
+          "name": "UnitMode",
+          "cl": "UnitMode",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "6354921792805821228",
+          "name": "ReplacementSkillFixed",
+          "cl": "ReplacementSkillFixed",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "6851783972288338031",
+          "name": "CastSkill",
+          "cl": "CastSkill",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "7080728813803358465",
+          "name": "AdvancedSelector",
+          "cl": "AdvancedSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "8277912798430683777",
+          "name": "MultiFunnelHitBehaviour",
+          "cl": "MultiFunnelHitBehaviour",
+          "ns": "Torappu.Battle.Projectiles",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "8321546843274849810",
+          "name": "MultiFunnelRemoteAttack",
+          "cl": "MultiFunnelRemoteAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "8467056345579113949",
+          "name": "MultiFunnelNormalAttack",
+          "cl": "MultiFunnelNormalAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "8825083085497120218",
+          "name": "ParallelGroupSelector",
+          "cl": "ParallelGroupSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "9073738633337710967",
+          "name": "AuraAbility",
+          "cl": "AuraAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "file": "CAB-658d74aab777086fc32b93f385be999a",
+        "monoScript": {
+          "id": "9150588117521808812",
+          "name": "RangedHeal",
+          "cl": "RangedHeal",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      }
+    ]
+  }
+}

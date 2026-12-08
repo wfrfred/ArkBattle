@@ -325,3 +325,15 @@ EP恢复资格的组合依据复用[当前控制器原件](../evidence/resource-
 - 同一批资源引用记录中的 `whitew_equip_1_3_p2` 连接 `weak[limit]`；固定原表 `17759cc8` 的拉普兰德 LOR-X 二、三级提供 1.04／1.08 的接收倍率。此为实际标准脆弱使用例，不需要由专属无竞争伤判替代。
 
 项目使用 `fragile(ratio)` 表示增伤比例（例如 1.08 的原表倍率对应 0.08），在已有 HP Receiving 阶段乘以 `1 + ratio`。依据模板类型筛选及本项目既定接收契约，只修改 NORMAL 工作值的物理、法术和真实伤害，不影响元素伤害、LOSS、FIXED 或 Adjustment；不因攻击方式、来源或 ENVIRONMENT 本身另设过滤。不同来源及期限共用 DEFAULT 竞争组，按比例取最高，保留既有候补生命周期与登记顺序。这是由静态模板及既定项目政策确定的实现，不声称对所有特殊受伤倍率完成了实机验证。
+
+## 13. 来源攻击未命中：旅骨当前版本补核（2026-12-09）
+
+**2026-12-09 旅骨对照补核（静态分支）。** AbstractBasicAttack.OnCastStart 依据本轮 Ability 的主伤害类型取来源物理或法术命中率（默认1、[0,1]），低于1才抽样一次，保存 Ability.damageMissFlag；OnCastEnd 清除。Projectile.Init 复制该标志。因此同攻击轮的多目标、多段与射出弹道共享判定，飞行中命中率变化不重抽（限定实际共享此上下文的攻击，不概括所有附加节点）。普通 Entity._VerifyAbilityDamageMiss 排除 BUFF 类和 Unity-null source；先取 Projectile context，再取 Ability context；无上下文不归入失手。其 force=true 特殊入口返回 false。Entity.OnTakeDamage 在不可伤准入处理后、SP controller 及 BuffContainer 接收前尝试 Cancel(HIT_FAILED=6)；无视 MISS 仅作用于取消 reason=2，不能自动豁免 HIT_FAILED。普通成功取消不扣 HP、不计普通 HIT 回技，前置伤害公式已经执行，仍有接收派发；禁止此取消原因时后续 MISS 可独立判定。该证据不建立 EP、独立周期伤害、来源已退场时 Unity-null 等价或特殊上下文继承的通用结论。
+
+[本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。 旅骨实际同名覆盖及重量变化见 [Case 01](01-buff-installation-and-parent-scope.md)，命中率属性范围沿用 [Case 39](39-death-attribution-and-attribute-ranges.md)。
+
+## 14. 驭法铁卫的独立附伤与受击反伤（2026-12-09）
+
+实际配置：AST-X 两实际模板检查技能作用中。来源 OUT DAMAGE 阶段且 NORMAL、ATTACK_OR_COMBAT 能力族、Ability owner 为受益者时生成独立 ADDITION/NONE 法伤；保留来源身份但不触发来源公式，主伤后续抵挡不撤销已派发附伤。收到敌方来源伤害的 TAKE_DAMAGE 附伤则 NORMAL/NONE，未限定攻击类型、数学类型及取消。两者不可用 NORMAL 标签或实际扣血统一判断。 来源输出路径另排除带 `artsprotector_e_002_tr` modifier key 的请求；两类附伤都写入该 key（实际 Holder #7253/#7254），不由此推断所有接收反伤均使用同一防递归机制。车尔尼 T1 是 NORMAL 或 SPLASH 法伤接收同步 InverseDamage；静态分支：所查普通有来源且不跳来源事件反伤路径继承入站 ApplyWay，已进入接收的取消请求仍可触发。推断：T1 先于叠攻由 [PRTS 车尔尼](https://prts.wiki/w/车尔尼) 说明支持；X/叠攻相对先后及拒收细序未闭合。
+
+见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 车尔尼 S2 末击是独立行动，见 [Case 08](08-action-eligibility-and-interruption.md)。

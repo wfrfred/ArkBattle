@@ -1,0 +1,1281 @@
+{
+  "provenance": {
+    "scope": "Historical cache projection, checked against local matching object values and table revision; no gameplay observation. Bundle hashes measured at organization; projectiles/skills/character snow hashes also independently recorded in historical 2-D report.",
+    "tableRevision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "historicalExtracts": [
+      {
+        "name": "2d-snhunt-char-typed.json",
+        "sha256": "ff7c72e8a8acf0b6383319f5e7ff88994e5869bae9743fdabf7c91b289052327"
+      },
+      {
+        "name": "2d-snhunt-shared-typed.json",
+        "sha256": "7fcfd92ef7bdb75e8c9a23e101c014e90c6674848875bf370dc4824653e8d294"
+      }
+    ],
+    "bundles": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+        "bytes": 487229,
+        "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+        "relative": "anon/76d3c22213155a6eeaed6d0e36b96036.bin"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+        "relative": "battle/prefabs/[uc]skills.9ad938.ab"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4211_snhunt.8599b9.ab",
+        "bytes": 28349,
+        "sha256": "b7d495a005bafd81a04fe8443c40960f158907f2c5fab74807441a3530e9d06d",
+        "relative": "charpack/char_4211_snhunt.8599b9.ab"
+      }
+    ],
+    "decoder": "targeting-pipeline-20261109/content/extract_content.py"
+  },
+  "result": {
+    "prefabs": [
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-8894001768191729547",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 5752393290759919736
+        },
+        "value": {
+          "_category": 4,
+          "_abilityConfigs": {
+            "Array": [
+              {
+                "_ability": {
+                  "m_FileID": 0,
+                  "m_PathID": -7220216058453925771
+                },
+                "_trigger": {
+                  "m_FileID": 0,
+                  "m_PathID": 4238341740831203445
+                },
+                "_alwaysUseTrigger": 0,
+                "_useInputTarget": 0,
+                "_checkInputTargetInTrigger": 0
+              },
+              {
+                "_ability": {
+                  "m_FileID": 0,
+                  "m_PathID": -556193901581213579
+                },
+                "_trigger": {
+                  "m_FileID": 0,
+                  "m_PathID": -1847892153091071883
+                },
+                "_alwaysUseTrigger": 0,
+                "_useInputTarget": 0,
+                "_checkInputTargetInTrigger": 0
+              },
+              {
+                "_ability": {
+                  "m_FileID": 0,
+                  "m_PathID": -3971636660395745163
+                },
+                "_trigger": {
+                  "m_FileID": 0,
+                  "m_PathID": 2149212425038815349
+                },
+                "_alwaysUseTrigger": 0,
+                "_useInputTarget": 0,
+                "_checkInputTargetInTrigger": 0
+              }
+            ]
+          },
+          "_coolDownAbilityIndex": 0,
+          "_clearInternalCooldownWhenFinish": 1,
+          "_updateCooldownBySubAbilityCooldownDuringCasting": 1,
+          "_resetSubAbilityCooldown": 1,
+          "_firstAttackIfAbilityChanged": 1
+        },
+        "monoScript": {
+          "id": "5752393290759919736",
+          "name": "AbilitySelectableGroup",
+          "cl": "AbilitySelectableGroup",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-8524342313520701323",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Reload"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            125
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -7755558598337543512
+        },
+        "value": {
+          "_startEvent": 5,
+          "_endEvent": 3,
+          "_buffs": {
+            "Array": [
+              {
+                "buffKey": "snhunt_tr_add",
+                "templateKey": "snhunt_tr_add",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": [
+                    {
+                      "key": "dynamic",
+                      "value": 1.0,
+                      "valueStr": ""
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-7755558598337543512",
+          "name": "BuffToOwnerDuringAbility",
+          "cl": "BuffToOwnerDuringAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-4109107228542541707",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "ReloadAttack"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            125
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -7755558598337543512
+        },
+        "value": {
+          "_startEvent": 5,
+          "_endEvent": 3,
+          "_buffs": {
+            "Array": [
+              {
+                "buffKey": "snhunt_tr_sub",
+                "templateKey": "snhunt_tr_sub",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": [
+                    {
+                      "key": "dynamic",
+                      "value": 1.0,
+                      "valueStr": ""
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-7755558598337543512",
+          "name": "BuffToOwnerDuringAbility",
+          "cl": "BuffToOwnerDuringAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-3971636660395745163",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Reload"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            65,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            188,
+            189,
+            190,
+            191
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -3686624274791444560
+        },
+        "value": {
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": 2991558837414486133
+          },
+          "_timeMode": 1,
+          "_allowNoTarget": 1,
+          "_interruptAbilityOnDetach": 1,
+          "_waitForAttackEvent": 1,
+          "_cooldownKey": "duration"
+        },
+        "monoScript": {
+          "id": "-3686624274791444560",
+          "name": "ReloadAnimatedAbility",
+          "cl": "ReloadAnimatedAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-3216174572208824203",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Attack"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            125
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -7755558598337543512
+        },
+        "value": {
+          "_startEvent": 5,
+          "_endEvent": 3,
+          "_buffs": {
+            "Array": [
+              {
+                "buffKey": "snhunt_tr_sub",
+                "templateKey": "snhunt_tr_sub",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": [
+                    {
+                      "key": "dynamic",
+                      "value": 1.0,
+                      "valueStr": ""
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-7755558598337543512",
+          "name": "BuffToOwnerDuringAbility",
+          "cl": "BuffToOwnerDuringAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-1847892153091071883",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "ReloadAttack",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            19,
+            20
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8093867682872995240
+        },
+        "value": {
+          "_triggerValidType": {
+            "Array": [
+              0,
+              1
+            ]
+          },
+          "_checkReloadFlag": 1,
+          "_reloadFlag": 1,
+          "_minTargetNum": 1
+        },
+        "monoScript": {
+          "id": "-8093867682872995240",
+          "name": "HunterBulletTrigger",
+          "cl": "HunterBulletTrigger",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "2149212425038815349",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Reload",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            19,
+            20
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8093867682872995240
+        },
+        "value": {
+          "_triggerValidType": {
+            "Array": [
+              2,
+              1
+            ]
+          },
+          "_checkReloadFlag": 0,
+          "_reloadFlag": 0,
+          "_minTargetNum": 1
+        },
+        "monoScript": {
+          "id": "-8093867682872995240",
+          "name": "HunterBulletTrigger",
+          "cl": "HunterBulletTrigger",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "4238341740831203445",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Attack",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            19,
+            20
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8093867682872995240
+        },
+        "value": {
+          "_triggerValidType": {
+            "Array": [
+              0,
+              1
+            ]
+          },
+          "_checkReloadFlag": 1,
+          "_reloadFlag": 0,
+          "_minTargetNum": 1
+        },
+        "monoScript": {
+          "id": "-8093867682872995240",
+          "name": "HunterBulletTrigger",
+          "cl": "HunterBulletTrigger",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "9135183484955091061",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Others",
+          "Direction",
+          "Talents",
+          "-1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            15,
+            24,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 3800760148018415462
+        },
+        "value": {
+          "_buffs": {
+            "Array": [
+              {
+                "buffKey": "snhunt_tr_init",
+                "templateKey": "snhunt_tr_init",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              },
+              {
+                "buffKey": "snhunt_r[trigger_attack]",
+                "templateKey": "snhunt_r[trigger_attack]",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 2,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": []
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "3800760148018415462",
+          "name": "PassiveBuffAbility",
+          "cl": "PassiveBuffAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-6164136463447926330",
+        "hierarchy": [
+          "skchr_snhunt_1"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            125
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -7755558598337543512
+        },
+        "value": {
+          "_startEvent": 5,
+          "_endEvent": 3,
+          "_buffs": {
+            "Array": [
+              {
+                "buffKey": "snhunt_tr_sub",
+                "templateKey": "snhunt_tr_sub",
+                "disableOverride": 0,
+                "independentCharacterSource": 0,
+                "lifeTimeType": 0,
+                "durationKey": "duration",
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "blackboard": {
+                  "Array": [
+                    {
+                      "key": "dynamic",
+                      "value": 1.0,
+                      "valueStr": ""
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "monoScript": {
+          "id": "-7755558598337543512",
+          "name": "BuffToOwnerDuringAbility",
+          "cl": "BuffToOwnerDuringAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "4704391534482840006",
+        "hierarchy": [
+          "skchr_snhunt_1",
+          "SkillTrigger"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            19,
+            20
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8093867682872995240
+        },
+        "value": {
+          "_triggerValidType": {
+            "Array": [
+              0,
+              1
+            ]
+          },
+          "_checkReloadFlag": 0,
+          "_reloadFlag": 0,
+          "_minTargetNum": 1
+        },
+        "monoScript": {
+          "id": "-8093867682872995240",
+          "name": "HunterBulletTrigger",
+          "cl": "HunterBulletTrigger",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-7392947220330487691",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            33,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7080728813803358465
+        },
+        "value": {
+          "_targetSide": 2,
+          "_targetMotion": 3,
+          "_targetCategory": 1,
+          "_limitTargetNum": 1,
+          "_maxNum": 1,
+          "_maxTargetKey": "max_target"
+        },
+        "monoScript": {
+          "id": "7080728813803358465",
+          "name": "AdvancedSelector",
+          "cl": "AdvancedSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "2991558837414486133",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Reload",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 8735719249224227112
+        },
+        "value": {},
+        "monoScript": {
+          "id": "8735719249224227112",
+          "name": "SelfSelector",
+          "cl": "SelfSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "5096810998875512949",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Attack",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            33,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7080728813803358465
+        },
+        "value": {
+          "_targetSide": 2,
+          "_targetMotion": 3,
+          "_targetCategory": 1,
+          "_limitTargetNum": 1,
+          "_maxNum": 1,
+          "_maxTargetKey": "max_target"
+        },
+        "monoScript": {
+          "id": "7080728813803358465",
+          "name": "AdvancedSelector",
+          "cl": "AdvancedSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      },
+      {
+        "bundle": "charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "5657038154753073269",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "ReloadAttack",
+          "Selector"
+        ],
+        "type": {
+          "level": 0,
+          "flags": 0,
+          "type": "common:263",
+          "name": "common:55",
+          "width": -1,
+          "meta": 32768,
+          "children": [
+            1,
+            4,
+            5,
+            8,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            33,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        },
+        "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7080728813803358465
+        },
+        "value": {
+          "_targetSide": 2,
+          "_targetMotion": 3,
+          "_targetCategory": 1,
+          "_limitTargetNum": 1,
+          "_maxNum": 1,
+          "_maxTargetKey": "max_target"
+        },
+        "monoScript": {
+          "id": "7080728813803358465",
+          "name": "AdvancedSelector",
+          "cl": "AdvancedSelector",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        }
+      }
+    ],
+    "tables": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+        "selections": [
+          {
+            "path": [
+              "snhunt_tr_init",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_BUFF_START": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard, Assembly-CSharp",
+                  "_blackboardKeys": "max_cnt",
+                  "_fromBlackboardKeys": "value",
+                  "fromAbilityBlackBoard": false,
+                  "_fromBuffBlackboard": false,
+                  "_buffKey": null,
+                  "_value": 0.0,
+                  "_useSnapshotAbility": false,
+                  "_useOtherAbility": false,
+                  "_abilityName": "",
+                  "_abilityOwnerType": "BUFF_OWNER",
+                  "_isUpdateSelector": false,
+                  "_assignString": false,
+                  "_stringValue": null
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard, Assembly-CSharp",
+                  "_blackboardKeys": "cnt",
+                  "_fromBlackboardKeys": "value",
+                  "fromAbilityBlackBoard": false,
+                  "_fromBuffBlackboard": false,
+                  "_buffKey": null,
+                  "_value": 0.0,
+                  "_useSnapshotAbility": false,
+                  "_useOtherAbility": false,
+                  "_abilityName": "",
+                  "_abilityOwnerType": "BUFF_OWNER",
+                  "_isUpdateSelector": false,
+                  "_assignString": false,
+                  "_stringValue": null
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard, Assembly-CSharp",
+                  "_blackboardKeys": "display_hunter_bullet_flag",
+                  "_fromBlackboardKeys": null,
+                  "fromAbilityBlackBoard": false,
+                  "_fromBuffBlackboard": false,
+                  "_buffKey": null,
+                  "_value": 1.0,
+                  "_useSnapshotAbility": false,
+                  "_useOtherAbility": false,
+                  "_abilityName": "",
+                  "_abilityOwnerType": "BUFF_OWNER",
+                  "_isUpdateSelector": false,
+                  "_assignString": false,
+                  "_stringValue": null
+                }
+              ]
+            }
+          },
+          {
+            "path": [
+              "snhunt_tr_sub",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_BUFF_START": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                  "_addBlackboardKey": "dynamic",
+                  "_useTraitBBToAdd": false,
+                  "_isSub": true,
+                  "_fromBlackboardKey": "cnt",
+                  "_targetBlackboardKey": "cnt",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CheckTraitAbilityBlackboard, Assembly-CSharp",
+                  "_leftBlackboardKey": "cnt",
+                  "_rightBlackboardKey": null,
+                  "_rightValue": 0.0,
+                  "_compareType": "LT",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                  "_addBlackboardKey": null,
+                  "_useTraitBBToAdd": false,
+                  "_isSub": false,
+                  "_fromBlackboardKey": null,
+                  "_targetBlackboardKey": "cnt",
+                  "_targetType": "BUFF_OWNER"
+                }
+              ]
+            }
+          },
+          {
+            "path": [
+              "snhunt_tr_add",
+              "eventToActions"
+            ],
+            "value": {
+              "ON_BUFF_START": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckTraitAbilityBlackboard, Assembly-CSharp",
+                    "_leftBlackboardKey": "cnt",
+                    "_rightBlackboardKey": null,
+                    "_rightValue": 0.0,
+                    "_compareType": "EQUALS",
+                    "_targetType": "BUFF_OWNER"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                      "_addBlackboardKey": "extra_add",
+                      "_useTraitBBToAdd": true,
+                      "_isSub": false,
+                      "_fromBlackboardKey": "cnt",
+                      "_targetBlackboardKey": "cnt",
+                      "_targetType": "BUFF_OWNER"
+                    }
+                  ],
+                  "_failNodes": null
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                  "_addBlackboardKey": "dynamic",
+                  "_useTraitBBToAdd": false,
+                  "_isSub": false,
+                  "_fromBlackboardKey": "cnt",
+                  "_targetBlackboardKey": "cnt",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                  "_addBlackboardKey": "dynamic_extra",
+                  "_useTraitBBToAdd": true,
+                  "_isSub": false,
+                  "_fromBlackboardKey": "cnt",
+                  "_targetBlackboardKey": "cnt",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                  "_addBlackboardKey": null,
+                  "_useTraitBBToAdd": false,
+                  "_isSub": false,
+                  "_fromBlackboardKey": null,
+                  "_targetBlackboardKey": "dynamic_extra",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CheckTraitAbilityBlackboard, Assembly-CSharp",
+                  "_leftBlackboardKey": "cnt",
+                  "_rightBlackboardKey": "max_cnt",
+                  "_rightValue": 0.0,
+                  "_compareType": "GT",
+                  "_targetType": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateTraitAbilityBlackboard, Assembly-CSharp",
+                  "_addBlackboardKey": null,
+                  "_useTraitBBToAdd": false,
+                  "_isSub": false,
+                  "_fromBlackboardKey": "max_cnt",
+                  "_targetBlackboardKey": "cnt",
+                  "_targetType": "BUFF_OWNER"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

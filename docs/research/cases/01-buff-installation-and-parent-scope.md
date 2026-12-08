@@ -483,3 +483,21 @@ TokenCard.SpawnInternal 将自身 Card 交给 BattleController.CreateToken；后
 ## 12. 标准虚弱（2026-12-09 补核）
 
 [专项配置证据](../evidence/weaken-20261209/README.md)闭合锡人 S1、削弱者 UMD-X 与凋亡元素爆发的实际绑定。标准虚弱的有限、无限 BuffDB 条目 `attr_down[atk]`、`attr_down[atk][inf]` 最终共享 `attr_down[atk]` 覆盖键，DEFAULT，不按来源隔离；黑板 atk 的绝对值决定自动优先级（原生整数优先级有量化），ATK FINAL_SCALER 将负数降攻比例转换为 1+atk。结合 §8.1、§8.3、§9.2，标准同名虚弱取强、保留期限独立的候补，作用于最终攻击属性而非本笔伤害。慕斯 S1 的专属 `frncat_s_1[debuff]` 是按角色牌分区的普通 MULTIPLIER 降攻，非标准虚弱组成员。结论限于静态普通配置与既有普通分支，项目不复制原生数值舍入及未核实的特化。
+
+## 13. 旅骨命中率减益竞争与动态派生（2026-12-09）
+
+**旅骨 T1（配置及静态分支，未实机）** 仅 S1/S2 炼金单元接触安装天赋减益，发射技能黑板取 hbound_t_1[self] 参数，普攻无此绑定。当前 Holder 6414 检查敌方目标 MASS_LEVEL（非 raw），达到3时取重型负降幅，否则轻型；6415 的 ON_TRIGGER 每0.1s 只在重量变化时更新两个物法命中率倍率和 effective_hitrate 优先级黑板。派生 hbound_t_1[hitrate] DEFAULT、无独立来源、priority=-1、priorityBBKeys=[effective_hitrate]，其优先级键是负比例，不是最终倍率1+比例。_CalculatePriority 的绝对值乘1000取整、CompareTo 降序，故普通静态竞争支持较大降幅优先（-0.15 优先于 -0.09），与 PRTS「较高最终倍率」的说法冲突。限定实际绑定与所见分支，未实机验证重叠候补在禁用期间的更新细节；其他异名降命中率来源无共享此组的证据。
+
+S2 的重型伤害并非单笔 DOT 系数改写。Holder 6413 初次及每0.1s 检查实际重量，≥3 建立 6411 heavy_damage 子项，跌破清除。基础 DOT 与重型 DOT 是独立触发寿命：满专 M3 每秒0.2×缓存 ATK 的基础法伤，重型额外每秒1.8×ATK（子项创建首0.9s），重型条件的切换不重置基础时钟；重型重建单独起算。各炼金单元的伤害接触描述独立、NoSourceDamage，不等同来源攻击轮命中率降低。
+
+[本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。 攻击轮的 HIT_FAILED 采样及接收见 [Case 38](38-damage-classification-and-permissions.md)。
+
+## 14. 同源嘲讽、持续治疗与条件光环的独立分组（2026-12-09）
+
+实际配置：奥尔佳 S2 NORMAL PHYSICAL 后置输出未取消路径创建共享 EXTEND 停顿父项；首次安装撤销同源旧敌嘲讽，另建来源分区的有限嘲讽。旧敌停顿不因此结束。重复 EXTEND 不等同重跑 ON_BUFF_START，独立嘲讽是否额外续期 尚未闭合；项目仅续停顿父项。组件起止事件4/3精确映射 尚未闭合。
+
+实际配置：乌啾 S2 turdus_s2[continues_heal] 在首次 Buff START 缓存来源 ATK，然后每次完整周期按缓存独立治疗宿主，EXTEND 不重取快照（takeSnapshotWhenExtend=false），按角色来源独立；不继承入射链衰减或本段资格倍率。续期不新增一次治疗，推断：结合普通 EXTEND 生命周期与来源寿命保持最初采样和相位、效果不依赖技能或来源在场。条件迷彩是另一个共享 EXTEND 容器，周期按宿主阻挡增删自身派生迷彩，不能合为独立来源组；未闭合：CheckBlocked 特殊入向/出向关系未核，项目按出向。
+
+实际配置：初雪 T1 weak[aura] 持有接触并轮询血线，增删真正共组的 weak[inf]；和 S1/S2 的 DEFAULT independentCharacterSource=1 属性效果不同。不能让不满足血线的高值占据真正脆弱组，也不能仅在初次进入采样血线。S1 速度加算、S2 DEF/RES FINAL_SCALER，跨来源按独立分区；推断：Card/Unit Ref 分区沿 [Case 01 §9.8](01-buff-installation-and-parent-scope.md)。
+
+见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 接收治疗的提交契约见 [Case 29](29-hp-and-ep-healing-settlement.md)。

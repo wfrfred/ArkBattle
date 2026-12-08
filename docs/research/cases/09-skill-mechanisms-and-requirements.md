@@ -387,3 +387,9 @@ Skill 结束后的输出不自动证明宿主离场后也继续。例如蕾缪�
 - 本批确认的“必须替换完整 Activation.Definition”数量为0，含义是没有取得这种必要性证据，不是全游戏不存在。当前依据支持先比较有限参数输入与真实多来源贡献，不足以把完整定义生成函数定为所有技能的默认接口。
 
 项目接口与验收以 [Skill](../../architecture/skill.md) 为准；本节的内容数量与原生链不等于相应角色已经接入。
+
+## 11. 弹药消费与耗尽收尾：极光 S2（2026-12-09）
+
+**2026-12-09 极光 S2 补核（配置及静态分支）。** 固定技能原表的 AMMO 类型不把 duration 解释为弹数：11,401 等级样本中 AMMO 381 条（39 技能），duration 为 -1（280）、0（100）、20（1）；极光 S2 全等级 duration=0，容量9来自实际攻击 AbilityEventCounter，非通用表字段。该 Counter 以 ON_SPELL_ON(4) 消耗1（先于目标输出），`_resetAfterEnd=1, _resetWhenAttackFinished=0, _immediateProgressEnd=0`；余弹耗尽时，ON_CAST_END/ON_DETACHED 才将 ready 置位，CastSkillWithLimitTimes.OnTick 中 ResetCount 成功才走技能结束。因此末弹释放与耗尽结束不是同一检查点；释放前中断不扣，释放后的普通中断不返。技能配置允许手动弃余弹；不把结束清除余弹当作逐发消费。普通 S2 缩放上限1，周期2s，动作60F、释放9F，尾段不可仅视为同帧误差。结论仅限该计数器配置及普通路径，不推广到所有 AMMO、免耗／补弹等特殊能力。
+
+[本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。
