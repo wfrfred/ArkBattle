@@ -125,6 +125,8 @@ import * as swire from "../../../dist/content/operators/guard/instructor/swire/p
 import * as swireUnit from "../../../dist/content/operators/guard/instructor/swire/unit.js";
 import * as olga from "../../../dist/content/operators/guard/instructor/olga/parameters.js";
 import * as olgaUnit from "../../../dist/content/operators/guard/instructor/olga/unit.js";
+import * as poncirus from "../../../dist/content/operators/vanguard/pioneer/poncirus/parameters.js";
+import * as poncirusUnit from "../../../dist/content/operators/vanguard/pioneer/poncirus/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -185,6 +187,7 @@ const fiveStarRoster = [
     entry(minimalist, minimalistUnit, 1, ["uniequip_002_malist"]),
     entry(swire, swireUnit, 0, ["uniequip_002_swire"]),
     entry(olga, olgaUnit, 0, ["uniequip_002_alga"]),
+    entry(poncirus, poncirusUnit, 0, ["uniequip_002_buildr"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -227,6 +230,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_488_buildr: ["AUTO", "MANUAL"],
     char_4245_alga: ["CONTENT", "MANUAL"],
     char_4054_malist: ["MANUAL", "CONTENT"],
     char_1036_fang2: ["CONTENT", "PASSIVE"],
