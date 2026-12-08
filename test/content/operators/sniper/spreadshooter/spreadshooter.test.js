@@ -1,0 +1,27 @@
+// Contract: [Spreadshooter](../../../../../docs/content/operators/sniper/spreadshooter/aosta.md#关键机制与依据).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { isContentEvent } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
+import { resolve } from "../../../../../dist/content/operators/sniper/spreadshooter/aosta/parameters.js";
+import { create } from "../../../../../dist/content/operators/sniper/spreadshooter/aosta/unit.js";
+import { battle } from "../../../../helpers/battle.js";
+import { tables } from "../../../../helpers/tables.js";
+import { advanceUntil, near, placeOperator, target } from "../../../../helpers/scenario.js";
+
+test("Spreadshooters select their full current release range and scale only the near strip", () => {
+    const p = resolve({ elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10,
+        module: {id: "uniequip_002_aosta", level: 1} }, tables);
+    const source = placeOperator(battle(), create(p), [1, 1]);
+    const first = target(source.state, [2, 1]);
+    const windup = advanceUntil(first.state, s => s.events.some(e => isContentEvent(e, attackStarted)), 70);
+    const far = target(windup, [3, 1]);
+    const air = target(far.state, [2, 2], { layer: { type: "AIR" } });
+    const state = advanceUntil(air.state, s => s.events.some(e => e.type === "DAMAGE"), 70);
+    const damage = state.events.filter(e => e.type === "DAMAGE");
+
+    assert.deepEqual(damage.map(e => e.targetUnitId), [first.ref.id, far.ref.id, air.ref.id]);
+    near(damage[0].amount, p.attributes.attack * p.trait.scale);
+    near(damage[1].amount, p.attributes.attack);
+    near(damage[2].amount, p.attributes.attack * p.trait.scale);
+});

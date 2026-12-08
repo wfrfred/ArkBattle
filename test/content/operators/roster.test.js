@@ -89,6 +89,8 @@ import * as haroldUnit from "../../../dist/content/operators/medic/wandering-med
 import * as andreana from "../../../dist/content/operators/sniper/deadeye/andreana/parameters.js";
 import * as andreanaUnit from "../../../dist/content/operators/sniper/deadeye/andreana/unit.js";
 
+import * as aosta from "../../../dist/content/operators/sniper/spreadshooter/aosta/parameters.js";
+import * as aostaUnit from "../../../dist/content/operators/sniper/spreadshooter/aosta/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -131,6 +133,7 @@ const fiveStarRoster = [
     entry(sideroca, siderocaUnit, 0, ["uniequip_002_sidero"]),
     entry(harold, haroldUnit, 1, ["uniequip_002_harold"]),
     entry(andreana, andreanaUnit, 1, ["uniequip_002_cuttle"]),
+    entry(aosta, aostaUnit, 1, ["uniequip_002_aosta"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
