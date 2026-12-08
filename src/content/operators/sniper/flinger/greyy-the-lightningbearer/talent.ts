@@ -33,7 +33,7 @@ export function sluggishDamage(scale: number): Hooks {
     }
 
     return Hooks.empty().set(damage.output, {
-        id: "greyy2/sluggish-damage",
+        id: "greyy-the-lightningbearer/sluggish-damage",
         priority: 0,
         invoke(battle, { request }, amount) {
             return {

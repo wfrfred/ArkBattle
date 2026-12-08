@@ -5,15 +5,15 @@ import { removeHook, setHook, update, type Unit } from "../../../../../core/unit
 
 export function damageTaken(scale: number): Definition<object, Unit & Vitality> {
     return {
-        id: "tinman/buff-damage-taken",
-        group: { id: "tinman/buff-damage-taken", type: "DEFAULT", priority: scale },
+        id: "tin-man/buff-damage-taken",
+        group: { id: "tin-man/buff-damage-taken", type: "DEFAULT", priority: scale },
         initialize: () => ({}),
         onEnable: (battle, self) =>
             update(
                 battle,
                 self.ref.host,
                 setHook(damage.beforeReceive, {
-                    id: `effect/${self.id}/tinman/buff-damage-taken`,
+                    id: `@effect/${self.id}/buff-damage-taken`,
                     priority: 0,
                     invoke(state, { request }, previous) {
                         return {
@@ -30,7 +30,7 @@ export function damageTaken(scale: number): Definition<object, Unit & Vitality> 
             update(
                 battle,
                 self.ref.host,
-                removeHook(damage.beforeReceive, `effect/${self.id}/tinman/buff-damage-taken`),
+                removeHook(damage.beforeReceive, `@effect/${self.id}/buff-damage-taken`),
             ),
     };
 }

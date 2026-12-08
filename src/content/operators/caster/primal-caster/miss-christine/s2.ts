@@ -225,7 +225,7 @@ function createCast(skill: Skill) {
     const launch = launchField(skill);
 
     return createPrepared<object, CastRound, Christ>({
-        id: "christ/s2",
+        id: "miss-christine/s2",
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

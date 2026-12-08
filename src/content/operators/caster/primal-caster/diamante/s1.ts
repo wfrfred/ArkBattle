@@ -16,7 +16,7 @@ export function createS1(
     normal: { readonly id: string },
 ) {
     const attack = createAttack<Kaitou>({
-        id: "kaitou/s1",
+        id: "diamante/s1",
         timing: skillTiming,
         projectile: { id: "projectile_chr_kaitou_s1", speedPerSecond: 10, lifetimeTicks: 300 },
         beforeHit: extraElementalDamage(skill.elementalScale),

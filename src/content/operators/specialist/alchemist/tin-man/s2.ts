@@ -43,7 +43,7 @@ export function createS2(
 ) {
     const launch = createField(skill, talent);
     const cast = createRelease<object, Cast, Tinman>({
-        id: "tinman/cast-s2",
+        id: "tin-man/cast-s2",
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

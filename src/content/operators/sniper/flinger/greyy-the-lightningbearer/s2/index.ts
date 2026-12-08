@@ -24,7 +24,7 @@ function createCast(skill: Skill) {
     const launch = launcher(skill);
 
     return createPrepared<object, { readonly activation: skills.ActivationRef }, Greyy2>({
-        id: "greyy2/s2",
+        id: "greyy-the-lightningbearer/s2",
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

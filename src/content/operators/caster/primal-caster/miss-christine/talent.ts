@@ -32,7 +32,7 @@ import { contactAura } from "../../../../common/aura.js";
 type Host = Unit & Sided & Range & Occupancy;
 
 function receiver(scale: number): Definition<object, Unit & Vitality> {
-    const id = "christ_t_1[damage]";
+    const id = "miss-christine/paralysis-damage";
 
     return {
         id,
@@ -43,7 +43,7 @@ function receiver(scale: number): Definition<object, Unit & Vitality> {
                 battle,
                 self.ref.host,
                 setHook(palsyingStarted, {
-                    id: `${id}/${self.id}`,
+                    id: `@effect/${self.id}/paralysis-damage`,
                     priority: 0,
                     invoke(current) {
                         const active = ref(self).get(current);
@@ -82,7 +82,11 @@ function receiver(scale: number): Definition<object, Unit & Vitality> {
             );
         },
         onDisable: (battle, self) =>
-            update(battle, self.ref.host, removeHook(palsyingStarted, `${id}/${self.id}`)),
+            update(
+                battle,
+                self.ref.host,
+                removeHook(palsyingStarted, `@effect/${self.id}/paralysis-damage`),
+            ),
     };
 }
 
@@ -92,7 +96,7 @@ export function talentHooks(scale: number | null): Hooks {
     }
 
     const aura = contactAura(
-        "christ_t_1",
+        "miss-christine/paralysis-aura",
         receiver(scale),
         (battle, source: Host) =>
             all(battle)
@@ -138,7 +142,7 @@ export function palsyingDamage(scale: number): Hooks {
     }
 
     return Hooks.empty().set(damage.sourceFormula, {
-        id: "christ_e_002_t_2",
+        id: "miss-christine/palsying-damage-boost",
         priority: 0,
         invoke(battle, { request }, attack) {
             const boosted = forHost(battle, request.target).some(

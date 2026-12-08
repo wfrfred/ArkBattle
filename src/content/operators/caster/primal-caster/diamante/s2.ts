@@ -14,7 +14,7 @@ export function createS2(
     normal: { readonly id: string },
 ) {
     const attack = createAttack<Kaitou>({
-        id: "kaitou/s2",
+        id: "diamante/s2",
         timing: {
             type: "SCALED",
             beginTicks: 0,

@@ -29,9 +29,9 @@ const timing: AttackTiming = {
 };
 
 const exclusion: effects.Definition<object, Target> = {
-    id: "liesel_s_2[exclude]",
+    id: "ripresa/s2-exclude",
     group: {
-        id: "liesel_s_2[exclude]",
+        id: "ripresa/s2-exclude",
         type: "UNIQUE",
         partition: (battle, source) =>
             source === null ? null : (cardForUnit(battle, source) ?? source),
@@ -54,7 +54,7 @@ function createCast(parameters: Parameters, skill: Skill) {
     const launch = launcher(parameters.talent, skill);
 
     return createRelease<object, { readonly activation: skills.ActivationRef }, Ripresa>({
-        id: "cast-finale",
+        id: "ripresa/cast-finale",
         normalAttack: false,
         period: { type: "FIXED", ticks: 0 },
         applyWay: "RANGED",

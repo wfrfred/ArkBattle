@@ -3,7 +3,7 @@ import { replace } from "../../../../../core/battle/deployment/deck/index.js";
 import { create as standard } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
-const id = "bdhkgt/first-deployment";
+const id = "jieyun/first-deployment";
 
 export function createCard({ attributes: { cost, redeployTime }, talent }: Parameters) {
     const base = standard({ cost, redeployTime, placement: "RANGED" });

@@ -19,7 +19,7 @@ export function talentHooks(attack: number | null): Hooks {
 
     const bonus = [modifier({ multiplier: attack })];
     const contribution = setAttackContribution({
-        id: "kaitou/burst-in-range",
+        id: "diamante/burst-in-range",
         group: null,
         value: (battle, self) =>
             hasRange(self) &&
@@ -40,7 +40,7 @@ export function talentHooks(attack: number | null): Hooks {
     });
 
     return Hooks.empty().set(entered, {
-        id: "kaitou/burst-in-range",
+        id: "diamante/burst-in-range",
         priority: 0,
         invoke: (battle, unit) => ({
             state: hasOffense(unit) ? update(battle, ref(unit), contribution) : battle,

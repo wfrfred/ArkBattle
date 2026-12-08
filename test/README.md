@@ -30,6 +30,7 @@
 
 - 通过 `helpers/battle.js` 构造真实战场，`helpers/unit.js` 的 `spawn` 入场；常规 Content 复用 `helpers/scenario.js` 的放置、目标与 Runtime 推进。保留实际 Ref，不以登记序号定位业务角色。不伪造身份计数或先创建假实例再取其 Definition。
 - 地图、位置、地块属性、Seed 及特殊阶段需要由场景明确；迁移历史夹具时保留影响结果的事实。确需观察两个阶段之间的边界，可调用合法领域操作，不另造调度器。
+- L3 与 L4 确有共用的分支专属场景时，可在对应分支目录放置局部 `scenario.js`；只把实际跨分支复用的夹具沉淀至 `test/helpers/`。
 - Helper 仅准备事实、组合公开接口与常规断言。按实际消费者扩展，不隐藏 SP 支付、选敌、伤害公式及生命周期控制；测试相应业务时直接调用领域操作。
 - 真实内容使用 `helpers/tables.js` 和按需的敌人数据库入口读取当前固定原表。共享资料只读；需异常输入时局部复制并改写记录，或使用最小独立原始夹具。历史资料摘录归研究证据，不作为并行的当前数据源。
 
@@ -50,4 +51,4 @@ test/
 
 `npm test` 先编译，再递归执行 test 下的全部 `*.test.js`，包含上述三类套件，不执行 fixtures 和 helpers。`npm run check` 检查 lint、源码格式和类型。
 
-局部修改先运行受影响套件，例如 `node --test test/core/vitality.test.js`；JS 测试从 dist 导入，定向执行前先 build。跨领域整理后运行完整检查。
+单干员接入或纯局部 Content 重构执行 `npm run check`、受影响的测试文件及 `operators/roster.test.js`；JS 测试从 dist 导入，定向执行前先 build。改动 Core、`src/content/common/` 或 Web，以及整个子批次收官时，执行全量 `npm test` 与 Web 测试。其他改动不例行执行无关套件。

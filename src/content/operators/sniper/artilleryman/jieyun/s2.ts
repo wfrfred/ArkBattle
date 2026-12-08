@@ -50,7 +50,7 @@ const preDelay = 11;
 const postDelay = 27;
 
 function slow(skill: Skill): effects.Definition<object, Unit> {
-    const id = "bdhkgt/wheel-slow";
+    const id = "jieyun/wheel-slow";
 
     return {
         id,
@@ -283,7 +283,7 @@ export function createS2(
 ) {
     const launch = createWheel(skill);
     const action = createRelease<object, CastRound, Jieyun>({
-        id: "bdhkgt/cast-wheel",
+        id: "jieyun/cast-wheel",
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

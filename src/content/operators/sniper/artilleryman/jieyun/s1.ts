@@ -13,7 +13,7 @@ export function createS1(
     normal: { readonly id: string },
 ) {
     const { id } = skill;
-    const attack = createNormal("bdhkgt/enhanced-attack", "projectile_chr_bdhkgt_s1");
+    const attack = createNormal("jieyun/enhanced-attack", "projectile_chr_bdhkgt_s1");
     const bonus = compose(
         offense.setAttackContribution({
             id,

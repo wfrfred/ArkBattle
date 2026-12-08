@@ -11,7 +11,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
     }
 
     return Hooks.empty().set(entered, {
-        id: "bdhkgt/first-deployment",
+        id: "jieyun/first-deployment",
         priority: 0,
         invoke(battle, self) {
             const sourceCard = cardForUnit(battle, ref(self));
@@ -29,7 +29,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
                     battle,
                     ref(self),
                     offense.setAttackContribution({
-                        id: "bdhkgt/first-deployment",
+                        id: "jieyun/first-deployment",
                         group: null,
                         value: [modifier({ multiplier: talent.attack })],
                     }),

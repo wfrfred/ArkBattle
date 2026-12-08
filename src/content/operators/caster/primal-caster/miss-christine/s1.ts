@@ -19,7 +19,7 @@ export function createS1(
     normal: ReturnType<typeof createNormal>,
 ) {
     const attack = createAttack<Christ>({
-        id: "christ/s1",
+        id: "miss-christine/s1",
         projectile: {
             id: "projectile_chr_christ_s1",
             speedPerSecond: 10,

@@ -22,7 +22,7 @@ type Recipient = Unit & vitality.Vitality;
 
 function dot(power: number): Definition<{ readonly next: number }, Recipient> {
     return {
-        id: "tinman/dot",
+        id: "tin-man/dot",
         group: null,
         initialize: (battle) => ({ next: battle.tick + secondsToTicks(0.9) }),
         onTick(battle, self) {
@@ -51,7 +51,7 @@ function dot(power: number): Definition<{ readonly next: number }, Recipient> {
 
 function weaken(ratio: number): Definition<object, Recipient & offense.Offense> {
     return {
-        id: "tinman/weaken",
+        id: "tin-man/weaken",
         group: { id: "attr-down/attack", type: "DEFAULT", priority: -ratio },
         initialize: () => ({}),
         onEnable: (battle, self) =>
@@ -75,7 +75,7 @@ function weaken(ratio: number): Definition<object, Recipient & offense.Offense> 
 
 function regeneration(amount: number): Definition<object, Recipient> {
     return {
-        id: "tinman/regeneration",
+        id: "tin-man/regeneration",
         group: null,
         initialize: () => ({}),
         onEnable: (battle, self) =>

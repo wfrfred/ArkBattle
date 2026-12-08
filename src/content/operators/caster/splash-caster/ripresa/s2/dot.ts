@@ -24,9 +24,9 @@ interface Dot {
 }
 
 const definition: effects.Definition<Dot, Target> = {
-    id: "liesel_s_2[dot]",
+    id: "ripresa/s2-dot",
     group: {
-        id: "liesel_s_2[dot]",
+        id: "ripresa/s2-dot",
         type: "EXTEND",
         partition: (battle, source) =>
             source === null ? null : (cardForUnit(battle, source) ?? source),
