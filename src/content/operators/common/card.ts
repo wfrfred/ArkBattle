@@ -1,7 +1,10 @@
 import {
     dp,
+    beforeDeploy,
+    removeHook,
     type Definition as CardDefinition,
 } from "../../../core/battle/deployment/deck/card/index.js";
+import { replace } from "../../../core/battle/deployment/deck/index.js";
 import { get as getTile } from "../../../core/battlefield/map/map.js";
 import { Hooks } from "../../../core/hook.js";
 import { secondsToTicks } from "../../../core/tick.js";
@@ -61,6 +64,48 @@ export function create({
         ],
         hooks: Hooks.empty(),
         initialize: (battle) => ({ state: battle, value: {} }),
+    };
+}
+
+export function firstDeploymentAdjustment(
+    base: CardDefinition<object, "UNIQUE">,
+    id: string,
+    adjustment: number,
+): CardDefinition<object, "UNIQUE"> {
+    if (adjustment === 0) {
+        return base;
+    }
+
+    return {
+        ...base,
+        dp: {
+            ...base.dp,
+            parameters: {
+                ...base.dp.parameters,
+                finalAddition: base.dp.parameters.finalAddition + adjustment,
+            },
+        },
+        hooks: base.hooks.set(beforeDeploy, {
+            id,
+            priority: 0,
+            invoke(battle, request, input) {
+                const card = request.card.get(battle)!;
+                // Price has already been settled; only future deployments lose the discount.
+                battle = replace(
+                    battle,
+                    dp.setCostContribution(card, {
+                        id,
+                        group: null,
+                        value: dp.create({ finalAddition: -adjustment }),
+                    }),
+                );
+
+                return {
+                    state: removeHook(battle, request.card, beforeDeploy, id),
+                    value: input,
+                };
+            },
+        }),
     };
 }
 
