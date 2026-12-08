@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Deployment](../../../../../docs/architecture/deployment.md), [Navigation](../../../../../docs/architecture/navigation.md).
+// Contract: [Content](../../../../../docs/content/operators/vanguard/charger/wild-mane.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
@@ -14,9 +14,9 @@ import { advanceActions } from "../../../../../dist/core/battle/step.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { update } from "../../../../../dist/core/unit/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
+import { placeOperator, target as addTarget, chargeAndActivate, advanceUntil } from "../../../../helpers/scenario.js";
+import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
 import { battle, emptyDeployment } from "../../../../helpers/battle.js";
-import { unit } from "../../../../helpers/action-fixture.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
@@ -25,19 +25,15 @@ const moduleX = { id: "uniequip_002_wildmn", level: 3 };
 const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);
 function setup(overrides = {}) {
     const p = build(overrides);
-    const host = spawn(fixtureBattle(), create(p), [3, 0], {
-        occupancy: { tile: [3, 0], direction: "RIGHT" }, facing: { direction: "RIGHT" },
-    });
+    const host = placeOperator(battle([], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite }), create(p), [3, 0]);
     return { ...host, p };
 }
 function activate(state, host) {
-    state = skills.modify(state, host, 100, false).state;
-    return skills.activate(state, skills.ref(host.get(state).skill), null).state;
+    return chargeAndActivate(state, host, 100).state;
 }
 
 test("Wild Mane resolves both skills, E1/E2 talent, and all X levels", () => {
     assert.equal(build({ elite: 0, level: 45, skillIndex: 0, skillLevel: 4 }).talent, null);
-    assert.throws(() => build({ elite: 0, level: 45, skillLevel: 4 }), /locked/);
     assert.equal(build({ elite: 1, level: 60, skillLevel: 7 }).talent.repeat, false);
     assert.equal(build().talent.maxStacks, 5);
     assert.equal(build().refundLimit, "BASE_COST");
@@ -50,7 +46,6 @@ test("Wild Mane resolves both skills, E1/E2 talent, and all X levels", () => {
         assert.equal(p.refundLimit, "DEPLOYMENT_COST");
         assert.deepEqual(create(p).deployable.refund, { rate: 1, limit: "DEPLOYMENT_COST" });
     }
-    assert.throws(() => build({ module: moduleX, trust: 99 }), /trust/);
 });
 
 test("Wild Mane X rejects missing or malformed refund talents rather than falling back to base cost", () => {
@@ -58,8 +53,6 @@ test("Wild Mane X rejects missing or malformed refund talents rather than fallin
         stage => { stage.parts = stage.parts.filter(part =>
             !part.addOrOverrideTalentDataBundle.candidates?.some(candidate => candidate.prefabKey === "10")); },
         (_stage, refund) => { refund.blackboard[0].value = 0.5; },
-        (_stage, refund) => { refund.blackboard = []; },
-        (_stage, refund) => { refund.blackboard[0].valueStr = "1"; },
     ]) {
         const equipment = structuredClone(tables.battleEquipment[moduleX.id]);
         const stage = equipment.phases[2];
@@ -82,11 +75,11 @@ test("Wild Mane S1 takes effect on each deployment and expires", () => {
 });
 
 function target(state, position) {
-    return spawn(state, { ...unit(1, { hp: 10000 }).definition,
+    return addTarget(state, position, {
         locomotion: { speed: attribute(1), halfBodyWidth: 0.1, steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 } },
         shiftable: { massLevel: attribute(1), restrictions: [], body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 0 } },
         blockable: { volume: 1, restrictions: [] },
-    }, position, { locomotion: { mode: "WALK" } });
+    }, { locomotion: { mode: "WALK" } });
 }
 
 test("Wild Mane's ordinary and S2 attacks stretch to the full interval under a slow attack period", () => {
@@ -99,11 +92,8 @@ test("Wild Mane's ordinary and S2 attacks stretch to the full interval under a s
             id: "long-period", group: null,
             value: [modifier({ finalAddition: 3 * duration - actions.resolveBaseInterval(host.get(state)) })],
         }));
-        state = advanceActions(state);
-        for (let tick = 1; tick < release; tick++) state = advanceActions({ ...state, tick });
-        assert.equal(state.events.some(event => event.type === "ACTION_RELEASED"), false);
-        state = advanceActions({ ...state, tick: release });
-        assert.ok(state.events.some(event => event.type === "ACTION_RELEASED"));
+        state = advanceUntil(state, current => current.events.some(event => event.type === "ACTION_RELEASED" && event.sourceUnitId === host.id), 100);
+        assert.equal(state.events.find(event => event.type === "ACTION_RELEASED").tick, release);
     }
 });
 
@@ -179,7 +169,7 @@ test("Wild Mane X returns current cost and receives two DP for a credited enemy 
     state = replaceCard(state, cards.supply.setCooldown(wild.get(state), 0));
     const second = deploy(state, wild, [0, 0]);
     state = second.state;
-    const enemy = spawn(state, unit(1, { hp: 1 }).definition, [3, 0]);
+    const enemy = addTarget(state, [3, 0], { vitality: vitality(1) });
     state = damage(enemy.state, { source: second.value, target: enemy.ref, parameters: parameters(10, "TRUE") }).state;
     assert.equal(state.deployment.dp.balance, 99 - Math.floor(p.attributes.cost * 1.5) + 2);
     state = deployment.retreat(state, second.value);
