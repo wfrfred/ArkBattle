@@ -53,9 +53,11 @@ export function behavior<H extends Operator, R extends Round>(
         targets: readonly Ref<Unit & Vitality>[],
     ) {
         const shots: ShotRef[] = [];
+
         for (const target of targets) {
             const result = launch(battle, host, target);
             battle = result.state;
+
             if (result.value !== null) {
                 shots.push(result.value);
             }

@@ -92,6 +92,7 @@ export function aura(id: string, child: Definition<object, Recipient>): Definiti
             if (current?.lifecycle !== "ACTIVE" || !current.enabled) {
                 return battle;
             }
+
             const receiver = target.get(battle);
             if (current.state.children.has(target) || receiver === undefined || !living(receiver)) {
                 continue;

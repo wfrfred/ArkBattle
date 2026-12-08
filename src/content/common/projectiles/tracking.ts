@@ -100,6 +100,7 @@ export function create<H extends Unit & Sided, T extends Unit, S extends object>
         },
         onEnd(battle, self, reason) {
             const { source, target, snapshot } = self.state;
+
             return impact(battle, { source, target, snapshot, position: self.position, reason });
         },
     };
