@@ -4,17 +4,21 @@ import { test } from "node:test";
 import { record } from "../../../dist/data/json.js";
 import { loadTables } from "../../../dist/data/load.js";
 import { parseGroupTags } from "../../../dist/content/common/tags.js";
-import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import { create as createMudrock, createCard as createMudrockCard } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve as resolveMelantha } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { resolveAttributes } from "../../../dist/content/operators/common/parameters/attributes.js";
 import { selectTrust } from "../../../dist/content/operators/common/parameters/trust.js";
 import { selectRange } from "../../../dist/content/operators/common/parameters/range.js";
 import { selectModule } from "../../../dist/content/operators/common/parameters/module.js";
-import { selectSkill } from "../../../dist/content/operators/common/parameters/skill.js";
+import { selectSkill, resolveSp } from "../../../dist/content/operators/common/parameters/skill.js";
 import { resolveTalents } from "../../../dist/content/operators/common/parameters/talent.js";
 import { resolveTrait } from "../../../dist/content/operators/common/parameters/trait.js";
 import { tables } from "../../helpers/operator.js";
+import * as jackie from "../../../dist/content/operators/guard/fighter/jackie/parameters.js";
+import * as jackieUnit from "../../../dist/content/operators/guard/fighter/jackie/unit.js";
+import * as gravel from "../../../dist/content/operators/specialist/executor/gravel/parameters.js";
+import * as gravelUnit from "../../../dist/content/operators/specialist/executor/gravel/unit.js";
 
 const mudrock = "char_311_mudrok";
 const melantha = "char_208_melan";
@@ -43,6 +47,9 @@ test("operator selection uses table identity, group tags and canonical ranges", 
     const selected = select();
     const resolved = resolveMudrock(base, tables);
     assert.equal(createMudrock(resolved).id, mudrock);
+    const card = createMudrockCard(resolved);
+    assert.equal(card.dp.parameters.cost, 36);
+    assert.equal(card.supply.cooldown, 2100);
     assert.deepEqual(resolved.groupTags, ["rhodes"]);
     assert.equal(selected.attributes.maxHp, 3928);
     assert.equal(selected.attributes.attack, 882);
@@ -133,6 +140,7 @@ test("UI potential maps to cumulative raw ranks and selects the unlocked talent 
     const eliteOne = select(mudrock, { ...base, elite: 1, level: 80, potential: 6 });
     assert.equal(talent(eliteOne, "1").max_times, 2);
     assert.deepEqual(eliteOne.talents.map(talent => talent.key), ["1"]);
+    assert.throws(() => select(mudrock, { ...base, potential: 7 }), /configuration is outside/);
 });
 
 test("trust rounds its increment separately and saturates at 100 percent", () => {
@@ -143,6 +151,7 @@ test("trust rounds its increment separately and saturates at 100 percent", () =>
     assert.deepEqual(values.map(attributes => attributes.maxHp), [3928, 4168, 4428, 4428]);
     assert.equal(values[1].defense, 631);
     assert.deepEqual(values[2], values[3]);
+    assert.throws(() => selectTrust(tables.favor, 201), /supported range/);
     const interpolated = select(melantha, {
         module: null, elite: 1, level: 28, potential: 1, skillIndex: 0, skillLevel: 7, trust: 10,
     });
@@ -273,6 +282,7 @@ test("module stages use their total attributes, trust gates and potential-aware 
     assert.deepEqual(blackboard(stages[2].moduleTrait), { damage_scale: 0.85 });
     assert.equal(talent(select(mudrock, { ...configured(3), potential: 1 }), "1").hp_ratio, 0.23);
     assert.throws(() => select(mudrock, { ...configured(1), level: 59 }), /module requires/);
+    assert.throws(() => select(mudrock, configured(4)), /module level/);
     assert.throws(() => select(mudrock, { ...configured(2), trust: 49 }), /more trust/);
     assert.equal(selectModule(mudrock, tables, { ...configured(2), trust: 50 }, selectTrust(tables.favor, 50)).level, 2);
     assert.throws(() => select(mudrock, { ...configured(3), trust: 99 }), /more trust/);
@@ -317,4 +327,118 @@ test("unsupported potential formulas are rejected when selected", () => {
     const source = { ...tables, characters: { ...tables.characters, [mudrock]: character } };
     assert.equal(select(mudrock, base, source).attributes.cost, 36);
     assert.throws(() => select(mudrock, { ...base, potential: 2 }, source), /unsupported.*modifier/);
+});
+
+function withSkillLevel(source, id, configuration, change, skillLevel = configuration.skillLevel) {
+    const skillId = source.characters[id].skills[configuration.skillIndex].skillId;
+    const skill = source.skills[skillId];
+    return {
+        ...source,
+        skills: {
+            ...source.skills,
+            [skillId]: {
+                ...skill,
+                levels: skill.levels.map((level, index) =>
+                    index === skillLevel - 1 ? change(level) : level),
+            },
+        },
+    };
+}
+
+test("real rarity boundaries accept unpromoted operators and enforce level and module unlocks", async () => {
+    const source = await loadTables();
+    for (const [id, maxLevel, module, moduleLevel] of [
+        ["char_127_estell", 70, "uniequip_002_estell", 40],
+        ["char_140_whitew", 80, "uniequip_002_whitew", 50],
+    ]) {
+        const selected = { ...base, skillIndex: 0, level: maxLevel, trust: 100 };
+        const recruit = { ...selected, elite: 0, level: 1, skillLevel: 1, trust: 0 };
+        assert.doesNotThrow(() => select(id, recruit, source));
+        assert.doesNotThrow(() => select(id, selected, source));
+        assert.throws(() => select(id, { ...selected, level: maxLevel + 1 }, source), /phase maximum/);
+        const configured = { ...selected, level: moduleLevel, module: { id: module, level: 1 } };
+        assert.doesNotThrow(() => select(id, configured, source));
+        assert.throws(() => select(id, { ...configured, level: moduleLevel - 1 }, source), /module requires/);
+    }
+});
+
+test("selected skill duration mode is validated independently of the operator", () => {
+    const choose = source => selectSkill(source.characters[mudrock], source, base);
+    for (const durationType of ["NONE", 0]) {
+        const source = withSkillLevel(tables, mudrock, base, level => ({ ...level, durationType }));
+        assert.deepEqual(choose(source), choose(tables));
+    }
+    for (const durationType of ["AMMO", 1]) {
+        const source = withSkillLevel(tables, mudrock, base, level => ({ ...level, durationType }));
+        assert.throws(() => choose(source), /does not support AMMO/);
+    }
+    for (const durationType of ["unsupported", undefined]) {
+        const source = withSkillLevel(tables, mudrock, base, level => ({ ...level, durationType }));
+        assert.throws(() => choose(source), /duration mode/);
+    }
+});
+
+test("shared SP parsing accepts raw aliases and preserves the selected recovery values", async () => {
+    const source = await loadTables();
+    for (const [id, skillIndex, recovery, aliases, increment] of [
+        [mudrock, 0, "TIME", ["INCREASE_WITH_TIME", 1], 0.5],
+        [jackie.operatorId, 0, "ACTION", ["INCREASE_WHEN_ATTACK", 2], 2],
+        [mudrock, 1, "HIT", ["INCREASE_WHEN_TAKEN_DAMAGE", 4], 2],
+        [gravel.operatorId, 0, null, ["NONE", 8], 0],
+    ]) {
+        const configuration = { ...base, level: id === mudrock ? 90 : 70, skillIndex };
+        const chosen = (spMode, spOverrides = {}) => {
+            const altered = withSkillLevel(source, id, configuration, level => ({
+                ...level, spData: { ...level.spData, spType: spMode, ...spOverrides },
+            }));
+            return selectSkill(altered.characters[id], altered, configuration).level;
+        };
+        const numerical = recovery === null ? {} : { spCost: 17, initSp: 3, maxChargeTime: 2, increment };
+        for (const raw of aliases) {
+            const result = resolveSp(chosen(raw, numerical), recovery);
+            if (recovery === null) {
+                assert.equal(result, null);
+            } else {
+                assert.equal(result.initial, 3);
+                assert.equal(result.capacity, 34);
+                assert.equal(result.recovery.type, recovery);
+                if (recovery === "TIME") {
+                    assert.equal(result.recoverySpeed.default, 0.5);
+                } else {
+                    assert.equal(result.recovery.amount, 2);
+                }
+            }
+        }
+        for (const raw of [recovery === "TIME" ? 2 : 1, "unsupported"]) {
+            assert.throws(() => resolveSp(chosen(raw), recovery), /skill SP recovery/);
+        }
+        if (recovery === null) {
+            for (const key of ["initSp", "spCost", "maxChargeTime", "increment"]) {
+                assert.throws(() => resolveSp(chosen(aliases[0], { [key]: 1 }), null), /without SP requires zero SP values/);
+            }
+        }
+    }
+    const configuration = { ...base, skillIndex: 0 };
+    const unselected = withSkillLevel(source, mudrock, configuration, level => ({
+        ...level, spData: { ...level.spData, spType: "unsupported" },
+    }), 1);
+    const choose = tables => selectSkill(tables.characters[mudrock], tables, configuration).level;
+    assert.deepEqual(resolveSp(choose(unselected), "TIME"), resolveSp(choose(source), "TIME"));
+});
+
+test("operator skill scheduling follows the declared behavior rather than raw skillType", async () => {
+    const source = await loadTables();
+    for (const [id, level, resolve, create, trigger] of [
+        [mudrock, 90, resolveMudrock, createMudrock, "MANUAL"],
+        [jackie.operatorId, 70, jackie.resolve, jackieUnit.create, "CONTENT"],
+        [gravel.operatorId, 70, gravel.resolve, gravelUnit.create, "PASSIVE"],
+    ]) {
+        const configuration = { ...base, level, skillIndex: 0 };
+        const altered = withSkillLevel(source, id, configuration, level => ({
+            ...level,
+            skillType: level.skillType === "MANUAL" || level.skillType === 2 ? "AUTO" : "MANUAL",
+        }));
+        const unit = create(resolve(configuration, altered));
+        assert.equal(unit.skill.definition.activation.trigger, trigger, id);
+    }
 });
