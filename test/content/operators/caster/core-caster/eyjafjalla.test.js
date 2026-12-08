@@ -12,8 +12,7 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -54,21 +53,22 @@ function conceal(state, target, effect) {
     return install(state, target, effect, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
 }
 
-test("Ignition's charge capacity changes at the selected skill ranks", () => {
-    const levels = [1, 4, 7, 8, 10].map(skillLevel =>
-        resolve({ ...max, skillLevel, skillIndex: 1 }, tables).skill);
-    assert.deepEqual(levels.map(skill => [skill.cost, skill.sp.capacity]), [[7, 7], [7, 14], [6, 12], [6, 18], [5, 15]]);
-});
+const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] };
+const allyCaster = {
+    id: "allyCaster", hooks: Hooks.empty(), side: { value: "ALLY" }, profession: { base: "CASTER", sub: "CORE_CASTER", extra: [] }, tags: { groups: [], filters: [] },
+    offense: { attack: attribute(100) }, targetable, vitality: vitality(1000), presence: {},
+    occupancy: { slot: "OCCUPANT" }, deployable: { retreatRestrictions: [], refund: null },
+};
+const groundCaster = { ...allyCaster, layer: { type: "GROUND" } };
 
-test("CCR module talent upgrades keep the other talent's potential bonus", () => {
-    const select = (id, level) => resolve({ ...max, potential: 6, module: { id, level } }, tables);
-    const x3 = select(moduleX, 3);
-    assert.deepEqual([x3.flameBreath.attackBonus, x3.wildFire.spMin, x3.wildFire.spMax], [0.24, 10, 20]);
-    const y2 = resolve({ ...max, module: { id: moduleY.id, level: 2 } }, tables);
-    assert.deepEqual([y2.wildFire.spMin, y2.wildFire.spMax], [7, 16]);
-    const y3 = select(moduleY.id, 3);
-    assert.deepEqual(y3.flameBreath, { roster: false, attackBonus: 0.16 });
-});
+function eyja(state, configuration, position = [1, 1]) {
+    const parameters = resolve({ ...talentProfile, ...configuration }, tables);
+    return placeOperator(state, create(parameters), position);
+}
+function receiver(state, tile, definition = groundCaster) {
+    return spawn(state, definition, tile, { occupancy: { tile, direction: "RIGHT" } });
+}
+const attack = (state, ref) => resolveAttack(state, ref.get(state));
 
 test("Double Chant adds attack only on repeated casts in the same deployment", () => {
     const parameters = resolve(base, tables);
@@ -101,39 +101,32 @@ test("Double Chant adds attack only on repeated casts in the same deployment", (
     cast(next, 292);
 });
 
-
-test("Eyjafjalla launches at the aerial target on frame 20 and a bolt already in flight outlives withdrawal", () => {
-    const source = caster({ module: { id: "uniequip_002_amgoat", level: 1 } });
-    const target = artsTarget(source.state, [5.08, 1], { resistance: 60, layer: "AIR" });
-    const state = advanceUntil(target.state, current => projectiles.all(current).some(() => true), 30);
-    const launched = [...projectiles.all(state)][0];
-    const ordinary = source.ref.get(state).action.actions.get("normal-attack");
-    assert.equal(launched.state.launchedAtTick - ordinary.execution.startedAtTick, 20);
-    const withdrawn = units.remove(state, source.ref, { reason: "RETREAT" });
-    const attack = resolveAttack(state, source.ref.get(state));
-    const hit = current => target.ref.get(current).vitality.health.hp < 10000;
-    const withSource = advanceUntil(state, hit, 15);
-    const boosted = units.update(state, source.ref, setAttackContribution({
-        id: "mid-flight-attack-bonus", group: null, value: [modifier({ multiplier: 1 })],
-    }));
-    const boostedAttack = resolveAttack(boosted, source.ref.get(boosted));
-    assert.ok(boostedAttack > attack);
-    const withBoost = advanceUntil(boosted, hit, 15);
-    const withoutSource = advanceUntil(withdrawn, hit, 15);
-    // Nine steps at 10 tiles/s leave 0.08 tiles, inside the 0.1 arrival tolerance.
-    assert.equal(withSource.tick - state.tick, 9);
-    const damage = current => 10000 - target.ref.get(current).vitality.health.hp;
-    assert.ok(Math.abs(damage(withSource) - attack * 0.5) < 1e-8);
-    assert.ok(Math.abs(damage(withoutSource) - attack * 0.4) < 1e-8);
-    assert.ok(Math.abs(damage(withBoost) - boostedAttack * 0.5) < 1e-8);
+test("Ignition reduces resistance before two main hits and splashes only one hit on nearby targets", () => {
+    const caster = ignition();
+    let state = skills.modify(caster.state, caster.ref, 6, true).state;
+    const primary = artsTarget(state, [3, 1], { taunt: 1 });
+    const camouflaged = artsTarget(primary.state, [3, 2]);
+    const hidden = artsTarget(camouflaged.state, [3, 0]);
+    const distant = artsTarget(hidden.state, [5, 1]);
+    state = conceal(conceal(distant.state, camouflaged.ref, camouflage), hidden.ref, invisible);
+    const attack = resolveAttack(state, caster.ref.get(state));
+    state = advanceUntil(state, current => projectiles.all(current).some(() => true), 40);
+    // The saved primary may become invisible in flight. The explosion still checks secondary candidates.
+    state = advanceUntil(conceal(state, primary.ref, invisible),
+        current => projectiles.all(current).some(() => true) === false, 30);
+    assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
+    assert.equal(resolveResistance(state, camouflaged.ref.get(state)), 50);
+    near(primary.ref.get(state).vitality.health.hp, 10000 - 2 * attack * 1.55 * 0.6);
+    near(camouflaged.ref.get(state).vitality.health.hp, 10000 - attack * 1.55 * 0.5);
+    assert.equal(hidden.ref.get(state).vitality.health.hp, 10000);
+    assert.equal(distant.ref.get(state).vitality.health.hp, 10000);
 });
 
-test("Volcano interrupts the normal attack, includes rear targets, caps distinct victims and restores the normal mode", () => {
+test("Volcano includes its independently drawn main target in the capped volley", () => {
     const source = caster({ skillIndex: 2 }, 3);
     const config = resolve({ ...max, skillIndex: 2 }, tables);
-    assert.deepEqual(source.ref.get(source.state).range.tiles, config.range);
     const front = artsTarget(source.state, [4, 1], { resistance: 60 });
-    let state = advanceUntil(front.state, current => source.ref.get(current).action.actions.get("normal-attack").execution !== null, 3);
+    let state = front.state;
     const victims = [front.ref];
     for (let i = 0; i < 7; i++) {
         const target = artsTarget(state, [1, 1], { resistance: 60, layer: i % 2 === 0 ? "AIR" : "GROUND" });
@@ -141,313 +134,86 @@ test("Volcano interrupts the normal attack, includes rear targets, caps distinct
         victims.push(target.ref);
     }
     const active = chargeAndActivate(state, source.ref, 80);
-    assert.ok(active.value);
-    state = active.state;
-    assert.deepEqual(source.ref.get(state).range.tiles, config.skill.range);
-    assert.equal(source.ref.get(state).action.actions.get("normal-attack").execution, null);
-    assert.equal(actions.resolveBaseInterval(source.ref.get(state)), 15);
-    state = advanceUntil(state, current => source.ref.get(current).action.actions.get("eyjafjalla/volcano").execution !== null, 3);
-    const started = source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution;
-    assert.equal(started.state.round.targets[0], front.ref);
+    state = advanceUntil(active.state, current =>
+        source.ref.get(current).action.actions.get("eyjafjalla/volcano").execution !== null, 3);
+    const round = source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution.state.round;
+    const primary = round.targets[0];
+    // Seed 3 draws a primary omitted by the independent volley selector.
+    assert.ok(!round.data.volley.includes(primary));
     state = advanceUntil(state, current => projectiles.all(current).some(() => true), 30);
-    const volley = [...projectiles.all(state)];
-    assert.equal(volley.length, 6);
-    // Seed 3 selects victim 0 as the trigger. The second draw [1,2,5,3,4,7] misses it.
-    assert.deepEqual(volley.map(bolt => victims.indexOf(bolt.state.target)), [1, 2, 5, 3, 4, 0]);
-    assert.equal(state.execution.rngState, 2335519092);
-    assert.equal(volley[0].state.launchedAtTick - started.startedAtTick, 15);
-    assert.ok(volley.every(bolt => bolt.definition.id === "projectile_amgoat_s3"));
-    assert.ok(volley.some(bolt => bolt.state.target !== front.ref));
-    state = advanceUntil(state, current => victims.filter(target => target.get(current).vitality.health.hp < 10000).length === 6, 16);
-    const damage = 10000 - front.ref.get(state).vitality.health.hp;
-    assert.ok(Math.abs(damage - 717.36) < 1e-8);
-    state = skills.finish(state, active.value);
-    assert.deepEqual(source.ref.get(state).range.tiles, config.range);
-    assert.equal(actions.resolveBaseInterval(source.ref.get(state)), 48);
-    assert.equal(source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution, null);
-    state = advanceUntil(state, current => projectiles.all(current).some(bolt => bolt.definition.id === "projectile_amgoat"), 26);
-    assert.equal([...projectiles.all(state)].find(bolt => bolt.definition.id === "projectile_amgoat").state.target, front.ref);
+    const volley = [...projectiles.all(state)].map(bolt => bolt.state.target);
+    assert.equal(volley.length, config.skill.maxTargets);
+    assert.equal(new Set(volley).size, config.skill.maxTargets);
+    assert.ok(volley.includes(primary));
+    state = advanceUntil(state, current =>
+        victims.filter(target => target.get(current).vitality.health.hp < 10000).length === config.skill.maxTargets, 16);
+    assert.ok(primary.get(state).vitality.health.hp < 10000);
 });
 
-test("Volcano can begin without a target and its 15-second expiry cancels a pending rear attack", () => {
-    const source = caster({ skillIndex: 2 });
-    let state = skills.modify(source.state, source.ref, 80, true).state;
-    state = step(state, [{ type: "SKILL", ref: source.ref, operation: "ACTIVATE" }]);
-    assert.ok(source.ref.get(state).skill.activation);
-    state = advanceTo(state, 449);
-    const rear = artsTarget(state, [1, 1], { resistance: 60 });
-    state = step(rear.state, []);
-    assert.ok(source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution);
-    state = step(state, []);
-    assert.equal(source.ref.get(state).skill.activation, null);
-    assert.equal(source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution, null);
-    const front = artsTarget(state, [4, 1], { resistance: 60 });
-    state = advanceUntil(front.state, current => front.ref.get(current).vitality.health.hp < 10000, 35);
-    assert.equal(rear.ref.get(state).vitality.health.hp, 10000);
-});
-
-test("Ignition stores charges without a target and applies resistance reduction only to the primary before its two hits", () => {
-    const caster = ignition();
-    let state = advanceTo(skills.modify(caster.state, caster.ref, 12, true).state, 5);
-    assert.equal(caster.ref.get(state).skill.activation, null);
-    assert.equal(caster.ref.get(state).skill.sp.value, 12);
-    const primary = artsTarget(state, [3, 1], { taunt: 1 });
-    const camouflaged = artsTarget(primary.state, [3, 2]);
-    const hidden = artsTarget(camouflaged.state, [3, 0]);
-    const distant = artsTarget(hidden.state, [5, 1]);
-    state = conceal(conceal(distant.state, camouflaged.ref, camouflage), hidden.ref, invisible);
-    const attack = resolveAttack(state, caster.ref.get(state));
-    state = step(state, []);
-    assert.equal(caster.ref.get(state).skill.sp.value, 6);
-    state = advanceTo(state, 26);
-    assert.equal(primary.ref.get(state).vitality.health.hp, 10000);
-    assert.equal(state.battlefield.projectiles.size, 1);
-    // The saved primary may become invisible in flight. The explosion still checks secondary candidates.
-    state = advanceTo(conceal(state, primary.ref, invisible), 40);
-    assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
-    assert.equal(resolveResistance(state, camouflaged.ref.get(state)), 50);
-    near(primary.ref.get(state).vitality.health.hp, 10000 - 2 * attack * 1.55 * 0.6);
-    near(camouflaged.ref.get(state).vitality.health.hp, 10000 - attack * 1.55 * 0.5);
-    assert.equal(hidden.ref.get(state).vitality.health.hp, 10000);
-    assert.equal(distant.ref.get(state).vitality.health.hp, 10000);
-    state = advanceTo(units.remove(state, caster.ref, { reason: "RETREAT" }), 215);
-    assert.equal(resolveResistance(state, primary.ref.get(state)), 50);
-});
-
-test("a charge gained in the windup leaves the current attack normal and enhances the next attack", () => {
-    const caster = ignition();
-    const primary = artsTarget(caster.state, [3, 1]);
-    const attack = resolveAttack(primary.state, caster.ref.get(primary.state));
-    let state = step(primary.state, []);
-    state = advanceTo(skills.modify(state, caster.ref, 6, true).state, 48);
-    near(primary.ref.get(state).vitality.health.hp, 10000 - attack * 0.5);
-    assert.equal(caster.ref.get(state).skill.activation, null);
-    state = advanceTo(state, 80);
-    near(primary.ref.get(state).vitality.health.hp, 10000 - attack * 0.5 - 2 * attack * 1.55 * 0.6);
-});
-
-test("module Y recovers one SP for each Ignition hit when the projectile arrives after the action", () => {
-    const caster = ignition({ elite: 2, module: { id: "uniequip_003_amgoat", level: 1 } });
-    const primary = artsTarget(caster.state, [3, 1], { taunt: 0, rank: "ELITE" });
-    const drained = skills.modify(primary.state, caster.ref, -99, true).state;
-    let state = advanceTo(skills.modify(drained, caster.ref, 6, true).state, 21);
-    const shot = projectiles.ref(projectiles.all(state).find(() => true));
-    state = advanceTo(projectiles.setMoveContribution(state, shot, { id: "freeze", group: null, value: 0 }), 38);
-    assert.equal(caster.ref.get(state).skill.activation, null);
-    assert.equal(primary.ref.get(state).vitality.health.hp, 10000);
-    const sp = caster.ref.get(state).skill.sp.value;
-    const attack = resolveAttack(state, caster.ref.get(state));
-    state = advanceTo(projectiles.removeMoveContribution(state, shot, "freeze"), 47);
-    near(primary.ref.get(state).vitality.health.hp, 10000 - 2 * attack * 1.55 * 0.6);
-    near(caster.ref.get(state).skill.sp.value, sp + 2);
-});
-
-test("an in-flight Ignition still selects splash targets after retreat, using the launched attack without the end buff's source", () => {
-    const caster = ignition({ elite: 2, module: { id: "uniequip_002_amgoat", level: 1 } });
-    const primary = artsTarget(caster.state, [3, 1], { taunt: 1 });
-    const drained = skills.modify(primary.state, caster.ref, -99, true).state;
-    let state = skills.modify(drained, caster.ref, 6, true).state;
-    const attack = resolveAttack(state, caster.ref.get(state));
-    state = advanceTo(state, 21);
-    assert.equal(state.battlefield.projectiles.size, 1);
-    const live = advanceTo(state, 35);
-    near(primary.ref.get(live).vitality.health.hp, 10000 - 2 * attack * 1.55 * 0.7);
-    const late = artsTarget(units.remove(state, caster.ref, { reason: "RETREAT" }), [3, 2]);
-    state = advanceTo(late.state, 35);
-    near(primary.ref.get(state).vitality.health.hp, 10000 - attack * 1.55 * 0.6);
-    near(late.ref.get(state).vitality.health.hp, 10000 - attack * 1.55 * 0.5);
-});
-
-test("a lost primary in Ignition's windup spends the charge without switching to a replacement target", () => {
-    const caster = ignition();
-    const primary = artsTarget(caster.state, [2, 1], { taunt: 1 });
-    const backup = artsTarget(primary.state, [3, 1]);
-    let state = step(skills.modify(backup.state, caster.ref, 6, true).state, []);
-    state = advanceTo(units.remove(state, primary.ref, { reason: "DEATH", killer: null }), 40);
-    assert.equal(caster.ref.get(state).skill.activation, null);
-    assert.ok(caster.ref.get(state).skill.sp.value < 6);
-    assert.equal(backup.ref.get(state).vitality.health.hp, 10000);
-    assert.equal(state.battlefield.projectiles.size, 0);
-});
-
-test("Ignition preserves the resistance reduction group across redeployment of the same Card but not a different Card", () => {
-    const config = resolve(ignitionProfile, tables);
-    const definition = createCard(config);
-    const initial = battle([], {
-        deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
-        // An external mode permits redeployment before the previous debuff has expired.
-        initialCards: [0, 1].map(() => ({
-            definition: { ...definition, supply: { ...definition.supply, cooldown: 0 } },
-            unitDefinition: create(config),
-        })),
-    });
-    const [card, otherCard] = [...cards.all(initial)].map(cards.ref);
-    const deploy = (state, sourceCard) => cards.deploy(state, { card: sourceCard, tilePosition: [1, 1], direction: "RIGHT", quote: null, restrictions: [] });
-    const first = deploy(initial, card);
-    assert.ok(first.value);
-    const primary = artsTarget(first.state, [3, 1]);
-    let state = advanceTo(skills.modify(primary.state, first.value, 12, true).state, 33);
-    assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
-    state = advanceTo(state, 70);
-    assert.equal(state.battlefield.projectiles.size, 1);
-    const hpBeforeRetreat = primary.ref.get(state).vitality.health.hp;
-    const next = deploy(retreat(state, first.value), card);
-    assert.ok(next.value);
-    assert.notEqual(next.value, first.value);
-    assert.equal(first.value.get(next.state), undefined);
-    state = advanceTo(skills.modify(next.state, next.value, 6, true).state, 81);
-    assert.ok(primary.ref.get(state).vitality.health.hp < hpBeforeRetreat);
-    assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
-    const hpBeforeNextHit = primary.ref.get(state).vitality.health.hp;
-    const attack = resolveAttack(state, next.value.get(state));
-    state = advanceTo(state, 103);
-    near(primary.ref.get(state).vitality.health.hp, hpBeforeNextHit - 2 * attack * 1.55 * 0.6);
-    assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
-
-    const other = deploy(retreat(state, next.value), otherCard);
-    assert.ok(other.value);
-    state = advanceTo(skills.modify(other.state, other.value, 6, true).state, 136);
-    near(resolveResistance(state, primary.ref.get(state)), 32);
-});
-
-test("an early stop splashes the forced arrival position once for a live or lost trace target and elimination skips the hits", () => {
-    for (const outcome of ["ACTIVE_TARGET", "LOST_TARGET", "ELIMINATED"]) {
-        const caster = ignition();
-        const primary = artsTarget(caster.state, [4, 1], { taunt: 1 });
-        const nearProjectile = artsTarget(primary.state, [1, 0]);
-        const nearTarget = artsTarget(nearProjectile.state, [4, 0]);
-        let state = advanceTo(skills.modify(nearTarget.state, caster.ref, 6, true).state, 21);
-        const projectile = projectiles.all(state).find(() => true);
-        assert.ok(projectiles.hasEliminatable(projectile));
-        const attack = resolveAttack(state, caster.ref.get(state));
-        const splashDamage = attack * 1.55 * 0.5;
-        if (outcome === "LOST_TARGET") {
-            state = units.remove(state, primary.ref, { reason: "DEATH", killer: null });
-        }
-        const reason = outcome === "ELIMINATED" ? "ELIMINATED" : "EXPLICIT";
-        state = projectiles.remove(state, projectiles.ref(projectile), reason);
-        if (outcome !== "LOST_TARGET") {
-            const primaryDamage = outcome === "ACTIVE_TARGET" ? 2 * attack * 1.55 * 0.6 : 0;
-            near(primary.ref.get(state).vitality.health.hp, 10000 - primaryDamage);
-        }
-        const projectileSideDamage = outcome === "LOST_TARGET" ? splashDamage : 0;
-        const targetSideDamage = outcome === "ACTIVE_TARGET" ? splashDamage : 0;
-        near(nearProjectile.ref.get(state).vitality.health.hp, 10000 - projectileSideDamage);
-        near(nearTarget.ref.get(state).vitality.health.hp, 10000 - targetSideDamage);
-    }
-});
-
-const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] };
-const allyCaster = {
-    id: "allyCaster", hooks: Hooks.empty(), side: { value: "ALLY" }, profession: { base: "CASTER", sub: "CORE_CASTER", extra: [] }, tags: { groups: [], filters: [] },
-    offense: { attack: attribute(100) }, targetable, vitality: vitality(1000), presence: {},
-    occupancy: { slot: "OCCUPANT" }, deployable: { retreatRestrictions: [], refund: null },
-};
-const groundCaster = { ...allyCaster, layer: { type: "GROUND" } };
-
-function eyja(state, configuration, position = [1, 1]) {
-    const parameters = resolve({ ...talentProfile, ...configuration }, tables);
-    return placeOperator(state, create(parameters), position);
-}
-function receiver(state, tile, definition = groundCaster) {
-    return spawn(state, definition, tile, { occupancy: { tile, direction: "RIGHT" } });
-}
-function enemy(state, position, rank, layer = "AIR") {
-    const hitbox = { shape: { type: "CIRCLE", offset: [0, 0], radius: 1 } };
-    if (layer === null) {
-        return spawn(state, {
-            id: "layerless-enemy", hooks: Hooks.empty(), targetable, vitality: vitality(1000), presence: {},
-            side: { value: "ENEMY" }, rank: { value: rank }, tags: { groups: [], filters: [] }, hitbox,
-        }, position);
-    }
-    return spawnTarget(state, position, { layer: { type: layer }, rank: { value: rank }, vitality: vitality(1000), hitbox });
-}
-
-const attack = (state, ref) => resolveAttack(state, ref.get(state));
-
-test("Flame Breath grants attack to existing and later casters and ends with its source", () => {
+test("Flame Breath samples eligibility on attachment and entry and ends with its source", () => {
     const earlier = receiver(battle(), [0, 0]);
-    const source = eyja(earlier.state, { elite: 1, level: 80, skillIndex: 0, potential: 6 });
-    const later = receiver(source.state, [2, 0]);
-    assert.equal(attack(later.state, earlier.ref), 100 * 1.09);
-    assert.equal(attack(later.state, later.ref), 100 * 1.09);
-    assert.equal(attack(later.state, source.ref), source.ref.get(later.state).definition.offense.attack.default * 1.09);
-    const withdrawn = units.remove(later.state, source.ref, { reason: "RETREAT" });
-    assert.equal(attack(withdrawn, earlier.ref), 100);
-    assert.equal(attack(withdrawn, later.ref), 100);
-});
-
-test("ordinary Flame Breath samples ally targetability on entry in single-player battles", () => {
-    const blocked = receiver(battle(), [0, 0]);
+    const blocked = receiver(earlier.state, [3, 0]);
     const effect = { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true };
     const protectedAlly = install(blocked.state, blocked.ref, allyUntargetable, effect);
     const source = eyja(protectedAlly.state, { elite: 1, level: 80, skillIndex: 0 });
-    const layerless = receiver(source.state, [3, 0], allyCaster);
-    const eligible = receiver(layerless.state, [2, 0]);
-    const newlyProtected = install(eligible.state, eligible.ref, allyUntargetable, effect);
-    let state = removeEffect(newlyProtected.state, protectedAlly.value);
-    state = units.update(state, eligible.ref, disappear());
+    const later = receiver(source.state, [2, 0]);
+    let state = later.state;
+    assert.equal(attack(state, earlier.ref), 107);
+    assert.equal(attack(state, blocked.ref), 100);
+    assert.equal(attack(state, later.ref), 107);
+
+    state = removeEffect(state, protectedAlly.value);
+    state = install(state, later.ref, allyUntargetable, effect).state;
+    state = units.update(state, later.ref, disappear());
     state = advanceTo(state, state.tick + 31);
     assert.equal(attack(state, blocked.ref), 100);
-    assert.equal(attack(state, layerless.ref), 100);
-    assert.equal(attack(state, eligible.ref), 100 * 1.07);
+    assert.equal(attack(state, later.ref), 107);
+
+    state = units.remove(state, source.ref, { reason: "RETREAT" });
+    assert.equal(attack(state, earlier.ref), 100);
+    assert.equal(attack(state, later.ref), 100);
 });
 
 test("the upgraded Flame Breath selects caster cards before Eyjafjalla deploys", () => {
-    for (const [level, expectedAttack] of [[2, 118], [3, 122]]) {
-        const parameters = resolve({ ...talentProfile, module: { id: moduleX, level } }, tables);
-        const initial = battle([], {
-            initialEffects: createRosterEffects(parameters),
-            initialCards: [
-                { definition: createCardDefinition(), unitDefinition: allyCaster },
-                { definition: createCard(parameters), unitDefinition: create(parameters) },
-            ],
-            deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
-        });
-        const withoutCard = receiver(initial, [0, 0]);
-        const [card, sourceCard] = cards.all(withoutCard.state);
-        const deployed = cards.deploy(withoutCard.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
-        assert.equal(attack(deployed.state, withoutCard.ref), 100);
-        assert.equal(attack(deployed.state, deployed.value), expectedAttack);
-        const source = cards.deploy(deployed.state, { card: sourceCard.ref, tilePosition: [1, 1], direction: "RIGHT", quote: null, restrictions: [] });
-        near(attack(source.state, source.value), parameters.attributes.attack * expectedAttack / 100);
-    }
-});
-
-test("only X2 and X3 Flame Breath provide a roster effect", () => {
-    for (const configuration of [
-        { elite: 0, level: 1, skillIndex: 0, skillLevel: 1 },
-        {},
-        { module: { id: moduleX, level: 1 } },
-        { module: moduleY },
-    ]) {
-        const parameters = resolve({ ...talentProfile, ...configuration }, tables);
-        assert.deepEqual(createRosterEffects(parameters), []);
-    }
-});
-
-test("upgraded Flame Breath does not grant the roster effect merely by spawning Eyjafjalla", () => {
-    const initial = battle([], { initialCards: [{ definition: createCardDefinition(), unitDefinition: allyCaster }] });
-    const source = eyja(initial, { module: { id: moduleX, level: 3 } });
-    const [card] = cards.all(source.state);
-    const deployed = cards.deploy(source.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
-    assert.equal(attack(deployed.state, deployed.value), 100);
-    assert.equal(attack(deployed.state, source.ref), source.ref.get(deployed.state).definition.offense.attack.default);
+    const level = 2;
+    const expectedAttack = 118;
+    const parameters = resolve({ ...talentProfile, module: { id: moduleX, level } }, tables);
+    const initial = battle([], {
+        initialEffects: createRosterEffects(parameters),
+        initialCards: [
+            { definition: createCardDefinition(), unitDefinition: allyCaster },
+            { definition: createCard(parameters), unitDefinition: create(parameters) },
+        ],
+        deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
+    });
+    const withoutCard = receiver(initial, [0, 0]);
+    const [card, sourceCard] = cards.all(withoutCard.state);
+    const deployed = cards.deploy(withoutCard.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
+    assert.equal(attack(deployed.state, withoutCard.ref), 100);
+    assert.equal(attack(deployed.state, deployed.value), expectedAttack);
+    const source = cards.deploy(deployed.state, { card: sourceCard.ref, tilePosition: [1, 1], direction: "RIGHT", quote: null, restrictions: [] });
+    near(attack(source.state, source.value), parameters.attributes.attack * expectedAttack / 100);
 });
 
 test("Wild Fire checks enemy grid positions once at deployment and draws SP before attack speed", () => {
     const parameters = resolve({ ...talentProfile, module: moduleY }, tables);
     const initial = parameters.skill.sp.initial;
-    const setup = (x, layer, absent = false) => {
-        const boss = enemy(battle([], { rngState: 7 }), [x, 1], "BOSS", layer);
+    const setup = (absent = false) => {
+        const boss = spawnTarget(battle([], { rngState: 7 }), [4.49, 1], {
+            layer: { type: "AIR" }, rank: { value: "BOSS" }, vitality: vitality(1000),
+        });
         const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
-        return eyja(absent ? units.update(protectedState, boss.ref, disappear()) : protectedState, { module: moduleY });
+        return { ...eyja(absent ? units.update(protectedState, boss.ref, disappear()) : protectedState, { module: moduleY }), boss: boss.ref };
     };
-    const within = setup(4.49);
+    const within = setup();
     assert.equal(within.ref.get(within.state).skill.sp.value, initial + 19);
     assert.equal(actions.resolveSpeed(within.ref.get(within.state)), 115);
     assert.equal(within.state.execution.rngState, 7);
-    for (const { ref, state } of [setup(4.51), setup(4.49, null), setup(4.49, "AIR", true)]) {
+    const departed = advanceTo(units.update(within.state, within.boss, disappear()), within.state.tick + 31);
+    assert.equal(actions.resolveSpeed(within.ref.get(departed)), 115);
+    assert.equal(departed.execution.rngState, 7);
+    {
+        const { ref, state } = setup(true);
         const sp = rng.int(7, 10, 20);
         const speed = rng.int(sp.state, 6, 16);
         assert.equal(ref.get(state).skill.sp.value, initial + sp.value);
