@@ -7,7 +7,7 @@
 - xrefs.json：直接 E8/E9 调用候选及前置分派/计算入口原件；不覆盖内联、间接、委托和 XLua。个体 setter 零直接候选与已证初始化内联一致。
 - full.json：完整逻辑方法范围分段重提（含 _DoApplyGlobalModifier、Roguelike _OnModifyLifePoint 和 relic preprocess）。
 - extra.json：RoguelikeBattleManager.OnApplyingGlobalModifier 的实际内联计算、Entity.OnOutputModifier、Enemy 创建和初始化入口。
-- assign.json、enemy-data-type.json：Enemy._AssignData 及 LevelData.EnemyData 字段；Enemy/options 类型复用 [既有字段证据](../route-creation-20261107/initialization/README.md)。
+- assign.json、enemy-data-type.json：Enemy._AssignData 及 LevelData.EnemyData 字段；Enemy/options 类型复用 [既有字段证据](../route-creation-20261107/README.md)。
 - content.json：固定配置的实际 relic/item、模板、EnemyData 非默认扣血数统计和部分原节点、霍尔海雅模组。模板扫描选择包含 LifePoint/LIFE_POINT 字样的 event actions；未查出间接或通用未标明该 target 的消费者，不是全局不存在的证明。
 
 ## 复跑
