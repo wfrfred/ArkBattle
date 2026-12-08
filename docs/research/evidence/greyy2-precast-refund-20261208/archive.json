@@ -1,0 +1,132 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-08"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-08",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "docast-tail.json#/provenance/client/dll",
+          "precast.json#/provenance/client/dll",
+          "refund.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "docast-tail.json#/provenance/client/metadata",
+          "precast.json#/provenance/client/metadata",
+          "refund.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "docast-tail.json",
+      "precast.json",
+      "prefab-selection.json",
+      "refund.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "docast-tail.json",
+        "kind": "record",
+        "bytes": 57594,
+        "sha256": "53207f29eb16f921160145d9a13bbdb38a63bd3219bb441cc89621d3909df1c2"
+      },
+      {
+        "path": "precast.json",
+        "kind": "record",
+        "bytes": 25433,
+        "sha256": "6cdff1d4d73a6ae21a4ffe195d0bf05f3c26af85f534a41622559f2054432f20"
+      },
+      {
+        "path": "prefab-selection.json",
+        "kind": "record",
+        "bytes": 1205,
+        "sha256": "66789e11cdef20f80c3e025304acd27669e8de28eae601ff036aa3012f288a57"
+      },
+      {
+        "path": "refund.json",
+        "kind": "record",
+        "bytes": 67538,
+        "sha256": "392dc0396c52eedd8c8bb0db5d92d1cd31ec13c90b1ce08a056467dba8f44602"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64579,
+          "mode": "disasm",
+          "records": [
+            "precast.json#/result",
+            "precast.json#/result/method"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.CheckAtPreCastPhase",
+          "address": "0x180604b20"
+        },
+        {
+          "index": 75005,
+          "mode": "disasm",
+          "records": [
+            "refund.json#/result/1",
+            "refund.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.CastSkill.DoCast",
+          "address": "0x1809d2210"
+        },
+        {
+          "index": 75006,
+          "mode": "disasm",
+          "records": [
+            "refund.json#/result/0",
+            "refund.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.CastSkill.OnCastFinish",
+          "address": "0x1809d2af0"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "prefab-selection.json#/0",
+            "prefab-selection.json#/1"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

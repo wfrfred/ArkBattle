@@ -45,3 +45,7 @@ Ability.StartCastingInternal：先设置 casting
 范围限制：没有实际运行或绑定一个 Character 内容来复现“开始通知令自身消失”；结论是普通 native 调用链及条件分析，不是全部内容的运行时保证。
 
 项目开始、结束及事件输出契约见 [Skill](../../architecture/skill.md)与[Event](../../architecture/event.md)，不由原生 Ability 的内部回调名称直接决定。
+
+### 2026-12-08：无目标前摇返还的配置实例
+
+承曦格雷伊 S2 的 CastSkill 实际开启 `recoverSpIfNoTarget`。本轮静态路径确认返还同时要求该开关、TARGET_DEAD 结束原因和未施放的前摇阶段，随后按 SP 费用登记强制修正。参见[选定配置与指令](../evidence/greyy2-precast-refund-20261208/README.md)。项目保留该技能本次释放时的输入目标，失效且重选为空才取消并返还；不将其推广为所有技能中断或发射后目标失效的退款规则。
