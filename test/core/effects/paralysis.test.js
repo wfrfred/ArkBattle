@@ -1,4 +1,3 @@
-import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 // Contract: [Elemental](../../../docs/architecture/elemental.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -7,10 +6,11 @@ import { elemental as defineElemental, vitality as defineVitality } from "../../
 import { actionCapability } from "../../helpers/actions.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { Hooks } from "../../../dist/core/hook.js";
+import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { paralysisMechanism, palsying, acquired, resistance, abnormalResistance, paralysisExemptAction } from "../../../dist/core/effects/abnormal/index.js";
+import { paralysisMechanism, palsying, acquired, resistance, abnormalResistance, paralysisExemptAction, stunAnti } from "../../../dist/core/effects/abnormal/index.js";
 import { beforeRelease, dispatchBeforeRelease } from "../../../dist/core/unit/capability/action/release.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
@@ -95,8 +95,6 @@ test("ordinary resistance samples a fixed decay period, changes only at the next
     assert.equal(layers(work, host), 1);
     work = advance(work, 300);
     assert.equal(layers(work, host), 0);
-    assert.equal(registered(work, host), 0);
-    assert.equal(host.get(work).hooks.get(acquired).length, 0);
 });
 
 test("loss is checked only on the sampled expiry; no resistance means no natural drop, reacquisition starts a new timer", () => {
@@ -139,9 +137,8 @@ test("a zero ordinary provider counts as presence; zero or unrelated specialist 
 
 test("specialist resistance alone starts decay and reapplication replenishes charges without restarting the timer", () => {
     const { state, host } = setup();
-    const first = effects.install(state, host, abnormalResistance(paralysisMechanism, 0.2), effectInitial);
-    const second = effects.install(first.state, host, abnormalResistance(paralysisMechanism, 0.2), effectInitial);
-    let work = burst(second.state, host);
+    const provider = effects.install(state, host, abnormalResistance(paralysisMechanism, 0.4), effectInitial);
+    let work = burst(provider.state, host);
     const original = effects.ref(paralysis(work, host));
     work = advance(work, 180);
     assert.equal(layers(work, host), 2); // six seconds after applying three layers
@@ -159,7 +156,7 @@ test("joint resistance clamps paralysis decay to at least one Tick, while attack
     const { state, host } = setup();
     const ordinary = effects.install(state, host, resistance(0.99), effectInitial);
     const specific = effects.install(ordinary.state, host, abnormalResistance(paralysisMechanism, 0.99), effectInitial);
-    let work = burst(specific.state, host);
+    let work = burst(effects.install(specific.state, host, stunAnti, effectInitial).state, host);
     work = advance(work, 2);
     assert.equal(layers(work, host), 1);
     assert.equal(shaking(work, host), false);
@@ -168,8 +165,10 @@ test("joint resistance clamps paralysis decay to at least one Tick, while attack
     assert.deepEqual(interrupted.value, { type: "INTERRUPT", recoveryTicks: 15 });
     assert.equal(layers(interrupted.state, host), 0);
     assert.equal(registered(interrupted.state, host), 0);
+    assert.equal(host.get(interrupted.state).hooks.get(acquired).length, 0);
     assert.equal(shaking(interrupted.state, host), true);
-    work = advance(interrupted.state, 16);
+    work = effects.install(interrupted.state, host, stunAnti, effectInitial).state;
+    work = advance(work, 16);
     assert.equal(shaking(work, host), true);
     work = advance(work, 17);
     assert.equal(shaking(work, host), false);

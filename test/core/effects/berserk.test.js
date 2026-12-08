@@ -74,21 +74,26 @@ test("same-attribute berserk uses earliest installation, different attributes co
 
 test("SP recovery berserk refreshes the addition to natural recovery speed", () => {
     const initial = actor(1);
-    let state = battle([{ ...initial, definition: { ...initial.definition, skill: { definition: skillDefinition() } } }]);
+    const definition = skillDefinition();
+    const skill = { ...definition, sp: { ...definition.sp, initial: 0, capacity: 10 } };
+    let state = battle([{ ...initial, definition: { ...initial.definition, skill: { definition: skill } } }]);
     const host = ref(get(state, 0));
     state = hurt(state, host, 25);
     const installed = effects.install(state, host, berserk(spRecovery, { maxBonus: 2, minHpRatio: 0.5, sample: "HOST" }), effectInitial);
     state = installed.state;
     assert.equal(resolveRecoverySpeed(state, host.get(state)), 2);
-    state = step(state, []);
-    assert.equal(host.get(state).skill.sp.recovery.periodTicks, 15);
-    state = step(hurt(state, host, 25), []);
-    assert.equal(resolveRecoverySpeed(state, host.get(state)), 3);
-    assert.equal(host.get(state).skill.sp.recovery.periodTicks, 10);
+    const advanceTo = tick => {
+        while (state.tick < tick) state = step(state, []);
+        return host.get(state).skill.sp.value;
+    };
+    assert.equal(advanceTo(14), 0);
+    assert.equal(advanceTo(15), 1);
+    state = hurt(state, host, 25);
+    assert.equal(advanceTo(24), 1);
+    assert.equal(advanceTo(25), 2);
     state = effects.remove(state, installed.value);
-    assert.equal(resolveRecoverySpeed(state, host.get(state)), 1);
-    state = step(state, []);
-    assert.equal(host.get(state).skill.sp.recovery.periodTicks, 30);
+    assert.equal(advanceTo(54), 2);
+    assert.equal(advanceTo(55), 3);
     assert.throws(() => berserk(attackSpeed, { maxBonus: -1, minHpRatio: 0.5, sample: "HOST" }), RangeError);
     assert.throws(() => berserk(attackSpeed, { maxBonus: 10, minHpRatio: 1, sample: "HOST" }), RangeError);
 });

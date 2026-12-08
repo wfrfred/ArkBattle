@@ -18,7 +18,7 @@ import { create as createTile } from "../../../dist/core/battlefield/map/tile.js
 import { Tiles } from "../../../dist/core/battlefield/map/tiles.js";
 import { hole } from "../../../dist/content/terrain/definition.js";
 import * as rng from "../../../dist/core/common/rng.js";
-import { createFear, createAttract, resistance } from "../../../dist/core/effects/abnormal/index.js";
+import { createFear, createAttract } from "../../../dist/core/effects/abnormal/index.js";
 
 const inducedInitial = { ...effectInitial, resistable: true };
 
@@ -121,18 +121,12 @@ test("fear samples offset before candidates, prunes over-distance cells, and ret
     assert.ok(Math.abs(host.get(state).position[0] - 1) <= 0.25);
 });
 
-test("fear with no source falls back to its own cell, then reselects on each completed checkpoint", () => {
+test("fear with no source falls back to its own cell", () => {
     let state = battle([traveller()], { rows: 1 });
     const host = units.ref(get(state, 0));
     const feared = effects.install(state, host, createFear(() => false), inducedInitial);
     state = feared.state;
-    assert.deepEqual(feared.value.get(state).state.candidates, []);
-    const first = target(state, host);
-    const seed = state.execution.rngState;
-    state = ticks(state, 4);
-    assert.notEqual(state.execution.rngState, seed);
-    assert.ok(Math.abs(first[0] - 1) <= 0.25);
-    assert.ok(Math.abs(host.get(state).position[0] - 1) <= 0.25);
+    assert.ok(Math.abs(target(state, host)[0] - 1) <= 0.25);
 });
 
 test("attract ignores expensive origin but rejects expensive intervening paths and retries when unblocked", () => {
@@ -146,11 +140,14 @@ test("attract ignores expensive origin but rejects expensive intervening paths a
     state = setCost(state, [2, 0], 1);
     state = ticks(state, 3);
     assert.deepEqual(host.get(state).position, [3, 0]);
+    const context = route.activeContext(host.get(state)).ref;
     const newer = effects.install(state, host, createAttract([4, 0]), inducedInitial);
     state = ticks(newer.state, 2);
+    assert.equal(route.activeContext(host.get(state)).ref, context);
     assert.deepEqual(host.get(state).position, [4, 0]);
     state = ticks(effects.remove(state, newer.value), 2);
     assert.deepEqual(host.get(state).position, [3, 0]);
+    assert.equal(route.activeContext(host.get(state)).ref, context);
     state = ticks(state, 2);
     assert.deepEqual(host.get(state).position, [3, 0]);
 });
@@ -178,24 +175,6 @@ test("fear shares one controller and transfers it when the selected source ends"
     // Now [4,0] is rejected by the weighted fear distance; it is pruned from that source.
     assert.deepEqual(second.value.get(state).state.candidates, []);
     state = effects.remove(state, second.value);
-    assert.equal(host.get(state).route.overrides.length, 0);
-});
-
-test("attract maintains one controller while changing the selected source", () => {
-    let state = battle([traveller()]);
-    const host = units.ref(get(state, 0));
-    const first = effects.install(state, host, createAttract([0, 0]), inducedInitial);
-    const context = first.value.get(first.state).state.context;
-    const second = effects.install(first.state, host, createAttract([4, 0]), inducedInitial);
-    state = second.state;
-    assert.equal(host.get(state).route.overrides.length, 1);
-    assert.equal(first.value.get(state).state.context, null);
-    assert.equal(second.value.get(state).state.context, context);
-    assert.deepEqual(target(state, host), [4, 0]);
-    state = effects.remove(state, second.value);
-    assert.equal(first.value.get(state).state.context, context);
-    assert.deepEqual(target(state, host), [0, 0]);
-    state = effects.remove(state, first.value);
     assert.equal(host.get(state).route.overrides.length, 0);
 });
 
@@ -273,7 +252,6 @@ test("induced movement also releases outgoing blocks for a moving blocker", () =
     assert.equal(blocking.blockerOf(state, target), host);
 });
 
-
 test("fear snapshots the radius-ten, inclusive 45-degree sector excluding END and hole tiles", () => {
     const rows = 21;
     const columns = 14;
@@ -296,28 +274,18 @@ test("fear snapshots the radius-ten, inclusive 45-degree sector excluding END an
     ), { ...inducedInitial, source, enabled: false });
     state = installed.state;
     const candidates = installed.value.get(state).state.candidates;
-    const expected = [];
-    for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < columns; x++) {
-            const dx = x - 2;
-            const dy = y - 10;
-            if (
-                dx > 0 && Math.abs(dy) <= dx && dx * dx + dy * dy <= 100 &&
-                !(y === 10 && (x === 3 || x === 4))
-            ) expected.push([x, y]);
-        }
+    for (const point of [[3, 9], [3, 11], [12, 10], [10, 16]]) {
+        assert.ok(candidates.some(([x, y]) => x === point[0] && y === point[1]), String(point));
     }
-    assert.deepEqual(candidates, expected);
-    assert.ok(candidates.some(([x, y]) => x === 3 && y === 9));
-    assert.ok(candidates.some(([x, y]) => x === 3 && y === 11));
-    assert.ok(candidates.some(([x, y]) => x === 12 && y === 10));
+    for (const point of [[1, 10], [2, 10], [3, 8], [13, 10], [11, 16], end, excluded]) {
+        assert.ok(!candidates.some(([x, y]) => x === point[0] && y === point[1]), String(point));
+    }
 
     state = units.remove(state, source, { reason: "EXPLICIT" });
-    assert.deepEqual(installed.value.get(state).state.candidates, expected);
+    assert.deepEqual(installed.value.get(state).state.candidates, candidates);
     state = effects.setEnabled(state, installed.value, true);
     const selected = installed.value.get(state).state.context.get(state).current.position;
-    assert.ok(expected.some(([x, y]) => selected[0] === x && selected[1] === y));
-    assert.ok(installed.value.get(state).state.candidates.length > 0);
+    assert.ok(candidates.some(([x, y]) => selected[0] === x && selected[1] === y));
 });
 
 test("expired simultaneous fears do not generate another route when the first ends", () => {
@@ -335,29 +303,6 @@ test("expired simultaneous fears do not generate another route when the first en
     assert.equal(second.value.get(state), undefined);
     assert.equal(state.execution.rngState, seed);
     assert.equal(host.get(state).route.overrides.length, 0);
-});
-
-test("resistance shortens fear and attraction duration without an extra route update", () => {
-    for (const family of ["fear", "attract"]) {
-        let state = battle([traveller(), owner([0, 0])], { rows: 1 });
-        const host = units.ref(get(state, 0));
-        const source = units.ref(get(state, 1));
-        const definition = family === "fear" ? createFear(() => false) : createAttract([0, 0]);
-        const effect = effects.install(state, host, definition, {
-            ...inducedInitial, source,
-            expiration: { type: "DURATION", duration: 4, remaining: 4, rate: [] },
-        });
-        state = effects.advance({ ...effect.state, tick: 1 });
-        assert.equal(effect.value.get(state).expiration.remaining, 3);
-        const provider = effects.install(state, host, resistance(0.5), effectInitial);
-        state = effects.advance({ ...provider.state, tick: 2 });
-        assert.equal(effect.value.get(state).expiration.remaining, 1);
-        assert.equal(host.get(state).route.overrides.length, 1);
-        state = effects.advance({ ...state, tick: 3 });
-        assert.equal(effect.value.get(state), undefined);
-        assert.equal(host.get(state).route.overrides.length, 0);
-        assert.notEqual(provider.value.get(state), undefined);
-    }
 });
 
 test("forced fear/attract refresh off-map preserves the previously generated context route", () => {

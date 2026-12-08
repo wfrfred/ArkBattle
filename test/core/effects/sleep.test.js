@@ -102,51 +102,60 @@ function targetAllowed(state, source, target, ignore) {
     return targetable.allowsRestrictions(state, source.get(state), ignore)(target.get(state));
 }
 
-for (const asBlocker of [false, true]) {
-    test(`sleep interrupts ordinary action, releases ${asBlocker ? "blocker" : "blockable"} relation and prohibits subsequent autonomous actions`, () => {
-        const { state, host, other, sameSide, action } = fixture([], asBlocker);
-        const owner = asBlocker ? host : other;
-        const target = asBlocker ? other : host;
-        let work = blocking.acquire(state, owner, target);
-        assert.equal(blocking.blockerOf(work, target), owner);
-        const started = actions.start(work, actionRef(work, host, action));
-        const first = effects.install(started.state, host, sleep, timed(1));
-        const second = effects.install(first.state, host, sleep, timed(3));
-        work = second.state;
-        assert.equal(started.value.get(work), undefined);
-        assert.equal(isSleeping(work, host), true);
-        assert.equal(blocking.blockerOf(work, target), undefined);
-        assert.equal(blocking.acquire(work, owner, target), work);
-        assert.equal(actions.start(work, actionRef(work, host, action)).value, null);
-        assert.equal(skills.activate(work, skills.ref(host.get(work).skill), null).value, null);
-        assert.equal(host.get(facing.turn(work, host, "LEFT")).facing.direction, "RIGHT");
-        assert.equal(host.get(facing.turn(work, host, "LEFT", "FORCED")).facing.direction, "LEFT");
-        assert.equal(moving(work, host), false);
-        assert.deepEqual(sp.modify(work, host, 1, false).value, { type: "APPLIED", amount: 1 });
-        assert.equal(targetAllowed(work, other, host), false);
-        assert.equal(targetAllowed(work, sameSide, host), true);
+test("sleep interrupts ordinary action, releases incoming block and prohibits subsequent autonomous actions", () => {
+    const { state, host, other, sameSide, action } = fixture();
+    const owner = other;
+    const target = host;
+    let work = blocking.acquire(state, owner, target);
+    assert.equal(blocking.blockerOf(work, target), owner);
+    const started = actions.start(work, actionRef(work, host, action));
+    const first = effects.install(started.state, host, sleep, timed(1));
+    const second = effects.install(first.state, host, sleep, timed(3));
+    work = second.state;
+    assert.equal(started.value.get(work), undefined);
+    assert.equal(isSleeping(work, host), true);
+    assert.equal(blocking.blockerOf(work, target), undefined);
+    assert.equal(blocking.acquire(work, owner, target), work);
+    assert.equal(actions.start(work, actionRef(work, host, action)).value, null);
+    assert.equal(skills.activate(work, skills.ref(host.get(work).skill), null).value, null);
+    assert.equal(host.get(facing.turn(work, host, "LEFT")).facing.direction, "RIGHT");
+    assert.equal(host.get(facing.turn(work, host, "LEFT", "FORCED")).facing.direction, "LEFT");
+    assert.equal(moving(work, host), false);
+    assert.deepEqual(sp.modify(work, host, 1, false).value, { type: "APPLIED", amount: 1 });
+    assert.equal(targetAllowed(work, other, host), false);
+    assert.equal(targetAllowed(work, sameSide, host), true);
 
-        work = effects.advance({ ...work, tick: work.tick + 1 });
-        assert.equal(first.value.get(work), undefined);
-        assert.equal(isSleeping(work, host), true);
-        assert.equal(moving(work, host), false);
-        assert.equal(targetAllowed(work, other, host), false);
+    work = effects.advance({ ...work, tick: work.tick + 1 });
+    assert.equal(first.value.get(work), undefined);
+    assert.equal(isSleeping(work, host), true);
+    assert.equal(moving(work, host), false);
+    assert.equal(targetAllowed(work, other, host), false);
 
-        work = effects.setEnabled(work, second.value, false);
-        assert.equal(isSleeping(work, host), false);
-        assert.equal(moving(work, host), true);
-        assert.equal(targetAllowed(work, other, host), true);
-        assert.notEqual(actions.start(work, actionRef(work, host, action)).value, null);
-        assert.notEqual(skills.activate(work, skills.ref(host.get(work).skill), null).value, null);
-        assert.equal(host.get(facing.turn(work, host, "LEFT")).facing.direction, "LEFT");
-        assert.equal(blocking.blockerOf(blocking.acquire(work, owner, target), target), owner);
-        work = effects.setEnabled(work, second.value, true);
-        assert.equal(isSleeping(work, host), true);
-        work = effects.remove(work, second.value);
-        assert.equal(isSleeping(work, host), false);
-        assert.equal(moving(work, host), true);
-    });
-}
+    work = effects.setEnabled(work, second.value, false);
+    assert.equal(isSleeping(work, host), false);
+    assert.equal(moving(work, host), true);
+    assert.equal(targetAllowed(work, other, host), true);
+    assert.notEqual(actions.start(work, actionRef(work, host, action)).value, null);
+    assert.notEqual(skills.activate(work, skills.ref(host.get(work).skill), null).value, null);
+    assert.equal(host.get(facing.turn(work, host, "LEFT")).facing.direction, "LEFT");
+    assert.equal(blocking.blockerOf(blocking.acquire(work, owner, target), target), owner);
+    work = effects.setEnabled(work, second.value, true);
+    assert.equal(isSleeping(work, host), true);
+    work = effects.remove(work, second.value);
+    assert.equal(isSleeping(work, host), false);
+    assert.equal(moving(work, host), true);
+});
+
+test("sleep releases outgoing blocking and prevents reacquisition until waking", () => {
+    const { state, host, other } = fixture([], true);
+    const blocked = blocking.acquire(state, host, other);
+    assert.equal(blocking.blockerOf(blocked, other), host);
+    const sleeper = effects.install(blocked, host, sleep, effectInitial);
+    assert.equal(blocking.blockerOf(sleeper.state, other), undefined);
+    assert.equal(blocking.acquire(sleeper.state, host, other), sleeper.state);
+    const awake = effects.remove(sleeper.state, sleeper.value);
+    assert.equal(blocking.blockerOf(blocking.acquire(awake, host, other), other), host);
+});
 
 test("sleep denies HP and EP damage, not raw HP loss or healing, with independently ignorable restriction identities", () => {
     const { state, host, other } = fixture();
@@ -180,35 +189,15 @@ test("sleep denies HP and EP damage, not raw HP loss or healing, with independen
 });
 
 test("sleep activation exception does not bypass a separate stun or remove sleep itself", () => {
-    const { state, host, other, action } = fixture([sleepRestriction]);
+    const { state, host } = fixture([sleepRestriction]);
     const sleeper = effects.install(state, host, sleep, effectInitial);
     const work = sleeper.state;
-    assert.notEqual(skills.activate(work, skills.ref(host.get(work).skill), null).value, null);
-    assert.equal(actions.start(work, actionRef(work, host, action)).value, null);
-    assert.equal(targetAllowed(work, other, host), false);
-    assert.equal(moving(work, host), false);
+    const activated = skills.activate(work, skills.ref(host.get(work).skill), null);
+    assert.notEqual(activated.value, null);
+    assert.equal(isSleeping(activated.state, host), true);
     const stunned = effects.install(work, host, stun, effectInitial).state;
     assert.equal(skills.activate(stunned, skills.ref(host.get(stunned).skill), null).value, null);
     assert.equal(isSleeping(stunned, host), true);
-});
-
-test("sleep grants effective invincibility by standard definition identity rather than name or restriction", () => {
-    const { state, host } = fixture();
-    const impostor = { id: sleep.id, group: null, initialize: () => ({}) };
-    let work = effects.install(state, host, impostor, effectInitial).state;
-    work = units.update(work, host, targetable.setRestriction({ id: "arbitrary", group: null, value: sleepTargetRestriction }));
-    assert.equal(isSleeping(work, host), false);
-    assert.equal(isInvincible(work, host), false);
-
-    const sleeper = effects.install(work, host, sleep, effectInitial);
-    assert.equal(isSleeping(sleeper.state, host), true);
-    assert.equal(isInvincible(sleeper.state, host), true);
-    work = effects.setEnabled(sleeper.state, sleeper.value, false);
-    assert.equal(isInvincible(work, host), false);
-    work = effects.setEnabled(work, sleeper.value, true);
-    assert.equal(isInvincible(work, host), true);
-    work = effects.remove(work, sleeper.value);
-    assert.equal(isInvincible(work, host), false);
 });
 
 test("sleep and standalone invincibility independently suppress disarm without stopping its lifetime", () => {

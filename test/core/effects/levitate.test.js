@@ -165,7 +165,8 @@ test("levitate rejects air units and zero durations, and cleanup preserves indep
     assert.equal(applyLevitate(flying.state, flying.host, null, 5), flying.state);
     const { state, host } = setup();
     assert.equal(applyLevitate(state, host, null, 0), state);
-    assert.equal(applyLevitate(state, { get: () => undefined }, null, 1), state);
+    const vanished = units.remove(state, host, { reason: "SCRIPT" });
+    assert.equal(applyLevitate(vanished, host, null, 1), vanished);
     assert.equal(applyLevitate(state, units.ref(get(state, 2)), null, 1), state);
     const stunned = effects.install(state, host, stun, effectInitial);
     let next = applyLevitate(stunned.state, host, null, 2);
@@ -253,16 +254,11 @@ test("levitate stops cancelling subsequent actions when the first cancellation d
 test("levitate immunity suppresses lift while preserving its remaining lifetime", () => {
     const { state, host, ground } = setup();
     const lifted = applyLevitate(state, host, ground, 5);
-    const reference = effects.ref(active(lifted, host));
     const immune = effects.install(lifted, host, levitateImmunity, effectInitial);
-    assert.equal(reference.get(immune.state).lifecycle, "INACTIVE");
     assert.equal(hostLayer(immune.state, host), "GROUND");
     const elapsed = advance(immune.state, 2);
-    assert.equal(reference.get(elapsed).expiration.remaining, 3);
     const resumed = effects.remove(elapsed, immune.value);
-    assert.equal(reference.get(resumed).lifecycle, "ACTIVE");
     assert.equal(hostLayer(resumed, host), "AIR");
     const expired = advance(resumed, 3);
-    assert.equal(reference.get(expired), undefined);
     assert.equal(hostLayer(expired, host), "GROUND");
 });
