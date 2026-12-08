@@ -1,0 +1,157 @@
+import * as targeting from "../../../../core/battle/targeting/index.js";
+import { fromTiles } from "../../../../core/geometry/range.js";
+import type { State as BattleState } from "../../../../core/battle/index.js";
+import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
+import { topK } from "../../../../core/common/collection/order.js";
+import { ref, type Ref } from "../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../core/tick.js";
+import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import type * as actions from "../../../../core/unit/capability/action/index.js";
+import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { all, type Unit } from "../../../../core/unit/index.js";
+import {
+    createPrepared,
+    faceTarget,
+    type AttackTiming,
+    type State as AttackState,
+    validateTiming,
+} from "../../../common/actions/attack.js";
+import { hatred } from "../../../common/targeting.js";
+import * as singleTarget from "../../../common/projectiles/single-target.js";
+import type { Operator } from "../../common/unit.js";
+import { advanceDrone, type DroneSlots, type StackParameters } from "./drone.js";
+
+export interface Snapshot {
+    readonly attack: number;
+    readonly multiplier: number;
+}
+
+export type Hit<U extends Operator> = (
+    battle: BattleState,
+    host: Ref<U>,
+    target: Ref<Unit & Vitality>,
+    snapshot: Snapshot,
+) => BattleState;
+
+export function snapshotAttack(battle: BattleState, unit: Operator, multiplier: number): Snapshot {
+    return { attack: resolveAttack(battle, unit), multiplier };
+}
+
+export function artsHit<U extends Operator>(
+    battle: BattleState,
+    host: Ref<U>,
+    target: Ref<Unit & Vitality>,
+    snapshot: Snapshot,
+): BattleState {
+    const attacker = host.get(battle);
+    const request = damage.createRequest({
+        source: attacker === undefined ? null : host,
+        target,
+        applyWay: "RANGED",
+        parameters: {
+            type: "ARTS",
+            attack: {
+                power: attacker === undefined ? snapshot.attack : resolveAttack(battle, attacker),
+                multiplier: snapshot.multiplier,
+            },
+        },
+    });
+
+    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
+}
+
+export function createProjectile<U extends Operator>(id: string, hit: Hit<U> = artsHit) {
+    return singleTarget.create<U, Snapshot>(
+        { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+        hit,
+    );
+}
+
+export function paired<U extends Operator, P extends DroneSlots>(
+    parameters: StackParameters,
+    bodyId: string,
+    droneId: string,
+    hit: Hit<U> = artsHit,
+    multiplier = 1,
+) {
+    const fireBody = createProjectile(bodyId, hit);
+    const fireDrone = createProjectile(droneId, hit);
+
+    return (
+        battle: BattleState,
+        unit: U,
+        target: Ref<Unit & Vitality>,
+        action: Ref<actions.Action<P>>,
+    ) => {
+        battle = fireBody(battle, ref(unit), target, snapshotAttack(battle, unit, multiplier));
+        const advanced = advanceDrone(battle, action, target, parameters);
+
+        return fireDrone(
+            advanced.state,
+            ref(unit),
+            target,
+            snapshotAttack(advanced.state, unit, multiplier * advanced.value),
+        );
+    };
+}
+
+export function selectTargets(battle: BattleState, unit: Operator) {
+    return topK(
+        all(battle)
+            .filter(targeting.damage(unit)(battle))
+            .filter(targeting.inCategories(["DEFAULT"]))
+            .filter(targeting.inLayers(["GROUND", "AIR"]))
+            .filter(
+                targeting.inRange(
+                    unit.position,
+                    fromTiles(unit.range.tiles, unit.occupancy.direction),
+                ),
+            ),
+        1,
+        hatred(battle),
+    ).map(ref);
+}
+
+export function createAttack<U extends Operator, P extends DroneSlots>(
+    initialize: () => P,
+    fire: ReturnType<typeof paired<U, P>>,
+    timing: AttackTiming | actions.ActionCallback<P, AttackState, U, AttackTiming>,
+) {
+    if (typeof timing !== "function") {
+        validateTiming(timing);
+    }
+
+    return createPrepared<P, object, U>({
+        id: "normal-attack",
+        normalAttack: true,
+        applyWay: "RANGED",
+        period: { type: "ATTACK_SPEED" },
+        initialize: (battle) => ({ state: battle, value: initialize() }),
+        onStart: faceTarget,
+        prepare(battle, host, self) {
+            const unit = host.get(battle)!;
+            const targets = selectTargets(battle, unit);
+
+            return {
+                state: battle,
+                value:
+                    targets.length === 0
+                        ? null
+                        : {
+                              targets,
+                              timing:
+                                  typeof timing === "function"
+                                      ? timing(battle, host, self)
+                                      : timing,
+                              data: {},
+                          },
+            };
+        },
+        output(battle, host, self, action) {
+            const unit = host.get(battle)!;
+            const target = self.state.round.targets[0];
+
+            return canReceiveHp(battle, target) ? fire(battle, unit, target, action) : battle;
+        },
+    });
+}

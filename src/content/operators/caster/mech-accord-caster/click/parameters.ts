@@ -5,6 +5,8 @@ import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../../../data/blackboard.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 
+import { resolveStacks } from "../drone.js";
+
 export const operatorId = "char_328_cammou";
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
@@ -49,10 +51,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         range,
         skill: skill(),
         attackSpeed: talent === undefined ? 0 : value(talent.blackboard, "attack_speed"),
-        initialScale: value(trait, "init_atk_scale"),
-        scalePerStack: value(trait, "delta_atk_scale"),
-        maxStacks: value(trait, "max_stack_cnt"),
-        maxScale: value(trait, "max_atk_scale"),
+        ...resolveStacks(trait),
     };
 }
 

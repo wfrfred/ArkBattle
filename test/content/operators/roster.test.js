@@ -117,6 +117,8 @@ import * as kichisei from "../../../dist/content/operators/sniper/spreadshooter/
 import * as kichiseiUnit from "../../../dist/content/operators/sniper/spreadshooter/kichisei/unit.js";
 import * as fangTheFireSharpened from "../../../dist/content/operators/vanguard/charger/fang-the-fire-sharpened/parameters.js";
 import * as fangTheFireSharpenedUnit from "../../../dist/content/operators/vanguard/charger/fang-the-fire-sharpened/unit.js";
+import * as kjera from "../../../dist/content/operators/caster/mech-accord-caster/kjera/parameters.js";
+import * as kjeraUnit from "../../../dist/content/operators/caster/mech-accord-caster/kjera/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -173,6 +175,7 @@ const fiveStarRoster = [
     entry(mitm, mitmUnit, 1, ["uniequip_002_mitm"]),
     entry(kichisei, kichiseiUnit, 1, ["uniequip_002_kichi"]),
     entry(fangTheFireSharpened, fangTheFireSharpenedUnit, 0, ["uniequip_002_fang2"]),
+    entry(kjera, kjeraUnit, 1, ["uniequip_002_kjera"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);

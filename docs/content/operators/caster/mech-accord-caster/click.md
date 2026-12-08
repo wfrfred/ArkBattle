@@ -3,12 +3,12 @@
 ## 支持范围
 
 - `char_328_cammou`：普攻、攻击力强化·β（S1）、同步索敌攻击（S2）、攻速天赋及 `uniequip_002_cammou` 模组。普通攻击与 S1 使用驭械分支的本体和浮游弹道；浮游单元按连续发射同一 Target Ref 累加倍率、换敌归零，非按命中次数，S1 ATK 独立于浮游倍率。依据原表 `init_atk_scale`、`delta_atk_scale`、`max_stack_cnt`、`max_atk_scale`。
-- 验收：[卡达测试](../../../../../test/content/operators/caster/mech-accord-caster/click.test.js)、[驭械共享叠层](../../../../../test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
+- 验收：[卡达测试](../../../../../test/content/operators/caster/mech-accord-caster/click.test.js)、[驭械共享叠层与锁定](../../../../../test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
 
 ## 关键机制与依据
 
 - **S2·独立浮游锁定**：开启/结束取消当前 Action 并清除冷却，单位 Range 切换为 `3-3` 再恢复。本体每次出手可重选目标，但浮游单元在本体发射时建立独立 Projectile、立即攻击，再按来源当前周期调度；已锁定的目标脱离范围或卡达受控仍可攻击。锁定持续检查来源、Activation、目标伤害资格，失效后等待本体下一次有效发射重建，技能结束显式回收。范围绑定依据 `[uc]skills.ab` CastSkill PathID `-2655235599148610131`（mode 2）、ActiveBuffAbility PathID `7751611801674223021`（`switch_mode_restart_fsm`）及 `skchr_cammou_2`。
-- **S2·独立眩晕**：本体和浮游单元各自进行概率判定，命中时先尝试施加眩晕再伤害。已发射的本体弹道独立于技能与来源寿命，保留出手时的眩晕配置，来源失效回退缓存攻击力，控制仍记录历史 Ref。见 `s2.ts`、技能黑板及 [Effect 来源与依赖](../../../../architecture/effect.md#3-生命周期约束)。
+- **S2·独立眩晕**：本体和浮游单元各自进行概率判定，命中时先尝试施加眩晕再伤害。已发射的本体弹道独立于技能与来源寿命，保留出手时的眩晕配置，来源失效回退缓存攻击力，控制仍记录历史 Ref。本体及浮游的共享运输、叠层和远程锁由驭械分支提供；卡达配置一个远程槽及专属眩晕输出。见 `s2.ts`、`../remote.ts`、技能黑板及 [Effect 来源与依赖](../../../../architecture/effect.md#3-生命周期约束)。
 
 ## 取舍与未核实项
 
