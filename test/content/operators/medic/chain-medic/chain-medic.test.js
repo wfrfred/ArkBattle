@@ -1,0 +1,43 @@
+// Contract: [Chain medic](../../../../../docs/content/operators/medic/chain-medic/papyrus.md#关键机制与依据).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { battle } from "../../../../helpers/battle.js";
+import { tables } from "../../../../helpers/tables.js";
+import { target, placeOperator, advanceUntil, near } from "../../../../helpers/scenario.js";
+import { resolve } from "../../../../../dist/content/operators/medic/chain-medic/papyrus/parameters.js";
+import { create } from "../../../../../dist/content/operators/medic/chain-medic/papyrus/unit.js";
+import { launcher } from "../../../../../dist/content/operators/medic/chain-medic/projectile.js";
+import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { install } from "../../../../../dist/core/effect/index.js";
+import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { remove } from "../../../../../dist/core/unit/index.js";
+
+const configuration = { elite:2,level:80,potential:1,trust:100,skillIndex:0,skillLevel:10,module:null };
+const ally = (state, position) => target(state, position, { side:{ value:"ALLY" } });
+const hit = (state, receiver, amount) => {
+    const request = damage.createRequest({source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
+    return damage.applyDamage(request, damage.calculateDamage(state,request,null),null).state;
+};
+
+test("Chain healing selects a new primary on arrival and jumps through a full-HP ally", () => {
+    const p = resolve(configuration,tables);
+    const host = placeOperator(battle(),create(p),[0,1]);
+    const original = ally(host.state,[3,1]);
+    const launch = launcher("test-chain", p.chain, 1, state=>state);
+    const shot = launch(original.state,host.ref,original.ref);
+    const first = ally(remove(shot.state,original.ref,{reason:"RETREAT"}),[3,1]);
+    const denied = ally(first.state,[3,0]);
+    const old = ally(denied.state,[4,0]);
+    const bridge = ally(old.state,[4,2]);
+    const last = ally(bridge.state,[5,2]);
+    let state = hit(hit(hit(last.state,first.ref,1000),denied.ref,2000),last.ref,1000);
+    state = install(state,denied.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,expiration:{type:"INFINITE"}}).state;
+
+    state = advanceUntil(state,current=>shot.value.get(current)===undefined,40);
+    const healing = state.events.filter(event=>event.type==="HEAL");
+    assert.deepEqual(healing.map(event=>event.targetUnitId),[first.ref.id,bridge.ref.id,last.ref.id]);
+    near(healing[0].amount,p.attributes.attack);
+    near(healing[1].amount,0);
+    near(healing[2].amount,p.attributes.attack * 0.75 ** 2);
+    near(denied.ref.get(state).vitality.health.hp,8000);
+});
