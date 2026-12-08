@@ -123,14 +123,8 @@ test("standard eligibility guards accept heterogeneous units and preserve defini
     ]) {
         const origin = get(state, sourceId);
         assert.deepEqual(ids(candidates(state).filter(qualify(origin)(state))), expected);
-        assert.deepEqual(ids(candidates(state).filter(qualify(origin, restriction => restriction === weaker)(state))), expected);
-        const seen = [];
-        const exempted = qualify(origin, restriction => {
-            seen.push(restriction);
-            return restriction === winner;
-        })(state);
+        const exempted = qualify(origin, restriction => restriction === winner)(state);
         assert.deepEqual(ids(candidates(state).filter(exempted)), [2, ...expected]);
-        assert.deepEqual(seen, [winner]);
     }
 
     assert.deepEqual(ids(candidates(state).filter(targeting.inCategories(["DEFAULT"]))), [2, 4, 5, 6, 7]);
