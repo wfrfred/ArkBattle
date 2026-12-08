@@ -1,0 +1,1273 @@
+{
+  "date": "2026-12-08",
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "bundles": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_135_halo.3c7e70.ab",
+        "bytes": 22519,
+        "sha256": "c79546e08dd7824596f4d79f283803f9f02fe2bfd79e94ac7b5faa2a51e38155"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "bytes": 1943234,
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_135_halo.ab",
+        "bytes": 4930740,
+        "sha256": "01b1463b7120c0043e50b01d65d4493575fd56c625f14064d00558a7ab447afd"
+      }
+    ]
+  },
+  "result": {
+    "methods": [
+      {
+        "method": {
+          "nameIndex": 3228790,
+          "declaringType": 12881,
+          "returnType": 85307,
+          "parameterStart": 86465,
+          "genericContainerIndex": -1,
+          "token": 100752332,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 20,
+          "parameterCount": 1,
+          "index": 89035,
+          "image": "Assembly-CSharp.dll",
+          "address": 6457076224,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Projectiles.ChainLightningHitBehaviour.DoSelectTargetToHit",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2448945,
+              "token": 134304212,
+              "typeIndex": 84960,
+              "index": 86465,
+              "name": "inputPos",
+              "typeName": "UnityEngine.Vector2"
+            }
+          ]
+        },
+        "address": "0x180df2a00",
+        "instructions": [
+          {
+            "address": "0x180df2bfd",
+            "bytes": "e82ed00200",
+            "mnemonic": "call",
+            "operands": "0x180e1fc30",
+            "target": "0x180e1fc30",
+            "methods": [
+              "Torappu.Battle.Projectiles.SelectorHitBehaviour._FindTargets_DISPOSE"
+            ]
+          },
+          {
+            "address": "0x180df2c2a",
+            "bytes": "e8e10a0000",
+            "mnemonic": "call",
+            "operands": "0x180df3710",
+            "target": "0x180df3710",
+            "methods": [
+              "Torappu.Battle.Projectiles.ChainLightningHitBehaviour._HitTargets"
+            ]
+          }
+        ]
+      },
+      {
+        "method": {
+          "nameIndex": 2857139,
+          "declaringType": 11390,
+          "returnType": 28591,
+          "parameterStart": 76165,
+          "genericContainerIndex": -1,
+          "token": 100740027,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 13,
+          "parameterCount": 1,
+          "index": 76730,
+          "image": "Assembly-CSharp.dll",
+          "address": 6453389504,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.ChainedSelector.DoFindTargets_DISPOSE",
+          "returnTypeName": "type(kind=0x15, data=0x188f2a020)",
+          "parameters": [
+            {
+              "nameIndex": 1384,
+              "token": 134293899,
+              "typeIndex": 84960,
+              "index": 76165,
+              "name": "pos",
+              "typeName": "UnityEngine.Vector2"
+            }
+          ]
+        },
+        "address": "0x180a6e8c0",
+        "instructions": [
+          {
+            "address": "0x180a6ea6e",
+            "bytes": "e8edf4fcff",
+            "mnemonic": "call",
+            "operands": "0x180a3df60",
+            "target": "0x180a3df60",
+            "methods": [
+              "Torappu.Battle.Range.FindTargets_DISPOSE"
+            ]
+          },
+          {
+            "address": "0x180a6ea89",
+            "bytes": "e852040000",
+            "mnemonic": "call",
+            "operands": "0x180a6eee0",
+            "target": "0x180a6eee0",
+            "methods": [
+              "Torappu.Battle.ChainedSelector.FindNearestTarget"
+            ]
+          },
+          {
+            "address": "0x180a6ebce",
+            "bytes": "e85d1a0e00",
+            "mnemonic": "call",
+            "operands": "0x180b50630",
+            "target": "0x180b50630",
+            "methods": [
+              "Torappu.Battle.VisualObject.get_mapPosition"
+            ]
+          },
+          {
+            "address": "0x180a6ec63",
+            "bytes": "e8f8f2fcff",
+            "mnemonic": "call",
+            "operands": "0x180a3df60",
+            "target": "0x180a3df60",
+            "methods": [
+              "Torappu.Battle.Range.FindTargets_DISPOSE"
+            ]
+          },
+          {
+            "address": "0x180a6ed27",
+            "bytes": "e8b4010000",
+            "mnemonic": "call",
+            "operands": "0x180a6eee0",
+            "target": "0x180a6eee0",
+            "methods": [
+              "Torappu.Battle.ChainedSelector.FindNearestTarget"
+            ]
+          }
+        ]
+      },
+      {
+        "method": {
+          "nameIndex": 2857139,
+          "declaringType": 11392,
+          "returnType": 28591,
+          "parameterStart": 76192,
+          "genericContainerIndex": -1,
+          "token": 100740067,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 13,
+          "parameterCount": 1,
+          "index": 76770,
+          "image": "Assembly-CSharp.dll",
+          "address": 6453384208,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.ChainedSelectorWithSelectorGroup.DoFindTargets_DISPOSE",
+          "returnTypeName": "type(kind=0x15, data=0x188f2a020)",
+          "parameters": [
+            {
+              "nameIndex": 1384,
+              "token": 134293926,
+              "typeIndex": 84960,
+              "index": 76192,
+              "name": "pos",
+              "typeName": "UnityEngine.Vector2"
+            }
+          ]
+        },
+        "address": "0x180a6d410",
+        "instructions": [
+          {
+            "address": "0x180a6d50d",
+            "bytes": "e8de0b0000",
+            "mnemonic": "call",
+            "operands": "0x180a6e0f0",
+            "target": "0x180a6e0f0",
+            "methods": [
+              "Torappu.Battle.ChainedSelectorWithSelectorGroup._FindTargetsBySelectors"
+            ]
+          },
+          {
+            "address": "0x180a6d528",
+            "bytes": "e823030000",
+            "mnemonic": "call",
+            "operands": "0x180a6d850",
+            "target": "0x180a6d850",
+            "methods": [
+              "Torappu.Battle.ChainedSelectorWithSelectorGroup.FindNearestTarget"
+            ]
+          },
+          {
+            "address": "0x180a6d5ea",
+            "bytes": "e841300e00",
+            "mnemonic": "call",
+            "operands": "0x180b50630",
+            "target": "0x180b50630",
+            "methods": [
+              "Torappu.Battle.VisualObject.get_mapPosition"
+            ]
+          },
+          {
+            "address": "0x180a6d5f8",
+            "bytes": "e8f30a0000",
+            "mnemonic": "call",
+            "operands": "0x180a6e0f0",
+            "target": "0x180a6e0f0",
+            "methods": [
+              "Torappu.Battle.ChainedSelectorWithSelectorGroup._FindTargetsBySelectors"
+            ]
+          },
+          {
+            "address": "0x180a6d6ae",
+            "bytes": "e89d010000",
+            "mnemonic": "call",
+            "operands": "0x180a6d850",
+            "target": "0x180a6d850",
+            "methods": [
+              "Torappu.Battle.ChainedSelectorWithSelectorGroup.FindNearestTarget"
+            ]
+          }
+        ]
+      },
+      {
+        "method": null,
+        "address": "0x180e1fcd7",
+        "instructions": [
+          {
+            "address": "0x180e1fced",
+            "bytes": "66480f7ef2",
+            "mnemonic": "movq",
+            "operands": "rdx, xmm6"
+          },
+          {
+            "address": "0x180e1fcf5",
+            "bytes": "e86686c7ff",
+            "mnemonic": "call",
+            "operands": "0x180a98360",
+            "target": "0x180a98360",
+            "methods": [
+              "Torappu.Battle.TargetSelector.FindTargets_DISPOSE"
+            ]
+          },
+          {
+            "address": "0x180e1fd02",
+            "bytes": "e8a9a5b4ff",
+            "mnemonic": "call",
+            "operands": "0x18096a2b0",
+            "target": "0x18096a2b0",
+            "methods": [
+              "Torappu.Battle.Projectile/Behaviour.get_source"
+            ]
+          }
+        ]
+      },
+      {
+        "method": null,
+        "address": "0x180a6bf3f",
+        "instructions": [
+          {
+            "address": "0x180a6c0c2",
+            "bytes": "e8693e5a04",
+            "mnemonic": "call",
+            "operands": "0x18500ff30",
+            "target": "0x18500ff30",
+            "methods": []
+          },
+          {
+            "address": "0x180a6c0ce",
+            "bytes": "0f8489010000",
+            "mnemonic": "je",
+            "operands": "0x180a6c25d",
+            "target": "0x180a6c25d",
+            "targetOutsideRange": false,
+            "methods": []
+          },
+          {
+            "address": "0x180a6c116",
+            "bytes": "e815450e00",
+            "mnemonic": "call",
+            "operands": "0x180b50630",
+            "target": "0x180b50630",
+            "methods": [
+              "Torappu.Battle.VisualObject.get_mapPosition"
+            ]
+          },
+          {
+            "address": "0x180a6c136",
+            "bytes": "f30f59f6",
+            "mnemonic": "mulss",
+            "operands": "xmm6, xmm6"
+          },
+          {
+            "address": "0x180a6c13e",
+            "bytes": "f30f58f0",
+            "mnemonic": "addss",
+            "operands": "xmm6, xmm0"
+          },
+          {
+            "address": "0x180a6c16a",
+            "bytes": "e86179fd05",
+            "mnemonic": "call",
+            "operands": "0x186a43ad0",
+            "target": "0x186a43ad0",
+            "methods": [
+              "Torappu.MathUtil.LT"
+            ]
+          },
+          {
+            "address": "0x180a6c195",
+            "bytes": "e89665fd05",
+            "mnemonic": "call",
+            "operands": "0x186a42730",
+            "target": "0x186a42730",
+            "methods": [
+              "Torappu.MathUtil.Equals"
+            ]
+          },
+          {
+            "address": "0x180a6c1bf",
+            "bytes": "e84c9459ff",
+            "mnemonic": "call",
+            "operands": "0x180005610",
+            "target": "0x180005610",
+            "methods": []
+          },
+          {
+            "address": "0x180a6c1fe",
+            "bytes": "e8bd6cfd05",
+            "mnemonic": "call",
+            "operands": "0x186a42ec0",
+            "target": "0x186a42ec0",
+            "methods": [
+              "Torappu.MathUtil.GT"
+            ]
+          },
+          {
+            "address": "0x180a6c24e",
+            "bytes": "418b4718",
+            "mnemonic": "mov",
+            "operands": "eax, dword ptr [r15 + 0x18]"
+          },
+          {
+            "address": "0x180a6c252",
+            "bytes": "394518",
+            "mnemonic": "cmp",
+            "operands": "dword ptr [rbp + 0x18], eax"
+          },
+          {
+            "address": "0x180a6c255",
+            "bytes": "7306",
+            "mnemonic": "jae",
+            "operands": "0x180a6c25d",
+            "target": "0x180a6c25d",
+            "targetOutsideRange": false,
+            "methods": []
+          }
+        ]
+      },
+      {
+        "method": null,
+        "address": "0x180df379c",
+        "instructions": [
+          {
+            "address": "0x180df3a5c",
+            "bytes": "7e69",
+            "mnemonic": "jle",
+            "operands": "0x180df3ac7",
+            "target": "0x180df3ac7",
+            "targetOutsideRange": false,
+            "methods": []
+          },
+          {
+            "address": "0x180df3a81",
+            "bytes": "e87a020000",
+            "mnemonic": "call",
+            "operands": "0x180df3d00",
+            "target": "0x180df3d00",
+            "methods": [
+              "Torappu.Battle.Projectiles.ChainLightningHitBehaviour._IsFreeJump"
+            ]
+          },
+          {
+            "address": "0x180df3aba",
+            "bytes": "e851c7d7ff",
+            "mnemonic": "call",
+            "operands": "0x180b70210",
+            "target": "0x180b70210",
+            "methods": [
+              "Torappu.Battle.BattleUtil.MergeScale"
+            ]
+          },
+          {
+            "address": "0x180df3af0",
+            "bytes": "e8ab75b7ff",
+            "mnemonic": "call",
+            "operands": "0x18096b0a0",
+            "target": "0x18096b0a0",
+            "methods": [
+              "Torappu.Battle.Projectile.ApplyAtkScaleToDamageNode"
+            ]
+          },
+          {
+            "address": "0x180df3b09",
+            "bytes": "b912000000",
+            "mnemonic": "mov",
+            "operands": "ecx, 0x12"
+          },
+          {
+            "address": "0x180df3b17",
+            "bytes": "e8441b21ff",
+            "mnemonic": "call",
+            "operands": "0x180005660",
+            "target": "0x180005660",
+            "methods": []
+          }
+        ]
+      },
+      {
+        "method": {
+          "nameIndex": 1935850,
+          "declaringType": 10165,
+          "returnType": 77112,
+          "parameterStart": 66182,
+          "genericContainerIndex": -1,
+          "token": 100728583,
+          "flags": 132,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 3,
+          "index": 65286,
+          "image": "Assembly-CSharp.dll",
+          "address": 6449028912,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.SpineAnimator.PlayAnimation",
+          "returnTypeName": "float",
+          "parameters": [
+            {
+              "nameIndex": 1749,
+              "token": 134283916,
+              "typeIndex": 110936,
+              "index": 66182,
+              "name": "data",
+              "typeName": "Torappu.Battle.SpineAnimator/AnimationData"
+            },
+            {
+              "nameIndex": 2463894,
+              "token": 134283917,
+              "typeIndex": 46495,
+              "index": 66183,
+              "name": "forceFromStart",
+              "typeName": "bool"
+            },
+            {
+              "nameIndex": 3845,
+              "token": 134283918,
+              "typeIndex": 77112,
+              "index": 66184,
+              "name": "speed",
+              "typeName": "float"
+            }
+          ]
+        },
+        "address": "0x180645f30",
+        "instructions": [
+          {
+            "address": "0x18064612d",
+            "bytes": "e8fe160000",
+            "mnemonic": "call",
+            "operands": "0x180647830",
+            "target": "0x180647830",
+            "methods": [
+              "Torappu.Battle.SpineAnimator.TryApplyCustomMixAnimSettings"
+            ]
+          },
+          {
+            "address": "0x180646134",
+            "bytes": "0f85c5000000",
+            "mnemonic": "jne",
+            "operands": "0x1806461ff",
+            "target": "0x1806461ff",
+            "targetOutsideRange": false,
+            "methods": []
+          }
+        ]
+      },
+      {
+        "method": null,
+        "address": "0x180647a05",
+        "instructions": [
+          {
+            "address": "0x180647a3e",
+            "bytes": "e80d33de05",
+            "mnemonic": "call",
+            "operands": "0x18642ad50",
+            "target": "0x18642ad50",
+            "methods": [
+              "Spine.AnimationState.SetAnimation"
+            ]
+          },
+          {
+            "address": "0x180647a91",
+            "bytes": "0f57f6",
+            "mnemonic": "xorps",
+            "operands": "xmm6, xmm6"
+          },
+          {
+            "address": "0x180647aa4",
+            "bytes": "f30f11742420",
+            "mnemonic": "movss",
+            "operands": "dword ptr [rsp + 0x20], xmm6"
+          },
+          {
+            "address": "0x180647aac",
+            "bytes": "e86ff8dd05",
+            "mnemonic": "call",
+            "operands": "0x186427320",
+            "target": "0x186427320",
+            "methods": [
+              "Spine.AnimationState.AddAnimation"
+            ]
+          },
+          {
+            "address": "0x180647aee",
+            "bytes": "4c89b030010000",
+            "mnemonic": "mov",
+            "operands": "qword ptr [rax + 0x130], r14"
+          }
+        ]
+      }
+    ],
+    "prefabs": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_135_halo.3c7e70.ab",
+        "file": "CAB-b27c4181c04552e9729bd81d30fbb756",
+        "pathId": "-5985354540338435424",
+        "hierarchy": [
+          "char_135_halo",
+          "Modes",
+          "S2",
+          "Body",
+          "Attack",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7080728813803358465
+        },
+        "fields": {
+          "_maxTargetKey": "max_target",
+          "_maxNum": 2
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_135_halo.3c7e70.ab",
+        "file": "CAB-b27c4181c04552e9729bd81d30fbb756",
+        "pathId": "-119779104727225696",
+        "hierarchy": [
+          "char_135_halo",
+          "Modes",
+          "S2",
+          "Body",
+          "Attack"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 4156651312234227407
+        },
+        "fields": {
+          "_waitForAttackEvent": 1,
+          "_selectTargetTiming": 0,
+          "_timeMode": 0,
+          "_animKey": "Skill_2_Loop",
+          "_preDelay": 0.0,
+          "_maxAnimScale": 1.0,
+          "_atkScale": 1.0,
+          "_projectileKey": "projectile_chr_halo_s2",
+          "_waitForProjectileInvalid": 1,
+          "_notClearProjectileWhenCastEnd": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_waitForAnimEndWhenProjectileInvalid": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_135_halo.3c7e70.ab",
+        "file": "CAB-b27c4181c04552e9729bd81d30fbb756",
+        "pathId": "1254951931343678112",
+        "hierarchy": [
+          "char_135_halo",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7080728813803358465
+        },
+        "fields": {
+          "_maxTargetKey": "max_target",
+          "_maxNum": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_135_halo.3c7e70.ab",
+        "file": "CAB-b27c4181c04552e9729bd81d30fbb756",
+        "pathId": "7805870236394990240",
+        "hierarchy": [
+          "char_135_halo",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 4156651312234227407
+        },
+        "fields": {
+          "_waitForAttackEvent": 1,
+          "_selectTargetTiming": 0,
+          "_timeMode": 0,
+          "_animKey": "Attack",
+          "_preDelay": 0.0,
+          "_maxAnimScale": 1.0,
+          "_atkScale": 1.0,
+          "_projectileKey": "projectile_chr_halo",
+          "_waitForProjectileInvalid": 1,
+          "_notClearProjectileWhenCastEnd": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_waitForAnimEndWhenProjectileInvalid": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_135_halo.3c7e70.ab",
+        "file": "CAB-b27c4181c04552e9729bd81d30fbb756",
+        "pathId": "8113119677307038368",
+        "hierarchy": [
+          "char_135_halo"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1297314214590689040
+        },
+        "fields": {
+          "_clearProjectileWhenDead": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-9018938962414948712",
+        "hierarchy": [
+          "projectile_chr_halo_s1"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "fields": {
+          "_speed": 8.0,
+          "_clearTraceTargetWhenReached": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-8483673545885099717",
+        "hierarchy": [
+          "projectile_chr_halo",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5798996367072933374
+        },
+        "fields": {
+          "_maxTarget": 0,
+          "_useChainPrefix": 1,
+          "_fixAllowRepetitionIfNoTarget": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-7180901802689896074",
+        "hierarchy": [
+          "projectile_chr_halo_s2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 625440068090344525
+        },
+        "fields": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_onlyCheckHitWhenStop": 0,
+          "_atkScale": 0.8500000238418579,
+          "_useChainPrefix": 1,
+          "_selectTargetOnce": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-6824886873063671026",
+        "hierarchy": [
+          "projectile_chr_halo_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "fields": {
+          "_lifeTime": 10.0,
+          "_alwaysHitTraceTargetInTheEnd": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-6749350518687420776",
+        "hierarchy": [
+          "projectile_chr_halo_s1",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5798996367072933374
+        },
+        "fields": {
+          "_maxTarget": 0,
+          "_useChainPrefix": 1,
+          "_fixAllowRepetitionIfNoTarget": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-6022326177021634245",
+        "hierarchy": [
+          "projectile_chr_halo"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 625440068090344525
+        },
+        "fields": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_onlyCheckHitWhenStop": 0,
+          "_atkScale": 0.8500000238418579,
+          "_useChainPrefix": 1,
+          "_selectTargetOnce": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-5994408621640396304",
+        "hierarchy": [
+          "projectile_chr_halo_s2_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "fields": {
+          "_lifeTime": 10.0,
+          "_alwaysHitTraceTargetInTheEnd": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-5727922303697703272",
+        "hierarchy": [
+          "projectile_chr_halo_s1"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "fields": {
+          "_lifeTime": 10.0,
+          "_alwaysHitTraceTargetInTheEnd": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-2911932675765088776",
+        "hierarchy": [
+          "projectile_chr_halo_s1_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "fields": {
+          "_speed": 8.0,
+          "_clearTraceTargetWhenReached": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-2184748820793929232",
+        "hierarchy": [
+          "projectile_chr_halo_s2_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "fields": {
+          "_speed": 8.0,
+          "_clearTraceTargetWhenReached": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-2131699766608679272",
+        "hierarchy": [
+          "projectile_chr_halo_s1"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 625440068090344525
+        },
+        "fields": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_onlyCheckHitWhenStop": 0,
+          "_atkScale": 0.8500000238418579,
+          "_useChainPrefix": 1,
+          "_selectTargetOnce": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-1699085055251652234",
+        "hierarchy": [
+          "projectile_chr_halo_s2",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5798996367072933374
+        },
+        "fields": {
+          "_maxTarget": 0,
+          "_useChainPrefix": 1,
+          "_fixAllowRepetitionIfNoTarget": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "-285323573617761930",
+        "hierarchy": [
+          "projectile_chr_halo_s2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "fields": {
+          "_speed": 8.0,
+          "_clearTraceTargetWhenReached": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "602078838421343736",
+        "hierarchy": [
+          "projectile_chr_halo_s1_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "fields": {
+          "_lifeTime": 10.0,
+          "_alwaysHitTraceTargetInTheEnd": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "1105389609965730574",
+        "hierarchy": [
+          "projectile_chr_halo_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 625440068090344525
+        },
+        "fields": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_onlyCheckHitWhenStop": 0,
+          "_atkScale": 0.8500000238418579,
+          "_useChainPrefix": 1,
+          "_selectTargetOnce": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "1979887488149179896",
+        "hierarchy": [
+          "projectile_chr_halo_s1_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 625440068090344525
+        },
+        "fields": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_onlyCheckHitWhenStop": 0,
+          "_atkScale": 0.8500000238418579,
+          "_useChainPrefix": 1,
+          "_selectTargetOnce": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "3474420250000021819",
+        "hierarchy": [
+          "projectile_chr_halo"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "fields": {
+          "_lifeTime": 10.0,
+          "_alwaysHitTraceTargetInTheEnd": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "4085575318225959694",
+        "hierarchy": [
+          "projectile_chr_halo_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "fields": {
+          "_speed": 8.0,
+          "_clearTraceTargetWhenReached": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "4604920622481662326",
+        "hierarchy": [
+          "projectile_chr_halo_s2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -8797129986015012478
+        },
+        "fields": {
+          "_lifeTime": 10.0,
+          "_alwaysHitTraceTargetInTheEnd": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "4825258112047271416",
+        "hierarchy": [
+          "projectile_chr_halo_s1_logic",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5798996367072933374
+        },
+        "fields": {
+          "_maxTarget": 0,
+          "_useChainPrefix": 1,
+          "_fixAllowRepetitionIfNoTarget": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "4833033481567721787",
+        "hierarchy": [
+          "projectile_chr_halo"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -1429203677512073985
+        },
+        "fields": {
+          "_speed": 8.0,
+          "_clearTraceTargetWhenReached": 1
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "6085092246556457742",
+        "hierarchy": [
+          "projectile_chr_halo_logic",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5798996367072933374
+        },
+        "fields": {
+          "_maxTarget": 0,
+          "_useChainPrefix": 1,
+          "_fixAllowRepetitionIfNoTarget": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "6561330555295289840",
+        "hierarchy": [
+          "projectile_chr_halo_s2_logic",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -5798996367072933374
+        },
+        "fields": {
+          "_maxTarget": 0,
+          "_useChainPrefix": 1,
+          "_fixAllowRepetitionIfNoTarget": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "7117750428874691056",
+        "hierarchy": [
+          "projectile_chr_halo_s2_logic"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 625440068090344525
+        },
+        "fields": {
+          "_onlyCheckHitWhenReachTarget": 1,
+          "_onlyCheckHitWhenStop": 0,
+          "_atkScale": 0.8500000238418579,
+          "_useChainPrefix": 1,
+          "_selectTargetOnce": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-6323718387214692247",
+        "hierarchy": [
+          "skchr_halo_2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": -4234909118878081699
+        },
+        "fields": {
+          "_waitForAttackEvent": 1,
+          "_preDelay": 0.0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-5530740954485206935",
+        "hierarchy": [
+          "skchr_halo_2"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6851783972288338031
+        },
+        "fields": {
+          "_attackBlackboardModeIndex": 1,
+          "_playSkillBeginAnim": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-2645911035093577746",
+        "hierarchy": [
+          "skchr_halo_1",
+          "Selector"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7080728813803358465
+        },
+        "fields": {
+          "_maxTargetKey": "max_target",
+          "_maxNum": 2
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "399945829230579694",
+        "hierarchy": [
+          "skchr_halo_1"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 4156651312234227407
+        },
+        "fields": {
+          "_waitForAttackEvent": 1,
+          "_selectTargetTiming": 0,
+          "_timeMode": 0,
+          "_animKey": "Skill_1",
+          "_preDelay": 0.0,
+          "_maxAnimScale": 1.0,
+          "_atkScale": 1.0,
+          "_projectileKey": "projectile_chr_halo_s1",
+          "_waitForProjectileInvalid": 0,
+          "_notClearProjectileWhenCastEnd": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_waitForAnimEndWhenProjectileInvalid": 0
+        }
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "3255974381441191918",
+        "hierarchy": [
+          "skchr_halo_1"
+        ],
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6354921792805821228
+        },
+        "fields": {
+          "_attackBlackboardModeIndex": -1,
+          "_playSkillBeginAnim": 0,
+          "_recoverSpIfTargetDead": 1
+        }
+      }
+    ],
+    "mapper": {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_135_halo.ab",
+      "file": "CAB-aa64ccf1d558c50b5873457b82b8465d",
+      "pathId": "5458521758487739636",
+      "hierarchy": [
+        "DefaultSkin"
+      ],
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 7647785617504526080
+      },
+      "animations": [
+        {
+          "animKey": "Attack",
+          "animName": "Attack",
+          "loop": 0,
+          "speed": 1.0,
+          "ignoreMissing": 1
+        },
+        {
+          "animKey": "Skill_1",
+          "animName": "Skill_1",
+          "loop": 0,
+          "speed": 1.0,
+          "ignoreMissing": 1
+        },
+        {
+          "animKey": "Skill_2_Begin",
+          "animName": "Skill_2_Begin",
+          "loop": 0,
+          "speed": 1.0,
+          "ignoreMissing": 1
+        },
+        {
+          "animKey": "Skill_2_Loop",
+          "animName": "Skill_2_Loop",
+          "loop": 0,
+          "speed": 1.0,
+          "ignoreMissing": 1
+        }
+      ],
+      "mixSettings": [
+        {
+          "sourceAnimName": "Idle",
+          "targetAnimName": "Skill_2_Loop",
+          "mixAnimName": "Skill_2_Begin",
+          "illegalSourceAnimName": "",
+          "illegalTargetAnimName": "",
+          "acceptAllSource": 0
+        },
+        {
+          "sourceAnimName": "Attack",
+          "targetAnimName": "Skill_2_Loop",
+          "mixAnimName": "Skill_2_Begin",
+          "illegalSourceAnimName": "",
+          "illegalTargetAnimName": "",
+          "acceptAllSource": 0
+        },
+        {
+          "sourceAnimName": "Idle",
+          "targetAnimName": "Skill_2_Idle",
+          "mixAnimName": "Skill_2_Begin",
+          "illegalSourceAnimName": "",
+          "illegalTargetAnimName": "",
+          "acceptAllSource": 0
+        }
+      ]
+    }
+  }
+}

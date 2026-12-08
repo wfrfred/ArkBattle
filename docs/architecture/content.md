@@ -96,6 +96,8 @@ Content 共享的是可选工厂。`content/common/actions/timeline.ts` 提供�
 
 攻击工厂组合定时推进、释放与目标策略，显式提供 `normalAttack`、`applyWay` 及 `prepare`（简单有目标攻击可用 `select` 与 `timing`）、`output`，不解释声明式输出列表。具体异常政策在工厂产出后由所属机制组合，不由公共行动模板传递。常规强力击使用 [替代型攻击组合器](action.md#8-普通攻击释放-hook-与移动)：机会驱动 AUTO 使用强化行为的纯目标资格，发动成功后选定该轮行为与目标，准备失败负责收尾精确 Activation，不由普攻的私有状态反向授权。弹药行动工厂要求明确提供每次消耗的 `ammoPerAction` 和 `consumeAt`，正常输出后或已消费的行动结束时完成独立耗尽检查。具体伤害请求明确提供攻击类别、施加途径、性质、HIT 许可和死亡归属，不由范围、距离、来源或技能状态猜测。共同输出协议见 [Resource](resource.md)。
 
+[链式结算](../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按固定段序结算各跳倍率；中途失效的目标不补选、不改变后续段序。首段弹道使用 [tracking.create](../../src/content/common/projectiles/tracking.ts) 统一管理追踪推进、缩放寿命与精确结束原因，返回实际 Projectile Ref；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../test/content/actions/chain.test.js)。
+
 [entryAura](../../src/content/common/aura.ts) 只组织启用时和后来单位入场时的资格采样及接收端子 Effect 安装；具体内容提供资格与子项，停用按已登记的精确子 Ref 清理。动态区域、接触和直接属性贡献仍由各自机制表达。
 
 [毒效果](../../src/content/common/effects/poison.ts) 复用原生 `poison` 模板的持续伤害程序：同一 Effect ID 按目标 EXTEND，重复附加保留首次威力、周期相位及程序来源；每秒结算法术伤害，普通伤害来源为空，击杀归属保留原施加者。不同原生 Buff 身份由调用者给出，具体持续时间及威力来自选中配置。验收见[共享毒效果](../../test/content/common/poison.test.js)。
