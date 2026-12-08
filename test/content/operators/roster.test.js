@@ -95,6 +95,8 @@ import * as roseSalt from "../../../dist/content/operators/medic/multi-target-me
 import * as roseSaltUnit from "../../../dist/content/operators/medic/multi-target-medic/rose-salt/unit.js";
 import * as ripresa from "../../../dist/content/operators/caster/splash-caster/ripresa/parameters.js";
 import * as ripresaUnit from "../../../dist/content/operators/caster/splash-caster/ripresa/unit.js";
+import * as astgenne from "../../../dist/content/operators/caster/chain-caster/astgenne/parameters.js";
+import * as astgenneUnit from "../../../dist/content/operators/caster/chain-caster/astgenne/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -140,6 +142,7 @@ const fiveStarRoster = [
     entry(aosta, aostaUnit, 1, ["uniequip_002_aosta"]),
     entry(roseSalt, roseSaltUnit, 1, ["uniequip_002_rosesa"]),
     entry(ripresa, ripresaUnit, 1, ["uniequip_002_liesel"]),
+    entry(astgenne, astgenneUnit, 1, ["uniequip_002_halo"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -182,6 +185,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_135_halo: ["CONTENT", "MANUAL"],
     char_4031_liesel: ["CONTENT", "MANUAL"],
     char_4163_rosesa: ["CONTENT", "MANUAL"],
     char_129_bluep: ["CONTENT", "MANUAL"],

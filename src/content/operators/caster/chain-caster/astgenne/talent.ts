@@ -1,0 +1,77 @@
+import { create as modifier } from "../../../../../core/common/modifier.js";
+import { install, setState, type Definition } from "../../../../../core/effect/index.js";
+import { Hooks } from "../../../../../core/hook.js";
+import * as actions from "../../../../../core/unit/capability/action/index.js";
+import { entered, ref, update, type Unit } from "../../../../../core/unit/index.js";
+import type { Parameters } from "./parameters.js";
+
+interface State {
+    readonly stacks: number;
+    readonly remainingTicks: number;
+}
+
+const id = "astgenne/research";
+
+function research({ interval, maxStacks, speed }: NonNullable<Parameters["talent"]>) {
+    function bonus(stacks: number) {
+        return actions.setSpeedContribution({
+            id,
+            group: null,
+            value: [modifier({ addition: speed * stacks })],
+        });
+    }
+
+    return {
+        id,
+        group: null,
+        initialize: () => ({ stacks: 0, remainingTicks: interval }),
+        onEnable: (battle, self) =>
+            self.state.stacks === 0
+                ? battle
+                : update(battle, self.ref.host, bonus(self.state.stacks)),
+        onTick(battle, self) {
+            const { stacks, remainingTicks } = self.state;
+            if (stacks === maxStacks) {
+                return battle;
+            }
+            if (remainingTicks > 1) {
+                return setState(battle, ref(self), { stacks, remainingTicks: remainingTicks - 1 });
+            }
+
+            battle = setState(battle, ref(self), { stacks: stacks + 1, remainingTicks: interval });
+
+            return update(battle, self.ref.host, bonus(stacks + 1));
+        },
+        onDisable: (battle, self) =>
+            update(battle, self.ref.host, actions.removeSpeedContribution(id)),
+    } satisfies Definition<State, Unit & actions.ActionCapability>;
+}
+
+export function createHooks(talent: Parameters["talent"]) {
+    if (talent === null) {
+        return Hooks.empty();
+    }
+
+    const definition = research(talent);
+
+    return Hooks.empty().set(entered, {
+        id,
+        priority: 0,
+        invoke(battle, unit) {
+            if (!actions.hasAction(unit)) {
+                return { state: battle, value: undefined };
+            }
+
+            return {
+                state: install(battle, ref(unit), definition, {
+                    source: ref(unit),
+                    scopes: [],
+                    resistable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
+                value: undefined,
+            };
+        },
+    });
+}
