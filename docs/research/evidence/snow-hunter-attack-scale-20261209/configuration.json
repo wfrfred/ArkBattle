@@ -1,0 +1,1359 @@
+{
+  "sources": {
+    "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+    "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+    "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+    "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+    ".cache/native-research/2d-snhunt-char-typed.json": "ff7c72e8a8acf0b6383319f5e7ff88994e5869bae9743fdabf7c91b289052327",
+    ".cache/native-research/2d-snhunt-shared-typed.json": "7fcfd92ef7bdb75e8c9a23e101c014e90c6674848875bf370dc4824653e8d294"
+  },
+  "result": {
+    "trait": {
+      "candidates": [
+        {
+          "unlockCondition": {
+            "phase": "PHASE_0",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "blackboard": [
+            {
+              "key": "value",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            }
+          ],
+          "overrideDescripton": "攻击时需要消耗子弹且攻击力提升至<@ba.kw>{atk_scale:0%}</>，不攻击时会缓慢地装填子弹（最多{value}发，精英1后更新）",
+          "prefabKey": "-1",
+          "rangeId": null
+        },
+        {
+          "unlockCondition": {
+            "phase": "PHASE_1",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "blackboard": [
+            {
+              "key": "value",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            }
+          ],
+          "overrideDescripton": "攻击时需要消耗子弹且攻击力提升至<@ba.kw>{atk_scale:0%}</>，不攻击时会缓慢地装填子弹（最多{value}发，精英2后更新）",
+          "prefabKey": "-1",
+          "rangeId": null
+        },
+        {
+          "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "blackboard": [
+            {
+              "key": "value",
+              "value": 8.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            }
+          ],
+          "overrideDescripton": "攻击时需要消耗子弹且攻击力提升至<@ba.kw>{atk_scale:0%}</>，不攻击时会缓慢地装填子弹（最多{value}发）",
+          "prefabKey": "-1",
+          "rangeId": null
+        }
+      ]
+    },
+    "skill-blackboards": {
+      "skchr_snhunt_1": [
+        [
+          {
+            "key": "atk_scale",
+            "value": 1.7,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 1.75,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 1.8,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 1.85,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 1.9,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 1.95,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 2.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 2.1,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 2.2,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale",
+            "value": 2.3,
+            "valueStr": null
+          }
+        ]
+      ],
+      "skchr_snhunt_2": [
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.2,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 1.6,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 1.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.3,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 1.7,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 1.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.4,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 1.8,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 1.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.6,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 1.85,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 1.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.65,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 1.9,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 1.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.7,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 2.0,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 1.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.8,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 2.1,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 2.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 1.9,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 2.2,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 2.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 2.0,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 2.4,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 2.0,
+            "valueStr": null
+          }
+        ],
+        [
+          {
+            "key": "atk_scale_1",
+            "value": 2.2,
+            "valueStr": null
+          },
+          {
+            "key": "atk_scale_2",
+            "value": 2.6,
+            "valueStr": null
+          },
+          {
+            "key": "ct",
+            "value": 2.0,
+            "valueStr": null
+          }
+        ]
+      ]
+    },
+    "modules": {
+      "phases": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "TRAIT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "子弹数量为空时下次装填额外加装1发子弹",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "extra_add",
+                        "value": 1.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "value",
+                        "value": 8.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "atk_scale",
+                        "value": 1.2,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": "-1",
+                    "rangeId": null
+                  }
+                ]
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 140.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 50.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "TRAIT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "子弹数量为空时下次装填额外加装1发子弹",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "extra_add",
+                        "value": 1.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "value",
+                        "value": 8.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "atk_scale",
+                        "value": 1.2,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": "-1",
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "开启技能时，派出裂云兽进行攻击，造成相当于攻击力195%的物理伤害和3秒<$ba.cold>寒冷</>",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "裂云一击",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk_scale",
+                        "value": 1.95,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "cold",
+                        "value": 3.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "开启技能时，派出裂云兽进行攻击，造成相当于攻击力200%<@ba.talpu>（+5%）</>的物理伤害和3秒<$ba.cold>寒冷</>",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "1",
+                    "name": "裂云一击",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk_scale",
+                        "value": 2.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "cold",
+                        "value": 3.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 180.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 65.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "TRAIT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "子弹数量为空时下次装填额外加装1发子弹",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "extra_add",
+                        "value": 1.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "value",
+                        "value": 8.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "atk_scale",
+                        "value": 1.2,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": "-1",
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "开启技能时，派出裂云兽进行攻击，造成相当于攻击力205%的物理伤害和3秒<$ba.cold>寒冷</>",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "裂云一击",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk_scale",
+                        "value": 2.05,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "cold",
+                        "value": 3.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "开启技能时，派出裂云兽进行攻击，造成相当于攻击力210%<@ba.talpu>（+5%）</>的物理伤害和3秒<$ba.cold>寒冷</>",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "1",
+                    "name": "裂云一击",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk_scale",
+                        "value": 2.1,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "cold",
+                        "value": 3.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 210.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 75.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        }
+      ]
+    },
+    "templates": {
+      "snhunt_t[atk_scale]": {
+        "templateKey": "snhunt_t[atk_scale]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_CALCULATE_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp, Assembly-CSharp",
+              "_filterApplyWay": false,
+              "_filterProjectileKey": "",
+              "_applyWay": "NONE",
+              "_defaultValue": 1.0,
+              "_filterNoneApplyWay": false,
+              "_cancelIfAtkScaleZero": false,
+              "_atkScaleKey": "snhunt_t[atk_scale]",
+              "_overwriteAtkScale": false
+            }
+          ]
+        }
+      },
+      "snhunt_2[atk_up]": {
+        "templateKey": "snhunt_2[atk_up]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BEING_CALCULATE_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+              "_conditionsNode": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CheckEnemyIsStayStill, Assembly-CSharp",
+                  "_target": "BUFF_OWNER"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CheckTargetProfession, Assembly-CSharp",
+                  "_targetType": "BUFF_OWNER",
+                  "_profession": [
+                    "TRAP"
+                  ],
+                  "_readProfessionFromBlackboard": false,
+                  "_checkSubProfession": false,
+                  "_subProfessions": null
+                }
+              ],
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp, Assembly-CSharp",
+                  "_filterApplyWay": false,
+                  "_filterProjectileKey": "",
+                  "_applyWay": "NONE",
+                  "_defaultValue": 1.0,
+                  "_filterNoneApplyWay": false,
+                  "_cancelIfAtkScaleZero": false,
+                  "_atkScaleKey": "atk_scale_2",
+                  "_overwriteAtkScale": false
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp, Assembly-CSharp",
+                  "_filterApplyWay": false,
+                  "_filterProjectileKey": "",
+                  "_applyWay": "NONE",
+                  "_defaultValue": 1.0,
+                  "_filterNoneApplyWay": false,
+                  "_cancelIfAtkScaleZero": false,
+                  "_atkScaleKey": "atk_scale_1",
+                  "_overwriteAtkScale": false
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true
+                }
+              ],
+              "_isAnd": false
+            }
+          ]
+        }
+      }
+    },
+    "prefabs": [
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-4515544094430764939",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "Attack"
+        ],
+        "monoScript": {
+          "id": "5066780105061760384",
+          "name": "UpdateAtkScaleFromSourceData",
+          "cl": "UpdateAtkScaleFromSourceData",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_atkScaleConfig": {
+            "Array": [
+              {
+                "source": 1,
+                "talentKey": "",
+                "defaultValue": 1.0,
+                "atkScaleKey": "atk_scale",
+                "spellCnt": 0,
+                "ownerValidator": {
+                  "m_FileID": 0,
+                  "m_PathID": 0
+                }
+              }
+            ]
+          },
+          "_overwrite": 0,
+          "_createNewNodeEachTime": 0
+        },
+        "sha256": "b7d495a005bafd81a04fe8443c40960f158907f2c5fab74807441a3530e9d06d"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "-2782679717058420619",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Others",
+          "Direction",
+          "Trait"
+        ],
+        "monoScript": {
+          "id": "3800760148018415462",
+          "name": "PassiveBuffAbility",
+          "cl": "PassiveBuffAbility",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_metadata": {
+            "namedAsAlias": "",
+            "blackboardPrefix": ""
+          },
+          "_overrideSignalId": "",
+          "_interruptAbilityOnDetach": 1,
+          "_attachPassiveBuffsOnDummy": 1,
+          "_ignoreIfOwnerDead": 0,
+          "_forceAsDmgOrHealAbility": 0,
+          "_buffs": {
+            "Array": [
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": []
+                  }
+                },
+                "buffKey": "snhunt_t[atk_scale]",
+                "loadFromDB": 0,
+                "isDurableBuff": 0,
+                "isDamageMissable": 0,
+                "isSilenceable": 0,
+                "isStunnable": 0,
+                "isFreezable": 0,
+                "isLevitatable": 0,
+                "isGroundBoundable": 0,
+                "statusResistable": 2,
+                "templateKey": "snhunt_t[atk_scale]",
+                "disableOverride": 0,
+                "overrideKey": "",
+                "overrideType": 0,
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": 0,
+                "clearAllStackCntWhenTimeUp": 0,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": 0,
+                "overrideEffectKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0,
+                "audioSignal": "",
+                "lifeTimeType": 2,
+                "takeSnapshotWhenExtend": 0,
+                "durationKey": "duration",
+                "remainingTimeKey": "",
+                "lifeTime": 0.0,
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": {
+                  "Array": []
+                },
+                "stripBlackboardParamsWithBuffKey": 0,
+                "blackboard": {
+                  "Array": []
+                },
+                "enableInitDirectionFromSource": 0
+              }
+            ]
+          }
+        },
+        "sha256": "b7d495a005bafd81a04fe8443c40960f158907f2c5fab74807441a3530e9d06d"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4211_snhunt.8599b9.ab",
+        "file": "CAB-14b930109a80e34a57b8e2b961da701f",
+        "pathId": "7944468634004316277",
+        "hierarchy": [
+          "char_4211_snhunt",
+          "Modes",
+          "Default",
+          "Body",
+          "Attack",
+          "ReloadAttack"
+        ],
+        "monoScript": {
+          "id": "5066780105061760384",
+          "name": "UpdateAtkScaleFromSourceData",
+          "cl": "UpdateAtkScaleFromSourceData",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_atkScaleConfig": {
+            "Array": [
+              {
+                "source": 1,
+                "talentKey": "",
+                "defaultValue": 1.0,
+                "atkScaleKey": "atk_scale",
+                "spellCnt": 0,
+                "ownerValidator": {
+                  "m_FileID": 0,
+                  "m_PathID": 0
+                }
+              }
+            ]
+          },
+          "_overwrite": 0,
+          "_createNewNodeEachTime": 0
+        },
+        "sha256": "b7d495a005bafd81a04fe8443c40960f158907f2c5fab74807441a3530e9d06d"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-8847112588520957498",
+        "hierarchy": [
+          "skchr_snhunt_1"
+        ],
+        "monoScript": {
+          "id": "6354921792805821228",
+          "name": "ReplacementSkillFixed",
+          "cl": "ReplacementSkillFixed",
+          "ns": "Torappu.Battle",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_maxTriggerTime": -1,
+          "_allowSpRecoveryWhenAffecting": 0,
+          "_limitGlobalTriggerTime": 0,
+          "_hidden": 0,
+          "_showSpBarEvenHidden": 0,
+          "_showSpAsBulletMode": 0,
+          "_showSpRatioAsProgress": 0,
+          "_playCharWordVoice": 1,
+          "_playCharWordWithPassiveType": 0,
+          "_earlyVoice": 0,
+          "_canCastWithNoSp": 0,
+          "_canSilenced": 0,
+          "_canUseInAbnormalState": 0,
+          "_defaultModeIndex": -1,
+          "_attackBlackboardModeIndex": -1,
+          "_extraAttackBlackboardModeIndices": {
+            "Array": []
+          },
+          "_rangeIdModeIndex": -1,
+          "_extraRangeIdModeIndices": {
+            "Array": []
+          },
+          "_rangeIdUsageType": 7,
+          "_writeDurationToAttackBlackboard": 0,
+          "_attachSignalIds": 0,
+          "_extraAbilities": {
+            "Array": []
+          },
+          "_useEscapeTime": 0,
+          "_earlySkillFinishAtAttackFinished": 0,
+          "_stopAffectOnInterrupt": 0,
+          "_showProgressToNext": 0,
+          "_hideSkillStackCount": 0,
+          "_hideHudSkillStackCount": 0,
+          "_playSkillBeginAnim": 0,
+          "_forceAnimFaceToDefault": 0,
+          "_beginAnim": "",
+          "_beginAnimDown": "",
+          "_beginEffect": {
+            "Array": []
+          },
+          "_useFaceVector": 0,
+          "_beginAnimValidator": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_availableValidator": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_trigger": {
+            "m_FileID": 0,
+            "m_PathID": 4704391534482840006
+          },
+          "_cancelIfSearchTargetFailed": 0,
+          "_recoverSpIfTargetDead": 1,
+          "_rangeToShow": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "_allowReplacementOnTick": 0
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-7517579271908662158",
+        "hierarchy": [
+          "skchr_snhunt_2"
+        ],
+        "monoScript": {
+          "id": "5066780105061760384",
+          "name": "UpdateAtkScaleFromSourceData",
+          "cl": "UpdateAtkScaleFromSourceData",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_atkScaleConfig": {
+            "Array": [
+              {
+                "source": 1,
+                "talentKey": "",
+                "defaultValue": 1.0,
+                "atkScaleKey": "atk_scale",
+                "spellCnt": 0,
+                "ownerValidator": {
+                  "m_FileID": 0,
+                  "m_PathID": 0
+                }
+              }
+            ]
+          },
+          "_overwrite": 0,
+          "_createNewNodeEachTime": 0
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-6997571868243502650",
+        "hierarchy": [
+          "skchr_snhunt_1"
+        ],
+        "monoScript": {
+          "id": "4156651312234227407",
+          "name": "RangedAttack",
+          "cl": "RangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": 6582954188874275270
+          },
+          "_metadata": {
+            "namedAsAlias": "",
+            "blackboardPrefix": ""
+          },
+          "_overrideSignalId": "",
+          "_interruptAbilityOnDetach": 1,
+          "_attachPassiveBuffsOnDummy": 1,
+          "_ignoreIfOwnerDead": 0,
+          "_forceAsDmgOrHealAbility": 0,
+          "_waitForAttackEvent": 1,
+          "_interuptIfTargetDead": 0,
+          "_resetCdStrategy": 1,
+          "_selectTargetSource": 1,
+          "_selectTargetTiming": 1,
+          "_timeMode": 0,
+          "_alwaysIncludeTarget": 1,
+          "_allowNoTarget": 1,
+          "_animKey": "Skill_1",
+          "_endAnimKey": "",
+          "_downAnimKey": "Skill_Down_1",
+          "_downEndAnimKey": "",
+          "_upAnimKey": "",
+          "_upEndAnimKey": "",
+          "_cooldown": 0.0,
+          "_cooldownKey": "duration",
+          "_preDelay": 0.0,
+          "_escapeTime": 0.0,
+          "_faceToTarget": 1,
+          "_faceToDefault": 0,
+          "_faceToFront": 0,
+          "_faceToFirstCastTarget": 0,
+          "_checkFaceToFirstCastTargetDownAttack": 0,
+          "_forceFaceToDirection": 0,
+          "_activeBuffs": {
+            "Array": []
+          },
+          "_maxAnimScale": -1.0,
+          "_onlyPlayEndAnimWhenIsLastAbility": 0,
+          "_ignorePalsyInterrupt": 0,
+          "_affectedBySlowDown": 0,
+          "_atkScale": 1.0,
+          "_atkScaleKey": "atk_scale",
+          "_attackType": 1,
+          "_elementDamageType": 0,
+          "_epDamageRatio": 0.0,
+          "_useDynamicAttackType": 0,
+          "_deliveryParaWhenReplaceActionNode": 0,
+          "_projectileKey": "projectile_chr_snhunt_01",
+          "_mountPointType": 2,
+          "_useMountGroup": 0,
+          "_mountGroup": {
+            "loopType": 0,
+            "mountPoints": {
+              "Array": []
+            }
+          },
+          "_damageType": 1,
+          "_waitForProjectileInvalid": 0,
+          "_notClearProjectileWhenCastEnd": 0,
+          "_fireAttackFinishWhenProjectileInvalid": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_waitForAnimEndWhenProjectileInvalid": 0,
+          "_projectileDestination": 0,
+          "_extraDamageType": 0,
+          "_emitToInputPosWhenTargetIsInvalid": 0,
+          "_emitToInputRootTileWhenTargetIsInvalid": 0,
+          "_useCachedAtkOnly": 0,
+          "_transferSource": 0,
+          "_extraProjectileKeys": {
+            "Array": []
+          },
+          "_fireCreateProjectileEvent": 0
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "-6439571090063205946",
+        "hierarchy": [
+          "skchr_snhunt_1"
+        ],
+        "monoScript": {
+          "id": "5066780105061760384",
+          "name": "UpdateAtkScaleFromSourceData",
+          "cl": "UpdateAtkScaleFromSourceData",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_atkScaleConfig": {
+            "Array": [
+              {
+                "source": 1,
+                "talentKey": "",
+                "defaultValue": 1.0,
+                "atkScaleKey": "atk_scale",
+                "spellCnt": 0,
+                "ownerValidator": {
+                  "m_FileID": 0,
+                  "m_PathID": 0
+                }
+              }
+            ]
+          },
+          "_overwrite": 0,
+          "_createNewNodeEachTime": 0
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+        "pathId": "9135489955668255858",
+        "hierarchy": [
+          "skchr_snhunt_2"
+        ],
+        "monoScript": {
+          "id": "-3698736381282439861",
+          "name": "MultiRangedAttack",
+          "cl": "MultiRangedAttack",
+          "ns": "Torappu.Battle.Abilities",
+          "asm": "Assembly-CSharp.dll"
+        },
+        "value": {
+          "_selector": {
+            "m_FileID": 0,
+            "m_PathID": -4150950900732763022
+          },
+          "_metadata": {
+            "namedAsAlias": "",
+            "blackboardPrefix": ""
+          },
+          "_overrideSignalId": "",
+          "_interruptAbilityOnDetach": 1,
+          "_attachPassiveBuffsOnDummy": 1,
+          "_ignoreIfOwnerDead": 0,
+          "_forceAsDmgOrHealAbility": 0,
+          "_waitForAttackEvent": 1,
+          "_interuptIfTargetDead": 0,
+          "_resetCdStrategy": 1,
+          "_selectTargetSource": 1,
+          "_selectTargetTiming": 2,
+          "_timeMode": 0,
+          "_alwaysIncludeTarget": 1,
+          "_allowNoTarget": 0,
+          "_animKey": "",
+          "_endAnimKey": "",
+          "_downAnimKey": "",
+          "_downEndAnimKey": "",
+          "_upAnimKey": "",
+          "_upEndAnimKey": "",
+          "_cooldown": 0.0,
+          "_cooldownKey": "duration",
+          "_preDelay": 0.0,
+          "_escapeTime": 0.0,
+          "_faceToTarget": 1,
+          "_faceToDefault": 0,
+          "_faceToFront": 0,
+          "_faceToFirstCastTarget": 0,
+          "_checkFaceToFirstCastTargetDownAttack": 0,
+          "_forceFaceToDirection": 0,
+          "_activeBuffs": {
+            "Array": [
+              {
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": []
+                  }
+                },
+                "buffKey": "snhunt_2[atk_up]",
+                "loadFromDB": 0,
+                "isDurableBuff": 0,
+                "isDamageMissable": 0,
+                "isSilenceable": 0,
+                "isStunnable": 0,
+                "isFreezable": 0,
+                "isLevitatable": 0,
+                "isGroundBoundable": 0,
+                "statusResistable": 2,
+                "templateKey": "snhunt_2[atk_up]",
+                "disableOverride": 0,
+                "overrideKey": "",
+                "overrideType": 0,
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": 0,
+                "clearAllStackCntWhenTimeUp": 0,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": 0,
+                "overrideEffectKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0,
+                "audioSignal": "",
+                "lifeTimeType": 2,
+                "takeSnapshotWhenExtend": 0,
+                "durationKey": "duration",
+                "remainingTimeKey": "",
+                "lifeTime": 0.0,
+                "triggerLifeType": 0,
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": 1,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": {
+                  "Array": []
+                },
+                "stripBlackboardParamsWithBuffKey": 0,
+                "blackboard": {
+                  "Array": []
+                },
+                "enableInitDirectionFromSource": 0
+              }
+            ]
+          },
+          "_maxAnimScale": -1.0,
+          "_onlyPlayEndAnimWhenIsLastAbility": 0,
+          "_ignorePalsyInterrupt": 0,
+          "_affectedBySlowDown": 0,
+          "_atkScale": 1.0,
+          "_atkScaleKey": "atk_scale",
+          "_attackType": 1,
+          "_elementDamageType": 0,
+          "_epDamageRatio": 0.0,
+          "_useDynamicAttackType": 0,
+          "_deliveryParaWhenReplaceActionNode": 0,
+          "_projectileKey": "projectile_chr_snhunt_02",
+          "_mountPointType": 2,
+          "_useMountGroup": 0,
+          "_mountGroup": {
+            "loopType": 0,
+            "mountPoints": {
+              "Array": []
+            }
+          },
+          "_damageType": 1,
+          "_waitForProjectileInvalid": 0,
+          "_notClearProjectileWhenCastEnd": 0,
+          "_fireAttackFinishWhenProjectileInvalid": 0,
+          "_minPostDelayWhenProjectileInvalid": 0.0,
+          "_waitForAnimEndWhenProjectileInvalid": 0,
+          "_projectileDestination": 0,
+          "_extraDamageType": 0,
+          "_emitToInputPosWhenTargetIsInvalid": 0,
+          "_emitToInputRootTileWhenTargetIsInvalid": 0,
+          "_useCachedAtkOnly": 0,
+          "_transferSource": 0,
+          "_extraProjectileKeys": {
+            "Array": []
+          },
+          "_fireCreateProjectileEvent": 0,
+          "_additionalTimes": 1,
+          "_triggerDelta": 0.18000000715255737,
+          "_waitAttackEventForAllAttacks": 0,
+          "_additionalProjectile": "",
+          "_useMultiAdditionalProjectiles": 0,
+          "_additionalProjectiles": {
+            "Array": []
+          },
+          "_enableMountPointGroup": 0,
+          "_mountPointGroup": {
+            "Array": []
+          },
+          "_onlyFeedActionsToFirstOne": 0,
+          "_onlyTrigAudioSignalForFirstOne": 0,
+          "_limitToOneTargetAfterFirstRound": 0,
+          "_splitDamage": 0,
+          "_addSpellCntToSignalId": 0,
+          "_addSpellCntToLastSignalId": 0,
+          "_onlyFeedActiveBuffToLastOne": 0,
+          "_onlyFeedActiveBuffToFirstOne": 0,
+          "_refreshTimesOnCastStart": 0,
+          "_castToFirstRoundTargetLocationsAtProjectileBirth": 0,
+          "_hookTheLastProjectile": ""
+        },
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      }
+    ],
+    "key-spelling-in-fixed-tables": [
+      {
+        "file": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "count": 3,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      }
+    ]
+  }
+}

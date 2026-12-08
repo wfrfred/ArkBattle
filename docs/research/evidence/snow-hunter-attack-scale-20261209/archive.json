@@ -1,0 +1,245 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-09"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-09",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native-selection.json#/provenance/client/dll",
+          "type-selection.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native-selection.json#/provenance/client/metadata",
+          "type-selection.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "configuration.json",
+      "native-selection.json",
+      "type-selection.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "configuration.json",
+        "kind": "record",
+        "bytes": 43709,
+        "sha256": "e0c23002018607837e8d84af59511de3facf5f7e696e48b1cca58153f5952529"
+      },
+      {
+        "path": "native-selection.json",
+        "kind": "record",
+        "bytes": 261223,
+        "sha256": "0ba6332030a559366432378f840882978a6d9489c6e6ce5dc02e8cbe9a71655d"
+      },
+      {
+        "path": "type-selection.json",
+        "kind": "record",
+        "bytes": 29320,
+        "sha256": "bd0b139698b5d3dd6e68588a5661b9f30d58b3a083ad5ccb2cc7ffaa3c116820"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64579,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/2",
+            "native-selection.json#/result/2/method",
+            "type-selection.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.CheckAtPreCastPhase",
+          "address": "0x180604b20"
+        },
+        {
+          "index": 75258,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/9",
+            "native-selection.json#/result/9/method",
+            "type-selection.json#/result/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.ReplacementSkill.OnCastFinish",
+          "address": "0x1809ee3a0"
+        },
+        {
+          "index": 93739,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/12",
+            "native-selection.json#/result/12/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.MultiRangedAttack.OnCastStart",
+          "address": "0x180f93ab0"
+        },
+        {
+          "index": 93837,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/13",
+            "native-selection.json#/result/13/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.RangedAttack.OnCastStart",
+          "address": "0x180f9a730"
+        },
+        {
+          "index": 98236,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/17",
+            "native-selection.json#/result/17/method",
+            "type-selection.json#/result/1/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData.SetData",
+          "address": "0x1810aa180"
+        },
+        {
+          "index": 98237,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/14",
+            "native-selection.json#/result/14/method",
+            "type-selection.json#/result/1/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData.OnCastStart",
+          "address": "0x1810a9f30"
+        },
+        {
+          "index": 98238,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/15",
+            "native-selection.json#/result/15/method",
+            "type-selection.json#/result/1/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData._GetTraitOrTalentAtkScale",
+          "address": "0x1810aa4d0"
+        },
+        {
+          "index": 98239,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/4",
+            "native-selection.json#/result/4/method",
+            "type-selection.json#/result/1/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData.OnEvent",
+          "address": "0x1810aa0f0"
+        },
+        {
+          "index": 98242,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/16",
+            "native-selection.json#/result/16/method",
+            "type-selection.json#/result/1/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData._SetTrait",
+          "address": "0x1810aa950"
+        },
+        {
+          "index": 100351,
+          "mode": "disasm",
+          "records": [
+            "native-selection.json#/result/7",
+            "native-selection.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AtkScaleUp.Execute",
+          "address": "0x181155190"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Abilities.UpdateAtkScaleFromSourceData",
+          "records": [
+            "type-selection.json#/result/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Ability",
+          "records": [
+            "type-selection.json#/result/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Ability/FinishReason",
+          "records": [
+            "type-selection.json#/result/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AbilityStandard",
+          "records": [
+            "type-selection.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.ReplacementSkill",
+          "records": [
+            "type-selection.json#/result/3"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4211_snhunt.8599b9.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4211_snhunt.8599b9.ab",
+          "sha256": "b7d495a005bafd81a04fe8443c40960f158907f2c5fab74807441a3530e9d06d",
+          "records": [
+            "configuration.json#/result/prefabs/0",
+            "configuration.json#/result/prefabs/1",
+            "configuration.json#/result/prefabs/2"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "configuration.json#/result/prefabs/3",
+            "configuration.json#/result/prefabs/4",
+            "configuration.json#/result/prefabs/5",
+            "configuration.json#/result/prefabs/6",
+            "configuration.json#/result/prefabs/7"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

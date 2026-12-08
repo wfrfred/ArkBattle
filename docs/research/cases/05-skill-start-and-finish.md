@@ -49,3 +49,7 @@ Ability.StartCastingInternal：先设置 casting
 ### 2026-12-08：无目标前摇返还的配置实例
 
 承曦格雷伊 S2 的 CastSkill 实际开启 `recoverSpIfNoTarget`。本轮静态路径确认返还同时要求该开关、TARGET_DEAD 结束原因和未施放的前摇阶段，随后按 SP 费用登记强制修正。参见[选定配置与指令](../evidence/greyy2-precast-refund-20261208/README.md)。项目保留该技能本次释放时的输入目标，失效且重选为空才取消并返还；不将其推广为所有技能中断或发射后目标失效的退款规则。
+
+### 2026-12-09：替代攻击的条件式前摇退款
+
+雪猎 S1 的 ReplacementSkill 启用 recoverSpIfTargetDead；静态 OnCastFinish 仅在 TARGET_DEAD、未实际施放且仍为当前 replacement 等条件下返还技力。实际 RangedAttack 允许无目标，故初始目标丢失并不自动证明会进入这条取消原因；重选或空施放的完整边界仍未闭合。详见[雪猎补核证据](../evidence/snow-hunter-attack-scale-20261209/README.md)。不推广为所有替代攻击的无条件退款。

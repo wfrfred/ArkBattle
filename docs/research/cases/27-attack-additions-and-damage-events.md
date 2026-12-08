@@ -191,3 +191,7 @@ skip 的范围不能简称为跳过全部 Modifier 事件：当前0x80路径绕�
 仍未核实活跃 XLua、全部特化攻击／重生、所有伤害旁路，以及来源离场后本例全部附加程序的保留情况。所选 EP 公式下限和五型后续证据见 [Case 25](25-elemental-burst-recovery-timing.md)，归属与通知见 [Case 39](39-death-attribution-and-attribute-ranges.md)。静态通知调用不代表所有观察者必然有效。
 
 项目计算／应用与内容编排见 [Resource](../../architecture/resource.md)、[Projectile](../../architecture/projectile.md)与[Elemental](../../architecture/elemental.md)。
+
+## 2026-12-09 补核：能力侧特性倍率与特殊弹
+
+雪猎的普通射击、S1 和不消费常驻弹匣的 S2 实际都绑定 UpdateAtkScaleFromSourceData。组件按 source=1 读取特性黑板的裸 atk_scale，并在施法开始将其组合到攻击能力的倍率；它不以普通弹匣消耗为条件。S2 每颗弹另在目标计算时选择移动／非移动倍率。实际同名来源 Buff 没有静态黑板值，未穷尽运行时同名键生成，故当前模型只施加一次特性倍率而不重复叠加。见[配置与关键静态路径](../evidence/snow-hunter-attack-scale-20261209/README.md)。本结论限定于已核绑定，不将所有特殊弹或独立天赋输出一律视为普通攻击。
