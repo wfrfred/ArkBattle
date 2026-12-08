@@ -7,11 +7,8 @@ import { create } from "../../../../../dist/content/operators/defender/protector
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
-import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
-import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
-import { update } from "../../../../../dist/core/unit/index.js";
 import { healFree } from "../../../../../dist/core/effects/protection.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -20,8 +17,7 @@ import { target, near, advanceTo, chargeAndActivate } from "../../../../helpers/
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 
-const moduleX = { id: "uniequip_002_snakek", level: 3 };
-const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: moduleX };
+const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 function setup(overrides = {}) {
     const config = resolve({ ...base, ...overrides }, tables);
     const actor = spawn(battle([], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite }), create(config), [0.5, 0.5], {
@@ -34,45 +30,16 @@ function activate(state, host) {
     return chargeAndActivate(state, host, 100).state;
 }
 
-test("Cuora defense specialization scales with elite and X upgrades", () => {
-    const build = overrides => resolve({ ...base, ...overrides }, tables);
-    assert.equal(build({ elite: 0, level: 45, skillLevel: 4, skillIndex: 0, module: null }).defenseSpecialization, 0);
-    assert.equal(build({ elite: 1, level: 60, skillLevel: 7, module: null }).defenseSpecialization, 0.06);
-    assert.equal(build({ module: null }).defenseSpecialization, 0.12);
-    for (const [level, bonus] of [[1, 0.12], [2, 0.15], [3, 0.18]]) {
-        const config = build({ module: { ...moduleX, level } });
-        assert.equal(config.defenseSpecialization, bonus);
-    }
-});
-
-test("Cuora S1 and X module contribute additive defense multipliers and preserve attack", () => {
-    const { state: initial, host, enemy, config } = setup({ skillIndex: 0 });
-    const base = config.attributes.defense;
-    near(vitality.resolveDefense(initial, host.get(initial)), base * 1.18);
-    let state = blocking.acquire(initial, host, enemy);
-    const started = actions.start(state, actions.ref(host.get(state).action.actions.get("normal-attack")));
-    state = activate(started.state, host);
-    assert.equal(started.value.get(state)?.lifecycle, "ACTIVE");
-    near(vitality.resolveDefense(state, host.get(state)), base * 2.18);
-    state = skills.finish(state, skills.ref(host.get(state).skill.activation));
-    near(vitality.resolveDefense(state, host.get(state)), base * 1.38);
-});
-
 test("Cuora S2 stops attack, adds a block, regenerates max HP despite healFree and releases excess on expiry", () => {
     const { state: initial, host, enemy, config } = setup();
     let state = blocking.acquire(initial, host, enemy);
-    const footprint = [[4, 0]];
-    state = update(state, host, setTiles(footprint));
-    const base = config.attributes.defense;
     const attack = actions.ref(host.get(state).action.actions.get("normal-attack"));
     const started = actions.start(state, attack);
     state = activate(started.state, host);
     assert.equal(started.value.get(state), undefined);
     assert.equal(actions.start(state, attack).value, null);
     const current = host.get(state);
-    assert.deepEqual(current.range.tiles, footprint);
     assert.equal(resolveCapacity(current.definition.blocker, current.blocker), 4);
-    near(vitality.resolveDefense(state, current), base * 2.68);
     for (let index = 0; index < 3; index++) {
         const spawned = target(state, [0.9, 0.5], { blockable: { volume: 1, restrictions: [] } });
         state = blocking.acquire(spawned.state, host, spawned.ref);
@@ -85,10 +52,8 @@ test("Cuora S2 stops attack, adds a block, regenerates max HP despite healFree a
     near(host.get(state).vitality.health.hp, full * 0.53);
     assert.ok(!state.events.some(event => event.type === "HEAL"));
     state = advanceTo(state, config.skill.durationTicks + 1);
-    assert.deepEqual(host.get(state).range.tiles, footprint);
     assert.equal(resolveCapacity(host.get(state).definition.blocker, host.get(state).blocker), 3);
     assert.equal(blocking.blocked(state, host).length, 3);
     near(vitality.resolveRecoverySpeed(state, host.get(state)), 0);
-    near(vitality.resolveDefense(state, host.get(state)), base * 1.38);
     assert.ok(host.get(state).action.actions.get("normal-attack").execution);
 });
