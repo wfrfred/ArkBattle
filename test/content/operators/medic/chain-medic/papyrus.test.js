@@ -70,7 +70,8 @@ test("A weaker later healing barrier retains the remaining amount and refreshes 
 test("Focused skill needs a viable anchor, selects full-HP highest max HP, adds a hop and ends on anchor departure",()=>{
     const p = resolve({...configuration,skillIndex:1},tables);
     const host = placeOperator(battle(),create(p),[1,1]);
-    const refused = chargeAndActivate(host.state,host.ref,p.skill.cost);
+    const airborne = target(host.state,[1,1],{side:{value:"ALLY"},layer:{type:"AIR"},vitality:vitality(30000)});
+    const refused = chargeAndActivate(airborne.state,host.ref,p.skill.cost);
     assert.equal(refused.value,null);
     const anchor = ally(refused.state,[3,1],20000);
     const injured = ally(anchor.state,[3,2]);

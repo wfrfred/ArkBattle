@@ -19,7 +19,7 @@ const hit = (state, receiver, amount) => {
     return damage.applyDamage(request, damage.calculateDamage(state,request,null),null).state;
 };
 
-test("Chain healing selects a new primary on arrival and jumps through a full-HP ally", () => {
+test("Chain healing selects a new primary on arrival and jumps through a full-HP airborne ally", () => {
     const p = resolve(configuration,tables);
     const host = placeOperator(battle(),create(p),[0,1]);
     const original = ally(host.state,[3,1]);
@@ -28,7 +28,7 @@ test("Chain healing selects a new primary on arrival and jumps through a full-HP
     const first = ally(remove(shot.state,original.ref,{reason:"RETREAT"}),[3,1]);
     const denied = ally(first.state,[3,0]);
     const old = ally(denied.state,[4,0]);
-    const bridge = ally(old.state,[4,2]);
+    const bridge = target(old.state,[4,2],{side:{value:"ALLY"},layer:{type:"AIR"}});
     const last = ally(bridge.state,[5,2]);
     let state = hit(hit(hit(last.state,first.ref,1000),denied.ref,2000),last.ref,1000);
     state = install(state,denied.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,expiration:{type:"INFINITE"}}).state;
