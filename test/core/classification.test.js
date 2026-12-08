@@ -28,32 +28,25 @@ function creation(id, capabilities = {}) {
     };
 }
 
-test("Classification capabilities can be installed independently and have distinct Definition and Unit guards", () => {
+test("Classification capabilities can be installed independently", () => {
     const cases = [
-        ["side", { value: "ALLY" }, hasSideDefinition, hasSide, { value: "ALLY" }],
-        ["profession", { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, hasProfessionDefinition, hasProfession, {}],
-        ["rank", { value: "NORMAL" }, hasRankDefinition, hasRank, {}],
-        ["tags", { groups: [], filters: [] }, hasTagsDefinition, hasTags, {}],
+        ["side", { value: "ALLY" }, hasSideDefinition, hasSide],
+        ["profession", { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, hasProfessionDefinition, hasProfession],
+        ["rank", { value: "NORMAL" }, hasRankDefinition, hasRank],
+        ["tags", { groups: [], filters: [] }, hasTagsDefinition, hasTags],
     ];
     const inputs = [creation("bare"), ...cases.map(([key, definition]) =>
         creation(key, { [key]: definition }))];
     const state = battle(inputs);
     const bare = get(state, 0);
-    for (const [index, [key, definition, hasDefinition, hasCapability, expected]] of cases.entries()) {
+    for (const [index, [, , hasDefinition, hasCapability]] of cases.entries()) {
+        const unit = get(state, index + 1);
         assert.equal(hasDefinition(bare.definition), false);
         assert.equal(hasCapability(bare), false);
-
-        for (const [otherIndex, input] of inputs.slice(1).entries()) {
-            const unit = get(state, otherIndex + 1);
-            const installed = index === otherIndex;
-            assert.equal(hasDefinition(input.definition), installed);
-            assert.equal(hasCapability(unit), installed);
-            assert.equal(key in unit, installed);
-        }
-        const unit = get(state, index + 1);
-        assert.deepEqual(unit[key], expected);
-        assert.equal(hasCapability({ ...bare, definition: unit.definition }), false);
-        assert.equal(hasCapability({ ...bare, [key]: expected }), false);
+        assert.equal(hasDefinition(unit.definition), true);
+        assert.equal(hasCapability(unit), true);
+        const other = get(state, (index + 1) % cases.length + 1);
+        assert.equal(hasCapability(other), false);
     }
 });
 

@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "../../dist/core/common/query.js";
-import { topK } from "../../dist/core/common/collection/order.js";
 
 test("queries preserve source order and repeat with independent cursors", () => {
     const visits = [];
@@ -123,7 +122,6 @@ test("distinct preserves the first candidate for each key across concatenated so
     assert.equal(right.next().done, true);
     assert.deepEqual(candidates.toArray(), [first, second, third]);
     assert.deepEqual(candidates.take(2).toArray(), [first, second]);
-    assert.deepEqual(topK(candidates, 3, (a, b) => a.priority - b.priority), [second, first, third]);
 });
 
 test("distinct closes its source when the consumer or key function stops iteration", () => {

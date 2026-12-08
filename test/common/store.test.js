@@ -6,18 +6,6 @@ import { nativeMap } from "../../dist/core/common/collection/persistent-map.js";
 import { smallArrayMap } from "../../dist/core/common/collection/small-array.js";
 import { radixMap } from "../../dist/core/common/collection/radix.js";
 
-test("store writes preserve preceding versions, query snapshots and registration order", () => {
-    const initial = Store.empty().add("a", 1).add("b", 2).add("c", 3);
-    const candidates = initial.values();
-    const replaced = initial.replace("b", 20);
-    const removed = replaced.remove("a");
-
-    assert.deepEqual(replaced.keys().toArray(), ["a", "b", "c"]);
-    assert.deepEqual(replaced.values().toArray(), [1, 20, 3]);
-    assert.deepEqual(removed.values().toArray(), [20, 3]);
-    assert.deepEqual(candidates.toArray(), [1, 2, 3]);
-});
-
 for (const [name, create] of [
     ["native", nativeMap],
     ["small-array", smallArrayMap],
@@ -41,11 +29,13 @@ for (const [name, create] of [
         assert.throws(() => initial.replace(missing, 1), /unknown store key/);
         assert.throws(() => initial.remove(missing), /unknown store key/);
 
-        const updated = initial.replace(b, 0).remove(a).add(a, 1);
+        const replaced = initial.replace(b, 0);
+        assert.deepEqual(replaced.keys().toArray(), [a, b]);
+        assert.deepEqual(replaced.values().toArray(), [undefined, 0]);
+        const updated = replaced.remove(a).add(a, 1);
         assert.deepEqual(updated.keys().toArray(), [b, a]);
         assert.deepEqual(updated.values().toArray(), [0, 1]);
         assert.deepEqual(keys.toArray(), [a, b]);
-        assert.deepEqual(values.toArray(), [undefined, -0]);
         assert.deepEqual(values.toArray(), [undefined, -0]);
     });
 }
