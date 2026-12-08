@@ -105,6 +105,11 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                     const attack =
                         current === undefined ? snapshot.attack : resolveAttack(battle, current);
                     battle = attach(battle, attacker, receiver, attack);
+
+                    if (!canReceiveHp(battle, receiver)) {
+                        return battle;
+                    }
+
                     const request = {
                         source: source.get(battle) === undefined ? null : source,
                         target: receiver,

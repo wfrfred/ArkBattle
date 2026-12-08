@@ -99,6 +99,10 @@ function hit(chainConfig: Chain, attackScale: number) {
                     expiration: duration(chainConfig.sluggishTicks),
                 }).state;
 
+                if (!canReceiveHp(battle, receiver)) {
+                    return battle;
+                }
+
                 const attacker = source.get(battle);
                 const request = damage.createRequest({
                     source: attacker === undefined ? null : source,
