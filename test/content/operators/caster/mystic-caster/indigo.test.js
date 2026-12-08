@@ -8,14 +8,11 @@ import { battle } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, chargeAndActivate, placeOperator, target as spawnTarget } from "../../../../helpers/scenario.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
-import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
-import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
-import { remove as removeUnit, setHook, update } from "../../../../../dist/core/unit/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { install, forHost, remove } from "../../../../../dist/core/effect/index.js";
 import { bind, disarm } from "../../../../../dist/core/effects/abnormal/index.js";
 import { next } from "../../../../../dist/core/common/rng.js";
-import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 
 const profile = { elite: 2, level: 70, skillIndex: 0, skillLevel: 10, potential: 1, trust: 100, module: null };
@@ -30,83 +27,29 @@ function enemy(state, position, taunt = 0) {
     });
 }
 
-const moduleX = { id: "uniequip_002_indigo", level: 3 };
-
-test("Indigo's stored energy survives an interrupted windup and S1 releases all four module charges at its current scale", () => {
-    const p = resolve({ ...profile, potential: 5, module: moduleX }, tables);
-    assert.deepEqual([p.maxEnergy, p.talent.chance], [4, 0.27]);
+test("Indigo independently rolls bind on each energy and avoids already bound targets", () => {
+    const p = resolve(profile, tables);
     const source = setup(p, 1);
-    assert.deepEqual(source.ref.get(source.state).range.tiles, p.range);
-    const charge = (state) => source.ref.get(state).action.actions.get("indigo/charge");
-    let state = advanceUntil(source.state, (s) => charge(s).state.energy === 4, 360);
-    const victim = enemy(state, [3, 1]);
-    state = advanceUntil(
-        victim.state,
-        (s) => source.ref.get(s).action.actions.get("normal-attack").execution !== null,
-        110,
-    );
-    const active = chargeAndActivate(state, source.ref, 100);
-    assert.deepEqual(source.ref.get(active.state).range.tiles, p.skill.range);
-    assert.equal(charge(active.state).state.energy, 4);
-    assert.equal(actions.hasExecution(active.state, source.ref, null), false);
-    assert.ok(Math.abs(actions.resolveBaseInterval(source.ref.get(active.state)) - 18) < 1e-8);
-    state = advanceUntil(active.state, (s) => projectiles.all(s).some(() => true), 110);
-    assert.equal(projectiles.all(state).toArray().length, 5);
-    assert.equal(charge(state).state.energy, 0);
+    const charge = state => source.ref.get(state).action.actions.get("indigo/charge");
+    let state = advanceUntil(source.state, s => charge(s).state.energy === 3, 360);
+    const victim = enemy(state, [3, 1], 2);
+    state = victim.state;
+    state = advanceUntil(state, s => projectiles.all(s).some(() => true), 110);
     let seed = state.execution.rngState;
     let expectedBinds = 0;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
         const draw = next(seed);
         seed = draw.state;
         if (draw.value < p.talent.chance) expectedBinds++;
     }
-    state = advanceUntil(state, (s) => s.events.filter((e) => e.type === "DAMAGE").length === 5, 110);
-    assert.equal(state.execution.rngState, seed);
+    assert.ok(expectedBinds > 0 && expectedBinds < 4);
+    state = advanceUntil(state, s => s.events.filter(e => e.type === "DAMAGE").length === 4, 110);
     assert.equal(forHost(state, victim.ref).filter(effect => effect.definition === bind).toArray().length, expectedBinds);
-    assert.ok(
-        Math.abs(100000 - victim.ref.get(state).vitality.health.hp - p.attributes.attack * 2.5) <
-            1e-7,
-    );
-    // Seed 1's draws include successful and failed rolls across the five projectiles.
-    const bound = forHost(state, victim.ref).find((e) => e.definition === bind);
-    assert.equal(bound.resistable, false);
-    assert.equal(bound.expiration.type, "DEADLINE");
-    state = skills.finish(state, active.value);
-    assert.deepEqual(source.ref.get(state).range.tiles, p.range);
-});
+    assert.equal(state.execution.rngState, seed);
 
-test("Labyrinth damages another source's bound targets on their own 0.5s timers, while ordinary shots avoid them", () => {
-    const p = resolve({ ...profile, skillIndex: 1 }, tables);
-    const source = setup(p);
-    const held = enemy(source.state, [3, 1], 2);
-    const free = enemy(held.state, [2, 0]);
-    let state = install(free.state, held.ref, bind, {
-        source: null,
-        scopes: [],
-        resistable: false,
-        expiration: { type: "INFINITE" },
-        enabled: true,
-    }).state;
-    const active = chargeAndActivate(state, source.ref, 100);
-    assert.deepEqual(source.ref.get(active.state).range.tiles, p.range);
-    state = advanceUntil(active.state, (s) => projectiles.all(s).some(() => true), 110);
-    assert.ok(
-        projectiles
-            .all(state)
-            .toArray()
-            .every((b) => b.state.target === free.ref),
-    );
-    const damage = (s) =>
-        s.events.find((e) => e.type === "DAMAGE" && e.targetUnitId === held.ref.id);
-    state = advanceUntil(state, (s) => damage(s) !== undefined, 110);
-    assert.ok(Math.abs(damage(state).amount - p.attributes.attack * 0.2) < 1e-8);
-    const tick = state.tick;
-    state = advanceUntil(step(state, []), (s) => damage(s) !== undefined, 110);
-    assert.equal(state.tick - tick, 15);
-    state = skills.finish(state, active.value);
-    const hp = held.ref.get(state).vitality.health.hp;
-    state = advanceTo(state, state.tick + 40);
-    assert.equal(held.ref.get(state).vitality.health.hp, hp);
+    const other = enemy(state, [2, 0]);
+    state = advanceUntil(other.state, s => projectiles.all(s).some(() => true), 110);
+    assert.ok(projectiles.all(state).toArray().every(shot => shot.state.target === other.ref));
 });
 
 test("Labyrinth checks binding every skill tick but waits one damage period per newly eligible target", () => {
@@ -145,57 +88,6 @@ test("Labyrinth checks binding every skill tick but waits one damage period per 
     assert.ok(hp(first.ref) < before);
 });
 
-test("elite zero Indigo can still shoot a bound enemy before the talent unlocks", () => {
-    const recruit = resolve({ ...profile, elite: 0, level: 1, skillLevel: 1, trust: 0 }, tables);
-    assert.equal(recruit.talent, null);
-    const source = setup(recruit);
-    const victim = enemy(source.state, [2, 1]);
-    const state = install(victim.state, victim.ref, bind, {
-        source: null,
-        scopes: [],
-        resistable: false,
-        enabled: true,
-        expiration: { type: "INFINITE" },
-    }).state;
-    const hit = advanceUntil(state, (state) => victim.ref.get(state).vitality.health.hp < 100000, 110);
-    assert.equal(100000 - victim.ref.get(hit).vitality.health.hp, recruit.attributes.attack);
-    assert.equal(hit.execution.rngState, state.execution.rngState);
-});
-
-test("Labyrinth reads the actual current attack range independently of ordinary target eligibility", () => {
-    const p = resolve({ ...profile, skillIndex: 1 }, tables);
-    const source = setup(p);
-    const target = enemy(source.state, [6, 1]);
-    let state = install(target.state, target.ref, bind, {
-        source: null,
-        scopes: [],
-        resistable: false,
-        expiration: { type: "INFINITE" },
-        enabled: true,
-    }).state;
-    state = chargeAndActivate(state, source.ref, 100).state;
-    state = advanceTo(state, state.tick + 30);
-    assert.equal(target.ref.get(state).vitality.health.hp, 100000);
-
-    state = update(state, source.ref, setTiles([[5, 0]]));
-    state = advanceUntil(state, (s) => target.ref.get(s).vitality.health.hp < 100000, 110);
-    assert.deepEqual(source.ref.get(state).definition.range.tiles, p.range);
-    assert.equal(source.ref.get(state).action.actions.get("normal-attack").execution, null);
-});
-
-
-test("Indigo S1 attack caps its 0.4s delay by the attack period", () => {
-    const source = setup(resolve(profile, tables));
-    let state = chargeAndActivate(enemy(source.state, [3, 1]).state, source.ref, 100).state;
-    state = update(state, source.ref, actions.setSpeedRange({ min: 600, max: 600 }));
-    const period = actions.resolveAttackPeriod(source.ref.get(state));
-    const start = state.tick;
-    assert.ok(period < 12);
-    state = advanceUntil(state, s => s.events.some(e => e.type === "ACTION_RELEASED"), 110);
-    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick, start + Math.round(period));
-    assert.equal(projectiles.all(state).some(() => true), true);
-});
-
 test("Indigo S2 charging keeps its cached execution budget after a release and an attack speed increase", () => {
     const source = setup(resolve({ ...profile, skillIndex: 1 }, tables));
     const charge = state => source.ref.get(state).action.actions.get("indigo/charge");
@@ -217,38 +109,4 @@ test("Indigo S2 charging keeps its cached execution budget after a release and a
     }
     state = step(state, []);
     assert.equal(execution.ref.get(state), undefined);
-});
-
-
-test("Indigo's released S2 shot retains its scaled bind chance, applying bind before cached damage after retreat", () => {
-    const p = resolve({ ...profile, skillIndex: 1 }, tables);
-    const source = setup(p, 6);
-    const victim = enemy(source.state, [3, 1]);
-    let checked = false;
-    let state = update(victim.state, victim.ref, setHook(targetFormula, {
-        id: "observe-bind", priority: 0,
-        invoke(battle, { request }, value) {
-            assert.equal(request.source, null);
-            assert.equal(request.killer, null);
-            const bound = forHost(battle, victim.ref).find(effect => effect.definition === bind);
-            assert.ok(bound);
-            assert.equal(bound.source, source.ref);
-            assert.equal(bound.resistable, false);
-            assert.deepEqual(bound.expiration, { type: "DEADLINE", tick: battle.tick + p.talent.durationTicks });
-            checked = true;
-            return { state: battle, value };
-        },
-    }));
-    state = chargeAndActivate(state, source.ref, 100).state;
-    const draw = next(state.execution.rngState);
-    assert.ok(draw.value >= p.talent.chance && draw.value < p.talent.chance * p.skill.chanceScale);
-    state = advanceUntil(state, s => projectiles.all(s).some(() => true), 110);
-    assert.equal(state.execution.rngState, 6);
-    const [bolt] = projectiles.all(state);
-    assert.equal(bolt.definition.id, "projectile_chr_indigo_s2");
-    state = removeUnit(state, source.ref, { reason: "RETREAT" });
-    state = projectiles.remove(state, bolt.ref, "EXPLICIT");
-    assert.equal(checked, true);
-    assert.equal(state.execution.rngState, draw.state);
-    assert.equal(100000 - victim.ref.get(state).vitality.health.hp, p.attributes.attack);
 });

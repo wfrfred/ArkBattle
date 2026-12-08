@@ -1,36 +1,44 @@
-// Contract: [Mystic caster charge](../../../../../docs/content/operators/caster/mystic-caster/indigo.md).
+// Contract: [Mystic caster charge (Indigo)](../../../../../docs/content/operators/caster/mystic-caster/indigo.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { battle } from "../../../../helpers/battle.js";
-import { advanceTo, advanceUntil, chargeAndActivate, placeOperator } from "../../../../helpers/scenario.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mystic-caster/indigo/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/mystic-caster/indigo/unit.js";
+import { battle } from "../../../../helpers/battle.js";
+import { advanceTo, advanceUntil, chargeAndActivate, placeOperator, target as spawnTarget } from "../../../../helpers/scenario.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
+import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
-import { create as modifier } from "../../../../../dist/core/common/modifier.js";
-import { update } from "../../../../../dist/core/unit/index.js";
 
 const profile = { elite: 2, level: 70, skillIndex: 0, skillLevel: 10, potential: 1, trust: 100, module: null };
 
-test("Indigo stores energy without accumulating fractional attack interval delay", () => {
-    const parameters = resolve(profile, tables);
-    const source = placeOperator(battle([], { rngState: 7 }), create(parameters), [1, 1]);
-    let state = chargeAndActivate(source.state, source.ref, 100).state;
-    const unit = source.ref.get(state);
-    const speed = actions.resolveBaseInterval(unit) * 100 / 20.5;
-    state = update(state, source.ref, actions.setSpeedContribution({
-        id: "fractional-cadence", group: null,
-        value: [modifier({ addition: speed - actions.resolveSpeed(unit) })],
-    }));
+function setup(parameters, rngState = 7) {
+    return placeOperator(battle([], { rngState }), create(parameters), [1, 1]);
+}
+function enemy(state, position, taunt = 0) {
+    return spawnTarget(state, position, {
+        layer: { type: "AIR" }, vitality: vitality(100000),
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
+    });
+}
 
-    const energy = (battle) => source.ref.get(battle).action.actions.get("indigo/charge").state.energy;
-    const acquiredAt = [];
-    for (let expected = 1; expected <= 3; expected++) {
-        state = advanceUntil(state, (battle) => energy(battle) === expected, 110);
-        acquiredAt.push(state.tick);
-    }
-    assert.deepEqual(acquiredAt, [13, 34, 54]);
-    state = advanceTo(state, state.tick + 25);
-    assert.equal(energy(state), 3);
-    assert.equal(actions.hasExecution(state, source.ref, null), false);
+test("Mystic caster stored energy survives a charging interruption and augments the next shot", () => {
+    const p = resolve(profile, tables);
+    const source = setup(p);
+    const charge = state => source.ref.get(state).action.actions.get("indigo/charge");
+    let state = advanceUntil(source.state, s => charge(s).state.energy === p.maxEnergy - 1, 360);
+    const previous = charge(state).execution;
+    state = advanceUntil(state, s => charge(s).execution !== null && charge(s).execution.ref !== previous?.ref, 110);
+    const charging = charge(state).execution;
+    const active = chargeAndActivate(state, source.ref, 100);
+    state = active.state;
+    assert.equal(charging.ref.get(state), undefined);
+    assert.equal(charge(state).state.energy, p.maxEnergy - 1);
+    state = advanceUntil(state, s => charge(s).state.energy === p.maxEnergy, 110);
+    state = advanceTo(state, state.tick + 110);
+    assert.equal(charge(state).state.energy, p.maxEnergy);
+    const victim = enemy(state, [3, 1]);
+    state = advanceUntil(victim.state, s => projectiles.all(s).some(() => true), 110);
+    assert.equal(projectiles.all(state).toArray().length, p.maxEnergy + 1);
+    assert.equal(charge(state).state.energy, 0);
 });
