@@ -74,6 +74,9 @@ import * as melanthaUnit from "../../../dist/content/operators/guard/dreadnought
 import * as bluePoison from "../../../dist/content/operators/sniper/marksman/blue-poison/parameters.js";
 import * as bluePoisonUnit from "../../../dist/content/operators/sniper/marksman/blue-poison/unit.js";
 
+import * as istina from "../../../dist/content/operators/supporter/decel-binder/istina/parameters.js";
+import * as istinaUnit from "../../../dist/content/operators/supporter/decel-binder/istina/unit.js";
+
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -111,6 +114,7 @@ const fiveStarRoster = [
     entry(branch, branchUnit, 0, ["uniequip_002_branch"]),
     entry(caleido, caleidoUnit, 0, ["uniequip_002_caledo"]),
     entry(bluePoison, bluePoisonUnit, 1, ["uniequip_002_bluep"]),
+    entry(istina, istinaUnit, 1, ["uniequip_002_glassb"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
