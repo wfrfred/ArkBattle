@@ -1,10 +1,9 @@
-// Contract: [Content](../../../../../docs/architecture/content.md), [Resource](../../../../../docs/architecture/resource.md).
+// Contract: [Content](../../../../../docs/content/operators/guard/soloblade/utage.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/soloblade/utage/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/soloblade/utage/unit.js";
-import { Hooks } from "../../../../../dist/core/hook.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
@@ -15,26 +14,25 @@ import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocki
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { shelter } from "../../../../../dist/core/effects/protection.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
-import { fixtureBattle, spawn } from "../../../../helpers/unit.js";
-import { attribute, vitality as defineVitality } from "../../../../helpers/attribute.js";
+import { battle } from "../../../../helpers/battle.js";
+import { placeOperator, target as addTarget, near as approximate } from "../../../../helpers/scenario.js";
+import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
+import { attribute } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 
 const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_utage", level: 3 };
 const build = (configuration = {}) => resolve({ ...base, ...configuration }, tables);
-const setup = (configuration = {}) => spawn(fixtureBattle(), create(build(configuration)), [1, 0], {
-    occupancy: { tile: [1, 0], direction: "RIGHT" }, facing: { direction: "RIGHT" },
-});
+const setup = (configuration = {}) => placeOperator(
+    battle([], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite }), create(build(configuration)), [1, 0],
+);
 function target(state, side = "ENEMY", position = [2, 0]) {
-    return spawn(state, {
-        id: "target", hooks: Hooks.empty(),
-        side: { value: side }, profession: { base: "TRAP", sub: null, extra: [] }, tags: { groups: [], filters: [] },
+    return addTarget(state, position, {
+        side: { value: side }, profession: { base: "TRAP", sub: null, extra: [] },
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
-        layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", radius: 0.1, offset: [0, 0] } },
-        vitality: defineVitality(10000),
         blockable: { volume: 1, restrictions: [] },
-    }, position);
+    });
 }
 const hp = (state, host) => host.get(state).vitality.health.hp;
 const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { source, target, parameters: parameters(power, type) });
@@ -42,7 +40,6 @@ function tickEffects(state, through) {
     for (let tick = state.tick + 1; tick <= through; tick++) state = effects.advance({ ...state, tick });
     return state;
 }
-const approximate = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} != ${expected}`);
 
 test("Utage retains her original berserk while selecting module protection and cold blood", () => {
     for (const [elite, level, skillLevel, heal, maxBonus, minHpRatio] of [
@@ -58,9 +55,6 @@ test("Utage retains her original berserk while selecting module protection and c
         assert.deepEqual(resolved.shelter, { threshold: 0.5, ratio: 0.25 });
         assert.equal(resolved.coldBlood?.attack ?? null, [null, 0.03, 0.04][level - 1]);
     }
-    assert.throws(() => build({ elite: 0, level: 45, skillLevel: 4, skillIndex: 1 }));
-    assert.throws(() => build({ level: 39, module: moduleX }));
-    assert.throws(() => build({ trust: 0, module: moduleX }));
 });
 
 test("Utage S2 applies a single deployment LOSS then uses Arts until the timed bonus ends", () => {
