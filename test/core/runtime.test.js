@@ -170,7 +170,7 @@ test("Runtime filters ACTIVATE commands by MANUAL rather than ordinary Skill eli
         id: "MANUAL", sp: null,
         initialize: state => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
         },
     };

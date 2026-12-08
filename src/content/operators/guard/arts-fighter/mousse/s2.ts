@@ -48,6 +48,7 @@ export function createS2(
         ...base,
         activation: {
             trigger: "MANUAL",
+            startup: null,
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],

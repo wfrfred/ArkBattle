@@ -64,6 +64,7 @@ export function createS1(
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             cost: restore.cost,
             requirement: restore.cost,
             ignoreRestrictions: [],

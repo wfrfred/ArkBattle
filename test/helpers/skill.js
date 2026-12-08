@@ -12,7 +12,7 @@ export function definition(input = {}) {
             recoveryMultiplier: attribute(1),
         },
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [], requirement: 2, cost: 2, initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 30 } }),
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 2, cost: 2, initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 30 } }),
         },
         ...input,
     });

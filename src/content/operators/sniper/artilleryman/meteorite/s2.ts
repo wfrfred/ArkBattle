@@ -143,6 +143,7 @@ function common(s: Parameters["skill"]) {
     };
     const activation = {
         trigger: "MANUAL" as const,
+        startup: null,
         requirement: s.cost,
         cost: s.cost,
         ignoreRestrictions: [],

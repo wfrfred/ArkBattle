@@ -6,12 +6,147 @@ import { battle, get } from "../helpers/battle.js";
 import { step } from "../../dist/core/battle/index.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
+import * as actions from "../../dist/core/unit/capability/action/index.js";
+import * as effects from "../../dist/core/effect/index.js";
+import { silence, stun } from "../../dist/core/effects/abnormal/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { update } from "../../dist/core/unit/operations.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import { lossCommitted } from "../../dist/core/unit/capability/vitality/index.js";
 import { attribute, vitality } from "../helpers/attribute.js";
 import { damage, parameters } from "../helpers/vitality.js";
+import { actionCapability } from "../helpers/actions.js";
+import { effectInitial } from "../helpers/effect.js";
+
+function openingDefinition(trigger = "MANUAL", sp = { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) }) {
+    const opening = {
+        id: "opening", normalAttack: false, applyWay: "NONE",
+        period: { type: "FIXED", ticks: 0 },
+        initialize: state => ({ state, value: {} }),
+        prepare: state => ({ state, value: {} }),
+        onTick(state, _host, self) {
+            return state.tick >= self.startedAtTick + 2 ? actions.finish(state, actions.ref(self)) : state;
+        },
+        onEnd(state, host, self, _action, end) {
+            const skill = skills.ref(host.get(state).skill);
+            assert.equal(skills.startupExecution(host.get(state)), self);
+            assert.equal(skills.request(state, skill).value, false);
+            assert.equal(skills.activate(state, skill, null).value, null);
+            const completed = skills.completeStartup(state, skill, actions.ref(self), end);
+            if (end.type === "CANCELLED") {
+                assert.equal(completed.value, null);
+            }
+            return completed.state;
+        },
+    };
+    const skill = {
+        id: "skill-with-opening", initialize: state => ({ state, value: { starts: 0 } }),
+        sp,
+        activation: {
+            trigger, startup: opening.id, ignoreRestrictions: [], requirement: 10, cost: 10,
+            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 4 } }),
+            onStart(state, _host, _active, skill) {
+                return skills.setState(state, skill, { starts: skill.get(state).state.starts + 1 });
+            },
+        },
+    };
+    return {
+        id: "operator", hooks: Hooks.empty(),
+        action: { ...actionCapability(opening), select: state => ({ state, value: [] }) },
+        skill: { definition: skill },
+    };
+}
+
+function openingActor(definition = openingDefinition()) {
+    const state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const host = units.ref(get(state, 0));
+    return { state, host, skill: skills.ref(host.get(state).skill) };
+}
+
+test("ordinary requests reserve an unpaid startup action, allow SP recovery and establish the full activation after completion", () => {
+    const sp = { initial: 10, capacity: 20, recovery: { type: "TIME" }, recoverySpeed: attribute(30), recoveryMultiplier: attribute(1) };
+    const { state: initial, host, skill } = openingActor(openingDefinition("MANUAL", sp));
+    const restricted = update(initial, host, actions.setRestriction({ id: "block-opening", group: null, value: { allows: () => false } }));
+    assert.equal(skills.canActivate(restricted, skill, null), false);
+    assert.deepEqual(skills.request(restricted, skill), { state: restricted, value: false });
+    assert.equal(skills.canActivate(initial, skill, null), true);
+    const request = skills.request(initial, skill);
+    assert.equal(request.value, true);
+    let state = request.state;
+    const opening = skills.startupExecution(host.get(state));
+    const execution = actions.ref(opening);
+    assert.equal(opening.startedAtTick, 0);
+    assert.equal(skill.get(state).sp.value, 10);
+    assert.equal(skill.get(state).activation, null);
+    assert.equal(host.get(state).skill.activated, false);
+    assert.equal(skill.get(state).state.starts, 0);
+    assert.equal(skills.canActivate(state, skill, null), false);
+    assert.deepEqual(skills.request(state, skill), { state, value: false });
+    assert.deepEqual(skills.activate(state, skill, null), { state, value: null });
+    assert.equal(skills.completeStartup(state, skill, execution, { type: "FINISHED" }).value, null);
+    assert.equal(state.events.some(event => event.type === "SKILL_ACTIVATED"), false);
+
+    const command = { type: "SKILL", ref: host, operation: "ACTIVATE" };
+    state = step(step(state, [command]), [command]);
+    assert.equal(skills.startupExecution(host.get(state)).ref, execution);
+    assert.equal(skill.get(state).sp.value, 12);
+    state = step(state, []);
+    assert.equal(skills.startupExecution(host.get(state)), null);
+    assert.equal(execution.get(state), undefined);
+    assert.equal(skill.get(state).sp.value, 3);
+    assert.equal(skill.get(state).state.starts, 1);
+    assert.equal(skill.get(state).activation.startedAtTick, 2);
+    assert.deepEqual(skill.get(state).activation.duration, { type: "TIME", endsAtTick: 6 });
+    assert.equal(skills.completeStartup(state, skill, execution, { type: "FINISHED" }).value, null);
+});
+
+test("startup completion rechecks current SP and silence; stun cancels the uncharged opening", () => {
+    const { state: initial, host, skill } = openingActor();
+    const started = skills.request(initial, skill).state;
+    const opening = actions.ref(skills.startupExecution(host.get(started)));
+    const finish = state => actions.advance({ ...state, tick: 2 }, opening);
+    const drained = finish(skills.modify(started, host, -1, true).state);
+    assert.equal(skill.get(drained).sp.value, 9);
+    assert.equal(skill.get(drained).activation, null);
+    assert.equal(skills.startupExecution(host.get(drained)), null);
+
+    const silenced = effects.install(started, host, silence, effectInitial).state;
+    assert.equal(opening.get(silenced).lifecycle, "ACTIVE");
+    const refused = finish(silenced);
+    assert.equal(skill.get(refused).sp.value, 10);
+    assert.equal(skill.get(refused).activation, null);
+    assert.equal(skills.startupExecution(host.get(refused)), null);
+
+    const interrupted = effects.install(started, host, stun, effectInitial).state;
+    assert.equal(opening.get(interrupted), undefined);
+    assert.equal(skill.get(interrupted).activation, null);
+    assert.equal(skill.get(interrupted).sp.value, 10);
+    assert.equal(skill.get(interrupted).state.starts, 0);
+    assert.equal(skills.startupExecution(host.get(interrupted)), null);
+    assert.equal(skills.canActivate(interrupted, skill, null), false);
+    assert.equal(skills.completeStartup(interrupted, skill, opening, { type: "FINISHED" }).value, null);
+
+    const departed = units.remove(started, host, { reason: "SCRIPT" });
+    assert.equal(opening.get(departed), undefined);
+    assert.equal(skill.get(departed), undefined);
+    assert.equal(departed.events.some(event => event.type === "SKILL_ACTIVATED"), false);
+});
+
+test("startup bindings are validated and ordinary scheduled triggers request before payment", () => {
+    const definition = openingDefinition();
+    assert.throws(() => openingActor({ ...definition, action: actionCapability() }), /startup/);
+    const { action: _action, ...withoutAction } = definition;
+    assert.throws(() => openingActor(withoutAction), /startup/);
+
+    for (const trigger of ["MANUAL", "AUTO", "PASSIVE"]) {
+        const { state: initial, host, skill } = openingActor(openingDefinition(trigger));
+        assert.equal(skills.startupExecution(host.get(initial)) !== null, trigger === "PASSIVE");
+        const state = step(initial, trigger === "MANUAL" ? [{ type: "SKILL", ref: host, operation: "ACTIVATE" }] : []);
+        assert.equal(skills.startupExecution(host.get(state)).startedAtTick, 0);
+        assert.equal(skill.get(state).sp.value, 10);
+        assert.equal(skill.get(state).activation, null);
+    }
+});
 
 test("activation publishes payment before onStart and clears only the completed round before notification", () => {
     const observed = [];
@@ -22,7 +157,7 @@ test("activation publishes payment before onStart and clears only the completed 
         initialize: (state) => ({ state, value: { completed: 0 } }),
         sp: { initial: 30, capacity: 40, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             requirement: 20,
             cost: 10,
             initialize: (_state, _source, self) => {
@@ -129,7 +264,7 @@ test("per-call activation parameters preserve ordinary policy and still require 
         id: "special-start", sp: { initial: 3, capacity: 20, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         initialize: state => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [], requirement: 10, cost: 7,
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 10, cost: 7,
             accepts() {
                 observed.push("accepts");
                 return true;
@@ -206,7 +341,7 @@ test("canActivate shares eligibility without initializing, paying, notifying or 
         id: "query", sp: { initial: 8, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         initialize: state => ({ state, value: { allowed: false } }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [ignored], requirement: 8, cost: 5,
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [ignored], requirement: 8, cost: 5,
             accepts(state, host, self) {
                 acceptsCalls++;
                 assert.equal(host.get(state).skill, self);
@@ -279,7 +414,7 @@ test("canActivate follows host lifetime, absent skill definitions, no-SP and pas
     const program = {
         id: "ordinary", sp: null, initialize: state => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
         },
     };
@@ -337,7 +472,7 @@ test("CONTENT skips only ordinary automatic activation, not recovery, ticks or e
         },
         sp: { initial: 0, capacity: 1, recovery: { type: "TIME" }, recoverySpeed: attribute(30), recoveryMultiplier: attribute(1) },
         activation: {
-            trigger: "AUTO", ignoreRestrictions: [], requirement: 1, cost: 1,
+            trigger: "AUTO", startup: null, ignoreRestrictions: [], requirement: 1, cost: 1,
             initialize: () => ({ state: { ticks: 0 }, duration: { type: "TIME", durationTicks: 2 } }),
             onTick(state, _source, self) {
                 return skills.setActivationState(state, skills.ref(self), { ticks: self.state.ticks + 1 });
@@ -397,7 +532,7 @@ test("cancellation during payment notification retains payment and suppresses th
         initialize: (state) => ({ state, value: { started: false } }),
         sp: { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             requirement: 10,
             cost: 10,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
@@ -436,7 +571,7 @@ test("active operations require a declared handler and current permission, while
         sp: null,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             requirement: 0,
             cost: 0,
             initialize: () => ({ state: { ready: false }, duration: { type: "INFINITE" } }),
@@ -570,7 +705,7 @@ test("TIME extension stays in its round while persistent state selects a later I
         sp: null,
         initialize: (state) => ({ state, value: { completed: 0 } }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             requirement: 0,
             cost: 0,
             initialize: (_state, _source, self) => ({
@@ -622,7 +757,7 @@ test("AMMO samples its charged base before payment and applies capacity, consump
         sp: { initial: 2, capacity: 2, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             requirement: 1,
             cost: 1,
             initialize: (_state, _source, self) => ({
@@ -683,7 +818,7 @@ test("Ammo contributions registered and withdrawn during TIME affect only later 
         sp: null,
         initialize: state => ({ state, value: { ammo: false } }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
             initialize: (_state, _source, self) => ({
                 state: {},
                 duration: self.state.ammo

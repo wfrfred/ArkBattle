@@ -23,6 +23,7 @@ function attackBonus({ id, sp, cost, durationTicks, attackBonus }: Parameters["s
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             cost,
             requirement: cost,
             ignoreRestrictions: [],

@@ -43,6 +43,7 @@ export interface Definition<
     readonly period: Period;
     readonly initialize: (battle: BattleState) => Result<P>;
     readonly prepare: ActionCallback<P, E, H, Result<E | null>>;
+    readonly onStart?: ExecutionCallback<P, E, H>;
     readonly onTick: ExecutionCallback<P, E, H>;
     readonly onEnd?: (
         battle: BattleState,

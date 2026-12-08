@@ -35,6 +35,7 @@ export function createS1(
         activation: {
             ...activation,
             trigger: "PASSIVE",
+            startup: null,
             onStart: (state, host) => update(state, host, boost),
             onEnd: (state, host) => update(state, host, clear),
         },

@@ -13,6 +13,7 @@ export function createS1(s: Extract<Parameters["skill"], { type: "S1" }>) {
     const base = { id: s.id, sp: s.sp, initialize: (state: State) => ({ state, value: {} }) };
     const activation = {
         trigger: "MANUAL" as const,
+        startup: null,
         cost: s.cost,
         requirement: s.cost,
         ignoreRestrictions: [],

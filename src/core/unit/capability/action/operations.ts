@@ -120,6 +120,9 @@ export function start<P extends object, E extends object>(
     ]);
     const started = ref(execution);
     battle = register(battle, started, [source]);
+    battle =
+        (action.definition as Definition<P, E>).onStart?.(battle, source, execution, reference) ??
+        battle;
 
     return { state: battle, value: started };
 }

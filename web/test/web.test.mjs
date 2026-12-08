@@ -446,7 +446,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
             id, sp: null, initialize: (battle) => ({ state: battle, value: {} }),
             ...options,
             activation: {
-                trigger: "MANUAL", requirement: 0, cost: 0, ignoreRestrictions: [],
+                trigger: "MANUAL", startup: null, requirement: 0, cost: 0, ignoreRestrictions: [],
                 initialize: () => ({ state: {}, duration }),
                 ...options.activation,
             },

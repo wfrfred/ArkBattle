@@ -23,6 +23,7 @@ function base(skill: Parameters["skill"]) {
 function activation(skill: Parameters["skill"]) {
     return {
         trigger: "MANUAL" as const,
+        startup: null,
         requirement: skill.cost,
         cost: skill.cost,
         ignoreRestrictions: [],

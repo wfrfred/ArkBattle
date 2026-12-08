@@ -26,7 +26,7 @@ test("after-output consumption cannot spend a replacement activation's ammunitio
         sp: { initial: 2, capacity: 2, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL", ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             requirement: 1,
             cost: 1,
             initialize: (_state, _source, self) => ({
@@ -107,7 +107,7 @@ test("release consumption precedes notification and output, and exhaustion settl
             skill: { definition: {
                 id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
                 activation: {
-                    trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+                    trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
                     initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
                 },
             } },
@@ -162,7 +162,7 @@ test("after-output consumption captures the activation after preparation and che
         skill: { definition: {
             id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
             activation: {
-                trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
                 initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
             },
         } },
@@ -196,7 +196,7 @@ test("ammunition attacks require exactly one release, even for untyped JavaScrip
         skill: { definition: {
             id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
             activation: {
-                trigger: "MANUAL", ignoreRestrictions: [], requirement: 0, cost: 0,
+                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
                 initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
             },
         } },

@@ -117,7 +117,7 @@ function advanceSkills(state: State, commands: readonly SkillCommand[]): State {
 
         if (command.operation === "ACTIVATE") {
             if (unit.skill.definition.activation?.trigger === "MANUAL") {
-                state = skills.activate(state, ref(unit.skill), null).state;
+                state = skills.request(state, ref(unit.skill)).state;
             }
         } else if (unit.skill.activation !== null) {
             state = skills.operate(state, ref(unit.skill.activation), command.operation).state;

@@ -90,6 +90,7 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
 function focusSkill(selected: Extract<Parameters["skill"], { type: "S2" }>) {
     const activation = {
         trigger: "MANUAL" as const,
+        startup: null,
         requirement: selected.cost,
         cost: selected.cost,
         ignoreRestrictions: [],

@@ -29,6 +29,7 @@ export function createS1({
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             requirement: cost,
             cost,
             ignoreRestrictions: [],

@@ -7,6 +7,7 @@ import type { ActivationRestriction } from "./restriction.js";
 import type { Skill } from "./skill.js";
 import type { SkillCallback } from "./definition.js";
 import type { Definition as DurationDefinition, State as DurationState } from "./duration.js";
+import type { Id as ActionId } from "../action/definition.js";
 import { config } from "./operations.js";
 
 export type Operation = "STOP" | "RETRIGGER";
@@ -39,6 +40,7 @@ export interface Definition<
     H extends object = object,
 > extends Parameters {
     readonly trigger: Trigger;
+    readonly startup: ActionId | null;
     readonly ignoreRestrictions: readonly ActivationRestriction[];
     readonly initialize: SkillCallback<S, A, H, Initial<A>>;
     readonly accepts?: SkillCallback<S, A, H, boolean>;

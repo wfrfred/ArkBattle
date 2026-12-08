@@ -28,6 +28,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             cost,
             requirement: cost,
             ignoreRestrictions: [],
@@ -63,6 +64,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             cost,
             requirement: cost,
             ignoreRestrictions: [],

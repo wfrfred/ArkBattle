@@ -30,6 +30,7 @@ function common(parameters: Skill) {
     const base = { id, sp, initialize: (battle: BattleState) => ({ state: battle, value: {} }) };
     const activation = {
         trigger: "MANUAL" as const,
+        startup: null,
         requirement: cost,
         cost,
         ignoreRestrictions: [],

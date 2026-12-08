@@ -156,6 +156,7 @@ export function create<
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "CONTENT",
+            startup: null,
             requirement: skill.cost,
             cost: skill.cost,
             ignoreRestrictions: [],

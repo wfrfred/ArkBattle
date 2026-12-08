@@ -21,6 +21,7 @@ export function createS1(parameters: Chant) {
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             requirement: parameters.cost,
             cost: parameters.cost,
             ignoreRestrictions: [],

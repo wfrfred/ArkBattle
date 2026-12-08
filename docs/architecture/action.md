@@ -66,7 +66,7 @@ Action Definition 和攻击工厂均显式提供 `applyWay`；纯治疗使用 `N
 
 `canStart(battle, reference)` 是给定当前 State 的纯资格查询，与 start 共用宿主、Action Ref 身份、执行占位、冷却及限制检查；不调用 prepare，不登记 Execution、重置冷却或改变 State。通过不代表 prepare 的内容条件也满足；同步业务改变状态后可用该查询重新检查当前启动资格。
 
-start 先检查宿主资格、Action Ref 身份、执行占位及冷却，就绪时才检查限制，再运行 prepare；返回后按最新宿主、聚合和周期复查。仍可启动时才一次发布 Execution、Cooldown 与启动顺序计数，并登记本轮 Execution 对宿主 Unit 的 Lifetime 依赖。失效 Action Ref 与其他普通拒绝一样返回 null，不分配身份或开始周期，Result 保留准备程序已经提交的业务。按配置 ID 选择时，未知 ID 仍属于配置错误。start 只登记，首次执行由调度器调用 advance。
+start 先检查宿主资格、Action Ref 身份、执行占位及冷却，就绪时才检查限制，再运行 prepare；返回后按最新宿主、聚合和周期复查。仍可启动时才一次发布 Execution、Cooldown 与启动顺序计数，并登记本轮 Execution 对宿主 Unit 的 Lifetime 依赖。失效 Action Ref 与其他普通拒绝一样返回 null，不分配身份或开始周期，Result 保留准备程序已经提交的业务。按配置 ID 选择时，未知 ID 仍属于配置错误。登记后同步调用可选 onStart，回调可取消本轮或使宿主离场。返回的 Execution Ref 表示创建事实，不保证仍为 ACTIVE；首次推进仍由调度器调用 advance，按当前身份和生命周期判断。
 
 持久状态、执行状态和冷却各有字段级写回，只替换对应字段。写入私有状态使用指向对应 Action 或 Execution 的精确 Ref。结束程序可以更新仍登记的本轮私有状态，写回保留执行身份和 ENDING。缺失身份属于调用错误。最新读取和不可变发布遵守公共契约。
 
@@ -82,7 +82,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 ## 8. 普通攻击、释放 Hook 与移动
 
-[时间轴](../../src/content/common/actions/timeline.ts)只管理触发点、缩放采样和结束时刻；[定时行动组合器](../../src/content/common/actions/timed.ts)将其与 Action 组合，prepare 返回时序和本轮数据，Execution 保存 clock 与 round。首次推进先发布 started，再执行 onStart；每段发布游标后调用 onTrigger，并重读宿主与同一执行。它不解释触发类型、不派发攻击释放通知、不补偿攻击冷却。
+[时间轴](../../src/content/common/actions/timeline.ts)只管理触发点、缩放采样和结束时刻；[定时行动组合器](../../src/content/common/actions/timed.ts)将其与 Action 组合，prepare 返回时序和本轮数据，Execution 保存 clock 与 round。首次时间轴推进先发布 started，再执行组合器的 onStart（不同于 Core 登记后的同步入口）；每段发布游标后调用 onTrigger，并重读宿主与同一执行。它不解释触发类型、不派发攻击释放通知、不补偿攻击冷却。
 
 定时行动在全部触发点处理完且已采样结束时刻到期后可正常完成。可声明纯查询 `canFinish`，仅此时基于最新的同一 Execution 和宿主额外判断；返回 false 保留该轮占位，不延长或重新采样时间轴，仍可取消。攻击模板转交该查询，替代型攻击组合器按本轮选定行为查询。具体 Content 自行持有相关身份和清理政策，组合器不读取 Projectile 或 Skill。
 

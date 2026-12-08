@@ -18,6 +18,7 @@ function attackBonus(skill: Parameters["skill"]) {
     const clear = offense.removeAttackContribution(id);
     const activation: skills.ActivationDefinition<object, object, Specter> = {
         trigger: "MANUAL",
+        startup: null,
         requirement: cost,
         cost,
         ignoreRestrictions: [],

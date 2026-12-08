@@ -136,6 +136,7 @@ export function createS2(
         activation: {
             ...activation,
             trigger: "MANUAL",
+            startup: null,
             onStart(state, host) {
                 state = update(state, host, boost);
 

@@ -117,6 +117,7 @@ function passive(
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "PASSIVE",
+            startup: null,
             requirement: 0,
             cost: 0,
             ignoreRestrictions: [],

@@ -10,6 +10,7 @@ import type { RecoveryRestriction, Restrictions } from "./restriction.js";
 import { createRegistrationOperations } from "../../registration.js";
 import { entered } from "./operations.js";
 import { entered as enteredKey } from "../../hook.js";
+import type { Action as ActionCapability } from "../action/capability.js";
 
 const activeRecoveryRestriction: RecoveryRestriction = {
     allows: (_battle, { self }) => self.skill.activation === null,
@@ -37,6 +38,16 @@ export function initialize<U extends Unit & Pick<Skill, "definition">>(
     battle: BattleState,
     unit: U,
 ): Result<U & Skill> {
+    const activation = unit.definition.skill.definition.activation;
+    if (activation !== null && activation.startup !== null) {
+        const action = (
+            unit.definition as Unit["definition"] & Partial<ActionCapability["definition"]>
+        ).action;
+        if (!action?.definitions.some(({ id }) => id === activation.startup)) {
+            throw new RangeError(`unknown skill startup action: ${activation.startup}`);
+        }
+    }
+
     const initialized = initializeSkill(
         battle,
         ref<Unit>(unit) as Ref<Unit & Skill>,

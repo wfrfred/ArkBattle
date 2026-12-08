@@ -87,7 +87,7 @@ test('elemental execution: ally necrosis settles fifteen magical pulses, drains 
   const skill = createSkillDefinition({
     id: 'necrosis-sp',
     sp: { initial: 20, capacity: 30, recovery: { type: 'TIME' }, recoverySpeed: defineAttribute(1), recoveryMultiplier: defineAttribute(1) },
-    activation: { trigger: 'MANUAL', ignoreRestrictions: [], requirement: 1, cost: 1, initialize: () => ({ state: {}, duration: { type: 'TIME', durationTicks: 30 } }) },
+    activation: { trigger: 'MANUAL', startup: null, ignoreRestrictions: [], requirement: 1, cost: 1, initialize: () => ({ state: {}, duration: { type: 'TIME', durationTicks: 30 } }) },
   });
   let work = receiverBattle('ALLY', { skill: { definition: skill } });
   const host = unitRef(getUnit(work, 0));
@@ -251,7 +251,7 @@ test('mania counts non-exempt releases once and each skill activation, caps self
   const exempt = paralysisExemptAction({ ...attack, id: 'exempt-attack' });
   const skill = createSkillDefinition({
     id: 'mania-hit',
-    activation: { trigger: 'MANUAL', ignoreRestrictions: [], requirement: 0, cost: 0, initialize: () => ({ state: {}, duration: { type: 'TIME', durationTicks: 0 } }) },
+    activation: { trigger: 'MANUAL', startup: null, ignoreRestrictions: [], requirement: 0, cost: 0, initialize: () => ({ state: {}, duration: { type: 'TIME', durationTicks: 0 } }) },
     sp: { initial: 0, capacity: 30, recovery: { type: 'HIT', amount: 1 }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
   });
   let work = createBattle([
@@ -310,7 +310,7 @@ test('mania counts non-exempt releases once and each skill activation, caps self
 test('mania counts successful skill activations on a host without Action', () => {
   const skill = createSkillDefinition({
     id: 'mania-skill-only', sp: null,
-    activation: { trigger: 'MANUAL', ignoreRestrictions: [], requirement: 0, cost: 0, initialize: () => ({ state: {}, duration: { type: 'INFINITE' } }) },
+    activation: { trigger: 'MANUAL', startup: null, ignoreRestrictions: [], requirement: 0, cost: 0, initialize: () => ({ state: {}, duration: { type: 'INFINITE' } }) },
   });
   let work = element(receiverBattle('ALLY', {
     skill: { definition: skill },

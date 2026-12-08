@@ -28,7 +28,7 @@ function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions =
     const skill = {
         id: "skill", initialize: state => ({ state, value: {} }),
         sp: { initial: 10, capacity: 10, recovery: { type: "TIME" }, recoverySpeed: attribute(1), recoveryMultiplier: attribute(1) },
-        activation: { trigger: "MANUAL", ignoreRestrictions: [], requirement: 10, cost: 10, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
+        activation: { trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 10, cost: 10, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
     };
     const other = { ...action, id: "other", onEnd: state => state };
     const definition = {

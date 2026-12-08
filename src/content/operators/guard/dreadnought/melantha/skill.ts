@@ -24,6 +24,7 @@ export function createS1({ id, cost, durationTicks, sp, attackBonus }: SkillPara
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             ignoreRestrictions: [],
             requirement: cost,
             cost,

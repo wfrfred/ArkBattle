@@ -18,6 +18,7 @@ export function createS1(
 
     const activation = {
         trigger: "MANUAL" as const,
+        startup: null,
         requirement: cost,
         cost,
         ignoreRestrictions: [],

@@ -4,7 +4,8 @@ Skill 管理 SP、发动、持续预算、主动操作与完整终止。Action �
 
 ## 关键语义
 
-- Activation 保存 Skill 本轮发动阶段；结束清空本轮，保留持久状态和资源，旧引用不能操作新激活。
+- Activation 保存 Skill 已支付的本轮发动；结束清空本轮，保留持久状态和资源，旧引用不能操作新激活。
+- 请求可直接发动或启动独立的未支付开场 Action；只有正常完成并通过当前资格复查才支付并创建 Activation。
 - 发动门槛与支付额由 Activation Definition 显式定义；调用方可以完整指定本次参数。先提交支付与激活，再执行启动通知和程序；已结束的本轮不继续启动。
 - 回复、支付和直接增减各自遵守资源契约。满槽或阻回期间不积攒补发。
 - 时长和弹药归本轮；延时不改下一轮，消费、耗尽检查、补弹与内容增加弹药分别结算。
@@ -48,7 +49,7 @@ TIME 配置只表示回复来源，周期由 `TICKS_PER_SECOND / 有效回复速
 - 速度变化保留绝对已过时间；速度归零使计时无效，恢复正速的当 Tick 重建完整周期，不扣减时间。
 - 达到满槽后停止消费余下时间。ACTION／HIT／NONE 不推进自然计时。
 
-默认激活阻回由一项可移除的 recoveryRestriction 表达，资源操作不硬编码“激活必然禁止回复”。
+默认激活阻回由一项可移除的 recoveryRestriction 表达，资源操作不硬编码“激活必然禁止回复”。未支付开场本身不阻回，未满槽的自然及其他合资格回复仍按各自规则处理。
 
 ACTION 回复监听成功释放；普通 Action 的启动或结束不自动授予 SP。HIT 回复由 Skill 入场时登记到 hp.decrease.receiving，使用 10000 量级优先级：Context.type 为 DAMAGE、工作值未取消且为正、nature 非 LOSS、hitRecovery 为 true 时尝试回复。前置取消／归零不授予 HIT，后续抵挡／闪避不回滚已完成回复。回复仍受当前 Skill 许可与容量约束，Damage 不依赖 Skill；公共伤害阶段见[Resource](resource.md)。
 
@@ -82,9 +83,13 @@ Skill 通知包括 SP 回复／支付／修改、耗弹／普通补弹和激活�
 
 `Battle.step` 通过 `SKILL` 命令接收 Skill 宿主的 Unit Ref 和操作。`ACTIVATE` 仅受理 MANUAL 技能。`STOP` 与 `RETRIGGER` 在命令执行时取得当前激活并交给 `operate`，没有当前激活时跳过命令。
 
-`ActivationDefinition.trigger` 明确声明常规发动调度策略（非原表 `skillType`）：`MANUAL` 接受玩家发动命令；`PASSIVE` 在 entered 尝试、advance 重试，至多成功发动一次；`AUTO` 在 advance 尝试；`CONTENT` 由 Content 在实际业务机会处调用 `activate`，不参与前述自动尝试或玩家发动命令。四种策略均保留 SP 回复、持久与本轮推进、到期处理及同一发动资格；Content 可以直接调用 `activate` 显式发动任意策略的技能，PASSIVE 仍受一次性约束。Core 不推断具体技能如何选择其调度。
+`ActivationDefinition.trigger` 明确声明常规发动调度策略（非原表 `skillType`）：`MANUAL` 接受玩家发动命令；`PASSIVE` 在 entered 尝试、advance 重试，至多成功发动一次；`AUTO` 在 advance 尝试；`CONTENT` 由 Content 在实际业务机会处调用 `activate`，不参与前述自动尝试或玩家发动命令。MANUAL、AUTO 与 PASSIVE 均使用 `request`，四种策略保留 SP 回复、持久与本轮推进、到期处理及同一发动资格。Content 可以直接调用 `activate` 显式发动任意策略的技能，但不得越过正在运行或结束的开场；PASSIVE 仍受一次性约束。Core 不推断具体技能如何选择其调度。
 
-`canActivate(battle, reference, parameters)` 是给定当前 State 的纯资格查询，使用与 `activate` 相同的宿主、身份、占槽、PASSIVE 历史、门槛与支付、限制及 accepts 检查；本次 Parameters 也遵守相同的校验规则。不调用本轮 initialize、不支付、不创建 Activation、不派发 Hook 或输出 Event。其结果不决定调度触发类型：手动按钮还须检查 MANUAL。UI 可以用该查询显示当前可用态，但它不预测下一 Tick 的回复／限制变化；实际命令仍在执行时由 Core 完整校验。
+`ActivationDefinition.startup` 为 `Action.Id | null`，非空时装配必须登记对应 Action，且 Content 的 action.select 不得自动选择它。`request(battle, reference)` 以 Definition 的门槛和支付额检查请求资格，无开场时直接发动，否则启动绑定 Action；返回 boolean 表示本次请求是否已受理。开场的执行身份和时钟只归 Action，`startupExecution(unit)` 查询对应 Execution。
+
+`canActivate(battle, reference, parameters)` 是给定当前 State 的纯请求资格查询，使用与 `activate` 相同的宿主、身份、占槽、PASSIVE 历史、门槛与支付、限制及 accepts 检查，并在存在开场绑定时检查 Action 的 canStart；本次 Parameters 也遵守相同的校验规则。不调用本轮 initialize、不支付、不创建 Activation、不派发 Hook 或输出 Event。其结果不决定调度触发类型：手动按钮还须检查 MANUAL。UI 可以用该查询显示当前可用态，但它不预测下一 Tick 的回复／限制变化；实际命令仍在执行时由 Core 完整校验。
+
+开场 ACTIVE 或 ENDING 时拒绝新请求和普通 activate；开场自己的 onEnd(FINISHED) 通过 `completeStartup(battle, skillRef, executionRef, end)` 复查精确绑定身份及当前发动资格，免除该轮 ENDING 占位后进入实际发动。开场取消、离场或完成资格不足均不支付、不创建 Activation，也不派发技能激活或结束通知。完成不继承请求时的 SP 余额或许可；持续期从实际发动起算。
 
 发动先检查宿主、占槽、本次门槛与足额支付，满足后才检查限制及 accepts；拒绝不初始化、不支付。通过后调用本轮 initialize 一次，构造 Duration，再一次发布扣费、Activation 与已成功激活的标记，登记本轮 Activation 对宿主 Unit 的 Lifetime 依赖。随后记录启动表现、派发 activationStarted 和 spPaid，再重读同一身份、ACTIVE 状态及宿主生命资格，决定是否执行 onStart。零时长也先执行仍有效的 onStart，再复查到期并结束。
 
@@ -94,7 +99,7 @@ Skill 通知包括 SP 回复／支付／修改、耗弹／普通补弹和激活�
 
 ## 6. 覆盖边界
 
-普通技能的未支付开场等待与实际施放是不同阶段；当前 Activation 尚无独立启动期表达，已接入的相关等待属于 Content 近似。证据和待闭合事项见 [SKILL-01](tactical-semantics.md#逐项目标与缺口)。
+普通未支付开场通过绑定 Action 表达，不占用 Activation 或消耗持续预算。实际控制及 SP 回复证据见[开场调查](../research/evidence/skill-begin-20261208/README.md)。唱咏、后继 Ability 前摇等特殊行为按具体机制另行编排。
 
 本轮初始化可以按次数／充能状态构造 Duration，启动豁免可以表达止颂 S3的定向异常许可；显式 activate 与本次 Parameters 可以编排 Fever 启动。上述具体内容仍须接入，变化范围与实际数量见[发动变化研究](../research/cases/09-skill-mechanisms-and-requirements.md#10-发动变化的数量与表达范围2026-11-17)。金币／魔力复用原生 SP，不直接证明项目必须提供普通 SP 运行期配置切换或封闭增减接口。琳琅诗怀雅的金币可由 Content 私有状态保存，本次发动参数决定是否支付普通 SP；玛露西尔的魔力若由 Content 私有状态保存，则与普通 SP 操作自然隔离。共享 SP 的封闭需求仍取决于实际资源表示及消费者。[特殊资源研究](../research/cases/09-skill-mechanisms-and-requirements.md)
 

@@ -35,8 +35,8 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、启动、取消与释放依当前资格结算，旧执行不影响新轮 | [Action](../../test/core/action.test.js) |
-| [Skill](skill.md) | 资源门槛与支付、调度、SP 回复与激活生命周期独立；通知后重读，TIME／AMMO／INFINITE 保有各自预算 | [Skill](../../test/core/skill.test.js) |
+| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮 | [Action](../../test/core/action.test.js) |
+| [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，TIME／AMMO／INFINITE 保有各自预算 | [Skill](../../test/core/skill.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；分组竞争和合并保留正确实例及时间预算 | [Effect](../../test/core/effect.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |

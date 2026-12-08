@@ -85,6 +85,7 @@ function sporesSkill(
         initialize: (state: BattleState) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL" as const,
+            startup: null,
             cost: s.cost,
             requirement: s.cost,
             ignoreRestrictions: [],

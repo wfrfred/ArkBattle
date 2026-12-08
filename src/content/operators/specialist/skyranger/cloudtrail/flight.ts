@@ -119,6 +119,7 @@ export function createFlight(
         initialize: (state) => ({ state, value: { phase: "GROUND", flight: null } }),
         activation: {
             ...activation,
+            startup: null,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

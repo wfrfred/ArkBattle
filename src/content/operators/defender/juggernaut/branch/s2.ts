@@ -255,6 +255,7 @@ export function createS2(skill: S2, normal: ReturnType<typeof createNormal>) {
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             requirement: cost,
             cost,
             ignoreRestrictions: [],

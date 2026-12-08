@@ -36,7 +36,7 @@ function student(state, tags, ready, accepts = true) {
                 recoverySpeed: attribute(0), recoveryMultiplier: attribute(1)
             },
             initialize: state => ({ state, value: {} }),
-            activation: { trigger: "MANUAL", requirement: 10, cost: 10, ignoreRestrictions: [],
+            activation: { trigger: "MANUAL", startup: null, requirement: 10, cost: 10, ignoreRestrictions: [],
                 initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
                 accepts: () => accepts,
             }

@@ -110,7 +110,7 @@ if (isSilenceableAction(erasedDefinition)) {
 const skill: skills.Definition<{ completed: number }, { remaining: number }, Armed> = {
     id: 'skill', sp: null, initialize: state => ({ state, value: { completed: 0 } }),
     activation: {
-        trigger: 'MANUAL', ignoreRestrictions: [], requirement: 0, cost: 0,
+        trigger: 'MANUAL', startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
         initialize(state, source, self) {
             const right = source.get(state)!.facing.direction === 'RIGHT';
             return {

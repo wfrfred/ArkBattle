@@ -153,6 +153,7 @@ export function createS3(
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             ignoreRestrictions: [],
             requirement: cost,
             cost,

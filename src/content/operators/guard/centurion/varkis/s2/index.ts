@@ -76,6 +76,7 @@ function createSkill(
         initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
+            startup: null,
             cost: skill.cost,
             requirement: skill.cost,
             ignoreRestrictions: [],

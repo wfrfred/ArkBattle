@@ -11,6 +11,10 @@ import * as contribution from "../../../common/contribution.js";
 import { hasVitality } from "../vitality/capability.js";
 import { isAlive } from "../vitality/query.js";
 import { hasAction } from "../action/capability.js";
+import type { Action } from "../action/action.js";
+import type { End as ActionEnd } from "../action/definition.js";
+import type { Execution, ExecutionRef } from "../action/execution.js";
+import { canStart, start } from "../action/operations.js";
 import { released, type ReleasedHook } from "../action/release.js";
 import { receiving, type ReceivingHook } from "../../../battle/resource/hp/decrease.js";
 import { hasSkill, type Skill as SkillCapability } from "./capability.js";
@@ -107,10 +111,24 @@ export function setActivationState<A extends object>(
         : replaceUnits(battle, [replaceIn(unit, ["skill", "activation"], { ...self, state })]);
 }
 
+function startupAction(unit: Unit & SkillCapability): Action | null {
+    const id = unit.skill.definition.activation?.startup;
+    if (id === undefined || id === null || !hasAction(unit)) {
+        return null;
+    }
+
+    return unit.action.actions.get(id)!;
+}
+
+export function startupExecution(unit: Unit & SkillCapability): Execution | null {
+    return startupAction(unit)?.execution ?? null;
+}
+
 function activationCandidate<S extends object, A extends object>(
     battle: BattleState,
     reference: Ref<Skill<S, A>>,
     parameters: ActivationParameters | null,
+    completing: ExecutionRef | null = null,
 ) {
     if (parameters !== null) {
         assertNonnegativeSafeInteger(parameters.requirement, "skill activation SP requirement");
@@ -133,6 +151,11 @@ function activationCandidate<S extends object, A extends object>(
         return null;
     }
     if (self.activation !== null) {
+        return null;
+    }
+
+    const startup = startupExecution(unit);
+    if (completing === null ? startup !== null : startup?.ref !== completing) {
         return null;
     }
     if (definition.trigger === "PASSIVE" && unit.skill.activated) {
@@ -161,7 +184,53 @@ export function canActivate<S extends object, A extends object>(
     reference: Ref<Skill<S, A>>,
     parameters: ActivationParameters | null,
 ): boolean {
-    return activationCandidate(battle, reference, parameters) !== null;
+    const candidate = activationCandidate(battle, reference, parameters);
+    if (candidate === null) {
+        return false;
+    }
+
+    const action = startupAction(candidate.unit);
+
+    return action === null || canStart(battle, ref(action));
+}
+
+export function request<S extends object, A extends object>(
+    battle: BattleState,
+    reference: Ref<Skill<S, A>>,
+): Result<boolean> {
+    const candidate = activationCandidate(battle, reference, null);
+    if (candidate === null) {
+        return { state: battle, value: false };
+    }
+
+    const action = startupAction(candidate.unit);
+    const result =
+        action === null
+            ? commitActivation(battle, reference, candidate)
+            : start(battle, ref(action));
+
+    return { state: result.state, value: result.value !== null };
+}
+
+export function completeStartup<S extends object, A extends object>(
+    battle: BattleState,
+    reference: Ref<Skill<S, A>>,
+    execution: ExecutionRef,
+    end: ActionEnd,
+): Result<Ref<Activation<A>> | null> {
+    if (
+        end.type !== "FINISHED" ||
+        execution.host !== (reference.host as Ref<Unit>) ||
+        execution.get(battle)?.lifecycle !== "ENDING"
+    ) {
+        return { state: battle, value: null };
+    }
+
+    const candidate = activationCandidate(battle, reference, null, execution);
+
+    return candidate === null
+        ? { state: battle, value: null }
+        : commitActivation(battle, reference, candidate);
 }
 
 export function activate<S extends object, A extends object>(
@@ -170,10 +239,17 @@ export function activate<S extends object, A extends object>(
     parameters: ActivationParameters | null,
 ): Result<Ref<Activation<A>> | null> {
     const candidate = activationCandidate(battle, reference, parameters);
-    if (candidate === null) {
-        return { state: battle, value: null };
-    }
 
+    return candidate === null
+        ? { state: battle, value: null }
+        : commitActivation(battle, reference, candidate);
+}
+
+function commitActivation<S extends object, A extends object>(
+    battle: BattleState,
+    reference: Ref<Skill<S, A>>,
+    candidate: NonNullable<ReturnType<typeof activationCandidate<S, A>>>,
+): Result<Ref<Activation<A>> | null> {
     const { source, unit, self, definition, previousSp, cost } = candidate;
     const initialized = definition.initialize(battle, source, self);
     const duration = initialDuration(battle, unit, initialized.duration);
@@ -342,7 +418,7 @@ export function advance(battle: BattleState, host: Ref<Unit & SkillCapability>):
         current.skill.activation === null &&
         (trigger === "AUTO" || trigger === "PASSIVE")
     ) {
-        battle = activate(battle, ref(current.skill), null).state;
+        battle = request(battle, ref(current.skill)).state;
     }
 
     return battle;
@@ -369,7 +445,7 @@ export const entered: EnteredHook = {
             current?.lifecycle === "ACTIVE" &&
             current.skill.definition.activation?.trigger === "PASSIVE"
         ) {
-            battle = activate(battle, ref(current.skill), null).state;
+            battle = request(battle, ref(current.skill)).state;
         }
 
         return { state: battle, value: undefined };

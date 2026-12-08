@@ -22,7 +22,7 @@ test("Skill and elemental recovery end notifications observe cleared state while
         id: "active-until-departure",
         initialize: state => ({ state, value: {} }),
         sp: { initial: 1, capacity: 1, recovery: { type: "NONE" }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
-        activation: { trigger: "MANUAL", ignoreRestrictions: [], requirement: 1, cost: 1, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
+        activation: { trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 1, cost: 1, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
     };
     const definition = {
         id: "owner",

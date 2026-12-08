@@ -25,6 +25,7 @@ export function createS2(
     const clear = vitality.removeContribution("defense", id);
     const activation = {
         trigger: "MANUAL" as const,
+        startup: null,
         requirement: cost,
         cost,
         ignoreRestrictions: [],
