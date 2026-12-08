@@ -22,13 +22,11 @@ import type { Eyjafjalla } from "../unit.js";
 
 type Target = Unit & vitality.Vitality;
 
-interface State extends tracking.State {
+interface State extends tracking.FlightState {
     readonly target: Ref<Target>;
     readonly source: Ref<Eyjafjalla>;
     readonly selectionSource: Eyjafjalla;
     readonly cachedAttack: number;
-    readonly elapsedTicks: number;
-    readonly launchedAtTick: number;
     readonly reached: boolean;
     readonly mainHitAttempted: boolean;
     readonly sourcePartition: Ref<Lifetime>;
@@ -179,23 +177,27 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
         id: "projectile_amgoat_s2",
         eliminatable: true,
         onTick(battle, self) {
-            const delta = projectiles.resolveMoveScale(self);
-            const elapsedTicks = self.state.elapsedTicks + delta;
-            if (elapsedTicks >= secondsToTicks(10)) {
-                battle = projectiles.update(battle, ref(self), {
-                    state: { ...self.state, elapsedTicks },
-                });
-
-                return projectiles.remove(battle, ref(self), "EXPIRED");
-            }
-
-            const moved = tracking.move(battle, self, perSecondToPerTick(10), delta);
+            const moved = tracking.advance(
+                battle,
+                self,
+                perSecondToPerTick(10),
+                projectiles.resolveMoveScale(self),
+                secondsToTicks(10),
+            );
             battle = projectiles.update(battle, ref(self), {
                 position: moved.position,
-                state: { ...self.state, elapsedTicks, destination: moved.destination },
+                state: {
+                    ...self.state,
+                    elapsedTicks: moved.elapsedTicks,
+                    destination: moved.destination,
+                },
             });
 
-            if (!moved.reached) {
+            if (moved.reason === "EXPIRED") {
+                return projectiles.remove(battle, ref(self), moved.reason);
+            }
+
+            if (moved.reason === null) {
                 return battle;
             }
 
@@ -248,7 +250,6 @@ export function launch(
             reached: false,
             sourcePartition: cardForUnit(battle, host) ?? host,
             mainHitAttempted: false,
-            launchedAtTick: battle.tick,
         },
     });
 

@@ -7,13 +7,11 @@ import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vital
 import * as units from "../../../core/unit/index.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 
-interface ArrowState extends tracking.State {
+interface ArrowState extends tracking.FlightState {
     readonly source: Ref<units.Unit & Offense> | null;
     readonly target: Ref<units.Unit & Vitality>;
     readonly cachedAtk: number;
     readonly speedPerTick: number;
-    readonly elapsedTicks: number;
-    readonly launchedAtTick: number;
 }
 
 const lifetimeTicks = secondsToTicks(5);
@@ -25,22 +23,19 @@ export function createArrow(): projectiles.Definition<ArrowState> {
         id: "main-mode-crossbow-arrow",
         onTick(battle, self) {
             const reference = projectiles.ref(self);
-            const elapsedTicks = self.state.elapsedTicks + 1;
-            if (elapsedTicks >= lifetimeTicks) {
-                battle = projectiles.update(battle, reference, {
-                    state: { ...self.state, elapsedTicks },
-                });
-
-                return projectiles.remove(battle, reference, "EXPIRED");
-            }
-
-            const moved = tracking.move(battle, self, self.state.speedPerTick, 1);
+            const moved = tracking.advance(battle, self, self.state.speedPerTick, 1, lifetimeTicks);
             battle = projectiles.update(battle, reference, {
                 position: moved.position,
-                state: { ...self.state, elapsedTicks, destination: moved.destination },
+                state: {
+                    ...self.state,
+                    elapsedTicks: moved.elapsedTicks,
+                    destination: moved.destination,
+                },
             });
 
-            return moved.reached ? projectiles.remove(battle, reference, "ARRIVED") : battle;
+            return moved.reason === null
+                ? battle
+                : projectiles.remove(battle, reference, moved.reason);
         },
         onEnd(battle, self, reason) {
             if (reason === "ELIMINATED" || !canReceiveHp(battle, self.state.target)) {

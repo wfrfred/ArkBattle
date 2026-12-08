@@ -5,9 +5,8 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import * as projectiles from "../../../../../core/projectile/index.js";
-import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js";
+import type { Ref } from "../../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import * as attribute from "../../../../../core/unit/attribute.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
@@ -32,20 +31,15 @@ interface Shell {
     ) => BattleState;
 }
 
-interface State extends tracking.State {
-    readonly source: Ref<Meteorite>;
-    readonly target: Ref<Target>;
+interface Snapshot {
     readonly selectionSource: Meteorite;
     readonly cachedAttack: number;
     readonly attackBonus: number;
-    readonly elapsedTicks: number;
-    readonly launchedAtTick: number;
 }
 
-type Projectile = projectiles.Definition<State, projectiles.Slowable> &
-    projectiles.Eliminatable["definition"];
+type Shot = tracking.Shot<Meteorite, Target, Snapshot>;
 
-export type ShotRef = Ref<projectiles.Projectile<State>>;
+export type ShotRef = Ref<Shot>;
 
 function attack(battle: BattleState, source: Meteorite, bonus: number) {
     const { offense } = source;
@@ -60,12 +54,9 @@ function attack(battle: BattleState, source: Meteorite, bonus: number) {
 }
 
 function explode(shell: Shell) {
-    return function (
-        battle: BattleState,
-        self: projectiles.Projectile<State>,
-        mode: "SPLASH" | "MAIN",
-    ) {
-        const { target: main, source, selectionSource, attackBonus } = self.state;
+    return function (battle: BattleState, self: Shot, mode: "SPLASH" | "MAIN") {
+        const { target: main, source, snapshot } = self.state;
+        const { selectionSource, cachedAttack, attackBonus } = snapshot;
         const target = main.get(battle);
         // Normal splash (including S1) survives loss of the selected target.
         // The S2 program requires that the original target is still available.
@@ -99,9 +90,7 @@ function explode(shell: Shell) {
                     type: "PHYSICAL",
                     attack: {
                         power:
-                            owner === undefined
-                                ? self.state.cachedAttack
-                                : attack(battle, owner, attackBonus),
+                            owner === undefined ? cachedAttack : attack(battle, owner, attackBonus),
                         multiplier: shell.scale,
                     },
                     penetration: {
@@ -116,28 +105,11 @@ function explode(shell: Shell) {
     };
 }
 
-function create(id: string, shell: Shell): Projectile {
+export function launcher(id: string, shell: Shell) {
     const impact = explode(shell);
-
-    return {
-        id,
-        eliminatable: true,
-        onTick(battle, self) {
-            const delta = projectiles.resolveMoveScale(self);
-            const elapsedTicks = self.state.elapsedTicks + delta;
-            if (elapsedTicks >= secondsToTicks(10)) {
-                return projectiles.remove(battle, ref(self), "EXPIRED");
-            }
-
-            const moved = tracking.move(battle, self, perSecondToPerTick(SPEED_PER_SECOND), delta);
-            battle = projectiles.update(battle, ref(self), {
-                position: moved.position,
-                state: { ...self.state, elapsedTicks, destination: moved.destination },
-            });
-
-            return moved.reached ? projectiles.remove(battle, ref(self), "ARRIVED") : battle;
-        },
-        onEnd(battle, self, reason) {
+    const launch = tracking.standard<Meteorite, Target, Snapshot>(
+        { id, speedPerSecond: SPEED_PER_SECOND, lifetimeTicks: secondsToTicks(10) },
+        (battle, self, reason) => {
             if (reason === "ARRIVED") {
                 return impact(battle, self, "SPLASH");
             }
@@ -147,11 +119,7 @@ function create(id: string, shell: Shell): Projectile {
                 ? impact(battle, self, "MAIN")
                 : battle;
         },
-    };
-}
-
-export function launcher(id: string, shell: Shell) {
-    const definition = create(id, shell);
+    );
 
     return (
         battle: BattleState,
@@ -169,30 +137,11 @@ export function launcher(id: string, shell: Shell) {
             return { state: battle, value: null };
         }
 
-        const initialized = projectiles.initialize<State, projectiles.Slowable, Projectile>(
-            battle,
-            {
-                definition,
-                side: source.side.value,
-                position: source.position,
-                move: { contributions: [] },
-                state: {
-                    source: host,
-                    target: targetRef,
-                    selectionSource: source,
-                    cachedAttack: attack(battle, source, attackBonus),
-                    destination: target.position,
-                    attackBonus,
-                    elapsedTicks: 0,
-                    launchedAtTick: battle.tick,
-                },
-            },
-        );
-
-        return {
-            state: projectiles.add(initialized.state, initialized.value),
-            value: ref(initialized.value),
-        };
+        return launch(battle, host, targetRef, {
+            selectionSource: source,
+            cachedAttack: attack(battle, source, attackBonus),
+            attackBonus,
+        });
     };
 }
 

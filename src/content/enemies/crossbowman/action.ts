@@ -119,7 +119,6 @@ export function createRanged(rangeRadius: number): Attack {
                     cachedAtk: resolveAttack(state, source),
                     speedPerTick: perSecondToPerTick(10),
                     elapsedTicks: 0,
-                    launchedAtTick: state.tick,
                 },
             });
 

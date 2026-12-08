@@ -30,7 +30,6 @@ function setup(targetHooks = Hooks.empty()) {
   const state = {
     source: source.ref, target: target.ref, destination: target.ref.get(battle).position,
     cachedAtk: 40, speedPerTick: 1, elapsedTicks: 0,
-    launchedAtTick: 0,
   };
   return { battle, source: source.ref, target: target.ref, state };
 }
