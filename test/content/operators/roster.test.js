@@ -99,6 +99,8 @@ import * as astgenne from "../../../dist/content/operators/caster/chain-caster/a
 import * as astgenneUnit from "../../../dist/content/operators/caster/chain-caster/astgenne/unit.js";
 import * as papyrus from "../../../dist/content/operators/medic/chain-medic/papyrus/parameters.js";
 import * as papyrusUnit from "../../../dist/content/operators/medic/chain-medic/papyrus/unit.js";
+import * as kaitou from "../../../dist/content/operators/caster/primal-caster/kaitou/parameters.js";
+import * as kaitouUnit from "../../../dist/content/operators/caster/primal-caster/kaitou/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
@@ -146,6 +148,7 @@ const fiveStarRoster = [
     entry(ripresa, ripresaUnit, 1, ["uniequip_002_liesel"]),
     entry(astgenne, astgenneUnit, 1, ["uniequip_002_halo"]),
     entry(papyrus, papyrusUnit, 1, ["uniequip_002_papyrs"]),
+    entry(kaitou, kaitouUnit, 1, ["uniequip_002_kaitou"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
