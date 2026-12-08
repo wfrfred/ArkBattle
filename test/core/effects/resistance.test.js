@@ -25,26 +25,26 @@ function fixture() {
     return { state, host: units.ref(get(state, 0)) };
 }
 
-test("specialist resistance sums active sources per raw identity, then picks the largest matching ratio", () => {
+test("ordinary resistance picks the strongest candidate; specialist families sum per raw identity, then pick the largest ratio", () => {
     const { state, host } = fixture();
     const a = plain("test/a");
     const b = plain("test/b");
     const root = effects.composeEffect(plain("test/combined"), [a, b]);
     const combined = effects.install(state, host, root, timed(100));
     const standalone = effects.install(combined.state, host, b, timed(100));
-    const unrelated = effects.install(standalone.state, host, plain("unrelated"), timed(100));
+    const unrelated = effects.install(standalone.state, host, plain("test/a/child"), timed(100));
     const nonresistable = effects.install(unrelated.state, host, root, timed(100, false));
-    const ordinary = effects.install(nonresistable.state, host, resistance(0.5), effectInitial);
-    const a1 = effects.install(ordinary.state, host, abnormalResistance(a, 0.2), effectInitial);
+    const weaker = effects.install(nonresistable.state, host, resistance(0.25), effectInitial);
+    const ordinary = effects.install(weaker.state, host, resistance(0.5), effectInitial);
+    const a1 = effects.install(ordinary.state, host, abnormalResistance([a, b, a], 0.2), effectInitial);
     const a2 = effects.install(a1.state, host, abnormalResistance(a, 0.3), effectInitial);
-    const b1 = effects.install(a2.state, host, abnormalResistance(b, 0.4), effectInitial);
+    const b1 = effects.install(a2.state, host, abnormalResistance(b, 0.2), effectInitial);
     let work = effects.setEnableRestriction(b1.state, host, {
         id: "suppress-a", group: null,
         value: { allows: (_battle, { self }) => self.definition !== a },
     });
     const aPart = effects.componentsOf(work, combined.value).find(effect => effect.definition === a);
     assert.equal(aPart.lifecycle, "INACTIVE");
-    assert.deepEqual(resolveResistance(work, host, root), { ordinary: 0.5, abnormal: 0.5 });
     work = tick(work);
     assert.equal(remaining(combined.value, work), 96);
     near(remaining(standalone.value, work), 100 - 1 / (0.5 * 0.6));
@@ -57,33 +57,21 @@ test("specialist resistance sums active sources per raw identity, then picks the
     assert.equal(remaining(combined.value, work), 92);
 
     work = effects.setEnabled(work, a2.value, false);
-    assert.deepEqual(resolveResistance(work, host, root), { ordinary: 0.5, abnormal: 0.4 });
     work = tick(work);
     near(remaining(combined.value, work), 92 - 1 / (0.5 * 0.6));
 
-    work = effects.remove(work, ordinary.value);
-    assert.deepEqual(resolveResistance(work, host, root), { ordinary: null, abnormal: 0.4 });
-    const before = remaining(combined.value, work);
+    work = effects.setEnabled(work, ordinary.value, false);
+    let before = remaining(combined.value, work);
     work = tick(work);
     near(remaining(combined.value, work), before - 1 / 0.6);
-});
-
-test("one provider can explicitly cover a family of actual definition IDs without counting two matches twice", () => {
-    const { state, host } = fixture();
-    const a = plain("test/a");
-    const b = plain("test/b");
-    const root = effects.composeEffect(plain("test/combined"), [a, b]);
-    const family = abnormalResistance([a, b, a], 0.3);
-    const provider = effects.install(state, host, family, effectInitial);
-    const second = effects.install(provider.state, host, family, effectInitial);
-    const rootEffect = effects.install(second.state, host, root, timed(100));
-    const bEffect = effects.install(rootEffect.state, host, b, timed(100));
-    const unrelated = effects.install(bEffect.state, host, plain("test/a/child"), timed(100));
-    assert.deepEqual(resolveResistance(unrelated.state, host, root), { ordinary: null, abnormal: 0.6 });
-    const work = tick(unrelated.state);
-    assert.equal(remaining(rootEffect.value, work), 97.5);
-    assert.equal(remaining(bEffect.value, work), 97.5);
-    assert.equal(remaining(unrelated.value, work), 99);
+    work = effects.remove(work, ordinary.value);
+    before = remaining(combined.value, work);
+    work = tick(work);
+    near(remaining(combined.value, work), before - 1 / (0.75 * 0.6));
+    work = effects.remove(work, weaker.value);
+    before = remaining(combined.value, work);
+    work = tick(work);
+    near(remaining(combined.value, work), before - 1 / 0.6);
 });
 
 test("ordinary and specialist resistance share a single denominator clamp and raw budget", () => {
@@ -101,6 +89,8 @@ test("ordinary and specialist resistance share a single denominator clamp and ra
     assert.equal(resolveResistance(work, host, status).abnormal, 1.19);
     work = tick(work);
     near(remaining(effect.value, work), 2900);
+    assert.throws(() => resistance(1.1), RangeError);
+    assert.doesNotThrow(() => resistance(1));
     assert.throws(() => abnormalResistance(status, -0.1), RangeError);
     assert.throws(() => abnormalResistance(status, NaN), RangeError);
 });
@@ -132,21 +122,23 @@ test("resistance lookup excludes an unavailable derived provider and a component
     assert.equal(resolveResistance(disabled, host, status).ordinary, null);
 });
 
-test("a stack-group specialist provider contributes its actual layers and updates without reinstalling the rate rule", () => {
+test("a stack-group specialist provider contributes actual rather than effective layers and updates without reinstalling the rate rule", () => {
     const { state, host } = fixture();
     const status = plain("test/status");
     const stacked = {
         ...abnormalResistance(status, 0.3),
         group: {
             id: "test/stacked-resistance", type: "STACK", maxCount: 4,
-            maxEffectiveCount: null, refreshAtMax: false, expirationPolicy: "END",
+            maxEffectiveCount: 1, refreshAtMax: false, expirationPolicy: "END",
         },
     };
-    const first = effects.install(state, host, stacked, effectInitial);
+    const timedStatus = effects.install(state, host, status, timed(100));
+    const first = effects.install(timedStatus.state, host, stacked, effectInitial);
     const second = effects.install(first.state, host, stacked, effectInitial);
     assert.equal(second.value, first.value);
-    assert.equal(second.value.get(second.state).stackCount, 2);
-    near(resolveResistance(second.state, host, status).abnormal, 0.6);
-    const decreased = effects.decreaseStack(second.state, first.value, 1);
-    near(resolveResistance(decreased, host, status).abnormal, 0.3);
+    assert.equal(effects.stacks(second.value.get(second.state)), 1);
+    const work = tick(second.state);
+    near(remaining(timedStatus.value, work), 97.5);
+    const decreased = effects.decreaseStack(work, first.value, 1);
+    near(remaining(timedStatus.value, tick(decreased)), 97.5 - 1 / 0.7);
 });

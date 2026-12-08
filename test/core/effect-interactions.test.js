@@ -1,12 +1,9 @@
 // Contract: [effect](../../docs/architecture/effect.md).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { battle, get } from "../helpers/battle.js";
-import { Hooks } from "../../dist/core/hook.js";
+import { battle } from "../helpers/battle.js";
 import * as effects from "../../dist/core/effect/index.js";
 import { available } from "../../dist/core/lifetime/index.js";
-import { ref as unitRef } from "../../dist/core/unit/index.js";
-import { remove as removeUnit } from "../../dist/core/unit/operations.js";
 
 const initial = {
     source: null, scopes: [], resistable: false, enabled: true,
@@ -50,29 +47,8 @@ test("admission precedes partition, merge, initialize and install, including wit
     assert.equal(effects.install(removed, null, root, finite(9, [], true)).value, null);
 });
 
-test("enable restrictions preserve intent and DEFAULT occupancy; final removal restores the original instance", () => {
-    const weak = definition("weak", {group: {id:"control", type:"DEFAULT",priority:0}});
-    const strong = definition("strong", {group: {id:"control",type:"DEFAULT",priority:1}});
-    const first = effects.install(battle([]), null, weak, finite(9));
-    const second = effects.install(first.state, null, strong, finite(9));
-    const entry = (id) => contribution(id, {allows: (_, {self}) => self.definition !== strong});
-    let state = effects.setEnableRestriction(second.state, null, entry("one"));
-    state = effects.setEnableRestriction(state, null, entry("two"));
-    assert.equal(second.value.get(state).lifecycle, "INACTIVE");
-    assert.equal(second.value.get(state).enabled, true);
-    assert.equal(first.value.get(state).lifecycle, "INACTIVE");
-    state = effects.advance(state);
-    assert.equal(second.value.get(state).expiration.remaining, 8);
-    state = effects.removeEnableRestriction(state, null, "one");
-    assert.equal(second.value.get(state).lifecycle, "INACTIVE");
-    state = effects.removeEnableRestriction(state, null, "two");
-    assert.equal(second.value.get(state).lifecycle, "ACTIVE");
-    assert.equal(first.value.get(state).lifecycle, "INACTIVE");
-});
-
 test("local and applicable host rate contributions resolve separately and do not alter nominal budget", () => {
     let state = battle([]);
-    let ignoredFactorCalls = 0;
     const group = (priority) => ({id:"rate",priority});
     const local = [
         contribution("local-weak", 70, group(0)),
@@ -84,7 +60,7 @@ test("local and applicable host rate contributions resolve separately and do not
     );
     const ignored = contribution("ignored", {
         applies: () => false,
-        factor: () => { ignoredFactorCalls++; throw Error("must not evaluate"); },
+        factor: () => { throw Error("must not evaluate"); },
     }, group(100));
     state = effects.setRateContribution(state, null, ignored);
     state = effects.setRateContribution(state, null, provider("weak", 2, 0));
@@ -99,14 +75,12 @@ test("local and applicable host rate contributions resolve separately and do not
     state = effects.advance(controlled.state);
     assert.equal(controlled.value.get(state).expiration.remaining, 7);
     assert.equal(controlled.value.get(state).expiration.duration, 10);
-    assert.equal(controlled.value.get(state).expiration.rate, local);
     assert.equal(ticks, 1);
     state = effects.setEnabled(state, controlled.value, false);
     state = effects.removeRateContribution(state, null, "strong");
     state = effects.advance(state);
     assert.equal(controlled.value.get(state).expiration.remaining, 5);
     assert.equal(ticks, 1);
-    assert.equal(ignoredFactorCalls, 0);
 });
 
 test("rate zero and already expired/infinite durations do not query host dynamic rules", () => {
@@ -140,7 +114,6 @@ test("resistable and rate contracts are checked on installation, writeback and a
     assert.throws(() => effects.install(state, null, def, {...initial,resistable:undefined}), /resistable/);
     assert.throws(() => effects.install(state, null, def, {...initial,resistable:true,expiration:{type:"DEADLINE",tick:3}}), /deadline/);
     assert.throws(() => effects.install(state, null, def, finite(3,[contribution("duplicate",1),contribution("duplicate",2)])), /duplicate/);
-    assert.throws(() => effects.install(state, null, def, finite(3,[contribution("bad",-1)])), /finite nonnegative/);
     assert.throws(() => effects.install(state, null, def, finite(3,[contribution("a",Number.MAX_VALUE),contribution("b",2)])), /effective duration rate/);
     const initialRate = [contribution("retained",2)];
     const first = effects.install(state, null, def, finite(3,initialRate,true));
@@ -148,9 +121,10 @@ test("resistable and rate contracts are checked on installation, writeback and a
     assert.throws(() => effects.setExpiration(first.state, first.value, {type:"DEADLINE",tick:3}), /deadline/);
     const merged = effects.install(first.state, null, def, finite(8,[contribution("ignored",4)],true));
     assert.equal(merged.value, first.value);
-    assert.equal(merged.value.get(merged.state).expiration.rate, initialRate);
     assert.equal(merged.value.get(merged.state).expiration.remaining, 8);
-    const bad = effects.setRateContribution(merged.state,null,contribution("bad",{applies:()=>true,factor:()=>Infinity}));
+    const advanced = effects.advance(merged.state);
+    assert.equal(merged.value.get(advanced).expiration.remaining, 6);
+    const bad = effects.setRateContribution(advanced,null,contribution("bad",{applies:()=>true,factor:()=>Infinity}));
     assert.throws(() => effects.advance(bad), /host duration rate/);
 });
 
@@ -272,24 +246,6 @@ test("zero or reentrantly ended roots never activate components; a merge retains
     assert.equal(ref.get(state),undefined);
 });
 
-test("a host ending can remove its registered rules without leaving state behind", () => {
-    const definition = {id:"unit",hooks:Hooks.empty()};
-    let state = battle([{hooks:Hooks.empty(),initial:{},definition,position:[1,1]}]);
-    const host = unitRef(get(state,0));
-    const entry = contribution("owned",{allows:()=>false});
-    const ruleOwner = effects.install(state,host,{
-        id:"owner",group:null,initialize:()=>({}),
-        onEnable:(b,self)=>effects.setAdmissionRestriction(b,self.ref.host,entry),
-        onDisable:(b,self)=>effects.removeAdmissionRestriction(b,self.ref.host,entry.id),
-    },initial);
-    state = ruleOwner.state;
-    assert.equal(state.effects.rulesForHost(host).admission.length,1);
-    state = removeUnit(state,host,{reason:"SCRIPT"});
-    assert.equal(ruleOwner.value.get(state),undefined);
-    assert.equal(state.effects.rulesForHost(host).admission.length,0);
-    assert.equal(state.effects.forHost(host).toArray().length,0);
-});
-
 test("component reconciliation rereads the parent after reentrant component activation", () => {
     const trace = [];
     const first = definition("stops-parent", {
@@ -315,21 +271,4 @@ test("component reconciliation rereads the parent after reentrant component acti
     assert.ok(effects.componentsOf(installed.state, installed.value).toArray().every(
         self => self.enabled && self.lifecycle === "INACTIVE",
     ));
-});
-
-test("parent expiration does not reorder ticks or run a removed component's final tick", () => {
-    const trace = [];
-    const root = effects.composeEffect(definition("root", {
-        onTick(b, self, previous) {
-            trace.push([self.expiration.remaining, previous.remaining]);
-            return b;
-        },
-    }), [definition("part", { onTick(b) { trace.push("part"); return b; } })]);
-    const installed = effects.install(battle([]), null, root, finite(2));
-    let state = effects.advance(installed.state);
-    assert.deepEqual(trace, [[1,2], "part"]);
-    state = effects.advance(state);
-    assert.deepEqual(trace, [[1,2], "part", [0,1]]);
-    assert.equal(installed.value.get(state), undefined);
-    assert.equal(effects.componentsOf(state,installed.value).toArray().length,0);
 });

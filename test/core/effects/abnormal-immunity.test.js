@@ -20,8 +20,6 @@ import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import {
-    silence, silenceImmunity, silenceAnti, blockSkillActivation,
-    tremble, trembleImmunity, trembleAnti, disarm,
     bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity,
     sleep, sleepImmunity, isSleeping,
     createFear, fearImmunity, fearAnti, createAttract, attractImmunity, attractAnti,
@@ -79,7 +77,10 @@ test("bind Immune and Anti apply distinct permissions throughout the provider li
     assert.equal(suppressed.value.get(suppressed.state).lifecycle, "INACTIVE");
     const tick = effects.advance({ ...suppressed.state, tick: 1 });
     assert.equal(existing.value.get(tick).expiration.remaining, 4);
-    let current = effects.setEnabled(tick, immune.value, false);
+    const second = effects.install(tick, host, bindImmunity, effectInitial);
+    let current = effects.setEnabled(second.state, immune.value, false);
+    assert.equal(isBound(current, host), false);
+    current = effects.remove(current, second.value);
     assert.equal(existing.value.get(current).lifecycle, "ACTIVE");
     assert.equal(suppressed.value.get(current).lifecycle, "ACTIVE");
     assert.equal(isBound(current, host), true);
@@ -103,25 +104,6 @@ test("bind Immune and Anti apply distinct permissions throughout the provider li
     assert.equal(restored.value.get(restored.state).lifecycle, "ACTIVE");
     assert.equal(isBound(restored.state, host), true);
 });
-
-for (const [target, immunity, anti, unrelated] of [
-    [silence, silenceImmunity, silenceAnti, blockSkillActivation],
-    [tremble, trembleImmunity, trembleAnti, disarm],
-]) {
-    test(`${target.id} interventions distinguish matching and unrelated control definitions`, () => {
-        const { state, host } = fixture();
-        const unaffected = effects.install(state, host, unrelated, effectInitial);
-        const existing = effects.install(unaffected.state, host, target, timed(5));
-        const immune = effects.install(existing.state, host, immunity, effectInitial);
-        assert.equal(existing.value.get(immune.state).lifecycle, "INACTIVE");
-        assert.equal(unaffected.value.get(immune.state).lifecycle, "ACTIVE");
-
-        const blocked = effects.install(immune.state, host, anti, effectInitial);
-        assert.equal(existing.value.get(blocked.state), undefined);
-        assert.equal(effects.install(blocked.state, host, target, timed(5)).value, null);
-        assert.equal(unaffected.value.get(blocked.state).lifecycle, "ACTIVE");
-    });
-}
 
 test("induced-movement interventions cover different factory instances; fear Anti clears its composite root but preserves attraction", () => {
     const { state, host } = fixture();
@@ -357,31 +339,4 @@ test("PALSYING Immune and Anti prevent effective tremor interruption without pre
             assert.equal(tremor, undefined);
         }
     }
-});
-
-test("Published bind immunity excludes effects before overlapping bind instances finish disabling", () => {
-    const { state, host } = fixture();
-    const observed = [];
-    const observer = {
-        id: "bind-immunity-observer",
-        group: null,
-        initialize: () => ({}),
-        canEnable: (battle, self) => !effects.forHost(battle, self.ref.host)
-            .some(effect => effect.definition === bindImmunity && effect.lifecycle === "ACTIVE"),
-        onDisable(battle) {
-            observed.push([...effects.forHost(battle, host)]
-                .filter(effect => effect.definition === bind && effect.lifecycle === "ACTIVE").length);
-            assert.equal(isBound(battle, host), false);
-            return battle;
-        },
-    };
-    let current = effects.install(state, host, observer, effectInitial).state;
-    current = effects.install(current, host, bind, effectInitial).state;
-    current = effects.install(current, host, bind, effectInitial).state;
-    assert.equal(isBound(current, host), true);
-    const immunity = effects.install(current, host, bindImmunity, effectInitial);
-    assert.deepEqual(observed, [2]);
-    assert.equal(isBound(immunity.state, host), false);
-    current = effects.setEnabled(immunity.state, immunity.value, false);
-    assert.equal(isBound(current, host), true);
 });

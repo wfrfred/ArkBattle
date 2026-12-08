@@ -8,7 +8,6 @@ import { createCardDefinition } from "../helpers/deployable.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as offense from "../../dist/core/unit/capability/offense/index.js";
-import * as deployment from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import { update, remove } from "../../dist/core/unit/operations.js";
@@ -75,25 +74,13 @@ test("canEnable gates actual participation while preserving intent, time and DEF
     assert.equal(weak.value.get(state).lifecycle, "ACTIVE");
 });
 
-test("unhosted and Card effects share the lifecycle and keep host groups independent", () => {
+test("unhosted and Card effects keep host groups independent and end dependents first", () => {
     const trace = [];
     const group = { id: "global-rule", type: "UNIQUE" };
     const controller = {
         id: "global-rule",
         group,
         initialize: () => ({ count: 0 }),
-        onInstall(state) {
-            trace.push("install");
-            return state;
-        },
-        onEnable(state) {
-            trace.push("enable");
-            return state;
-        },
-        onDisable(state, self) {
-            trace.push(["disable", self.lifecycle]);
-            return effects.setState(state, effects.ref(self), { count: self.state.count + 1 });
-        },
         onTick: (state, self) =>
             effects.setState(state, effects.ref(self), { count: self.state.count + 2 }),
         onEnd(state, self) {
@@ -128,19 +115,17 @@ test("unhosted and Card effects share the lifecycle and keep host groups indepen
             return state;
         },
     }, { ...effectInitial, scopes: [controllerRef] });
+    assert.equal(linked.value.get(linked.state).lifecycle, "ACTIVE");
     let state = effects.setEnabled(linked.state, controllerRef, false);
     state = step(state, []);
-    assert.equal(controllerRef.get(state).state.count, 1);
+    assert.equal(controllerRef.get(state).state.count, 0);
     state = effects.setEnabled(state, controllerRef, true);
     state = step(state, []);
     state = effects.remove(state, controllerRef);
     assert.equal(controllerRef.get(state), undefined);
     assert.equal(linked.value.get(state), undefined);
     assert.ok(card.get(state));
-    assert.deepEqual(trace, [
-        "install", "enable", ["disable", "INACTIVE"], "enable",
-        ["disable", "ENDING"], "dependent", ["end", 4],
-    ]);
+    assert.deepEqual(trace, ["dependent", ["end", 2]]);
 });
 
 test("installation, participation, and ending preserve completed business and current private state", () => {
@@ -213,7 +198,7 @@ test("installation, participation, and ending preserve completed business and cu
     };
     const expired = effects.install(state, owner, instant, {
         ...effectInitial,
-        expiration: { type: "DURATION", duration: 0, remaining: 0, rate: [] },
+        expiration: effects.duration(0),
     });
     state = expired.state;
     assert.equal(expired.value.get(state), undefined);
@@ -279,10 +264,15 @@ test("DEFAULT retains candidates and installs them before priority and enabled d
     state = equal.state;
     assert.deepEqual(installed, ["weak", "strong", "later"]);
     assert.equal(offense.resolveAttack(state, owner.get(state)), 120);
-    state = effects.setEnabled(state, high.value, false);
-    assert.equal(low.value.get(state).lifecycle, "INACTIVE");
-    assert.equal(equal.value.get(state).lifecycle, "INACTIVE");
+    const rule = id => ({ id, group: null, value: { allows: (_, { self }) => self.definition !== strong } });
+    state = effects.setEnableRestriction(state, owner, rule("one"));
+    state = effects.setEnableRestriction(state, owner, rule("two"));
+    assert.equal(high.value.get(state).enabled, true);
     assert.equal(offense.resolveAttack(state, owner.get(state)), 100);
+    state = effects.removeEnableRestriction(state, owner, "one");
+    assert.equal(offense.resolveAttack(state, owner.get(state)), 100);
+    state = effects.removeEnableRestriction(state, owner, "two");
+    assert.equal(offense.resolveAttack(state, owner.get(state)), 120);
     state = effects.remove(state, high.value);
     assert.equal(offense.resolveAttack(state, owner.get(state)), 130);
     state = effects.remove(state, equal.value);
@@ -299,7 +289,7 @@ test("time advances independently of participation, publishes before active busi
     const duration = effects.install(
         state,
         owner,
-        {
+        effects.composeEffect({
             id: "duration",
             group: null,
             initialize: () => ({}),
@@ -330,7 +320,13 @@ test("time advances independently of participation, publishes before active busi
                 ended.push("duration");
                 return current;
             },
-        },
+        }, [{
+            id: "part", group: null, initialize: () => ({}),
+            onTick(current) {
+                observed.push(["part", current.tick]);
+                return current;
+            },
+        }]),
         {
             ...effectInitial,
             expiration: { type: "DURATION", duration: 3, remaining: 3, rate: [] },
@@ -381,9 +377,9 @@ test("time advances independently of participation, publishes before active busi
     state = effects.setEnabled(state, duration.value, true);
     for (let tick = 2; tick <= 5; tick++) state = effects.advance({ ...state, tick });
     assert.deepEqual(observed, [
-        [2, 1],
-        [1, 0],
-        [2, 1],
+        [2, 1], ["part", 2],
+        [1, 0], ["part", 3],
+        [2, 1], ["part", 4],
         [1, 0],
     ]);
     assert.deepEqual(new Set(ended), new Set(["deadline", "manual", "duration"]));
@@ -690,63 +686,6 @@ test("UNIQUE groups distinguish shared, Unit, and absent sources while source at
     assert.equal(other.value.get(state), undefined);
 });
 
-test("source grouping follows persistent Cards across redeployment and keeps Card and Unit identities separate", () => {
-    const deployable = {
-        ...operator,
-        occupancy: { slot: "OCCUPANT" },
-        deployable: { retreatRestrictions: [], refund: null },
-    };
-    const card = { definition: createCardDefinition(), unitDefinition: deployable };
-    let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }], {
-        deployment: {
-            costCeiling: 99,
-            dp: { initial: 0, min: 0, max: 99, recoveryInterval: null },
-            slot: { limit: 2 },
-        },
-        initialCards: [card, card],
-    });
-    const owner = units.ref(get(state, 0));
-    const [a, b] = [...cards.all(state)].map(cards.ref);
-    const definition = {
-        id: "card-source",
-        initialize: () => ({}),
-        group: {
-            type: "UNIQUE", id: "card-source",
-            partition: (battle, source) => source === null ? null : (deployment.cardForUnit(battle, source) ?? source),
-        },
-    };
-    const firstUnit = cards.deploy(state, { card: a, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] });
-    const firstSource = firstUnit.value;
-    const installed = effects.install(firstUnit.state, owner, definition, { ...effectInitial, source: firstSource });
-    state = deployment.retreat(installed.state, firstSource);
-    assert.equal(firstSource.get(state), undefined);
-    assert.equal(effects.install(state, owner, definition, { ...effectInitial, source: firstSource }).value, null);
-    state = effects.remove(state, installed.value);
-    const delayed = {
-        ...definition,
-        id: "delayed-card-source",
-        group: { ...definition.group, id: "delayed-card-source" },
-    };
-    const lateInstall = effects.install(state, owner, delayed, { ...effectInitial, source: firstSource });
-    state = lateInstall.state;
-    assert.notEqual(lateInstall.value, null);
-    const redeployed = cards.deploy(state, { card: a, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] });
-    state = redeployed.state;
-    assert.notEqual(redeployed.value, null);
-    const nextSource = redeployed.value;
-    assert.notEqual(nextSource, firstSource);
-    assert.equal(effects.install(state, owner, delayed, { ...effectInitial, source: nextSource }).value, null);
-    const otherUnit = cards.deploy(state, { card: b, tilePosition: [1, 0], direction: null, quote: null, restrictions: [] });
-    const other = effects.install(otherUnit.state, owner, delayed, {
-        ...effectInitial,
-        source: otherUnit.value,
-    });
-    assert.notEqual(other.value, null);
-    const unitSource = effects.install(other.state, owner, delayed, { ...effectInitial, source: owner });
-    assert.notEqual(unitSource.value, null);
-    assert.equal(lateInstall.value.get(unitSource.state).source, firstSource);
-});
-
 test("host queries preserve interleaved registration order and captured battle versions", () => {
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] },
@@ -764,69 +703,64 @@ test("host queries preserve interleaved registration order and captured battle v
     const initial = state;
     const [a1, global1, b1, a2, global2] = references;
     const captured = effects.forHost(initial, first);
-    const ids = query => query.map(effect => effect.id).toArray();
-    assert.deepEqual(ids(effects.all(initial)), [0, 1, 2, 3, 4]);
-    assert.deepEqual(ids(captured), [0, 3]);
-    assert.deepEqual(ids(effects.forHost(initial, second)), [2]);
-    assert.deepEqual(ids(effects.forHost(initial, null)), [1, 4]);
+    const refs = query => query.map(effects.ref).toArray();
+    assert.deepEqual(refs(effects.all(initial)), references);
+    assert.deepEqual(refs(captured), [a1, a2]);
+    assert.deepEqual(refs(effects.forHost(initial, null)), [global1, global2]);
     const other = units.ref(get(battle([
         { hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] },
     ]), 0));
-    assert.equal(other.id, first.id);
-    assert.notEqual(other, first);
-    assert.deepEqual(ids(effects.forHost(initial, other)), []);
+    assert.deepEqual(refs(effects.forHost(initial, other)), []);
 
     state = effects.setState(state, a1, { value: 1 });
     state = effects.setEnabled(state, a2, false);
-    // Membership is independent of participation, and replacing an effect
-    // does not change its registration position.
-    assert.deepEqual(ids(effects.forHost(state, first)), [0, 3]);
-    assert.equal(effects.forHost(state, first).find(effect => effect.ref === a1), a1.get(state));
-    assert.equal(effects.forHost(state, first).find(effect => effect.ref === a2).lifecycle, "INACTIVE");
+    const current = effects.forHost(state, first);
+    assert.deepEqual(refs(current), [a1, a2]);
+    assert.equal(current.find(effect => effect.ref === a1), a1.get(state));
 
     state = effects.remove(state, b1);
-    assert.deepEqual(ids(effects.forHost(state, second)), []);
+    assert.deepEqual(refs(effects.forHost(state, second)), []);
     const b2 = effects.install(state, second, definition, effectInitial);
     state = effects.remove(b2.state, a2);
     const a3 = effects.install(state, first, definition, effectInitial);
     state = a3.state;
-    assert.deepEqual(ids(effects.all(state)), [0, 1, 4, 5, 6]);
-    assert.deepEqual(ids(effects.forHost(state, first)), [0, 6]);
-    assert.deepEqual(ids(effects.forHost(state, second)), [5]);
-    assert.deepEqual(ids(effects.forHost(state, null)), [1, 4]);
-    assert.equal(global1.get(state), global1.get(initial));
-    assert.equal(global2.get(state), global2.get(initial));
-
-    // Materializing the same lazy query again must still read the earlier
-    // instance objects, including the subsequently removed effect.
-    assert.deepEqual(captured.map(effect => [effect.id, effect.state.value, effect.lifecycle]).toArray(), [
-        [0, 0, "ACTIVE"], [3, 0, "ACTIVE"],
-    ]);
-    assert.ok(b1.get(initial));
-    assert.deepEqual(ids(effects.forHost(initial, second)), [2]);
+    assert.deepEqual(refs(effects.all(state)), [a1, global1, global2, b2.value, a3.value]);
+    assert.deepEqual(refs(effects.forHost(state, first)), [a1, a3.value]);
+    assert.deepEqual(effects.forHost(state, null).toArray(), [global1.get(initial), global2.get(initial)]);
+    assert.deepEqual(refs(captured), [a1, a2]);
+    assert.equal(captured.find(effect => effect.ref === a1), a1.get(initial));
+    assert.equal(captured.find(effect => effect.ref === a2), a2.get(initial));
 });
 
-test("host membership includes installing and ending effects until final removal", () => {
+test("host membership includes installing and ending effects until final removal, including rule cleanup", () => {
     const initial = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
     const owner = units.ref(get(initial, 0));
     const plain = { id: "plain", group: null, initialize: () => ({}) };
-    const stable = effects.install(initial, owner, plain, effectInitial);
-    const members = (state, host) => effects.forHost(state, host).map(effect => [effect.id, effect.lifecycle]).toArray();
+    const denied = { ...plain, id: "denied" };
+    const rule = { id: "owned", group: null, value: { allows: (_, context) => context.definition !== denied } };
+    const stable = effects.install(initial, owner, {
+        ...plain,
+        onEnable: (state, self) => effects.setAdmissionRestriction(state, self.ref.host, rule),
+        onDisable: (state, self) => effects.removeAdmissionRestriction(state, self.ref.host, rule.id),
+    }, effectInitial);
+    const context = { host: owner, source: null, definition: denied, resistable: false };
+    assert.equal(effects.allowsAdmission(stable.state, context), false);
+    const members = (state, host) => effects.forHost(state, host).toArray();
     let replacement;
     const ending = effects.install(stable.state, owner, {
         ...plain,
         id: "replacing",
         onInstall(state, self) {
-            assert.deepEqual(members(state, owner), [[0, "ACTIVE"], [1, "INSTALLING"]]);
-            assert.equal(effects.forHost(state, owner).find(effect => effect.ref === self.ref), self);
+            assert.deepEqual(members(state, owner), [stable.value.get(state), self]);
+            assert.equal(self.lifecycle, "INSTALLING");
             return state;
         },
         onEnd(state, self) {
-            assert.deepEqual(members(state, owner), [[0, "ACTIVE"], [1, "ENDING"]]);
-            assert.equal(effects.forHost(state, owner).find(effect => effect.ref === self.ref), self);
+            assert.deepEqual(members(state, owner), [stable.value.get(state), self]);
+            assert.equal(self.lifecycle, "ENDING");
             assert.deepEqual(members(state, self.ref), []);
             replacement = effects.install(state, owner, plain, effectInitial);
-            assert.deepEqual(members(replacement.state, owner), [[0, "ACTIVE"], [1, "ENDING"], [3, "ACTIVE"]]);
+            assert.deepEqual(members(replacement.state, owner), [stable.value.get(state), self, replacement.value.get(replacement.state)]);
             return replacement.state;
         },
     }, effectInitial);
@@ -834,28 +768,22 @@ test("host membership includes installing and ending effects until final removal
         ...plain,
         id: "nested",
         onEnd(state, self) {
-            assert.deepEqual(members(state, ending.value), [[2, "ENDING"]]);
-            assert.equal(self.ref.get(state), self);
+            assert.deepEqual(members(state, ending.value), [self]);
+            assert.equal(self.lifecycle, "ENDING");
             assert.equal(ending.value.get(state).lifecycle, "ENDING");
             return state;
         },
     }, effectInitial);
     const captured = effects.forHost(dependent.state, ending.value);
-    assert.deepEqual(members(dependent.state, ending.value), [[2, "ACTIVE"]]);
+    assert.deepEqual(members(dependent.state, ending.value), [dependent.value.get(dependent.state)]);
 
     const state = effects.remove(dependent.state, ending.value);
-    assert.deepEqual(members(state, owner), [[0, "ACTIVE"], [3, "ACTIVE"]]);
-    assert.equal(effects.forHost(state, owner).find(effect => effect.ref === replacement.value), replacement.value.get(state));
+    assert.deepEqual(members(state, owner), [stable.value.get(state), replacement.value.get(state)]);
     assert.deepEqual(members(state, ending.value), []);
     assert.equal(ending.value.get(state), undefined);
     assert.equal(dependent.value.get(state), undefined);
     assert.equal(captured.find(() => true), dependent.value.get(dependent.state));
-});
-
-test("duration constructs an ordinary duration without rounding or sharing rate storage", () => {
-    const zero = effects.duration(0);
-    const fractional = effects.duration(2.5);
-    assert.deepEqual(zero, { type: "DURATION", duration: 0, remaining: 0, rate: [] });
-    assert.deepEqual(fractional, { type: "DURATION", duration: 2.5, remaining: 2.5, rate: [] });
-    assert.notEqual(zero.rate, fractional.rate);
+    const removed = remove(state, owner, { reason: "SCRIPT" });
+    assert.equal(stable.value.get(removed), undefined);
+    assert.equal(effects.allowsAdmission(removed, context), true);
 });

@@ -14,7 +14,9 @@ import { modify } from "../../../../../dist/core/unit/capability/skill/index.js"
 import { resolveResistance } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { camouflage, invisible } from "../../../../../dist/core/effects/visibility.js";
 import { install } from "../../../../../dist/core/effect/index.js";
-import { create } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
+import { create, createCard } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
+import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
+import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 
 const profile = { elite: 1, level: 60, skillIndex: 1, skillLevel: 7, potential: 1, trust: 0, module: null };
@@ -124,15 +126,44 @@ test("a lost primary in Ignition's windup spends the charge without switching to
     assert.equal(state.battlefield.projectiles.size, 0);
 });
 
-test("Ignition from the same source in flight at retreat preserves its existing resistance reduction group", () => {
-    const caster = setup();
-    const primary = enemy(caster.state, [3, 1]);
-    let state = until(modify(primary.state, caster.ref, 12, true).state, 33);
+test("Ignition preserves the resistance reduction group across redeployment of the same Card but not a different Card", () => {
+    const config = resolve(profile, tables);
+    const definition = createCard(config);
+    const initial = battle([], {
+        deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
+        // An external mode permits redeployment before the previous debuff has expired.
+        initialCards: [0, 1].map(() => ({
+            definition: { ...definition, supply: { ...definition.supply, cooldown: 0 } },
+            unitDefinition: create(config),
+        })),
+    });
+    const [card, otherCard] = [...cards.all(initial)].map(cards.ref);
+    const deploy = (state, sourceCard) => cards.deploy(state, { card: sourceCard, tilePosition: [1, 1], direction: "RIGHT", quote: null, restrictions: [] });
+    const first = deploy(initial, card);
+    assert.ok(first.value);
+    const primary = enemy(first.state, [3, 1]);
+    let state = until(modify(primary.state, first.value, 12, true).state, 33);
     assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
     state = until(state, 70);
     assert.equal(state.battlefield.projectiles.size, 1);
-    state = until(units.remove(state, caster.ref, { reason: "RETREAT" }), 81);
+    const hpBeforeRetreat = primary.ref.get(state).vitality.health.hp;
+    const next = deploy(retreat(state, first.value), card);
+    assert.ok(next.value);
+    assert.notEqual(next.value, first.value);
+    assert.equal(first.value.get(next.state), undefined);
+    state = until(modify(next.state, next.value, 6, true).state, 81);
+    assert.ok(primary.ref.get(state).vitality.health.hp < hpBeforeRetreat);
     assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
+    const hpBeforeNextHit = primary.ref.get(state).vitality.health.hp;
+    const attack = resolveAttack(state, next.value.get(state));
+    state = until(state, 103);
+    close(primary.ref.get(state).vitality.health.hp, hpBeforeNextHit - 2 * attack * 1.55 * 0.6);
+    assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
+
+    const other = deploy(retreat(state, next.value), otherCard);
+    assert.ok(other.value);
+    state = until(modify(other.state, other.value, 6, true).state, 136);
+    close(resolveResistance(state, primary.ref.get(state)), 32);
 });
 
 test("an early stop splashes the forced arrival position once for a live or lost trace target and elimination skips the hits", () => {

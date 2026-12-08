@@ -154,6 +154,8 @@ R_b = max(0, 各 raw flag 的 S_f)
 
 具体配置见 [“新绿” SFR17](../evidence/cold-state-resistance-20261204/tenaci-table.json)：固定原表 enemy_8020_tenaci 的 StatusResist 黑板为 duration=15 秒、abnormal_resistance=0.3、max_stack_cnt=4；当前 Prefab 通过敌人根 → Talents → StatusResist → PassiveBuffAbility 安装 enemy_tenaci_abnormal_listener。当前 Holder 的该 listener 模板（索引 1228）在 ON_OTHER_BUFF_START（36，原表同名事件）分别检查入站 MAIN_BUFF 的 COLD/FROZEN/STUNNED/FEARED/ATTRACTED/PALSY，创建各自限时 STACK 抵抗 Buff；后者启动事件使用 UpdateAbnormalResistanceModifier（索引 1227 模板，节点 #99696 从黑板读取异常种类/抗性比例），达到 max_stack_cnt 时附着独立普通 Immune，与抗性父项结束相连。该内容确有每种异常按层累加的需求；listener 不是通用只接收 resistable 的 ON_OTHER_RESISTABLE_BUFF_START 事件，而计时消费者仍需要本 Buff 可抵抗。此处不宣称已证明具体首次/第四次施加的同帧显示、所有黑板覆盖或阈值层叠调度。
 
+2026-12-08 复核叠层需求：归档 [Holder](../evidence/cold-state-resistance-20261204/tenaci-holder.json) 的六条供应者分支均为 `maxValidStackCnt=-1`；当前原表镜像 `9a712102` 在 `battle/buff_template_data.json` 中的 UpdateAbnormalResistanceModifier 查询也仅发现该模板。上述 GetAbnormalResistance 指令直接读取实际 `m_stackCnt`（偏移 0x9c），不读取有效层数。保留 STACK 专属抗性；未发现该机制另设有效层数上限的真实内容，不据此扩展专属配置或声称穷尽全部 Prefab。
+
 项目 resistance(ratio) 已支持同组最高普通抗性、独立 DURATION 的动态 rate，撤销后不改原始剩余量。当前没有按 raw 异常身份匹配的专属抗性；简单增加 1/(1−R_b) 的 RateContribution 会把两个乘区分别保底（结果错误），也无法表达同 flag 累加、多 flag 取最高。建议未来用同一状态抗性领域结算提供者集合与具体独立 Effect 的稳定 raw 机制身份，计算单个复合倒数并在一起保底；现成 rate 接口仍承载结果。非可抵抗、无 raw flag、多个来源、同/异 flag、抵抗提供者结束后剩余期限以及 0.001 整体下限都应成为用例。不因原生专用计数/缓存字段就在 Core 引入通用异常引擎。
 ### 补核后的项目接入
 

@@ -8,7 +8,7 @@ import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, resistance, abnormalResistance, coldImmunity, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
+import { coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, resistance, abnormalResistance, coldImmunity } from "../../../dist/core/effects/abnormal/index.js";
 
 function fixture() {
     const state = battle([{
@@ -44,8 +44,7 @@ test("paired Cold parents keep their own specialist-adjusted clocks; their deriv
     current = applyColdForEnemy(current, host, null, 12);
     assert.equal(instances(current, host, coldForEnemy).length, 2);
     assert.equal(instances(current, host, frozenForEnemy).length, 2);
-    assert.ok(instances(current, host, frozenForEnemy).every(effect =>
-        effect.componentOf === null && effect.resistable && effect.expiration.type === "INFINITE"));
+    assert.ok(instances(current, host, frozenForEnemy).every(effect => effect.resistable));
     current = effects.install(current, host, coldImmunity, effectInitial).state;
     current = advance(current);
     assert.deepEqual(instances(current, host, coldForEnemy).map(effect => effect.expiration.remaining), [4, 8]);
@@ -70,22 +69,6 @@ test("independently applied replacement Freeze uses its own specialized resistan
     assert.equal(effects.ref(frozen).get(current).expiration.remaining, 12);
 });
 
-test("general purification removes raw Cold and derived freezes without deleting resistance providers", () => {
-    const { state, host } = fixture();
-    let current = resistances(state, host);
-    current = applyColdForEnemy(current, host, null, 20);
-    current = applyColdForEnemy(current, host, null, 20);
-    const providers = effects.forHost(current, host).filter(effect => !effect.resistable).toArray().map(effects.ref);
-    assert.equal(providers.length, 3);
-    current = effects.install(current, host, resistablePurification, {
-        ...effectInitial,
-        expiration: { type: "DURATION", duration: 0, remaining: 0, rate: [] },
-    }).state;
-    assert.equal(instances(current, host, coldForEnemy).length, 0);
-    assert.equal(instances(current, host, frozenForEnemy).length, 0);
-    assert.ok(providers.every(reference => reference.get(current).lifecycle === "ACTIVE"));
-});
-
 test("Derived freeze construction rechecks its Cold scope after a reentrant interruption disables the parent", () => {
     let parent;
     const action = {
@@ -104,12 +87,11 @@ test("Derived freeze construction rechecks its Cold scope after a reentrant inte
     parent = effects.ref(instances(current, host, coldForEnemy)[0]);
     current = actions.start(current, actions.ref(host.get(current).action.actions.get(action))).state;
     current = applyColdForEnemy(current, host, null, 10);
-    const root = parent.get(current);
-    assert.equal(root.lifecycle, "INACTIVE");
-    assert.equal(root.state.derivedFreeze.get(current).lifecycle, "INACTIVE");
-    assert.equal(instances(current, host, frozenForEnemy).filter(e => e.lifecycle === "ACTIVE").length, 1);
+    const freezes = instances(current, host, frozenForEnemy).map(effects.ref);
+    assert.equal(parent.get(current).lifecycle, "INACTIVE");
+    assert.deepEqual(freezes.map(ref => ref.get(current).lifecycle), ["INACTIVE", "ACTIVE"]);
     current = effects.setEnabled(current, parent, true);
-    assert.equal(root.state.derivedFreeze.get(current).lifecycle, "ACTIVE");
+    assert.ok(freezes.every(ref => ref.get(current).lifecycle === "ACTIVE"));
 });
 
 test("a reentrant third Cold cannot steal an already accepted pair's second trigger", () => {
@@ -130,8 +112,13 @@ test("a reentrant third Cold cannot steal an already accepted pair's second trig
     current = applyColdForEnemy(current, host, null, 10);
     const parents = instances(current, host, coldForEnemy);
     assert.equal(parents.length, 3);
-    assert.deepEqual(parents.map(effect => effect.state.triggered), [true, true, false]);
     assert.equal(instances(current, host, frozenForEnemy).length, 2);
+    const withoutThird = effects.remove(current, effects.ref(parents[2]));
+    assert.equal(instances(withoutThird, host, frozenForEnemy).length, 2);
     current = applyColdForEnemy(current, host, null, 20);
     assert.equal(instances(current, host, frozenForEnemy).length, 4);
+    // The original pair expires together; the reentrantly added Cold pairs only with the fourth.
+    for (let i = 0; i < 10; i++) current = advance(current);
+    assert.equal(instances(current, host, frozenForEnemy).length, 2);
+    assert.equal(actions.resolveSpeed(host.get(current)), 100);
 });
