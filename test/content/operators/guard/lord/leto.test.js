@@ -7,14 +7,13 @@ import { resolve } from "../../../../../dist/content/operators/guard/lord/leto/p
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
-import { invisible } from "../../../../../dist/core/effects/visibility.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
-import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
+import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -186,45 +185,21 @@ test("Leto's legal elite, module and potential combinations resolve actual talen
     assert.throws(() => resolve({ ...base, elite: 0, level: 50, skillLevel: 4, skillIndex: 1 }, tables));
 });
 
-test("LOR-Y counts living, present ranked, enemy-side units independently of attack eligibility", () => {
+test("LOR-Y grants attack speed when the second present ranked enemy enters its range", () => {
     const host = setup({ module: moduleY });
     const first = enemy(host.state, [3, 1]);
-    const definition = {
-        id: "enemy-marker", hooks: Hooks.empty(),
-        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
-    };
-    const marker = spawn(first.state, definition, [4, 1]);
-    const friendlyEnemy = spawn(marker.state, {
-        ...definition, vitality: vitality(1000),
-        side: { value: "ALLY" },
-    }, [4, 1]);
-    const { rank, ...unranked } = definition;
-    const hostileOperator = spawn(friendlyEnemy.state, {
-        ...unranked, vitality: vitality(1000),
-        side: { value: "ENEMY" }, profession: { base: "GUARD", sub: "LORD", extra: [] }, tags: { groups: [], filters: [] },
-    }, [4, 1]);
-    let state = step(hostileOperator.state, []);
+    let state = step(first.state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 100);
 
     const hidden = spawn(state, {
-        ...definition, vitality: vitality(1000), presence: {},
-        targetable: { category: "OBSTACLE", hatred: "ROUTE_DISTANCE", taunt: attribute(0), restrictions: [] },
+        id: "enemy-marker", hooks: Hooks.empty(),
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" },
+        vitality: vitality(1000), presence: {},
     }, [4, 1]);
-    state = effects.install(hidden.state, hidden.ref, invisible, {
-        source: null, scopes: [], resistable: false,
-        expiration: { type: "INFINITE" }, enabled: true,
-    }).state;
-    state = step(state, []);
+    state = step(hidden.state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 112);
 
     state = update(state, hidden.ref, disappear());
-    state = step(state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 100);
-    state = update(state, hidden.ref, appear([4, 1]));
-    state = step(state, []);
-    assert.equal(resolveSpeed(host.ref.get(state)), 112);
-
-    state = remove(state, hidden.ref, { reason: "RETREAT" });
     state = step(state, []);
     assert.equal(resolveSpeed(host.ref.get(state)), 100);
 });

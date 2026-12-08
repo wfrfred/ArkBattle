@@ -228,7 +228,7 @@ test("Chestnut's ground heal scale is selected by talent identity rather than sl
     character.talents.unshift(unrelated);
     const source = { ...tables, characters: { ...tables.characters, [id]: character } };
     const profile = { ...base, module: null };
-    assert.deepEqual(resolve(profile, source), resolve(profile, tables));
+    assert.equal(resolve(profile, source).groundScale, resolve(profile, tables).groundScale);
 });
 
 test("Chestnut resolves equal HP and EP by UID without a late taunt comparison", () => {

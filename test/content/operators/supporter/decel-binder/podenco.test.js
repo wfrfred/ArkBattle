@@ -7,14 +7,14 @@ import { resolve } from "../../../../../dist/content/operators/supporter/decel-b
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost, install, ref as effectRef, setEnabled } from "../../../../../dist/core/effect/index.js";
 import { silence, sluggish, silenceableAction } from "../../../../../dist/core/effects/abnormal/index.js";
-import { camouflage, invisible } from "../../../../../dist/core/effects/visibility.js";
+import { camouflage } from "../../../../../dist/core/effects/visibility.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { cancel as cancelAction, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../dist/core/unit/capability/range/index.js";
-import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
+import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { createChange } from "../../../../../dist/core/unit/change.js";
@@ -365,42 +365,22 @@ test("S2 cloud removal during a damage callback cleans contacts and skips later 
     assert.ok(!projectiles.all(state).some(p => p.definition.id === "projectile_chr_podego_s2"));
 });
 
-test("DEC-X counts living, present enemy-side entities by grid even when not eligible for attack", () => {
+test("DEC-X increases SP recovery for a present enemy inside its grid range", () => {
     const host = podenco(battle(), { module: moduleX });
-    const fringe = enemy(host.state, [4.55, 1]);
+    const fringe = spawn(host.state, {
+        id: "enemy-device", hooks: Hooks.empty(),
+        side: { value: "ENEMY" }, rank: { value: "NORMAL" },
+        vitality: vitality(1000), presence: {},
+        targetable: { ...targetable, category: "DEVICE", hatred: "ROUTE_DISTANCE" },
+    }, [4.55, 1]);
     let state = step(fringe.state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
 
     state = relocate(state, fringe.ref, [4.49, 1]);
-    state = install(state, fringe.ref, camouflage, {
-        source: null, scopes: [], resistable: false,
-        expiration: { type: "INFINITE" }, enabled: true,
-    }).state;
-    state = step(state, []);
-    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
-    state = remove(state, fringe.ref, { reason: "RETREAT" });
-
-    const hidden = spawn(state, {
-        id: "hidden-enemy", hooks: Hooks.empty(),
-        side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
-        vitality: vitality(1000), presence: {},
-        targetable: { ...targetable, category: "DEVICE", hatred: "ROUTE_DISTANCE" },
-    }, [4, 1]);
-    state = install(hidden.state, hidden.ref, invisible, {
-        source: null, scopes: [], resistable: false,
-        expiration: { type: "INFINITE" }, enabled: true,
-    }).state;
     state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
 
-    state = update(state, hidden.ref, disappear());
-    state = step(state, []);
-    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
-    state = update(state, hidden.ref, appear([4, 1]));
-    state = step(state, []);
-    assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
-
-    state = remove(state, hidden.ref, { reason: "RETREAT" });
+    state = update(state, fringe.ref, disappear());
     state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
 });

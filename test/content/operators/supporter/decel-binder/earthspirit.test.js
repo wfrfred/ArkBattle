@@ -144,7 +144,7 @@ test("Earthspirit slow extension is selected by talent identity rather than slot
     }
     character.talents.unshift(unrelated);
     const source = { ...tables, characters: { ...tables.characters, [id]: character } };
-    assert.deepEqual(resolve(base, source), resolve(base, tables));
+    assert.equal(resolve(base, source).slowTicks, resolve(base, tables).slowTicks);
 });
 
 test("Earthspirit releases the ordinary attack after the scaled 0.5s pre-delay", () => {

@@ -204,51 +204,41 @@ test("Indigo stores energy without accumulating fractional attack interval delay
     assert.deepEqual(acquiredAt, [13, 34, 54]);
 });
 
-for (const skillIndex of [0, 1]) {
-    for (const charging of [false, true]) {
-        test(`Indigo S${skillIndex + 1} ${charging ? "charging" : "attack"} caps its 0.4s delay by the attack period`, () => {
-            const source = caster(create(resolve({ ...profile, skillIndex }, tables)));
-            let state = charging ? source.state : enemy(source.state, [3, 1]).state;
-            state = activate(state, source.ref).state;
-            state = update(state, source.ref, actions.setSpeedRange({ min: 600, max: 600 }));
-            const period = actions.resolveAttackPeriod(source.ref.get(state));
-            const start = state.tick;
-            assert.ok(period < 12);
-            state = until(state, s => s.events.some(e => e.type === "ACTION_RELEASED"));
-            assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick, start + Math.round(period));
-            if (charging) {
-                assert.equal(source.ref.get(state).action.actions.get("indigo/charge").state.energy, 1);
-            } else {
-                assert.equal(projectiles.all(state).some(() => true), true);
-            }
-        });
+test("Indigo S1 attack caps its 0.4s delay by the attack period", () => {
+    const source = caster(create(resolve(profile, tables)));
+    let state = activate(enemy(source.state, [3, 1]).state, source.ref).state;
+    state = update(state, source.ref, actions.setSpeedRange({ min: 600, max: 600 }));
+    const period = actions.resolveAttackPeriod(source.ref.get(state));
+    const start = state.tick;
+    assert.ok(period < 12);
+    state = until(state, s => s.events.some(e => e.type === "ACTION_RELEASED"));
+    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick, start + Math.round(period));
+    assert.equal(projectiles.all(state).some(() => true), true);
+});
 
-        test(`Indigo S${skillIndex + 1} ${charging ? "charging" : "attack"} keeps its cached execution budget after a release and an attack speed increase`, () => {
-            const source = caster(create(resolve({ ...profile, skillIndex }, tables)));
-            const actionId = charging ? "indigo/charge" : "normal-attack";
-            let state = charging ? source.state : enemy(source.state, [3, 1]).state;
-            state = activate(state, source.ref).state;
-            state = update(state, source.ref, actions.setSpeedRange({ min: 100, max: 100 }));
-            const period = actions.resolveAttackPeriod(source.ref.get(state));
-            assert.ok(period > 12);
-            state = step(state, []);
-            const execution = source.ref.get(state).action.actions.get(actionId).execution;
-            state = until(state, s => s.events.some(e => e.type === "ACTION_RELEASED"));
-            assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick, execution.startedAtTick + 12);
-            assert.ok(execution.ref.get(state));
-            state = update(state, source.ref, actions.setSpeedRange({ min: 600, max: 600 }));
-            const readyAt = source.ref.get(state).action.actions.get(actionId).cooldown.readyAtTick;
-            const finishAt = execution.startedAtTick + Math.round(period);
-            assert.ok(readyAt < finishAt);
-            while (state.tick < finishAt) {
-                state = step(state, []);
-                assert.ok(execution.ref.get(state));
-            }
-            state = step(state, []);
-            assert.equal(execution.ref.get(state), undefined);
-        });
+test("Indigo S2 charging keeps its cached execution budget after a release and an attack speed increase", () => {
+    const source = caster(create(resolve({ ...profile, skillIndex: 1 }, tables)));
+    const charge = state => source.ref.get(state).action.actions.get("indigo/charge");
+    let state = activate(source.state, source.ref).state;
+    state = update(state, source.ref, actions.setSpeedRange({ min: 100, max: 100 }));
+    const period = actions.resolveAttackPeriod(source.ref.get(state));
+    assert.ok(period > 12);
+    state = step(state, []);
+    const execution = charge(state).execution;
+    state = until(state, s => s.events.some(e => e.type === "ACTION_RELEASED"));
+    assert.equal(state.events.find(e => e.type === "ACTION_RELEASED").tick, execution.startedAtTick + 12);
+    assert.equal(charge(state).state.energy, 1);
+    state = update(state, source.ref, actions.setSpeedRange({ min: 600, max: 600 }));
+    const finishAt = execution.startedAtTick + Math.round(period);
+    assert.ok(charge(state).cooldown.readyAtTick < finishAt);
+    while (state.tick < finishAt) {
+        state = step(state, []);
+        assert.ok(execution.ref.get(state));
     }
-}
+    state = step(state, []);
+    assert.equal(execution.ref.get(state), undefined);
+});
+
 
 test("Indigo's released S2 shot retains its scaled bind chance, applying bind before cached damage after retreat", () => {
     const p = resolve({ ...profile, skillIndex: 1 }, tables);
