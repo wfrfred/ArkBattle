@@ -32,7 +32,7 @@ import { effectInitial } from "../../helpers/effect.js";
 
 const range = [{ type: 'CIRCLE', offset: [0, 0], radius: 20 }];
 const hit = { type: 'CIRCLE', offset: [0, 0], radius: 0.1 };
-const select = selectDamage({ geometry: range, canTargetAir: true });
+const select = selectDamage(range);
 function output(work, source, self) {
   return damage(work, { source, target: self.state.round.targets[0], applyWay: 'MELEE', parameters: parameters(1, 'TRUE') }).state;
 }

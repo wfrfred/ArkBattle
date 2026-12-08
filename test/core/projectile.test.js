@@ -3,7 +3,13 @@ import { Hooks } from "../../dist/core/hook.js";
 import * as unitLifecycle from "../../dist/core/unit/hook.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, unit, actionDefinition } from "../helpers/action-fixture.js";
+import { spawn } from "../helpers/unit.js";
+import { target } from "../helpers/scenario.js";
+import { attribute, vitality } from "../helpers/attribute.js";
+import { actionCapability } from "../helpers/actions.js";
+import { create as createAttack } from "../../dist/content/common/actions/attack.js";
+import { selectDamage } from "../helpers/targeting.js";
+import { normal as normalSite } from "../../dist/content/terrain/condition.js";
 import * as projectiles from "../../dist/core/projectile/index.js";
 import { advance } from "../../dist/core/projectile/operations.js";
 
@@ -18,10 +24,8 @@ function create(battle, definition, state = {}) {
     return { state: projectiles.add(initialized.state, initialized.value), value: projectiles.ref(initialized.value) };
 }
 
-function runtime(initialUnits) {
-    return createBattle(initialUnits.map(self => ({
-        definition: self.definition, hooks: Hooks.empty(), initial: {}, position: self.position,
-    })), { rows: 1, columns: 8, rngState: 17 });
+function battle() {
+    return createBattle([], { rows: 1, columns: 32, siteCondition: normalSite, rngState: 0 });
 }
 
 
@@ -122,10 +126,23 @@ test("Runtime freezes Projectile candidates before Unit callbacks and Action out
         return battle;
     } };
     const fromAction = { id: "action-child", onEnter(battle) { observed.push(["action-create", battle.tick]); return battle; }, onTick(battle, self) { observed.push([self.definition.id, battle.tick]); return battle; } };
-    const source = unit(0, { hooks: Hooks.empty().set(unitLifecycle.tick, { id: "test/tick", priority: 0,  invoke(battle) {
+    const source = spawn(createBattle([], { rows: 1, columns: 8, rngState: 17 }), {
+        id: "source", vitality: vitality(100), presence: {}, side: { value: "ALLY" },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
+        offense: { attack: attribute(10) }, layer: { type: "GROUND" }, hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
+        hooks: Hooks.empty().set(unitLifecycle.tick, { id: "test/tick", priority: 0,  invoke(battle) {
         return { state: battle.tick === 0 ? create(battle, fromUnit).state : battle, value: undefined };
-    } }), action: actionDefinition(0, { output: battle => create(battle, fromAction).state }) });
-    let rt = runtime([source, unit(1)]);
+    } }), action: actionCapability(createAttack({
+        id: "primary", normalAttack: true, period: { type: "FIXED", ticks: 10 },
+        timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
+        applyWay: "MELEE",
+        select: selectDamage([{ type: "CIRCLE", offset: [0, 0], radius: 10 }]),
+        output: battle => create(battle, fromAction).state,
+    })) }, [0, 0]);
+    const enemy = target(source.state, [1, 0], {
+        vitality: vitality(100), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
+    });
+    let rt = enemy.state;
 
     rt = stepBattle(rt, []);
     assert.deepEqual(observed, [["unit-create", 0], ["action-create", 0]]);

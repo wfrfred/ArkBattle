@@ -3,10 +3,7 @@ import { attribute, vitality } from "../helpers/attribute.js";
 import { blocker } from "../../dist/core/unit/capability/blocking/index.js";
 import { World } from "../../dist/core/geometry/coordinate.js";
 import { Hooks } from "../../dist/core/hook.js";
-import { tiles as tileEntries } from '../helpers/tiles.js';
-import { normal } from '../../dist/content/terrain/definition.js';
 import { normal as normalSite } from "../../dist/content/terrain/condition.js";
-import { create as createTile } from "../../dist/core/battlefield/map/tile.js";
 import * as blockingQueries from "../../dist/core/battle/blocking/index.js";
 import { advance as advanceBlocking, release as releaseBlocking } from "../../dist/core/battle/blocking/index.js";
 import { test } from 'node:test';
@@ -16,15 +13,11 @@ import { resolve as resolveHound } from '../../dist/content/enemies/hound/parame
 import { resolve as resolveCrossbowman } from '../../dist/content/enemies/crossbowman/parameters.js';
 import { create as createHound } from '../../dist/content/enemies/hound/unit.js';
 import { create as createCrossbowman } from '../../dist/content/enemies/crossbowman/unit.js';
-import { initialize } from "../helpers/unit.js";
+import { spawn } from "../helpers/unit.js";
 
-import { createBattleState } from '../helpers/battle.js';
-import { add as addUnit, update, remove as removeUnit } from '../../dist/core/unit/operations.js';
-import { getUnit } from '../helpers/unit.js';
-import { create as createBattlefield } from '../../dist/core/battlefield/state.js';
-import { create as createMap } from '../../dist/core/battlefield/map/map.js';
+import { update, remove as removeUnit } from '../../dist/core/unit/operations.js';
 import { start as startAction, ref as actionRef, resolveApplyWay } from '../../dist/core/unit/capability/action/index.js';
-import { ref as unitRef } from '../../dist/core/unit/index.js';
+import { all } from '../../dist/core/unit/index.js';
 import { allowsRestrictions, setCategory } from '../../dist/core/unit/capability/targetable/capability.js';
 import { setType } from '../../dist/core/unit/capability/layer/index.js';
 import { invisibleRestriction } from '../../dist/core/effects/visibility.js';
@@ -44,14 +37,7 @@ const crossbowman = (level = 0, overwrittenData) =>
   resolveCrossbowman({ level, overwrittenData }, database.get('enemy_1003_ncbow'));
 
 function emptyBattle() {
-  const tile = createTile({
-    terrain: normal.create({}),
-    initial: {
-      elevation: "LOWLAND", placement: "ALL", passability: "ALL",
-      walkCost: 1, allowsBlocking: true, siteCondition: normalSite, collision: null,
-    },
-  });
-  return createBattleState(createBattlefield(createMap(5, 5, tileEntries(Array.from({ length: 25 }, () => tile)), [], [])));
+  return createBattle([], { rows: 5, columns: 5, siteCondition: normalSite, rngState: 0 });
 }
 
 function advanceActionsUntil(state, untilTick) {
@@ -64,12 +50,12 @@ function advanceActionUntil(state, reference, untilTick) {
   return state;
 }
 
-function guard(id, position, blockCapacity = 1, restrictions = []) {
-  return initialize({ id, position, definition: { hooks: Hooks.empty(),
+function guard(state, position, blockCapacity = 1, restrictions = []) {
+  return spawn(state, { hooks: Hooks.empty(),
     id: 'test-guard', targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions }, vitality: vitality(1000, { defense: attribute(40) }), side: { value: 'ALLY' }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] }, layer: { type: 'GROUND' },
     hitbox: { shape: { type: 'CIRCLE', offset: [0, 0], radius: 0.2 } },
     blocker: { calculateOffset: blockingQueries.calculateOffset, capacity: blockCapacity, rule: blocker.ground, restrictions: [] },
-  } });
+  }, position);
 }
 
 test('walking enemy content binds configured combat attributes without interpreting blocker capacity as block volume', () => {
@@ -125,7 +111,10 @@ test('scheduled hound faces its route after the first checkpoint has changed its
     }],
     branches: {},
   } }));
-  const hound = getUnit(state, 0);
+  const hounds = all(state).toArray();
+  assert.equal(hounds.length, 1);
+  const [hound] = hounds;
+  assert.equal(hound.definition, definition);
 
   assert.deepEqual(hound.position, [5, 1]);
   assert.equal(hound.presence.present, true);
@@ -138,20 +127,20 @@ test('scheduled hound faces its route after the first checkpoint has changed its
 test('a hound attacks its hidden blocker while still respecting invincibility', () => {
   const definition = createHound(houndParameters());
   const [action] = definition.action.definitions;
-  const blocker = guard(0, [2, 2], 1, [{ id: 'hidden', group: null, value: invisibleRestriction }]);
-  const hound = initialize({ id: 1, position: [2, 2.5], definition, initial: routeInitial([2, 2.5]) });
-  const before = advanceBlocking(addUnit(addUnit(emptyBattle(), blocker), hound));
-  assert.equal(resolveApplyWay(getUnit(before, 1)), "MELEE");
-  assert.equal(allowsRestrictions(before, hound)(getUnit(before, 0)), false);
-  const started = startAction(before, actionRef(hound.action.actions.get(action)));
+  const blocker = guard(emptyBattle(), [2, 2], 1, [{ id: 'hidden', group: null, value: invisibleRestriction }]);
+  const hound = spawn(blocker.state, definition, [2, 2.5], routeInitial([2, 2.5]));
+  const before = advanceBlocking(hound.state);
+  assert.equal(resolveApplyWay(hound.ref.get(before)), "MELEE");
+  assert.equal(allowsRestrictions(before, hound.ref.get(before))(blocker.ref.get(before)), false);
+  const started = startAction(before, actionRef(hound.ref.get(before).action.actions.get(action)));
   assert.notEqual(started.value, null);
   const hit = advanceActionUntil(started.state, started.value, 18);
-  assert.equal(getUnit(hit, 0).vitality.health.hp, 850);
+  assert.equal(blocker.ref.get(hit).vitality.health.hp, 850);
 
-  const protectedState = install(before, unitRef(blocker), invincible, effectInitial).state;
-  const protectedStart = startAction(protectedState, actionRef(hound.action.actions.get(action)));
+  const protectedState = install(before, blocker.ref, invincible, effectInitial).state;
+  const protectedStart = startAction(protectedState, actionRef(hound.ref.get(before).action.actions.get(action)));
   assert.notEqual(protectedStart.value, null);
-  assert.equal(getUnit(advanceActionUntil(protectedStart.state, protectedStart.value, 18), 0).vitality.health.hp, 1000);
+  assert.equal(blocker.ref.get(advanceActionUntil(protectedStart.state, protectedStart.value, 18)).vitality.health.hp, 1000);
 });
 
 test('crossbow selects melee for its actual blocker while ranged targeting keeps ordinary restrictions', () => {
@@ -160,34 +149,36 @@ test('crossbow selects melee for its actual blocker while ranged targeting keeps
     rangeRadius: { m_defined: true, m_value: 0.01 },
   }));
   const [meleeAction, rangedAction] = definition.action.definitions;
-  const blocker = guard(0, [2, 2], 1, [{ id: 'innate', group: null, value: invisibleRestriction }]);
-  const bow = initialize({ id: 1, position: [2, 2.5], definition, initial: routeInitial([2, 2.5]) });
-  const initial = addUnit(addUnit(emptyBattle(), blocker), bow);
-  const state = advanceBlocking(update(initial, unitRef(blocker), setCategory("DEVICE")));
-  const melee = actionRef(bow.action.actions.get(meleeAction));
-  const ranged = actionRef(bow.action.actions.get(rangedAction));
+  const blocker = guard(emptyBattle(), [2, 2], 1, [{ id: 'innate', group: null, value: invisibleRestriction }]);
+  const bow = spawn(blocker.state, definition, [2, 2.5], routeInitial([2, 2.5]));
+  const initial = bow.state;
+  const state = advanceBlocking(update(initial, blocker.ref, setCategory("DEVICE")));
+  const melee = actionRef(bow.ref.get(state).action.actions.get(meleeAction));
+  const ranged = actionRef(bow.ref.get(state).action.actions.get(rangedAction));
 
-  assert.equal(inRange(bow.position, narrow)(getUnit(state, 0)), false);
-  assert.equal(allowsRestrictions(state, bow)(getUnit(state, 0)), false);
+  assert.equal(inRange(bow.ref.get(initial).position, narrow)(blocker.ref.get(state)), false);
+  assert.equal(allowsRestrictions(state, bow.ref.get(state))(blocker.ref.get(state)), false);
   assert.notEqual(startAction(state, melee).value, null);
   assert.equal(startAction(state, ranged).value, null);
-  assert.deepEqual(definition.action.select(state, getUnit(state, 1)).value, ['melee']);
+  assert.deepEqual(definition.action.select(state, bow.ref.get(state)).value, ['melee']);
   const started = advanceActions(state);
   const released = advanceActionsUntil(started, 15);
-  assert.equal(getUnit(released, 0).vitality.health.hp, 800);
+  assert.equal(blocker.ref.get(released).vitality.health.hp, 800);
   assert.equal(released.battlefield.projectiles.size, 0);
-  assert.deepEqual(definition.action.select(released, getUnit(released, 1)).value, []);
+  assert.deepEqual(definition.action.select(released, bow.ref.get(released)).value, []);
 
-  let unblocked = addUnit(addUnit(emptyBattle(), guard(0, [2, 2.5], 0, [
+  const hidden = guard(emptyBattle(), [2, 2.5], 0, [
     { id: 'innate', group: null, value: invisibleRestriction },
-  ])), bow);
-  const aerial = guard(2, [2, 2.5], 0);
-  unblocked = update(addUnit(unblocked, aerial), unitRef(aerial), setType("AIR"));
+  ]);
+  const distantBow = spawn(hidden.state, definition, [2, 2.5], routeInitial([2, 2.5]));
+  const aerial = guard(distantBow.state, [2, 2.5], 0);
+  const unblocked = update(aerial.state, aerial.ref, setType("AIR"));
+  const enemy = distantBow.ref.get(unblocked);
   assert.deepEqual(blockingQueries.relations(unblocked).map(({ blocker, blocked }) => ({ blockerUnitId: blocker.id, blockedUnitId: blocked.id })), []);
-  assert.equal(inRange(bow.position, narrow)(getUnit(unblocked, 0)), true);
-  assert.equal(startAction(unblocked, melee).value, null);
-  assert.equal(startAction(unblocked, ranged).value, null);
-  assert.deepEqual(definition.action.select(unblocked, getUnit(unblocked, 1)).value, ['ranged']);
+  assert.equal(inRange(enemy.position, narrow)(hidden.ref.get(unblocked)), true);
+  assert.equal(startAction(unblocked, actionRef(enemy.action.actions.get(meleeAction))).value, null);
+  assert.equal(startAction(unblocked, actionRef(enemy.action.actions.get(rangedAction))).value, null);
+  assert.deepEqual(definition.action.select(unblocked, enemy).value, ['ranged']);
 });
 
 test('crossbow releases on the authored event, hits on contact, and moves after recovery', () => {
@@ -196,15 +187,12 @@ test('crossbow releases on the authored event, hits on contact, and moves after 
   const attack = definition.action.definitions.find(({ id }) => id === 'ranged');
 
   const position = [2, 3.5];
-  const guardUnit = guard(0, [2, 2], 0);
-  const initial = createBattle([
-    { definition: guardUnit.definition, position: guardUnit.position, hooks: Hooks.empty(), initial: {} },
-    { definition, position, hooks: Hooks.empty(), initial: routeInitial(position, { type: 'MOVE', position: [4, 3] }) },
-  ], { rows: 5, columns: 5 });
-  const target = unitRef(getUnit(initial, 0));
-  const bow = getUnit(initial, 1);
-  assert.equal(resolveApplyWay(getUnit(initial, 1)), "ALL");
-  const reference = actionRef(bow.action.actions.get(attack));
+  const guardUnit = guard(createBattle([], { rows: 5, columns: 5 }), [2, 2], 0);
+  const bow = spawn(guardUnit.state, definition, position, routeInitial(position, { type: 'MOVE', position: [4, 3] }));
+  const initial = bow.state;
+  const target = guardUnit.ref;
+  assert.equal(resolveApplyWay(bow.ref.get(initial)), "ALL");
+  const reference = actionRef(bow.ref.get(initial).action.actions.get(attack));
   assert.notEqual(startAction(initial, reference).value, null);
   const device = update(initial, target, setCategory("DEVICE"));
   assert.equal(startAction(device, reference).value, null);
@@ -212,31 +200,32 @@ test('crossbow releases on the authored event, hits on contact, and moves after 
   const started = startAction(before, reference);
   assert.notEqual(started.value, null);
   let state = started.state;
-  assert.equal(resolveApplyWay(getUnit(state, 1)), "ALL");
+  assert.equal(resolveApplyWay(bow.ref.get(state)), "ALL");
   assert.equal(state.battlefield.projectiles.size, 0);
-  assert.equal(getUnit(state, 0).vitality.health.hp, 1000);
+  assert.equal(target.get(state).vitality.health.hp, 1000);
   while (state.tick < 16) state = step(state, []);
   assert.equal(state.battlefield.projectiles.size, 0);
   state = step(state, []);
   assert.equal(state.battlefield.projectiles.size, 1);
-  assert.equal(getUnit(state, 0).vitality.health.hp, 1000);
+  assert.equal(target.get(state).vitality.health.hp, 1000);
   while (state.tick < 21) state = step(state, []);
-  assert.equal(getUnit(state, 0).vitality.health.hp, 1000);
+  assert.equal(target.get(state).vitality.health.hp, 1000);
   state = step(state, []);
-  assert.equal(getUnit(state, 0).vitality.health.hp, 800);
+  assert.equal(target.get(state).vitality.health.hp, 800);
 
   while (state.tick < 30) state = step(state, []);
-  assert.deepEqual(getUnit(state, 1).position, position);
+  assert.deepEqual(bow.ref.get(state).position, position);
   state = step(state, []);
-  assert.ok(getUnit(state, 1).position[0] > position[0]);
+  assert.ok(bow.ref.get(state).position[0] > position[0]);
 });
 
 test('crossbow switching between ranged and blocker melee preserves independent cooldowns', () => {
   const definition = createCrossbowman(crossbowman());
   const [meleeAction, rangedAction] = definition.action.definitions;
-  const bow = initialize({ id: 1, position: [2, 2.5], definition, initial: routeInitial([2, 2.5]) });
-  const initial = addUnit(addUnit(emptyBattle(), guard(0, [2, 2])), bow);
-  const cooldown = (battle, action) => getUnit(battle, 1).action.actions.get(action.id).cooldown.readyAtTick;
+  const target = guard(emptyBattle(), [2, 2]);
+  const bow = spawn(target.state, definition, [2, 2.5], routeInitial([2, 2.5]));
+  const initial = bow.state;
+  const cooldown = (battle, action) => bow.ref.get(battle).action.actions.get(action.id).cooldown.readyAtTick;
   const period = definition.action.interval.default;
 
   const ranged = advanceActionsUntil(advanceActions(initial), 16);
@@ -246,15 +235,15 @@ test('crossbow switching between ranged and blocker melee preserves independent 
 
   const recovered = advanceActionsUntil(ranged, 30);
   const blocked = advanceBlocking({ ...recovered, tick: 31 });
-  assert.deepEqual(blockingQueries.relations(blocked).map(({ blocked }) => blocked.id), [1]);
+  assert.deepEqual(blockingQueries.relations(blocked).map(({ blocked }) => blocked), [bow.ref]);
   const melee = advanceActionsUntil(advanceActions(blocked), 46);
-  assert.equal(getUnit(melee, 0).vitality.health.hp, 800);
+  assert.equal(target.ref.get(melee).vitality.health.hp, 800);
   assert.equal(melee.battlefield.projectiles.size, 1);
   assert.equal(cooldown(melee, meleeAction), period + 31);
   assert.equal(cooldown(melee, rangedAction), period);
 
   const meleeRecovered = advanceActionsUntil(melee, 61);
-  const unblocked = releaseBlocking({ ...meleeRecovered, tick: 62 }, blockingQueries.relations(meleeRecovered, unitRef(getUnit(meleeRecovered, 1))));
+  const unblocked = releaseBlocking({ ...meleeRecovered, tick: 62 }, blockingQueries.relations(meleeRecovered, bow.ref));
   assert.equal(advanceActions(unblocked).battlefield.projectiles.size, 1);
   const rangedAgain = advanceActionsUntil(advanceActions({ ...unblocked, tick: period }), period + 16);
   assert.equal(rangedAgain.battlefield.projectiles.size, 2);
@@ -266,17 +255,17 @@ test('crossbow switching between ranged and blocker melee preserves independent 
 test('crossbow does not launch an arrow when its bound target leaves before release', () => {
   const definition = createCrossbowman(crossbowman());
   const [, ranged] = definition.action.definitions;
-  const bow = initialize({ id: 1, position: [2, 2.5], definition, initial: routeInitial([2, 2.5]) });
-  const target = guard(0, [2, 2], 0);
-  const other = guard(2, [2, 1.5], 0);
-  const initial = addUnit(addUnit(emptyBattle(), target), bow);
-  const started = startAction(initial, actionRef(bow.action.actions.get(ranged)));
+  const target = guard(emptyBattle(), [2, 2], 0);
+  const bow = spawn(target.state, definition, [2, 2.5], routeInitial([2, 2.5]));
+  const initial = bow.state;
+  const started = startAction(initial, actionRef(bow.ref.get(initial).action.actions.get(ranged)));
   assert.notEqual(started.value, null);
   assert.deepEqual(started.value.get(started.state).state.round.targets, [target.ref]);
 
-  const departed = addUnit(removeUnit(started.state, target.ref, { reason: 'RETREAT' }), other);
-  assert.equal(inRange(bow.position, [{ type: "CIRCLE", offset: [0, 0], radius: crossbowman().rangeRadius }])(other), true);
+  const other = guard(removeUnit(started.state, target.ref, { reason: 'RETREAT' }), [2, 1.5], 0);
+  const departed = other.state;
+  assert.equal(inRange(bow.ref.get(departed).position, [{ type: "CIRCLE", offset: [0, 0], radius: crossbowman().rangeRadius }])(other.ref.get(departed)), true);
   const released = advanceActionUntil(departed, started.value, 16);
   assert.equal(released.battlefield.projectiles.size, 0);
-  assert.ok(released.events.some(event => event.type === 'ACTION_RELEASED' && event.sourceUnitId === 1));
+  assert.ok(released.events.some(event => event.type === 'ACTION_RELEASED' && event.sourceUnitId === bow.ref.id));
 });

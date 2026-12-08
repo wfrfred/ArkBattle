@@ -1,71 +1,86 @@
 import { vitality } from "../../helpers/attribute.js";
 // Contract: [occupancy](../../../docs/architecture/occupancy.md).
 import { Hooks } from "../../../dist/core/hook.js";
-import { ref } from "../../../dist/core/unit/query.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create as createPlatform } from "../../../dist/content/devices/shooting-platform.js";
-import { add, remove, update } from "../../../dist/core/unit/operations.js";
+import { remove, update } from "../../../dist/core/unit/operations.js";
 import { get as getTile } from "../../../dist/core/battlefield/map/map.js";
 import { Tile } from "../../../dist/core/geometry/coordinate.js";
-import { calculateOffset } from "../../../dist/core/battle/blocking/index.js";
+import { calculateOffset, search, blockerOf } from "../../../dist/core/battle/blocking/index.js";
 import { sides, blocker } from "../../../dist/core/unit/capability/blocking/index.js";
-import { fixture as blockingFixture, holder, target, acquire, ownerId } from "../../helpers/blocking.js";
-import { getUnit, initialize } from "../../helpers/unit.js";
+import { battle as createBattle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
+import { normal as normalSite } from "../../../dist/content/terrain/condition.js";
 
 const first = [2, 1];
 const second = [5, 1];
-function passenger(id = 10, tile = first, rule = blocker.ground) {
-    return initialize({
-        id, position: Tile.center(tile), initial: { occupancy: { tile, direction: null } }, definition: {
-            id: "passenger", hooks: Hooks.empty(), occupancy: { slot: "OCCUPANT" }, presence: {},
-            side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] }, vitality: vitality(100),
-            blocker: { calculateOffset, rule, capacity: 1, restrictions: [{ id: "opposing-side", group: null, value: sides("ENEMY") }] },
-        },
-    });
+function passenger(state, tile = first, rule = blocker.ground) {
+    return spawn(state, {
+        id: "passenger", hooks: Hooks.empty(), occupancy: { slot: "OCCUPANT" }, presence: {},
+        side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] }, vitality: vitality(100),
+        blocker: { calculateOffset, rule, capacity: 1, restrictions: [{ id: "opposing-side", group: null, value: sides("ENEMY") }] },
+    }, Tile.center(tile), { occupancy: { tile, direction: null } });
 }
-function platform() {
-    return initialize({
-        id: 30, position: Tile.center(first), initial: { occupancy: { tile: first, direction: null } },
-        definition: createPlatform({
-            maxHp: 100, recoverySpeed: 0, taunt: -1, groupTags: [],
-        }),
-    });
+function platform(state) {
+    return spawn(state, createPlatform({
+        maxHp: 100, recoverySpeed: 0, taunt: -1, groupTags: [],
+    }), Tile.center(first), { occupancy: { tile: first, direction: null } });
 }
-function fixture(units) {
-    let battle = blockingFixture();
-    for (const unit of units) battle = add(battle, unit);
-    return battle;
+function fixture() {
+    return createBattle([], { rows: 3, columns: 12, siteCondition: normalSite, rngState: 0 });
+}
+function target(state, position = [2.25, 1], layer = "GROUND") {
+    return spawn(state, {
+        id: "blocking-target", hooks: Hooks.empty(), side: { value: "ENEMY" },
+        presence: {}, vitality: vitality(100), layer: { type: layer },
+        blockable: { volume: 1, restrictions: [] },
+    }, position);
+}
+function holder(state) {
+    return spawn(state, {
+        id: "blocking-holder", hooks: Hooks.empty(), side: { value: "ALLY" },
+        presence: {}, vitality: vitality(100),
+        blocker: { calculateOffset, capacity: 1, rule: { ...blocker.ground, radius: 1 }, restrictions: [{ id: "opposing-side", value: sides("ENEMY"), group: null }] },
+    }, [2, 1]);
 }
 
 test("a platform suppresses its ground passenger without disabling other blockers on the tile", () => {
-    let battle = acquire(fixture([passenger(), target(), holder(11)]));
-    assert.equal(ownerId(battle), 10);
-    battle = add(battle, platform());
-    assert.equal(ownerId(battle), undefined);
+    const rider = passenger(fixture());
+    const enemy = target(rider.state);
+    const other = holder(enemy.state);
+    let battle = search(other.state, rider.ref);
+    assert.equal(blockerOf(battle, enemy.ref), rider.ref);
+    battle = platform(battle).state;
+    assert.equal(blockerOf(battle, enemy.ref), undefined);
     assert.equal(getTile(battle.battlefield.map, first).state.allowsBlocking, true);
     assert.equal(getTile(battle.battlefield.map, first).state.placement, "RANGED");
     assert.equal(getTile(battle.battlefield.map, first).state.walkCost, 1000);
-    battle = acquire(battle, 11);
-    assert.equal(ownerId(battle), 11);
+    battle = search(battle, other.ref);
+    assert.equal(blockerOf(battle, enemy.ref), other.ref);
 });
 
 test("a platform permits air blocking but forbids ground blocking independently of terrain exemption", () => {
-    let battle = acquire(fixture([platform(), passenger(10, first, { ...blocker.air, layers: ["GROUND", "AIR"] }),
-        target(20, { layer: "AIR" }), target(21, { position: [2.1, 1] })]));
-    assert.equal(ownerId(battle, 20), 10);
-    assert.equal(ownerId(battle, 21), undefined);
-    battle = update(battle, ref(getUnit(battle, 10)), blocker.setRule({ ...blocker.ground, ignoreTerrain: true }));
-    assert.equal(ownerId(battle, 20), undefined);
-    battle = acquire(battle);
-    assert.equal(ownerId(battle, 21), undefined);
+    const device = platform(fixture());
+    const rider = passenger(device.state, first, { ...blocker.air, layers: ["GROUND", "AIR"] });
+    const aerial = target(rider.state, [2.25, 1], "AIR");
+    const ground = target(aerial.state, [2.1, 1]);
+    let battle = search(ground.state, rider.ref);
+    assert.equal(blockerOf(battle, aerial.ref), rider.ref);
+    assert.equal(blockerOf(battle, ground.ref), undefined);
+    battle = update(battle, rider.ref, blocker.setRule({ ...blocker.ground, ignoreTerrain: true }));
+    assert.equal(blockerOf(battle, aerial.ref), undefined);
+    battle = search(battle, rider.ref);
+    assert.equal(blockerOf(battle, ground.ref), undefined);
 });
 
 test("removing a platform kills its own passenger and restores the tile", () => {
-    let battle = fixture([platform(), passenger(), passenger(11, second)]);
-    battle = remove(battle, ref(getUnit(battle, 30)), { reason: "SCRIPT" });
-    assert.equal(getUnit(battle, 10), undefined);
-    assert.equal(battle.events.find(entry => entry.type === "UNIT_REMOVED" && entry.unitId === 10).reason, "DEATH");
-    assert.ok(getUnit(battle, 11));
+    const device = platform(fixture());
+    const rider = passenger(device.state);
+    const other = passenger(rider.state, second);
+    const battle = remove(other.state, device.ref, { reason: "SCRIPT" });
+    assert.equal(rider.ref.get(battle), undefined);
+    assert.equal(battle.events.find(entry => entry.type === "UNIT_REMOVED" && entry.unitId === rider.ref.id).reason, "DEATH");
+    assert.ok(other.ref.get(battle));
     assert.equal(getTile(battle.battlefield.map, first).state.elevation, "LOWLAND");
 });

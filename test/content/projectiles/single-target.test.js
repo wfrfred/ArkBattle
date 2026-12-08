@@ -1,7 +1,9 @@
 // Contract: [projectile](../../../docs/architecture/projectile.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fixtureBattle, spawn } from "../../helpers/unit.js";
+import { spawn } from "../../helpers/unit.js";
+import { battle } from "../../helpers/battle.js";
+import { normal as normalSite } from "../../../dist/content/terrain/condition.js";
 import { vitality } from "../../helpers/attribute.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import { update } from "../../../dist/core/unit/index.js";
@@ -11,7 +13,7 @@ import { advance } from "../../../dist/core/projectile/operations.js";
 import * as singleTarget from "../../../dist/content/common/projectiles/single-target.js";
 
 function setup() {
-    const source = spawn(fixtureBattle(), {
+    const source = spawn(battle([], { rows: 1, columns: 32, siteCondition: normalSite, rngState: 0 }), {
         id: "source", hooks: Hooks.empty(),
         side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
     }, [0, 0]);

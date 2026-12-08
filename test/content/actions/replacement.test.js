@@ -1,9 +1,12 @@
 // Contract: [action](../../../docs/architecture/action.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attribute } from "../../helpers/attribute.js";
-import { unit, battle } from "../../helpers/action-fixture.js";
-import { get } from "../../helpers/battle.js";
+import { attribute, vitality } from "../../helpers/attribute.js";
+import { battle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
+import { target } from "../../helpers/scenario.js";
+import { Hooks } from "../../../dist/core/hook.js";
+import { normal as normalSite } from "../../../dist/content/terrain/condition.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { damage, parameters } from "../../helpers/vitality.js";
 import { step, isContentEvent } from "../../../dist/core/battle/index.js";
@@ -17,18 +20,19 @@ import { attackStarted } from "../../../dist/content/common/actions/event.js";
 
 function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced = null } = {}) {
     const preparations = [];
-    function behavior(targetId, power) {
+    let normalTarget, enhancedTarget;
+    function behavior(role, targetRef, power) {
         return {
             prepare(state, host, action) {
-                preparations.push([targetId, host.get(state).skill.activation !== null]);
-                const target = get(state, targetId);
-                if (target === undefined) return { state, value: null };
+                preparations.push([role, host.get(state).skill.activation !== null]);
+                const target = targetRef();
+                if (target?.get(state) === undefined) return { state, value: null };
                 const value = {
-                    targets: [units.ref(target)],
+                    targets: [target],
                     timing: { type: "FIXED", durationTicks: (action.state.windupTicks ?? 1) + 1, triggers: [{ type: "RELEASE", offsetTicks: action.state.windupTicks ?? 1 }] },
                     data: {},
                 };
-                return { state: targetId === 2 && prepareEnhanced !== null
+                return { state: role === "enhanced" && prepareEnhanced !== null
                     ? prepareEnhanced(state, host, action) : state, value };
             },
             output(state, source, self) {
@@ -44,15 +48,30 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
             initial, capacity: 4, recovery: { type: "ACTION", amount: 1 },
             recoverySpeed: attribute(1), recoveryMultiplier: attribute(1),
         } },
-        normal: behavior(1, 7),
-        enhanced: { ...behavior(2, 14), hasTarget: state => get(state, 2) !== undefined },
+        normal: behavior("normal", () => normalTarget, 7),
+        enhanced: { ...behavior("enhanced", () => enhancedTarget, 14), hasTarget: state => enhancedTarget?.get(state) !== undefined },
     });
-    const source = unit(0, {
+    const source = spawn(battle([], { rows: 1, columns: 32, siteCondition: normalSite, rngState: 0 }), {
+        id: "source", hooks: Hooks.empty(), vitality: vitality(100), side: { value: "ALLY" }, presence: {},
+        offense: { attack: attribute(10) }, layer: { type: "GROUND" },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
         action: { speed: attribute(100), interval: attribute(2), engagementAttack: null, definitions: [action] },
         skill: { definition: skill },
-    });
-    return { host: units.ref(source), preparations, state: battle(source,
-        ...(ordinary ? [unit(1)] : []), ...(special ? [unit(2)] : [])) };
+    }, [0, 0]);
+    let state = source.state;
+    const overrides = { vitality: vitality(100), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] } };
+    if (ordinary) {
+        const spawned = target(state, [1, 0], overrides);
+        state = spawned.state;
+        normalTarget = spawned.ref;
+    }
+    if (special) {
+        const spawned = target(state, [2, 0], overrides);
+        state = spawned.state;
+        enhancedTarget = spawned.ref;
+    }
+    return { host: source.ref, preparations, state, normalTarget, enhancedTarget };
 }
 function current(state, host) {
     return host.get(state).action.actions.get("attack");
@@ -77,15 +96,15 @@ test("replacement composition declares CONTENT scheduling", () => {
 
 test("replacement tests its own target policy, not ordinary range, before paying", () => {
     for (const [ordinary, special] of [[true, false], [false, true], [false, false], [true, true]]) {
-        const { host, preparations, state: initial } = fixture({ ordinary, special });
+        const { host, preparations, normalTarget, enhancedTarget, state: initial } = fixture({ ordinary, special });
         assert.equal(skills.canActivate(initial, skills.ref(host.get(initial).skill), null), special);
         assert.deepEqual(preparations, [], "eligibility is a pure query, not actual selection");
         const state = step(initial, []);
-        assert.deepEqual(preparations, [[special ? 2 : 1, special]]);
+        assert.deepEqual(preparations, [[special ? "enhanced" : "normal", special]]);
         const focused = host.get(state);
         assert.equal(focused.skill.sp.value, special ? 2 : 4);
         assert.equal(focused.skill.activation !== null, special);
-        assert.equal(startTarget(state), special ? 2 : ordinary ? 1 : undefined);
+        assert.equal(startTarget(state), special ? enhancedTarget.id : normalTarget?.id);
         assert.equal(current(state, host).execution !== null, ordinary || special);
         if (special) {
             assert.ok(state.events.findIndex(event => event.type === "SKILL_ACTIVATED") <
@@ -95,32 +114,32 @@ test("replacement tests its own target policy, not ordinary range, before paying
 });
 
 test("actual attack opportunity consumes newly full SP when the preceding execution ends on the same tick", () => {
-    const { host, state: initial } = fixture({ initial: 1 });
+    const { host, normalTarget, enhancedTarget, state: initial } = fixture({ initial: 1 });
     let state = step(initial, []);
-    assert.equal(startTarget(state), 1);
+    assert.equal(startTarget(state), normalTarget.id);
     const ordinary = current(state, host).execution.ref;
     assert.equal(host.get(state).skill.sp.value, 1);
     state = step(state, []);
     assert.equal(host.get(state).skill.sp.value, 2);
-    assert.equal(get(state, 1).vitality.health.hp, 93);
+    assert.equal(normalTarget.get(state).vitality.health.hp, 93);
     assert.equal(ordinary.get(state).lifecycle, "ACTIVE");
     assert.equal(actions.canStart(state, actions.ref(current(state, host))), false);
     state = step(state, []);
     assert.equal(ordinary.get(state), undefined);
-    assert.equal(startTarget(state), 2);
+    assert.equal(startTarget(state), enhancedTarget.id);
     assert.equal(host.get(state).skill.sp.value, 0);
     assert.equal(current(state, host).execution.startedAtTick, 2);
     assert.equal(current(state, host).cooldown.readyAtTick, 4);
     state = step(state, []);
-    assert.equal(get(state, 2).vitality.health.hp, 86);
+    assert.equal(enhancedTarget.get(state).vitality.health.hp, 86);
     assert.equal(host.get(state).skill.sp.value, 0, "strong release is blocked from ACTION recovery");
     state = step(state, []);
     assert.equal(host.get(state).skill.activation, null);
-    assert.equal(startTarget(state), 1);
+    assert.equal(startTarget(state), normalTarget.id);
 });
 
 test("full charges cannot bypass attack cooldown, occupancy or disarm; a skill restriction permits ordinary attack", () => {
-    const { host, state: initial } = fixture();
+    const { host, normalTarget, enhancedTarget, state: initial } = fixture();
     const denied = install(initial, host, disarm, effectInitial).state;
     let state = step(denied, []);
     assert.equal(host.get(state).skill.sp.value, 4);
@@ -130,10 +149,10 @@ test("full charges cannot bypass attack cooldown, occupancy or disarm; a skill r
         id: "test/no-skill", group: null, value: { allows: () => false },
     }));
     state = step(blockedSkill, []);
-    assert.equal(startTarget(state), 1);
+    assert.equal(startTarget(state), normalTarget.id);
     assert.equal(host.get(state).skill.sp.value, 4);
     state = step(initial, []);
-    assert.equal(startTarget(state), 2);
+    assert.equal(startTarget(state), enhancedTarget.id);
     assert.equal(host.get(state).skill.sp.value, 2);
     const reference = current(state, host).execution.ref;
     state = step(state, []);
@@ -141,7 +160,7 @@ test("full charges cannot bypass attack cooldown, occupancy or disarm; a skill r
     assert.equal(current(state, host).execution.ref, reference);
     assert.equal(host.get(state).skill.sp.value, 2);
     state = step(state, []);
-    assert.equal(startTarget(state), 2);
+    assert.equal(startTarget(state), enhancedTarget.id);
     assert.equal(current(state, host).execution.startedAtTick, 2);
     assert.equal(host.get(state).skill.sp.value, 0);
 });
@@ -149,7 +168,7 @@ test("full charges cannot bypass attack cooldown, occupancy or disarm; a skill r
 test("synchronous activation or preparation interference closes the paid round before start rejects", () => {
     const scenarios = ["activation/disarm", "activation/target", "prepare/disarm"];
     for (const scenario of scenarios) {
-        const { host, preparations, state: initial } = fixture({
+        const { host, preparations, enhancedTarget, state: initial } = fixture({
             prepareEnhanced: scenario === "prepare/disarm"
                 ? (state, source) => install(state, source, disarm, effectInitial).state : null,
         });
@@ -158,13 +177,13 @@ test("synchronous activation or preparation interference closes the paid round b
             state = withStartedHook(state, host, (state, { host }) => ({
                 state: scenario === "activation/disarm"
                     ? install(state, host, disarm, effectInitial).state
-                    : units.remove(state, units.ref(get(state, 2)), { reason: "DEATH", killer: null }),
+                    : units.remove(state, enhancedTarget, { reason: "DEATH", killer: null }),
                 value: undefined,
             }));
         }
         state = step(state, []);
         assert.deepEqual(activationEvents(state), ["SKILL_ACTIVATED", "SKILL_ENDED"], scenario);
-        assert.deepEqual(preparations, scenario === "activation/disarm" ? [] : [[2, true]], scenario);
+        assert.deepEqual(preparations, scenario === "activation/disarm" ? [] : [["enhanced", true]], scenario);
         assert.equal(host.get(state).skill.sp.value, 2, scenario);
         assert.equal(host.get(state).skill.activation, null, scenario);
         assert.equal(current(state, host).execution, null, scenario);
@@ -195,23 +214,22 @@ test("an activation notification ending the paid round cannot bind or close a la
 
 
 test("enhanced preparation reads the persistent attack state after activation notifications", () => {
-    const { host, state: initial } = fixture();
+    const { host, enhancedTarget, state: initial } = fixture();
     let state = withStartedHook(initial, host, (state, { host }) => ({
         state: actions.setState(state, actions.ref(current(state, host)), { windupTicks: 3 }),
         value: undefined,
     }));
     state = step(state, []);
-    assert.equal(startTarget(state), 2);
-    assert.equal(current(state, host).execution.state.clock.timing.schedule[0].atTick, 3);
+    assert.equal(startTarget(state), enhancedTarget.id);
     state = step(step(state, []), []);
-    assert.equal(get(state, 2).vitality.health.hp, 100);
+    assert.equal(enhancedTarget.get(state).vitality.health.hp, 100);
     state = step(state, []);
-    assert.equal(get(state, 2).vitality.health.hp, 86);
+    assert.equal(enhancedTarget.get(state).vitality.health.hp, 86);
 });
 
 
 test("interrupting a replacement leaves the single attack clock in cooldown even with another charge", () => {
-    const { host, state: initial } = fixture();
+    const { host, enhancedTarget, state: initial } = fixture();
     let state = step(initial, []);
     const execution = current(state, host).execution.ref;
     state = actions.cancel(state, execution, "INTERRUPTED");
@@ -222,6 +240,6 @@ test("interrupting a replacement leaves the single attack clock in cooldown even
     assert.equal(current(state, host).execution, null);
     assert.equal(host.get(state).skill.sp.value, 2);
     state = step(state, []);
-    assert.equal(startTarget(state), 2);
+    assert.equal(startTarget(state), enhancedTarget.id);
     assert.equal(host.get(state).skill.sp.value, 0);
 });

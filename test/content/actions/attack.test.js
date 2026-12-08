@@ -15,8 +15,10 @@ import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { healFree } from "../../../dist/core/effects/protection.js";
-import { battle as createBattle, get } from "../../helpers/battle.js";
-import { unit, battle } from "../../helpers/action-fixture.js";
+import { battle as createBattle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
+import { target } from "../../helpers/scenario.js";
+import { normal as normalSite } from "../../../dist/content/terrain/condition.js";
 import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { actionCapability } from "../../helpers/actions.js";
 import { setSpeedContribution } from "../../../dist/core/unit/capability/action/index.js";
@@ -25,6 +27,24 @@ import { update } from "../../../dist/core/unit/operations.js";
 import { damage, parameters } from "../../helpers/vitality.js";
 import * as healing from "../../../dist/core/battle/resource/hp/healing/index.js";
 import { effectInitial } from "../../helpers/effect.js";
+
+
+function setup(action, count = 0) {
+    const base = { vitality: vitality(100), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] } };
+    const actor = spawn(createBattle([], { rows: 1, columns: 32, siteCondition: normalSite, rngState: 0 }), {
+        ...base, id: "source", hooks: Hooks.empty(), side: { value: "ALLY" }, presence: {},
+        offense: { attack: attribute(10) }, layer: { type: "GROUND" },
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } }, action,
+    }, [0, 0]);
+    let state = actor.state;
+    const targets = [];
+    for (let i = 1; i <= count; i++) {
+        const enemy = target(state, [i, 0], base);
+        state = enemy.state;
+        targets.push(enemy.ref);
+    }
+    return { state, source: actor.ref, targets };
+}
 
 function select(state, source, count = 1) {
     const candidates = units.all(state).filter(hasTargetable)
@@ -44,36 +64,35 @@ function output(state, source, self) {
 }
 
 test("an attack turns once at its started program, before output, without turning again on release", () => {
+    let receiver;
     const program = create({
         id: "facing-attack", normalAttack: true, period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
         applyWay: "MELEE", onStart: faceTarget, output,
-        select: state => ({ state, value: [units.ref(get(state, 1))] }),
+        select: state => ({ state, value: [receiver] }),
     });
-    let state = createBattle([
-        { definition: { id: "attacker", hooks: Hooks.empty(), facing: { restrictions: [] },
-            action: actionCapability(program),
-        }, position: [3, 1], hooks: Hooks.empty(), initial: { facing: { direction: "RIGHT" } } },
-        { definition: { id: "target", hooks: Hooks.empty(),
-            vitality: vitality(100),
-        }, position: [1, 1], hooks: Hooks.empty(), initial: {} },
-    ]);
-    const host = units.ref(get(state, 0));
+    const attacker = spawn(createBattle(), { id: "attacker", hooks: Hooks.empty(), facing: { restrictions: [] },
+        action: actionCapability(program),
+    }, [3, 1], { facing: { direction: "RIGHT" } });
+    const spawned = spawn(attacker.state, { id: "target", hooks: Hooks.empty(), vitality: vitality(100) }, [1, 1]);
+    receiver = spawned.ref;
+    const host = attacker.ref;
+    let state = spawned.state;
     const started = actions.start(state, actions.ref(host.get(state).action.actions.get(program)));
     assert.notEqual(started.value, null);
-    assert.equal(get(started.state, 0).facing.direction, "RIGHT");
+    assert.equal(host.get(started.state).facing.direction, "RIGHT");
     state = actions.advance(started.state, started.value);
-    assert.equal(get(state, 0).facing.direction, "LEFT");
-    assert.equal(get(state, 1).vitality.health.hp, 100);
+    assert.equal(host.get(state).facing.direction, "LEFT");
+    assert.equal(receiver.get(state).vitality.health.hp, 100);
 
     state = update({ ...state, tick: 1 }, host, setSpeedContribution({
         id: "haste", group: null, value: [modifier({ addition: 100 })],
     }));
     state = facing.turn(state, host, "RIGHT");
     state = actions.advance({ ...state, tick: 1 }, started.value);
-    assert.equal(get(state, 0).facing.direction, "RIGHT");
+    assert.equal(host.get(state).facing.direction, "RIGHT");
     state = actions.advance({ ...state, tick: 2 }, started.value);
-    assert.equal(get(state, 0).facing.direction, "RIGHT");
-    assert.equal(get(state, 1).vitality.health.hp, 93);
+    assert.equal(host.get(state).facing.direction, "RIGHT");
+    assert.equal(receiver.get(state).vitality.health.hp, 93);
     assert.notEqual(started.value.get(state), undefined);
     state = actions.advance({ ...state, tick: 3 }, started.value);
     assert.equal(started.value.get(state), undefined);
@@ -93,22 +112,20 @@ test("prepared attack preserves selection state and the selected targets receive
             } };
         },
     });
-    const source = unit(0, { action });
-    const initial = battle(source, unit(1), unit(2), unit(3));
-    const selected = selectTwo(initial, units.ref(source));
-    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
+    const { source, targets, state: initial } = setup(actionCapability(action), 3);
+    const selected = selectTwo(initial, source);
+    const started = actions.start(initial, actions.ref(source.get(initial).action.actions.get(action)));
 
     assert.notEqual(started.value, null);
     assert.equal(started.state.execution.rngState, selected.state.execution.rngState);
     let state = actions.advance(started.state, started.value);
     assert.deepEqual(state.events.find(event => isContentEvent(event, attackStarted)).payload, {
-        sourceUnitId: units.ref(source).id,
+        sourceUnitId: source.id,
         targetUnitId: selected.value[0].id,
     });
     state = actions.advance({ ...state, tick: 3 }, started.value);
-    const receivers = selected.value.map(reference => reference.id);
-    assert.deepEqual([1, 2, 3].map(id => get(state, id).vitality.health.hp),
-        [1, 2, 3].map(id => receivers.includes(id) ? 93 : 100));
+    assert.deepEqual(targets.map(ref => ref.get(state).vitality.health.hp),
+        targets.map(ref => selected.value.includes(ref) ? 93 : 100));
 });
 
 test("an empty selection rejects the simple attack without computing timing", () => {
@@ -118,9 +135,8 @@ test("an empty selection rejects the simple attack without computing timing", ()
         select: state => ({ state, value: [] }),
         timing: () => assert.fail("a rejected attack must not compute timing"),
     });
-    const source = unit(0, { action });
-    const initial = battle(source);
-    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
+    const { source, state: initial } = setup(actionCapability(action));
+    const started = actions.start(initial, actions.ref(source.get(initial).action.actions.get(action)));
 
     assert.equal(started.value, null);
 });
@@ -138,10 +154,9 @@ test("prepared attack rejects an empty round without losing preparation state", 
             };
         },
     });
-    const source = unit(0, { action });
-    const initial = battle(source, unit(1), unit(2));
-    const selected = select(initial, units.ref(source));
-    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
+    const { source, state: initial } = setup(actionCapability(action), 2);
+    const selected = select(initial, source);
+    const started = actions.start(initial, actions.ref(source.get(initial).action.actions.get(action)));
     assert.equal(started.value, null);
     assert.equal(started.state.execution.rngState, selected.state.execution.rngState);
 });
@@ -161,9 +176,8 @@ test("a release-only program needs no locked target but still runs the release p
             return state;
         },
     });
-    const source = unit(0, { action });
-    const initial = battle(source);
-    const started = actions.start(initial, actions.ref(source.action.actions.get(action)));
+    const { source, state: initial } = setup(actionCapability(action));
+    const started = actions.start(initial, actions.ref(source.get(initial).action.actions.get(action)));
     assert.notEqual(started.value, null);
     const state = actions.advance(started.state, started.value);
     assert.deepEqual(log, [1]);
@@ -204,32 +218,28 @@ test("bound healing keeps its receivers when a later selection restriction would
             return state;
         },
     });
-    let state = createBattle([
-        { definition: {
-            ...patient, id: "medic",
-            action: actionCapability(program),
-        }, position: [1, 1], hooks: Hooks.empty(), initial: {} },
-        { definition: patient, position: [2, 1], hooks: Hooks.empty(), initial: {} },
-        { definition: patient, position: [3, 1], hooks: Hooks.empty(), initial: {} },
-    ]);
-    assert.equal(actions.resolveApplyWay(get(state, 0)), "NONE");
-    assert.equal(actions.resolveApplyWay(get(state, 1)), "NONE");
-    for (const [id, amount] of [[1, 70], [2, 60]]) {
+    const medic = spawn(createBattle(), { ...patient, id: "medic", action: actionCapability(program) }, [1, 1]);
+    const first = spawn(medic.state, patient, [2, 1]);
+    const second = spawn(first.state, patient, [3, 1]);
+    let state = second.state;
+    const source = medic.ref;
+    assert.equal(actions.resolveApplyWay(source.get(state)), "NONE");
+    assert.equal(actions.resolveApplyWay(first.ref.get(state)), "NONE");
+    for (const [target, amount] of [[first.ref, 70], [second.ref, 60]]) {
         const request = {
-            source: null, target: units.ref(get(state, id)),
+            source: null, target,
             attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: amount, multiplier: 1, addition: 0 } },
         };
         state = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null).state;
     }
-    const source = units.ref(get(state, 0));
     const [selected] = recipients(state, source).value;
-    assert.equal(selected.id, 1);
+    assert.equal(selected, first.ref);
     const started = actions.start(state, actions.ref(source.get(state).action.actions.get(program)));
     assert.notEqual(started.value, null);
-    assert.deepEqual(recipients(started.state, source).value.map(target => target.id), [2]);
+    assert.deepEqual(recipients(started.state, source).value, [second.ref]);
     state = actions.advance(started.state, started.value);
-    assert.equal(get(state, 1).vitality.health.hp, 55);
-    assert.equal(get(state, 2).vitality.health.hp, 40);
+    assert.equal(first.ref.get(state).vitality.health.hp, 55);
+    assert.equal(second.ref.get(state).vitality.health.hp, 40);
 });
 
 function timedProgram(timing) {
@@ -240,12 +250,13 @@ function timedProgram(timing) {
 }
 
 function begin(program, intervalTicks = 30, speed = 100) {
-    const actor = unit(0, { action: { ...actionCapability(program), interval: attribute(intervalTicks), speed: attribute(speed, 20) } });
-    const source = units.ref(actor);
-    const reference = actions.ref(actor.action.actions.get(program));
-    const started = actions.start(battle(actor, unit(1)), reference);
+    const { source, targets: [target], state } = setup({
+        ...actionCapability(program), interval: attribute(intervalTicks), speed: attribute(speed, 20),
+    }, 1);
+    const reference = actions.ref(source.get(state).action.actions.get(program));
+    const started = actions.start(state, reference);
     assert.notEqual(started.value, null);
-    return { source, reference, execution: started.value, state: actions.advance(started.state, started.value) };
+    return { source, target, reference, execution: started.value, state: actions.advance(started.state, started.value) };
 }
 
 function runTo(state, execution, untilTick) {
@@ -266,10 +277,10 @@ test("animation scale bounds separate attack release, execution occupancy and co
     ]) {
         const started = begin(timedProgram(timing), 30, speed);
         let state = runTo(started.state, started.execution, release - 1);
-        assert.equal(get(state, 1).vitality.health.hp, 100);
+        assert.equal(started.target.get(state).vitality.health.hp, 100);
         assert.equal(started.reference.get(state).cooldown.readyAtTick, ready);
         state = runTo(state, started.execution, release);
-        assert.equal(get(state, 1).vitality.health.hp, 93);
+        assert.equal(started.target.get(state).vitality.health.hp, 93);
         state = runTo(state, started.execution, finish - 1);
         assert.notEqual(started.execution.get(state), undefined);
         state = runTo(state, started.execution, finish);
@@ -288,9 +299,9 @@ test("speed changes update cooldown immediately while entered attack waits remai
     }));
     assert.equal(started.reference.get(state).cooldown.readyAtTick, 17.5);
     state = runTo(state, started.execution, 11);
-    assert.equal(get(state, 1).vitality.health.hp, 100);
+    assert.equal(started.target.get(state).vitality.health.hp, 100);
     state = runTo(state, started.execution, 12);
-    assert.equal(get(state, 1).vitality.health.hp, 93);
+    assert.equal(started.target.get(state).vitality.health.hp, 93);
     state = runTo(state, started.execution, 29);
     assert.notEqual(started.execution.get(state), undefined);
     state = runTo(state, started.execution, 30);
@@ -299,9 +310,9 @@ test("speed changes update cooldown immediately while entered attack waits remai
     const second = actions.start(state, started.reference);
     state = actions.advance(second.state, second.value);
     state = runTo(state, second.value, 35);
-    assert.equal(get(state, 1).vitality.health.hp, 93);
+    assert.equal(started.target.get(state).vitality.health.hp, 93);
     state = runTo(state, second.value, 36);
-    assert.equal(get(state, 1).vitality.health.hp, 86);
+    assert.equal(started.target.get(state).vitality.health.hp, 86);
     state = runTo(state, second.value, 44);
     assert.notEqual(second.value.get(state), undefined);
     state = runTo(state, second.value, 45);
@@ -326,7 +337,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
             },
             afterOutput(state) { log.push("after"); return state; },
         });
-        const { state: initial, source, execution } = begin(program, 1);
+        const { state: initial, source, target, execution } = begin(program, 1);
         let state = update(initial, source, units.setHook(actions.beforeRelease, {
             id: "before", priority: 0,
             invoke(state) { log.push("before"); return { state, value: { type: "CONTINUE" } }; },
@@ -342,7 +353,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
         state = runTo(state, execution, 1);
         const full = index => ["before", "release", "released", index, "after"];
         assert.deepEqual(log, tail === "RELEASE" ? [...full(0), ...full(1), ...full(2)] : [...full(0), 1, 2]);
-        assert.equal(get(state, 1).vitality.health.hp, 79);
+        assert.equal(target.get(state).vitality.health.hp, 79);
         assert.notEqual(execution.get(state), undefined);
         assert.equal(execution.get(runTo(state, execution, 2)), undefined);
     }
