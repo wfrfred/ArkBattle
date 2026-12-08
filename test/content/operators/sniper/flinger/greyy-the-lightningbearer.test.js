@@ -1,8 +1,8 @@
-// Contract: [Greyy2](../../../../../docs/content/operators/sniper/flinger/greyy2.md).
+// Contract: [Greyy the Lightningbearer](../../../../../docs/content/operators/sniper/flinger/greyy-the-lightningbearer.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/sniper/flinger/greyy2/parameters.js";
-import { create } from "../../../../../dist/content/operators/sniper/flinger/greyy2/unit.js";
+import { resolve } from "../../../../../dist/content/operators/sniper/flinger/greyy-the-lightningbearer/parameters.js";
+import { create } from "../../../../../dist/content/operators/sniper/flinger/greyy-the-lightningbearer/unit.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { sluggish } from "../../../../../dist/core/effects/abnormal/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";

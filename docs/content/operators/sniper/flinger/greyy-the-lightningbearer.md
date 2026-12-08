@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 投掷手 `char_1027_greyy2`：S1／S2、天赋及 BOM-X（`uniequip_002_greyy2`）三级，数值随固定原表；仅地面普通目标，高台部署。
-- 验收：[投掷手测试](../../../../../test/content/operators/sniper/flinger/flinger.test.js)、[承曦格雷伊测试](../../../../../test/content/operators/sniper/flinger/greyy2.test.js)。
+- 验收：[投掷手测试](../../../../../test/content/operators/sniper/flinger/flinger.test.js)、[承曦格雷伊测试](../../../../../test/content/operators/sniper/flinger/greyy-the-lightningbearer.test.js)。
 
 ## 关键机制与依据
 
@@ -14,6 +14,6 @@
 
 ## 取舍与未核实项
 
-- 默认皮肤前后 Mapper 的 Attack 40F／OnAttack 15F，Skill 38F／OnAttack 24F，原速 1。普通 RangedAttack（PathID `2049170331692368964`）timeMode=0、maxAnimScale=1，输入目标路径；S2 timeMode=1（FROM_ANIMATION）、无技能开场，固定施法预算。发射后不等待雷电球作业，不重置普攻余冷却。S2 的原生 `_recoverSpIfNoTarget=1`（[前摇返还补核](../../../../research/evidence/greyy2-precast-refund-20261208/README.md)）：当前静态 CastSkill.OnCastFinish #75006 在 0x1809d2b7d 检查该字段、TARGET_DEAD=3 与 slot65；AbilityStandard.CheckAtPreCastPhase #64579 在 0x180604b91 检查 spellCnt=0，随后读 spCost 并构造强制 SP Modifier。因而在施法释放前重选无目标时取消并返还已支付 SP；中断、弹道追踪对象失效不一律返还。CastSkill.DoCast #75005（0x1809d2486–0x1809d2541）用 Trigger 输入目标调用 CastToTarget；S2 的 _alwaysIncludeTarget 按 [Case 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md#6.1-source-和-alwaysincludetarget) 保留该存活身份。
+- 默认皮肤前后 Mapper 的 Attack 40F／OnAttack 15F，Skill 38F／OnAttack 24F，原速 1。普通 RangedAttack（PathID `2049170331692368964`）timeMode=0、maxAnimScale=1，输入目标路径；S2 timeMode=1（FROM_ANIMATION）、无技能开场，固定施法预算。发射后不等待雷电球作业，不重置普攻余冷却。S2 的原生 `_recoverSpIfNoTarget=1`（[前摇返还补核](../../../../research/evidence/greyy2-precast-refund-20261208/README.md)）：当前静态 CastSkill.OnCastFinish #75006 在 0x1809d2b7d 检查该字段、TARGET_DEAD=3 与 slot65；AbilityStandard.CheckAtPreCastPhase #64579 在 0x180604b91 检查 spellCnt=0，随后读 spCost 并构造强制 SP Modifier。因而在施法释放前重选无目标时取消并返还已支付 SP；中断、弹道追踪对象失效不一律返还。CastSkill.DoCast #75005（0x1809d2486–0x1809d2541）用 Trigger 输入目标调用 CastToTarget；S2 的 _alwaysIncludeTarget 按 [Case 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md#61-三份不同的目标事实) 保留该存活身份。
 - 普攻弹道速度 10／寿命 3 秒；到达后 0.15 秒按项目 30Hz 量化为 5 Tick。雷电球飞行寿命 20 秒，和抵达后的独立驻留窗分开；使用实时来源攻击力、无有效来源时回退发射快照。每次周期只查询一次当前范围，期限为不含终点的半开区间，使用公共到达脉冲时钟。依据 [Case 18](../../../../research/cases/18-projectile-source-and-target-lifecycles.md)。不复刻逻辑／图形弹道的挂点差别、同帧协程差异。
 - 上述依据为固定原表和当前默认资源静态路径；热更新、特殊玩法及无目标返还的帧内顺序未进行实机验证。

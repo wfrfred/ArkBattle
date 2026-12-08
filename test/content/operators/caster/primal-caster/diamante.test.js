@@ -1,8 +1,8 @@
-// Contract: [Kaitou](../../../../../docs/content/operators/caster/primal-caster/kaitou.md).
+// Contract: [Diamante](../../../../../docs/content/operators/caster/primal-caster/diamante.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/kaitou/parameters.js";
-import { create } from "../../../../../dist/content/operators/caster/primal-caster/kaitou/unit.js";
+import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/diamante/parameters.js";
+import { create } from "../../../../../dist/content/operators/caster/primal-caster/diamante/unit.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
 import { reduceDuration, getRecovery } from "../../../../../dist/core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";

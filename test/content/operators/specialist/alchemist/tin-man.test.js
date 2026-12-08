@@ -1,11 +1,11 @@
-// Contract: [锡人](../../../../../docs/content/operators/specialist/alchemist/tinman.md).
+// Contract: [锡人](../../../../../docs/content/operators/specialist/alchemist/tin-man.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { target, placeOperator, advanceTo, advanceUntil, chargeAndActivate, near } from "../../../../helpers/scenario.js";
-import { resolve } from "../../../../../dist/content/operators/specialist/alchemist/tinman/parameters.js";
-import { create } from "../../../../../dist/content/operators/specialist/alchemist/tinman/unit.js";
+import { resolve } from "../../../../../dist/content/operators/specialist/alchemist/tin-man/parameters.js";
+import { create } from "../../../../../dist/content/operators/specialist/alchemist/tin-man/unit.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";

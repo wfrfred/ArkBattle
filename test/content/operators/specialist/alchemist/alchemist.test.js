@@ -1,11 +1,11 @@
-// Contract: [锡人·炼金师分支](../../../../../docs/content/operators/specialist/alchemist/tinman.md#关键机制与依据).
+// Contract: [锡人·炼金师分支](../../../../../docs/content/operators/specialist/alchemist/tin-man.md#关键机制与依据).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { target, placeOperator, advanceUntil, near } from "../../../../helpers/scenario.js";
-import { resolve } from "../../../../../dist/content/operators/specialist/alchemist/tinman/parameters.js";
-import { create } from "../../../../../dist/content/operators/specialist/alchemist/tinman/unit.js";
+import { resolve } from "../../../../../dist/content/operators/specialist/alchemist/tin-man/parameters.js";
+import { create } from "../../../../../dist/content/operators/specialist/alchemist/tin-man/unit.js";
 import { launch } from "../../../../../dist/content/operators/specialist/alchemist/alchemy-unit.js";
 import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";

@@ -1,8 +1,8 @@
-// Contract: [Primal Caster](../../../../../docs/content/operators/caster/primal-caster/kaitou.md).
+// Contract: [Primal Caster](../../../../../docs/content/operators/caster/primal-caster/diamante.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/kaitou/parameters.js";
-import { create } from "../../../../../dist/content/operators/caster/primal-caster/kaitou/unit.js";
+import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/diamante/parameters.js";
+import { create } from "../../../../../dist/content/operators/caster/primal-caster/diamante/unit.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
 import { enemyBursts } from "../../../../../dist/core/effects/elemental/index.js";
 import { elemental, attribute, vitality } from "../../../../helpers/attribute.js";

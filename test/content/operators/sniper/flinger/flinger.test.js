@@ -1,8 +1,8 @@
-// Contract: [Flinger](../../../../../docs/content/operators/sniper/flinger/greyy2.md#关键机制与依据).
+// Contract: [Flinger](../../../../../docs/content/operators/sniper/flinger/greyy-the-lightningbearer.md#关键机制与依据).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/sniper/flinger/greyy2/parameters.js";
-import { create } from "../../../../../dist/content/operators/sniper/flinger/greyy2/unit.js";
+import { resolve } from "../../../../../dist/content/operators/sniper/flinger/greyy-the-lightningbearer/parameters.js";
+import { create } from "../../../../../dist/content/operators/sniper/flinger/greyy-the-lightningbearer/unit.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { placeOperator, target, advanceUntil, near } from "../../../../helpers/scenario.js";

@@ -1,8 +1,8 @@
-// Contract: [Miss.Christine](../../../../../docs/content/operators/caster/primal-caster/christ.md).
+// Contract: [Miss.Christine](../../../../../docs/content/operators/caster/primal-caster/miss-christine.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/christ/parameters.js";
-import { create } from "../../../../../dist/content/operators/caster/primal-caster/christ/unit.js";
+import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/miss-christine/parameters.js";
+import { create } from "../../../../../dist/content/operators/caster/primal-caster/miss-christine/unit.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { palsying } from "../../../../../dist/core/effects/abnormal/index.js";
 import { applyParalysis, createParalysisEffect } from "../../../../../dist/core/effects/abnormal/paralysis.js";

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 本源术师 `char_499_kaitou`：S1／S2、天赋及 PRI-X（`uniequip_002_kaitou`）三阶段，数值随固定原表。分支共用普通法术攻击、按主伤害附加损伤及 PRI-X。
-- 验收：[本源术师测试](../../../../../test/content/operators/caster/primal-caster/primal-caster.test.js)、[折光测试](../../../../../test/content/operators/caster/primal-caster/kaitou.test.js)。
+- 验收：[本源术师测试](../../../../../test/content/operators/caster/primal-caster/primal-caster.test.js)、[折光测试](../../../../../test/content/operators/caster/primal-caster/diamante.test.js)。
 
 ## 关键机制与依据
 

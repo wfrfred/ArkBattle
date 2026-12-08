@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 普攻、S1/S2、普通战斗第二天赋及 ALC-X（`uniequip_002_tinman`）全阶段；普通高台部署、返费。第一天赋是玩法专属招募／负荷配置，不属于普通战斗。
-- 分支验收：[炼金师](../../../../../test/content/operators/specialist/alchemist/alchemist.test.js)；个体验收：[锡人](../../../../../test/content/operators/specialist/alchemist/tinman.test.js)。
+- 分支验收：[炼金师](../../../../../test/content/operators/specialist/alchemist/alchemist.test.js)；个体验收：[锡人](../../../../../test/content/operators/specialist/alchemist/tin-man.test.js)。
 
 ## 关键机制与依据
 

@@ -4,7 +4,7 @@
 
 - `char_4198_christ`：普通攻击、第一天赋、S1／S2、一级至三级 PRI-X（`uniequip_002_christ`）；依养成和已解锁技能、模组解析。
 - 纯战斗能力与投射物；不接入皮肤、肉鸽和场外规则。
-- 验收：[具体内容](../../../../../test/content/operators/caster/primal-caster/christ.test.js)、[共享抵达周期](../../../../../test/content/projectiles/arrival-pulse.test.js)。
+- 验收：[具体内容](../../../../../test/content/operators/caster/primal-caster/miss-christine.test.js)、[共享抵达周期](../../../../../test/content/projectiles/arrival-pulse.test.js)。
 
 ## 关键机制与依据
 
