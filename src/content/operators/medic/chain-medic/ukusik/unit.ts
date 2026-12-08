@@ -6,7 +6,7 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createAttack } from "./attack.js";
 import { createS1 } from "./s1.js";
-import { createS2 } from "./s2.js";
+import { createS2 } from "./s2/index.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
 export type Ukusik = Operator & ActionCapability<Ukusik> & SkillCapability<Ukusik>;

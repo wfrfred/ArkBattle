@@ -1,19 +1,19 @@
-import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
-import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
-import * as effects from "../../../../../core/effect/index.js";
-import { camouflage } from "../../../../../core/effects/visibility.js";
-import { nextPeriodicTick, TICKS_PER_SECOND } from "../../../../../core/tick.js";
-import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
+import * as healing from "../../../../../../core/battle/resource/hp/healing/index.js";
+import type { Ref } from "../../../../../../core/common/ref.js";
+import * as effects from "../../../../../../core/effect/index.js";
+import { camouflage } from "../../../../../../core/effects/visibility.js";
+import { nextPeriodicTick, TICKS_PER_SECOND } from "../../../../../../core/tick.js";
+import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import {
     hasTargetable,
     type Targetable,
-} from "../../../../../core/unit/capability/targetable/capability.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { ref } from "../../../../../core/unit/index.js";
-import type { Attachment } from "../projectile.js";
-import { isHealFree, type Target } from "../targeting.js";
-import type { Parameters } from "./parameters.js";
+} from "../../../../../../core/unit/capability/targetable/capability.js";
+import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
+import { ref } from "../../../../../../core/unit/index.js";
+import type { Attachment } from "../../projectile.js";
+import { isHealFree, type Target } from "../../targeting.js";
+import type { Parameters } from "../parameters.js";
 
 interface Recovery {
     readonly nextPulse: number;

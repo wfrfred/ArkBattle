@@ -1,17 +1,17 @@
-import * as targeting from "../../../../../core/battle/targeting/index.js";
-import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { chain, topK } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/common/ref.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
-import * as actions from "../../../../../core/unit/capability/action/index.js";
-import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { createRelease, type AttackTiming } from "../../../../common/actions/attack.js";
-import { launcher } from "../projectile.js";
-import { recipients } from "../targeting.js";
-import { healingChain } from "./attack.js";
-import { attachment } from "./s2-effect.js";
-import type { Parameters } from "./parameters.js";
-import type { Ukusik } from "./unit.js";
+import * as targeting from "../../../../../../core/battle/targeting/index.js";
+import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
+import { chain, topK } from "../../../../../../core/common/collection/order.js";
+import { ref } from "../../../../../../core/common/ref.js";
+import { fromTiles } from "../../../../../../core/geometry/range.js";
+import * as actions from "../../../../../../core/unit/capability/action/index.js";
+import * as skills from "../../../../../../core/unit/capability/skill/index.js";
+import { createRelease, type AttackTiming } from "../../../../../common/actions/attack.js";
+import { launcher } from "../../projectile.js";
+import { recipients } from "../../targeting.js";
+import { healingChain } from "../attack.js";
+import { attachment } from "./effect.js";
+import type { Parameters } from "../parameters.js";
+import type { Ukusik } from "../unit.js";
 
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 

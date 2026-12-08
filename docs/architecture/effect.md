@@ -208,6 +208,8 @@ Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候�
 
 标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、attribute、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
+**标准效果归属判据**：凡跨干员、敌人、装置等来源必须共享唯一竞争组或标准机制身份，否则会发生错误叠加、反制或识别失效的效果，必须由 `core/effects/` 提供统一契约；发现新增或变更该标准效果的需求，先暂停受影响部分并进行架构评审。仅提供可选实现复用、并不承担全局竞争或身份契约的程序，归 Content 公共配方，具体施加对象、参数和生命周期仍由各消费者决定。
+
 Elemental 拥有 EP 与唯一 Recovery；标准元素 Effect 通过 `burst.create` 装配具有独立寿命的根 Definition，实现伤害、控制、修正和周期业务。恢复控制器追踪本轮根关联但不拥有根的 Lifetime，参见 [Elemental](elemental.md)。
 
 ### 支持范围
