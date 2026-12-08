@@ -14,6 +14,7 @@ import type { Sided } from "../../../../../core/unit/capability/classification/i
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
+import { weaken } from "../../../../common/effects/weaken.js";
 import { launch, type AlchemyUnit } from "../alchemy-unit.js";
 import type { Parameters } from "./parameters.js";
 import { damageTaken } from "./talent.js";
@@ -46,30 +47,6 @@ function dot(power: number): Definition<{ readonly next: number }, Recipient> {
             return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
                 .state;
         },
-    };
-}
-
-function weaken(ratio: number): Definition<object, Recipient & offense.Offense> {
-    return {
-        id: "tin-man/weaken",
-        group: { id: "attr-down/attack", type: "DEFAULT", priority: -ratio },
-        initialize: () => ({}),
-        onEnable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                offense.setAttackContribution({
-                    id: `effect/${self.id}/attack`,
-                    group: null,
-                    value: [modifier({ finalScaler: 1 + ratio })],
-                }),
-            ),
-        onDisable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                offense.removeAttackContribution(`effect/${self.id}/attack`),
-            ),
     };
 }
 
