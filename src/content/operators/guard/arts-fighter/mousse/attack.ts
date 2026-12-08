@@ -1,10 +1,3 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import {
@@ -16,6 +9,7 @@ import {
 
 import { melee } from "../../../../common/targeting.js";
 import type { Mousse } from "./unit.js";
+import { artsOutput } from "../attack.js";
 
 const normalTiming: ScaledAttackTiming = {
     type: "SCALED",
@@ -67,22 +61,7 @@ export function swing<S extends object>(
             };
         },
         onStart: faceTarget,
-        output: (state, host, swing) => {
-            const target = swing.state.round.targets[0];
-            if (!canReceiveHp(state, target)) {
-                return state;
-            }
-
-            const source = host.get(state)!;
-            const request = createRequest({
-                source: host,
-                target,
-                applyWay: "MELEE",
-                parameters: { type: "ARTS", attack: { power: resolveAttack(state, source) } },
-            });
-
-            return applyDamage(request, calculateDamage(state, request, null), null).state;
-        },
+        output: artsOutput,
     };
 }
 
