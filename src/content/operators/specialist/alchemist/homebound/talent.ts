@@ -34,7 +34,7 @@ export function hitRate(talent: NonNullable<Parameters["talent"]>): Definition<S
 
         // Keep every contact eligible for weight updates even while its contribution loses.
         const entry = {
-            id: `${id}/${self.id}`,
+            id: `@effect/${self.id}/hit-rate`,
             group: { id, priority: penalty },
             value: [modifier({ finalScaler: 1 - penalty })],
         };
@@ -67,7 +67,7 @@ export function hitRate(talent: NonNullable<Parameters["talent"]>): Definition<S
         },
         onDisable(battle, self) {
             battle = setState(battle, ref(self), { ...self.state, penalty: 0 });
-            const key = `${id}/${self.id}`;
+            const key = `@effect/${self.id}/hit-rate`;
 
             return update(
                 battle,

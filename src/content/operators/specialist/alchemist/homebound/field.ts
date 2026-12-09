@@ -36,7 +36,7 @@ function dot(id: string, power: number, interval: number, slow: number) {
                 optional(
                     locomotion.hasLocomotion,
                     locomotion.setSpeedContribution({
-                        id: `effect/${self.id}/speed`,
+                        id: `@effect/${self.id}/speed`,
                         group: null,
                         value: [modifier({ finalScaler: 1 + slow })],
                     }),
@@ -48,7 +48,7 @@ function dot(id: string, power: number, interval: number, slow: number) {
                 self.ref.host,
                 optional(
                     locomotion.hasLocomotion,
-                    locomotion.removeSpeedContribution(`effect/${self.id}/speed`),
+                    locomotion.removeSpeedContribution(`@effect/${self.id}/speed`),
                 ),
             ),
     } satisfies typeof definition;
