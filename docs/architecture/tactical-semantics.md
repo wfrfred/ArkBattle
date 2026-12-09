@@ -45,7 +45,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | MOVE-01 路线 | Plan／Context、显式指令、计时／控制分开与 Main 出口。Locomotion 独立持有运动方式和目标，提供自主运动意图查询。 | Fear／Attract／Trace 的实际控制来源、缓存恢复和特殊操作的行为。 |
 | MOVE-02 强制移动 | Route 固定位置出现。[Shifting](navigation.md#强制位移) 推击、牵引、近停与失衡生命周期，受力免疫与地图实体碰撞。Locomotion 累计实际位移；普通浮空的实效层、阻挡与失衡转换已接入。 | 特殊撤退再部署。 |
 | MOVE-03 面向 | LEFT／RIGHT、普通／强制转向与既有移动／攻击接入。 | 受力、待机及特殊转向，见[面向调查](../research/cases/35-facing-and-turning-conditions.md)。 |
-| PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪、独立原目标命中及五秒超时。 | 实际变体的变速和消除资格仍需闭合。 [Projectile](projectile.md) |
+| PROJECTILE-01 弹道 | 独立泛型实例、阵营、外部变速、类型化消除与 Lifetime，已接入弩箭追踪、独立原目标命中及五秒超时，以及[回环射手](../content/operators/sniper/loopshooter/brigid.md)的往返门禁、飞行弹射与停留独立切割。 | 其他实际变体的变速和消除资格仍需闭合。 [Projectile](projectile.md) |
 | DEPLOY-02 费用 | 独立费用上限与阶段计算。 | 多来源原生公式、完整来源写入和动态同步。 |
 | DEPLOY-04 撤退 | 主动资格、请求前账务、被动死亡。 | 特殊强退的资格与后继，控制者授权归外层。 |
 | DEPLOY-05 特殊部署 | 完整 Request、Quote 与统一资格。 | 免费来源、完整移动重部署及状态／失败后继。 |
