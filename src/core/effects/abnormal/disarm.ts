@@ -8,7 +8,7 @@ import { optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
 import { isInvincible } from "../protection.js";
 import { interruptActions } from "./restrictions.js";
-import { hasEffectiveEffect } from "./rules.js";
+import { anti, hasEffectiveEffect, immunity } from "./rules.js";
 
 export const disarmRestriction: action.Restriction = {
     allows: (battle, { self, definition }) =>
@@ -55,3 +55,7 @@ export const disarm: Definition<object, Unit> = {
             optional(action.hasAction, action.removeRestriction(`@effect/${self.id}/disarm`)),
         ),
 };
+
+export const disarmImmunity = immunity("immunity/disarm", [disarm.id]);
+
+export const disarmAnti = anti("anti/disarm", [disarm.id]);

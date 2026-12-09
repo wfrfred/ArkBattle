@@ -42,7 +42,7 @@
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；分组竞争和合并保留正确实例及时间预算；清洗按独立实例耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
-| [Effect](effect.md) | 已接入的反制／免疫绑定到正确的具体机制，特殊绑定体现实际业务结果 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
+| [Effect](effect.md) | 已接入的反制／免疫绑定到正确的具体机制，特殊绑定体现实际业务结果；普通缴械及仅 raw 隐匿 Anti | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
 | [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立 | [抵抗](../../test/core/effects/resistance.test.js) |
 | [Effect](effect.md) | 标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，寒冷两套转换及派生历史独立 | [控制](../../test/core/effects/control.test.js) |
 | [Effect](effect.md) | 寒冷与冻结的专属抗性作用于对应期限，不把派生项的抗性错误传播到父项 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |

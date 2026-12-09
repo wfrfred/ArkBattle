@@ -6,7 +6,7 @@ import { blocker } from "../unit/capability/blocking/index.js";
 import { areHostile, hasSide } from "../unit/capability/classification/index.js";
 import { hasLayer } from "../unit/capability/layer/index.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
-import { immunity } from "./abnormal/rules.js";
+import { anti, immunity } from "./abnormal/rules.js";
 
 function restriction(
     id: string,
@@ -81,6 +81,8 @@ export const invisible = restriction("visibility/invisible", invisibleRestrictio
 export const camouflage = restriction("visibility/camouflage", camouflageRestriction);
 
 export const invisibleImmunity = immunity("immunity/invisible", [invisible.id, camouflage.id]);
+
+export const invisibleAnti = anti("anti/invisible", [invisible.id]);
 
 export const untargetable = restriction("visibility/untargetable", untargetableRestriction);
 

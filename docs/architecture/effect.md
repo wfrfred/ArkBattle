@@ -204,7 +204,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 | 麻痹（PALSY）／麻痹震颤（PALSYING） | 分别独立 | 分别独立 |
 | 沉睡（SLEEPING 组合） | `sleepImmunity` | 无对应组合 Anti |
 | 停顿（sluggish） | `sluggishImmunity`（同族高优先级无减速贡献） | 无对应普通异常身份 |
-| 缴械（disarm） | 仍由无敌的生效条件压制 | 不增设无依据的反制 |
+| 缴械（disarm） | `disarmImmunity`（另有无敌的生效条件） | `disarmAnti` |
 
 普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫只压制同组移速贡献。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询按保留的 Definition.id 判定，不要求 Definition 对象引用相等；标准机制 ID 不得被无关效果复用。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
 
@@ -214,7 +214,7 @@ Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候�
 
 普通抵抗的 START（安装、启用前）和抵抗实际 ENABLED 通过标准抗性模块的 `acquired` 宿主 Hook 通知专用程序；不新增 Unit Capability 或通用 Effect 事件，也不把通知变成数值缓存。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
 
-[visibility](../../src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制，不增设隐匿 Anti。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
+[visibility](../../src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制。标准 `invisibleAnti` 只拒绝和清除 raw `invisible`，不匹配 `camouflage`；其与同时压制两者的反隐免疫不同。普通缴械免疫／Anti 与 raw 隐匿 Anti 配置证据见 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
 
 ### 目录与职责
 

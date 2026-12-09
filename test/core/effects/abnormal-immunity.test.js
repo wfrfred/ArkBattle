@@ -18,9 +18,10 @@ import { setSpeedContribution } from "../../../dist/core/unit/capability/locomot
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
+import { invisible, camouflage, invisibleAnti } from "../../../dist/core/effects/visibility.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import {
-    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity,
+    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, disarm, disarmImmunity, disarmAnti,
     sleep, sleepImmunity, isSleeping,
     createFear, fearImmunity, fearAnti, createAttract, attractImmunity, attractAnti,
     paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, resistance,
@@ -103,6 +104,39 @@ test("bind Immune and Anti apply distinct permissions throughout the provider li
     const restored = effects.install(current, host, bind, timed(5));
     assert.equal(restored.value.get(restored.state).lifecycle, "ACTIVE");
     assert.equal(isBound(restored.state, host), true);
+});
+
+test("ordinary disarm immunity suppresses without purging, while Anti clears and rejects disarm", () => {
+    const { state, host } = fixture();
+    const existing = effects.install(state, host, disarm, timed(5));
+    const immune = effects.install(existing.state, host, disarmImmunity, effectInitial);
+    assert.equal(existing.value.get(immune.state).lifecycle, "INACTIVE");
+    const suppressed = effects.install(immune.state, host, disarm, timed(5));
+    assert.equal(suppressed.value.get(suppressed.state).lifecycle, "INACTIVE");
+
+    let current = effects.advance({ ...suppressed.state, tick: 1 });
+    assert.equal(existing.value.get(current).expiration.remaining, 4);
+    current = effects.remove(current, immune.value);
+    assert.equal(existing.value.get(current).lifecycle, "ACTIVE");
+    const anti = effects.install(current, host, disarmAnti, effectInitial);
+    assert.equal(existing.value.get(anti.state), undefined);
+    assert.equal(suppressed.value.get(anti.state), undefined);
+    assert.equal(effects.install(anti.state, host, disarm, effectInitial).value, null);
+    current = effects.remove(anti.state, anti.value);
+    assert.ok(effects.install(current, host, disarm, effectInitial).value);
+});
+
+test("raw invisible Anti clears and rejects invisibility without purging camouflage", () => {
+    const { state, host } = fixture();
+    const hidden = effects.install(state, host, invisible, effectInitial);
+    const camouflaged = effects.install(hidden.state, host, camouflage, effectInitial);
+    const anti = effects.install(camouflaged.state, host, invisibleAnti, effectInitial);
+    assert.equal(hidden.value.get(anti.state), undefined);
+    assert.equal(camouflaged.value.get(anti.state).lifecycle, "ACTIVE");
+    assert.equal(effects.install(anti.state, host, invisible, effectInitial).value, null);
+    assert.ok(effects.install(anti.state, host, camouflage, effectInitial).value);
+    const ended = effects.remove(anti.state, anti.value);
+    assert.ok(effects.install(ended, host, invisible, effectInitial).value);
 });
 
 test("induced-movement interventions cover different factory instances; fear Anti clears its composite root but preserves attraction", () => {
