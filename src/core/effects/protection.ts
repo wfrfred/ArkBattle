@@ -1,9 +1,10 @@
 import { compose, optional, type Change } from "../unit/change.js";
+import { removeHook, setHook } from "../unit/hook.js";
 import { update as updateUnit } from "../unit/operations.js";
 
 import type { State as BattleState } from "../battle/state.js";
 import type { Ref } from "../common/ref.js";
-import { forHost, reconcile, type Definition } from "../effect/index.js";
+import { forHost, reconcile, ref, type Definition } from "../effect/index.js";
 import * as vitality from "../unit/capability/vitality/index.js";
 import * as elemental from "../unit/capability/elemental/index.js";
 import * as shiftable from "../unit/capability/shifting/shiftable.js";
@@ -11,6 +12,7 @@ import * as targetable from "../unit/capability/targetable/capability.js";
 import type { Unit } from "../unit/index.js";
 import { untargetableRestriction } from "./visibility.js";
 import { isSleeping } from "./abnormal/sleep.js";
+import { hasEffectiveEffect, isEffectiveEffect } from "./abnormal/rules.js";
 
 export {
     BARRIER,
@@ -100,6 +102,57 @@ export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
             (effect) => effect.definition === invincible && effect.lifecycle === "ACTIVE",
         )
     );
+}
+
+export const undead: Definition<object, Unit & vitality.Vitality> = {
+    id: "protection/undead",
+    group: null,
+    initialize: () => ({}),
+    onEnable(battle, self) {
+        const reference = ref(self);
+
+        return updateUnit(
+            battle,
+            self.ref.host,
+            setHook(vitality.lossCommitting, {
+                id: `@effect/${self.id}/undead`,
+                priority: -10000,
+                accepts(current) {
+                    const effect = reference.get(current);
+
+                    return effect !== undefined && isEffectiveEffect(current, effect);
+                },
+                invoke(current, context, pending) {
+                    const unit = context.request.target.get(current)!;
+                    const maxMinusHp = vitality.resolveMaxMinusHp(
+                        unit.definition.vitality,
+                        unit.vitality,
+                    );
+
+                    return {
+                        state: current,
+                        value: {
+                            hp: Math.max(1, pending.hp),
+                            minusHp:
+                                maxMinusHp > 0
+                                    ? Math.min(pending.minusHp, Math.max(0, maxMinusHp - 1))
+                                    : pending.minusHp,
+                        },
+                    };
+                },
+            }),
+        );
+    },
+    onDisable: (battle, self) =>
+        updateUnit(
+            battle,
+            self.ref.host,
+            removeHook(vitality.lossCommitting, `@effect/${self.id}/undead`),
+        ),
+};
+
+export function isUndead(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, undead);
 }
 
 export const healFree: Definition<object, Unit> = {

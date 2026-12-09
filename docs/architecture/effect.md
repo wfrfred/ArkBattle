@@ -252,6 +252,10 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 `silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE（FROZEN 识别两个冻结变体）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。地缚尚未接入。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 
+### 标准不死
+
+[protection](../../src/core/effects/protection.ts) 提供 `undead`（`protection/undead`），无覆盖组、各来源独立，`isUndead(battle, host)` 按标准机制 ID 和有效生命周期查询。实际启停独立登记／撤销 `vitality.lossCommitting`；普通归零前干预优先级为 `0`，持续不死保底使用 `-10000`，遵守 [Vitality 生命提交](vitality.md#hp-减少提交前后) 的 HP 与负生命容量余量政策。这是减少提交干预而不是 receiving 取消，无敌、免死消耗和显式离场仍各自独立。具体来源、期限、作用域和耐久由调用者声明。
+
 ### 标准伤判效果
 
 [protection](../../src/core/effects/protection.ts) 提供下列成品。它们使用 HP decrease 的 receiving Hook，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。

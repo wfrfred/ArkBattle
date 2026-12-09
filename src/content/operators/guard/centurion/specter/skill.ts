@@ -1,10 +1,10 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
-import type * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { undead } from "../../../../../core/effects/protection.js";
+import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { compose, setHook, removeHook, update } from "../../../../../core/unit/index.js";
+import { update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Specter } from "./unit.js";
 
@@ -41,43 +41,24 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
 }
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
-    const { id, stunTicks } = skill;
+    const { stunTicks } = skill;
     const { definition, bonus, clear } = attackBonus(skill);
-    const apply = compose(
-        bonus,
-        setHook(vitality.lossCommitting, {
-            id,
-            priority: -10000,
-            invoke(battle, context, pending) {
-                const unit = context.request.target.get(battle);
-                if (unit === undefined) {
-                    return { state: battle, value: pending };
-                }
-
-                const maxMinusHp = vitality.resolveMaxMinusHp(
-                    unit.definition.vitality,
-                    unit.vitality,
-                );
-
-                return {
-                    state: battle,
-                    value: {
-                        hp: Math.max(1, pending.hp),
-                        minusHp: Math.min(pending.minusHp, Math.max(0, maxMinusHp - 1)),
-                    },
-                };
-            },
-        }),
-    );
-    const remove = compose(clear, removeHook(vitality.lossCommitting, id));
 
     return {
         ...definition,
         activation: {
             ...definition.activation,
-            onStart: (battle, host) => update(battle, host, apply),
+            onStart: (battle, host, activation) =>
+                install(update(battle, host, bonus), host, undead, {
+                    source: host,
+                    scopes: [skills.ref(activation)],
+                    resistable: false,
+                    durable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state,
             onEnd(battle, host) {
-                battle = update(battle, host, remove);
+                battle = update(battle, host, clear);
 
                 return host.get(battle)?.lifecycle === "ACTIVE"
                     ? install(battle, host, stun, {

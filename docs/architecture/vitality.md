@@ -58,6 +58,8 @@ increaseHp 是公开直接恢复：目标必须仍为 ACTIVE，缺失或 ENDING 
 
 例如没有债务时，100 HP 接收 150 的候选 hp 为 −50；保护程序可以同时调整普通 HP 与债务。它不改变 received 或取消原因，FIXED 接收量也进入此干预。内部两个键不继承 Apply 的 exclude、ignore 或 forbidden；排序与同步候选遵守 [Hook](hook.md)。
 
+**lossCommitting 优先级约定**：普通归零前干预使用默认 `0`，标准 `undead` 使用保留的低优先级 `-10000`，在普通干预后令有效不死的宿主 hp 至少为 1；负生命容量大于零时将债务钳制到 `max(0, maxMinusHp - 1)` 以下，容量关闭时保留休眠债务。多个有效来源独立登记，最后一个失效才撤销保护。本规则只调整普通减少提交候选（含 LOSS、负调整、FIXED 接收量），不取消伤害或改写 received，不拦显式 Unit.remove；容量与最终 Health 仍走普通规范化。Hook 候选按本次 dispatch 快照确定，中途新装不死不能回放本笔候选；需要处理同笔归零的具体程序须自行调整待提交 Health。
+
 lossCommitting 返回后，重新读取当前宿主、生命与容量。目标缺失、ENDING 或已归零时返回 null，由 Apply 形成 UNAVAILABLE，回调已完成的业务保留，不发本笔成功 Event／Applied。仍可写时只修改最新 Unit 的 Health；候选保持绝对值含义，不自动对回调后的生命再加减一次。
 
 Application.before 在实际写点取得，after 为最终提交值。减少提交成功包括零实际变化，均同步执行 lossCommitted；失败不执行。后继修改 MaxHP、恢复生命或结束宿主不会重写原报告、将成功改成失败或被旧候选覆盖。独立嵌套修改同一生命时，内容自行接续必要候选，公共提交不合并变化量。
@@ -96,6 +98,7 @@ h ≤ 1：新债务 = m + d
 
 非致命、不死、免死、替身、形态切换和复活的具体内容尚未全部接入；已提供的 Health 与 Hook 不能代替各个完整程序的验证，也不预设必须新增 Core 状态机。
 
+- 标准 `undead` 已提供持续不死的统一身份与生命提交保护，普通幽灵鲨 S2 使用其有效作用域；免死成功消费与其他特殊切换仍由具体内容处理。
 - 非致命由 Effect 在 lossCommitting 按来源／具体请求调整 Health，不增加 Damage 分类；嵯峨本笔保护、应用后重伤与明确处决是不同业务。
 - 普通免死的成功竞争由内容限定，不把不死、替身或形态切换放进一个通用 handled／protected 开关。若叶睦已有不死仍可触发切换，不能因候选已被保护就一律跳过其它程序。
 - 号角、斯卡蒂模组等可由自身 Effect 保存本次成功事实，在 lossCommitted 更替效果、改变 MaxHP 和恢复；Core 不保存成功者 Effect。

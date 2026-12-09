@@ -12,7 +12,8 @@ import * as damage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as decrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as rng from "../../../dist/core/common/rng.js";
-import { artsFragile, barrier, dodge, fragile, isBarrier, setBarrierAmount, shelter } from "../../../dist/core/effects/protection.js";
+import { setMaxMinusHpRatio } from "../../../dist/core/unit/capability/vitality/index.js";
+import { artsFragile, barrier, dodge, fragile, isBarrier, isUndead, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection.js";
 
 function fixture(overrides = {}) {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({
@@ -48,6 +49,41 @@ function fixed(state, host) {
 function hp(state, host) {
     return host.get(state).vitality.health.hp;
 }
+
+test("undead retains ordinary HP and debt capacity until the last effective source ends", () => {
+    const { state, source, first, second } = fixture();
+    const one = effects.install(state, first, undead, { ...effectInitial, source });
+    const two = effects.install(one.state, first, undead, { ...effectInitial, source: second });
+    assert.ok(isUndead(two.state, first));
+
+    const lethal = hit(two.state, first, 1500, "TRUE");
+    assert.equal(lethal.value.type, "APPLIED");
+    assert.equal(lethal.value.received.amount, 1500);
+    assert.equal(lethal.value.application.hpLoss, 999);
+    assert.equal(hp(lethal.state, first), 1);
+
+    const remaining = effects.remove(lethal.state, one.value);
+    assert.ok(isUndead(remaining, first));
+    const loss = hit(remaining, first, 40, "TRUE", { nature: "LOSS" });
+    assert.equal(loss.value.type, "APPLIED");
+    assert.equal(loss.value.application.hpLoss, 0);
+    assert.equal(hp(loss.state, first), 1);
+    const indebted = units.update(loss.state, first, setMaxMinusHpRatio(0.1));
+    const adjusted = applyAdjustment(indebted, { source: null, killer: null, target: first, delta: -150 });
+    assert.equal(adjusted.value.type, "APPLIED");
+    assert.deepEqual(adjusted.value.application, {
+        before: { hp: 1, minusHp: 0 },
+        after: { hp: 1, minusHp: 99 },
+    });
+
+    const disabled = effects.setEnabled(adjusted.state, two.value, false);
+    assert.equal(isUndead(disabled, first), false);
+    const dead = hit(disabled, first, 10, "TRUE");
+    assert.equal(first.get(dead.state), undefined);
+    const retreat = units.remove(adjusted.state, first, { reason: "RETREAT" });
+    assert.equal(first.get(retreat), undefined);
+    assert.equal(two.value.get(retreat), undefined);
+});
 
 test("dodge samples eligible sources independently and honors cancellation, damage type, and lifecycle", () => {
     const { state, first } = fixture();
