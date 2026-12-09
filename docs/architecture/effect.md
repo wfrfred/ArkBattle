@@ -204,7 +204,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 | 停顿（sluggish） | `sluggishImmunity`（同族高优先级无减速贡献） | 无对应普通异常身份 |
 | 缴械（disarm） | 仍由无敌的生效条件压制 | 不增设无依据的反制 |
 
-普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫只压制同组移速贡献。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询仍使用实际 Definition 身份，不把同名任意效果当成标准控制。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
+普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫只压制同组移速贡献。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询按保留的 Definition.id 判定，不要求 Definition 对象引用相等；标准机制 ID 不得被无关效果复用。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
@@ -250,7 +250,7 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 [induced-movement](../../src/core/effects/abnormal/induced-movement.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
-`silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`silenceable(definition)` 保留既有生效条件，增加不处于沉默的条件；应在 Content 构造时包装一次，在输出启停回调中管理实际贡献和子项。沉默存续期间被抑制的实例保持身份、私有状态和时间，周期暂停，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
+`silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE（FROZEN 识别两个冻结变体）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。地缚尚未接入。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 
 ### 标准伤判效果
 

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeSafeInteger } from "../../common/assert.js";
 import type { Ref } from "../../common/ref.js";
-import { duration, install, type Definition } from "../../effect/index.js";
+import { duration, install, reconcile, type Definition } from "../../effect/index.js";
 import { end } from "../../lifetime/index.js";
 import type { Restriction } from "../../restriction.js";
 import { compose, optional, ref, update, type Change, type Unit } from "../../unit/index.js";
@@ -52,6 +52,7 @@ export const levitate: Definition<object, Host> = {
             host,
             compose(layer.setType("AIR"), restrictions(`@effect/${self.id}/levitate`, true)),
         );
+        battle = reconcile(battle, host);
 
         if (!active(battle)) {
             return battle;
@@ -64,12 +65,15 @@ export const levitate: Definition<object, Host> = {
 
         return active(battle) ? interruptActions(battle, host, active) : battle;
     },
-    onDisable: (battle, self) =>
-        update(
+    onDisable(battle, self) {
+        battle = update(
             battle,
             self.ref.host,
             compose(layer.setType("GROUND"), restrictions(`@effect/${self.id}/levitate`, false)),
-        ),
+        );
+
+        return reconcile(battle, self.ref.host);
+    },
 };
 
 export function applyLevitate(

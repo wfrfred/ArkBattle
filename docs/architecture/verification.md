@@ -44,7 +44,7 @@
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
 | [Effect](effect.md) | 已接入的反制／免疫绑定到正确的具体机制，特殊绑定体现实际业务结果 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
 | [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立 | [抵抗](../../test/core/effects/resistance.test.js) |
-| [Effect](effect.md) | 标准控制按各自许可和身份作用于行动、技能、移动、阻挡；寒冷两套转换及派生历史独立 | [控制](../../test/core/effects/control.test.js) |
+| [Effect](effect.md) | 标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，寒冷两套转换及派生历史独立 | [控制](../../test/core/effects/control.test.js) |
 | [Effect](effect.md) | 寒冷与冻结的专属抗性作用于对应期限，不把派生项的抗性错误传播到父项 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |
 | [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空改变层级及施力资格 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |
 | [Effect](effect.md)、[Navigation](navigation.md) | 恐惧／诱导按实际资格接管路线，来源、到期与旧路线恢复 | [诱导移动](../../test/core/effects/induced-movement.test.js) |

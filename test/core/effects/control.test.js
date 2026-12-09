@@ -16,7 +16,8 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
+import { hasEffectiveEffect } from "../../../dist/core/effects/abnormal/rules.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -337,6 +338,61 @@ test("silence and silence immunity independently retain their sources, with no l
     assert.equal(isSilenced(state, host), false);
     assert.equal(firstTalent.value.get(state).lifecycle, "ACTIVE");
     assert.equal(newTalent.value.get(state).lifecycle, "INACTIVE");
+});
+
+test("control suppression coordinates immediately and preserves the same effect and countdown", () => {
+    const content = actor([]);
+    const definition = {
+        ...content.definition,
+        layer: { type: "GROUND" },
+        shiftable: {
+            massLevel: defineAttribute(1),
+            restrictions: [],
+            body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 1 },
+        },
+    };
+    let state = controlBattle({ ...content, definition });
+    const host = units.ref(get(state, 0));
+    const talent = suppressWhile({
+        id: "controlled-talent",
+        group: null,
+        initialize: () => ({ ticks: 0 }),
+        onTick: (state, self) => effects.setState(state, self.ref, { ticks: self.state.ticks + 1 }),
+    }, ["SILENCE", "STUN", "FROZEN", "LEVITATE"]);
+    const installed = effects.install(state, host, talent, timed(20));
+    const original = installed.value.get(installed.state).state;
+    state = installed.state;
+
+    assert.throws(() => suppressWhile(stun, ["STUN"]), /own control/);
+    const stunned = effects.install(state, host, silenceable(stun), timed(2));
+    state = stunned.state;
+    assert.equal(hasEffectiveEffect(state, host, stun), true);
+    assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
+
+    const enemyFreeze = effects.install(state, host, frozenForEnemy, timed(2));
+    state = effects.remove(enemyFreeze.state, stunned.value);
+    assert.equal(hasEffectiveEffect(state, host, stun), false);
+    assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
+    state = advance(state, state.tick + 1);
+    state = effects.remove(state, enemyFreeze.value);
+    assert.equal(installed.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(installed.value.get(state).state, original);
+    assert.equal(installed.value.get(state).expiration.remaining, 19);
+
+    for (const control of [frozenForAlly, levitate]) {
+        const applied = effects.install(state, host, control, timed(2));
+        state = applied.state;
+        assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
+        const remaining = installed.value.get(state).expiration.remaining;
+        state = advance(state, state.tick + 1);
+        state = effects.remove(state, applied.value);
+        assert.equal(installed.value.get(state).lifecycle, "ACTIVE");
+        assert.equal(installed.value.get(state).state, original);
+        assert.equal(installed.value.get(state).expiration.remaining, remaining - 1);
+    }
+
+    state = advance(state, state.tick + 1);
+    assert.equal(installed.value.get(state).state.ticks, 1);
 });
 
 test("published silence immunity permits starts before overlapping silence instances finish disabling", () => {

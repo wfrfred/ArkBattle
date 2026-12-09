@@ -7,6 +7,7 @@ import {
     allowsAdmission,
     forHost,
     install,
+    reconcile,
     ref,
     remove,
     setExpiration,
@@ -89,11 +90,15 @@ function createFrozen(
         initialize: () => ({}),
         onEnable(state, self) {
             state = updateUnit(state, self.ref.host, changes(`@effect/${self.id}/frozen`, true));
+            state = reconcile(state, self.ref.host);
 
             return interruptForEffect(state, self);
         },
-        onDisable: (state, self) =>
-            updateUnit(state, self.ref.host, changes(`@effect/${self.id}/frozen`, false)),
+        onDisable(state, self) {
+            state = updateUnit(state, self.ref.host, changes(`@effect/${self.id}/frozen`, false));
+
+            return reconcile(state, self.ref.host);
+        },
     };
 }
 

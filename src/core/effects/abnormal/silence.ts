@@ -12,6 +12,7 @@ import { compose, optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
 import { interruptActions } from "./restrictions.js";
 import { hasEffectiveEffect, immunity, anti } from "./rules.js";
+import { suppressWhile } from "./suppression.js";
 
 export type SilenceResponse = "BLOCK_START" | "INTERRUPT" | "BLOCK_START_AND_INTERRUPT";
 
@@ -61,11 +62,7 @@ export function silenceable<S extends object, H extends Unit, Self extends Effec
 export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
     definition: Definition<S, H, Self>,
 ): Definition<S, H, Self> {
-    return {
-        ...definition,
-        canEnable: (battle, self) =>
-            !isSilenced(battle, self.ref.host) && (definition.canEnable?.(battle, self) ?? true),
-    };
+    return suppressWhile(definition, ["SILENCE"]);
 }
 
 export const silence: Definition<object, Unit> = {

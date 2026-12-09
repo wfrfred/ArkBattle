@@ -21,9 +21,7 @@ export function hasImmunity(
     host: Ref<Unit>,
     provider: Definition<object, Unit>,
 ): boolean {
-    return forHost(battle, host).some(
-        (effect) => effect.definition.id === provider.id && isEffectiveEffect(battle, effect),
-    );
+    return hasEffectiveEffect(battle, host, provider);
 }
 
 export function setImmunity(
@@ -114,6 +112,6 @@ export function hasEffectiveEffect(
     definition: Effect["definition"],
 ): boolean {
     return forHost(battle, host).some(
-        (effect) => effect.definition === definition && isEffectiveEffect(battle, effect),
+        (effect) => effect.definition.id === definition.id && isEffectiveEffect(battle, effect),
     );
 }

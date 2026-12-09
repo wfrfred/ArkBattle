@@ -1,6 +1,6 @@
 import { update as updateUnit } from "../../unit/operations.js";
 import type { Restriction } from "../../restriction.js";
-import { containsDefinition, type Definition } from "../../effect/index.js";
+import { containsDefinition, reconcile, type Definition } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
 import { immunity, anti, purify } from "./rules.js";
@@ -14,13 +14,15 @@ export const stun: Definition<object, Unit> = {
     onEnable(state, self) {
         const id = `@effect/${self.id}/stun`;
         state = updateUnit(state, self.ref.host, controlRestrictions(id, true, stunRestriction));
+        state = reconcile(state, self.ref.host);
 
         return interruptForEffect(state, self);
     },
     onDisable(state, self) {
         const id = `@effect/${self.id}/stun`;
+        state = updateUnit(state, self.ref.host, controlRestrictions(id, false, stunRestriction));
 
-        return updateUnit(state, self.ref.host, controlRestrictions(id, false, stunRestriction));
+        return reconcile(state, self.ref.host);
     },
 };
 

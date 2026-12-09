@@ -2,6 +2,8 @@ export * from "./stun.js";
 
 export * from "./silence.js";
 
+export { suppressWhile, type SuppressionControl } from "./suppression.js";
+
 export * from "./cold.js";
 
 export * from "./sleep.js";
