@@ -78,6 +78,7 @@ export function createS2(
                 source,
                 scopes: [],
                 resistable: false,
+                durable: false,
                 expiration: { type: "DEADLINE", tick: battle.tick + skill.debuffTicks },
                 enabled: true,
             }).state;

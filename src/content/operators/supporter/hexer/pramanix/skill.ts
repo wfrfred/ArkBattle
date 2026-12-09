@@ -124,6 +124,7 @@ export function createSkill(skill: Parameters["skill"], normal: string, special:
                     expiration: { type: "INFINITE" },
                     enabled: true,
                     resistable: false,
+                    durable: false,
                 }).state;
 
                 return resetAttack(battle, host, special);

@@ -51,6 +51,7 @@ export function attachment(talent: Parameters["talent"], shieldScale: number): A
             enabled: true,
             scopes: [],
             resistable: false,
+            durable: false,
             expiration: duration(talent.durationTicks),
         }).state;
     };

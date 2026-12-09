@@ -218,6 +218,7 @@ export function createParalysisEffect(
                                         tick: current.tick + recoveryTicks,
                                     },
                                     resistable: false,
+                                    durable: false,
                                     enabled: true,
                                 }).state;
                             }
@@ -275,6 +276,7 @@ export function applyParalysis(
         scopes: [],
         expiration: { type: "INFINITE" },
         resistable: false,
+        durable: false,
         enabled: true,
     }).state;
 }

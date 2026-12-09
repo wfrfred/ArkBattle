@@ -57,7 +57,7 @@ test("Wandering medics admit both HP and EP needs and prioritize their selected 
     assert.deepEqual(select(true), [high]);
 
     state = effects.install(state, high, healFree, {
-        source: null, scopes: [], resistable: false, expiration: {type: "INFINITE"}, enabled: true,
+        source: null, scopes: [], resistable: false, durable: false, expiration: {type: "INFINITE"}, enabled: true,
     }).state;
     state = injure(state, side, 5000);
     assert.ok(isRecovering(side.get(state)));

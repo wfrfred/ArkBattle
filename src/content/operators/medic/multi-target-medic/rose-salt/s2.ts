@@ -105,6 +105,7 @@ function defer(skill: Skill): EffectDefinition<object, Recipient> {
                                 source: self.source,
                                 scopes: [],
                                 resistable: false,
+                                durable: false,
                                 enabled: true,
                                 expiration: {
                                     type: "DEADLINE",
@@ -166,6 +167,7 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
                     scopes: [ref(active)],
                     enabled: true,
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                 }).state;
             },

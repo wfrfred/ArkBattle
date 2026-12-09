@@ -230,6 +230,7 @@ export function aura(parameters: MachineParameters): effects.Definition<AuraStat
             source: self.ref.host,
             scopes: [reference],
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" } as const,
             enabled: true,
         };
@@ -306,6 +307,7 @@ export function hooks(
                 source,
                 scopes: [source],
                 resistable: false,
+                durable: false,
                 expiration: { type: "INFINITE" } as const,
                 enabled: true,
             };

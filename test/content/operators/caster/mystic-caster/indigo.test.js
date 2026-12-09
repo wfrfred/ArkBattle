@@ -57,7 +57,7 @@ test("Labyrinth checks binding every skill tick but waits one damage period per 
     const source = setup(p);
     const first = enemy(source.state, [3, 1]);
     const second = enemy(first.state, [2, 0]);
-    const effect = { source: null, scopes: [], resistable: false, enabled: true, expiration: { type: "INFINITE" } };
+    const effect = { source: null, scopes: [], resistable: false, durable: false, enabled: true, expiration: { type: "INFINITE" } };
     let state = install(second.state, source.ref, disarm, effect).state;
     const held = install(state, first.ref, bind, effect);
     state = chargeAndActivate(held.state, source.ref, 100).state;

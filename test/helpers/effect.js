@@ -4,6 +4,7 @@ import * as decrease from "../../dist/core/battle/resource/hp/decrease.js";
 
 export const battleEffectInitial = {
     resistable: false,
+    durable: false,
     expiration: { type: "INFINITE" },
     enabled: true,
 };

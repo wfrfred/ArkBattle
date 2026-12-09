@@ -34,6 +34,7 @@ export function createS1({ id, cost, durationTicks, sp, attackBonus }: SkillPara
                     source: host,
                     scopes: [activationRef(self)],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

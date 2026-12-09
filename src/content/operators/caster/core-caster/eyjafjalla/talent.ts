@@ -133,6 +133,7 @@ export function createRosterEffects(parameters: Parameters): readonly InitialEff
               initialEffect({
                   definition: flameBreath(breath.attackBonus, true),
                   resistable: false,
+                  durable: false,
                   expiration: { type: "INFINITE" },
                   enabled: true,
               }),
@@ -217,6 +218,7 @@ export function talentHooks({ flameBreath: breath, wildFire: fire }: Parameters)
                     source,
                     scopes: [source],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

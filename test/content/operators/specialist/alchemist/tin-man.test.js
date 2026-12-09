@@ -71,7 +71,7 @@ test("S2 can throw without enemies, and overlapping units grant additive regener
     const tinman = placeOperator(battle(), create(p), [1,1]);
     const ally = target(tinman.state,[3,1],{side:{value:"ALLY"}});
     let state = hit(ally.state,ally.ref,"NORMAL",1000);
-    state = install(state,ally.ref,healFree,{source:null,scopes:[],resistable:false,
+    state = install(state,ally.ref,healFree,{source:null,scopes:[],resistable:false,durable:false,
         expiration:{type:"INFINITE"},enabled:true}).state;
     const charged = chargeAndActivate(state,tinman.ref,p.skill.cost*2);
     assert.ok(charged.value);

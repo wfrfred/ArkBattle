@@ -16,6 +16,7 @@ export function hooks(blockedDamageScale: number): Hooks {
                     source: null,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

@@ -50,7 +50,7 @@ function ignition(configuration = {}) {
 }
 
 function conceal(state, target, effect) {
-    return install(state, target, effect, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
+    return install(state, target, effect, { source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
 }
 
 const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] };
@@ -153,7 +153,7 @@ test("Volcano includes its independently drawn main target in the capped volley"
 test("Flame Breath samples eligibility on attachment and entry and ends with its source", () => {
     const earlier = receiver(battle(), [0, 0]);
     const blocked = receiver(earlier.state, [3, 0]);
-    const effect = { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true };
+    const effect = { source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true };
     const protectedAlly = install(blocked.state, blocked.ref, allyUntargetable, effect);
     const source = eyja(protectedAlly.state, { elite: 1, level: 80, skillIndex: 0 });
     const later = receiver(source.state, [2, 0]);
@@ -202,7 +202,7 @@ test("Wild Fire checks enemy grid positions once at deployment and draws SP befo
         const boss = spawnTarget(battle([], { rngState: 7 }), [4.49, 1], {
             layer: { type: "AIR" }, rank: { value: "BOSS" }, vitality: vitality(1000),
         });
-        const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
+        const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
         return { ...eyja(absent ? units.update(protectedState, boss.ref, disappear()) : protectedState, { module: moduleY }), boss: boss.ref };
     };
     const within = setup();

@@ -62,6 +62,7 @@ export function createFlight(
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     enabled: true,
                     expiration: { type: "INFINITE" },
                 });

@@ -12,7 +12,7 @@ test("Reaper attacks all targets but restores only its capacity per output windo
     const first = target(host.state, [3, 0]);
     const second = target(first.state, [3, 1]);
     const third = target(second.state, [3, 2]);
-    const initial = { source: second.ref, scopes: [], resistable: false, enabled: true, expiration: { type: "INFINITE" } };
+    const initial = { source: second.ref, scopes: [], resistable: false, durable: false, enabled: true, expiration: { type: "INFINITE" } };
     let state = install(third.state, second.ref, dodge(1, ["PHYSICAL"]), initial).state;
     state = install(state, third.ref, dodge(1, ["PHYSICAL"]), { ...initial, source: third.ref }).state;
     state = applyAdjustment(state, { source: null, killer: null, target: host.ref, delta: -500 }, null).state;

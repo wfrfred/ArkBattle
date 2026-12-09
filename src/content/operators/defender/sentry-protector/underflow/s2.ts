@@ -87,6 +87,7 @@ export function createS2(skill: Skill, normal: { readonly id: string }, attach: 
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: duration(skill.sluggishTicks),
                     enabled: true,
                 }).state;

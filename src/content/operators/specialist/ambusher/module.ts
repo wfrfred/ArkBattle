@@ -88,6 +88,7 @@ export function moduleHooks(id: string, scale: number | null): Hooks {
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

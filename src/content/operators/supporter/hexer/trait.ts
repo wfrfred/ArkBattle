@@ -30,6 +30,7 @@ export function moduleHit(parameters: Module | null) {
             expiration: duration(parameters.durationTicks),
             enabled: true,
             resistable: false,
+            durable: false,
         }).state;
     };
 }

@@ -45,5 +45,7 @@ export {
     setRateContribution,
     removeRateContribution,
     remove,
+    removeMatching,
+    clear,
     advance,
 } from "./operations.js";

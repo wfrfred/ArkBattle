@@ -32,6 +32,7 @@ export function createStun(parameters: StunParameters): burst.Definition {
                 scopes: [],
                 expiration: effects.duration(parameters.stunDurationTicks),
                 resistable: true,
+                durable: false,
                 enabled: true,
             }).state;
             const current = burst.availableHost(battle, reference);

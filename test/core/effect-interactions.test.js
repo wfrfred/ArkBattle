@@ -6,7 +6,7 @@ import * as effects from "../../dist/core/effect/index.js";
 import { available } from "../../dist/core/lifetime/index.js";
 
 const initial = {
-    source: null, scopes: [], resistable: false, enabled: true,
+    source: null, scopes: [], resistable: false, durable: false, enabled: true,
     expiration: { type: "INFINITE" },
 };
 const finite = (remaining, rate = [], resistable = false) => ({
@@ -107,17 +107,19 @@ test("rate zero and already expired/infinite durations do not query host dynamic
     assert.equal(ticks, 1);
 });
 
-test("resistable and rate contracts are checked on installation, writeback and actual merge", () => {
+test("resistable, durable and rate contracts are checked on installation, writeback and actual merge", () => {
     const state = battle([]);
     const def = definition("timed", {group:{id:"stack",type:"STACK",maxCount:null,maxEffectiveCount:null,
         refreshAtMax:true,expirationPolicy:"END"}});
     assert.throws(() => effects.install(state, null, def, {...initial,resistable:undefined}), /resistable/);
+    assert.throws(() => effects.install(state, null, def, {...initial,durable:undefined}), /durable/);
     assert.throws(() => effects.install(state, null, def, {...initial,resistable:true,expiration:{type:"DEADLINE",tick:3}}), /deadline/);
     assert.throws(() => effects.install(state, null, def, finite(3,[contribution("duplicate",1),contribution("duplicate",2)])), /duplicate/);
     assert.throws(() => effects.install(state, null, def, finite(3,[contribution("a",Number.MAX_VALUE),contribution("b",2)])), /effective duration rate/);
     const initialRate = [contribution("retained",2)];
     const first = effects.install(state, null, def, finite(3,initialRate,true));
     assert.throws(() => effects.install(first.state, null, def, finite(8,[],false)), /resistable/);
+    assert.throws(() => effects.install(first.state, null, def, {...finite(8,[],true),durable:true}), /durable/);
     assert.throws(() => effects.setExpiration(first.state, first.value, {type:"DEADLINE",tick:3}), /deadline/);
     const merged = effects.install(first.state, null, def, finite(8,[contribution("ignored",4)],true));
     assert.equal(merged.value, first.value);

@@ -84,6 +84,7 @@ export function createHooks(parameters: Parameters) {
                         source: host,
                         scopes: [],
                         resistable: false,
+                        durable: false,
                         expiration: { type: "INFINITE" },
                         enabled: true,
                     }).state,

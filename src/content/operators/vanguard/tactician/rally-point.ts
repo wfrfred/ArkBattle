@@ -105,6 +105,7 @@ export function createRallyPoint(
                     expiration: { type: "INFINITE" },
                     enabled: true,
                     resistable: false,
+                    durable: false,
                 }).state;
             }
 
@@ -177,6 +178,7 @@ export function createRallyPoint(
                             scopes: [],
                             expiration: { type: "DEADLINE", tick: battle.tick + refreshTicks },
                             resistable: false,
+                            durable: false,
                             enabled: true,
                         }).state;
                     }
@@ -211,6 +213,7 @@ export const healFreeHooks = Hooks.empty().set(entered, {
             scopes: [],
             expiration: { type: "INFINITE" },
             resistable: false,
+            durable: false,
             enabled: true,
         }).state,
         value: undefined,

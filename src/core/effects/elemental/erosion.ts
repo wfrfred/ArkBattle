@@ -20,6 +20,7 @@ export interface Parameters {
     readonly durationTicks: number;
     readonly damage: number;
     readonly defReduction: number;
+    readonly durableReduction: boolean;
 }
 
 function reduction(amount: number): EffectDefinition<object, Unit & Vitality> {
@@ -64,6 +65,7 @@ export function create(parameters: Parameters): burst.Definition {
                     source: null,
                     scopes: [],
                     resistable: false,
+                    durable: parameters.durableReduction,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

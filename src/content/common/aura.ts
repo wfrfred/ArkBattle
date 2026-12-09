@@ -56,6 +56,7 @@ export function entryAura<S extends object, H extends object>(
             source: self.ref.host,
             scopes: [parent],
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" },
             enabled: true,
         });
@@ -213,6 +214,7 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
                 source: latest.effect.source,
                 scopes: [parent],
                 resistable: false,
+                durable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
             });

@@ -63,6 +63,7 @@ export function createS2(
                 scopes: [],
                 enabled: true,
                 resistable: false,
+                durable: false,
                 expiration: duration(skill.slowTicks),
             }).state;
 

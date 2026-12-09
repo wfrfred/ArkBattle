@@ -24,6 +24,7 @@ export interface Effect<
     readonly source: Ref<Unit> | null;
     readonly componentOf: Ref<Effect> | null;
     readonly resistable: boolean;
+    readonly durable: boolean;
     readonly partition: Ref<Lifetime> | null | "SHARED";
     readonly expiration: Expiration;
     readonly enabled: boolean;
@@ -41,6 +42,7 @@ export interface StackEffect<
 export interface Initial {
     readonly source: Ref<Unit> | null;
     readonly resistable: boolean;
+    readonly durable: boolean;
     readonly scopes: readonly Ref<Lifetime>[];
     readonly expiration: Expiration;
     readonly enabled: boolean;

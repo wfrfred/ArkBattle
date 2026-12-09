@@ -63,6 +63,7 @@ function impact(
             scopes: [],
             enabled: true,
             resistable: false,
+            durable: false,
             expiration: duration(hit.slowTicks),
         }).state;
     }

@@ -21,6 +21,7 @@ export function talent(amount: number | null) {
                       source: null,
                       scopes: [],
                       resistable: false,
+                      durable: false,
                       expiration: { type: "INFINITE" },
                       enabled: true,
                   }).state

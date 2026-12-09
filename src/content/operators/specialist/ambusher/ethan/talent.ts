@@ -22,6 +22,7 @@ export function bindAttachment(
                   source: ref(source),
                   scopes: [],
                   resistable: false,
+                  durable: false,
                   expiration: { type: "DEADLINE", tick: battle.tick + talent.bindTicks },
                   enabled: true,
               }).state

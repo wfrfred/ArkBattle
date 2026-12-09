@@ -547,7 +547,7 @@ test("EP-03: Phase 5-created recovery advances in Phase 6 before its newly creat
             return applied.state;
         },
     }, {
-        source: null, scopes: [], resistable: false, enabled: true,
+        source: null, scopes: [], resistable: false, durable: false, enabled: true,
         expiration: { type: "DURATION", duration: 2, remaining: 2, rate: [] },
     }).state;
     state = step(state, []);
@@ -662,7 +662,7 @@ test("EP-06: shrink only current tracked roots, preserving independent periods a
     const ordinary = effects.install(state, host, {
         id: "ordinary", group: null, initialize: () => ({}),
     }, {
-        source: null, scopes: [], resistable: false, enabled: true,
+        source: null, scopes: [], resistable: false, durable: false, enabled: true,
         expiration: { type: "DURATION", duration: 200, remaining: 200, rate: [] },
     });
     state = update(ordinary.state, host, elemental.setContribution("burstRecoverySpeed", {

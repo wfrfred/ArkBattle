@@ -18,7 +18,7 @@ test("CCR-Y gains SP during calculation against elite and boss targets even if t
     const normal = target(source.state, [3, 0]);
     const elite = target(normal.state, [4, 0], { rank: { value: "ELITE" } });
     const boss = target(elite.state, [5, 0], { rank: { value: "BOSS" } });
-    const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
+    const protectedState = install(boss.state, boss.ref, invincible, { source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true }).state;
     const sp = (state) => source.ref.get(state).skill.sp.value;
     const hit = (state, target) => damage(state, { attackHit: null, parameters: damageParameters(100, "ARTS"), source: source.ref, target, applyWay: "RANGED" });
     const ordinary = hit(protectedState, normal.ref);

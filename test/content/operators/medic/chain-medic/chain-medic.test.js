@@ -31,7 +31,7 @@ test("Chain healing selects a new primary on arrival and jumps through a full-HP
     const bridge = target(old.state,[4,2],{side:{value:"ALLY"},layer:{type:"AIR"}});
     const last = ally(bridge.state,[5,2]);
     let state = hit(hit(hit(last.state,first.ref,1000),denied.ref,2000),last.ref,1000);
-    state = install(state,denied.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,expiration:{type:"INFINITE"}}).state;
+    state = install(state,denied.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}}).state;
 
     state = advanceUntil(state,current=>shot.value.get(current)===undefined,40);
     const healing = state.events.filter(event=>event.type==="HEAL");

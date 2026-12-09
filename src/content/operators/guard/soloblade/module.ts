@@ -29,6 +29,7 @@ export function lowHpShelter(
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

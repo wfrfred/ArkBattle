@@ -55,6 +55,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

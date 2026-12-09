@@ -50,6 +50,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                     source: host,
                     scopes: [ref(activation)],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

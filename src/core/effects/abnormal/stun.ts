@@ -3,7 +3,7 @@ import type { Restriction } from "../../restriction.js";
 import { containsDefinition, type Definition } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
-import { immunity, anti, clear } from "./rules.js";
+import { immunity, anti, purify } from "./rules.js";
 
 export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -33,7 +33,7 @@ export const stunPurification: Definition<object, Unit> = {
     group: null,
     initialize: () => ({}),
     onInstall: (battle, self) =>
-        clear(
+        purify(
             battle,
             self.ref.host,
             (effect) => containsDefinition(effect.definition, stun.id),

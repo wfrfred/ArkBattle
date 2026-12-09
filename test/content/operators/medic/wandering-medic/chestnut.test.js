@@ -65,7 +65,7 @@ test("Chestnut S1 spends one charge per cast and prefers elemental injury even a
     state = injure(state, high, 1000);
     state = skills.modify(state, medic, 20, false).state;
     state = effects.install(state, medic, disarm, {
-        source: null, scopes: [], resistable: false, expiration: {type: "INFINITE"}, enabled: true,
+        source: null, scopes: [], resistable: false, durable: false, expiration: {type: "INFINITE"}, enabled: true,
     }).state;
     state = cast(state, medic);
     assert.equal(medic.get(state).skill.sp.value, 10);

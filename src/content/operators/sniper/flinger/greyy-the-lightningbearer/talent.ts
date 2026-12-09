@@ -21,6 +21,7 @@ export function sluggishAttachment(talent: Talent): Attachment {
                   scopes: [],
                   enabled: true,
                   resistable: false,
+                  durable: false,
                   expiration: duration(talent.sluggishTicks),
               }).state
             : battle;

@@ -577,7 +577,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.ok(mudrockShield?.state.layers > 0);
     assert.equal(machineShield?.source, machine);
 
-    const initial = { source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true };
+    const initial = { source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true };
     const copiedStun = { ...stun };
     assert.notEqual(copiedStun, stun);
     for (const definition of [copiedStun, { ...copiedStun }, barrier(12.4), barrier(5.2)]) {

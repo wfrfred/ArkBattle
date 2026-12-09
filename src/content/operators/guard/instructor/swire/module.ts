@@ -80,6 +80,7 @@ export function moduleRecovery(parameters: Parameters["moduleRecovery"]) {
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

@@ -73,9 +73,13 @@ function installInstance(
     initial: Initial,
     componentOf: Ref<Effect> | null,
 ): Result<Ref<Effect> | null> {
-    const { source, scopes, expiration, enabled, resistable } = initial;
+    const { source, scopes, expiration, enabled, resistable, durable } = initial;
     const group = definition.group;
     validateExpiration(group, expiration, resistable);
+
+    if (typeof durable !== "boolean") {
+        throw new TypeError("effect durable must be a boolean");
+    }
 
     if (componentOf !== null) {
         validateComponent(definition);
@@ -117,6 +121,9 @@ function installInstance(
             if (group.type !== "DEFAULT" && retained.resistable !== resistable) {
                 throw new TypeError("effect group cannot merge different resistable values");
             }
+            if (group.type !== "DEFAULT" && retained.durable !== durable) {
+                throw new TypeError("effect group cannot merge different durable values");
+            }
             if (hasStack(retained)) {
                 return {
                     state: updateStack(
@@ -156,6 +163,7 @@ function installInstance(
         source,
         componentOf,
         resistable,
+        durable,
         partition,
         expiration,
         enabled,
@@ -186,6 +194,7 @@ function installInstance(
                     expiration: { type: "INFINITE" },
                     enabled: true,
                     resistable: false,
+                    durable: false,
                 },
                 reference,
             ).state;
@@ -389,6 +398,56 @@ export function remove(
     reason = "EXPLICIT",
 ): BattleState {
     return end(battle, reference, reason);
+}
+
+export function removeMatching(
+    battle: BattleState,
+    host: HostRef,
+    matches: (effect: Effect) => boolean,
+    reason: string,
+    continuing: (battle: BattleState) => boolean = () => true,
+): BattleState {
+    const defaultPriority = (effect: Effect) =>
+        effect.definition.group?.type === "DEFAULT" ? effect.definition.group.priority : 0;
+    // Removing the winner first may enable another candidate that is about to be removed.
+    const candidates = [...forHost(battle, host)]
+        .filter(
+            (effect) =>
+                effect.componentOf === null && effect.lifecycle !== "ENDING" && matches(effect),
+        )
+        .sort((a, b) => defaultPriority(a) - defaultPriority(b) || b.id - a.id)
+        .map(effectRef);
+
+    for (const reference of candidates) {
+        if (!continuing(battle)) {
+            break;
+        }
+
+        const effect = reference.get(battle);
+        if (
+            effect !== undefined &&
+            effect.lifecycle !== "ENDING" &&
+            effect.componentOf === null &&
+            matches(effect)
+        ) {
+            battle = remove(battle, reference, reason);
+        }
+    }
+
+    return battle;
+}
+
+export function clear(
+    battle: BattleState,
+    host: HostRef,
+    retain?: (effect: Effect) => boolean,
+): BattleState {
+    return removeMatching(
+        battle,
+        host,
+        (effect) => !effect.durable && !(retain?.(effect) ?? false),
+        "CLEARED",
+    );
 }
 
 export function advance(battle: BattleState): BattleState {

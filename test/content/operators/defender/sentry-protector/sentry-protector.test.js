@@ -34,7 +34,7 @@ test("SPT-X reveals hidden air enemies as the skill changes range, and withdraws
     const host = setup({ skillIndex: 1, module: { id: "uniequip_002_udflow", level: 1 } });
     const enemy = target(host.state, [5, 1], { layer: { type: "AIR" }, vitality: vitality(100000) });
     const initial = {
-        source: enemy.ref, scopes: [], resistable: false,
+        source: enemy.ref, scopes: [], resistable: false, durable: false,
         expiration: { type: "INFINITE" }, enabled: true,
     };
     let state = install(enemy.state, enemy.ref, invisible, initial).state;

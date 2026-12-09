@@ -74,6 +74,7 @@ export function createRosterEffects(parameters: Parameters): readonly InitialEff
               initialEffect({
                   definition: abyssalSpeed(parameters.speed),
                   resistable: false,
+                  durable: false,
                   expiration: { type: "INFINITE" },
                   enabled: true,
               }),

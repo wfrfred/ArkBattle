@@ -100,6 +100,7 @@ function timedEffect<S extends object>(
             source: host,
             scopes: [],
             resistable: false,
+            durable: false,
             expiration: duration(durationTicks),
             enabled: true,
         }).state;

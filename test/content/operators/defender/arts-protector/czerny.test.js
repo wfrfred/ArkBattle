@@ -85,7 +85,7 @@ test("S2 final attack opportunity is not retried after control blocks its schedu
     const started = chargeAndActivate(enemy.state, host.ref, p.skill.cost);
     let state = advanceTo(started.state, p.skill.finalDelay - 1);
     state = install(state, host.ref, stun, {
-        source: enemy.ref, scopes: [], resistable: false,
+        source: enemy.ref, scopes: [], resistable: false, durable: false,
         expiration: duration(6), enabled: true,
     }).state;
     state = advanceTo(state, p.skill.finalDelay + 8);

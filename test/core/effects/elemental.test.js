@@ -81,6 +81,8 @@ test('elemental execution: erosion defense loss survives recovery and stacks on 
     firstState = element(firstState, 'EROSION', duration).state;
     assert.equal(defense(firstState), 500 - 2 * reduction);
     assert.equal(recoveredHp - getUnit(firstState, 0).vitality.health.hp, secondHpLoss);
+    firstState = effects.clear(firstState, unitRef(getUnit(firstState, 0)));
+    assert.equal(defense(firstState), preset === 'ENEMY' ? 500 - 2 * reduction : 500);
   }
 });
 

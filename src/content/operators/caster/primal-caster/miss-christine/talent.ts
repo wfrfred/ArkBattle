@@ -128,6 +128,7 @@ export function talentHooks(scale: number | null): Hooks {
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     enabled: true,
                     expiration: { type: "INFINITE" },
                 }).state,

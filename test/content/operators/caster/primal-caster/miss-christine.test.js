@@ -27,7 +27,7 @@ function setup(overrides = {}) {
 
 function installPalsying(state, victim) {
     return effects.install(state, victim, palsying, {
-        source: null, scopes: [], enabled: true, resistable: false,
+        source: null, scopes: [], enabled: true, resistable: false, durable: false,
         expiration: { type: "DEADLINE", tick: state.tick + 15 },
     });
 }

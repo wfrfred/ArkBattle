@@ -68,6 +68,7 @@ export function attachStudentAura(
             source: host,
             scopes: [ref(activation)],
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" },
             enabled: true,
         }).state;

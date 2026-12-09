@@ -105,6 +105,7 @@ export function createS1(
                       source: host,
                       scopes: [ref(current)],
                       resistable: false,
+                      durable: false,
                       expiration: { type: "INFINITE" },
                       enabled: true,
                   }).state
@@ -121,6 +122,7 @@ export function createS1(
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "DEADLINE", tick: state.tick + skill.debuffTicks },
                     enabled: true,
                 }).state;

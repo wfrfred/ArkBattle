@@ -160,6 +160,7 @@ export function createTalent({ talent, skill }: Parameters) {
                         source: host,
                         scopes: [],
                         resistable: false,
+                        durable: false,
                         expiration: { type: "INFINITE" },
                         enabled: definition === normal,
                     }).state;

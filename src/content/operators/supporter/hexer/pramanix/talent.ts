@@ -56,6 +56,7 @@ function controller(talent: NonNullable<Parameters["talent"]>): Definition<State
             scopes: [reference],
             expiration: { type: "INFINITE" },
             resistable: false,
+            durable: false,
             enabled: true,
         });
         battle = result.state;
@@ -104,6 +105,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
                     scopes: [],
                     expiration: { type: "INFINITE" },
                     resistable: false,
+                    durable: false,
                     enabled: true,
                 }).state,
                 value: undefined,

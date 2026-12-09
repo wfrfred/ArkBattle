@@ -57,7 +57,7 @@ test("A weaker later healing barrier retains the remaining amount and refreshes 
     state = hit(state,receiver.ref,50);
     const remaining = first-50;
     near(shield(state,receiver.ref),remaining);
-    const separate = effects.install(state,receiver.ref,barrier(33),{source:null,scopes:[],enabled:true,resistable:false,expiration:{type:"INFINITE"}});
+    const separate = effects.install(state,receiver.ref,barrier(33),{source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}});
     state = advanceTo(separate.state,100);
     state = attachment(p.talent,1)(state,weak.ref,receiver.ref,100);
     near(shield(state,receiver.ref),remaining);

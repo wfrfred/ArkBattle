@@ -64,6 +64,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, no
                     source: host,
                     scopes: [active],
                     resistable: false,
+                    durable: false,
                     enabled: true,
                     expiration: { type: "INFINITE" },
                 }).state;
@@ -83,6 +84,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, no
                           source: host,
                           scopes: [],
                           resistable: true,
+                          durable: false,
                           expiration: duration(skill.stunTicks),
                           enabled: true,
                       }).state

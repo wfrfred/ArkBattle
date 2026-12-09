@@ -98,6 +98,7 @@ export function applyLevitate(
         source,
         scopes: [],
         resistable: false,
+        durable: false,
         expiration: duration(effectiveTicks),
         enabled: true,
     }).state;

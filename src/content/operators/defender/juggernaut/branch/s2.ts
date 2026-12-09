@@ -51,6 +51,7 @@ function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, t
         source: host,
         scopes: [],
         resistable: false,
+        durable: false,
         expiration: { type: "DEADLINE", tick: battle.tick + ticks },
         enabled: true,
     });

@@ -65,6 +65,7 @@ export function createHooks(
                           source: host,
                           scopes: [],
                           resistable: false,
+                          durable: false,
                           expiration: { type: "DEADLINE", tick: state.tick + talent.durationTicks },
                           enabled: true,
                       }).state;
@@ -106,6 +107,7 @@ export function createHooks(
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

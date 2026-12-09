@@ -57,7 +57,7 @@ test("Independent cast loses current HP, then heals and attaches persistent snap
     });
     const last = ally(bridge.state,[3,1]);
     const forbidden = ally(last.state,[4,1]);
-    let state = effects.install(forbidden.state,forbidden.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,expiration:{type:"INFINITE"}}).state;
+    let state = effects.install(forbidden.state,forbidden.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}}).state;
     state = hit(state,host.ref,hp(state,host.ref)*0.2);
     const before = hp(state,host.ref);
     const active = chargeAndActivate(state,host.ref,p.skill.cost);

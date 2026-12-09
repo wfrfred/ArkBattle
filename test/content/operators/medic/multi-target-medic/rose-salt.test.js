@@ -93,6 +93,7 @@ test("Deferred damage is split into independent loss clocks which survive skill 
         scopes: [],
         enabled: true,
         resistable: false,
+        durable: false,
         expiration: { type: "INFINITE" },
     };
     state = effects.install(state, host.ref, disarm, permanent).state;

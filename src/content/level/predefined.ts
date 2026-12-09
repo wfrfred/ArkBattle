@@ -250,6 +250,7 @@ function effectInput(terrain: typeof mire | typeof deepsea): InitialEffect {
     return initialEffect({
         definition: createTerrainEffect(terrain, null),
         resistable: false,
+        durable: false,
         expiration: { type: "INFINITE" },
         enabled: true,
     });

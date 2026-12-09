@@ -57,6 +57,7 @@ function createFocus(
                     source: host,
                     scopes: [ref(self)],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

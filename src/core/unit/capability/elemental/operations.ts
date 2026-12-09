@@ -198,6 +198,7 @@ function startBurst(
             source,
             scopes: [],
             resistable: false,
+            durable: false,
             expiration: duration(durationTicks),
             enabled: true,
         },

@@ -13,7 +13,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 - source 记录来源，不自动建立依赖；宿主所有权与显式依赖决定随谁结束。
 - 同一份独立施加可由父 Definition 与静态声明的多个完整组件组成；内部组件与独立派生效果不同，父的生效资格控制内部组件的结构资格。
 - DURATION 在 ACTIVE／INACTIVE 都扣时，只有 ACTIVE 执行业务；最后一次业务先于到期，回调续期按最新状态生效。
-- 层数变化先发布再通知；结束先撤销输出、等待依赖，再收尾移除。
+- 层数变化先发布再通知；结束先撤销输出、等待依赖，再收尾移除。普通清洗按独立实例的耐久和显式保留谓词判断。
 
 ## 1. 目录与职责
 
@@ -25,9 +25,9 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 ## 2. Definition、实例与泛型
 
-Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、私有 state、expiration、enabled、lifecycle、`componentOf` 与 `resistable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含五个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）及 `resistable`（本次施加的可抵抗资格）。没有来源、额外依赖、到期限制或可抵抗资格时，分别显式提供 null、空数组、INFINITE 和 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`，不暴露给调用者任意覆盖。
+Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、私有 state、expiration、enabled、lifecycle、`componentOf`、`resistable` 与 `durable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含六个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）、`resistable`（本次施加的可抵抗资格）及 `durable`（本实例是否在普通清洗中保留）。没有来源、额外依赖、到期限制、可抵抗资格或耐久时，分别显式提供 null、空数组、INFINITE 与相应的 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`、`durable: false`，不暴露给调用者任意覆盖。
 
-私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, resistable, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
+私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
 
 `Effect<S, H>` 是基础实例；`StackEffect<S, H>` 继承它，增加 `stackCount` 和具体叠层定义。`S` 表达私有状态，`H extends Lifetime | null` 表达宿主要求，任意已登记且可用的 Lifetime 可作为宿主，`null` 表达无宿主。精确 Ref 保留具体私有状态、宿主和叠层实例类型；普通查询返回基础 `Effect`，通过 `hasStack` 按 `stackCount` 字段是否存在收窄叠层实例。
 
@@ -55,7 +55,7 @@ Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，
 
 `composeEffect(definition, components)` 组合完整的父 Definition 与真实静态子 Definition 列表；普通定义没有 components 字段。禁止嵌套组合，组件仅允许无组或 DEFAULT，父项可使用全部既有组政策。声明的子项列表也是实际安装来源，`containsDefinition(definition, id)` 匹配自身机制 ID 或其子定义 ID，不从生效状态或运行时查询推导安装前身份。
 
-普通 `install` 实例的 `componentOf` 为 null。复合父执行 onInstall 后，仍处于 INSTALLING 且可用时按声明顺序安装每项组件，自动继承宿主、来源、绑定父 Lifetime，初始 INFINITE、enabled=true、resistable=false。组件不作为额外独立准入对象。`componentsOf(battle, parent)` 从宿主索引派生实际存续组件，不另存可变列表。组件依赖边是结构不变量，不得人为解绑。组件保留自身私有状态及正常回调；父未 ACTIVE 时组件无结构生效资格。零期限父可执行安装程序而不能短暂启用组件。普通独立派生仍使用 `install + scopes`，拥有独立的准入、期限及可抵抗资格；父与子之间不自动共享时间流速。
+普通 `install` 实例的 `componentOf` 为 null。复合父执行 onInstall 后，仍处于 INSTALLING 且可用时按声明顺序安装每项组件，自动继承宿主、来源、绑定父 Lifetime，初始 INFINITE、enabled=true、resistable=false、durable=false。组件不作为额外独立准入对象。`componentsOf(battle, parent)` 从宿主索引派生实际存续组件，不另存可变列表。组件依赖边是结构不变量，不得人为解绑。组件保留自身私有状态及正常回调；父未 ACTIVE 时组件无结构生效资格。零期限父可执行安装程序而不能短暂启用组件。普通独立派生仍使用 `install + scopes`，拥有独立的准入、期限及可抵抗资格；父与子之间不自动共享时间流速。
 
 父启停和结束协调其组件与相关 DEFAULT 组；组件自身 enabled 意图不被覆盖。组件独立结束不自动重建，重复合并父项不重装组件。回调过程中逐次重读实例；协调沿既有非原子契约，不提供任意依赖的固定点求解。
 
@@ -85,7 +85,7 @@ Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺
 | EXTEND | 保留实例，以本次完整持续时间补足剩余时间；无限输入可使其无限。 |
 | EXTEND_TIME | 保留实例，有限输入同时增加完整预算和剩余量；无限输入不参与加算。 |
 
-Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策；实际合并要求新旧 resistable 一致。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态、组件及依赖。有限续时按当前时间形式写回，DURATION 保留本地 rate 贡献，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
+Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策；实际合并要求新旧 resistable、durable 一致；DEFAULT 候补各自持有这些实例事实。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态、组件及依赖。有限续时按当前时间形式写回，DURATION 保留本地 rate 贡献，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
 
 STACK 实际上限控制可积累层数，`stacks(self)` 返回受有效上限限制的业务层数，null 表示无上限。到期 END 结束整个实例；DECAY 尚有多层时减一并重置 `remaining = duration`，最后一层结束。无限期不会自然衰减。
 
@@ -123,13 +123,21 @@ onInstall 返回后重读实例与时间：复合父仍 INSTALLING 且可用时�
 
 具体声明见[公共入口](../../src/core/effect/index.ts)。`install(battle, host, definition, initial)` 的四个参数均必填；新建或合并成功返回所保留实例的 Ref，拒绝返回 null。回调结束该实例不撤销创建／合并事实。普通与叠层安装各有一个签名，返回 Ref 一律擦除私有状态类型，保留宿主类型及实际可证明的实例类型。具体私有类型由 `effects.get(battle, reference, definition)` 按原 Definition 身份恢复。
 
-setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停；reconcile 重新求值实际生效资格。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层或 resistable 实例的 DEADLINE。不会修改本次施加的 resistable。
+setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停；reconcile 重新求值实际生效资格。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层或 resistable 实例的 DEADLINE。不会修改本次施加的 resistable 或 durable。
 
 ### 结束流程
 
 `remove` 按 Ref 请求终结 Effect，默认原因为 `EXPLICIT`。Prepare 先发布 `ENDING`，按开始结束时的生命周期决定是否调用 `onDisable` 撤销原有输出；协调组件及相关 DEFAULT 候补。依赖者完整 Finalize 后，调用当前实例的 `onEnd`，再移除实例。宿主 `ENDING` 时不启用候补。
 
 onEnd 请求 Unit 离场会先标记 ENDING，宿主等到整个 Effect Finalize 返回才注销。普通 onTick 的后继按业务资格接续最新状态。 [请求、首次原因与嵌套结束](lifetime.md#请求与-prepare)
+
+### 清洗
+
+`clear(battle, host, retain?)` 清洗指定宿主（可为 null）的独立实例，包括未生效候补；每个实例只有在自身 `durable` 为 true 或可选 `retain(effect)` 返回 true 时才保留。耐久由具体施加入口显式声明，不因无限期、自身来源、Definition 或竞争组身份而取得；`retain` 是不改变战斗的实例谓词，可按确切 Ref 保留特定过渡 Effect，或按已知私有 Definition 身份判断。组件随父 Lifetime 结束，不独立参加清洗。
+
+清洗以调用时独立候选为限，独立根 DEFAULT 组内先清弱者再清强者、同优先级反登记顺序，逐项重读仍存在且符合资格的实例，通过普通 `remove` 以 `CLEARED` 原因结束；重入产生的新实例不扩大本次候选。公共 `removeMatching(battle, host, matches, reason, continuing?)` 提供同一选择及结束顺序；标准 Anti 与瞬时净化使用其匹配谓词和 `PURIFIED` 原因，不把普通清洗的耐久保留用于异常反制。耐久不抵抗正常到期、依赖结束或显式移除。
+
+项目有意采用逐实例保留：原生有名单清洗会先以耐久实例的 Buff key 扩展白名单，可能一并保留同名的非耐久实例。这里不引入该字符串身份，也不以标准 Definition.id 或 group.id 自动扩大保留集合。此边缘差异已经裁决，原生证据见 [Case 01](../research/cases/01-buff-installation-and-parent-scope.md)。
 
 ## 6. 时间推进
 

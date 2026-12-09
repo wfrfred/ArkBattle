@@ -57,7 +57,7 @@ test("Quercus contact retains its HP controller below threshold and withdraws sh
     state = step(state, []);
     assert.equal(sheltered(state, ally.ref), false);
     state = install(state, ally.ref, allyUntargetable, {
-        source: null, scopes: [], enabled: true, resistable: false, expiration: { type: "INFINITE" },
+        source: null, scopes: [], enabled: true, resistable: false, durable: false, expiration: { type: "INFINITE" },
     }).state;
     state = increaseHp(state, ally.ref, 82).state;
     state = step(state, []);

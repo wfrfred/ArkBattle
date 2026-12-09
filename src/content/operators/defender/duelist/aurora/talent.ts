@@ -98,6 +98,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                               scopes: [],
                               enabled: eligible(self),
                               resistable: false,
+                              durable: false,
                               expiration: { type: "INFINITE" },
                           }).state
                         : battle,

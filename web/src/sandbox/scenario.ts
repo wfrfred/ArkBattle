@@ -270,24 +270,28 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
                 initialEffect({
                     definition: createTerrainEffect(infection, null),
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),
                 initialEffect({
                     definition: createTerrainEffect(mire, null),
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),
                 initialEffect({
                     definition: createTerrainEffect(smog, null),
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),
                 initialEffect({
                     definition: createTerrainEffect(hole, null),
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }),

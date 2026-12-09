@@ -94,6 +94,7 @@ export function createHooks({ maxHpBonus, recoveryRatio, abyssalDamageScale }: P
                         source: host,
                         scopes: [],
                         resistable: false,
+                        durable: false,
                         expiration: { type: "INFINITE" },
                         enabled: true,
                     }).state,

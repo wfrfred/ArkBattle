@@ -213,6 +213,7 @@ export function createActionScaledDamage(parameters: ActionScaledDamageParameter
                 source: null,
                 scopes: [],
                 resistable: false,
+                durable: false,
                 expiration: {
                     type: "DEADLINE",
                     tick: battle.tick + parameters.effectDurationTicks,

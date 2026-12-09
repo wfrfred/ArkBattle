@@ -25,6 +25,7 @@ export function attackHealing(amount: number): Hooks {
                         source: host,
                         scopes: [],
                         resistable: false,
+                        durable: false,
                         expiration: { type: "INFINITE" },
                         enabled: true,
                     }).state,

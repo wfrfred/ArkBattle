@@ -121,6 +121,7 @@ export function createHooks(ratio: number) {
                     scopes: [],
                     enabled: true,
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                 }).state,
                 value: undefined,

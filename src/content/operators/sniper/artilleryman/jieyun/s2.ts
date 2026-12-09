@@ -199,6 +199,7 @@ function createWheel(skill: Skill) {
                     scopes: [],
                     enabled: true,
                     resistable: false,
+                    durable: false,
                     expiration: { type: "DEADLINE", tick: battle.tick + skill.slowTicks },
                 }).state;
 

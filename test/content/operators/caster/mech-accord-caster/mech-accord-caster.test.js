@@ -75,6 +75,7 @@ test("A released drone keeps attacking outside range while its caster is stunned
         source: null,
         scopes: [],
         resistable: true,
+        durable: false,
         enabled: true,
         expiration: { type: "INFINITE" },
     }).state;

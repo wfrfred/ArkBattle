@@ -61,6 +61,7 @@ export function create(parameters: Parameters): burst.Definition {
                     source: null,
                     scopes: [reference],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

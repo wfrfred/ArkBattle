@@ -9,7 +9,7 @@ import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { stun, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity, stunPurification, resistableAnti, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
 
-const initial = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true, resistable: false };
+const initial = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true, resistable: false, durable: false };
 const timed = (ticks, resistable = false) => ({ ...initial, resistable, expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] } });
 const simple = (id, extra = {}) => ({ id, group: null, initialize: () => ({}), ...extra });
 const suppress = (state, host, definitions) => effects.setEnableRestriction(state, host, {
@@ -115,7 +115,7 @@ test("forced status resistance denies marked applications, including infinite ro
 test("explicit resistable purification clears finite/infinite/inactive roots, not unmarked composites or subsequent applications", () => {
     const { state, host } = fixture();
     const inactive = effects.install(state, host, simple("inactive"), { ...timed(10, true), enabled: false });
-    const infinite = effects.install(inactive.state, host, simple("infinite"), { ...initial, resistable: true });
+    const infinite = effects.install(inactive.state, host, simple("infinite"), { ...initial, resistable: true, durable: true });
     const marked = effects.install(infinite.state, host, effects.composeEffect(simple("marked"), [stun]), timed(10, true));
     const unmarked = effects.install(marked.state, host, effects.composeEffect(simple("unmarked"), [stun]), initial);
     const enabled = [];

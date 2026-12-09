@@ -53,6 +53,7 @@ export function create(id: string, power: number, durationTicks: number) {
             source,
             scopes: [],
             resistable: false,
+            durable: false,
             expiration: { type: "DEADLINE", tick: battle.tick + durationTicks },
             enabled: true,
         }).state;

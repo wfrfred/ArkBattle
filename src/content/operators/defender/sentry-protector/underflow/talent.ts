@@ -76,6 +76,7 @@ export function createTalent(talent: Parameters["talent"]): Attachment {
             source,
             scopes: [],
             resistable: false,
+            durable: false,
             expiration: { type: "DEADLINE", tick: battle.tick + talent.durationTicks },
             enabled: true,
         }).state;

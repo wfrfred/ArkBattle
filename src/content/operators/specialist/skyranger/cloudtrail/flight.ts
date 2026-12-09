@@ -141,6 +141,7 @@ export function createFlight(
                         scopes: [],
                         enabled: true,
                         resistable: false,
+                        durable: false,
                         expiration: { type: "INFINITE" },
                     });
                     battle = started.state;

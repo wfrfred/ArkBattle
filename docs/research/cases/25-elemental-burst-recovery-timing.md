@@ -411,3 +411,7 @@ Touch 的普通关卡SPAWN与非零攻击狂躁链见第6节。敌方承受狂�
 **N/I**：若嵌套的正预算已正常开启唯一恢复、之后外层以零预算续执行（并且通知不另行改变控制器），#68303 依次写 total=elapsed=0、同值 setter true 不重复发布、强制清零五型 EP，重读预算后立即填满五型 EP，调用 setter false。#68296 先发 BeforeFinish（此时 EP 已满，原恢复 flag 仍真），再撤 flag 与该控制器提供的 EPFreeAll、发当前内层类型的结束通知、清追踪引用列表；不逐项结束仍存活的根，也不清 recoveryType 字段。普通零期限外根在安装输出执行后即时清理、返回 null，不作为有效根追加。此例同步结束恢复，不等待下一 Tick；已经发生的一次性输出和独立狂躁不回滚。尚未发现当前标准内容中实际使用此零外预算组合，不将静态边界当成实机演示。
 
 **待审（P）**：恢复归 Elemental 能力而非根 Effect；根寿命利用现有 Effect 时钟，派生周期业务不再依靠根已流逝时长计算。控制器启动与单次爆发通知分离，结束恢复只清本轮追踪关联。具体状态、接口和推进顺序仍待架构方案确认，本文不修改已生效的 Core 契约。
+
+## 15. 侵蚀减防的耐久资格（2026-12-09）
+
+[D：固定第三方镜像 `9a71210244df6a1db918b9637a43418c4727a5fd`] 对照 §3 的两条侵蚀程序：`buff_table.json` 的 `ep_break_water_enemy` 为 INFINITY、STACK、`isDurableBuff=true`；`ep_break_water_char` 为普通有限父项，`battle/buff_template_data.json` 中其 ON_BUFF_START 的 CreateBuff 所携 `ep_water_def_down` 同样是无限、STACK，却为 `isDurableBuff=false`。故永久性不推出耐久性；敌方元素侵蚀减防参与耐久清洗保留，我方物理侵蚀独立减防不参与。两张固定表的 SHA-256 分别为 `2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54`、`e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2`，路径前缀为 `assets/arknights-game-data/zh_CN/gamedata/`。普通有名单清洗的原生证据见 [Case 01](01-buff-installation-and-parent-scope.md)，本次仅补核固定表字段，不新增客户端扫描。

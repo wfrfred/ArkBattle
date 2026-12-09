@@ -34,6 +34,7 @@ function hit(
             scopes: [],
             enabled: true,
             resistable: true,
+            durable: false,
             expiration: duration(skill.stunTicks),
         }).state;
     }

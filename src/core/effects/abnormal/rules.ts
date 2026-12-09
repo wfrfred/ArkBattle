@@ -5,7 +5,7 @@ import {
     containsDefinition,
     forHost,
     ref,
-    remove,
+    removeMatching,
     removeAdmissionRestriction,
     setAdmissionRestriction,
     removeEnableRestriction,
@@ -54,38 +54,13 @@ export function immunity(id: string, mechanisms: readonly string[]): Definition<
     };
 }
 
-export function clear(
+export function purify(
     battle: BattleState,
     host: Ref<Unit>,
     matches: (effect: Effect) => boolean,
     continuing: (battle: BattleState) => boolean,
 ): BattleState {
-    const priority = (effect: Effect) =>
-        effect.definition.group?.type === "DEFAULT" ? effect.definition.group.priority : 0;
-    // A disabled winner can still occupy its DEFAULT group. Remove weaker
-    // matching candidates before stronger ones to avoid briefly enabling them.
-    const candidates = [...forHost(battle, host)]
-        .filter((effect) => effect.componentOf === null && matches(effect))
-        .sort((a, b) => priority(a) - priority(b) || b.id - a.id)
-        .map(ref);
-
-    for (const reference of candidates) {
-        if (!continuing(battle)) {
-            break;
-        }
-
-        const effect = reference.get(battle);
-        if (
-            effect !== undefined &&
-            effect.lifecycle !== "ENDING" &&
-            effect.componentOf === null &&
-            matches(effect)
-        ) {
-            battle = remove(battle, reference, "PURIFIED");
-        }
-    }
-
-    return battle;
+    return removeMatching(battle, host, matches, "PURIFIED", continuing);
 }
 
 function matchesAny(mechanisms: readonly string[]) {
@@ -108,7 +83,7 @@ export function anti(id: string, mechanisms: readonly string[]): Definition<obje
                 value: { allows: (_battle, { definition }) => !matches(definition) },
             });
 
-            return clear(
+            return purify(
                 battle,
                 self.ref.host,
                 (effect) => matches(effect.definition),

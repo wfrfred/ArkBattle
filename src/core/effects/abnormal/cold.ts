@@ -138,6 +138,7 @@ function syncColdSpeed(battle: BattleState, self: Effect<ColdForEnemyState, Unit
         scopes: [reference],
         expiration: { type: "INFINITE" },
         resistable: false,
+        durable: false,
         enabled: true,
     });
     const current = reference.get(result.state);
@@ -176,6 +177,7 @@ function installDerivedFreeze(
         scopes: [reference],
         expiration: { type: "INFINITE" },
         resistable: true,
+        durable: false,
         enabled: true,
     });
     const current = reference.get(result.state);
@@ -275,6 +277,7 @@ function convertColdForAlly(
             scopes: [],
             expiration: incoming.expiration,
             resistable: incoming.resistable,
+            durable: incoming.durable,
             enabled: true,
         }).state;
     } else if (
@@ -371,6 +374,7 @@ function apply<S extends object>(
         scopes: [],
         expiration,
         resistable: true,
+        durable: false,
         enabled: true,
     }).state;
 }

@@ -99,6 +99,7 @@ function controller(talent: Parameters["talent"]): Definition<State, Recipient> 
             scopes: [reference],
             enabled: true,
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" },
         });
         battle = installed.state;
@@ -162,6 +163,7 @@ export function hooks(parameters: Parameters["talent"]) {
                     scopes: [],
                     enabled: true,
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                 }).state,
                 value: undefined,

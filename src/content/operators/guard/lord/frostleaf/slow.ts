@@ -39,6 +39,7 @@ export function slowdown(skill: Pick<Parameters["skill"], "id" | "moveSpeed" | "
                   source,
                   scopes: [],
                   resistable: false,
+                  durable: false,
                   expiration: { type: "DEADLINE", tick: state.tick + skill.debuffTicks },
                   enabled: true,
               }).state

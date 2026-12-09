@@ -47,6 +47,7 @@ export function reveal(enabled: boolean): Hooks {
                           source: ref(self),
                           scopes: [],
                           resistable: false,
+                          durable: false,
                           expiration: { type: "INFINITE" },
                           enabled: true,
                       }).state

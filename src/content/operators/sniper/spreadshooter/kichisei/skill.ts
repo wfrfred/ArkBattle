@@ -43,6 +43,7 @@ function controlAttachment(
             scopes: [],
             enabled: true,
             resistable: status.resistable,
+            durable: false,
             expiration: status.resistable
                 ? duration(status.ticks)
                 : { type: "DEADLINE", tick: battle.tick + status.ticks },

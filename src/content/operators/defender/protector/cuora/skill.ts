@@ -93,6 +93,7 @@ export function createS2(
                     source: host,
                     scopes: [ref(self)],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

@@ -44,7 +44,7 @@ test("S2 heals on contact death, but not nondeath departure or after ending", ()
     const second = target(first.state, [3,1], { layer: { type: "AIR" } });
     const third = target(second.state, [3,2], { layer: { type: "AIR" } });
     const outside = target(third.state, [6,1], { layer: { type: "AIR" } });
-    state = install(outside.state, first.ref, untargetable, { source: first.ref, scopes: [], resistable: false, enabled: true, expiration: { type: "INFINITE" } }).state;
+    state = install(outside.state, first.ref, untargetable, { source: first.ref, scopes: [], resistable: false, durable: false, enabled: true, expiration: { type: "INFINITE" } }).state;
     state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
     state = advanceUntil(state, s => host.ref.get(s).skill.activation?.lifecycle === "ACTIVE", 20);
     const before = host.ref.get(state).vitality.health.hp;

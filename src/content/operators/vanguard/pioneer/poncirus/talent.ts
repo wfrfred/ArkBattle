@@ -46,6 +46,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
                     scopes: [],
                     expiration: { type: "DEADLINE", tick: battle.tick + talent.waitTicks },
                     resistable: false,
+                    durable: false,
                     enabled: true,
                 }).state,
                 value: undefined,

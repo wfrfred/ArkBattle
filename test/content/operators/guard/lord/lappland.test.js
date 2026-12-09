@@ -89,7 +89,7 @@ test("LOR-X upgraded talent applies fragile even to a silence-immune target", ()
     const host = setup({ module: { id: "uniequip_002_whitew", level: 3 } });
     const victim = enemy(host.state, [4, 1]);
     let state = install(victim.state, victim.ref, silenceImmunity, {
-        source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true,
+        source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true,
     }).state;
     state = hit(state);
     assert.equal(isSilenced(state, victim.ref), false);

@@ -41,6 +41,7 @@ export function belowHp<H extends Unit & vitality.Vitality>(
                     source: self.source,
                     scopes: [reference],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 });

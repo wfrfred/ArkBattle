@@ -31,6 +31,7 @@ test("Marksman prefers air and gains conditional MAR-Y speed from an in-range gr
         source: null,
         scopes: [],
         resistable: false,
+        durable: false,
         expiration: { type: "INFINITE" },
         enabled: true,
     }).state;

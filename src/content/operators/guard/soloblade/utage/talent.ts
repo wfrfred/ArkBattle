@@ -17,6 +17,7 @@ const initial = (host: units.Unit): Initial => ({
     source: units.ref(host),
     scopes: [],
     resistable: false,
+    durable: false,
     expiration: { type: "INFINITE" },
     enabled: true,
 });

@@ -28,6 +28,7 @@ export const allyBursts: ElementalDefinition["bursts"] = {
         durationTicks: secondsToTicks(10),
         damage: 800,
         defReduction: 100,
+        durableReduction: false,
     }),
     [Type.BURN]: createBurn({
         damageType: "ARTS",
@@ -59,6 +60,7 @@ export const enemyBursts: ElementalDefinition["bursts"] = {
         durationTicks: secondsToTicks(8),
         damage: 5000,
         defReduction: 120,
+        durableReduction: true,
     }),
     [Type.BURN]: createBurn({
         damageType: "ELEMENTAL",

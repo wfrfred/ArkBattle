@@ -279,6 +279,53 @@ test("DEFAULT retains candidates and installs them before priority and enabled d
     assert.equal(offense.resolveAttack(state, owner.get(state)), 110);
 });
 
+test("clear retains individual durable effects and explicitly selected identities", () => {
+    const enabled = [];
+    const ended = [];
+    const shared = {
+        id: "shared",
+        group: { type: "DEFAULT", id: "shared", priority: 1 },
+        initialize: () => ({}),
+        onEnable(state, self) {
+            enabled.push(self.ref);
+            return state;
+        },
+        onEnd(state, self, reason) {
+            ended.push([self.ref, reason]);
+            return state;
+        },
+    };
+    const stronger = {
+        ...shared,
+        group: { ...shared.group, priority: 2 },
+    };
+    let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
+    const owner = units.ref(get(state, 0));
+    const ordinary = effects.install(state, owner, shared, effectInitial);
+    const durable = effects.install(ordinary.state, owner, shared, { ...effectInitial, durable: true });
+    const winner = effects.install(durable.state, owner, stronger, effectInitial);
+    const retained = effects.install(winner.state, owner, shared, effectInitial);
+    const dependent = effects.install(
+        retained.state,
+        owner,
+        { id: "dependent", group: null, initialize: () => ({}) },
+        { ...effectInitial, durable: true, scopes: [winner.value] },
+    );
+    enabled.length = 0;
+
+    state = effects.clear(dependent.state, owner, effect => effect.ref === retained.value);
+
+    assert.deepEqual([...effects.forHost(state, owner)].map(effects.ref), [durable.value, retained.value]);
+    assert.deepEqual(enabled, [durable.value]);
+    assert.deepEqual(ended, [[ordinary.value, "CLEARED"], [winner.value, "CLEARED"]]);
+    assert.equal(dependent.value.get(state), undefined);
+    assert.equal(durable.value.get(state).durable, true);
+    assert.equal(retained.value.get(state).durable, false);
+
+    state = effects.clear(state, owner);
+    assert.deepEqual([...effects.forHost(state, owner)].map(effects.ref), [durable.value]);
+});
+
 test("time advances independently of participation, publishes before active business, and permits renewal and manual progress", () => {
     const observed = [];
     const ended = [];

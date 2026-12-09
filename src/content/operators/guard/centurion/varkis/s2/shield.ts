@@ -47,6 +47,7 @@ function shieldController(
                 source: self.ref.host,
                 scopes: [ref(self)],
                 resistable: false,
+                durable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
             });
@@ -140,6 +141,7 @@ export function createHooks(skill: Extract<Parameters["skill"], { type: "S2" }>)
                     source: host,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

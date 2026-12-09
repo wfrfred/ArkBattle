@@ -17,7 +17,7 @@ import type { Unit } from "../../unit/unit.js";
 import { dispatch, key, type Hook } from "../../hook.js";
 import type { Ref } from "../../common/ref.js";
 
-import { clear, isEffectiveEffect } from "./rules.js";
+import { purify, isEffectiveEffect } from "./rules.js";
 
 const ORDINARY = "status/resistance";
 const ABNORMAL = "status/abnormal-resistance";
@@ -155,7 +155,7 @@ export const resistablePurification: Definition<object, Unit> = {
     group: null,
     initialize: () => ({}),
     onInstall: (battle, self) =>
-        clear(
+        purify(
             battle,
             self.ref.host,
             (effect) => effect.resistable,

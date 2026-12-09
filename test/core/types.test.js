@@ -75,7 +75,7 @@ if (isBarrier(erasedProtection)) {
     // @ts-expect-error a barrier does not have shield state.
     erasedProtection.state.charges;
 }
-const effectInitial: effects.Initial = { source: null, scopes: [], resistable: false, expiration: { type: 'INFINITE' }, enabled: true };
+const effectInitial: effects.Initial = { source: null, scopes: [], resistable: false, durable: false, expiration: { type: 'INFINITE' }, enabled: true };
 const attribute = (value: number) => ({ default: value, min: 0, max: null });
 const bare = initialize(battle, {
     definition: { id: 'bare', hooks: Hooks.empty() }, position: [0, 0], hooks: Hooks.empty(), initial: {},
@@ -708,12 +708,12 @@ initialUnits.push(runtime.initialUnit(routeInput));
 runtime.initialUnit({ ...armedInput, initial: { occupancy: armedInput.initial.occupancy } });
 
 const initialEffects: runtime.InitialEffect[] = [];
-const { expiration, enabled, resistable } = effectInitial;
-initialEffects.push(runtime.initialEffect({ definition: counter, expiration, enabled, resistable }));
-initialEffects.push(runtime.initialEffect({ definition: named, expiration, enabled, resistable }));
+const { expiration, enabled, resistable, durable } = effectInitial;
+initialEffects.push(runtime.initialEffect({ definition: counter, expiration, enabled, resistable, durable }));
+initialEffects.push(runtime.initialEffect({ definition: named, expiration, enabled, resistable, durable }));
 const wrongEffect = { ...counter, initialize: () => ({ name: 'wrong' }) };
 // @ts-expect-error startup must preserve initializer and callback pairing before aggregation.
-runtime.initialEffect({ definition: wrongEffect, expiration, enabled, resistable });
+runtime.initialEffect({ definition: wrongEffect, expiration, enabled, resistable, durable });
 
 const startup: runtime.Input = {
     ...baseInput,

@@ -133,6 +133,7 @@ export function hooks({ gardener: talent }: Parameters) {
                               scopes: [],
                               enabled: true,
                               resistable: false,
+                              durable: false,
                               expiration: { type: "INFINITE" },
                           }).state
                         : battle,

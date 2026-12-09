@@ -136,6 +136,7 @@ export function blockedArtsFragile(ratio: number) {
                 source: host,
                 scopes: [parent],
                 resistable: false,
+                durable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
             });
@@ -213,6 +214,7 @@ export function blockedArtsFragile(ratio: number) {
                     source: ref(unit),
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

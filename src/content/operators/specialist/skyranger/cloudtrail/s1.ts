@@ -18,6 +18,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 scopes: [ref(active)],
                 enabled: true,
                 resistable: false,
+                durable: false,
                 expiration: { type: "INFINITE" },
             }).state,
     );

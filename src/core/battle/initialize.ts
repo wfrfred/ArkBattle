@@ -34,6 +34,7 @@ export type InitialCard = CardInput<any> & {
 export interface InitialEffect {
     readonly definition: EffectDefinition<any, null> | StackEffectDefinition<any, null>;
     readonly resistable: boolean;
+    readonly durable: boolean;
     readonly expiration: Expiration;
     readonly enabled: boolean;
     readonly [checked]: "EFFECT";
@@ -66,6 +67,7 @@ export function initialCard<S extends object, P extends CardPolicy>(
 export function initialEffect<S extends object>(input: {
     readonly definition: EffectDefinition<S, null> | StackEffectDefinition<S, null>;
     readonly resistable: boolean;
+    readonly durable: boolean;
     readonly expiration: Expiration;
     readonly enabled: boolean;
 }): InitialEffect {
@@ -130,6 +132,7 @@ export function initialize(input: Input): State {
             source: null,
             scopes: [],
             resistable: effect.resistable,
+            durable: effect.durable,
             expiration: effect.expiration,
             enabled: effect.enabled,
         }).state;

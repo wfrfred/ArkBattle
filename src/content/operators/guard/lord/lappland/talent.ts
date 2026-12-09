@@ -29,6 +29,7 @@ export function createTalent({
                 source: host.get(battle) === undefined ? null : host,
                 scopes: [],
                 resistable: false,
+                durable: false,
                 expiration: { type: "DEADLINE", tick: battle.tick + ticks },
                 enabled: true,
             }).state;

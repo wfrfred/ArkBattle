@@ -69,6 +69,7 @@ export function createS2(
                     source: host,
                     scopes: [skills.ref(activation)],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

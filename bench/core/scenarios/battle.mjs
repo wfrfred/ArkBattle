@@ -275,6 +275,7 @@ function create(fields, extreme) {
                       initialEffect({
                           definition: maximumAttackSpeed(),
                           resistable: false,
+                          durable: false,
                           expiration: { type: "INFINITE" },
                           enabled: true,
                       }),

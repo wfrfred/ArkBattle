@@ -70,6 +70,7 @@ export function talent(parameters: Parameters["talent"]): Hooks {
                     source: context.request.target,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "DEADLINE", tick: battle.tick + parameters.durationTicks },
                     enabled: true,
                 }).state,

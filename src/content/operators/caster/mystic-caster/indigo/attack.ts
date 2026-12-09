@@ -87,6 +87,7 @@ export function createProjectile(id: string, multiplier: number, talent: Paramet
                           scopes: [],
                           enabled: true,
                           resistable: false,
+                          durable: false,
                           expiration: {
                               type: "DEADLINE",
                               tick: battle.tick + talent.durationTicks,

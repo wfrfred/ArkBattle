@@ -91,6 +91,7 @@ const concealment: effects.Definition<Concealment, Target & Targetable> = {
             const installed = effects.install(battle, self.ref.host, camouflage, {
                 source: self.source,
                 resistable: false,
+                durable: false,
                 scopes: [ref(self)],
                 enabled: true,
                 expiration: { type: "INFINITE" },
@@ -110,6 +111,7 @@ export function attachment(skill: Extract<Parameters["skill"], { type: "S2" }>):
         const initial = {
             source: ref(selectionSource),
             resistable: false,
+            durable: false,
             scopes: [],
             enabled: true,
             expiration: effects.duration(skill.durationTicks),

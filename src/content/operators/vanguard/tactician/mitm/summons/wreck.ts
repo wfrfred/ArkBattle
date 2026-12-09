@@ -121,5 +121,6 @@ export function scheduleWrecks(owner: Owner, parameters: CarParameters) {
             expiration: { type: "DEADLINE", tick: battle.tick + 1 },
             enabled: true,
             resistable: false,
+            durable: false,
         }).state;
 }

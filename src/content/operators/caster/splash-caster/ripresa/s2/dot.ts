@@ -79,6 +79,7 @@ export function apply(
         source,
         scopes: [],
         resistable: false,
+        durable: false,
         expiration: { type: "DEADLINE", tick: battle.tick + skill.dotTicks },
         enabled: true,
     });

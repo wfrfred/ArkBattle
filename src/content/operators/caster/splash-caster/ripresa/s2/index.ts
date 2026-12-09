@@ -93,6 +93,7 @@ function createCast(parameters: Parameters, skill: Skill) {
                 source: host,
                 scopes: [],
                 resistable: false,
+                durable: false,
                 expiration: { type: "DEADLINE", tick: battle.tick + 45 },
                 enabled: true,
             }).state;

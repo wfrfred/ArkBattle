@@ -67,6 +67,7 @@ export function createHooks(talent: Parameters["talent"]) {
                     source: ref(unit),
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state,

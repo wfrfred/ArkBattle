@@ -102,6 +102,7 @@ function hit(chainConfig: Chain, attackScale: number) {
                     enabled: true,
                     scopes: [],
                     resistable: false,
+                    durable: false,
                     expiration: duration(chainConfig.sluggishTicks),
                 }).state;
 

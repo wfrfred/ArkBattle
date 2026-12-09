@@ -24,7 +24,7 @@ test("T1 stops attacks at inclusive half SP while continuing blocking and non-he
     assert.equal(blocking.blocked(state, host).length, 1);
 
     state = install(state, host, healFree, {
-        source: null, scopes: [], resistable: false, expiration: { type: "INFINITE" }, enabled: true,
+        source: null, scopes: [], resistable: false, durable: false, expiration: { type: "INFINITE" }, enabled: true,
     }).state;
     state = damage(state, { source: null, target: host, parameters: damageParameters(1000, "TRUE") }).state;
     const injuredHp = host.get(state).vitality.health.hp;

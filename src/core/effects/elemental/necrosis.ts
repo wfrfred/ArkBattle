@@ -64,6 +64,7 @@ export function createSpDrain(parameters: SpDrainParameters): Definition<ClockSt
                     source: null,
                     scopes,
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;
@@ -143,6 +144,7 @@ export function createAttackReduction(
             source: self.source,
             scopes: [reference],
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" },
             enabled: true,
         });

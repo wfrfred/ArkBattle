@@ -55,6 +55,7 @@ export function createField(skill: Parameters["skill"], talent: Parameters["tale
             source: field.state.source,
             scopes: [ref(field)],
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" as const },
             enabled: true,
         };

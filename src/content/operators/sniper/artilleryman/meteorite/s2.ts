@@ -65,6 +65,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
                 scopes: [],
                 enabled: true,
                 resistable: false,
+                durable: false,
                 expiration: { type: "DEADLINE", tick: battle.tick + s.debuffTicks },
             }).state,
     });

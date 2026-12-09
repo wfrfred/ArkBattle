@@ -41,6 +41,7 @@ export function createS1({
                     source: host,
                     scopes: [ref(self)],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 }).state;

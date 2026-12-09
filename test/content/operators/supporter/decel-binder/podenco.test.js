@@ -86,7 +86,7 @@ test("S2 clouds target current area occupants, retain repeated hit clocks after 
     const target = enemy(host.state, [3, 1], "GROUND");
     const entrant = enemy(target.state, [7, 1], "AIR");
     let state = install(entrant.state, entrant.ref, camouflage, {
-        source: null, scopes: [], resistable: false, enabled: true, expiration: { type: "INFINITE" },
+        source: null, scopes: [], resistable: false, durable: false, enabled: true, expiration: { type: "INFINITE" },
     }).state;
     state = activate(state, host.ref);
     state = advanceUntil(state, current => projectiles.all(current).some(p => p.definition.id === "projectile_chr_podego_s2"), 100);

@@ -170,6 +170,7 @@ export function createS3(
                     source: host,
                     scopes: [identity],
                     resistable: false,
+                    durable: false,
                     expiration: { type: "INFINITE" },
                     enabled: true,
                 });
@@ -240,6 +241,7 @@ export function createS3(
                         source: host,
                         scopes: [],
                         resistable: true,
+                        durable: false,
                         expiration: duration(stunTicks),
                         enabled: true,
                     }).state;

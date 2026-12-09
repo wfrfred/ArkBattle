@@ -69,6 +69,7 @@ function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                     scopes: [],
                     enabled: true,
                     resistable: false,
+                    durable: false,
                     expiration: duration(skill.debuffTicks),
                 }).state;
             },
@@ -82,6 +83,7 @@ function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             scopes: [],
             enabled: true,
             resistable: false,
+            durable: false,
             expiration: duration(skill.debuffTicks),
         }).state;
 }

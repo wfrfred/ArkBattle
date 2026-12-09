@@ -111,6 +111,7 @@ export function protectionAura(
             source: self.ref.host,
             scopes: [identity],
             resistable: false,
+            durable: false,
             expiration: { type: "INFINITE" },
             enabled: true,
         });

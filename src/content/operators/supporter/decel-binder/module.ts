@@ -100,6 +100,7 @@ export function recoverySpeed(speed: number, range: readonly TilePosition[]): Ho
                               scopes: [],
                               enabled: true,
                               resistable: false,
+                              durable: false,
                               expiration: { type: "INFINITE" },
                           }).state
                         : battle,

@@ -117,6 +117,7 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
             source: source.get(battle) === undefined ? null : source,
             scopes: [],
             resistable: false,
+            durable: false,
             expiration: { type: "DEADLINE", tick: battle.tick + skill.debuffTicks },
             enabled: true,
         }).state;
