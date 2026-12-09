@@ -28,9 +28,9 @@
 | 寻路、路线与运动 | [Navigation／Route／Locomotion](navigation.md) |
 | 阻挡、占格、部署 | [Blocking](blocking.md)、[Occupancy](occupancy.md)、[Deployment](deployment.md) |
 | 出兵与等待、个体结算计数、关卡生命值、地形与非空间机制 | [Schedule](schedule.md)、[Statistics](statistics.md)、[Life Points](life-points.md)、[Terrain](terrain.md) |
-| 静态资料与具体行为接入 | [Data](data.md)、[Content](content.md) |
+| 静态资料、具体行为接入与关卡转换 | [Data](data.md)、[Content](content.md)、[Level](level.md) |
 | 当前支持与真实缺口 | [战术机制支持边界](semantics.md) |
 
-已确认的领域契约与支持边界在各专题维护；原生问题及证据见[研究入口](../research/00-INDEX.md)。
+已确认的领域契约与支持边界在各专题维护；[Content 公共配方](../content/common/README.md)及子职业备忘记录共享内容行为，不另维护一套领域协议。原生问题及证据见[研究入口](../research/00-INDEX.md)。
 
 每项语义只在所属文档维护完整说明，其他位置链接引用。领域文档保留职责、重要状态、业务顺序、可观察边界和依据；不复制导出清单、通用协议或废弃设计。调查不足和未实现需求必须可见，不能用已有实现或测试互相证明已经完整。

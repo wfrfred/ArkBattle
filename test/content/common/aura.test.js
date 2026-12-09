@@ -1,4 +1,4 @@
-// Contract: [Content](../../../docs/architecture/content.md).
+// Contract: [共享配方](../../../docs/content/common/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contactAura, entryAura } from "../../../dist/content/common/aura.js";

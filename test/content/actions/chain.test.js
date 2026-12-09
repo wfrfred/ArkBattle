@@ -1,4 +1,4 @@
-// Contract: [Content shared factories](../../../docs/architecture/content.md#core-标准机制与-content-共享工厂).
+// Contract: [Content shared factories](../../../docs/content/common/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { execute, select } from "../../../dist/content/common/actions/chain.js";

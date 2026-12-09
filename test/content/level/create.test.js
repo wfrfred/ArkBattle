@@ -1,4 +1,4 @@
-// Contract: [content](../../../docs/architecture/content.md).
+// Contract: [Level](../../../docs/architecture/level.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";

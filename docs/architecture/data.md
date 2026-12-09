@@ -42,7 +42,7 @@ Effect 的重复施加、启用竞争、接收免疫／抵抗和生命周期关�
 
 已确认的固定行动时序、运动配置及装置改格规则由对应 Content 声明；Prefab 与动画证据不再作为每次构造的输入。只转换模拟需要的时间和关联，纯画面与音效资料不要求进入战斗输入。
 
-地块装配有意保留原始 Prefab 提取结果的公开输入与自定义覆写（见 [Content](content.md) 的 map.ts 入口），不把尚有实际消费者的地块属性硬编码为固定行为。`PrefabExtraction.objects` 亦保留为公开索引，即使当前内部消费只使用 components。若未来改为规范化地图配置，再统一评估该入口、覆写兼容与索引的去留。
+地块装配有意保留原始 Prefab 提取结果的公开输入与自定义覆写（见 [Level](level.md#关卡装配) 的 map.ts 入口），不把尚有实际消费者的地块属性硬编码为固定行为。`PrefabExtraction.objects` 亦保留为公开索引，即使当前内部消费只使用 components。若未来改为规范化地图配置，再统一评估该入口、覆写兼容与索引的去留。
 
 Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧率、起手／主段长度、释放帧、原始播放速率及缩放边界，换算为连续 Tick；负下限规范为零、负上限为无限制。转换不预先取整、不读取运行时攻速。具体 Action 可直接声明依据该换算得到的静态时序；共享攻击程序将该时序与运行时单位属性组合，在实际攻击开始和等待进入时采样，见 [Action](action.md#8-普通攻击释放-hook-与移动)。
 
@@ -88,7 +88,7 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 Content 明确 [Classification](capability.md#classification) 的阵营、职业／子职业及所需资料能力，并从资料读取可配置的组织与战斗筛选标签。角色的 mainPower／subPower 合并为 `groupTags`，以首次出现顺序去重；敌人的 enemyTags／levelType 规范为 filterTags／rank。标签必须是非空字符串，转换保留大小写；跨类别通用标签读取归 [content/common/tags.ts](../../src/content/common/tags.ts)。
 
-预置单位从角色资料读取所需属性、组织标签，具体分类、受选类别及改格规则由其 Content 声明。原表的 `alias` 和 `hidden` 留在关卡配置里，由关卡接入处选择开场创建项与后续触发逻辑，见[关卡装配](content.md#关卡装配)。资料中的 TOKEN／TRAP 属于 BaseProfession，不进入八职业，职业与子职业均按 [Classification](capability.md#classification) 的命名规则声明，不按原始字符串直接透传；Rune／模组提供的额外职业与组织标签预处理尚未接入。
+预置单位从角色资料读取所需属性、组织标签，具体分类、受选类别及改格规则由其 Content 声明。原表的 `alias` 和 `hidden` 留在关卡配置里，由关卡接入处选择开场创建项与后续触发逻辑，见[关卡装配](level.md#关卡装配)。资料中的 TOKEN／TRAP 属于 BaseProfession，不进入八职业，职业与子职业均按 [Classification](capability.md#classification) 的命名规则声明，不按原始字符串直接透传；Rune／模组提供的额外职业与组织标签预处理尚未接入。
 
 组装 Core 属性 Definition 时，Content 或已有工厂显式提供 [Attribute](attribute.md) 的 default/min/max。hpRecoveryPerSec 保持 HP／秒，绑定到 Vitality.recoverySpeed.default。自然 SP 速率保持 SP／秒。基础攻击间隔乘 Tick 率后保留连续值。
 
@@ -98,4 +98,4 @@ Content 明确 [Classification](capability.md#classification) 的阵营、职业
 
 敌人招式配置与共享 SP 目前保留原始记录；共享干员技能等级解析器统一接受原表 durationType 的显式 NONE／0、AMMO／1，拒绝缺省与未知模式；只返回实际 duration 数值，不透传 durationType。具体技能决定 Core 的持续预算，原表 AMMO 的 duration 不解释为弹药容量。Core 的 Effect 分组、重应用与层数操作不等于原生配置解析，通用叠层、属性修正及元素枚举解析尚未接入。更多模板随具体机制接入，而非先建立通用 Profile。
 
-关卡入口与适用边界见[关卡装配](content.md#关卡装配)。静态转换以真实输入和规范化结果验收，机制程序归对应领域；集中归属见[语义验收](verification.md)。
+关卡入口与适用边界见[关卡装配](level.md#关卡装配)。静态转换以真实输入和规范化结果验收，机制程序归对应领域；集中归属见[语义验收](verification.md)。

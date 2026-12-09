@@ -2,6 +2,9 @@
 
 - [架构](architecture/README.md)：当前领域职责、必要语义、接口边界和支持范围。从[总览](architecture/ARCHITECTURE.md)开始。
 - [语义验收](architecture/verification.md)：从架构契约推导的关键结果及测试归属。
+- [关卡装配](architecture/level.md)：关卡原始输入、独立装配入口与外部调用边界。
+- [战术机制支持边界](architecture/semantics.md)：项目政策、当前语义及待支持缺口。
+- [公共内容配方](content/common/README.md)：共享工厂入口、适用范围与配方特殊语义。
 - [原生研究](research/00-INDEX.md)：机制结论、实际使用例、证据与未决问题。
 - [内容备忘](content/)：具体内容的支持范围、非显而易见的机制依据与项目取舍。
 - [测试说明](../test/README.md)：测试组织和运行方式。
@@ -14,7 +17,15 @@
 
 ## 内容备忘
 
-在 `docs/content/` 按 `src/content/` 的具体内容归属组织备忘，每项独立内容对应一篇 Markdown。例如 `src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。具体内容的接入与机制修改同步维护该备忘。
+在 `docs/content/` 按 `src/content/` 的具体内容归属组织备忘。跨类别共享程序的目录入口和配方见 [common/README.md](content/common/README.md)。
+
+### 子职业备忘
+
+每个已接入的干员子职业维护 `docs/content/operators/{profession}/{subprofession}/README.md`，按分支的实际原生机制描述基础职业特性、普通攻击／治疗／选择语义及 X／Y 模组一级特性等共同职责。目标语义以已核实的原生证据为准，不由当前接入人数或已有实现倒推；明确区分已实现、待支持、未核实的部分，给出原表、Prefab、PRTS 或 Research 的证据与必要入口。共享程序直接链接所属分支或公共配方，L3 验收链接指向实际分支特性／共享机制测试，没有独立 L3 时明确注明，不把冒烟冒充独立验收。个体差异留在单干员备忘；不为尚无实现的分支预建空目录。
+
+### 单内容备忘
+
+每项独立内容对应一篇 Markdown。例如 `src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。具体内容的接入与机制修改同步维护该备忘。
 
 每篇建议 20～40 行，机制简单时可以更短。统一使用以下三个二级标题（没有额外取舍时简短说明，不为凑篇幅补造结论）：
 

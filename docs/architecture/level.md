@@ -1,0 +1,27 @@
+# 关卡装配
+
+Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data.md) 负责通用原始资料的读取和换算；Level 将本次选择的资料转换为实际所需的地图、预置与调度输入；Core 创建并推进战斗。阵容和玩法选择由外部 Meta 负责。
+
+## 独立转换入口
+
+关卡转换按用途组织，不为原生关卡配置另建完整中间模型。以下入口直接消费原始资料并产出实际所需的 Core 输入：
+
+| 文件 | 入口及职责 |
+| --- | --- |
+| [map.ts](../../src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数（无控制器时为 null）及原始地块 Prefab 提取结果（无条目时为空数组），仅解释命中地图地块身份的 Prefab，同一身份匹配首条资料；未命中条目不解析，每次装配按地块身份惰性缓存解析结果（含未命中）。调用者可用 consumeTileBlackboard 处理额外黑板字段；`parseSiteCondition(value, name)` 将无特殊条件的 0 转为 null，将已支持的单一高级部署条件掩码转为 SiteCondition，拒绝未知或多重条件；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
+| [route.ts](../../src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
+| [schedule.ts](../../src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
+| [predefined.ts](../../src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
+| [create.ts](../../src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input，而不是运行 Battle。 |
+
+`createLevel` 只装配关卡自身的输入，不接收或解析编队。Sources 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
+
+## 标准组合与外部调用
+
+标准组合当前接入猎狗与弩手的敌人解析，以及阻隔工事、射击台、沼泽和深水控制器的开场预置；选中但尚未接入的身份由解析入口拒绝。其他玩法可以独立提供 resolver 或预置输入，而不扩张标准关卡组合。
+
+关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。不在 Level 或 Content 建立普通干员 ID 到构造工厂的中心映射，序列化还原和阵容选择属于调用者。
+
+未选中的隐藏预置、出怪及未使用地块 Prefab 不解释。未选择的 optionalRunes／hardPredefines 和纯展示资料同样不进入标准组合。非空的当前 runes、globalBuffs、预置卡牌、地块定位限制和干员排除名单明确拒绝，其他已知不支持的战斗选项按入口校验拒绝。maxPlayTime 不是 Core 自动停止条件，由外部调用者负责终局裁决。
+
+地图、路线、出兵、统计与关卡生命值的运行语义分别见 [Battlefield](battlefield.md)、[Navigation](navigation.md)、[Schedule](schedule.md)、[Statistics](statistics.md)、[Life Points](life-points.md)；地形机制见 [Terrain](terrain.md)，静态资料转换见 [Data](data.md)。验收见[关卡装配](verification.md#content-公共契约与接入)及[关卡测试](../../test/content/level/)。

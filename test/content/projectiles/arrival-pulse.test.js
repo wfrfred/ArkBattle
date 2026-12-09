@@ -1,4 +1,4 @@
-// Contract: [Content](../../../docs/architecture/content.md), [Case 17](../../../docs/research/cases/17-projectile-stop-and-termination.md).
+// Contract: [共享配方](../../../docs/content/common/README.md), [Case 17](../../../docs/research/cases/17-projectile-stop-and-termination.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { begin, advance } from "../../../dist/content/common/projectiles/arrival-pulse.js";

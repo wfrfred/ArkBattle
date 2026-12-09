@@ -34,6 +34,23 @@
 
 `onEnable` 与 `onDisable` 对应生效与停用。Effect 在安装生效或重新生效时调用 `onEnable`，在可逆停用或移除 `ACTIVE` 实例时调用 `onDisable`。
 
+### 内容命名与构造入口
+
+内容目录的业务归属见 [Content](content.md#单位内容的归属)。干员职业及子职业目录采用 [Classification](capability.md#classification) 当前标识的小写形式，多词用连字符（lower kebab-case）；干员目录、测试与备忘名称统一使用原表 `appellation` 的 lower kebab-case。
+
+普通攻击与普通治疗的标准 Action ID 分别为 `normal-attack`、`normal-heal`；Content 自定义 Action、Effect、Hook ID 采用 `{unit-or-branch}/{mechanism}`（lower kebab-case），Effect 派生的 Hook 使用 `@effect/${self.id}/...` 绑定具体实例。标准接口约定的 ID、原表 SkillID、逻辑 Projectile ID 保持原契约。已有分组 ID 随其所属机制维护，不因命名改动改变叠加语义。
+
+具体单位通过 `resolve` 解析本次配置与原始资料得到 Parameters，再通过对应构造入口消费具名参数。干员的 `resolve(configuration, tables)` 使用共享 Configuration，无模组时 module 为 null；有技能时还要求 SkillSelection，tables 为 Data 提供的完整原表。普通干员统一导出 `create(parameters)` 与 `createCard(parameters)`，分别返回 Unit Definition 与 Card Definition；有实际编队级行为时提供对应初始效果入口（如 `createRosterEffects(parameters)`）。不同静态分支在 `unit.ts` 明确选择对应工厂；模组阶段、技能槽和天赋解锁在构造时确定。仅数值不同的行为复用参数化工厂，不在运行态重派发静态配置。
+
+多技能干员的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 区分已实现技能，分支仅保留相应行为所需的配置；不以可空参数或固定机制布尔值反推技能身份。原表 SkillID 保留具名身份；技能模块及对外构造入口按槽位命名，私有程序、状态及参数类型可按机制命名。仅实现单一技能的干员不必添加冗余判别字段。
+
+干员内部文件按职责组织，命名与构造约定：
+
+- 普攻入口在 `attack.ts`，使用 `createNormal` 或供组合器使用的未封装普通行为；直接复用分支程序可省略，不另设 `normal.ts`。
+- 各技能均简单时可在 `skill.ts` 按槽导出 `createS1`、`createS2`、`createS3`。
+- 任一技能需要独立维护专属攻击、状态机、弹道或光环等机制时，全部已实现技能按槽用 `s1.ts`、`s2.ts`、`s3.ts` 拆分，与 `skill.ts` 互斥；大型技能可用 `sN/` 目录替代同名文件，`index.ts` 提供槽构造入口，内部按实际子机制组织，不同时保留同槽文件与目录。
+- 除必需的 `parameters.ts` 和 `unit.ts`，实际没有对应职责就不建文件；普通 Card 在 `unit.ts` 声明，只有专属规则或 Hook 才独立 `card.ts`。不为文件形式改变既有战斗语义。
+
 ### Restriction 接口约定
 
 Restriction 只提供纯 `allows(battle, context)`，不携带登记身份。领域保存 `Contribution<Restriction<C>>`：id 管登记、替换与撤销，value 是共享定义及豁免身份，group 必填，null 表示不参与互斥竞争。
@@ -80,7 +97,30 @@ Content 使用具体的私有状态、宿主与能力类型；构造与装配入
 
 普通 Core 查询与操作使用默认 `object` 私有状态类型；异构容器内部及实际派发、精确类型恢复的受信边界允许必要的类型擦除和 `any`；实例已能向默认类型泛化时，异构 Store 也可直接保存默认类型，不保留多余断言。派发只调用实例已配对的 Definition，不让普通调用者任意调用已擦除的程序。精确写回保留其私有状态类型；宽类型调用者不知道私有状态形状时不得主动写入该状态，这是接口使用约定，不再以人为不变性限制泛化。不得在 Content 回调逐项断言。具体创建分支提供具体 Definition，不增加专为联合 Definition 服务的校验框架。
 
-Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的已知能力输入允许提供并忽略，未知键由普通对象类型检查。精确构造约束见 [Capability](capability.md#初始化与装配)。
+具体单位声明实际能力组合，从该单位的 `definition` 推导完整配置类型，并用 `satisfies` 检查实际提供的配置。例如普通干员：
+
+```typescript
+type Melantha =
+    Operator &
+    ActionCapability<Melantha> &
+    SkillCapability<Melantha>;
+
+type Definition = Melantha["definition"];
+
+const definition = {
+    ...operatorDefinition,
+    action: actionConfiguration,
+    skill: { definition: skillDefinition },
+} satisfies Definition;
+```
+
+`satisfies` 校验必需的能力配置，并保留具体 Definition 对象的推导类型。Action 和 Skill 的能力配置以 `Melantha` 校验宿主配对，接收宿主 Ref 的回调可以直接读取已声明的能力。
+
+`ActionCapability<H>` 的配置用具体宿主检查行动列表并为 `select` 提供宿主类型。`SkillCapability<H>` 的配置以同样方式检查选定技能。具体 Action、Skill 和 Activation Definition 声明回调所需的最小宿主能力，再组装进单位 Definition。
+
+Effect 也通过 Definition 声明宿主要求，安装时显式提供统一的 Initial，由 Definition.initialize 构造私有状态。
+
+调用者先确定具体构造分支，不单独维护联合 Definition 校验层。Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的已知能力输入允许提供并忽略，未知键由普通对象类型检查。精确构造约束见 [Capability](capability.md#初始化与装配)。
 
 `Battle.Input` 使用非泛型的 `InitialCard`、`InitialEffect`、`InitialUnit` 只读数组。在开场集合中储存尚未构造的异构输入前，调用者分别用 `Battle.initialCard`、`Battle.initialEffect`、`Battle.initialUnit` 传入具备准确配对的创建参数。这三个入口只在类型层面标记已校验的擦除输入，不构造实例、不运行 Definition 程序也不改写输入；Battle 初始化在内部恢复必要类型并按数组次序调用领域构造与登记入口。不要求 Content 使用断言或以泛型元组描述整个集合。
 
