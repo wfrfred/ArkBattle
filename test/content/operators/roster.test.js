@@ -141,6 +141,9 @@ import * as highmoreUnit from "../../../dist/content/operators/guard/reaper/high
 import * as ukusik from "../../../dist/content/operators/medic/chain-medic/ukusik/parameters.js";
 import * as ukusikUnit from "../../../dist/content/operators/medic/chain-medic/ukusik/unit.js";
 
+import * as aurora from "../../../dist/content/operators/defender/duelist/aurora/parameters.js";
+import * as auroraUnit from "../../../dist/content/operators/defender/duelist/aurora/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -162,6 +165,7 @@ const roster = [
     entry(utage, utageUnit, 0, ["uniequip_002_utage"]),
     entry(ethan, ethanUnit, 0, ["uniequip_002_ethan"]),
     entry(roberta, robertaUnit, 0, ["uniequip_002_robrta"]),
+    entry(aurora, auroraUnit, 0, ["uniequip_002_aurora"]),
 ];
 const fiveStarRoster = [
     entry(specter, specterUnit, 0, ["uniequip_002_ghost"]),
