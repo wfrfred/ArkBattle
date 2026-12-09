@@ -3,14 +3,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { berserk, attackSpeed, resistance, spRecovery } from "../../../dist/core/effects/berserk.js";
+import { berserk, attack, defense, attackSpeed, resistance, spRecovery } from "../../../dist/core/effects/berserk.js";
+import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { resolveSpeed } from "../../../dist/core/unit/capability/action/index.js";
-import { increaseHp, resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
+import { increaseHp, resolveDefense, resolveResistance, setContribution } from "../../../dist/core/unit/capability/vitality/index.js";
+import { resolveAttack, setAttackContribution } from "../../../dist/core/unit/capability/offense/index.js";
 import { resolveRecoverySpeed } from "../../../dist/core/unit/capability/skill/index.js";
-import { ref, remove } from "../../../dist/core/unit/index.js";
+import { ref, remove, update } from "../../../dist/core/unit/index.js";
 import { step } from "../../../dist/core/battle/index.js";
 import { battle, get } from "../../helpers/battle.js";
-import { vitality } from "../../helpers/attribute.js";
+import { attribute, vitality } from "../../helpers/attribute.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { actionCapability } from "../../helpers/actions.js";
 import { damage, parameters } from "../../helpers/vitality.js";
@@ -96,4 +98,30 @@ test("SP recovery berserk refreshes the addition to natural recovery speed", () 
     assert.equal(advanceTo(55), 3);
     assert.throws(() => berserk(attackSpeed, { maxBonus: -1, minHpRatio: 0.5, sample: "HOST" }), RangeError);
     assert.throws(() => berserk(attackSpeed, { maxBonus: 10, minHpRatio: 1, sample: "HOST" }), RangeError);
+});
+
+test("attack and defense berserk independently contribute HP-ratio-based multipliers", () => {
+    const initial = actor(1);
+    let state = battle([{ ...initial, definition: {
+        ...initial.definition, offense: { attack: attribute(100) },
+        vitality: vitality(100, { defense: attribute(200) }),
+    } }]);
+    const host = ref(get(state, 0));
+    const ordinary = { id: "ordinary", group: null, value: [modifier({ multiplier: 0.5 })] };
+    state = update(state, host, setAttackContribution(ordinary));
+    state = update(state, host, setContribution("defense", ordinary));
+    state = hurt(state, host, 25);
+    const params = { maxBonus: 0.5, minHpRatio: 0.5, sample: "HOST" };
+    const atk = effects.install(state, host, berserk(attack, params), effectInitial);
+    const def = effects.install(atk.state, host, berserk(defense, params), effectInitial);
+    state = def.state;
+    const values = () => [resolveAttack(state, host.get(state)), resolveDefense(state, host.get(state))];
+    assert.deepEqual(values(), [175, 350]);
+    state = hurt(state, host, 25);
+    state = step(state, []);
+    assert.deepEqual(values(), [200, 400]);
+    state = effects.remove(state, atk.value);
+    assert.deepEqual(values(), [150, 400]);
+    state = effects.remove(state, def.value);
+    assert.deepEqual(values(), [150, 300]);
 });

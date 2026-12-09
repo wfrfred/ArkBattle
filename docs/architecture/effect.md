@@ -276,10 +276,18 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 [attribute](../../src/core/effects/attribute.ts) 提供 `weaken(ratio)`：正减益比例必须在 `[0, 1]`，所有来源的标准虚弱共享 `attribute/weaken` DEFAULT 组，取最高比例，各候补独立保留寿命；生效时攻击力最终倍率为 `1 - ratio`，与非虚弱的普通攻击属性修正独立结算。具体施加时机、期限、来源及依赖由消费者声明。依据[虚弱竞争组补核](../research/evidence/weaken-20261209/README.md)。
 
+其余标准属性竞争组（[Case 01 公共属性型竞争键](../research/cases/01-buff-installation-and-parent-scope.md#2026-12-09-补核公共属性型竞争键)）：
+
+- 鼓舞：`encourageAttack(amount)`、`encourageDefense(amount)`、`encourageMaxHp(amount)` 接收有限非负的实际采样量，分别按 `attribute/encourage/attack`、`attribute/encourage/defense`、`attribute/encourage/max-hp` 的 DEFAULT 组取最高，并在对应属性的最终加值乘区输出。不同属性独立竞争；来源取样、刷新与父项生命由 Content 决定。项目比较实际采样量，不将这一政策声称为精确复刻原生自动优先级的黑板量化。依据 [Case 01 §5](../research/cases/01-buff-installation-and-parent-scope.md#5-鼓舞对照贡献有采样事实与刷新过程)。
+- `encourageImmunity`（`attribute/encourage-immunity`）是标准选择身份，`isEncourageImmune(battle, host)` 查询有效标记。需要排除该组的鼓舞选择器显式消费此谓词；标记自身不设置 admission 免疫或净化。依据 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。
+- `massLoss`（`attribute/mass-loss`）为所有标准轻量化来源的独立 DEFAULT 组，质量等级加算 -1，不与其他普通重量修正强制竞争。
+- `peakPerformanceAttack(ratio)` 与 `peakPerformanceAttackSpeed(amount)` 为精力充沛的两个标准子项，分别在 `attribute/peak-performance/attack` 和 `attribute/peak-performance/attack-speed` DEFAULT 组取最高，输出普通攻击力乘数和实际攻速加值。血线门槛、父效果生命周期和具体参数归 Content，不能用一个竞争父项代替两个独立子项。
+- `spRecover(amount)`（`attribute/sp-recover`）为自然 SP 回复速度加值的标准 DEFAULT 组，取最高实际值；不同于回复倍率、外部技力回复及独立的坚忍回复速度贡献。
+
 ### 起飞与坚忍
 
 `liftoff` 组合空中阻挡规则和独立的 motionTargetFreeRestriction，一次提交变更再结算解除关系，自身 Layer 不变。对异阵营来源，普通单层阻挡规则比较其目标层与来源 Layer；缺少来源层不满足该规则，同阵营不受影响，选择器可以按 Restriction 身份豁免。多个独立起飞实例中只有最后一个 ACTIVE 实例结束／停用才恢复默认阻挡规则。外部地块独立覆盖 BlockMode 与混合阻挡规则的完整组合仍按真实内容接入。依据[空中阻挡研究](../research/cases/21-tippi-air-blocking.md)。
 
-`berserk(attribute, parameters)` 在同属性 DEFAULT 等优先级组内先到先得（零加成仍占组）。提供攻速、法抗与 SP 自然回复速度的类型化加值绑定（其他属性由实际配置声明求值乘区），参数显式声明 HOST 或 SOURCE 生命采样。以有效 HP 比例在线性区间计算加值并限于最大增益；项目在启用时及每个 Effect Tick 按当前生命刷新，只在贡献变化时提交，不复刻原生 0.25 秒查询间隔、首次等待或停用时的采样余量。停用撤销贡献，重新启用使用当前生命比例；采样对象不可用时撤销贡献而非视为零生命，确需随来源结束的内容应显式绑定 scopes。属性更新仍遵守各能力的冷却／回复计时契约。原表 `limit_bonus[...]` 的周期程序只按生命比例更新属性；攻击、防御的坚忍模板使用乘算，攻击模板另有 ON_ABILITY_SPELL_ON 采样，不将当前加算工厂的绑定直接冒充这些专属变体。
+`berserk(attribute, parameters)` 在同属性 DEFAULT 等优先级组内先到先得（零加成仍占组）。提供攻速、法抗与 SP 自然回复速度的类型化加值绑定，以及攻击、防御的普通乘数绑定（同属性各自竞争），参数显式声明 HOST 或 SOURCE 生命采样。以有效 HP 比例在线性区间计算加值并限于最大增益；项目在启用时及每个 Effect Tick 按当前生命刷新，只在贡献变化时提交，不复刻原生 0.25 秒查询间隔、首次等待或停用时的采样余量；ATK 配置中的额外技能释放前采样仍沿既定 Tick 政策，不新增单独 Hook。停用撤销贡献，重新启用使用当前生命比例；采样对象不可用时撤销贡献而非视为零生命，确需随来源结束的内容应显式绑定 scopes。属性更新仍遵守各能力的冷却／回复计时契约。原表 `limit_bonus[...]` 的周期程序只按生命比例更新属性；攻击、防御的坚忍模板使用乘算，攻击模板另有 ON_ABILITY_SPELL_ON 采样，不将当前加算工厂的绑定直接冒充这些专属变体。
 
 healFree 按标准 Definition 身份及 ACTIVE 状态限制普通 HP 治疗选择，不登记通用受选贡献，也不禁止明确目标的 HP／EP 治疗接收。资源阶段、伤判和死亡通知统一见 [Resource](resource.md)。具体尚未闭合的机制集中列于 [Tactical 语义](tactical-semantics.md)。

@@ -5,6 +5,7 @@ import { create as modifier, type Modifier } from "../common/modifier.js";
 import { ref, setState, type Definition, type Effect } from "../effect/index.js";
 import { update, type Change, type Unit } from "../unit/index.js";
 import * as action from "../unit/capability/action/index.js";
+import * as offense from "../unit/capability/offense/index.js";
 import * as skill from "../unit/capability/skill/index.js";
 import * as vitality from "../unit/capability/vitality/index.js";
 
@@ -14,6 +15,20 @@ export interface BerserkAttribute<H extends Unit> {
     readonly set: (entry: Contribution<readonly Modifier[]>) => Change<H>;
     readonly remove: (id: string) => Change<H>;
 }
+
+export const attack: BerserkAttribute<Unit & offense.Offense> = {
+    id: "attack",
+    modifier: (bonus) => modifier({ multiplier: bonus }),
+    set: offense.setAttackContribution,
+    remove: offense.removeAttackContribution,
+};
+
+export const defense: BerserkAttribute<Unit & vitality.Vitality> = {
+    id: "defense",
+    modifier: (bonus) => modifier({ multiplier: bonus }),
+    set: (entry) => vitality.setContribution("defense", entry),
+    remove: (id) => vitality.removeContribution("defense", id),
+};
 
 export const attackSpeed: BerserkAttribute<Unit & action.ActionCapability> = {
     id: "attack-speed",
