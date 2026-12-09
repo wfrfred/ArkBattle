@@ -196,13 +196,15 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 | 停顿（sluggish） | `sluggishImmunity`（同族高优先级无减速贡献） | 无对应普通异常身份 |
 | 缴械（disarm） | 仍由无敌的生效条件压制 | 不增设无依据的反制 |
 
-普通 Immune（含标准沉默免疫、沉睡组合免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫只压制同组移速贡献。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询仍使用实际 Definition 身份，不把同名任意效果当成标准控制。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
+普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫只压制同组移速贡献。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询仍使用实际 Definition 身份，不把同名任意效果当成标准控制。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
 [resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 的 resistable 属性继续只影响对应准入／净化，不参与寿命缩时。
 
 普通抵抗的 START（安装、启用前）和抵抗实际 ENABLED 通过标准抗性模块的 `acquired` 宿主 Hook 通知专用程序；不新增 Unit Capability 或通用 Effect 事件，也不把通知变成数值缓存。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
+
+[visibility](../../src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制，不增设隐匿 Anti。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
 
 ### 目录与职责
 

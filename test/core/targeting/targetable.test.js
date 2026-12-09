@@ -11,7 +11,7 @@ import * as effects from "../../../dist/core/effect/index.js";
 import { topK } from "../../../dist/core/common/collection/order.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import {
-    invisible, invisibleRestriction, untargetable,
+    invisible, invisibleImmunity, invisibleRestriction, untargetable, camouflage,
     camouflageRestriction, allyUntargetableRestriction,
 } from "../../../dist/core/effects/visibility.js";
 import { effectInitial } from "../../helpers/effect.js";
@@ -56,6 +56,40 @@ test("restriction exemptions use effective definition identity without reviving 
     state = effects.remove(state, installed.value);
     assert.equal(targetable.allowsRestrictions(state, source)(target.get(state)), false);
     assert.equal(visibleToDetector(state), true);
+});
+
+test("invisible immunity suppresses both visibility effects until the last provider expires", () => {
+    let state = battle([creation("ALLY"), creation("ALLY"), creation("ENEMY")]);
+    const source = units.ref(get(state, 0));
+    const detector = units.ref(get(state, 1));
+    const target = units.ref(get(state, 2));
+    const visible = current => targetable.allowsRestrictions(current, source.get(current))(target.get(current));
+    const timed = (ticks, from = null) => ({
+        ...effectInitial, source: from, expiration: effects.duration(ticks),
+    });
+    const hidden = effects.install(state, target, invisible, timed(4));
+    assert.equal(visible(hidden.state), false);
+
+    const first = effects.install(hidden.state, target, invisibleImmunity, timed(1, source));
+    const camouflaged = effects.install(first.state, target, camouflage, timed(5));
+    assert.equal(hidden.value.get(camouflaged.state).lifecycle, "INACTIVE");
+    assert.equal(camouflaged.value.get(camouflaged.state).lifecycle, "INACTIVE");
+    assert.equal(visible(camouflaged.state), true);
+    const second = effects.install(camouflaged.state, target, invisibleImmunity, timed(2, detector));
+    const independent = effects.install(second.state, target, untargetable, effectInitial);
+    assert.equal(visible(independent.state), false);
+    state = effects.remove(independent.state, independent.value);
+
+    state = effects.advance({ ...state, tick: 1 });
+    assert.equal(first.value.get(state), undefined);
+    assert.equal(visible(state), true);
+    state = effects.advance({ ...state, tick: 2 });
+    assert.equal(second.value.get(state), undefined);
+    assert.equal(hidden.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(hidden.value.get(state).expiration.remaining, 2);
+    assert.equal(camouflaged.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(camouflaged.value.get(state).expiration.remaining, 3);
+    assert.equal(visible(state), false);
 });
 
 test("visibility distinguishes different sides from hostile sides using the supplied source", () => {

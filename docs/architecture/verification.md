@@ -59,7 +59,7 @@
 | [Geometry](geometry.md) | 连续位置与离散格的转换；范围并集、格归属、相切及形状扫掠的几何语义 | [坐标](../../test/core/geometry/coordinate.test.js)、[范围](../../test/core/geometry/range.test.js)、[扫掠](../../test/core/geometry/sweep.test.js) |
 | [Battlefield](battlefield.md)、[Spatial](spatial.md) | 地块、身体、占用和碰撞箱独立；批次更新与有效空间事实一致；导航覆盖可独立撤销 | [Battlefield](../../test/core/battlefield.test.js) |
 | [Targeting](targeting.md) | HP／EP 资格与空间、层级、受选类别正交，查询读取当前状态，不执行接收业务 | [目标资格](../../test/core/targeting/eligibility.test.js) |
-| [Targeting](targeting.md) | 限制豁免只匹配有效规则，隐匿和阵营及嘲讽保持各自语义 | [Targetable](../../test/core/targeting/targetable.test.js) |
+| [Targeting](targeting.md) | 限制豁免只匹配有效规则，隐匿和阵营及嘲讽保持各自语义；目标侧隐匿免疫同时压制隐匿与迷彩，保留期限及独立限制 | [Targetable](../../test/core/targeting/targetable.test.js) |
 | [Presence](presence.md) | 消失与真正离场独立，解除关系及行动而不结束独立生命周期或部署 | [Presence](../../test/core/presence.test.js) |
 | [Blocking](blocking.md) | 双端关系唯一身份、当前资格、容量尾部裁撤及批量解除；偏移与关系独立 | [Blocking](../../test/core/blocking.test.js) |
 | [Navigation](navigation.md) | Main、Alternative、Override 的执行权、等待、采样和独立出口，重入接续当前路线 | [Route](../../test/core/navigation/route.test.js) |

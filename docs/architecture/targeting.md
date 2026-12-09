@@ -72,6 +72,8 @@ Definition 明确不可变的 hatred 策略、基础 taunt 与固有限制，Sta
 
 Contribution.id 是登记身份，限制定义对象是机制身份。豁免谓词在有效项竞争后执行；可按定义对象 === 忽略某机制，或以恒真豁免全部受选限制。共用 allows 函数不合并不同定义，忽略胜者不复活被压制项，也不绕过阵营、生命、范围或实际接收规则。公共贡献语义见 [Capability](capability.md#资格限制)。
 
+标准反隐由目标侧 [`invisibleImmunity`](../../src/core/effects/visibility.ts) 压制隐匿和迷彩 Effect，而非由索敌来源豁免限制。所有普通选敌来源均消费当前有效限制，其他独立受选限制仍有效。深巡 SPT-X 与技术侦察兵的具体反隐施加程序尚未接入；传统敌人的阻挡破隐是其自身被动效果的开关与延迟恢复，不是通用阻挡关系登记反隐，也不自动解除独立隐匿或迷彩。见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
+
 healFree 使用标准 Effect 的 Definition 身份和 ACTIVE 状态，不重复登记限制；只影响普通 HP 治疗选择，明确目标的 Healing 与独立 EP 恢复不检查它。
 
 ## 调用业务

@@ -27,7 +27,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | TARGET-03 特殊选择 | Query、比较器及多组组合。 | 特殊候选组及选择例外的实际规则仍未全部闭合。 |
 | TARGET-04 混合治疗 | HP 或有效 EP 需求及基础比较。 | 混合治疗实际排序政策仍须闭合，不以 HP 谓词排除满血缺 EP 单位。 |
 | TARGET-06 迷彩 | 独立定义对象及精确豁免。 | 光环、中点和格子策略等具体例外。 |
-| TARGET-07 隐匿／反隐 | 隐匿、迷彩及烟雾链。 | 反隐、敌方阻挡破隐和恢复政策；烟雾本身不因阻挡破隐。 |
+| TARGET-07 隐匿／反隐 | 隐匿、迷彩及烟雾链；标准目标侧隐匿免疫同时压制隐匿与迷彩，保留期限及独立限制。 | 深巡 SPT-X、技术侦察兵的反隐施加，以及传统敌人自身的阻挡破隐开关与延迟恢复尚未接入；烟雾本身不因阻挡破隐。见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。 |
 | GEO-01 几何 | 连续形状、范围和扫掠。 | 特殊判定方式与动态范围，不能用通用相交代替全部选择政策。 |
 | ACTION-02 时间与中断 | 普通攻速缩放、开始预算缓存、分段等待、具体内容的首次／续轮起手（玫兰莎为例），以及释放／输出／恢复和独立取消。 | 特殊强制前后摇、连击／持续引导、额外取消与锁定政策，见[计时调查](../research/cases/07-action-timing-and-animation.md)和[行动研究](../research/cases/08-action-eligibility-and-interruption.md)。 |
 | SP-01 回复许可 | TIME／ACTION／HIT／EXTERNAL 与独立阻回。 | 特殊资源的隔离政策按实际表示接入；玛露魔力的原生 SP 复用不直接证明需要通用封闭接口，见[Skill 审查](../research/cases/09-skill-mechanisms-and-requirements.md#9-skill-覆盖审查2026-11-17)。 |
