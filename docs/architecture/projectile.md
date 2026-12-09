@@ -120,6 +120,6 @@ tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，�
 
 ## 8. 内容接入与研究依据
 
-沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭发射时将寿命累计清零，每次推进先累计一 Tick；达到五秒时以 EXPIRED 结束，不执行本次运动，否则继续追踪，几何抵达请求 ARRIVED 结束。ARRIVED、EXPIRED 和普通显式停止均在终结时尝试一次原目标命中，ELIMINATED 跳过；实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](tactical-semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json) · [寿命初始化补核](../research/evidence/crossbow-lifetime-20261129/README.md)
+沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭发射时将寿命累计清零，每次推进先累计一 Tick；达到五秒时以 EXPIRED 结束，不执行本次运动，否则继续追踪，几何抵达请求 ARRIVED 结束。ARRIVED、EXPIRED 和普通显式停止均在终结时尝试一次原目标命中，ELIMINATED 跳过；实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json) · [寿命初始化补核](../research/evidence/crossbow-lifetime-20261129/README.md)
 
 原生依据见[运动与命中](../research/cases/16-projectile-motion-and-hit-boundaries.md)、[停止与终结](../research/cases/17-projectile-stop-and-termination.md)、[来源和目标](../research/cases/18-projectile-source-and-target-lifecycles.md)。当前实现的必要结果按[统一验收](verification.md)验证。

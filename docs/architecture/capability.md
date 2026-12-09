@@ -55,7 +55,7 @@ Tags 的 `groups` 是组织归属，`filters` 仅承载原生战斗筛选标签�
 
 `hasSide`／`hasProfession`／`hasRank`／`hasTags` 守卫活 Unit 对应 Definition 与 State，保留已有类型信息；各 `has*Definition` 只守卫静态 Unit Definition（例如 Card 对应的单位）。过滤器工厂 `side(value)`、`profession(values, includeExtra)`、`subProfession(values)`、`rank(values)`、`groupTag(tag)`、`filterTag(tag)` 直接接受 Unit，缺少对应能力则不匹配。它们返回布尔值，不从匹配失败推断能力缺失。职业匹配显式决定是否纳入额外职业。资料查询不检查存活、空间存在或受选资格，不推进状态。
 
-出生方式、阵营、资料能力与行为能力分别独立。[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)及[我方 Enemy 召唤物](../research/cases/32-leithanien-summons-blocking-and-movement.md)说明原生类、职业与阵营并非同一事实；项目不复刻 Character／Token／Trap／Enemy 继承树。单位攻击方式由 [Action](action.md#攻击方式) 汇总；受选类别、运动及阻挡关系仍由各自领域提供。实际尚未覆盖的类筛选见 [Tactical 语义](tactical-semantics.md)。
+出生方式、阵营、资料能力与行为能力分别独立。[单位分类调查](../research/cases/36-unit-classification-and-combat-tags.md)及[我方 Enemy 召唤物](../research/cases/32-leithanien-summons-blocking-and-movement.md)说明原生类、职业与阵营并非同一事实；项目不复刻 Character／Token／Trap／Enemy 继承树。单位攻击方式由 [Action](action.md#攻击方式) 汇总；受选类别、运动及阻挡关系仍由各自领域提供。实际尚未覆盖的类筛选见 [Tactical 语义](semantics.md)。
 
 ## 属性与贡献
 

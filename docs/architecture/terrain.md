@@ -39,4 +39,4 @@ walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定
 - 停用控制器时，`onDisable` 清除接触记录，并按内容的保留规则结束接触 Effect。需要随控制器移除的 Effect 绑定其 Lifetime，在依赖结算阶段结束。活性源石的 Effect 在离格及控制器停用后保留，按自身期限结束。
 - 地穴由内容判断坠落资格并完整移除 Unit，空地变化在后续接触轮询重判。
 
-各地形的进入、周期与资格调用链见[原生短链](../research/03-space-units-and-mechanisms.md#51-进入周期与资格的原生短链2026-11-10-补核)。当前支持和更多地形缺口见 [Tactical 语义](tactical-semantics.md)，独立结果的集中验收见 [Verification](verification.md)。
+各地形的进入、周期与资格调用链见[原生短链](../research/03-space-units-and-mechanisms.md#51-进入周期与资格的原生短链2026-11-10-补核)。当前支持和更多地形缺口见 [Tactical 语义](semantics.md)，独立结果的集中验收见 [Verification](verification.md)。

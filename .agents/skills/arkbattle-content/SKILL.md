@@ -17,7 +17,7 @@ description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人�
 
 ## 分级取证
 
-沿用已确认的 [项目政策](../../../docs/architecture/tactical-semantics.md#已确认的项目政策) 和标准机制。既定机制无需逐内容重复取证或停工询问。默认在 L1 或 L2 完成取证，只调查本次实现涉及的机制。涉及行动时，必须按[行动时序取证](../../../docs/architecture/content.md#行动时序取证)核实完整行为契约；调查工具及证据归档遵循 [原生机制调查](../arkbattle-native-research/SKILL.md)。
+沿用已确认的 [项目政策](../../../docs/architecture/semantics.md#已确认的项目政策) 和标准机制。既定机制无需逐内容重复取证或停工询问。默认在 L1 或 L2 完成取证，只调查本次实现涉及的机制。涉及行动时，必须按[行动时序取证](../../../docs/architecture/content.md#行动时序取证)核实完整行为契约；调查工具及证据归档遵循 [原生机制调查](../arkbattle-native-research/SKILL.md)。
 
 | 层级 | 何时使用 | 查什么，到哪里停 |
 | --- | --- | --- |

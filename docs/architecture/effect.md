@@ -2,7 +2,7 @@
 
 Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞争、重复施加、时间与结束。具体 Definition 组合各领域操作实现属性效果、护盾、周期输出和光环。公共类型与操作见 [effect](../../src/core/effect/index.ts)；通用协议见[接口约定](api-conventions.md)、[Hook](hook.md)、[Lifetime](lifetime.md)和[状态接续](functional-core.md)。
 
-普通 HP 与负生命债务由 [Vitality](vitality.md) 持有，Effect 只提供启用条件与专属行为。屏障／独立吸收额度可以放在 Effect 私有状态，通过资源 Hook 响应；过量治疗转换读取固定的 overflow，不重复维护生命债务或临时 ES。具体保护和转换内容仍见[支持缺口](tactical-semantics.md)。
+普通 HP 与负生命债务由 [Vitality](vitality.md) 持有，Effect 只提供启用条件与专属行为。屏障／独立吸收额度可以放在 Effect 私有状态，通过资源 Hook 响应；过量治疗转换读取固定的 overflow，不重复维护生命债务或临时 ES。具体保护和转换内容仍见[支持缺口](semantics.md)。
 
 ## 关键语义
 
@@ -176,7 +176,7 @@ Core 不提供通用 Aura 成品；Content 按真实生命周期提供公共配�
 
 两种配方的重连统一消费普通 Effect 清洗的 `CLEARED` 结束原因，允许 1 Tick 的附着空窗；重新安装产生新实例、重新初始化状态及计时。仅处理实际因本次清洗结束的子项，已拒装或此前净化而缺失的子项不凭空获得机会。PURIFIED、Anti、EXPIRED 及其他结束原因仍保持各自原有政策。父项作用域及当前资格决定是否重新安装，不新增 Core 重挂事件或耐久身份。这是对原生同主体恢复外部附着的项目表达，证据边界见 [Case 01](../research/cases/01-buff-installation-and-parent-scope.md#2026-12-09-补核有名单的清理与同主体恢复)。
 
-两种配方拥有独立或 DEFAULT 竞争的子实例，不合并到其他父项的实例。contactAura 的子项继承父项来源，宿主负责确定空间，父项 Ref 承担作用域，均使用现有领域关系。具体接收端 Effect 可按实时条件维护自己的派生效果（如夏栎的血线庇护）；允许残留的独立效果不绑定接触作用域。空间接触、进入资格、接收 Buff 自身业务和实时资格维护是不同机制；不为特殊即时附加、弹道区域或未验证的接触变体预建统一策略。未实现范围见 [Tactical 语义](tactical-semantics.md)。
+两种配方拥有独立或 DEFAULT 竞争的子实例，不合并到其他父项的实例。contactAura 的子项继承父项来源，宿主负责确定空间，父项 Ref 承担作用域，均使用现有领域关系。具体接收端 Effect 可按实时条件维护自己的派生效果（如夏栎的血线庇护）；允许残留的独立效果不绑定接触作用域。空间接触、进入资格、接收 Buff 自身业务和实时资格维护是不同机制；不为特殊即时附加、弹道区域或未验证的接触变体预建统一策略。未实现范围见 [Tactical 语义](semantics.md)。
 
 ## 9. 状态返回、可见性与不可变约定
 
@@ -290,4 +290,4 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 `berserk(attribute, parameters)` 在同属性 DEFAULT 等优先级组内先到先得（零加成仍占组）。提供攻速、法抗与 SP 自然回复速度的类型化加值绑定，以及攻击、防御的普通乘数绑定（同属性各自竞争），参数显式声明 HOST 或 SOURCE 生命采样。以有效 HP 比例在线性区间计算加值并限于最大增益；项目在启用时及每个 Effect Tick 按当前生命刷新，只在贡献变化时提交，不复刻原生 0.25 秒查询间隔、首次等待或停用时的采样余量；ATK 配置中的额外技能释放前采样仍沿既定 Tick 政策，不新增单独 Hook。停用撤销贡献，重新启用使用当前生命比例；采样对象不可用时撤销贡献而非视为零生命，确需随来源结束的内容应显式绑定 scopes。属性更新仍遵守各能力的冷却／回复计时契约。原表 `limit_bonus[...]` 的周期程序只按生命比例更新属性；攻击、防御的坚忍模板使用乘算，攻击模板另有 ON_ABILITY_SPELL_ON 采样，不将当前加算工厂的绑定直接冒充这些专属变体。
 
-healFree 按标准 Definition 身份及 ACTIVE 状态限制普通 HP 治疗选择，不登记通用受选贡献，也不禁止明确目标的 HP／EP 治疗接收。资源阶段、伤判和死亡通知统一见 [Resource](resource.md)。具体尚未闭合的机制集中列于 [Tactical 语义](tactical-semantics.md)。
+healFree 按标准 Definition 身份及 ACTIVE 状态限制普通 HP 治疗选择，不登记通用受选贡献，也不禁止明确目标的 HP／EP 治疗接收。资源阶段、伤判和死亡通知统一见 [Resource](resource.md)。具体尚未闭合的机制集中列于 [Tactical 语义](semantics.md)。

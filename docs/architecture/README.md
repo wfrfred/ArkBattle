@@ -29,7 +29,7 @@
 | 阻挡、占格、部署 | [Blocking](blocking.md)、[Occupancy](occupancy.md)、[Deployment](deployment.md) |
 | 出兵与等待、个体结算计数、关卡生命值、地形与非空间机制 | [Schedule](schedule.md)、[Statistics](statistics.md)、[Life Points](life-points.md)、[Terrain](terrain.md) |
 | 静态资料与具体行为接入 | [Data](data.md)、[Content](content.md) |
-| 当前支持与真实缺口 | [战术机制支持边界](tactical-semantics.md) |
+| 当前支持与真实缺口 | [战术机制支持边界](semantics.md) |
 
 已确认的领域契约与支持边界在各专题维护；原生问题及证据见[研究入口](../research/00-INDEX.md)。
 

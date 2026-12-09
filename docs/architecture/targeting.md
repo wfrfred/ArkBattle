@@ -41,7 +41,7 @@ topK 稳定排序截取，take 只取现有顺序；随机无放回选择立即�
 
 无朝向的格子范围为空：fromTiles 返回空几何，containsTile 不匹配任何格子。具备 [Range Capability](capability.md#range) 的单位提供当前有效的 RIGHT 相对格集合；普通攻击或明确读取攻击范围的内容可以从该状态取值，并按 Occupancy.direction 通过 `geometry/range.fromTiles` 形成查询几何。这个单位事实与显式 Shape 数组的几何 Range 不同。以地格为对象的机制明确选择来源根格或 Occupancy.tile 作为原点；需要检查目标登记格而非根格时直接组合 `geometry/range.containsTile`，不将两种位置事实互相代替。独立范围作用仍可直接传入其他几何，无需伪造宿主的攻击范围或改变其当前 Range。
 
-Content 的 `presentEnemy` 组合 Vitality 存活、Presence、敌方阵营及 Ranked 能力，不要求 Targetable、Layer 或 Hitbox；DEC-X 与 LOR-Y 分别组合该资格与根格归属，判断存在性／数量。空间存在与纯几何归属分开，暂时消失的范围存在性取舍见[项目政策](tactical-semantics.md#已确认的项目政策)。
+Content 的 `presentEnemy` 组合 Vitality 存活、Presence、敌方阵营及 Ranked 能力，不要求 Targetable、Layer 或 Hitbox；DEC-X 与 LOR-Y 分别组合该资格与根格归属，判断存在性／数量。空间存在与纯几何归属分开，暂时消失的范围存在性取舍见[项目政策](semantics.md#已确认的项目政策)。
 
 普通比较器提供距离平方、有效 HP 比例、有效嘲讽、普通仇恨及来源实际阻挡顺序，内容选择适用比较政策，distance 不等于普通仇恨。路线优先政策使用 Route 的几何剩余路程，不用直线或搜索代价替代；`route.remainingDistance(battle, self)` 按普通路线（Alternative 或 Main）计算，不读取接管运动的 Override。
 
@@ -88,4 +88,4 @@ healFree 使用标准 Effect 的 Definition 身份和 ACTIVE 状态，不重复�
 
 标准资格／类型保留、有效 HP／EP 需求、独立空间原点、定义豁免、healFree、绑定后复验与多组 RNG 的最小代表见[语义验收](verification.md)。Query、稳定 TopK 和抽样算法集中保障，不逐谓词重复。
 
-原生完整流程见[Targeting 调查](../research/cases/33-targeting-and-targetable-pipeline.md)。其中启动条件、绑定与最终接收属于上下游证据，不能因原生 Selector／Ability 结构复杂而扩张本领域。特殊内容的剩余接入缺口集中见 [Tactical 语义](tactical-semantics.md)。
+原生完整流程见[Targeting 调查](../research/cases/33-targeting-and-targetable-pipeline.md)。其中启动条件、绑定与最终接收属于上下游证据，不能因原生 Selector／Ability 结构复杂而扩张本领域。特殊内容的剩余接入缺口集中见 [Tactical 语义](semantics.md)。

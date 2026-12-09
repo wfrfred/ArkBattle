@@ -87,4 +87,4 @@ Hook 的 Context 固定本次输入与历史事实，BattleState 和工作值逐
 
 ## 支持边界
 
-通用执行模型不能证明具体机制已完整接入。当前范围与真实缺口见[内容支持](tactical-semantics.md)；原生证据与未决问题见[Research](../research/00-INDEX.md)。
+通用执行模型不能证明具体机制已完整接入。当前范围与真实缺口见[内容支持](semantics.md)；原生证据与未决问题见[Research](../research/00-INDEX.md)。

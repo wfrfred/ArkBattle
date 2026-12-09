@@ -4,7 +4,7 @@
 
 通过合法构造和公开领域操作建立场景，优先观察实际资源、身份、生命周期、空间与时序结果。不固定内部索引、遍历步骤、冗余字段或无业务差异的配置组合。纯算法直接使用独立输入与预期；工程性能承诺由[性能基准](../../bench/README.md)验收，不混入战术语义。新增回归先确定现有代表不能证明的独立结果，优先完善所属套件。
 
-具体内容机制与支持边界以 [Content](content.md) 及[具体内容文档](../content/)为准；支持配置的冒烟不逐干员登记为架构契约。原生依据及尚未接入的机制见 [Research](../research/00-INDEX.md) 与 [Tactical 语义](tactical-semantics.md)。测试组织与运行见[测试说明](../../test/README.md)。
+具体内容机制与支持边界以 [Content](content.md) 及[具体内容文档](../content/)为准；支持配置的冒烟不逐干员登记为架构契约。原生依据及尚未接入的机制见 [Research](../research/00-INDEX.md) 与 [Tactical 语义](semantics.md)。测试组织与运行见[测试说明](../../test/README.md)。
 
 ## 类型与通用数据
 

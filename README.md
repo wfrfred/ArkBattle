@@ -34,7 +34,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 - **暂不支持**：生息演算、保全派驻等特殊模式及船运寻路。
 - **不在本仓库范围**：局外经营（Meta，如商店、招募与回合流程）、胜负裁决及外层玩法由单向依赖 ArkBattle 的外部项目实现。
 
-具体支持情况与已知缺口分别维护于 [战术机制支持边界](docs/architecture/tactical-semantics.md)、[内容备忘](docs/content/) 和 [Web UI 实现清单](web/UI.md)。
+具体支持情况与已知缺口分别维护于 [战术机制支持边界](docs/architecture/semantics.md)、[内容备忘](docs/content/) 和 [Web UI 实现清单](web/UI.md)。
 
 ## 项目结构
 
