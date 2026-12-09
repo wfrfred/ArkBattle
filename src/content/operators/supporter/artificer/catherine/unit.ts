@@ -1,0 +1,52 @@
+import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
+import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
+import { actionAttributes } from "../../../../common/capabilities.js";
+import { create as createOperatorCard } from "../../../common/card.js";
+import { baseUnit, type Operator } from "../../../common/unit.js";
+import { supplyHooks } from "../device-supply.js";
+import { createNormal } from "../attack.js";
+import { operatorId, tokenId, type Parameters } from "./parameters.js";
+import { createS1, createS2 } from "./skill.js";
+import { device } from "./summons/shield/unit.js";
+
+export type Catherine = Operator & ActionCapability<Catherine> & SkillCapability<Catherine>;
+
+function combat(parameters: Parameters): Pick<Catherine["definition"], "action" | "skill"> {
+    const { attributes, skill } = parameters;
+    const normal = createNormal(45);
+    const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+
+    switch (skill.type) {
+        case "S1":
+            return {
+                action: { engagementAttack: null, ...period, definitions: [normal] },
+                skill: { definition: createS1(skill) },
+            };
+
+        case "S2": {
+            const s2 = createS2(skill, normal.id);
+
+            return {
+                action: {
+                    engagementAttack: null,
+                    ...period,
+                    definitions: [normal, s2.opening],
+                    select: s2.select,
+                },
+                skill: { definition: s2.definition },
+            };
+        }
+    }
+}
+
+export function create(parameters: Parameters): Catherine["definition"] {
+    return {
+        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
+        ...combat(parameters),
+        hooks: supplyHooks(tokenId, parameters.device, (owner) => device(owner, parameters.device)),
+    } satisfies Catherine["definition"];
+}
+
+export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
+    return createOperatorCard({ cost, redeployTime, placement: position });
+}

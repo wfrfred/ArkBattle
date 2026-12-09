@@ -153,6 +153,9 @@ import * as homeboundUnit from "../../../dist/content/operators/specialist/alche
 import * as taraxacum from "../../../dist/content/operators/medic/watchman/taraxacum/parameters.js";
 import * as taraxacumUnit from "../../../dist/content/operators/medic/watchman/taraxacum/unit.js";
 
+import * as catherine from "../../../dist/content/operators/supporter/artificer/catherine/parameters.js";
+import * as catherineUnit from "../../../dist/content/operators/supporter/artificer/catherine/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -220,6 +223,7 @@ const fiveStarRoster = [
     entry(czerny, czernyUnit, 0, ["uniequip_002_pianst"]),
     entry(highmore, highmoreUnit, 0, ["uniequip_002_highmo"]),
     entry(ukusik, ukusikUnit, 1, ["uniequip_002_turdus"]),
+    entry(catherine, catherineUnit, 0, ["uniequip_002_cathy"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -262,6 +266,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_4162_cathy: ["PASSIVE", "MANUAL"],
     char_4066_highmo: ["CONTENT", "MANUAL"],
     char_488_buildr: ["AUTO", "MANUAL"],
     char_4245_alga: ["CONTENT", "MANUAL"],
@@ -292,6 +297,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_4162_cathy: [null, "TIME"],
     char_4066_highmo: ["ACTION", "TIME"],
     char_4245_alga: ["ACTION", "TIME"],
     char_308_swire: ["TIME", "ACTION"],

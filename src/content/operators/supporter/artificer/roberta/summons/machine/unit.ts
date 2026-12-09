@@ -6,7 +6,7 @@ import { activeOwner, type Owner } from "../../../../../common/summon-owner.js";
 export function machine(owner: Owner, parameters: MachineParameters) {
     const definition = {
         id: tokenId,
-        machineOwner: owner.reference,
+        deviceOwner: owner.reference,
         side: { value: "ALLY" } as const,
         profession: { base: "TOKEN", sub: null, extra: [] } as const,
         tags: { groups: [], filters: [] },

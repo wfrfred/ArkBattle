@@ -3,16 +3,17 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createNormal } from "./attack.js";
-import { supplyHooks } from "./summons/machine/supply.js";
+import { createNormal } from "../attack.js";
+import { supplyHooks } from "../device-supply.js";
+import { machine as createMachine } from "./summons/machine/unit.js";
 import { createS1, createS2 } from "./skill.js";
-import { operatorId, type Parameters } from "./parameters.js";
+import { operatorId, tokenId, type Parameters } from "./parameters.js";
 
 export type Roberta = Operator & ActionCapability<Roberta> & SkillCapability<Roberta>;
 
 export function create(parameters: Parameters) {
     const { attributes, machine } = parameters;
-    const attack = createNormal();
+    const attack = createNormal(46);
 
     return {
         ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
@@ -27,7 +28,7 @@ export function create(parameters: Parameters) {
                     ? createS1(parameters.skill)
                     : createS2(parameters.skill),
         },
-        hooks: supplyHooks(machine),
+        hooks: supplyHooks(tokenId, machine, (owner) => createMachine(owner, machine)),
     } satisfies Roberta["definition"];
 }
 

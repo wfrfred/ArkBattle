@@ -17,6 +17,7 @@ import { resolveTalents } from "../../../common/parameters/talent.js";
 import { parsePlacement, resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../../../data/blackboard.js";
+import type { SupplyParameters } from "../device-supply.js";
 import { deviceSupply } from "../module.js";
 
 export const operatorId = "char_484_robrta";
@@ -25,15 +26,12 @@ export const tokenId = "token_10018_robrta_mach";
 
 const moduleId = "uniequip_002_robrta";
 
-export interface MachineParameters {
+export interface MachineParameters extends SupplyParameters {
     readonly position: Placement;
     readonly attributes: Pick<
         Attributes,
         "maxHp" | "defense" | "resistance" | "recoverySpeed" | "taunt" | "cost" | "redeployTime"
     >;
-    readonly initialStock: number;
-    readonly stockLimit: number;
-    readonly activeLimit: number;
     readonly defense: number;
     readonly charges: number;
     readonly durationTicks: number;

@@ -1,0 +1,27 @@
+import * as capabilities from "../../../../../../common/capabilities.js";
+import { tokenId, type DeviceParameters } from "../../parameters.js";
+import { hooks } from "./effect.js";
+import { activeOwner, type Owner } from "../../../../../common/summon-owner.js";
+
+export function device(owner: Owner, parameters: DeviceParameters) {
+    const definition = {
+        id: tokenId,
+        deviceOwner: owner.reference,
+        side: { value: "ALLY" } as const,
+        profession: { base: "TOKEN", sub: null, extra: [] } as const,
+        tags: { groups: [], filters: [] },
+        targetable: capabilities.targetable(
+            "DEVICE",
+            "CREATION_ORDER",
+            parameters.attributes.taunt,
+        ),
+        vitality: capabilities.vitality(parameters.attributes),
+        layer: { type: "GROUND" } as const,
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } } as const,
+        occupancy: { slot: "OCCUPANT" } as const,
+        deployable: { placement: parameters.position, retreatRestrictions: [], refund: null },
+        hooks: hooks(activeOwner(owner), parameters),
+    };
+
+    return definition;
+}

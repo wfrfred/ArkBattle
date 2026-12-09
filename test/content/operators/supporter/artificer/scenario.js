@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { tables } from "../../../../helpers/tables.js";
+import { battle } from "../../../../helpers/battle.js";
+import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+
+export const base = { elite: 2, level: 70, potential: 5, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
+
+export function deploy(state, card, tilePosition, direction = "RIGHT") {
+    const result = cards.deploy(state, { card, tilePosition, direction, quote: null, restrictions: [] });
+    assert.ok(result.value);
+    return result;
+}
+
+export function setup(parameters, unit, configuration, tile) {
+    const p = parameters.resolve({ ...base, ...configuration }, tables);
+    const initial = battle([], {
+        initialCards: [{ definition: unit.createCard(p), unitDefinition: unit.create(p) }],
+        deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 1 } },
+    });
+    const ownerCard = cards.all(initial).find(card => card.unitDefinition.id === parameters.operatorId).ref;
+    const { state, value: owner } = deploy(initial, ownerCard, tile);
+    const deviceCard = cards.all(state).find(card => card.unitDefinition.id === parameters.tokenId).ref;
+    return { p, state, owner, ownerCard, deviceCard };
+}

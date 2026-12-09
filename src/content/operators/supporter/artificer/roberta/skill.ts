@@ -7,8 +7,8 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skill from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, ref, update } from "../../../../../core/unit/index.js";
-import { recharge } from "./summons/machine/supply.js";
-import type { Skill } from "./parameters.js";
+import { recharge } from "../device-supply.js";
+import { tokenId, type Skill } from "./parameters.js";
 import type { Roberta } from "./unit.js";
 
 function clearAttackCooldown(battle: BattleState, host: Ref<Roberta>): BattleState {
@@ -135,7 +135,7 @@ export function createS2(
                 battle = clearAttackCooldown(battle, host);
 
                 return end.type === "FINISHED" && host.get(battle)?.lifecycle === "ACTIVE"
-                    ? recharge(battle, host, parameters.recharge)
+                    ? recharge(battle, host, tokenId, parameters.recharge)
                     : battle;
             },
         },

@@ -2,14 +2,14 @@ import {
     applyDamage,
     calculateDamage,
     createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { roundHit, create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
-import { melee } from "../../../../common/targeting.js";
-import type { Operator } from "../../../common/unit.js";
+} from "../../../../core/battle/resource/hp/damage/index.js";
+import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
+import { roundHit, create as createAttack, faceTarget } from "../../../common/actions/attack.js";
+import { melee } from "../../../common/targeting.js";
+import type { Operator } from "../../common/unit.js";
 
-export function createNormal() {
+export function createNormal(durationTicks: number) {
     return createAttack<Operator>({
         id: "normal-attack",
         normalAttack: true,
@@ -19,7 +19,7 @@ export function createNormal() {
         timing: {
             type: "SCALED",
             beginTicks: 0,
-            durationTicks: 46,
+            durationTicks,
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],
             minScale: 0.1,
             maxScale: 1,
