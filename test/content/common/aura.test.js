@@ -17,7 +17,7 @@ function unit(state, id) {
 const child = {
     id: "recipient",
     group: { id: "recipient", type: "DEFAULT", priority: 1 },
-    initialize: () => ({}),
+    initialize: () => ({ charge: 1 }),
 };
 
 function apply(state, host, definition) {
@@ -32,13 +32,20 @@ function apply(state, host, definition) {
 }
 
 const eligible = (state, source, target) =>
-    state.tick < 2 && source.definition.id === "source" && target.definition.id === "target";
+    state.tick < 3 && source.definition.id === "source" && target.definition.id === "target";
 
-test("entry aura samples existing and new units, removes exact recipients, and resamples only on enable or entry", () => {
+test("entry aura samples existing and new units, repairs only cleared recipients, and removes exact recipients", () => {
     const host = unit(battle(), "source");
     const target = unit(host.state, "target");
     const unrelated = unit(target.state, "unrelated");
-    const aura = entryAura("aura", child, eligible);
+    const endings = new Map();
+    const aura = entryAura("aura", {
+        ...child,
+        onEnd(state, self, reason) {
+            endings.set(effects.ref(self), reason);
+            return state;
+        },
+    }, eligible);
     const first = apply(unrelated.state, host.ref, aura);
     const second = apply(first.state, host.ref, aura);
     const firstChild = first.value.get(second.state).state.recipients[0];
@@ -61,14 +68,25 @@ test("entry aura samples existing and new units, removes exact recipients, and r
     assert.equal(first.value.get(state).state.recipients.length, 2);
     const restored = first.value.get(state).state.recipients.find(ref => ref.host === target.ref);
     assert.notEqual(restored, firstChild);
-    state = effects.remove(state, restored);
-    state = step(state, []);
+    state = effects.setState(state, restored, { charge: 0 });
+    state = effects.setExpiration(state, restored, effects.duration(10));
+    state = effects.clear(state, target.ref, effect => effects.ref(effect) !== restored);
     assert.equal(restored.get(state), undefined);
+    assert.equal(endings.get(restored), "CLEARED");
     assert.deepEqual(effects.forHost(state, target.ref).map(effects.ref).toArray(), [secondChild]);
 
     state = step(state, []);
+    const replaced = first.value.get(state).state.recipients.find(ref => ref.host === target.ref);
+    assert.notEqual(replaced, restored);
+    assert.equal(replaced.get(state).definition.id, child.id);
+    assert.equal(replaced.get(state).state.charge, 1);
+    assert.equal(replaced.get(state).expiration.type, "INFINITE");
+
+    state = step(effects.remove(state, replaced, "PURIFIED"), []);
+    assert.equal(endings.get(replaced), "PURIFIED");
+    assert.deepEqual(effects.forHost(state, target.ref).map(effects.ref).toArray(), [secondChild]);
     assert.equal(secondChild.get(state).lifecycle, "ACTIVE");
-    const tooLate = unit(state, "target");
+    const tooLate = unit(step(state, []), "target");
     assert.equal(effects.forHost(tooLate.state, tooLate.ref).toArray().length, 0);
     state = effects.remove(tooLate.state, second.value);
     assert.equal(secondChild.get(state), undefined);
@@ -125,7 +143,7 @@ function spatialUnit(state, id, position) {
 
 const overlapping = state => units.all(state).filter(target => target.position[0] === 1);
 
-test("a contact retries entry eligibility but does not replace refused or ended children until exit and reentry", () => {
+test("a contact retries eligibility, repairs cleared children, but retains refused and ordinarily ended contacts", () => {
     const host = spatialUnit(battle(), "source", [0, 0]);
     const first = spatialUnit(host.state, "first", [1, 0]);
     const late = spatialUnit(first.state, "late", [1, 1]);
@@ -146,8 +164,22 @@ test("a contact retries entry eligibility but does not replace refused or ended 
     assert.equal(firstChild.get(state).lifecycle, "ACTIVE");
     assert.equal(effects.forHost(state, denied.ref).some(() => true), false);
 
-    state = step(effects.remove(state, lateChild), []);
+    state = effects.clear(state, first.ref);
+    state = effects.clear(state, late.ref);
     assert.equal(effects.forHost(state, late.ref).some(() => true), false);
+    state = step(state, []);
+    const replaced = effects.ref(effects.forHost(state, late.ref).find(() => true));
+    assert.notEqual(replaced, lateChild);
+    assert.equal(effects.forHost(state, first.ref).some(() => true), false);
+
+    state = step(effects.remove(state, replaced), []);
+    assert.equal(effects.forHost(state, late.ref).some(() => true), false);
+    state = step(units.update(state, late.ref, appear([2, 1])), []);
+    state = step(units.update(state, late.ref, appear([1, 1])), []);
+    const reentered = effects.ref(effects.forHost(state, late.ref).find(() => true));
+    state = step(effects.remove(state, reentered, "PURIFIED"), []);
+    assert.equal(effects.forHost(state, late.ref).some(() => true), false);
+
     state = step(units.update(state, denied.ref, appear([2, 2])), []);
     state = step(units.update(state, denied.ref, appear([1, 2])), []);
     assert.equal(effects.forHost(state, denied.ref).some(() => true), true);

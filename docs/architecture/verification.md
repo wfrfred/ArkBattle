@@ -76,7 +76,7 @@
 | [Deployment](deployment.md) | Card／Unit 身份、消耗与费用、部署位置和退出清理、库存和再部署政策；通过撤退资格后的专属完整业务接管；部署类型筛选独立于手撤且区分 NONE 与无能力 | [Deployment](../../test/core/deployment.test.js) |
 | [Occupancy](occupancy.md) | 配对发布与通知一致，旧配对结束不能清除新配对 | [Occupancy](../../test/core/occupancy.test.js) |
 | [Projectile](projectile.md) | 弹道登记、固定阶段候选、消除及结束身份，回调重入不会重复推进或结束 | [Projectile](../../test/core/projectile.test.js) |
-| [Terrain](terrain.md) | 地格接触与业务周期独立，地图和地形状态变更清理实际作用 | [Terrain](../../test/content/terrain.test.js) |
+| [Terrain](terrain.md) | 地格接触与业务周期独立，地图和地形状态变更清理实际作用；CLEARED 后精确接触重连，净化不重连 | [Terrain](../../test/content/terrain.test.js) |
 
 ## Hook 与伤害治疗的回归语义
 
@@ -106,8 +106,8 @@
 | [Content](content.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
 | [Content](content.md)、[Skill](skill.md) | 未支付开场同步取消并禁止常规攻击，结束解锁，不派发攻击释放 | [Startup](../../test/content/actions/startup.test.js) |
 | [Content](content.md)、[Skill](skill.md) | 机会驱动替代攻击在实际攻击准备中激活，未启动执行时清理该轮激活 | [Replacement](../../test/content/actions/replacement.test.js) |
-| [Content](content.md) | 入场型光环在启用与目标入场时判断资格，子效果随所属作用域清理 | [Aura](../../test/content/common/aura.test.js) |
-| [Effect](effect.md#8-aura-的支持边界) | 接触成立独立于子效果拒装及提前结束，退出与重新进入恢复安装机会，同步启停不发布旧名单 | [Aura](../../test/content/common/aura.test.js) |
+| [Content](content.md) | 入场型光环在启用与目标入场时判断资格，子效果随所属作用域清理；CLEARED 仅重连被清洗目标 | [Aura](../../test/content/common/aura.test.js) |
+| [Effect](effect.md#8-aura-的支持边界) | 接触成立独立于子效果拒装及普通提前结束；CLEARED、退出与重新进入恢复安装机会，同步启停不发布旧名单 | [Aura](../../test/content/common/aura.test.js) |
 | [Content](content.md)、[Targeting](targeting.md) | 公共战术选敌与仇恨、存在性查询、阻挡优先和无重复补齐 | [Content 选敌](../../test/content/common/targeting.test.js) |
 | [Content](content.md)、[Projectile](projectile.md) | 追踪、缩放飞行寿命优先于位移、到达与普通停止输出，普通弹道结束后不重复命中、保留在途攻击轮命中样本 | [Content 弹道](../../test/content/projectiles/) |
 | [Content](content.md) | 编队使用已装配 Definition，已支持身份及技能、模组配置可实际部署或构造，未支持选择被拒绝 | [Roster 冒烟](../../test/content/operators/roster.test.js) |

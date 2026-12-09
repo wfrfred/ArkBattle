@@ -15,6 +15,7 @@ import { all, type Unit } from "../../core/unit/index.js";
 
 export interface State {
     readonly recipients: readonly Ref<Effect>[];
+    readonly pendingReconnects: ReadonlyMap<Ref<Unit>, Ref<Effect>>;
 }
 
 export function entryAura<S extends object, H extends object>(
@@ -39,6 +40,7 @@ export function entryAura<S extends object, H extends object>(
         }
 
         if (
+            self.state.pendingReconnects.has(reference) ||
             self.state.recipients.some((recipient) => {
                 const current = recipient.get(battle);
 
@@ -52,51 +54,61 @@ export function entryAura<S extends object, H extends object>(
             return battle;
         }
 
-        const installed = install(battle, ref(target), child, {
+        const definition: Definition<S, Unit & H> = {
+            ...child,
+            onInstall(battle, self) {
+                const current = parent.get(battle)!;
+                // ENDING recipients still need their onEnd to settle ownership.
+                const recipients = current.state.recipients.filter(
+                    (previous) => previous.get(battle) !== undefined,
+                );
+                battle = setState(battle, parent, {
+                    ...current.state,
+                    recipients: [...recipients, ref(self)],
+                });
+
+                return child.onInstall?.(battle, self) ?? battle;
+            },
+            onEnd(battle, self, reason) {
+                battle = child.onEnd?.(battle, self, reason) ?? battle;
+
+                const current = parent.get(battle);
+                const recipient = ref(self);
+                if (
+                    reason !== "CLEARED" ||
+                    current?.lifecycle !== "ACTIVE" ||
+                    !current.enabled ||
+                    !current.state.recipients.includes(recipient)
+                ) {
+                    return battle;
+                }
+
+                return setState(battle, parent, {
+                    recipients: current.state.recipients.filter(
+                        (previous) => previous !== recipient,
+                    ),
+                    pendingReconnects: new Map(current.state.pendingReconnects).set(
+                        reference,
+                        recipient,
+                    ),
+                });
+            },
+        };
+
+        return install(battle, ref(target), definition, {
             source: self.ref.host,
             scopes: [parent],
             resistable: false,
             durable: false,
             expiration: { type: "INFINITE" },
             enabled: true,
-        });
-        const recipient = installed.value;
-        battle = installed.state;
-
-        if (recipient === null) {
-            return battle;
-        }
-
-        const attached = recipient.get(battle);
-        if (attached === undefined || attached.lifecycle === "ENDING") {
-            return battle;
-        }
-
-        const current = parent.get(battle);
-        if (
-            current?.lifecycle !== "ACTIVE" ||
-            !current.enabled ||
-            current.ref.host.get(battle)?.lifecycle !== "ACTIVE"
-        ) {
-            return remove(battle, recipient, "AURA_ENDED");
-        }
-
-        const recipients = current.state.recipients.filter((previous) => {
-            const current = previous.get(battle);
-
-            return current !== undefined && current.lifecycle !== "ENDING";
-        });
-        if (recipients.some((previous) => previous.host === reference)) {
-            return remove(battle, recipient, "AURA_ENDED");
-        }
-
-        return setState(battle, parent, { recipients: [...recipients, recipient] });
+        }).state;
     }
 
     return {
         id,
         group: null,
-        initialize: () => ({ recipients: [] }),
+        initialize: () => ({ recipients: [], pendingReconnects: new Map() }),
         onEnable(battle, self) {
             const identity = ref(self);
             battle = observers.setHook(battle, observers.entered, {
@@ -114,9 +126,30 @@ export function entryAura<S extends object, H extends object>(
 
             return battle;
         },
+        onTick(battle, self) {
+            const parent = ref(self);
+
+            for (const [target, cleared] of self.state.pendingReconnects) {
+                const current = parent.get(battle);
+                if (
+                    current?.lifecycle !== "ACTIVE" ||
+                    !current.enabled ||
+                    current.state.pendingReconnects.get(target) !== cleared
+                ) {
+                    continue;
+                }
+
+                const pendingReconnects = new Map(current.state.pendingReconnects);
+                pendingReconnects.delete(target);
+                battle = setState(battle, parent, { ...current.state, pendingReconnects });
+                battle = attach(battle, parent, target);
+            }
+
+            return battle;
+        },
         onDisable(battle, self) {
             battle = observers.removeHook(battle, observers.entered, `${id}/${self.id}`);
-            battle = setState(battle, ref(self), { recipients: [] });
+            battle = setState(battle, ref(self), { recipients: [], pendingReconnects: new Map() });
 
             for (const recipient of self.state.recipients) {
                 battle = remove(battle, recipient, "AURA_ENDED");
@@ -210,34 +243,42 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
                 generation,
                 contacts: new Map(latest.effect.state.contacts).set(target, null),
             });
-            const installed = install(battle, ref(recipient), child, {
+            const definition: Definition<S, Unit & T> = {
+                ...child,
+                onInstall(battle, self) {
+                    const current = parent.get(battle)!;
+                    battle = setState(battle, parent, {
+                        generation,
+                        contacts: new Map(current.state.contacts).set(target, ref(self)),
+                    });
+
+                    return child.onInstall?.(battle, self) ?? battle;
+                },
+                onEnd(battle, self, reason) {
+                    battle = child.onEnd?.(battle, self, reason) ?? battle;
+
+                    const current = active(battle, parent, generation);
+                    if (
+                        reason !== "CLEARED" ||
+                        current?.effect.state.contacts.get(target) !== ref(self)
+                    ) {
+                        return battle;
+                    }
+
+                    const contacts = new Map(current.effect.state.contacts);
+                    contacts.delete(target);
+
+                    return setState(battle, parent, { generation, contacts });
+                },
+            };
+            battle = install(battle, ref(recipient), definition, {
                 source: latest.effect.source,
                 scopes: [parent],
                 resistable: false,
                 durable: false,
                 expiration: { type: "INFINITE" },
                 enabled: true,
-            });
-            battle = installed.state;
-
-            const attached = installed.value;
-            if (attached === null) {
-                continue;
-            }
-
-            const current = active(battle, parent, generation);
-            if (current?.effect.state.contacts.get(target) !== null) {
-                battle = remove(battle, attached);
-                continue;
-            }
-
-            const instance = attached.get(battle);
-            if (instance !== undefined && instance.lifecycle !== "ENDING") {
-                battle = setState(battle, parent, {
-                    generation,
-                    contacts: new Map(current.effect.state.contacts).set(target, attached),
-                });
-            }
+            }).state;
         }
 
         return battle;

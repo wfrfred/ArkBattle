@@ -41,6 +41,9 @@ interface Behaviour<P extends object> {
         unit: Unit,
         params: P,
         scopes: readonly Ref<Lifetime>[],
+        track: <S extends object, H extends Unit>(
+            child: EffectDefinition<S, H>,
+        ) => EffectDefinition<S, H>,
     ) => Result<Ref<Effect> | null>;
 }
 
@@ -142,17 +145,17 @@ function create<P extends object>(
                 const tile = map.tiles.get(index, definition)!;
 
                 if (previous !== undefined) {
-                    const effect =
-                        previous.effect === null ? undefined : previous.effect.get(battle);
-                    const effectExists = effect !== undefined && effect.lifecycle !== "ENDING";
-                    if (previous.index === index && (effectExists || behaviour.retainOnLeave)) {
+                    if (
+                        previous.index === index &&
+                        (previous.effect !== null || behaviour.retainOnLeave)
+                    ) {
                         continue;
                     }
 
                     const previousTile = map.tiles.get(previous.index, definition);
                     if (
                         !behaviour.retainOnLeave &&
-                        effectExists &&
+                        previous.effect !== null &&
                         previousTile?.definition.terrain.params === tile.definition.terrain.params
                     ) {
                         battle = setContact(battle, candidateRef, { ...previous, index });
@@ -175,11 +178,37 @@ function create<P extends object>(
                     continue;
                 }
 
+                function forget(state: BattleState, effect: Ref<Effect>): BattleState {
+                    return reference.get(state)?.state.contacts.get(candidateRef)?.effect === effect
+                        ? setContact(state, candidateRef, null)
+                        : state;
+                }
+
+                const track = <S extends object, H extends Unit>(
+                    child: EffectDefinition<S, H>,
+                ): EffectDefinition<S, H> => ({
+                    ...child,
+                    onInstall(state, self) {
+                        state = setContact(state, candidateRef, {
+                            index,
+                            effect: effects.ref(self),
+                        });
+
+                        return child.onInstall?.(state, self) ?? state;
+                    },
+                    onEnd(state, self, reason) {
+                        state = child.onEnd?.(state, self, reason) ?? state;
+
+                        return reason === "CLEARED" ? forget(state, effects.ref(self)) : state;
+                    },
+                });
+
                 const installed = behaviour.enter(
                     battle,
                     latest,
                     tile.definition.terrain.params,
                     behaviour.retainOnLeave ? [] : [reference],
+                    track,
                 );
                 battle = installed.state;
                 const effect = installed.value;
@@ -192,9 +221,18 @@ function create<P extends object>(
 
                 const current = candidateRef.get(battle);
                 if (current !== undefined && indexOf(current) === index) {
-                    battle = setContact(battle, candidateRef, { index, effect });
-                } else if (!behaviour.retainOnLeave && effect !== null) {
-                    battle = effects.remove(battle, effect, "LEFT_TERRAIN");
+                    if (
+                        effect === null &&
+                        !reference.get(battle)?.state.contacts.has(candidateRef)
+                    ) {
+                        battle = setContact(battle, candidateRef, { index, effect });
+                    }
+                } else if (effect !== null) {
+                    battle = forget(battle, effect);
+
+                    if (!behaviour.retainOnLeave) {
+                        battle = effects.remove(battle, effect, "LEFT_TERRAIN");
+                    }
                 }
             }
 
@@ -229,8 +267,8 @@ export function createTerrainEffect(
             id: "terrain/infection/controller",
             retainOnLeave: true,
             accepts: onGround,
-            enter: (battle, unit, params) =>
-                effects.install(battle, units.ref(unit), createInfectionEffect(params), {
+            enter: (battle, unit, params, _scopes, track) =>
+                effects.install(battle, units.ref(unit), track(createInfectionEffect(params)), {
                     source: null,
                     scopes: [],
                     resistable: false,
@@ -245,8 +283,8 @@ export function createTerrainEffect(
             id: "terrain/mire/controller",
             retainOnLeave: false,
             accepts: onGround,
-            enter: (battle, unit, params, scopes) =>
-                effects.install(battle, units.ref(unit), createMireEffect(params), {
+            enter: (battle, unit, params, scopes, track) =>
+                effects.install(battle, units.ref(unit), track(createMireEffect(params)), {
                     source: null,
                     scopes,
                     resistable: false,
@@ -261,8 +299,8 @@ export function createTerrainEffect(
             id: "terrain/deepsea/controller",
             retainOnLeave: false,
             accepts: (unit) => onGround(unit) && enemySide(unit),
-            enter: (battle, unit, params, scopes) =>
-                effects.install(battle, units.ref(unit), createDeepseaEffect(params), {
+            enter: (battle, unit, params, scopes, track) =>
+                effects.install(battle, units.ref(unit), track(createDeepseaEffect(params)), {
                     source: null,
                     scopes,
                     resistable: false,
@@ -279,9 +317,9 @@ export function createTerrainEffect(
             id: "terrain/smog/controller",
             retainOnLeave: false,
             accepts: (unit) => allySide(unit) && inDefaultCategory(unit),
-            enter: (battle, unit, _params, scopes) =>
+            enter: (battle, unit, _params, scopes, track) =>
                 hasTargetable(unit)
-                    ? effects.install(battle, units.ref(unit), invisible, {
+                    ? effects.install(battle, units.ref(unit), track(invisible), {
                           source: null,
                           scopes,
                           resistable: false,

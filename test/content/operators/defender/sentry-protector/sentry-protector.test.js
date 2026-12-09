@@ -44,7 +44,7 @@ test("SPT-X reveals hidden air enemies as the skill changes range, and withdraws
 
     state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
     state = advanceUntil(state, allowed, 15);
-    assert.ok(forHost(state, enemy.ref).some(e => e.definition === invisibleImmunity && e.lifecycle === "ACTIVE"));
+    assert.ok(forHost(state, enemy.ref).some(e => e.definition.id === invisibleImmunity.id && e.lifecycle === "ACTIVE"));
 
     state = advanceUntil(state, s => host.ref.get(s).skill.activation === null, 500);
     state = step(state, []);
@@ -53,6 +53,6 @@ test("SPT-X reveals hidden air enemies as the skill changes range, and withdraws
     state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
     state = advanceUntil(state, allowed, 15);
     state = remove(state, host.ref, { reason: "RETREAT" });
-    assert.equal(forHost(state, enemy.ref).some(e => e.definition === invisibleImmunity), false);
+    assert.equal(forHost(state, enemy.ref).some(e => e.definition.id === invisibleImmunity.id), false);
     assert.ok(forHost(state, enemy.ref).some(e => e.definition === invisible && e.lifecycle === "ACTIVE"));
 });

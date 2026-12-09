@@ -162,6 +162,12 @@ test("HP-06: infection keeps its entry clocks and ordinary reception while exclu
     battle = step(move(until(battle, 35), 0, 2), []);
     assert.equal(resolveAttack(battle, current(battle)), 130);
     assert.equal(attackSpeed(battle), 130);
+    const host = units.ref(current(battle));
+    const infections = state => effects.forHost(state, host).filter(effect => effect.definition.id === "terrain/infection");
+    const currentContact = effects.ref(infections(battle).find(effect => effect.lifecycle === "ACTIVE"));
+    const clearedOld = effects.clear(battle, host, effect => effects.ref(effect) === currentContact);
+    assert.deepEqual(infections(step(clearedOld, [])).map(effects.ref).toArray(), [currentContact]);
+
     battle = until(battle, 66);
     assert.equal(current(battle).vitality.health.hp, 845);
     battle = until(battle, 100);
@@ -228,6 +234,40 @@ test("mire preserves its stacking clock across adjacent tiles and uses effective
     assert.equal(attackSpeed(battle), 100);
     battle = step(battle, []);
     assert.equal(attackSpeed(battle), 90);
+});
+
+test("clearing a terrain effect renews the contact next tick, but purification does not", () => {
+    const patch = terrain.mire.create(mireParams);
+    const configured = setup([patch, patch, terrain.normal.create({})], [unit(0, combat)], [terrain.mire]);
+    const host = units.ref(current(configured.battle));
+    const mire = battle => effects.forHost(battle, host).find(effect => effect.definition.id === "terrain/mire");
+    let battle = until(configured.battle, 32);
+    const first = effects.ref(mire(battle));
+    assert.equal(attackSpeed(battle), 90);
+
+    battle = effects.clear(battle, host);
+    assert.equal(mire(battle), undefined);
+    assert.equal(attackSpeed(battle), 100);
+    battle = step(battle, []);
+    const renewed = effects.ref(mire(battle));
+    assert.notEqual(renewed, first);
+    assert.equal(attackSpeed(battle), 100);
+    battle = step(battle, []);
+    assert.equal(attackSpeed(battle), 95);
+    battle = until(battle, 63);
+    assert.equal(attackSpeed(battle), 95);
+    battle = step(battle, []);
+    assert.equal(attackSpeed(battle), 90);
+
+    battle = effects.remove(battle, renewed, "PURIFIED");
+    battle = step(battle, []);
+    assert.equal(mire(battle), undefined);
+    battle = step(move(battle, 0, 1), []);
+    assert.equal(mire(battle), undefined);
+    assert.equal(attackSpeed(battle), 100);
+    battle = step(move(battle, 0, 2), []);
+    battle = step(move(battle, 0, 1), []);
+    assert.ok(mire(battle));
 });
 
 test("deepsea checks contact every tick while damage keeps its one-second cycle", () => {
