@@ -1,45 +1,56 @@
-# 公共内容配方
+# Content 公共原语与配方
 
-本页登记可选的共享 Content 工厂及实际适用边界，不保存另一套 Core 协议。归属规则见[Content](../../architecture/content.md#内容目录与共享规则)；各子职业的共享行为见对应分支 README，具体内容绑定见单内容备忘。
+本页是 [跨类别公共设施](../../../src/content/common/) 与 [干员类别公共设施](../../../src/content/operators/common/) 的实时目录。公共原语表达同一机制族的基础操作，配方组合已有原语；具体 Content 显式选用并提供真实参数，不以本目录代替 Core 标准契约或全部具体行为。归属见 [Content](../../architecture/content.md#内容目录与共享规则)，分支共有机制见所属子职业 README。
+
+每项按实际适用范围、关键差异和代表验收登记。接口签名以链接源码为准；设施新增或改变时更新本页及对应领域文档，不在 Skill 中重复维护目录。下列 L2 是已有的主要验收入口，无独立 L2 的配置/查询不为目录补造测试。
 
 ## 工厂与领域入口
 
-常用共享入口如下，接口声明以源码为准，具体机制遵循对应领域契约。
-
-| 目的 | 入口 | 契约 |
-| --- | --- | --- |
-| 同宿主变更 | [core/unit/index.ts](../../../src/core/unit/index.ts)（变参 compose、optional、update） | [批量变更](../../architecture/api-conventions.md#51-unit-完整操作与批量变更) |
-| Effect 构造与时间 | [core/effect/index.ts](../../../src/core/effect/index.ts)（composeEffect、duration）、[expiration.ts](../../../src/core/effect/expiration.ts)（remainingTime） | [Effect](../../architecture/effect.md) |
-| 标准效果 | [abnormal/index.ts](../../../src/core/effects/abnormal/index.ts)、[protection.ts](../../../src/core/effects/protection.ts)、[elemental/](../../../src/core/effects/elemental/) | [Effect](../../architecture/effect.md)、[Elemental](../../architecture/elemental.md) |
-| 随机操作 | [core/battle/rng.ts](../../../src/core/battle/rng.ts)（BattleState）、[core/common/rng.ts](../../../src/core/common/rng.ts)（Seed） | [查询与局部计算](../../architecture/functional-core.md#查询与局部计算) |
-| 集合查询 | [query.ts](../../../src/core/common/query.ts)、[predicate.ts](../../../src/core/common/predicate.ts)、[collection/diff.ts](../../../src/core/common/collection/diff.ts)、[order.ts](../../../src/core/common/collection/order.ts) | [查询与候选](../../architecture/api-conventions.md#查询与候选) |
-| 行动与输出 | [actions/](../../../src/content/common/actions/)（含 timeline、timed、replacement）、[targeting.ts](../../../src/content/common/targeting.ts)、[Resource](../../architecture/resource.md#请求分类)、[projectiles/](../../../src/content/common/projectiles/) | [Action](../../architecture/action.md)、[Targeting](../../architecture/targeting.md)、[Resource](../../architecture/resource.md)、[Projectile](../../architecture/projectile.md) |
-| 数据读取与换算 | [data/](../../../src/data/)、[core/tick.ts](../../../src/core/tick.ts) | [共享读取与换算](../../architecture/data.md#共享读取与换算) |
+Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.md#51-unit-完整操作与批量变更)、[Effect 组合与期限](../../architecture/effect.md)、[标准效果](../../../src/core/effects/)、[查询与局部计算](../../architecture/functional-core.md#查询与局部计算)、[数据读取与换算](../../architecture/data.md#共享读取与换算) 是 Content 的基础入口。标准机制以所属 Core Definition 和完整操作为准，不在公共层重建竞争/身份契约。伤害及治疗请求的分类、来源、威力采样、命中、归属遵循 [Resource](../../architecture/resource.md#请求分类)；具体输出程序选择合法入口。
 
 ## 能力与类别内共享
 
-`content/common/capabilities.ts` 提供跨类别的独立能力配置工厂，而非统一 Unit 模板。`targetable(category, hatred, taunt)` 要求显式指定受选类别、仇恨策略和嘲讽值；`vitality`、`offense`、`actionAttributes` 和 `elemental` 返回相应 Core Definition 或配置片段，不依赖 `Operator` 或其他类别基型。调用 `elemental` 时明确传入元素容量（maxEp）、元素抗性、元素伤害抗性和爆发表；工厂仅提供共同的属性边界、元素损伤回复速率 0 与爆发回复速度 1 等基础配置。各具体单位仍决定自身具备哪些能力及相应数值，特殊机制也可直接声明 Definition。干员类别的 Blocker、Deployable 及普通 Unit 基型装配归 `content/operators/common/unit.ts`。
-
-涉及原始费用资格时，共享 [`originCost(battle, unit)`](../../../src/content/operators/common/card.ts) 只按关联 Card 的初始化静态 `definition.dp.parameters` 计算基础费用，不聚合运行时费用贡献、再部署涨费或最终费用折算。无关联 Card 返回 `null`，与真实 0 费卡区分；Unit Definition 不重复保存 Card 费用。截云与历阵锐枪芬共享 `firstDeploymentAdjustment` 配方：初始最终费项在成功扣费后登记反向贡献并移除本次消费 Hook，不污染基础费用或普通 Card 工厂。
-
-罗比菈塔与战术家的召唤物通过[主人身份查询](../../../src/content/operators/common/summon-owner.ts)共享 Card ／预置 Unit 的身份解析及当前在场主人查询；各自的供牌、召唤物生命周期和所属关系规则仍留在对应内容。
+| 入口 | 适用与边界 | 验收 |
+| --- | --- | --- |
+| [capabilities.ts](../../../src/content/common/capabilities.ts) | 独立能力配置片段（targetable、vitality、offense、actionAttributes、elemental）而非通用 Unit 模板；调用者声明实际能力、受选类别/仇恨、各项数值、元素容量/两种抗性及爆发表。元素默认自然损伤回复速率 0、爆发回复速度 1 是共同配置，不代具体内容选择爆发预设。 | 所属 Core 能力及 [Roster](../../../test/content/operators/roster.test.js) 冒烟，无独立 L2。 |
+| [tags.ts](../../../src/content/common/tags.ts) | 原表身份标签及主/副 power 所属国家、组织、队伍读取、去重；空值按已知表表示处理。FilterTag 与 GroupTag 不互作兜底，不承载非标签概念。 | [tags.test.js](../../../test/content/common/tags.test.js)、[parameters.test.js](../../../test/content/operators/parameters.test.js) |
+| [operators/common/parameters/](../../../src/content/operators/common/parameters/) | resolveStandard 与配置、属性/信赖、范围、技能、候选/天赋/特性、模组解析；从 Configuration、SkillSelection、原表和具体支持模组列表获取选定静态事实。resolveSp 核对真实回复方式；无 SP 按合法占位返回 null。具体内容解释黑板、验证支持范围、构造技能行为；不由解析器从 skillType 推导调度。见 [Data](../../architecture/data.md#干员静态资料)。 | [parameters.test.js](../../../test/content/operators/parameters.test.js)、[Roster](../../../test/content/operators/roster.test.js) |
+| [operators/common/unit.ts](../../../src/content/operators/common/unit.ts)、[card.ts](../../../src/content/operators/common/card.ts) | 标准普通干员基型、基于同一份解析资料的普通 Card；普通卡 UNIQUE、单在场、标准费用/冷却及可部署地格，返费由具体内容选择。模式专属卡及召唤物不默认复用。 | [Roster](../../../test/content/operators/roster.test.js)，部署细节归 Core；无独立 L2。 |
+| [originCost / firstDeploymentAdjustment](../../../src/content/operators/common/card.ts) | originCost 查询关联 Card 初始化静态费用（无卡 null，不等于 0），不计运行贡献/再部署涨费/最终折算；首次部署折算在成功扣费后撤销本次最终费调整，不污染原始费与普通 Card 工厂。 | 现有实际消费者的 L4（[砾](../operators/specialist/executor/gravel.md)、[截云](../operators/sniper/artilleryman/jieyun.md)、[历阵锐枪芬](../operators/vanguard/charger/fang-the-fire-sharpened.md)），无独立 L2。 |
+| [summon-owner.ts](../../../src/content/operators/common/summon-owner.ts) | 主人优先取关联 Card 的稳定身份，否则取预置 Unit 的实例身份；查询该身份的当前 ACTIVE 主人。仅处理身份，不合并供牌、召唤物去留及所属关系。 | 工匠/战术家实际分支验收，无独立 L2。 |
 
 ## 行动与输出
 
-[普通选敌](../../../src/content/common/targeting.ts) 提供普通仇恨比较、近战策略与敌方存在资格；普通近战与敌方攻击如何使用它见 [Targeting](../../architecture/targeting.md#空间与优先级)。特殊排序、限额及名单绑定政策由具体内容决定，输出不机械重做普通索敌。
+通用时钟、攻击释放及取消契约见 [Action](../../architecture/action.md)。完整普通 Action、未封装替代行为与独立技能行动应区分，不能把专属状态藏进普通攻击模板。普通选敌与实际输出分别声明；已锁定目标不默认再次执行完整普通索敌。
 
-普通攻击的时间轴、定时行动、释放、绑定、攻击轮采样、替代型组合及弹药的完整契约见 [Action](../../architecture/action.md#8-普通攻击释放-hook-与移动)。攻击工厂显式提供 `normalAttack`、`applyWay`、`prepare`（简单有目标攻击可用 `select` 与 `timing`）及 `output`，不解释声明式输出列表。具体异常政策在工厂产出后由所属机制组合，不由公共行动模板传递。弹药工厂还要求明确每次消耗 `ammoPerAction`；消费与耗尽检查的时点及取消收尾见 Action。普通及特殊伤害使用 [Resource](../../architecture/resource.md#请求分类) 的请求构造与所属结算入口；来源、性质、攻击类别、施加途径、HIT 许可及死亡归属由实际输出声明；攻击轮样本 attackHit 必须明确提供（独立输出显式 null），不由范围、距离、来源或技能状态猜测。
+| 入口 | 适用与边界 | 主要 L2 |
+| --- | --- | --- |
+| [timeline.ts](../../../src/content/common/actions/timeline.ts)、[timed.ts](../../../src/content/common/actions/timed.ts) | 时间轴采样/推进及定时 Action 配方：区分 FIXED 与 SCALED，支持显式开始预算、分段触发、尾段、合法终止；定时行动不附带攻击释放、伤害或 Skill 语义。 | [timeline](../../../test/content/actions/timeline.test.js)、[timed](../../../test/content/actions/timed.test.js) |
+| [attack.ts](../../../src/content/common/actions/attack.ts)、[event.ts](../../../src/content/common/actions/event.ts) | 普通及有目标/无目标释放工厂；轮级命中样本、释放/输出时点、面向与攻击时钟重置，事件只报告事实。显式 normalAttack、applyWay、period、hitType、目标准备与输出；目标失效、伤害采样、具体附件和后继由内容处理。OUTPUT 不重复 RELEASE。 | [attack](../../../test/content/actions/attack.test.js)、[attack-timing](../../../test/content/actions/attack-timing.test.js) |
+| [replacement.ts](../../../src/content/common/actions/replacement.ts) | 同一攻击机会的常规强力击：发动成功后固定本轮普通/强化程序与 Activation，准备失败按契约收尾，支付、消耗与取消关联精确轮次。独立攻击模式不是替代强力击。 | [replacement](../../../test/content/actions/replacement.test.js) |
+| [ammo.ts](../../../src/content/common/actions/ammo.ts) | 已知单 RELEASE 的弹药攻击：明确每轮消耗、consumeAt（RELEASE/AFTER_OUTPUT）、checkAt（AFTER_OUTPUT/ACTION_END）；先记录已消费的待检查事实，正常结束或取消收尾按原 Activation 检查。非通用多释放弹药模板。 | [ammo](../../../test/content/actions/ammo.test.js) |
+| [startup.ts](../../../src/content/common/actions/startup.ts) | 普通未付费技能开场：同步阻止再次普通攻击并取消现有普通攻击，等待正常结束后提交请求；中断不支付/不施法。具体技能声明 startup、排除自动选择开场 Action；不是一般独立施法。 | [startup](../../../test/content/actions/startup.test.js) |
+| [targeting.ts](../../../src/content/common/targeting.ts) | 普通仇恨比较、近战阻挡优先再补范围目标及敌方存在资格。presentEnemy 不等于普通合法受击者；特殊层、仇恨、排序与目标预算由消费者定义，普通候选可以直接组合 Core 谓词。 | [targeting](../../../test/content/common/targeting.test.js) |
 
-[普通技能开场](../../../src/content/common/actions/startup.ts)（startup）同步禁启及取消常规攻击，固定时长等待后解除限制；prepare 只准备本轮输入。未支付开场的绑定、调度、正常完成提交及取消语义见 [Skill](../../architecture/skill.md#5-发动与完整结束)，不经自动行动选择。
+[单链结算](../../../src/content/common/actions/chain.ts) 是名单与倍率原语：候选、比较器及付费预算由消费者给出，锁定单链去重名单；免费段不占预算也不衰减下一跳，预算耗尽时停止。中途失效不补选、不改变锁定倍率计划；首段弹道、落点重选、真实资格与资源输出归消费者。链愈师对当段倍率、附件和来源采样的特化见其[分支契约](../operators/medic/chain-medic/README.md)。验收：[chain.test.js](../../../test/content/actions/chain.test.js)。
 
-[链式结算](../../../src/content/common/actions/chain.ts) 按消费者提供的候选与比较器预先确定单链去重名单，再按锁定段计划结算各跳倍率；选中时可标识免费段，不占目标预算也不衰减下一跳，付费预算用尽即停止；中途失效的目标不补选、不改变锁定计划。链愈师配方的本段受疗倍率独立计算，不传递后续段；命中附件同时获得发射时来源快照与当前可用来源，确保离场后仍可区分实际来源身份。首段弹道使用 [tracking.standard](../../../src/content/common/projectiles/tracking.ts) 的标准追踪运输配方，完整结束回调沿用 Core 契约；单体命中与链式落点重选由各自策略决定。验收见[共享链式结算](../../../test/content/actions/chain.test.js)。
+## 弹道
 
-[抵达周期窗口](../../../src/content/common/projectiles/arrival-pulse.ts) 只约定抵达时立即首击、独立驻留期限和后续周期，相位保留且不补发错过的脉冲；期满优先于命中。具体技能负责移动、命中资格、输出及占用关系。逐目标接触冷却、接触光环不复用该配方。验收见[共享周期窗口](../../../test/content/projectiles/arrival-pulse.test.js)。
+逻辑 Projectile ID 取已核实的发射键，来源身份、终结原因及命中上下文遵循 [Projectile](../../architecture/projectile.md)。运输、命中与驻留周期不是同一机制。
 
-[普通单体追踪弹道](../../../src/content/common/projectiles/single-target.ts) 合并抵达、到期和普通停止的命中尝试，ELIMINATED 不输出；来源采样、目标资格与终止协议见 [Projectile](../../architecture/projectile.md#7-命中与内容状态)。
+| 入口 | 适用与边界 | 主要 L2 |
+| --- | --- | --- |
+| [motion.ts](../../../src/content/common/projectiles/motion.ts) | 几何步进与可达半径，逐步移动；不自行创建实例/输出。 | [motion](../../../test/content/projectiles/motion.test.js) |
+| [tracking.ts](../../../src/content/common/projectiles/tracking.ts) | move/advance 用目标当前位置或最后记忆位置推进，自定义起点可自行组合；仍可读取的目标抵达时对齐中心，期满优先。standard 封装可减速、可消除的单体运输及来源/目标 Ref 和调用者快照，完整 onEnd 由消费者决定后继。非普适命中策略。 | [arrow](../../../test/content/projectiles/arrow.test.js)、[single-target](../../../test/content/projectiles/single-target.test.js) |
+| [single-target.ts](../../../src/content/common/projectiles/single-target.ts) | 锁定原目标的普通命中配方；抵达、到期及普通停止等可补命中仍可接收 HP 的目标，ELIMINATED 不输出。不因源离场重选目标；具体输出采样由调用者决定。 | [single-target](../../../test/content/projectiles/single-target.test.js) |
+| [arrival-pulse.ts](../../../src/content/common/projectiles/arrival-pulse.ts) | 抵达立即首击资格，独立驻留期限与后续周期；期满先于命中，相位保留不补发错过脉冲。移动、命中、输出与占用由具体技能负责；不是逐目标接触冷却或接触光环。 | [arrival-pulse](../../../test/content/projectiles/arrival-pulse.test.js) |
 
 ## 效果
 
-[入场与接触光环](../../../src/content/common/aura.ts) 的资格采样、子项安装和精确清理、清洗重连等生命周期政策见 [Effect](../../architecture/effect.md#8-aura-的支持边界)。两种配方都只针对实际因 CLEARED 结束的附着重连，其他提前结束不会隐式重新安装。配方只组织所属接触或入场作用域，具体子项负责条件、动态贡献和独立残留；弹道接触场不强行复用单位配方。
+[Effect](../../architecture/effect.md#8-aura-的支持边界) 为光环生命周期契约真源。以下是可选的内容程序，不替代标准 Effect 或共享竞争身份。
 
-[毒效果](../../../src/content/common/effects/poison.ts) 复用原生 `poison` 模板的持续伤害程序：同一 Effect ID 按目标 EXTEND，重复附加保留首次威力、周期相位及程序来源；每秒结算法术伤害，普通伤害来源为空，击杀归属保留原施加者。不同原生 Buff 身份由调用者给出，具体持续时间及威力来自选中配置。验收见[共享毒效果](../../../test/content/common/poison.test.js)。
+| 入口 | 适用与边界 | 主要 L2 |
+| --- | --- | --- |
+| [aura.ts](../../../src/content/common/aura.ts) · entryAura | 生效/单位入场采样资格，记录并清理每个精确子 Ref。只有子项因 CLEARED 结束才安排下 Tick 重新校验；普通净化、期限经过与其他结束不自动补装。 | [aura](../../../test/content/common/aura.test.js) |
+| 同上 · contactAura | 生效及 Tick 采样实际空间接触；资格未成立可重试，成立后不因普通拒装/结束或资格变化重建，离开接触/父停用时精确清理；CLEARED 清除记录、下一次接触采样自然重连。子项自身处理动态贡献、后继和独立残留，不强行复用为任意弹道场。 | [aura](../../../test/content/common/aura.test.js) |
+| [effects/poison.ts](../../../src/content/common/effects/poison.ts) | 原生 poison 模板配方：内容给出实际 ID、威力和期限；同 ID 按目标 EXTEND 保留首次威力、周期相位及来源，每秒法术孤立 BUFF 伤害（applyWay:NONE、attackHit:null、普通来源为空、保留击杀归属）。其他重施刷新快照、动态标签或来源公式不同的 DOT 不直接套用。 | [poison](../../../test/content/common/poison.test.js) |

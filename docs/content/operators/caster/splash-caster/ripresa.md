@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 两个常规技能、精英天赋与 SPC-Y（`uniequip_002_liesel`）全阶段；普通高台部署、返费。Y 模组的费用减少为原表 `attributeBlackboard.cost`，无隐藏特性天赋。
-- 扩散术师现有[分支契约](splash-caster.md)与[验收](../../../../../test/content/operators/caster/splash-caster/splash-caster.test.js)。
+- 扩散术师现有[分支契约](README.md)与[验收](../../../../../test/content/operators/caster/splash-caster/splash-caster.test.js)。
 - 验收：[复奏](../../../../../test/content/operators/caster/splash-caster/ripresa.test.js)。
 
 ## 关键机制与依据

@@ -1,0 +1,21 @@
+# 本源铁卫（primal-protector）
+
+## 分支特性与一级模组
+
+- **基础（已实现）**：常规容量为 3，具备通过具体能力造成元素损伤（EP，而非 HP 元素伤害）的机制；不表示每次普攻都默认附伤。普通近战单目标采用实际阻挡优先的范围策略；元素类型、触发方式及技能群攻配置按具体角色。依据 `character_table.char_4148_philae`、`char_4169_caledo`；见 [Case 25](../../../../research/cases/25-elemental-burst-recovery-timing.md) 与 [Case 27](../../../../research/cases/27-attack-additions-and-damage-events.md)。
+- **PRP-X（已实现）**：自身实际阻挡至少一敌时，自身元素损伤输出乘 1.15；不要求输出目标就是其阻挡者，现有镜匠 S2 转出的自身狂躁损伤也适用。依据 `uniequip_002_yu`、`uniequip_002_caledo` 的 `ep_damage_scale` 及 `equip_ep_damage_scale[block]`。
+- 后续菲莱、余、裂响、珊比、响石等具体接入需核实其 EP 来源归属、能力附伤路径、技能特殊选敌及爆发关系；不把镜匠的自转伤或双爆发当作分支固定行为。
+
+## 共享程序与边界
+
+- [action.ts](../../../../../src/content/operators/defender/primal-protector/action.ts) 的 `selectTarget` 取普通单目标，`selectTargets` 取有效阻挡容量（至少 1）个目标；均阻挡优先，依普通地面范围补足，后者适用于确认具备相同群攻语义的技能（目前镜匠 S1/S2），不要求普攻也群攻。
+- [trait.ts](../../../../../src/content/operators/defender/primal-protector/trait.ts) 的 `blockedElementalDamage(scale)` 在 EP 输出 Hook 按实际来源自身阻挡关系乘算，倍率为 1 时不安装；不改变 HP 伤害或 EP 接收资格。
+- 容量由普通 Blocker 配置提供；通用 EP 参数、爆发与回复使用标准 Core 机制，不需分支包装。普通攻击时序及具体元素威力由角色绑定。
+
+## 已接入干员
+
+- [镜匠](caleido.md)：基础与 PRP-X。
+
+## 分支验收
+
+- 暂无独立分支 L3 文件；[镜匠机制测试](../../../../../test/content/operators/defender/primal-protector/caleido.test.js) 含 PRP-X 在阻挡其它敌方时放大 S2 自身损伤的实际场景。

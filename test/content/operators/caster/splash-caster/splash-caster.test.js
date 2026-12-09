@@ -1,4 +1,4 @@
-// Contract: [Splash Caster](../../../../../docs/content/operators/caster/splash-caster/splash-caster.md).
+// Contract: [Splash Caster](../../../../../docs/content/operators/caster/splash-caster/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "../../../../../dist/content/operators/caster/splash-caster/ripresa/parameters.js";
