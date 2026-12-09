@@ -1,0 +1,773 @@
+{
+  "provenance": {
+    "source": {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+      "bytes": 31640923,
+      "gitCommit": "9a71210244df6a1db918b9637a43418c4727a5fd"
+    },
+    "scope": "Mirror raw template selectors only; no active prefab verification."
+  },
+  "result": {
+    "slow_down": {
+      "templateKey": "slow_down",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+            "_conditionsNode": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+VertifyTarget, Assembly-CSharp",
+                "_source": "BUFF_SOURCE",
+                "_target": "BUFF_OWNER",
+                "_targetOptions": {
+                  "targetSide": "ENEMY",
+                  "targetMotion": "ALL",
+                  "targetCategory": "DEFAULT",
+                  "enableAdvancedOptions": true,
+                  "ignoreTargetFree": true,
+                  "ignoreAllyTargetFree": true,
+                  "ignoreHealFree": true,
+                  "ignoreMotionMode": false,
+                  "ignoreTargetSide": false,
+                  "excludeSomeAbnormalFlags": false,
+                  "containSomeAbnormalFlags": false,
+                  "excludeAbnormalFlag": "STUNNED",
+                  "containAbnormalFlag": "STUNNED",
+                  "excludedBuffKeys": null,
+                  "purposeMask": "NONE",
+                  "professionMask": "NONE",
+                  "checkUnitType": true,
+                  "unitTypeMask": "ENEMY",
+                  "onlyIgnoreSomeOfTargetFreeCase": false,
+                  "abnormalFlag": "STUNNED",
+                  "abnormalCombo": "SLEEPING"
+                }
+              }
+            ],
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+EnsureBlackboardDefaultValue, Assembly-CSharp",
+                "_defaultSettings": [
+                  {
+                    "key": "attack_speed",
+                    "val": 0.0,
+                    "valStr": null,
+                    "overrideIfExists": true
+                  },
+                  {
+                    "key": "move_speed",
+                    "val": 0.0,
+                    "valStr": null,
+                    "overrideIfExists": true
+                  },
+                  {
+                    "key": "zero",
+                    "val": 0.0,
+                    "valStr": null,
+                    "overrideIfExists": false
+                  },
+                  {
+                    "key": "cur_stack_cnt",
+                    "val": 1.0,
+                    "valStr": null,
+                    "overrideIfExists": false
+                  },
+                  {
+                    "key": "value",
+                    "val": 0.0,
+                    "valStr": null,
+                    "overrideIfExists": false
+                  }
+                ]
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                "_inputKey": "slow_down",
+                "_outputKey": "value",
+                "_multiplyParamKey": null,
+                "_dividedParamKey": "",
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": "",
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": false,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseOverrideBuffKey, Assembly-CSharp",
+                "_overrideBuffKeyFormat": "{0}[internal]",
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": [
+                      {
+                        "attributeType": "ATTACK_SPEED",
+                        "formulaItem": "MULTIPLIER",
+                        "value": 0.0,
+                        "loadFromBlackboard": true,
+                        "fetchBaseValueFromSourceEntity": false
+                      },
+                      {
+                        "attributeType": "MOVE_SPEED",
+                        "formulaItem": "MULTIPLIER",
+                        "value": 0.0,
+                        "loadFromBlackboard": true,
+                        "fetchBaseValueFromSourceEntity": false
+                      },
+                      {
+                        "attributeType": "SLOW_DOWN",
+                        "formulaItem": "MULTIPLIER",
+                        "value": 0.0,
+                        "loadFromBlackboard": false,
+                        "fetchBaseValueFromSourceEntity": false
+                      }
+                    ]
+                  },
+                  "buffKey": null,
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "slow_down_internal",
+                  "disableOverride": false,
+                  "overrideKey": "slow_down",
+                  "overrideType": "DEFAULT",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": "common_slow_01",
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "LIMITED",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": "slow_down_time",
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [
+                    "slow_down"
+                  ],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_useSpecialBuffSource": false,
+                "_specialBuffSource": "BUFF_SOURCE",
+                "_isDerivedBuff": true,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_inherateSourceProjectileFromParentBuff": false,
+                "_hookEffectKeyFromSourceProjectile": false
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true
+              }
+            ],
+            "_isAnd": false
+          }
+        ]
+      }
+    },
+    "slow_down_internal": {
+      "templateKey": "slow_down_internal",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+StackByBuffStart, Assembly-CSharp",
+              "_maxStackKey": "max_stack_cnt",
+              "_curStackKey": "cur_stack_cnt",
+              "_target": "BUFF_OWNER"
+            },
+            "_succeedNodes": null,
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                "_inputKey": "zero",
+                "_outputKey": "slow_down",
+                "_multiplyParamKey": null,
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": "value",
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": false,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                "_inputKey": "slow_down",
+                "_outputKey": "slow_down",
+                "_multiplyParamKey": "cur_stack_cnt",
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": null,
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": false,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                "_inputKey": "slow_down",
+                "_outputKey": "attack_speed",
+                "_multiplyParamKey": null,
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": null,
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": false,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                "_inputKey": "slow_down",
+                "_outputKey": "move_speed",
+                "_multiplyParamKey": null,
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": null,
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": false,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_attributeType": "SLOW_DOWN",
+                "_valueKey": "slow_down",
+                "_formulaType": "MULTIPLIER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_attributeType": "MOVE_SPEED",
+                "_valueKey": "move_speed",
+                "_formulaType": "MULTIPLIER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_attributeType": "ATTACK_SPEED",
+                "_valueKey": "attack_speed",
+                "_formulaType": "MULTIPLIER"
+              }
+            ]
+          }
+        ],
+        "ON_BUFF_TRIGGER": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+            "_inputKey": "zero",
+            "_outputKey": "slow_down",
+            "_multiplyParamKey": null,
+            "_dividedParamKey": null,
+            "_useRemainder": false,
+            "_addParamKey": null,
+            "_minusParamKey": "value",
+            "_minValueKey": null,
+            "_maxValueKey": null,
+            "_finalAbs": false,
+            "_finalCeil": false,
+            "_finalFloor": false,
+            "_finalRound": false,
+            "_useAbilityBlackboard": false,
+            "_abilityName": ""
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+            "_inputKey": "slow_down",
+            "_outputKey": "slow_down",
+            "_multiplyParamKey": "cur_stack_cnt",
+            "_dividedParamKey": null,
+            "_useRemainder": false,
+            "_addParamKey": null,
+            "_minusParamKey": null,
+            "_minValueKey": null,
+            "_maxValueKey": null,
+            "_finalAbs": false,
+            "_finalCeil": false,
+            "_finalFloor": false,
+            "_finalRound": false,
+            "_useAbilityBlackboard": false,
+            "_abilityName": ""
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+            "_inputKey": "slow_down",
+            "_outputKey": "attack_speed",
+            "_multiplyParamKey": null,
+            "_dividedParamKey": null,
+            "_useRemainder": false,
+            "_addParamKey": null,
+            "_minusParamKey": null,
+            "_minValueKey": null,
+            "_maxValueKey": null,
+            "_finalAbs": false,
+            "_finalCeil": false,
+            "_finalFloor": false,
+            "_finalRound": false,
+            "_useAbilityBlackboard": false,
+            "_abilityName": ""
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+            "_inputKey": "slow_down",
+            "_outputKey": "move_speed",
+            "_multiplyParamKey": null,
+            "_dividedParamKey": null,
+            "_useRemainder": false,
+            "_addParamKey": null,
+            "_minusParamKey": null,
+            "_minValueKey": null,
+            "_maxValueKey": null,
+            "_finalAbs": false,
+            "_finalCeil": false,
+            "_finalFloor": false,
+            "_finalRound": false,
+            "_useAbilityBlackboard": false,
+            "_abilityName": ""
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_attributeType": "SLOW_DOWN",
+            "_valueKey": "slow_down",
+            "_formulaType": "MULTIPLIER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_attributeType": "MOVE_SPEED",
+            "_valueKey": "move_speed",
+            "_formulaType": "MULTIPLIER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_attributeType": "ATTACK_SPEED",
+            "_valueKey": "attack_speed",
+            "_formulaType": "MULTIPLIER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SetBuffLifeTimeAndRemainingTime, Assembly-CSharp",
+            "_buffType": "BUFF",
+            "_lifeTimeKey": "slow_down_time"
+          }
+        ]
+      }
+    },
+    "act3autochess_bond_eff_sargon_power[tile_buff][slow]": {
+      "templateKey": "act3autochess_bond_eff_sargon_power[tile_buff][slow]",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_TRIGGER": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+            "_blackboardKey": "aura_buff_old",
+            "_blackboardSource": "CURRENT",
+            "_keySource": "CONSTANT",
+            "_keyTargetType": "TARGET",
+            "_value": 0.0,
+            "_copyFromKey": "aura_buff_flag",
+            "_assignString": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_buffKeys": [
+                "act3autochess_bond_eff_sargon_power[aura_buff]"
+              ],
+              "isAND": true,
+              "_loadFromBlackboard": false,
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE",
+              "_checkSourceHost": false
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                "_blackboardKey": "aura_buff_flag",
+                "_blackboardSource": "CURRENT",
+                "_keySource": "CONSTANT",
+                "_keyTargetType": "TARGET",
+                "_value": 1.0,
+                "_copyFromKey": "",
+                "_assignString": false
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                "_blackboardKey": "aura_buff_flag",
+                "_blackboardSource": "CURRENT",
+                "_keySource": "CONSTANT",
+                "_keyTargetType": "TARGET",
+                "_value": 0.0,
+                "_copyFromKey": "",
+                "_assignString": false
+              }
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "aura_buff_flag",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 0,
+              "_anotherKeyToCompare": "aura_buff_old",
+              "_condType": "EQUALS"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                "_blackboardKey": "aura_buff_change",
+                "_blackboardSource": "CURRENT",
+                "_keySource": "CONSTANT",
+                "_keyTargetType": "TARGET",
+                "_value": 0.0,
+                "_copyFromKey": "",
+                "_assignString": false
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+                "_blackboardKey": "aura_buff_change",
+                "_blackboardSource": "CURRENT",
+                "_keySource": "CONSTANT",
+                "_keyTargetType": "TARGET",
+                "_value": 1.0,
+                "_copyFromKey": "",
+                "_assignString": false
+              }
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+            "_conditionsNode": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AutoChessAssignBondStackCntToBB, Assembly-CSharp",
+                "_target": "BUFF_OWNER",
+                "_getPlayerIndexFormBB": true,
+                "_playerIndexBBKey": "autochess_player_index",
+                "_bondBlackboardKey": "",
+                "_bondId": "sargonShip",
+                "_keyToStoreCnt": "bond_stack_cnt",
+                "_checkDiffWithOldStoreCnt": true,
+                "_byPosition": false,
+                "_assignCurrentMaxBond": false,
+                "_assignAllPlayerIndex": false,
+                "_useMaxBondStackCntInCurArea": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_anotherBuff": false,
+                "_buffKey": null,
+                "_blackboardKey": "aura_buff_change",
+                "_blackboardKeyFromBb": null,
+                "_valueToCompare": 0,
+                "_anotherKeyToCompare": null,
+                "_condType": "GT"
+              }
+            ],
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                "_inputKey": "slow_per_stack",
+                "_outputKey": "slow_down",
+                "_multiplyParamKey": "bond_stack_cnt",
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": "slow_base",
+                "_minusParamKey": null,
+                "_minValueKey": "",
+                "_maxValueKey": "slow_max",
+                "_finalAbs": false,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+                "_conditionsNode": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_anotherBuff": false,
+                    "_buffKey": null,
+                    "_blackboardKey": "aura_buff_flag",
+                    "_blackboardKeyFromBb": null,
+                    "_valueToCompare": 0,
+                    "_anotherKeyToCompare": null,
+                    "_condType": "GT"
+                  }
+                ],
+                "_succeedNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                    "_inputKey": "slow_down",
+                    "_outputKey": "slow_down",
+                    "_multiplyParamKey": "",
+                    "_dividedParamKey": null,
+                    "_useRemainder": false,
+                    "_addParamKey": "slow_down",
+                    "_minusParamKey": null,
+                    "_minValueKey": null,
+                    "_maxValueKey": "",
+                    "_finalAbs": false,
+                    "_finalCeil": false,
+                    "_finalFloor": false,
+                    "_finalRound": false,
+                    "_useAbilityBlackboard": false,
+                    "_abilityName": ""
+                  }
+                ],
+                "_failNodes": null,
+                "_isAnd": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff, Assembly-CSharp",
+                "_updateOverrideMap": true
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": []
+                  },
+                  "buffKey": "act3autochess_bond_eff_sargon_power[tile_buff][slow_down]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "YES",
+                  "templateKey": "slow_down",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "EXTEND",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "INFINITY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_useSpecialBuffSource": false,
+                "_specialBuffSource": "BUFF_SOURCE",
+                "_isDerivedBuff": true,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_inherateSourceProjectileFromParentBuff": false,
+                "_hookEffectKeyFromSourceProjectile": false
+              }
+            ],
+            "_failNodes": null,
+            "_isAnd": false
+          }
+        ],
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+EnsureBlackboardDefaultValue, Assembly-CSharp",
+            "_defaultSettings": [
+              {
+                "key": "aura_buff_flag",
+                "val": 0.0,
+                "valStr": null,
+                "overrideIfExists": true
+              },
+              {
+                "key": "slow_down_time",
+                "val": -1.0,
+                "valStr": null,
+                "overrideIfExists": true
+              },
+              {
+                "key": "max_stack_cnt",
+                "val": 1.0,
+                "valStr": null,
+                "overrideIfExists": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "act3autochess_bond_eff_sargon_power[tile_buff][creator]": {
+      "templateKey": "act3autochess_bond_eff_sargon_power[tile_buff][creator]",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKeys": [
+              "act3autochess_bond_eff_sargon_power[tile_buff][checker]"
+            ],
+            "isAND": true,
+            "_loadFromBlackboard": false,
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE",
+            "_checkSourceHost": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfNot, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "attributes": {
+                "abnormalFlags": [],
+                "abnormalImmunes": [],
+                "abnormalAntis": [],
+                "abnormalCombos": [],
+                "abnormalComboImmunes": [],
+                "attributeModifiers": []
+              },
+              "buffKey": "act3autochess_bond_eff_sargon_power[tile_buff][checker]",
+              "loadFromDB": false,
+              "isDurableBuff": false,
+              "isDamageMissable": false,
+              "isSilenceable": false,
+              "isStunnable": false,
+              "isFreezable": false,
+              "isLevitatable": false,
+              "isGroundBoundable": false,
+              "statusResistable": "AUTOMATIC",
+              "templateKey": "act3autochess_bond_eff_sargon_power[tile_buff][checker]",
+              "disableOverride": false,
+              "overrideKey": null,
+              "overrideType": "UNIQUE",
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": false,
+              "clearAllStackCntWhenTimeUp": false,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": false,
+              "overrideEffectKey": null,
+              "overrideOnEventPriority": false,
+              "onEventPriority": "DEFAULT",
+              "audioSignal": null,
+              "lifeTimeType": "INFINITY",
+              "takeSnapshotWhenExtend": false,
+              "durationKey": null,
+              "remainingTimeKey": null,
+              "lifeTime": 0.0,
+              "triggerLifeType": "INFINITY",
+              "triggerCnt": 0,
+              "triggerInterval": 0.30000001192092896,
+              "waitFirstTriggerInterval": true,
+              "firstTriggerInterval": 0.30000001192092896,
+              "priority": -1,
+              "priorityBBKeys": [],
+              "stripBlackboardParamsWithBuffKey": false,
+              "blackboard": [],
+              "enableInitDirectionFromSource": false
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_useSpecialBuffSource": false,
+            "_specialBuffSource": "BUFF_SOURCE",
+            "_isDerivedBuff": false,
+            "_finishDerivedBuffIfParentFinish": false,
+            "_inherateSourceProjectileFromParentBuff": false,
+            "_hookEffectKeyFromSourceProjectile": false
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-09"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-09",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "enums.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "enums.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "configuration.json",
+      "enums.json",
+      "specter-prefab.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "configuration.json",
+        "kind": "record",
+        "bytes": 22584,
+        "sha256": "0d4f8b205da831241ddead5652ca2577d6d7ec165de91ba1e5015396f8004a1d"
+      },
+      {
+        "path": "enums.json",
+        "kind": "record",
+        "bytes": 9618,
+        "sha256": "bd1c4dc367bc837273b1d5e8b77e7775de642c0a932a2b72a8f16693deb339af"
+      },
+      {
+        "path": "extract_config.py",
+        "kind": "historical-script",
+        "bytes": 1770,
+        "sha256": "b3d5890bfcf24b33d186c6935bcc36965c2717353dd1fc2f05f9d988440f27e3"
+      },
+      {
+        "path": "extract_enums.py",
+        "kind": "historical-script",
+        "bytes": 1196,
+        "sha256": "88ed46bc15e88989483f7dd37bedaa41889e069d5116fd0abef8ea0620e51ff4"
+      },
+      {
+        "path": "extract_specter.py",
+        "kind": "historical-script",
+        "bytes": 2605,
+        "sha256": "f5796d153f5f16fa42a8d24963a7651cc5a294de9d7c8250e93aa1e25215278a"
+      },
+      {
+        "path": "specter-prefab.json",
+        "kind": "record",
+        "bytes": 12746,
+        "sha256": "ced608d3155e7ecf5bdf13b5c4335243385203acec20c37e884d2903d76bc3b5"
+      }
+    ],
+    "replay": {
+      "methods": [],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "specter-prefab.json#/sources/0"
+          ],
+          "bytes": 1377178
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

@@ -206,6 +206,15 @@ effective = Clamp(unclamped, currentMin, currentMax)
 
 这会与负生命偿还、HP范围和资源通知交互。比如负生命有效、普通HP为1时，MaxHP翻倍使拟写HP为2，该正向变化可能先偿还1点债务。这是两段原生代码的组合推导，不是本次实机观测；不能继续引用“负生命绝不受MaxHP变更影响”的绝对概括。项目 MaxHP 与债务分配契约见 [Vitality](../../architecture/vitality.md)，不能继续沿用旧的纯比例字段写入假设。
 
+### 2026-12-09：枚举与两个消费者补核
+
+[本轮证据](../evidence/core-attribute-audit-20261209/README.md)。以本机更新后的 Steam Windows x64 客户端重读 AttributeType 的全部 field defaults，其39个枚举名称和值与2026-11-17库存逐项相同；仍为34项正式属性、4个保留项和 E_NUM=38。旧的 AttributeMeta 默认值与范围没有在新指纹下全部重取。
+
+- **距离扩展（15）**：当前普通 `Entity.get_abilityRangeForwardExtend` 读取ID15。 `RangeSelector.Reset` #77116 在0x180a91a40取得扩展值，连同 Ability options 传入 `Range.Reset`（0x180a91a9c）。直接调用候选亦见 UnitMode 的范围更新、Aura／ProjectileAura 及链式选择器等入口。因此不能从格子攻击范围这一种消费者推导属性总是整数格、或一律改变所有选敌。尚未调查不同形状怎样量化扩展量、每种能力是否使用或缓存范围。
+- **迟钝（36）**：镜像通用模板 `slow_down_internal` 在开始及触发动作分别登记三个 multiplier，SLOW_DOWN、MOVE_SPEED、ATTACK_SPEED；它们是不同数值入口，不是将同一个移速乘区换名。卫戍萨尔贡 power 的 tile_buff[slow] 模板实际引用通用 slow_down（未延伸验证本期 Prefab 根绑定）。旧案已核普通 EnemySkill 非 casting 计时消费 slowdown（[原件](../evidence/enemy-skill-semantics-20261110/native/facts.md)），普通 Buff 则在自身时间处理字段允许时相乘（[原件](../evidence/buff-group-expiry-20261111/expiry/native/_PreprocessDeltaTime-66254.asm)）。本轮额外核实当前 `AbstractAnimatedAbility.get_cooldown` #94897：一种模式直接采用 owner.attackTime；另一种模式经过独立条件、owner 非空与 slowDown 检查才取转换后的 animSlowDown 并除基准冷却；其他普通分支仍返回固定冷却。不能把全部能力冷却、全部 Buff 或世界 Tick 一概乘上SLOW_DOWN，也不能仅减移速、攻速便声称已经完整表达迟钝。转换常量、3D／动画播放、其余特化消费者与完整运行时门控不在本轮范围。
+
+以上是声明、镜像配置及静态普通分支所支持的机制结论，不是实机验证或对 Core 接口的自动批准。
+
 ## 5. 项目对应
 
 来源与 killer 的独立事实、死亡确认、来源 targetKilled 先于受害者普通 Prepare，以及 InstantKill 调用方的合法生命周期编排见 [Resource](../../architecture/resource.md)与[Lifetime](../../architecture/lifetime.md)。本案不把原生 Context 栈、原因值或对象池变成项目同名协议。

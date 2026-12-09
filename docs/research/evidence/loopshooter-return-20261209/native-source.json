@@ -1,0 +1,2023 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        },
+        "Torappu.Common.dll": {
+          "address": 6578948016,
+          "methodPointers": 6593946048,
+          "count": 6299,
+          "fileBacked": true
+        },
+        "ThirdPartyAssembly.dll": {
+          "address": 6578947360,
+          "methodPointers": 6593838176,
+          "count": 12671,
+          "fileBacked": true
+        },
+        "mscorlib.dll": {
+          "address": 6578598064,
+          "methodPointers": 6593514672,
+          "count": 14069,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsModule.dll": {
+          "address": 6579137328,
+          "methodPointers": 6594321056,
+          "count": 6132,
+          "fileBacked": true
+        },
+        "System.dll": {
+          "address": 6578863392,
+          "methodPointers": 6593779952,
+          "count": 7005,
+          "fileBacked": true
+        },
+        "Unity.InputSystem.dll": {
+          "address": 6579012288,
+          "methodPointers": 6594003520,
+          "count": 5703,
+          "fileBacked": true
+        },
+        "Unity.Mathematics.dll": {
+          "address": 6579074880,
+          "methodPointers": 6594069008,
+          "count": 9336,
+          "fileBacked": true
+        },
+        "UnityEngine.CoreModule.dll": {
+          "address": 6579123264,
+          "methodPointers": 6594253344,
+          "count": 4162,
+          "fileBacked": true
+        },
+        "System.Xml.dll": {
+          "address": 6578853440,
+          "methodPointers": 6593751696,
+          "count": 3283,
+          "fileBacked": true
+        },
+        "Newtonsoft.Json.dll": {
+          "address": 6578708352,
+          "methodPointers": 6593643424,
+          "count": 2998,
+          "fileBacked": true
+        },
+        "Unity.TextMeshPro.dll": {
+          "address": 6579088512,
+          "methodPointers": 6594222576,
+          "count": 1618,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.dll": {
+          "address": 6578765584,
+          "methodPointers": 6593693744,
+          "count": 1885,
+          "fileBacked": true
+        },
+        "spine-unity.dll": {
+          "address": 6578795232,
+          "methodPointers": 6593716736,
+          "count": 1988,
+          "fileBacked": true
+        },
+        "protobuf-net.Core.dll": {
+          "address": 6578710624,
+          "methodPointers": 6593669712,
+          "count": 1952,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Runtime.dll": {
+          "address": 6566151040,
+          "methodPointers": 6589042560,
+          "count": 2565,
+          "fileBacked": true
+        },
+        "UnityEngine.UI.dll": {
+          "address": 6579192096,
+          "methodPointers": 6594383152,
+          "count": 2042,
+          "fileBacked": true
+        },
+        "Cinemachine.dll": {
+          "address": 6566128240,
+          "methodPointers": 6589023168,
+          "count": 1160,
+          "fileBacked": true
+        },
+        "ICSharpCode.SharpZipLib.dll": {
+          "address": 6566177280,
+          "methodPointers": 6589088352,
+          "count": 1256,
+          "fileBacked": true
+        },
+        "DOTween.dll": {
+          "address": 6566159760,
+          "methodPointers": 6589066512,
+          "count": 1188,
+          "fileBacked": true
+        },
+        "System.Core.dll": {
+          "address": 6578837824,
+          "methodPointers": 6593739856,
+          "count": 1117,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreTextEngineModule.dll": {
+          "address": 6579136400,
+          "methodPointers": 6594316976,
+          "count": 370,
+          "fileBacked": true
+        },
+        "Unity.Postprocessing.Runtime.dll": {
+          "address": 6579079408,
+          "methodPointers": 6594215728,
+          "count": 810,
+          "fileBacked": true
+        },
+        "Sirenix.Utilities.dll": {
+          "address": 6578784336,
+          "methodPointers": 6593708944,
+          "count": 968,
+          "fileBacked": true
+        },
+        "Mono.Security.dll": {
+          "address": 6578597904,
+          "methodPointers": 6593510176,
+          "count": 562,
+          "fileBacked": true
+        },
+        "UnityEngine.IMGUIModule.dll": {
+          "address": 6579127024,
+          "methodPointers": 6594296000,
+          "count": 724,
+          "fileBacked": true
+        },
+        "Unity.Timeline.dll": {
+          "address": 6579092784,
+          "methodPointers": 6594237280,
+          "count": 876,
+          "fileBacked": true
+        },
+        "Sirenix.OdinInspector.Attributes.dll": {
+          "address": 6578742304,
+          "methodPointers": 6593689760,
+          "count": 462,
+          "fileBacked": true
+        },
+        "Hypergryph.OneChannel.dll": {
+          "address": 6566166960,
+          "methodPointers": 6589080128,
+          "count": 758,
+          "fileBacked": true
+        },
+        "System.Collections.Immutable.dll": {
+          "address": 6578819264,
+          "methodPointers": 6593732960,
+          "count": 825,
+          "fileBacked": true
+        },
+        "ConsolePro.dll": {
+          "address": 6566140304,
+          "methodPointers": 6589036048,
+          "count": 793,
+          "fileBacked": true
+        },
+        "Assembly-CSharp-firstpass.dll": {
+          "address": 6564982464,
+          "methodPointers": 6587158432,
+          "count": 747,
+          "fileBacked": true
+        },
+        "P31RestKit.dll": {
+          "address": 6578710464,
+          "methodPointers": 6593667408,
+          "count": 287,
+          "fileBacked": true
+        },
+        "UnityEngine.ParticleSystemModule.dll": {
+          "address": 6579130144,
+          "methodPointers": 6594303440,
+          "count": 491,
+          "fileBacked": true
+        },
+        "clipper_library.dll": {
+          "address": 6566129264,
+          "methodPointers": 6589034064,
+          "count": 216,
+          "fileBacked": true
+        },
+        "Hypergryph.StateSync.dll": {
+          "address": 6566172080,
+          "methodPointers": 6589086672,
+          "count": 210,
+          "fileBacked": true
+        },
+        "torappu.CrashSight.Standalone.dll": {
+          "address": 6579001056,
+          "methodPointers": 6594000736,
+          "count": 280,
+          "fileBacked": true
+        },
+        "UnityEngine.AnimationModule.dll": {
+          "address": 6579097216,
+          "methodPointers": 6594248432,
+          "count": 368,
+          "fileBacked": true
+        },
+        "UnityEngine.AndroidJNIModule.dll": {
+          "address": 6579095424,
+          "methodPointers": 6594246416,
+          "count": 252,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsNativeModule.dll": {
+          "address": 6579181936,
+          "methodPointers": 6594380176,
+          "count": 245,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestModule.dll": {
+          "address": 6579193088,
+          "methodPointers": 6594400768,
+          "count": 143,
+          "fileBacked": true
+        },
+        "DOTween.Modules.dll": {
+          "address": 6566152368,
+          "methodPointers": 6589064432,
+          "count": 235,
+          "fileBacked": true
+        },
+        "System.Xml.Linq.dll": {
+          "address": 6578840016,
+          "methodPointers": 6593749808,
+          "count": 210,
+          "fileBacked": true
+        },
+        "XNode.dll": {
+          "address": 6579196592,
+          "methodPointers": 6594404080,
+          "count": 199,
+          "fileBacked": true
+        },
+        "UnityEngine.PhysicsModule.dll": {
+          "address": 6579131920,
+          "methodPointers": 6594311936,
+          "count": 182,
+          "fileBacked": true
+        },
+        "UnityEngine.Physics2DModule.dll": {
+          "address": 6579131008,
+          "methodPointers": 6594310144,
+          "count": 172,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreFontEngineModule.dll": {
+          "address": 6579134496,
+          "methodPointers": 6594314848,
+          "count": 121,
+          "fileBacked": true
+        },
+        "System.Numerics.dll": {
+          "address": 6578838304,
+          "methodPointers": 6593748848,
+          "count": 77,
+          "fileBacked": true
+        },
+        "UnityEngine.AIModule.dll": {
+          "address": 6579093568,
+          "methodPointers": 6594244832,
+          "count": 153,
+          "fileBacked": true
+        },
+        "UnityEngine.AudioModule.dll": {
+          "address": 6579098224,
+          "methodPointers": 6594252352,
+          "count": 96,
+          "fileBacked": true
+        },
+        "UnityEngine.UIModule.dll": {
+          "address": 6579182576,
+          "methodPointers": 6594382224,
+          "count": 116,
+          "fileBacked": true
+        },
+        "Hypergryph.Browser.dll": {
+          "address": 6566161136,
+          "methodPointers": 6589076416,
+          "count": 196,
+          "fileBacked": true
+        },
+        "UnityEngine.XRModule.dll": {
+          "address": 6579195040,
+          "methodPointers": 6594402800,
+          "count": 67,
+          "fileBacked": true
+        },
+        "Torappu.CETest.dll": {
+          "address": 6578947856,
+          "methodPointers": 6593945376,
+          "count": 84,
+          "fileBacked": true
+        },
+        "UnityEngine.TextRenderingModule.dll": {
+          "address": 6579136800,
+          "methodPointers": 6594320176,
+          "count": 50,
+          "fileBacked": true
+        },
+        "UnityEngine.InputLegacyModule.dll": {
+          "address": 6579127488,
+          "methodPointers": 6594302384,
+          "count": 71,
+          "fileBacked": true
+        },
+        "UnityEngine.TerrainModule.dll": {
+          "address": 6579133520,
+          "methodPointers": 6594314496,
+          "count": 41,
+          "fileBacked": true
+        },
+        "UnityEngine.SharedInternalsModule.dll": {
+          "address": 6579132544,
+          "methodPointers": 6594313728,
+          "count": 68,
+          "fileBacked": true
+        },
+        "UnityEngine.TilemapModule.dll": {
+          "address": 6579137152,
+          "methodPointers": 6594320624,
+          "count": 42,
+          "fileBacked": true
+        },
+        "UnityEngine.VFXModule.dll": {
+          "address": 6579193904,
+          "methodPointers": 6594402144,
+          "count": 33,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.Config.dll": {
+          "address": 6578742576,
+          "methodPointers": 6593693568,
+          "count": 22,
+          "fileBacked": true
+        },
+        "UnityEngine.AssetBundleModule.dll": {
+          "address": 6579097664,
+          "methodPointers": 6594252128,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.SubsystemsModule.dll": {
+          "address": 6579133168,
+          "methodPointers": 6594314272,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestWWWModule.dll": {
+          "address": 6579193568,
+          "methodPointers": 6594402016,
+          "count": 15,
+          "fileBacked": true
+        },
+        "UnityEngine.VideoModule.dll": {
+          "address": 6579194160,
+          "methodPointers": 6594402432,
+          "count": 18,
+          "fileBacked": true
+        },
+        "UnityEngine.DirectorModule.dll": {
+          "address": 6579123584,
+          "methodPointers": 6594295680,
+          "count": 34,
+          "fileBacked": true
+        },
+        "UnityEngine.InputModule.dll": {
+          "address": 6579127744,
+          "methodPointers": 6594303248,
+          "count": 17,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityAnalyticsModule.dll": {
+          "address": 6579192304,
+          "methodPointers": 6594400672,
+          "count": 12,
+          "fileBacked": true
+        },
+        "Hypergryph.EventLogSDK.dll": {
+          "address": 6566162032,
+          "methodPointers": 6589077984,
+          "count": 181,
+          "fileBacked": true
+        },
+        "UnityEngine.JSONSerializeModule.dll": {
+          "address": 6579128000,
+          "methodPointers": 6594303384,
+          "count": 7,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestTextureModule.dll": {
+          "address": 6579193312,
+          "methodPointers": 6594401920,
+          "count": 12,
+          "fileBacked": true
+        },
+        "UnityEngine.VRModule.dll": {
+          "address": 6579194368,
+          "methodPointers": 6594402608,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Torappu.Sofdec.dll": {
+          "address": 6579001504,
+          "methodPointers": 6594002976,
+          "count": 66,
+          "fileBacked": true
+        },
+        "UnityEngine.ImageConversionModule.dll": {
+          "address": 6579123952,
+          "methodPointers": 6594295960,
+          "count": 4,
+          "fileBacked": true
+        },
+        "UnityEngine.WindModule.dll": {
+          "address": 6579194592,
+          "methodPointers": 6594402688,
+          "count": 13,
+          "fileBacked": true
+        },
+        "UnityEngine.GridModule.dll": {
+          "address": 6579123760,
+          "methodPointers": 6594295952,
+          "count": 1,
+          "fileBacked": true
+        },
+        "UnityEngine.ScreenCaptureModule.dll": {
+          "address": 6579132096,
+          "methodPointers": 6594313712,
+          "count": 1,
+          "fileBacked": true
+        },
+        "Hypergryph.GameUpdate.dll": {
+          "address": 6566162496,
+          "methodPointers": 6589079440,
+          "count": 71,
+          "fileBacked": true
+        },
+        "Unity.Profiling.Core.dll": {
+          "address": 6579079792,
+          "methodPointers": 6594222240,
+          "count": 41,
+          "fileBacked": true
+        },
+        "System.Configuration.dll": {
+          "address": 6578819584,
+          "methodPointers": 6593739568,
+          "count": 35,
+          "fileBacked": true
+        },
+        "System.Runtime.Serialization.dll": {
+          "address": 6578838688,
+          "methodPointers": 6593749760,
+          "count": 6,
+          "fileBacked": true
+        },
+        "System.Runtime.CompilerServices.Unsafe.dll": {
+          "address": 6578838480,
+          "methodPointers": 6593749744,
+          "count": 2,
+          "fileBacked": true
+        },
+        "Unity.MemoryProfiler.dll": {
+          "address": 6579075072,
+          "methodPointers": 6594215664,
+          "count": 8,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Vp9.Runtime.dll": {
+          "address": 6566151248,
+          "methodPointers": 6589064352,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Hypergryph.Log.dll": {
+          "address": 6566162720,
+          "methodPointers": 6589080016,
+          "count": 14,
+          "fileBacked": true
+        },
+        "XNode.Groups.dll": {
+          "address": 6579195392,
+          "methodPointers": 6594404048,
+          "count": 3,
+          "fileBacked": true
+        },
+        "AntiSDK.dll": {
+          "address": 6564978624,
+          "methodPointers": 6587158400,
+          "count": 3,
+          "fileBacked": true
+        },
+        "Torappu.UICommonEditor.dll": {
+          "address": 6579001680,
+          "methodPointers": 6594003504,
+          "count": 2,
+          "fileBacked": true
+        },
+        "enum2int.dll": {
+          "address": 6566159920,
+          "methodPointers": 6594669632,
+          "count": 2,
+          "fileBacked": false
+        },
+        "__Generated": {
+          "address": 6579196768,
+          "methodPointers": 6594405672,
+          "count": 3,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "selectedRanges": [
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96389.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.get_hasValidProjectile",
+      "address": "0x181013690",
+      "end": "0x1810136eb",
+      "bytesSha256": "fddd5441457f1f6dd024b08704b5904fa4650820ea145e6b92b680979beeea53",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96389.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.get_hasValidProjectile",
+      "address": "0x1810136eb",
+      "end": "0x1810136f0",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96390.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.DoSetData",
+      "address": "0x181012ac0",
+      "end": "0x181012b47",
+      "bytesSha256": "837df6a34140124e5434515945f949372129492e20997435dad6ae01eee16b5b",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96390.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.DoSetData",
+      "address": "0x181012b47",
+      "end": "0x181012cc3",
+      "bytesSha256": "0bf6a2e36b7a504a0cc70791605cdfaed366b1221b51ba23931ca98901216d62",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96390.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.DoSetData",
+      "address": "0x181012cc3",
+      "end": "0x181012cea",
+      "bytesSha256": "04587b7bd124708799cf6efe6108450ee3930f355feb484ac7d932f9774b4834",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96390.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.DoSetData",
+      "address": "0x181012cea",
+      "end": "0x181012cf0",
+      "bytesSha256": "d4d677c4c0751dfcbafb0ef30547e1d67da83b11f958cd5ad4577f43bb228816",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96394.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnAttackCastStart",
+      "address": "0x181012dc0",
+      "end": "0x181012e0c",
+      "bytesSha256": "bcda1241ef44d52ec3249c6e6384847d6c76382b9230edc6320fe22c354604e9",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96394.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnAttackCastStart",
+      "address": "0x181012e0c",
+      "end": "0x181012f15",
+      "bytesSha256": "82f9594d2d42556dbd1774fad543764360c6bddd868fb152edcf64120acabbfa",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96394.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnAttackCastStart",
+      "address": "0x181012f15",
+      "end": "0x181012f25",
+      "bytesSha256": "22b3e724c5a8b0d85f9a85f57e232442dbde0838da89d23a1de2a7a2d3462c81",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96394.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnAttackCastStart",
+      "address": "0x181012f25",
+      "end": "0x181012f2b",
+      "bytesSha256": "a29bc5a9f7c969067310c8df835050ae9622d92fd0bfe0295bdf687f0975a195",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96394.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnAttackCastStart",
+      "address": "0x181012f2b",
+      "end": "0x181012f30",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96395.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnCreateProjectile",
+      "address": "0x181012f30",
+      "end": "0x181012fb3",
+      "bytesSha256": "9d8d7059cd68593db7a41b3386ca7a33357ef8a4f77f9685347620295b8b2f83",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96395.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnCreateProjectile",
+      "address": "0x181012fb3",
+      "end": "0x18101310b",
+      "bytesSha256": "03d24c023884c43d43d1281088e5af067d32582c2ecf3010e97010c76d07df2e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96395.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnCreateProjectile",
+      "address": "0x18101310b",
+      "end": "0x18101312e",
+      "bytesSha256": "79ef3f6f660720ade718700dd020488c7a53a0e979fe1d4b28bd0f9104beee9d",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96395.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnCreateProjectile",
+      "address": "0x18101312e",
+      "end": "0x181013134",
+      "bytesSha256": "813f83f0f118ea12ca0b4f704e8c282640d2e0f64b5e59ba64d4d97e5ff8f65f",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96395.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnCreateProjectile",
+      "address": "0x181013134",
+      "end": "0x181013140",
+      "bytesSha256": "a0d08a155aa4e9aadd5da959565de99acc8dc9dbda96ec3852dde76c97330902",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96396.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnProjectileReached",
+      "address": "0x181013140",
+      "end": "0x18101319f",
+      "bytesSha256": "a4115004bdf612690ecbd06289591682f8873baa147a8686a3d0737a76c8a548",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96396.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnProjectileReached",
+      "address": "0x18101319f",
+      "end": "0x181013255",
+      "bytesSha256": "1f7e73da5dd4f27d2be05516b60a4aa648b2cd57417615dcf59c4295a8f5669f",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96396.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnProjectileReached",
+      "address": "0x181013255",
+      "end": "0x18101326d",
+      "bytesSha256": "ddf75138e656a0f6198af8caf4f909e40aa3a93614212b87f81176c1d0dd2b5e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96396.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnProjectileReached",
+      "address": "0x18101326d",
+      "end": "0x181013273",
+      "bytesSha256": "d9aafb23c6f4c3e7d58c7f37f8966278e5ee6f0cc6750d1f34dee287965e25b2",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96396.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait.OnProjectileReached",
+      "address": "0x181013273",
+      "end": "0x181013280",
+      "bytesSha256": "0d0bb866505bc0e2d4276fcdee1afdc8887662d04cce9e4bbb4c10fba6d0f1ce",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96397.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait._OnProjectileComeBack",
+      "address": "0x1810132e0",
+      "end": "0x181013348",
+      "bytesSha256": "187af846e45f516942b4ed87d716d36d4bfa6479b67ef18e4a9dadbe1977038f",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96397.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait._OnProjectileComeBack",
+      "address": "0x181013348",
+      "end": "0x181013564",
+      "bytesSha256": "a0c5480ad262a19500bbf5edd2cda85a76f357804b5472062eaa3ccdc27a3884",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96397.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait._OnProjectileComeBack",
+      "address": "0x181013564",
+      "end": "0x18101357f",
+      "bytesSha256": "d7afd97e3ea243629c40f93ca9761609bf32522157b46e30cc7d44db17466035",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96397.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait._OnProjectileComeBack",
+      "address": "0x18101357f",
+      "end": "0x18101358b",
+      "bytesSha256": "acbc30bceb08b9f37bbe35bf4935e810c52552c76d7f1a7c7ab7df37feb2d484",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "96397.asm",
+      "owner": "Torappu.Battle.Abilities.BoomberangTrait._OnProjectileComeBack",
+      "address": "0x18101358b",
+      "end": "0x181013590",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "77554.asm",
+      "owner": "Torappu.Battle.BoomberangAttackTrigger.Search",
+      "address": "0x180a9aef0",
+      "end": "0x180a9af3f",
+      "bytesSha256": "e36ddfe537d9a919c308beeafd2c7f2b6359630d2237eb230f58d22109b3c913",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "77554.asm",
+      "owner": "Torappu.Battle.BoomberangAttackTrigger.Search",
+      "address": "0x180a9af3f",
+      "end": "0x180a9af73",
+      "bytesSha256": "69b48b4f0cef2c8305e57933fde11f84bc25530bce020e9e63c97cd210a84a64",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "77554.asm",
+      "owner": "Torappu.Battle.BoomberangAttackTrigger.Search",
+      "address": "0x180a9af73",
+      "end": "0x180a9afca",
+      "bytesSha256": "d22a1c4cf2d49491720d4267e35459f47070781819003c0ffd3242db2500e314",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "77554.asm",
+      "owner": "Torappu.Battle.BoomberangAttackTrigger.Search",
+      "address": "0x180a9afca",
+      "end": "0x180a9afd0",
+      "bytesSha256": "33cc4a00a0f04735602819132da3e3fac4cdeb8ec7aee92551dc79ba8488e722",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e17190",
+      "end": "0x180e1720f",
+      "bytesSha256": "946f03740da00394d3dbc195d40a0cc44a3de191879d0c98ffb4c45eab044d9a",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e1720f",
+      "end": "0x180e173b3",
+      "bytesSha256": "7ce21a8948ec11a6610ebe41f212d5791758c1833f6214f32324cb9d05c869d1",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e173b3",
+      "end": "0x180e17434",
+      "bytesSha256": "81a6697d57eb755479c4d3a001533ca9e116aba4009841d413056a09aa2493e5",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e17434",
+      "end": "0x180e1774e",
+      "bytesSha256": "e3c03f8a3f3222049ad5b1237ef5952e23a50990bb8e6aeb6a4cb6a33d4b400a",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e1774e",
+      "end": "0x180e17769",
+      "bytesSha256": "f8e843dde8334b3e193fe14777e9938fb8ca23394bf96943592583d372db3553",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e17769",
+      "end": "0x180e1776f",
+      "bytesSha256": "f4d500f8960e524bbb801480e05cb3d1e66be6bb4b85217761fd26fe4e14b980",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89706.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+      "address": "0x180e1776f",
+      "end": "0x180e17770",
+      "bytesSha256": "1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89812.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.EndBounce",
+      "address": "0x180e351d0",
+      "end": "0x180e3524e",
+      "bytesSha256": "1085ccd70448acd3969363a76bae93685a8b71a3e1fc0777e0c729c5f8908cd1",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89812.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.EndBounce",
+      "address": "0x180e3524e",
+      "end": "0x180e35250",
+      "bytesSha256": "e3966e3275be536a16092ec0cadf1638f718218e616fbbe8ff1c5e67fff4def2",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e35020",
+      "end": "0x180e35086",
+      "bytesSha256": "f9eb65b53d6ad1b205a078d979950c2bd410815121d2aca40f62d2117608e3ae",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e35086",
+      "end": "0x180e3519d",
+      "bytesSha256": "3a4611c9d9d3828c4ea3ee766668244949ef7fc7713fd556a61436d0dd933cef",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e3519d",
+      "end": "0x180e351a3",
+      "bytesSha256": "ac829edc8d3d5ff13f0d67c2504827d5bc4a860f9e0462749c945b7728053f34",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e351a3",
+      "end": "0x180e351b7",
+      "bytesSha256": "123caa4d59330740865ca1188cbb8e92fb4ebb046e0dfa0a78c00b5e8e8095f2",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e351b7",
+      "end": "0x180e351c4",
+      "bytesSha256": "dbfef6457849f3669a7cabf82e411b6529a077c22aa8026874e72c1659281197",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e351c4",
+      "end": "0x180e351ca",
+      "bytesSha256": "54aaafd9770ea9b712a0cc23be7a2d24fb1b2ac26f3551492e392547dce093aa",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89817.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+      "address": "0x180e351ca",
+      "end": "0x180e351d0",
+      "bytesSha256": "33cc4a00a0f04735602819132da3e3fac4cdeb8ec7aee92551dc79ba8488e722",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89846.asm",
+      "owner": "Torappu.Battle.Projectiles.BrigidS2ParacurveMovement._DoCheckReachedUpdateState",
+      "address": "0x180e378b0",
+      "end": "0x180e3791b",
+      "bytesSha256": "f0df9bae47dc40fa40af85269cded1c6439c49f3103a02e1eb0637900d2a062c",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89846.asm",
+      "owner": "Torappu.Battle.Projectiles.BrigidS2ParacurveMovement._DoCheckReachedUpdateState",
+      "address": "0x180e3791b",
+      "end": "0x180e37cc4",
+      "bytesSha256": "6ffbc81a19f7ea86a6263d48af81a56fa66c2569fdf45253cda4f754ec9784f6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89846.asm",
+      "owner": "Torappu.Battle.Projectiles.BrigidS2ParacurveMovement._DoCheckReachedUpdateState",
+      "address": "0x180e37cc4",
+      "end": "0x180e37ce7",
+      "bytesSha256": "2e446af4e49128280d35a937dfe7d1fb715698e536ab3ff63c9565d7fd20c44c",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89846.asm",
+      "owner": "Torappu.Battle.Projectiles.BrigidS2ParacurveMovement._DoCheckReachedUpdateState",
+      "address": "0x180e37ce7",
+      "end": "0x180e37ced",
+      "bytesSha256": "fc1c1400c9e7c249d69e75090db6c1228cdecc63d434438c68c02eccf003269e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89846.asm",
+      "owner": "Torappu.Battle.Projectiles.BrigidS2ParacurveMovement._DoCheckReachedUpdateState",
+      "address": "0x180e37ced",
+      "end": "0x180e37cf0",
+      "bytesSha256": "e668f0a1b72560ced14c54488a25335d11336448950bb6485267ebc5eb3fecee",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180ded540",
+      "end": "0x180ded637",
+      "bytesSha256": "d5037a72f9818431c4b34c6a2155210bb9f8dd81000ff66b173a63feeb0a46ee",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180ded637",
+      "end": "0x180ded933",
+      "bytesSha256": "d87d8b832e3045c32282581fa2363c17f4ab972832728d3264c89ed3e58dd8ee",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180ded933",
+      "end": "0x180ded9c5",
+      "bytesSha256": "6028270326dc4b26603a9ef088ddef83d780134d43dedb6fb3668aae8d048152",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180ded9c5",
+      "end": "0x180dedb8d",
+      "bytesSha256": "a8f89f251142a6c225e0bca482e1e3d7eaf5a565a3065ecf8034e13851f58b65",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180dedb8d",
+      "end": "0x180dedbba",
+      "bytesSha256": "4edf2e6513f9585ef376cbc1496f242c622f0426521d236d6389aae85e9c8879",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180dedbba",
+      "end": "0x180dedbc6",
+      "bytesSha256": "a08f29945814d88bb46567e6b465fb383e2a52e1531edcab15e22753c09a5bf1",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88997.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+      "address": "0x180dedbc6",
+      "end": "0x180dedbd0",
+      "bytesSha256": "22e52bba61da8ad6732be550205a10b89a1bb3b0ea491be07de9294f0eb6f045",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88999.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.DoSelectTargetToHit",
+      "address": "0x180dec6d0",
+      "end": "0x180ded477",
+      "bytesSha256": "fc7f9f0663a016c3e500c29f870ba7aa0f82112823690ef7c382fdcf82886a57",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "88999.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour.DoSelectTargetToHit",
+      "address": "0x180ded477",
+      "end": "0x180ded480",
+      "bytesSha256": "57c1d0aaef1222fc7f655f011049271d3a843395335212156e61d3850beb51ce",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee0b0",
+      "end": "0x180dee0f0",
+      "bytesSha256": "ec81492d5bef22fca0961f2e60bfc81f55a666df4c639619564b70335d5c33f3",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee0f0",
+      "end": "0x180dee1b1",
+      "bytesSha256": "82ac8e39d62e6d49457b88185603536cfc66bef200220ba5ae8bb6b406f16618",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee1b1",
+      "end": "0x180dee1ea",
+      "bytesSha256": "f9e7c7acca3ff4e7494693dcbba2d9279450db7b113f67ec0c0d8a3abbf02af8",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee1ea",
+      "end": "0x180dee1fe",
+      "bytesSha256": "830e40814e6ab6b306590c9619621ddaf3f3ba24a476dc7c070fa1cdbe065fc0",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee1fe",
+      "end": "0x180dee25a",
+      "bytesSha256": "789e937847fb502bea2ee87e76969a4b1762bc459d26261cc0c3e0708003d6f5",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee25a",
+      "end": "0x180dee26f",
+      "bytesSha256": "3ce6d69195ce78e1d50a94f39b6a6ca8a033e6bd5472a4395e0c3ea47ed47f96",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee26f",
+      "end": "0x180dee28c",
+      "bytesSha256": "4f1bbdb8f152ff73bed0fcf0c926cb09d288215bef37c4c7209200deb38491db",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee28c",
+      "end": "0x180dee29c",
+      "bytesSha256": "40cc4550d23b583c11deed25682badd0a286893aeb90cae0206abdc9ad7b018a",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee29c",
+      "end": "0x180dee2a2",
+      "bytesSha256": "ae9455e3d524d824248743e062121a67913df23b77f99fdaca3b6301a84a3604",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-96389.json",
+      "artifact": "89002.asm",
+      "owner": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+      "address": "0x180dee2a2",
+      "end": "0x180dee2b0",
+      "bytesSha256": "1e875c76536c8496bed8c8760b539327f24acffbcf0a4b941877b4bfb4c44356",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096d7f0",
+      "end": "0x18096d8e6",
+      "bytesSha256": "c5bf23d63bde0e2bbf026d111fd1cc24afe3617fb36125e3fb087c58a7a917ee",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096d8e6",
+      "end": "0x18096db55",
+      "bytesSha256": "5c82b85c4121b356903385ed7316efb522f2c7178a1a5d33a0e1cdb16681ea9e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096db55",
+      "end": "0x18096dbec",
+      "bytesSha256": "b5ca8bc48aa87f0652df37916a56efff944be4e2c547041e991df02db7381447",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096dbec",
+      "end": "0x18096df4f",
+      "bytesSha256": "77009864783863ff8ab3c8ace9cf7063b7965f29b02f94f500e46845526fd077",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096df4f",
+      "end": "0x18096dfc0",
+      "bytesSha256": "31f435eeec1730ba55a81765c15857e17e7b4400bcfd2b26667bb5b67f9a030e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096dfc0",
+      "end": "0x18096dfc6",
+      "bytesSha256": "8d3793a44ce8089eaf2e55b6bda72b3ecbdd7fe740d3f404dbda17bc2ccfaa16",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73383.asm",
+      "owner": "Torappu.Battle.Projectile.Init",
+      "address": "0x18096dfc6",
+      "end": "0x18096dfd0",
+      "bytesSha256": "22e52bba61da8ad6732be550205a10b89a1bb3b0ea491be07de9294f0eb6f045",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73420.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileReached",
+      "address": "0x18096ecb0",
+      "end": "0x18096ed15",
+      "bytesSha256": "e29586fb0af9afa1bb5d6457307cf66e61d2cbe2e7b4fccf52c203323026f369",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73420.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileReached",
+      "address": "0x18096ed15",
+      "end": "0x18096ed50",
+      "bytesSha256": "22f643f8bdf440ff3aac2dfe001ce3549012a5717fe3a4334105cf50eac94d08",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73420.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileReached",
+      "address": "0x18096ed50",
+      "end": "0x18096edca",
+      "bytesSha256": "fc125895705c156ee2b51df6214a4e765e5bccbc37743a892ee9428723322a54",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73420.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileReached",
+      "address": "0x18096edca",
+      "end": "0x18096edd0",
+      "bytesSha256": "33cc4a00a0f04735602819132da3e3fac4cdeb8ec7aee92551dc79ba8488e722",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73421.asm",
+      "owner": "Torappu.Battle.Projectile.DealProjectileReached",
+      "address": "0x18096c0f0",
+      "end": "0x18096c14b",
+      "bytesSha256": "7eb6d36b6f8c17ef23a7ba4290cb69c74a0988424a3ceff1343aef0e6a97487c",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73421.asm",
+      "owner": "Torappu.Battle.Projectile.DealProjectileReached",
+      "address": "0x18096c14b",
+      "end": "0x18096c36e",
+      "bytesSha256": "8d641dcb624aa4167c0dfd7c9b7e7fb2c7a255eef036838e2c4acebd16a206ae",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73421.asm",
+      "owner": "Torappu.Battle.Projectile.DealProjectileReached",
+      "address": "0x18096c36e",
+      "end": "0x18096c384",
+      "bytesSha256": "24053b23d15944acb9520384499adb440571ed4ebb62be86d501e41d9e1579a5",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73421.asm",
+      "owner": "Torappu.Battle.Projectile.DealProjectileReached",
+      "address": "0x18096c384",
+      "end": "0x18096c390",
+      "bytesSha256": "8f0ec8b37882ef327430005de8618e86e2981bad443edfac466faa2b976c2e11",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73428.asm",
+      "owner": "Torappu.Battle.Projectile.StopMe",
+      "address": "0x1809705d0",
+      "end": "0x180970669",
+      "bytesSha256": "7d390604c2fef15257e161553d9801b6b67472ef69f26400e0fe5922289204f0",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73428.asm",
+      "owner": "Torappu.Battle.Projectile.StopMe",
+      "address": "0x180970669",
+      "end": "0x180970670",
+      "bytesSha256": "f145eca66705de68ff53c6d80e34d8f9a5b535ffa157194aa98bdb68aea4368d",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73430.asm",
+      "owner": "Torappu.Battle.Projectile._DealHitTraceTarget",
+      "address": "0x180970fc0",
+      "end": "0x180971071",
+      "bytesSha256": "f986bb363132b1f6f53fd81aa8290c92dd78ef50d10b2b0f402e2b4ce74daa24",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73430.asm",
+      "owner": "Torappu.Battle.Projectile._DealHitTraceTarget",
+      "address": "0x180971071",
+      "end": "0x180971080",
+      "bytesSha256": "54cc9dd9593316e80ccaf5d10856e6502a0d75f20473a92fa01d63228ef1624c",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945cb0",
+      "end": "0x180945d08",
+      "bytesSha256": "da2f5cbc9374162057c4aab6237d1b234985485c2c78c47a978da2cab3ea008e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945d08",
+      "end": "0x180945d25",
+      "bytesSha256": "6ff1ef47ab0c96204a80a724ed28fc3fce09e832e4ac1eb35ea7ef956cd4badf",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945d25",
+      "end": "0x180945d62",
+      "bytesSha256": "11df79dd73e2358c7ed2902f5bf6a8791f43e55bb90cc901f40dc51ffc2902a5",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945d62",
+      "end": "0x180945eb7",
+      "bytesSha256": "f471ee22b381eb95f2eb4106ba64df374613731719bcab8364a9f59413012f4f",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945eb7",
+      "end": "0x180945ecd",
+      "bytesSha256": "baa83feb57163e4dae9904769218dac299f175bedf7bce26809ab6158e8ffcda",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945ecd",
+      "end": "0x180945ed3",
+      "bytesSha256": "c4e5b14b2a72d956ae9776b131c684d58daaaf4aabd36a85ebe4b0221c129967",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "73268.asm",
+      "owner": "Torappu.Battle.BasicMovement.DealReached",
+      "address": "0x180945ed3",
+      "end": "0x180945ee0",
+      "bytesSha256": "0d0bb866505bc0e2d4276fcdee1afdc8887662d04cce9e4bbb4c10fba6d0f1ce",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x181152240",
+      "end": "0x18115231d",
+      "bytesSha256": "225e66dd0d616abc06244af1a5fb678626884b4f42df977dbd99ed58105d0c66",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x18115231d",
+      "end": "0x18115294d",
+      "bytesSha256": "7200fa45423d6bc76abe80b19197b93d94a542824bf821885f53220bd4271b44",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x18115294d",
+      "end": "0x181152964",
+      "bytesSha256": "dc79677f4183256a1f3801ad5cb44db02bbf6bfd5d1926c7c0ce8d5e5a2b4b05",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x181152964",
+      "end": "0x181152bc4",
+      "bytesSha256": "f926c3a2d16c02759df73a7d2ed3c92e5f853950fa78e70a8d585ac5691dd351",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x181152bc4",
+      "end": "0x181152be1",
+      "bytesSha256": "bab205686c77fd3c275c4ecfa4ecb7892eac2b22facbfce76a6c491fcb0a209a",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x181152be1",
+      "end": "0x181152be7",
+      "bytesSha256": "b083de0effbfc036438324d177eb206e9c1813eea1c8fac72ed3dfc4277d33c2",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73383.json",
+      "artifact": "100290.asm",
+      "owner": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+      "address": "0x181152be7",
+      "end": "0x181152bf0",
+      "bytesSha256": "57c1d0aaef1222fc7f655f011049271d3a843395335212156e61d3850beb51ce",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f170",
+      "end": "0x18096f228",
+      "bytesSha256": "2cf03ab5b03c92cb0b5f73fe2ba856845cd10271b9f8e4c62be7ce95f3210f12",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f228",
+      "end": "0x18096f4af",
+      "bytesSha256": "91b6df8bbe6d119deabbd450ad37d9b43633f57b7fa4fb6262ee2b6d2cecf04a",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f4af",
+      "end": "0x18096f4b6",
+      "bytesSha256": "3dad5a671648b3d47c14f702ef174bb35e4438e52b1806f2eee099d4e6145c53",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f4b6",
+      "end": "0x18096f5a9",
+      "bytesSha256": "9fcf74e646bc63d3a356c08d5a3fd9b6cdbf3d787209de806a9e4aad3da8e64d",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f5a9",
+      "end": "0x18096f5bd",
+      "bytesSha256": "261f6a2a179d25e5c262e6cacbd2584ff0ba5b1687faa51d9375ccef2f822e05",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f5bd",
+      "end": "0x18096f5c9",
+      "bytesSha256": "b10e81ef207adefd629fb2e081ae6ec7c72c07fbc4878cd3505065e5b1f03411",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73397.asm",
+      "owner": "Torappu.Battle.Projectile.OnTick",
+      "address": "0x18096f5c9",
+      "end": "0x18096f5d0",
+      "bytesSha256": "f145eca66705de68ff53c6d80e34d8f9a5b535ffa157194aa98bdb68aea4368d",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73416.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileStop",
+      "address": "0x18096edd0",
+      "end": "0x18096eea0",
+      "bytesSha256": "c967cb97bb90edd6613de73cca9999ce827055e6bd841bed68810d582bbb1189",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73416.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileStop",
+      "address": "0x18096eea0",
+      "end": "0x18096f0cd",
+      "bytesSha256": "765f6b027724812a36b3200f49cc66cff333e6d3aeddf6195223a8dc34382e43",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73416.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileStop",
+      "address": "0x18096f0cd",
+      "end": "0x18096f0e3",
+      "bytesSha256": "5d56b171657489c88afc2a55df9311912e5c22ba5087406b899089acab7eedf5",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73416.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileStop",
+      "address": "0x18096f0e3",
+      "end": "0x18096f0ef",
+      "bytesSha256": "a60abb5b11eb7f36592c277ea7f5d79f0d0c015dbea8c0608679bd627c08eec6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73416.asm",
+      "owner": "Torappu.Battle.Projectile.OnProjectileStop",
+      "address": "0x18096f0ef",
+      "end": "0x18096f0f0",
+      "bytesSha256": "1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73479.asm",
+      "owner": "Torappu.Battle.Projectile/Behaviour.Reached",
+      "address": "0x1809699c0",
+      "end": "0x180969a6b",
+      "bytesSha256": "19e8a776ce84516e68cbe03ac21a7cda7ac48edebdf07d43c21bfe8b8603be74",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73479.asm",
+      "owner": "Torappu.Battle.Projectile/Behaviour.Reached",
+      "address": "0x180969a6b",
+      "end": "0x180969a70",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73505.asm",
+      "owner": "Torappu.Battle.Projectile/ActionController._RunActions",
+      "address": "0x180963d70",
+      "end": "0x180964006",
+      "bytesSha256": "15485a51d504ca4cd38191fb724590332bd0ff6fa9d4122fee4a02b51ab01467",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73505.asm",
+      "owner": "Torappu.Battle.Projectile/ActionController._RunActions",
+      "address": "0x180964006",
+      "end": "0x180964010",
+      "bytesSha256": "22e52bba61da8ad6732be550205a10b89a1bb3b0ea491be07de9294f0eb6f045",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "66755.asm",
+      "owner": "Torappu.Battle.Buff._RunActionsCore",
+      "address": "0x1806cddb0",
+      "end": "0x1806ce22b",
+      "bytesSha256": "18aa9a608e6a4a7c228cf1870cb230661e46a946c34d780ef4ca2c9c43dc2ba7",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "66755.asm",
+      "owner": "Torappu.Battle.Buff._RunActionsCore",
+      "address": "0x1806ce22b",
+      "end": "0x1806ce230",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "68245.asm",
+      "owner": "Torappu.Battle.Entity._VerifyAbilityDamageMiss",
+      "address": "0x180744800",
+      "end": "0x180744a78",
+      "bytesSha256": "1221435fbbddd238c2fd70f4e471742f1d6141005b78bcaae4c5b5762be305a6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "68245.asm",
+      "owner": "Torappu.Battle.Entity._VerifyAbilityDamageMiss",
+      "address": "0x180744a78",
+      "end": "0x180744a80",
+      "bytesSha256": "3d2f424783df5853c8d7121b1371650c04241f318e1b0cd46bedbc805b9164c3",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "68207.asm",
+      "owner": "Torappu.Battle.Entity._OnOutputDamage",
+      "address": "0x180744000",
+      "end": "0x180744158",
+      "bytesSha256": "0cfbb5f287ecb47bbdf2d6f91eea161953995879f6fee99709f277e1f8cccdc3",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "68207.asm",
+      "owner": "Torappu.Battle.Entity._OnOutputDamage",
+      "address": "0x180744158",
+      "end": "0x180744160",
+      "bytesSha256": "3d2f424783df5853c8d7121b1371650c04241f318e1b0cd46bedbc805b9164c3",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "66675.asm",
+      "owner": "Torappu.Battle.Buff.OnOutputDamage",
+      "address": "0x1806c5770",
+      "end": "0x1806c5920",
+      "bytesSha256": "603deabfec0209cc9e38edc93e4db7d8daa7137b499d0607f4ed672117eab7fb",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73155.asm",
+      "owner": "Torappu.Battle.BounceProjectile.CheckTargetAlreadyHitAndUpdate",
+      "address": "0x18094bf40",
+      "end": "0x18094bfa8",
+      "bytesSha256": "0e003fb9e256687b68aa3a72ea50516eda60f4e624a29453e77323d4649e5a74",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73155.asm",
+      "owner": "Torappu.Battle.BounceProjectile.CheckTargetAlreadyHitAndUpdate",
+      "address": "0x18094bfa8",
+      "end": "0x18094bfb0",
+      "bytesSha256": "3d2f424783df5853c8d7121b1371650c04241f318e1b0cd46bedbc805b9164c3",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73154.asm",
+      "owner": "Torappu.Battle.BounceProjectile.GetMaxHitNum",
+      "address": "0x18094c0b0",
+      "end": "0x18094c107",
+      "bytesSha256": "1554f27889d102af3627631611f1472b7bb28a71ab1c67372b385064e653d14d",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "73154.asm",
+      "owner": "Torappu.Battle.BounceProjectile.GetMaxHitNum",
+      "address": "0x18094c107",
+      "end": "0x18094c110",
+      "bytesSha256": "57c1d0aaef1222fc7f655f011049271d3a843395335212156e61d3850beb51ce",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "89717.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.<_ScheduleDeferredStop>b__84_0",
+      "address": "0x180e197c0",
+      "end": "0x180e19838",
+      "bytesSha256": "f6314aca1e17efcf58cf607c23d02731f54dd3ccca1fc8579411e148fa15b25e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "89717.asm",
+      "owner": "Torappu.Battle.Projectiles.AdvancedMovement.<_ScheduleDeferredStop>b__84_0",
+      "address": "0x180e19838",
+      "end": "0x180e19840",
+      "bytesSha256": "3d2f424783df5853c8d7121b1371650c04241f318e1b0cd46bedbc805b9164c3",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "89810.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DealReached",
+      "address": "0x180e34e00",
+      "end": "0x180e34e91",
+      "bytesSha256": "289f20bcc59f47e375f4dd761cadc8bbada3b49da0649e5738e3247a23a8f6fa",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "89810.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DealReached",
+      "address": "0x180e34e91",
+      "end": "0x180e34ec9",
+      "bytesSha256": "3bb020bba6407b200d51d6c44348754570e4e585d74155c16fc46b8eb0c960f7",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "89810.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DealReached",
+      "address": "0x180e34ec9",
+      "end": "0x180e34f64",
+      "bytesSha256": "ba919bc0480e503b94c9d86052ef4f5ad80f69ca533e7ea05876c1a5b2c2ec6e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "bodies-73397.json",
+      "artifact": "89810.asm",
+      "owner": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DealReached",
+      "address": "0x180e34f64",
+      "end": "0x180e34f70",
+      "bytesSha256": "a0d08a155aa4e9aadd5da959565de99acc8dc9dbda96ec3852dde76c97330902",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733590",
+      "end": "0x18073363c",
+      "bytesSha256": "e91d7ccbb2fd08b3e4c783da0ac6f2180f36a4c11ae50f2226a2461d3a1c68a6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x18073363c",
+      "end": "0x180733e4c",
+      "bytesSha256": "2a9633f6c35b696de0b364b51b30b7e570a640038e328b10a130ed811be25a3e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733e4c",
+      "end": "0x180733ec4",
+      "bytesSha256": "b2a09b9666d7566ebc0eb2884e3c5ac056f1b2d38075f66e3280efa1c3fef949",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733ec4",
+      "end": "0x180733f47",
+      "bytesSha256": "699eb880f7c23f3eee9fa5f786691bc7d5fa53c25a09007f0880011e626745af",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733f47",
+      "end": "0x180733f5b",
+      "bytesSha256": "a77856a541fa312aabd65e03e31e47471f05fd10df5446ee2d1b1293dbce43ba",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733f5b",
+      "end": "0x180733f7b",
+      "bytesSha256": "a8ffb09b03c0eefc99bee98b8c293a29383f9bc247d2a17bd35e849f3f12979e",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733f7b",
+      "end": "0x180733f7f",
+      "bytesSha256": "14be7ab63cb2614953e38fc765eeb974e8e85e0043c84bc003883e11414e122d",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733f7f",
+      "end": "0x180733f9a",
+      "bytesSha256": "f8ff8aae988eabd20b5a2f6a5f137adbe561bd2c8e7f1aa56bc92703c7143fba",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733f9a",
+      "end": "0x180733fdf",
+      "bytesSha256": "e015cc8867cde003bf306ecbb9d01ca790d12eab05690308316b9e60b5d7394b",
+      "fullyDecoded": false
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "68202.asm",
+      "owner": "Torappu.Battle.Entity.ApplyModifier",
+      "address": "0x180733fdf",
+      "end": "0x180733fe0",
+      "bytesSha256": "1dd8312636f6a0bf3d21fa2855e63072507453e93a5ced4301b364e91c9d87d6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "73264.asm",
+      "owner": "Torappu.Battle.BasicMovement.OnProjectileStop",
+      "address": "0x180946e00",
+      "end": "0x180946ef2",
+      "bytesSha256": "365951056ee7561721d1341d14c327b86ee925e53e04859f8b228d4a21bd5b26",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "73264.asm",
+      "owner": "Torappu.Battle.BasicMovement.OnProjectileStop",
+      "address": "0x180946ef2",
+      "end": "0x180946f00",
+      "bytesSha256": "1e875c76536c8496bed8c8760b539327f24acffbcf0a4b941877b4bfb4c44356",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "73480.asm",
+      "owner": "Torappu.Battle.Projectile/Behaviour.TouchReached",
+      "address": "0x180969b20",
+      "end": "0x180969bcb",
+      "bytesSha256": "571eb675c42c310babc48e25ac9b56adde3290ba2924cb900d83d2927c0b1d84",
+      "fullyDecoded": true
+    },
+    {
+      "source": "final-native.json",
+      "artifact": "73480.asm",
+      "owner": "Torappu.Battle.Projectile/Behaviour.TouchReached",
+      "address": "0x180969bcb",
+      "end": "0x180969bd0",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77015.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector.DoFindTargets_DISPOSE",
+      "address": "0x180a81040",
+      "end": "0x180a810c0",
+      "bytesSha256": "0c0ff2f58fbda139c51d2afc81a7c92a6d5adb8a28333910fa69ae96142ffef6",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77015.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector.DoFindTargets_DISPOSE",
+      "address": "0x180a810c0",
+      "end": "0x180a812ac",
+      "bytesSha256": "314398b1d04220ca1a4d9804362d15f83f94651f4c46d4a32d6e11474000f49f",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77015.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector.DoFindTargets_DISPOSE",
+      "address": "0x180a812ac",
+      "end": "0x180a812cc",
+      "bytesSha256": "8162b51a0e15d3ce5488a3317c8b404c7ad227c6b754c4e4fdc136fa7fbe4008",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77015.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector.DoFindTargets_DISPOSE",
+      "address": "0x180a812cc",
+      "end": "0x180a812d2",
+      "bytesSha256": "648d4becf583240cc38581cc5014fa7f799d1cb12f30086e0733d309c0d97e50",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77015.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector.DoFindTargets_DISPOSE",
+      "address": "0x180a812d2",
+      "end": "0x180a812e0",
+      "bytesSha256": "1e875c76536c8496bed8c8760b539327f24acffbcf0a4b941877b4bfb4c44356",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77016.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+      "address": "0x180a81470",
+      "end": "0x180a814cc",
+      "bytesSha256": "f2552c058ec490befb5dae7807547f60cf153f388b88a6a30d5a75fb872fc4ab",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77016.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+      "address": "0x180a814cc",
+      "end": "0x180a816a3",
+      "bytesSha256": "2815bf54403987a412eabef042cbeccd2f6ff0875e3e1453f85172eab3c9950a",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77016.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+      "address": "0x180a816a3",
+      "end": "0x180a816aa",
+      "bytesSha256": "ba3f9b41e7274cf3fff9b0700fb1789e246df4f385cbb139c9367ae56bbf6758",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77016.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+      "address": "0x180a816aa",
+      "end": "0x180a816d5",
+      "bytesSha256": "247e5d775c29effa80fa78e16b43ce77460b5cdd8a484384a2a3cc0856c846dc",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77016.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+      "address": "0x180a816d5",
+      "end": "0x180a816db",
+      "bytesSha256": "ea5b56b56ba2bf3095ecb5449f2beb1eb4879f7967f1e9fbef0cbf81daefbd2b",
+      "fullyDecoded": true
+    },
+    {
+      "source": "nearest.json",
+      "artifact": "77016.asm",
+      "owner": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+      "address": "0x180a816db",
+      "end": "0x180a816e0",
+      "bytesSha256": "992cf51486f901aa1aa7d1f63e18c150c9156166e08e0b9e59cc3faf98177329",
+      "fullyDecoded": true
+    }
+  ]
+}

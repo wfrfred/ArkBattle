@@ -501,3 +501,31 @@ S2 的重型伤害并非单笔 DOT 系数改写。Holder 6413 初次及每0.1s �
 实际配置：初雪 T1 weak[aura] 持有接触并轮询血线，增删真正共组的 weak[inf]；和 S1/S2 的 DEFAULT independentCharacterSource=1 属性效果不同。不能让不满足血线的高值占据真正脆弱组，也不能仅在初次进入采样血线。S1 速度加算、S2 DEF/RES FINAL_SCALER，跨来源按独立分区；推断：Card/Unit Ref 分区沿 [Case 01 §9.8](01-buff-installation-and-parent-scope.md)。
 
 见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 接收治疗的提交契约见 [Case 29](29-hp-and-ep-healing-settlement.md)。
+
+## 2026-12-09 补核：有名单的清理与同主体恢复
+
+证据为 [core-buff-audit-20261209](../evidence/core-buff-audit-20261209/README.md)，当日 DLL `814b3bc4…`／metadata `b441c2bc…`。复用 3-D 静态调查结果，未运行游戏或排除 XLua。
+
+**N**：风丸两次形态过渡的实际模板均调用 ClearAllBuffs，提供保留的具体 Buff key 且 `alsoRemoveDurableBuff=false`。即使特性本身为 INFINITY，也显式列入名单，实际 isDurableBuff=false；因此无限期限、自身来源、是否属于异常均不能替代耐久。保护效果在开始清理的名单内，第二次清理则依据新的阶段名单。保留的特性根与实际被清的可移除效果不是同一语义。
+
+**N/I**：有名单的客户端 `ClearWithWhiteList #66878` 先构造保留集合。0x1806d6037 在 alsoRemoveDurableBuff=false 时进入预遍历；0x1806d614d–619f 查询 buff key、测试已有名单和实例耐久字段并把耐久者的 key 加入集合；0x1806d63ad–63c6 再按 key 筛选，未命中者执行 _FinishBuff（0x1806d6454），后续撤属性贡献（0x1806d672e）。故这条路径并非仅按某个实例的 durable 标记自保：同宿主同 key 的非耐久实例也可能被扩展名单保留。匹配用 buff key，而非竞争组 overrideKey 或来源。也不要把名单当作保证能越过父作用域清理的全局免死权。无名单 Clear 的其他路径未在本节复核。
+
+**N**：同主体恢复 `Character.OnRallyPointLikeReborn #78327` 会通知所属地块、全局 Buff 提供者（#66148 先去除旧附着再重新附着），随后发出恢复事件并重新生成 Deck Buff；不是 Unit 首次建造／重新部署。它与清洗是两个动作：前者不能证明所有普通 Aura 或临时触发安装自动重建。有关同一主体的生命、模式及资源界限见 [Case11 §3](11-damage-apply-and-hp-application.md#切换有明确的保留与重建)；撤除、保留、重挂不应成为一个无法限定范围的“全状态刷新”。
+
+**P / 待决设计**：项目独立作用域 Effect 可以同时声明是否参与指定清洗与正常期限／来源依赖。保留清理必须表达独立内容身份，不能用共享标准 Definition 的竞争组去匹配原生名字；如果采用实例而非同 key 扩展保留，需要明确同名混合耐久时的模型取舍。清理仍走现有生命周期，复合组件随其根结束，实际独立派生项按作用域与本次筛选处理。
+
+## 2026-12-09 补核：公共属性型竞争键
+
+[D：固定镜像全表扫描](../evidence/core-standard-groups-20261209/README.md)。以下区分实际共享覆盖键与共享行为模板；引用数只统计表内路径而非实际干员数。
+
+- 鼓舞：`encourage[atk]`、`encourage[def]`、`encourage[max_hp]` 为三个互相独立的 DEFAULT 键，均不按来源分组，priorityBBKeys 分别为对应属性。DB descriptor 为 fetchBaseValueFromSourceEntity=true。接收端最终加值与源属性采样的真实 `atk_to_atk[final_addition]` 调用见 §5、§8，不把 descriptor 的 FINAL_SCALER 字面值孤立解释成给接收者加百分比；刷新父项与实际竞争子项分别存在。`immune_to_encourage` 的选择资格见 [Case 19](19-effect-selection-and-immunity.md)。
+- 轻量化：`mass_loss` 是 DEFAULT、不分来源、MASS_LEVEL ADDITION=-1；`heyak_t_2`、`aglna2_t_1[enemy]` 均引用 DB，关卡可以检查相同 Buff 身份。因此普通重量下降并非全都属于轻量化组，也不能为两来源各建同名效果。
+- 迟钝之外的公共属性：`spRecover`（自然 SP 速度 ADDITION、按 sp_recovery_per_sec 优先级）、`status_resistance[bonus]` 和独立的 `status_resistance[reduction]`（ONE_MINUS_STATUS_RESISTANCE FINAL_SCALER）、`block_radius_scaler`（BLOCK_RADIUS_SCALE ADDITION）是各自不分来源的 DEFAULT 键。后二类 reduction、radius 的表内直接使用未命中，本次不宣称实装来源。铃兰等独立增益不能仅因同属性便认定使用 `spRecover`。
+- `peak_performance[inf]` 父项本身绕组；`phenxi_t_1[peak]`、`pallas_s_3[peak]`、`humus_s_2[peak]` 引用它，按血线判断派生 `peak_performance[atk]`、`peak_performance[attack_speed]`，两个子项分属性 DEFAULT，按对应黑板实际数值竞争。不要把父项当作单一覆盖者。
+- `limit_bonus[atk/def/magic_resistance/attack_speed/sp_recover]` 分属性 DEFAULT，行为为按生命比例采样；`steal_attr_target[atk/def/attack_speed/max_hp]` 分属性 DEFAULT、目标最终加值，source 自身派生模板独立、不走相同覆盖组。后者有目标差异与实际结束后继，不能由 key 推出完整偷取公式。
+- `glacus_e_trait[sp_recover]` 在 `glacus_e_trait`、`provs_e_002_trait` 共享不分来源的 DEFAULT 键和 ADDITION（priorityBBKeys 空）；`block_add[core]` 在 `ensure_block`、`rogue_2_ensure_block` 共享不分来源的 DEFAULT 键和 BLOCK_CNT ADDITION。是明确的局部跨内容键，和 `spRecover` 等公用系统键不相同，是否提升为共同成品取决于实际受众，不将所有 SP/阻挡加值统一竞争。
+- 伤判的独立组详见 [Case 38 §15](38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)，免耗计数见 [Case 09 §12](09-skill-mechanisms-and-requirements.md#12-sp-清空和跨来源免耗计数2026-12-09)。余下多模板命中的大部分键为同一内容的不同阶段、共用关卡程序或明确的模式标识；完整候选可复跑扫描复核，不能仅用模板命中数自动判定共享游戏术语。
+
+上述为组身份和描述符证据，未声称完成所有实时采样、权限、装配或热更新绑定。
+
+**接触屏障的竞争胜出与重新初始化（N/D）**：凯瑟琳装置的接触父项 `catsld_t_1` 为 DEFAULT，跨来源共同竞争。候补胜出时执行 ON_ENABLE，重建独立额度 core、回复计时及标记，按该次来源 MaxHP 初始化；接触退出再进入同样重新初始化。不要把所有数值屏障本体都编为同一个覆盖组。零额度只改变正额度资格，不等同父项或 core 结束。详见 [Case38 §16](38-damage-classification-and-permissions.md) 和 [接触、时间、供给证据](../evidence/artificer-barrier-20261209/README.md)。

@@ -1,0 +1,308 @@
+{
+  "source": {
+    "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+    "bytes": 2255782,
+    "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+  },
+  "reader": {
+    "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/attack-addon-order-20261102/content/decode_content.py",
+    "bytes": 8161,
+    "sha256": "d17abeee072576a29ca060884dcc0dd770fe0f8194ca7eed7b5c13b99b41e14e"
+  },
+  "holder": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03"
+  },
+  "selectedTemplates": [
+    {
+      "templateIndex": 5948,
+      "templateKey": "brigid_t[evade_trigger]",
+      "effectKey": "",
+      "events": [
+        {
+          "event": 11,
+          "actions": [
+            {
+              "_blackboardKey": "brigid_talent_damage_count",
+              "_blackboardKeyFromBb": null,
+              "_addition": 1,
+              "_additionKey": null,
+              "_isFloat": false,
+              "_outputKey": null,
+              "_maxKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+BlackboardAdd"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "brigid_talent_damage_count",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 0,
+              "_anotherKeyToCompare": "trigger_damage_count",
+              "_condType": "EQUALS",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+            },
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "brigid_t[evade_core]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "brigid_t[evade_core]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": "common_buff_shanbi_01",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 5949,
+      "templateKey": "brigid_s2[cut]",
+      "effectKey": "",
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_source": "BUFF_SOURCE",
+                "_target": "BUFF_OWNER",
+                "_targetOptions": {
+                  "targetSide": "ENEMY",
+                  "targetMotion": "ALL",
+                  "targetCategory": "NONE,DEFAULT",
+                  "enableAdvancedOptions": true,
+                  "ignoreTargetFree": false,
+                  "ignoreAllyTargetFree": false,
+                  "ignoreHealFree": false,
+                  "ignoreMotionMode": false,
+                  "ignoreTargetSide": false,
+                  "excludeSomeAbnormalFlags": false,
+                  "containSomeAbnormalFlags": false,
+                  "excludeAbnormalFlag": "STUNNED",
+                  "containAbnormalFlag": "STUNNED",
+                  "excludedBuffKeys": null,
+                  "purposeMask": "NONE",
+                  "professionMask": "NONE",
+                  "checkUnitType": false,
+                  "unitTypeMask": "NONE",
+                  "onlyIgnoreSomeOfTargetFreeCase": false,
+                  "abnormalFlag": "STUNNED",
+                  "abnormalCombo": "SLEEPING"
+                },
+                "$type": "Torappu.Battle.Action.Nodes+VertifyTarget"
+              },
+              "_succeedNodes": [
+                {
+                  "_sourceType": "SOURCE",
+                  "_targetType": "BUFF_OWNER",
+                  "_damageType": "PHYSICAL",
+                  "_atkScaleVar": "cut_scale",
+                  "_defaultAtkScale": 1.0,
+                  "_applyWay": "RANGED",
+                  "_baseOnHostAtk": false,
+                  "_emitSourceOnCalculateDamage": false,
+                  "_attackType": "NORMAL",
+                  "_forceUseProjectileCachedAtk": false,
+                  "_ignoreForSp": false,
+                  "_ignoreMissFlag": "NONE",
+                  "_ignoreCancelReasonMask": "NONE",
+                  "_modifierKey": "",
+                  "_assignRealDamageToBB": false,
+                  "_assignFinalDamageToBB": false,
+                  "_skipModifierEvent": false,
+                  "_noSource": false,
+                  "_onlyUseSourceOnCalculateDamage": false,
+                  "_getCachedAtkFromBlackboard": false,
+                  "_cachedAtkKey": "atk",
+                  "_useSourceWhenUseCachedAtk": false,
+                  "_setSharedFlag": false,
+                  "_sharedFlagIndex": "IS_CONTINUOUS",
+                  "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+                },
+                {
+                  "_blackboardKey": "hit_cnt",
+                  "_blackboardKeyFromBb": null,
+                  "_addition": 1,
+                  "_additionKey": null,
+                  "_isFloat": false,
+                  "_outputKey": null,
+                  "_maxKey": null,
+                  "$type": "Torappu.Battle.Action.Nodes+BlackboardAdd"
+                },
+                {
+                  "_target": "BUFF_OWNER",
+                  "_audioSignal": "brigid_s2_cut_audio",
+                  "$type": "Torappu.Battle.Action.Nodes+PlayAudio"
+                },
+                {
+                  "_conditionNode": {
+                    "_targetType": "BUFF_OWNER",
+                    "_anotherBuff": false,
+                    "_buffKey": null,
+                    "_blackboardKey": "hit_cnt",
+                    "_blackboardKeyFromBb": null,
+                    "_valueToCompare": 3,
+                    "_anotherKeyToCompare": null,
+                    "_condType": "GT",
+                    "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "_blackboardKey": "hit_cnt",
+                      "_blackboardKeyFromBb": null,
+                      "_addition": -3,
+                      "_additionKey": null,
+                      "_isFloat": false,
+                      "_outputKey": null,
+                      "_maxKey": null,
+                      "$type": "Torappu.Battle.Action.Nodes+BlackboardAdd"
+                    }
+                  ],
+                  "_failNodes": null,
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                },
+                {
+                  "_conditionNode": {
+                    "_var": "hit_cnt",
+                    "_compareValue": 1.0,
+                    "$type": "Torappu.Battle.Action.Nodes+IsBlackboardEqualWithFloat"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "_targetType": "BUFF_OWNER",
+                      "_sourceType": "BUFF_SOURCE",
+                      "_effectKey": "brigid_skill_02_hit_02",
+                      "_useSourceFaceVactor": false,
+                      "_useSourceToTargetDirection": false,
+                      "_useConstDirection": false,
+                      "_constDirection": "UP",
+                      "_createEffectHoldBySource": false,
+                      "_createEffectConstDirectionHoldBySource": false,
+                      "_useAttackPlaybackSpeed": false,
+                      "_manualSetPlaybackSpeed": false,
+                      "_blackboardKey": "",
+                      "_playbackSpeed": 1.0,
+                      "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "_conditionNode": {
+                        "_var": "hit_cnt",
+                        "_compareValue": 2.0,
+                        "$type": "Torappu.Battle.Action.Nodes+IsBlackboardEqualWithFloat"
+                      },
+                      "_succeedNodes": [
+                        {
+                          "_targetType": "BUFF_OWNER",
+                          "_sourceType": "BUFF_SOURCE",
+                          "_effectKey": "brigid_skill_02_hit_02_02",
+                          "_useSourceFaceVactor": false,
+                          "_useSourceToTargetDirection": false,
+                          "_useConstDirection": false,
+                          "_constDirection": "UP",
+                          "_createEffectHoldBySource": false,
+                          "_createEffectConstDirectionHoldBySource": false,
+                          "_useAttackPlaybackSpeed": false,
+                          "_manualSetPlaybackSpeed": false,
+                          "_blackboardKey": "",
+                          "_playbackSpeed": 1.0,
+                          "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+                        }
+                      ],
+                      "_failNodes": [
+                        {
+                          "_targetType": "BUFF_OWNER",
+                          "_sourceType": "BUFF_SOURCE",
+                          "_effectKey": "brigid_skill_02_hit_02_03",
+                          "_useSourceFaceVactor": false,
+                          "_useSourceToTargetDirection": false,
+                          "_useConstDirection": false,
+                          "_constDirection": "UP",
+                          "_createEffectHoldBySource": false,
+                          "_createEffectConstDirectionHoldBySource": false,
+                          "_useAttackPlaybackSpeed": false,
+                          "_manualSetPlaybackSpeed": false,
+                          "_blackboardKey": "",
+                          "_playbackSpeed": 1.0,
+                          "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+                        }
+                      ],
+                      "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                    }
+                  ],
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true,
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

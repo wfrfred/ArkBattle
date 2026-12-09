@@ -1,0 +1,394 @@
+{
+  "provenance": {
+    "scope": "Metadata constants only, no disassembly.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29
+    }
+  },
+  "result": {
+    "AbnormalFlag": {
+      "typeIndex": 39316,
+      "fields": [
+        {
+          "name": "STUNNED",
+          "index": 328688,
+          "dataIndex": 283263,
+          "encodedByte": "00",
+          "value": 0
+        },
+        {
+          "name": "SP_RECOVER_STOPPED",
+          "index": 328689,
+          "dataIndex": 283264,
+          "encodedByte": "02",
+          "value": 1
+        },
+        {
+          "name": "TARGET_FREE",
+          "index": 328690,
+          "dataIndex": 283265,
+          "encodedByte": "04",
+          "value": 2
+        },
+        {
+          "name": "BLOCK_FREE",
+          "index": 328691,
+          "dataIndex": 283266,
+          "encodedByte": "06",
+          "value": 3
+        },
+        {
+          "name": "HIDDEN",
+          "index": 328692,
+          "dataIndex": 283267,
+          "encodedByte": "08",
+          "value": 4
+        },
+        {
+          "name": "INVINCIBLE",
+          "index": 328693,
+          "dataIndex": 283268,
+          "encodedByte": "0a",
+          "value": 5
+        },
+        {
+          "name": "UNDEADABLE",
+          "index": 328694,
+          "dataIndex": 283269,
+          "encodedByte": "0c",
+          "value": 6
+        },
+        {
+          "name": "HEAL_FREE",
+          "index": 328695,
+          "dataIndex": 283270,
+          "encodedByte": "0e",
+          "value": 7
+        },
+        {
+          "name": "UNBALANCE_IMMUNE",
+          "index": 328696,
+          "dataIndex": 283271,
+          "encodedByte": "10",
+          "value": 8
+        },
+        {
+          "name": "INVISIBLE",
+          "index": 328697,
+          "dataIndex": 283272,
+          "encodedByte": "12",
+          "value": 9
+        },
+        {
+          "name": "UNUSED_PLACEHOLDER_2",
+          "index": 328698,
+          "dataIndex": 283273,
+          "encodedByte": "1c",
+          "value": 14
+        },
+        {
+          "name": "ALLY_TARGET_FREE",
+          "index": 328699,
+          "dataIndex": 283274,
+          "encodedByte": "1e",
+          "value": 15
+        },
+        {
+          "name": "UNUSED_PLACEHOLDER_1",
+          "index": 328700,
+          "dataIndex": 283275,
+          "encodedByte": "14",
+          "value": 10
+        },
+        {
+          "name": "DISARMED",
+          "index": 328701,
+          "dataIndex": 283276,
+          "encodedByte": "16",
+          "value": 11
+        },
+        {
+          "name": "SILENCED",
+          "index": 328702,
+          "dataIndex": 283277,
+          "encodedByte": "18",
+          "value": 12
+        },
+        {
+          "name": "UNMOVABLE",
+          "index": 328703,
+          "dataIndex": 283278,
+          "encodedByte": "1a",
+          "value": 13
+        },
+        {
+          "name": "FROZEN",
+          "index": 328704,
+          "dataIndex": 283279,
+          "encodedByte": "20",
+          "value": 16
+        },
+        {
+          "name": "CAMOUFLAGE",
+          "index": 328705,
+          "dataIndex": 283280,
+          "encodedByte": "22",
+          "value": 17
+        },
+        {
+          "name": "FORCE_DISARMED",
+          "index": 328706,
+          "dataIndex": 283281,
+          "encodedByte": "24",
+          "value": 18
+        },
+        {
+          "name": "STUNNED_NO_AMPLIFY_DAMAGE",
+          "index": 328707,
+          "dataIndex": 283282,
+          "encodedByte": "26",
+          "value": 19
+        },
+        {
+          "name": "DISABLE_COMBAT",
+          "index": 328708,
+          "dataIndex": 283283,
+          "encodedByte": "28",
+          "value": 20
+        },
+        {
+          "name": "ELEMENT_FREE_ALL",
+          "index": 328709,
+          "dataIndex": 283284,
+          "encodedByte": "2a",
+          "value": 21
+        },
+        {
+          "name": "UNMOVABLE_PRIVATE",
+          "index": 328710,
+          "dataIndex": 283285,
+          "encodedByte": "2c",
+          "value": 22
+        },
+        {
+          "name": "COLD",
+          "index": 328711,
+          "dataIndex": 283286,
+          "encodedByte": "2e",
+          "value": 23
+        },
+        {
+          "name": "SKILL_NOT_ACTIVATABLE",
+          "index": 328712,
+          "dataIndex": 283287,
+          "encodedByte": "30",
+          "value": 24
+        },
+        {
+          "name": "LEVITATE",
+          "index": 328713,
+          "dataIndex": 283288,
+          "encodedByte": "32",
+          "value": 25
+        },
+        {
+          "name": "DURANCE",
+          "index": 328714,
+          "dataIndex": 283289,
+          "encodedByte": "34",
+          "value": 26
+        },
+        {
+          "name": "NOT_WITHDRAWABLE",
+          "index": 328715,
+          "dataIndex": 283290,
+          "encodedByte": "36",
+          "value": 27
+        },
+        {
+          "name": "OUT_OF_GROUND",
+          "index": 328716,
+          "dataIndex": 283291,
+          "encodedByte": "38",
+          "value": 28
+        },
+        {
+          "name": "SP_MODIFY_STOPPED",
+          "index": 328717,
+          "dataIndex": 283292,
+          "encodedByte": "3a",
+          "value": 29
+        },
+        {
+          "name": "ANTI_STATUS_RESISTABLE",
+          "index": 328718,
+          "dataIndex": 283293,
+          "encodedByte": "3c",
+          "value": 30
+        },
+        {
+          "name": "DISARMED_COMBAT",
+          "index": 328719,
+          "dataIndex": 283294,
+          "encodedByte": "3e",
+          "value": 31
+        },
+        {
+          "name": "TOWER_TARGET_FREE",
+          "index": 328720,
+          "dataIndex": 283295,
+          "encodedByte": "40",
+          "value": 32
+        },
+        {
+          "name": "FEARED",
+          "index": 328721,
+          "dataIndex": 283296,
+          "encodedByte": "42",
+          "value": 33
+        },
+        {
+          "name": "SKILL_ACTIVABLE_IN_ABNORMAL",
+          "index": 328722,
+          "dataIndex": 283297,
+          "encodedByte": "44",
+          "value": 34
+        },
+        {
+          "name": "MOTION_TARGET_FREE",
+          "index": 328723,
+          "dataIndex": 283298,
+          "encodedByte": "46",
+          "value": 35
+        },
+        {
+          "name": "FORCE_LEVITATE",
+          "index": 328724,
+          "dataIndex": 283299,
+          "encodedByte": "48",
+          "value": 36
+        },
+        {
+          "name": "BUFF_ADD_CAN_BE_CANCELED_IF_DEFENSE",
+          "index": 328725,
+          "dataIndex": 283300,
+          "encodedByte": "4a",
+          "value": 37
+        },
+        {
+          "name": "DEFENSE_BUFF_ADD_IF_CANCELABLE_BUFF",
+          "index": 328726,
+          "dataIndex": 283301,
+          "encodedByte": "4c",
+          "value": 38
+        },
+        {
+          "name": "PALSY",
+          "index": 328727,
+          "dataIndex": 283302,
+          "encodedByte": "4e",
+          "value": 39
+        },
+        {
+          "name": "PALSYING",
+          "index": 328728,
+          "dataIndex": 283303,
+          "encodedByte": "50",
+          "value": 40
+        },
+        {
+          "name": "ATTRACTED",
+          "index": 328729,
+          "dataIndex": 283304,
+          "encodedByte": "52",
+          "value": 41
+        },
+        {
+          "name": "FEARED_PRIVATE",
+          "index": 328730,
+          "dataIndex": 283305,
+          "encodedByte": "54",
+          "value": 42
+        },
+        {
+          "name": "DOZE",
+          "index": 328731,
+          "dataIndex": 283306,
+          "encodedByte": "56",
+          "value": 43
+        },
+        {
+          "name": "TELEPORTED",
+          "index": 328732,
+          "dataIndex": 283307,
+          "encodedByte": "58",
+          "value": 44
+        },
+        {
+          "name": "GROUND_BOUND",
+          "index": 328733,
+          "dataIndex": 283308,
+          "encodedByte": "5a",
+          "value": 45
+        },
+        {
+          "name": "E_NUM",
+          "index": 328734,
+          "dataIndex": 283309,
+          "encodedByte": "5c",
+          "value": 46
+        }
+      ]
+    },
+    "AbnormalCombo": {
+      "typeIndex": 39317,
+      "fields": [
+        {
+          "name": "SLEEPING",
+          "index": 328736,
+          "dataIndex": 283310,
+          "encodedByte": "00",
+          "value": 0
+        },
+        {
+          "name": "SHELTERING",
+          "index": 328737,
+          "dataIndex": 283311,
+          "encodedByte": "02",
+          "value": 1
+        },
+        {
+          "name": "ISOLATE",
+          "index": 328738,
+          "dataIndex": 283312,
+          "encodedByte": "04",
+          "value": 2
+        },
+        {
+          "name": "NIGHTMARE",
+          "index": 328739,
+          "dataIndex": 283313,
+          "encodedByte": "06",
+          "value": 3
+        },
+        {
+          "name": "E_NUM",
+          "index": 328740,
+          "dataIndex": 283314,
+          "encodedByte": "08",
+          "value": 4
+        }
+      ]
+    }
+  }
+}

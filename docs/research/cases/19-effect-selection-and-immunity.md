@@ -194,3 +194,11 @@ R_b = max(0, 各 raw flag 的 S_f)
 [Miss.Christine T1 实际角色绑定与模板事件补证](../evidence/arrival-fields-20261208/README.md#misschristine-麻痹震颤附着补证)：绑定的天赋子项及 ON_ABNORMAL_FLAG_DIRTY 与上述震颤有效边沿一致。
 
 **2026-12-09 反隐免疫补核。** [Case 33](33-targeting-and-targetable-pipeline.md) 补齐深巡 SPT-X 和技术侦察兵的实际 INVISIBLE 免疫登记及迷彩查询、传统敌人阻挡切换；该免疫并非移除异常、也不等于普通 Blockable 全局破隐。
+
+## 11. 异常身份补核（2026-12-09）
+
+[异常身份审计证据](../evidence/core-abnormal-audit-20261209/README.md) 的当前 metadata 直接确认旧 AbnormalFlag 0–45 均保持原值（E_NUM=46），异常组合新增 NIGHTMARE=3（E_NUM=4）；早期证据仅有 SLEEPING、SHELTERING、ISOLATE 三项。固定镜像的 `nightmare` 组合字段写作 E_NUM，但 `morphs_s_2[nightmare]` 显式查询 NIGHTMARE 组合免疫；此字段与当前常量不一致，不直接采用镜像名称，实际 Holder 未补核。组合独立身份不能因共享控制效果而与普通 flag 或 SLEEPING 合并。
+
+**持续不死的普通配置证人（D）。** 实际普通幽灵鲨 `skchr_ghost_2` 的 `ghost_s_2`（PathID −4966655046772306389，`_buffs[0]`）携带 UNDEADABLE(6) 和攻击属性，empty 模板，非归零时消费的一次性效果。技能另有独立 stun 配置。持续不死应与 [Case11](11-damage-apply-and-hp-application.md) 已确认的归零前干预、单次非致命及最终 HP／负生命下限区别开；这里不重做 setter 反编译，也不把它泛化为无法死亡、无法手撤或伤害免疫。
+
+**普通 Immune 与 Anti 的实际身份（D/I）。** 固定镜像 `9a712102` 的 `enemy_tjgly_dive`（§9 已归档）同时对 DISARMED、DOZE 等配置 Immune 与 Anti；`cosgia_t_1` 另有单独 DISARMED Immune。`ubodst_light_creator` 和 `ubtower[fire]` 都创建同时含 INVISIBLE Immune 和 Anti 的 `ubodst_light`。后一特殊配置证实反隐可能同时采用生效抑制与整份 Buff 反制，不能把所有反隐都写成净化。按 §3 原生规则，Anti(INVISIBLE) 匹配 raw INVISIBLE 而非 CAMOUFLAGE；后者受 INVISIBLE Immune 的选择限制抑制是 [Case33](33-targeting-and-targetable-pipeline.md) 中确认的另一路径。普通 DISARMED Anti 不因 FORCE_DISARMED 有相近行为便匹配后者。另有 INVINCIBLE、ALLY_TARGET_FREE、TARGET_FREE、MOTION_TARGET_FREE 的单独普通 Immune 配置；它们只影响对应 raw 异常，不自动消除共享部分结果的其他普通或组合旗标。例如普通 INVINCIBLE 免疫不等于 SLEEPING 组合免疫。以上为明确模板配置与既有静态算法的应用推断，未单独验证本次选中模板的实际内容安装、活跃 XLua 或实机。

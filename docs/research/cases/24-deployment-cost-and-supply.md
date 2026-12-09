@@ -604,3 +604,7 @@ CD 策略、份数消耗／归还和回收惩罚有不同原生维度；当前�
 ## 2026-12-09 补核：直属召唤物的自由生成
 
 **2026-12-09（配置与推断）关联同一召唤物牌和普通库存消耗是不同事实。** 渡桥主车每次切为点态时由 SpawnTrash 非强制生成同 token ID 的额外残骸，配置 useOwnerHost=true、checkTokenMaxDeployCnt=false、forceSpawn=false，不经再发一张手动战术卡。实际角色占用的格仍保持；残骸是独立 Unit，有真实终结而不是主点的第二个 HP／阻挡层。自由生成并不表示失去直属主人；实际特性 CheckBlockedBySourceToken 检查所属 token 的当前阻挡关系。TAC-Y 的 BlockedToggleChecker 是向被挡敌人附加 taunt，而非提高召唤物自身仇恨。见 [渡桥现有证据](../evidence/mitm-rally-point-20261209/README.md)。自由生成复用同宿主 Card 配置由静态路径支持（推断），未穷尽其他特殊生成门禁。不是任意 token 生成均跳过库存或允许占位重叠。
+
+## 2026-12-09 补核：宿主存续、牌库存与在场装置
+
+**D／N** 凯瑟琳的实际装置天赋以 `RechargeToken(cnt,NORMAL,true)` 在主人出生刷新原关联卡库存，按 `min(cnt,maxDeckStackCnt)` 覆盖而非累加。DEFAULT 有限装置普通 Draw 消费、开启冷却，普通回收仅减同卡在场数、不补库存、不重开冷却；宿主死亡／撤退的实际关联清理移除在场装置。另查 `TokenCard.OnHostRecycled / OnHostSpawned` 仅切换宿主存续状态，`get_isHiddenByCardState` 据此隐牌；所查路径不证明离场时立即清空未用库存。三者是独立事实；同一牌在主人再入场时明确刷新库存，不需要推断离场已清零。项目若离场清库存，在该内容正常交互下是简化，不是原生字段赋值证据。见 [供给及屏障原件](../evidence/artificer-barrier-20261209/README.md)；不推广为所有召唤物或特化玩法的统一回收策略。

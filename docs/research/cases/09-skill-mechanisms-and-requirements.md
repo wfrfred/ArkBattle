@@ -393,3 +393,9 @@ Skill 结束后的输出不自动证明宿主离场后也继续。例如蕾缪�
 **2026-12-09 极光 S2 补核（配置及静态分支）。** 固定技能原表的 AMMO 类型不把 duration 解释为弹数：11,401 等级样本中 AMMO 381 条（39 技能），duration 为 -1（280）、0（100）、20（1）；极光 S2 全等级 duration=0，容量9来自实际攻击 AbilityEventCounter，非通用表字段。该 Counter 以 ON_SPELL_ON(4) 消耗1（先于目标输出），`_resetAfterEnd=1, _resetWhenAttackFinished=0, _immediateProgressEnd=0`；余弹耗尽时，ON_CAST_END/ON_DETACHED 才将 ready 置位，CastSkillWithLimitTimes.OnTick 中 ResetCount 成功才走技能结束。因此末弹释放与耗尽结束不是同一检查点；释放前中断不扣，释放后的普通中断不返。技能配置允许手动弃余弹；不把结束清除余弹当作逐发消费。普通 S2 缩放上限1，周期2s，动作60F、释放9F，尾段不可仅视为同帧误差。结论仅限该计数器配置及普通路径，不推广到所有 AMMO、免耗／补弹等特殊能力。
 
 [本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。
+
+## 12. SP 清空和跨来源免耗计数（2026-12-09）
+
+风丸替身处理已有 [Case 11](11-damage-apply-and-hp-application.md) 的同实例切换证据。当前客户端 `ClearCharacterSp.Execute` #103321，0x18125adfb 读当前 SP，0x18125ae54 构造负 SP 修改，0x18125aed9 提交后在 0x18125af07 调用 ResetSpTimer。此为 **SP 余额清空与自然回复计时相位重置两个动作**，不等于单次普通负 SP 修改，也不是重新应用出生初始 SP。替身恢复仍按该角色的后继程序处理。原件见 [Buff 清洗与同实例重挂](../evidence/core-buff-audit-20261209/README.md)。
+
+[D] [公共组清单](../evidence/core-standard-groups-20261209/README.md) 中 `spareShot` 与 `spareShot_dynamic` 均为 DEFAULT、overrideKey=spareShot、independentCharacterSource=false、priorityBBKeys=[prob]；`chen2_t_1`、`chen2_t_1[dyn]`、`chen2_t_002[spareShot][interval]` 与 `cooperate_buff_spareshot` 直接引用这两个 DB 别名。模板在 ON_ABILITY_START 执行 CharSkillNotCountTimes。共组身份与决定时点由配置支持；概率抽样、计数资格、与取消及弹药消费事件的确切交互尚未由这次表扫确认。不能把它写成无条件的消费后返弹：后者可能错误地产生成功消费事件。具体角色资格与作用范围留在内容层。

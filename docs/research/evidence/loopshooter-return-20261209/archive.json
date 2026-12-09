@@ -1,0 +1,730 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-09"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-10",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "bounce-literal.json#/provenance/dll",
+          "native-source.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "bounce-literal.json#/provenance/metadata",
+          "native-source.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "bounce-literal.json",
+      "native-source.json",
+      "selected-holder.json",
+      "selected-prefabs.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "100290.asm",
+        "kind": "instructions",
+        "bytes": 29423,
+        "sha256": "2c3eb44ccca91e0e79cf2958eea4499b4c062b3ec15d47b9f2fb34eedf5d6e52"
+      },
+      {
+        "path": "66675.asm",
+        "kind": "instructions",
+        "bytes": 4609,
+        "sha256": "9a8443feb66eb49b33589451a51750da386d6c7519318c41ad2f135e58968108"
+      },
+      {
+        "path": "66755.asm",
+        "kind": "instructions",
+        "bytes": 13202,
+        "sha256": "0f5c03969b0f81355c83119e1aa0a77a900af75ef95ec563ccc7e213ff79f2da"
+      },
+      {
+        "path": "68202.asm",
+        "kind": "instructions",
+        "bytes": 29923,
+        "sha256": "0204acdb681bee0dcb759efb9d6e1cb64dd4db3146f1fcbcf78881ca3bf69bc3"
+      },
+      {
+        "path": "68207.asm",
+        "kind": "instructions",
+        "bytes": 3903,
+        "sha256": "f4e7eb0bd56fe3365507ab6c386107ac46071486f56d2c3f80e6733819c1fed1"
+      },
+      {
+        "path": "68245.asm",
+        "kind": "instructions",
+        "bytes": 6886,
+        "sha256": "bb45222b3e3b1717309c850f7737a5caea2781ab2f33ce7c8732883b94512d14"
+      },
+      {
+        "path": "73154.asm",
+        "kind": "instructions",
+        "bytes": 1292,
+        "sha256": "d0d2e75a8ee149aff0e10ee842559200f276b059344917ff65df55334f127521"
+      },
+      {
+        "path": "73155.asm",
+        "kind": "instructions",
+        "bytes": 1524,
+        "sha256": "cb7092b91b90abc23a55f0ecb47184b3d95da1689af5cda1a868b237342227ba"
+      },
+      {
+        "path": "73264.asm",
+        "kind": "instructions",
+        "bytes": 3101,
+        "sha256": "49d32f1b91d924d5b86178b11c4782020ade00918c94271dbb2f8da2f424e994"
+      },
+      {
+        "path": "73268.asm",
+        "kind": "instructions",
+        "bytes": 7146,
+        "sha256": "d3a1e10872a678436e7c02ad1facfb74439333b24c985d3ed560a8562ed423f5"
+      },
+      {
+        "path": "73383.asm",
+        "kind": "instructions",
+        "bytes": 21223,
+        "sha256": "b245d8a961ee7d9dca484caf3e7efeb457fa2956dbcb466f2583541c50eaee49"
+      },
+      {
+        "path": "73397.asm",
+        "kind": "instructions",
+        "bytes": 12504,
+        "sha256": "e6158d71b78b2f7eada8f0214ab04af030870c568de639ebaed7fb33fdbfd704"
+      },
+      {
+        "path": "73416.asm",
+        "kind": "instructions",
+        "bytes": 8892,
+        "sha256": "c35c32fc8b44c011211ff6653e018ae1d8c8da02094eb560d47c7aad78cccd7a"
+      },
+      {
+        "path": "73420.asm",
+        "kind": "instructions",
+        "bytes": 3608,
+        "sha256": "1ffdd5db583160c7ef19c042f2e8de82f032610101326caa9380aabf41c5f117"
+      },
+      {
+        "path": "73421.asm",
+        "kind": "instructions",
+        "bytes": 7503,
+        "sha256": "c17fe5652e11ebe29e8d828f4eeef60bf9c467d0a7ddb891dd90fcc964db3ac7"
+      },
+      {
+        "path": "73428.asm",
+        "kind": "instructions",
+        "bytes": 1949,
+        "sha256": "8f4841c053d23631013ec9151a507ccd4947dbd0478b42208d3c65f772ebf24f"
+      },
+      {
+        "path": "73430.asm",
+        "kind": "instructions",
+        "bytes": 2397,
+        "sha256": "b2980cd527c0d18699e5ab8485c5db2ffb98209008be9a0043a30af884a08316"
+      },
+      {
+        "path": "73479.asm",
+        "kind": "instructions",
+        "bytes": 2166,
+        "sha256": "9fbfee0b0ab4a76cecfeed9278fa584cd59f12560165a28dfb31291b89c4bcd7"
+      },
+      {
+        "path": "73480.asm",
+        "kind": "instructions",
+        "bytes": 2178,
+        "sha256": "d5d2b48b6c72233eee400ffc5bfbd322555484f4f4d74ccdeb78a11b1c64f85d"
+      },
+      {
+        "path": "73505.asm",
+        "kind": "instructions",
+        "bytes": 7850,
+        "sha256": "5949aa66335eca4cdedd971c500d72ed783ba5d8cc8316e97017eb0da8e29f1b"
+      },
+      {
+        "path": "77015.asm",
+        "kind": "instructions",
+        "bytes": 6840,
+        "sha256": "891c159dbe33fe5e6fdc15c207e8d96e968fdc2646775b25dc2d82c8ff710ff8"
+      },
+      {
+        "path": "77016.asm",
+        "kind": "instructions",
+        "bytes": 7065,
+        "sha256": "29f8470e93297fe09ca360e31631db3cc691c0635641c185a56a3ae7a3e4d880"
+      },
+      {
+        "path": "77554.asm",
+        "kind": "instructions",
+        "bytes": 2979,
+        "sha256": "d54f81a99ea789ef929dea0e577802f7a7bdb518a2cad18b2f96e0c022beaa75"
+      },
+      {
+        "path": "88997.asm",
+        "kind": "instructions",
+        "bytes": 18467,
+        "sha256": "663d05e07d3d6aa0bcca6fd277fa84082e320c34616c7472074148e2f6bac6b9"
+      },
+      {
+        "path": "88999.asm",
+        "kind": "instructions",
+        "bytes": 37096,
+        "sha256": "2fd4a92ad8f802bba9c7f9824ea561067e2c7e697ce4f0db9dbb3cd2e6f92355"
+      },
+      {
+        "path": "89002.asm",
+        "kind": "instructions",
+        "bytes": 6619,
+        "sha256": "2f0fe3bb32af0d5fa990acb829da4a4de7abaf4b7477c234e0f17b3d0c582ec8"
+      },
+      {
+        "path": "89706.asm",
+        "kind": "instructions",
+        "bytes": 16806,
+        "sha256": "d886bb488bdf86908786ea8f6e6aeebc54af425b07bad407726f99233581ba1e"
+      },
+      {
+        "path": "89717.asm",
+        "kind": "instructions",
+        "bytes": 1727,
+        "sha256": "aaec90cb1bd5f7cedd693b8b182c39bec9cd3b8e212d2c38e37c28368d89b77e"
+      },
+      {
+        "path": "89810.asm",
+        "kind": "instructions",
+        "bytes": 4847,
+        "sha256": "10f955f8ce64baa61f5383ed7d710074608d3dc6e2f90a158045bbd3af841260"
+      },
+      {
+        "path": "89812.asm",
+        "kind": "instructions",
+        "bytes": 1781,
+        "sha256": "9810204c585214e02444e3684707df2deeef65db5a2d8fcb332591340544914c"
+      },
+      {
+        "path": "89817.asm",
+        "kind": "instructions",
+        "bytes": 6108,
+        "sha256": "c5a9de0557cbc83d7ecca973cae977c50c65265b3ed78c2857de12b42a257336"
+      },
+      {
+        "path": "89846.asm",
+        "kind": "instructions",
+        "bytes": 12293,
+        "sha256": "9c5fc296205e4eb7b06a0e771624145e0b0906da3e526535d067aa6a6c488d25"
+      },
+      {
+        "path": "96389.asm",
+        "kind": "instructions",
+        "bytes": 1295,
+        "sha256": "2a6ab377050ae68e3269dc1d50802a588a29b462e9d567ba843e7b530c685e9b"
+      },
+      {
+        "path": "96390.asm",
+        "kind": "instructions",
+        "bytes": 6341,
+        "sha256": "e9ae4bddb08f1c29a95b4880688863efb2e7f99b619bd37bfadfcf9315a221fe"
+      },
+      {
+        "path": "96394.asm",
+        "kind": "instructions",
+        "bytes": 4481,
+        "sha256": "7db21a187a810521b24a053901583370dcfbc28013a2524dc98e68230bcc4acd"
+      },
+      {
+        "path": "96395.asm",
+        "kind": "instructions",
+        "bytes": 6155,
+        "sha256": "85acbf636703053275a5539d7876c2abbfb25584424457ed15da477cd4ab385c"
+      },
+      {
+        "path": "96396.asm",
+        "kind": "instructions",
+        "bytes": 4210,
+        "sha256": "da04e4f073fc4de43e82b821595f7690bde929c52b9a0035c6573a5df68ab3ac"
+      },
+      {
+        "path": "96397.asm",
+        "kind": "instructions",
+        "bytes": 7695,
+        "sha256": "34ff3f93a50aef231ab9d2080c20c40d632ed1d6c4b53e3bedb6c28ccc835f60"
+      },
+      {
+        "path": "bounce-literal.json",
+        "kind": "record",
+        "bytes": 784,
+        "sha256": "935c40307a15239d5d4a08e2382f2037c53a750f7ee2933493d43f08461e6137"
+      },
+      {
+        "path": "native-source.json",
+        "kind": "record",
+        "bytes": 69666,
+        "sha256": "ee66b892a4c7db7a57db513e833638f6064d5e06ff4f334a38101c606b73910e"
+      },
+      {
+        "path": "selected-holder.json",
+        "kind": "record",
+        "bytes": 12829,
+        "sha256": "443d2a58742e620a6e32c0638be5d49429c3d338ec96ad1649a96c31a1bbef3a"
+      },
+      {
+        "path": "selected-prefabs.json",
+        "kind": "record",
+        "bytes": 44598,
+        "sha256": "1424e3ccb01e77a4c7717ca4b66c0468c3ff9695fe9acd25c39eb51b6f7e22c1"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 66675,
+          "mode": "disasm",
+          "records": [
+            "66675.asm"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnOutputDamage",
+          "address": "0x1806c5770"
+        },
+        {
+          "index": 66755,
+          "mode": "disasm",
+          "records": [
+            "66755.asm"
+          ],
+          "fullname": "Torappu.Battle.Buff._RunActionsCore",
+          "address": "0x1806cddb0"
+        },
+        {
+          "index": 68202,
+          "mode": "disasm",
+          "records": [
+            "68202.asm"
+          ],
+          "fullname": "Torappu.Battle.Entity.ApplyModifier",
+          "address": "0x180733590"
+        },
+        {
+          "index": 68207,
+          "mode": "disasm",
+          "records": [
+            "68207.asm"
+          ],
+          "fullname": "Torappu.Battle.Entity._OnOutputDamage",
+          "address": "0x180744000"
+        },
+        {
+          "index": 68245,
+          "mode": "disasm",
+          "records": [
+            "68245.asm"
+          ],
+          "fullname": "Torappu.Battle.Entity._VerifyAbilityDamageMiss",
+          "address": "0x180744800"
+        },
+        {
+          "index": 73154,
+          "mode": "disasm",
+          "records": [
+            "73154.asm"
+          ],
+          "fullname": "Torappu.Battle.BounceProjectile.GetMaxHitNum",
+          "address": "0x18094c0b0"
+        },
+        {
+          "index": 73155,
+          "mode": "disasm",
+          "records": [
+            "73155.asm"
+          ],
+          "fullname": "Torappu.Battle.BounceProjectile.CheckTargetAlreadyHitAndUpdate",
+          "address": "0x18094bf40"
+        },
+        {
+          "index": 73264,
+          "mode": "disasm",
+          "records": [
+            "73264.asm"
+          ],
+          "fullname": "Torappu.Battle.BasicMovement.OnProjectileStop",
+          "address": "0x180946e00"
+        },
+        {
+          "index": 73268,
+          "mode": "disasm",
+          "records": [
+            "73268.asm"
+          ],
+          "fullname": "Torappu.Battle.BasicMovement.DealReached",
+          "address": "0x180945cb0"
+        },
+        {
+          "index": 73383,
+          "mode": "disasm",
+          "records": [
+            "73383.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile.Init",
+          "address": "0x18096d7f0"
+        },
+        {
+          "index": 73397,
+          "mode": "disasm",
+          "records": [
+            "73397.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile.OnTick",
+          "address": "0x18096f170"
+        },
+        {
+          "index": 73416,
+          "mode": "disasm",
+          "records": [
+            "73416.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile.OnProjectileStop",
+          "address": "0x18096edd0"
+        },
+        {
+          "index": 73420,
+          "mode": "disasm",
+          "records": [
+            "73420.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile.OnProjectileReached",
+          "address": "0x18096ecb0"
+        },
+        {
+          "index": 73421,
+          "mode": "disasm",
+          "records": [
+            "73421.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile.DealProjectileReached",
+          "address": "0x18096c0f0"
+        },
+        {
+          "index": 73428,
+          "mode": "disasm",
+          "records": [
+            "73428.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile.StopMe",
+          "address": "0x1809705d0"
+        },
+        {
+          "index": 73430,
+          "mode": "disasm",
+          "records": [
+            "73430.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile._DealHitTraceTarget",
+          "address": "0x180970fc0"
+        },
+        {
+          "index": 73479,
+          "mode": "disasm",
+          "records": [
+            "73479.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile/Behaviour.Reached",
+          "address": "0x1809699c0"
+        },
+        {
+          "index": 73480,
+          "mode": "disasm",
+          "records": [
+            "73480.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile/Behaviour.TouchReached",
+          "address": "0x180969b20"
+        },
+        {
+          "index": 73505,
+          "mode": "disasm",
+          "records": [
+            "73505.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectile/ActionController._RunActions",
+          "address": "0x180963d70"
+        },
+        {
+          "index": 77015,
+          "mode": "disasm",
+          "records": [
+            "77015.asm"
+          ],
+          "fullname": "Torappu.Battle.NearestRangeSelector.DoFindTargets_DISPOSE",
+          "address": "0x180a81040"
+        },
+        {
+          "index": 77016,
+          "mode": "disasm",
+          "records": [
+            "77016.asm"
+          ],
+          "fullname": "Torappu.Battle.NearestRangeSelector._CompareTarget",
+          "address": "0x180a81470"
+        },
+        {
+          "index": 77554,
+          "mode": "disasm",
+          "records": [
+            "77554.asm"
+          ],
+          "fullname": "Torappu.Battle.BoomberangAttackTrigger.Search",
+          "address": "0x180a9aef0"
+        },
+        {
+          "index": 88997,
+          "mode": "disasm",
+          "records": [
+            "88997.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BounceHitBehaviour.Init",
+          "address": "0x180ded540"
+        },
+        {
+          "index": 88999,
+          "mode": "disasm",
+          "records": [
+            "88999.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BounceHitBehaviour.DoSelectTargetToHit",
+          "address": "0x180dec6d0"
+        },
+        {
+          "index": 89002,
+          "mode": "disasm",
+          "records": [
+            "89002.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BounceHitBehaviour._DoEndBounce",
+          "address": "0x180dee0b0"
+        },
+        {
+          "index": 89706,
+          "mode": "disasm",
+          "records": [
+            "89706.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.Comeback",
+          "address": "0x180e17190"
+        },
+        {
+          "index": 89717,
+          "mode": "disasm",
+          "records": [
+            "89717.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.AdvancedMovement.<_ScheduleDeferredStop>b__84_0",
+          "address": "0x180e197c0"
+        },
+        {
+          "index": 89810,
+          "mode": "disasm",
+          "records": [
+            "89810.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DealReached",
+          "address": "0x180e34e00"
+        },
+        {
+          "index": 89812,
+          "mode": "disasm",
+          "records": [
+            "89812.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.EndBounce",
+          "address": "0x180e351d0"
+        },
+        {
+          "index": 89817,
+          "mode": "disasm",
+          "records": [
+            "89817.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BouncedAdvancedMovement.DoComeBack",
+          "address": "0x180e35020"
+        },
+        {
+          "index": 89846,
+          "mode": "disasm",
+          "records": [
+            "89846.asm"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.BrigidS2ParacurveMovement._DoCheckReachedUpdateState",
+          "address": "0x180e378b0"
+        },
+        {
+          "index": 96389,
+          "mode": "disasm",
+          "records": [
+            "96389.asm"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BoomberangTrait.get_hasValidProjectile",
+          "address": "0x181013690"
+        },
+        {
+          "index": 96390,
+          "mode": "disasm",
+          "records": [
+            "96390.asm"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BoomberangTrait.DoSetData",
+          "address": "0x181012ac0"
+        },
+        {
+          "index": 96394,
+          "mode": "disasm",
+          "records": [
+            "96394.asm"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BoomberangTrait.OnAttackCastStart",
+          "address": "0x181012dc0"
+        },
+        {
+          "index": 96395,
+          "mode": "disasm",
+          "records": [
+            "96395.asm"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BoomberangTrait.OnCreateProjectile",
+          "address": "0x181012f30"
+        },
+        {
+          "index": 96396,
+          "mode": "disasm",
+          "records": [
+            "96396.asm"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BoomberangTrait.OnProjectileReached",
+          "address": "0x181013140"
+        },
+        {
+          "index": 96397,
+          "mode": "disasm",
+          "records": [
+            "96397.asm"
+          ],
+          "fullname": "Torappu.Battle.Abilities.BoomberangTrait._OnProjectileComeBack",
+          "address": "0x1810132e0"
+        },
+        {
+          "index": 100290,
+          "mode": "disasm",
+          "records": [
+            "100290.asm"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage.Execute",
+          "address": "0x181152240"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "selected-holder.json#/source"
+          ],
+          "bytes": 2255782
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "selected-prefabs.json#/sources/0"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "selected-prefabs.json#/sources/1"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "selected-prefabs.json#/sources/2"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4100_caper.3855e4.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4100_caper.3855e4.ab",
+          "sha256": "212b0b965392f4ad26002388a6fc52f1362aada3e9eecfd06f715e35b9539584",
+          "records": [
+            "selected-prefabs.json#/sources/3"
+          ],
+          "bytes": 22891
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4138_narant.9b05a2.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4138_narant.9b05a2.ab",
+          "sha256": "ce93d3813319b79a031cf0cbb62d501496ee1ef7ef798c36e978c547c64dfa59",
+          "records": [
+            "selected-prefabs.json#/sources/4"
+          ],
+          "bytes": 31005
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4177_brigid.f9190d.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4177_brigid.f9190d.ab",
+          "sha256": "58357e67efbe6c24cc5b8c665bb655d75ff5390f49a3990f7483b223d527a4e8",
+          "records": [
+            "selected-prefabs.json#/sources/5"
+          ],
+          "bytes": 22002
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

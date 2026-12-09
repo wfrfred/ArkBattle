@@ -1,0 +1,470 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "result": [
+    {
+      "name": "MAX_HP",
+      "value": 0,
+      "defaultRecord": {
+        "fieldIndex": 328648,
+        "typeIndex": 60859,
+        "dataIndex": 283224,
+        "index": 26022
+      },
+      "encodedHex": "00"
+    },
+    {
+      "name": "ATK",
+      "value": 1,
+      "defaultRecord": {
+        "fieldIndex": 328649,
+        "typeIndex": 60859,
+        "dataIndex": 283225,
+        "index": 26023
+      },
+      "encodedHex": "02"
+    },
+    {
+      "name": "DEF",
+      "value": 2,
+      "defaultRecord": {
+        "fieldIndex": 328650,
+        "typeIndex": 60859,
+        "dataIndex": 283226,
+        "index": 26024
+      },
+      "encodedHex": "04"
+    },
+    {
+      "name": "MAGIC_RESISTANCE",
+      "value": 3,
+      "defaultRecord": {
+        "fieldIndex": 328651,
+        "typeIndex": 60859,
+        "dataIndex": 283227,
+        "index": 26025
+      },
+      "encodedHex": "06"
+    },
+    {
+      "name": "COST",
+      "value": 4,
+      "defaultRecord": {
+        "fieldIndex": 328652,
+        "typeIndex": 60859,
+        "dataIndex": 283228,
+        "index": 26026
+      },
+      "encodedHex": "08"
+    },
+    {
+      "name": "BLOCK_CNT",
+      "value": 5,
+      "defaultRecord": {
+        "fieldIndex": 328653,
+        "typeIndex": 60859,
+        "dataIndex": 283229,
+        "index": 26027
+      },
+      "encodedHex": "0a"
+    },
+    {
+      "name": "MOVE_SPEED",
+      "value": 6,
+      "defaultRecord": {
+        "fieldIndex": 328654,
+        "typeIndex": 60859,
+        "dataIndex": 283230,
+        "index": 26028
+      },
+      "encodedHex": "0c"
+    },
+    {
+      "name": "ATTACK_SPEED",
+      "value": 7,
+      "defaultRecord": {
+        "fieldIndex": 328655,
+        "typeIndex": 60859,
+        "dataIndex": 283231,
+        "index": 26029
+      },
+      "encodedHex": "0e"
+    },
+    {
+      "name": "BASE_ATTACK_TIME",
+      "value": 8,
+      "defaultRecord": {
+        "fieldIndex": 328656,
+        "typeIndex": 60859,
+        "dataIndex": 283232,
+        "index": 26030
+      },
+      "encodedHex": "10"
+    },
+    {
+      "name": "RESERVED_0",
+      "value": 9,
+      "defaultRecord": {
+        "fieldIndex": 328657,
+        "typeIndex": 60859,
+        "dataIndex": 283233,
+        "index": 26031
+      },
+      "encodedHex": "12"
+    },
+    {
+      "name": "RESERVED_1",
+      "value": 10,
+      "defaultRecord": {
+        "fieldIndex": 328658,
+        "typeIndex": 60859,
+        "dataIndex": 283234,
+        "index": 26032
+      },
+      "encodedHex": "14"
+    },
+    {
+      "name": "RESERVED_2",
+      "value": 11,
+      "defaultRecord": {
+        "fieldIndex": 328659,
+        "typeIndex": 60859,
+        "dataIndex": 283235,
+        "index": 26033
+      },
+      "encodedHex": "16"
+    },
+    {
+      "name": "RESERVED_3",
+      "value": 12,
+      "defaultRecord": {
+        "fieldIndex": 328660,
+        "typeIndex": 60859,
+        "dataIndex": 283236,
+        "index": 26034
+      },
+      "encodedHex": "18"
+    },
+    {
+      "name": "HP_RECOVERY_PER_SEC",
+      "value": 13,
+      "defaultRecord": {
+        "fieldIndex": 328661,
+        "typeIndex": 60859,
+        "dataIndex": 283237,
+        "index": 26035
+      },
+      "encodedHex": "1a"
+    },
+    {
+      "name": "SP_RECOVERY_PER_SEC",
+      "value": 14,
+      "defaultRecord": {
+        "fieldIndex": 328662,
+        "typeIndex": 60859,
+        "dataIndex": 283238,
+        "index": 26036
+      },
+      "encodedHex": "1c"
+    },
+    {
+      "name": "ABILITY_RANGE_FORWARD_EXTEND",
+      "value": 15,
+      "defaultRecord": {
+        "fieldIndex": 328663,
+        "typeIndex": 60859,
+        "dataIndex": 283239,
+        "index": 26037
+      },
+      "encodedHex": "1e"
+    },
+    {
+      "name": "MAX_DEPLOY_COUNT",
+      "value": 16,
+      "defaultRecord": {
+        "fieldIndex": 328664,
+        "typeIndex": 60859,
+        "dataIndex": 283240,
+        "index": 26038
+      },
+      "encodedHex": "20"
+    },
+    {
+      "name": "DEF_PENETRATE",
+      "value": 17,
+      "defaultRecord": {
+        "fieldIndex": 328665,
+        "typeIndex": 60859,
+        "dataIndex": 283241,
+        "index": 26039
+      },
+      "encodedHex": "22"
+    },
+    {
+      "name": "MAGIC_RESIST_PENETRATE",
+      "value": 18,
+      "defaultRecord": {
+        "fieldIndex": 328666,
+        "typeIndex": 60859,
+        "dataIndex": 283242,
+        "index": 26040
+      },
+      "encodedHex": "24"
+    },
+    {
+      "name": "HP_RECOVERY_PER_SEC_BY_MAX_HP_RATIO",
+      "value": 19,
+      "defaultRecord": {
+        "fieldIndex": 328667,
+        "typeIndex": 60859,
+        "dataIndex": 283243,
+        "index": 26041
+      },
+      "encodedHex": "26"
+    },
+    {
+      "name": "TAUNT_LEVEL",
+      "value": 20,
+      "defaultRecord": {
+        "fieldIndex": 328668,
+        "typeIndex": 60859,
+        "dataIndex": 283244,
+        "index": 26042
+      },
+      "encodedHex": "28"
+    },
+    {
+      "name": "RESPAWN_TIME",
+      "value": 21,
+      "defaultRecord": {
+        "fieldIndex": 328669,
+        "typeIndex": 60859,
+        "dataIndex": 283245,
+        "index": 26043
+      },
+      "encodedHex": "2a"
+    },
+    {
+      "name": "MAX_DECK_STACK_CNT",
+      "value": 22,
+      "defaultRecord": {
+        "fieldIndex": 328670,
+        "typeIndex": 60859,
+        "dataIndex": 283246,
+        "index": 26044
+      },
+      "encodedHex": "2c"
+    },
+    {
+      "name": "MASS_LEVEL",
+      "value": 23,
+      "defaultRecord": {
+        "fieldIndex": 328671,
+        "typeIndex": 60859,
+        "dataIndex": 283247,
+        "index": 26045
+      },
+      "encodedHex": "2e"
+    },
+    {
+      "name": "BASE_FORCE_LEVEL",
+      "value": 24,
+      "defaultRecord": {
+        "fieldIndex": 328672,
+        "typeIndex": 60859,
+        "dataIndex": 283248,
+        "index": 26046
+      },
+      "encodedHex": "30"
+    },
+    {
+      "name": "DEF_PENETRATE_FIXED",
+      "value": 25,
+      "defaultRecord": {
+        "fieldIndex": 328673,
+        "typeIndex": 60859,
+        "dataIndex": 283249,
+        "index": 26047
+      },
+      "encodedHex": "32"
+    },
+    {
+      "name": "ONE_MINUS_STATUS_RESISTANCE",
+      "value": 26,
+      "defaultRecord": {
+        "fieldIndex": 328674,
+        "typeIndex": 60859,
+        "dataIndex": 283250,
+        "index": 26048
+      },
+      "encodedHex": "34"
+    },
+    {
+      "name": "MAGIC_RESIST_PENETRATE_FIXED",
+      "value": 27,
+      "defaultRecord": {
+        "fieldIndex": 328675,
+        "typeIndex": 60859,
+        "dataIndex": 283251,
+        "index": 26049
+      },
+      "encodedHex": "36"
+    },
+    {
+      "name": "MAX_EP",
+      "value": 28,
+      "defaultRecord": {
+        "fieldIndex": 328676,
+        "typeIndex": 60859,
+        "dataIndex": 283252,
+        "index": 26050
+      },
+      "encodedHex": "38"
+    },
+    {
+      "name": "EP_RECOVERY_PER_SEC",
+      "value": 29,
+      "defaultRecord": {
+        "fieldIndex": 328677,
+        "typeIndex": 60859,
+        "dataIndex": 283253,
+        "index": 26051
+      },
+      "encodedHex": "3a"
+    },
+    {
+      "name": "SP_RECOVER_RATIO",
+      "value": 30,
+      "defaultRecord": {
+        "fieldIndex": 328678,
+        "typeIndex": 60859,
+        "dataIndex": 283254,
+        "index": 26052
+      },
+      "encodedHex": "3c"
+    },
+    {
+      "name": "EP_DAMAGE_RESISTANCE",
+      "value": 31,
+      "defaultRecord": {
+        "fieldIndex": 328679,
+        "typeIndex": 60859,
+        "dataIndex": 283255,
+        "index": 26053
+      },
+      "encodedHex": "3e"
+    },
+    {
+      "name": "EP_RESISTANCE",
+      "value": 32,
+      "defaultRecord": {
+        "fieldIndex": 328680,
+        "typeIndex": 60859,
+        "dataIndex": 283256,
+        "index": 26054
+      },
+      "encodedHex": "40"
+    },
+    {
+      "name": "DAMAGE_HITRATE_PHYSICAL",
+      "value": 33,
+      "defaultRecord": {
+        "fieldIndex": 328681,
+        "typeIndex": 60859,
+        "dataIndex": 283257,
+        "index": 26055
+      },
+      "encodedHex": "42"
+    },
+    {
+      "name": "DAMAGE_HITRATE_MAGICAL",
+      "value": 34,
+      "defaultRecord": {
+        "fieldIndex": 328682,
+        "typeIndex": 60859,
+        "dataIndex": 283258,
+        "index": 26056
+      },
+      "encodedHex": "44"
+    },
+    {
+      "name": "EP_BREAK_RECOVER_SPEED",
+      "value": 35,
+      "defaultRecord": {
+        "fieldIndex": 328683,
+        "typeIndex": 60859,
+        "dataIndex": 283259,
+        "index": 26057
+      },
+      "encodedHex": "46"
+    },
+    {
+      "name": "SLOW_DOWN",
+      "value": 36,
+      "defaultRecord": {
+        "fieldIndex": 328684,
+        "typeIndex": 60859,
+        "dataIndex": 283260,
+        "index": 26058
+      },
+      "encodedHex": "48"
+    },
+    {
+      "name": "BLOCK_RADIUS_SCALE",
+      "value": 37,
+      "defaultRecord": {
+        "fieldIndex": 328685,
+        "typeIndex": 60859,
+        "dataIndex": 283261,
+        "index": 26059
+      },
+      "encodedHex": "4a"
+    },
+    {
+      "name": "E_NUM",
+      "value": 38,
+      "defaultRecord": {
+        "fieldIndex": 328686,
+        "typeIndex": 60859,
+        "dataIndex": 283262,
+        "index": 26060
+      },
+      "encodedHex": "4c"
+    }
+  ],
+  "collectedOn": "2026-12-09"
+}

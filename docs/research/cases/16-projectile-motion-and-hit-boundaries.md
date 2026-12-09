@@ -147,3 +147,13 @@ HitBehaviour.OnTriggerEnter2D [86269] 0x180d358a0
 共享 Projectile 生命周期不意味着共享全部运动或命中资格：到达、命中和停止各有入口，原目标直选、附加候选、沿途碰撞及独立计时不可互相代替。具体 Damage／Healing 仍有自己的接收规则。
 
 详细分项记录：[运动](../evidence/projectile-boundaries-20261021/movement/REPORT.md)、[命中](../evidence/projectile-boundaries-20261021/hit/REPORT.md)、[实际配置](../evidence/projectile-boundaries-20261021/examples/REPORT.md)。项目接口见 [Projectile](../../architecture/projectile.md)。
+
+## 2026-12-09 补核：回旋、弹跳与同轮攻击上下文
+
+以下为当前客户端静态 fallback 证据，方法编号与早期调查不同。实际普通回旋模板和水灯心 S1/S2 是见证，不代表所有会回旋或弹跳的内容。证据与复查：[回旋弹道证据批次](../evidence/loopshooter-return-20261209/README.md)。
+
+- **出程与回程是同一逻辑弹道，不是两轮攻击。** 普通回旋模板允许首次抵达命中后继续飞行，保底只尝试一次（73421、73430），根 maxHit=1 且不因达到次数而 Stop，返程不重新清历史或另行命中。89706 AdvancedMovement.Comeback 转向当前有效来源；来源失效进入 Stop。允许重新攻击的资格与正常返回事件见 [Case17](17-projectile-stop-and-termination.md#2026-12-09-补核回旋弹道返回与攻击资格)。
+- **显式弹跳预算与根命中去重独立。** 实际 BounceProjectile 的 73155 直接返回 false，73154 返回 128，不能从根 keepAlreadyHitTime=.7s 推导全局重复禁令。88997 在默认 `times` 黑板路径初始化剩余跳数 `max(times-1,0)`（0x180ded8d9–0x180ded8e8）；88999 先尝试当前目标命中，再检查余量，有下一目标时消费预算（0x180deccda、0x180ded33f–0x180ded361）。正常有效目标路径 times=3 是首次+两次后续飞行尝试，不是首次+三次；实际命中可更少。
+- **历史与当前目标分别处理。** 88999 记当前目标身份，以其位置（失效时按配置用记忆位置）重新查询候选；先从近邻排序名单中选未访问者。若没有未访问者且实际配置允许重复并启用 fix，则在同一名单选不同于当前追踪身份的已访问者（0x180ded023、0x180ded065、0x180ded10e、0x180ded150）。所以 A→B→A 可以，单一 A 不会 A→A；有未访问 C 时优先 C，即便已访 A 更近。77015/77016 直接证实按相对查询中心的二维平方距离主排序；等距次序未穷尽。实际碰撞体半径及 selector 见配置摘录，不从其推出所有候选中心的绝对距离契约。跳与跳之间真实飞行，不能代成同步出伤链。
+- **弹道攻击快照与延后附着输出可分离。** 73383 Projectile.Init 从 Ability 复制 miss 标记；73505 弹道动作设置 projectile / ability context，68245 接收端先取 projectile miss 再回退 ability。故同一实例弹跳共享该样本，不重新抽取。实际随首击附着的周期 Buff（Holder 5949）另在后续 event2 调 AdvancedApplyDamage；66755 普通 Buff 动作设置 buff/source/target，不设置 projectile/ability context，100290 不构造新的攻击上下文。虽关联来源弹道，独立周期作用不继承其样本；在项目映射为 NORMAL/RANGED 的独立 Damage 请求（`attackHit=null`），并非新攻击或必然 BUFF attackType。未推及嵌套同步事件。
+- **来源输出不是成功命中或实际 HP 损失。** 68202 ApplyModifier 先 BeforeApplying，再 OnOutputModifier，检查 damage 并派 OnOutputDamage，随后才进入目标 _OnApplyingModifier（0x1807338ad、0x180733ae3、0x180733c09、0x180733cab）；68207 转 BuffContainer，66675 按事件11运行，实际 Holder 5948 用该事件累加输出次数。已核实的是应用请求的来源输出阶段，晚于独立计算、早于目标接收；不可按最终掉血或成功命中计数。未断言此前取消的请求也必然派发。

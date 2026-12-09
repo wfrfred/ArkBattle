@@ -1,0 +1,146 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-09"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-09",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "branches.json#/provenance/client/dll",
+          "consumers.json#/provenance/client/dll",
+          "entries.json#/provenance/client/dll",
+          "enum.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "branches.json#/provenance/client/metadata",
+          "consumers.json#/provenance/client/metadata",
+          "entries.json#/provenance/client/metadata",
+          "enum.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "branches.json",
+      "consumers.json",
+      "entries.json",
+      "enum.json",
+      "templates.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "branches.json",
+        "kind": "record",
+        "bytes": 51351,
+        "sha256": "06ad68a5c3cc2d14bb06be8359c181eda6eefdf566f153688a0bf8efa67b59a0"
+      },
+      {
+        "path": "consumers.json",
+        "kind": "record",
+        "bytes": 20840,
+        "sha256": "6ed0b3bbe1afbb009b37f8dd0d4989452006ce88dfbb5525a9356b1477ad78ea"
+      },
+      {
+        "path": "entries.json",
+        "kind": "record",
+        "bytes": 14447,
+        "sha256": "ae87e170597e6360d4094fcf05b3324fd7a1c9e151afbb0507d087753d77e023"
+      },
+      {
+        "path": "enum.json",
+        "kind": "record",
+        "bytes": 10656,
+        "sha256": "283462ba80e3d2ca8d4a93ed369f9696ddf9a7fd2f9de27e360e393a859d07fd"
+      },
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 2663,
+        "sha256": "951680ea2a1c77f5bc6dd4cae27fc3742042d38bbd652aec1ebb281ea86c295d"
+      },
+      {
+        "path": "templates.json",
+        "kind": "record",
+        "bytes": 30494,
+        "sha256": "61bd5154bd860977efe6a9d1b97c8b4db6758d73b2c271db7072037693b698f1"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 68014,
+          "mode": "disasm",
+          "records": [
+            "consumers.json#/result/Torappu.Battle.Entity.get_abilityRangeForwardExtend",
+            "consumers.json#/result/Torappu.Battle.Entity.get_abilityRangeForwardExtend/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_abilityRangeForwardExtend",
+          "address": "0x1807451b0"
+        },
+        {
+          "index": 68019,
+          "mode": "disasm",
+          "records": [
+            "consumers.json#/result/Torappu.Battle.Entity.get_slowDown",
+            "consumers.json#/result/Torappu.Battle.Entity.get_slowDown/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_slowDown",
+          "address": "0x18074bb40"
+        },
+        {
+          "index": 77116,
+          "mode": "disasm",
+          "records": [
+            "entries.json#/result/0",
+            "entries.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.Reset",
+          "address": "0x180a918b0"
+        },
+        {
+          "index": 94897,
+          "mode": "disasm",
+          "records": [
+            "entries.json#/result/1",
+            "entries.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.get_cooldown",
+          "address": "0x180fc1850"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

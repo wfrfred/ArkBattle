@@ -181,3 +181,11 @@ ObjectManager 也先生成本次 Tick 名单，注销不会自动改写已生成
 **施法占用与场的寿命独立（配置与推断）。** 截云、Miss.Christine 的实际 ProjectileToTileAbility 等待 projectile invalid，再计规定后摇；格雷伊 S2 与锡人 S1/S2 的发射能力则不等待投射物终结，多个独立场可并存。这些逻辑投射物的根 stopWhenSourceInvalid=false／managedBySource=false；不是“施法等待”或“来源存在”决定本身的活动寿命。个别来源取消、外部清弹与精确同帧期限先后未穷尽。见 [配置摘录](../evidence/arrival-fields-20261208/README.md)，旧客户端停止分支继续沿用本案证据。
 
 **炼金师 ALC-X 的候选是弹道身份，而非地面接触。** 锡人实际 ProjectileValidator 选取同阵营非 graphic 的 type=1 弹道，onlySourceIsMe=false，附着恢复属性增益；实际 S1/S2 逻辑根同为 type=1。未配置仅抵达后生效，支持飞行中和驻留的合格单元均参与，不按单元所有者过滤（配置及推断）。见 [实际绑定](../evidence/arrival-fields-20261208/README.md)。
+
+## 2026-12-09 补核：回旋弹道返回与攻击资格
+
+当前客户端普通回旋及有弹跳、抵达等待的回旋样例表明，释放后攻击资格可以独立于 Action 占用、正常冷却、弹道活跃与停止。证据：[回旋弹道证据批次](../evidence/loopshooter-return-20261209/README.md)。
+
+- **选取前门禁，而非 Action 持续占用。** 77554 BoomberangAttackTrigger.Search 在普通 SelectorTrigger.Search 前调用 96389 检查 m_currentProjectileCnt==0，不成立即拒绝。96390 初始化计数；96394 cast start 不增加此计数；96395 OnCreateProjectile 缓存匹配弹道并增加计数（0x181013069–0x18101307f）。实际 RangedAttack 配置不等待 projectile invalid，也不等 projectile invalid 才派 attack finish。因此施法未释放前取消并不登记弹；正常冷却、后摇可与飞行重叠。多个并行弹须全部完成回收，不能以布尔“有一次返回”解锁。
+- **事件相位与回收身份独立。** 73420 首次派来源 Reached 事件后才设置 hasReached（0x18096ed80/0x18096ed90）；96396 只有类型匹配、hasReached 已真才进入 96397，成功移除对应缓存对象后才减计数（0x18101338e）。89717 正常抵达后安排 Comeback，已返程则 Stop；因此首次抵达主目标不解除门禁，正常返回才解除自身登记。弹跳路径 73480 TouchReached 只结算不派来源 reached 事件、89812 EndBounce 设置 hasReached、89810 回程转 BasicMovement.DealReached；弹跳每次落点不等于回收。另一实际样例 89846 在首次抵达后等待并跟踪目标，目标失效则提前回程，正常期限结束返程；抵达等待不意味着已经 Stop。
+- **异常 Stop 不等价于返回。** 73397 达到寿命调用 StopMe；73428 标记 stopped 后进入停止回调及 Destroy；73416 普通路径按模板执行末尾保底和补 Reached，73264 只有非 eliminated 且配置 forceReachedWhenTimeup 时虚调 DealReached（0x180946ea1）。这不是无条件回收通知，且普通实际模板 alwaysReachInTheEnd=false。来源失效还可能在 Comeback 直接 Stop。极端出程超时、等待中外部清弹、弹跳提前终止的所有结果没有穷尽；既不能断言任意终结必然解锁，也不能断言原生必然永久卡锁。项目若选择为非正常终结清理已经失效的登记，应标为项目安全策略而非原生已证语义，且旧部署登记不得污染新部署。

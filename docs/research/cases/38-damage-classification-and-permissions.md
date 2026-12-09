@@ -337,3 +337,25 @@ EP恢复资格的组合依据复用[当前控制器原件](../evidence/resource-
 实际配置：AST-X 两实际模板检查技能作用中。来源 OUT DAMAGE 阶段且 NORMAL、ATTACK_OR_COMBAT 能力族、Ability owner 为受益者时生成独立 ADDITION/NONE 法伤；保留来源身份但不触发来源公式，主伤后续抵挡不撤销已派发附伤。收到敌方来源伤害的 TAKE_DAMAGE 附伤则 NORMAL/NONE，未限定攻击类型、数学类型及取消。两者不可用 NORMAL 标签或实际扣血统一判断。 来源输出路径另排除带 `artsprotector_e_002_tr` modifier key 的请求；两类附伤都写入该 key（实际 Holder #7253/#7254），不由此推断所有接收反伤均使用同一防递归机制。车尔尼 T1 是 NORMAL 或 SPLASH 法伤接收同步 InverseDamage；静态分支：所查普通有来源且不跳来源事件反伤路径继承入站 ApplyWay，已进入接收的取消请求仍可触发。推断：T1 先于叠攻由 [PRTS 车尔尼](https://prts.wiki/w/车尔尼) 说明支持；X/叠攻相对先后及拒收细序未闭合。
 
 见 [本批证据和复查入口](../evidence/3a-3b-mechanisms-20261209/README.md)。静态补核不等于实机逐帧验证。 车尔尼 S2 末击是独立行动，见 [Case 08](08-action-eligibility-and-interruption.md)。
+
+## 15. 标准伤判竞争组快扫（2026-12-09）
+
+[D：固定镜像全表 descriptor 与模板引用](../evidence/core-standard-groups-20261209/README.md)，普通键求值与 DEFAULT 算法沿用 [Case 01 §8–9](01-buff-installation-and-parent-scope.md)。以下是组身份的静态证据；并不声称每个模板在当前客户端的所有单位上实装。
+
+| 覆盖键 | 定义及引用 | 结论 |
+| --- | --- | --- |
+| `weak[bonus]` / `weak[magic][bonus]` / `weak[phy][bonus]` / `weak[ep][bonus]` | 各有 inf/limit DB 别名，DEFAULT、不分来源、priorityBBKeys=[damage_scale]。DamageScale 分别由 input/mag/phy/element 模板过滤伤害类型；物理组见 `zumama_e_4[block][check]`，元素组见 `cello_e_002_weak[element]`、`phonor_t_1[aura]`、`enemy_xbcasz[ep]`。 | 四组独立取胜；其中 mask ELEMENT 为本案 §2 的 HP 元素伤害、不是 EP 损伤。均不将不同类型脆弱压成一个组，也不重复建立同类型局部组。 |
+| `damage_resistance[bonus]` | inf/limit 共组；`damage_resistance` 为 PHYSICAL_AND_MAGICAL，isOneMinus=true。 | 标准庇护只涵盖物法；固定键的 IncludePure、fly[phy_and_mag] 各自是另一组，不塞进普通庇护组。后两者实装来源/条件仍须按使用配置核实。 |
+| `damage_reduce_physical` / `magical` / `pure` / `element`（同前缀） | 每类 inf/limit 一组，priorityBBKeys=[damage_resistance]；行为节点 DamageFixedValueResistance，有各自 damageMask。`damage_reduce_all[inf/limit]` 分四次创建后结束自身。 | 分类型固定伤害抵减，非比例庇护、非公式穿防。保留各类型的固定值竞争契约；具体钳位、FIXED 许可和绑定尚不由 descriptor 推出。 |
+| `damage_block_once` | `halo_s_1`、`nian_t_2` 均内嵌该 key、DEFAULT、disableOverride=false、independentCharacterSource=false、templateKey 同名；模板先 BlockDamage（无型别过滤），成功后 FinishBuff。 | 这两来源使用公共单次抵挡竞争组；不能把所有计次抵挡都同组。例如泥岩三份盾是自己的 key，`sophia_e_t_shield` 物理抵挡各为独有 UNIQUE 键，虽然复用相似行为。 |
+| `damage_enhance_magical` | `yato2_e_003_t_2[magic_damage_up][trigger]` 和 `yukari_s_2` 分别生成自己的 Buff，但 overrideKey 一致，DEFAULT、不分来源、priorityBBKeys=[damage_scale]；两模板均 ON_OUTPUT_DAMAGE 处理 MAGICAL，前者有额外来源/取消过滤。 | 来源侧法术输出倍率竞争是独立于目标侧法脆的身份。不能因共组而删除各自的作用资格。 |
+
+`common_weak_damage` 为 DB DEFAULT 键，模板按物理/法术两种计算路径使用 WeakDamage；不是四种接收脆弱之一。具体弱点计算仍以 [Case 10](10-weak-damage-and-critical.md) 为准。本次未追查只使用相同伤判节点、但具有各自 key 的角色和关卡程序。
+
+## 16. 接触屏障的额度、重置与恢复程序（2026-12-09）
+
+**D／N／I** 防护单元的接触父 Buff `catsld_t_1` 使用不分来源的 DEFAULT 竞争（同优先级按 UID）；胜出／候补接替触发 ON_ENABLE，创建新屏障、静默计时及正额度标记。接触结束清理这组派生项；再接触重新初始化。屏障额度是实际主人当次 MAX_HP 的比例，不取装置或受益者 HP。该竞争属于接触父键，而非一切屏障共用的覆盖组。异名屏障仍按各自接收程序消耗。
+
+实际 core 使用无来源方式及伤害类型筛选的事件10 BlockDamage，已进入普通 HP 损伤（含 HP ELEMENTAL）的请求均可抵挡，LOSS／EP／直接调整不属于此路径；沿用取消与 FIXED 许可规则，耗尽额度只去掉正额标记，core 不结束。父事件10则无取消、伤害额、命中或成功抵挡检查；原生普通不可伤／HIT_FAILED 后仍派发该程序。已进入该接收阶段的闪避、完全抵挡和拒收请求仍重置静默时钟，不能用实扣 HP、盾消费或 HIT 技力资格代替。一例是 5 秒一次性 waitFirst 计时后创建 1 秒 waitFirst 周期，首补约在伤判后 6 秒；后续每次尝试重置该级联。恢复时重新采样主人最大 HP 并限幅，未证实在触发之间额外持续限幅。另一实际技能通过独立周期强制触发同一 core，普通周期按所属主人技能状态门控；0盾仍是有效 core，显示／受益标记与 core 存续不能合并。此为静态已核路径，不外推到未进入接收阶段、其他特殊消失入口或多同名宿主的技能交互。
+
+[实际配置、原生锚点与复查入口](../evidence/artificer-barrier-20261209/README.md)。父子生命周期及 DEFAULT 竞争沿用 [Case 01](01-buff-installation-and-parent-scope.md)，接收阶段边界沿用本案 §11；不据此要求独立公开的屏障计时或受伤接口。
