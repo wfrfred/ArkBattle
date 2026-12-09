@@ -150,6 +150,9 @@ import * as underflowUnit from "../../../dist/content/operators/defender/sentry-
 import * as homebound from "../../../dist/content/operators/specialist/alchemist/homebound/parameters.js";
 import * as homeboundUnit from "../../../dist/content/operators/specialist/alchemist/homebound/unit.js";
 
+import * as taraxacum from "../../../dist/content/operators/medic/watchman/taraxacum/parameters.js";
+import * as taraxacumUnit from "../../../dist/content/operators/medic/watchman/taraxacum/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -174,6 +177,7 @@ const roster = [
     entry(aurora, auroraUnit, 0, ["uniequip_002_aurora"]),
     entry(underflow, underflowUnit, 0, ["uniequip_002_udflow"]),
     entry(homebound, homeboundUnit, 1, ["uniequip_002_hbound"]),
+    entry(taraxacum, taraxacumUnit, 1, []),
 ];
 const fiveStarRoster = [
     entry(specter, specterUnit, 0, ["uniequip_002_ghost"]),
