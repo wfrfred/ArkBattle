@@ -75,8 +75,15 @@ export function resolveSp(
     }
 
     if (recovery === null) {
-        if (initial !== 0 || cost !== 0 || maxCharges !== 0 || increment !== 0) {
-            throw new RangeError("skill without SP requires zero SP values");
+        if (
+            initial !== 0 ||
+            cost !== 0 ||
+            (maxCharges !== 0 && maxCharges !== 1) ||
+            (increment !== 0 && increment !== 1)
+        ) {
+            throw new RangeError(
+                "skill without SP requires zero initial and cost, and 0/1 placeholders",
+            );
         }
 
         return null;

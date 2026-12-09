@@ -63,7 +63,10 @@ export function selectModule(
         throw new RangeError("unknown module level");
     }
 
-    const minFavor = record(raw.unlockFavors, "module trust unlocks")[selection.level];
+    const minFavor =
+        raw.unlockFavors === null
+            ? 0
+            : record(raw.unlockFavors, "module trust unlocks")[selection.level];
     assertNonnegativeSafeInteger(minFavor, "module required favor point");
 
     if (trustFrame.favorPoint < minFavor) {

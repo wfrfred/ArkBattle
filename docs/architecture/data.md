@@ -58,13 +58,13 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SelectedSkill` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
 
-共享 `SelectedSkill.level` 保留所选等级数值、范围、黑板及 SP 输入（包括校验用原表 `spType`），具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：容量为消耗乘充能次数，TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复及零资源字段；无实际消费者的零值不进入 Parameters。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
+共享 `SelectedSkill.level` 保留所选等级数值、范围、黑板及 SP 输入（包括校验用原表 `spType`），具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：容量为消耗乘充能次数，TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复、初始 SP 与消耗为零；充能次数及回复增量分别接受 0/1 原表占位值，不构造资源。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
 
 普通干员技能选择入口核对所选技能槽与原表记录的身份一致性，具体 Content 再按确切 SkillID 选择已实现行为；不读取无消费者的原表 prefabId，也不要求它与 SkillID 相同。数值黑板字段通过共同读取规则校验，只有真实存在的可选配置允许缺省。
 
-本次出战配置选择精英阶段、等级、潜能、信赖、技能等级及模组阶段。面板属性一次选择并计算，不对外暴露已选择的关键帧；攻击范围独立读取精英阶段，信赖选择结果供属性插值及模组解锁共同消费。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
+本次出战配置选择精英阶段、等级、潜能、信赖、技能等级及模组阶段。面板属性一次选择并计算，不对外暴露已选择的关键帧；攻击范围独立读取精英阶段，信赖选择结果供属性插值及模组解锁共同消费；模组 `unlockFavors: null` 表示无信赖门槛，非空记录仍按阶段核验。等级属性和信赖增量分别按各自关键帧插值。MaxHP、ATK、DEF、嘲讽、阻挡数、费用和再部署时间取偶舍入，法抗、攻速与基础攻击间隔保留小数。先分别取整，再相加，然后应用潜能与选中模组阶段的加值。[干员配置数据补核](../research/cases/06-talent-lifecycle-and-model.md#干员配置数据补核2026-11-10)
 
-常规天赋按选定的 prefabKey 合并：同 key 使用模组数据，异 key 追加；不以显示槽位 talentIndex 删除战斗天赋。宴、野鬃的隐藏模组天赋是实际正例，见[案例 06](../research/cases/06-talent-lifecycle-and-model.md)。特性独立按黑板 key 合并。模组部件显式选择 OPERATOR 或 TOKEN，排除其他模式／地图专属部件；解析专属召唤物的天赋时，以持有者精英阶段、等级和潜能选候选，不将干员本体的属性或模组属性直接赋给召唤物。罗比菈塔造型仪即分别读取本体和召唤物的成长与天赋。所选模组阶段通过 `tokenAttributeBlackboard` 按具体召唤物 ID 取实际属性调整；工匠支援装置的费用及库存上限据此解析，不与仅用于显示的特性数值重复叠加。
+天赋与特性显式 `candidates: null` 表示没有候选项；其余候选资料仍按数组解析。常规天赋按选定的 prefabKey 合并：同 key 使用模组数据，异 key 追加；不以显示槽位 talentIndex 删除战斗天赋。宴、野鬃的隐藏模组天赋是实际正例，见[案例 06](../research/cases/06-talent-lifecycle-and-model.md)。特性独立按黑板 key 合并。模组部件显式选择 OPERATOR 或 TOKEN，排除其他模式／地图专属部件；解析专属召唤物的天赋时，以持有者精英阶段、等级和潜能选候选，不将干员本体的属性或模组属性直接赋给召唤物。罗比菈塔造型仪即分别读取本体和召唤物的成长与天赋。所选模组阶段通过 `tokenAttributeBlackboard` 按具体召唤物 ID 取实际属性调整；工匠支援装置的费用及库存上限据此解析，不与仅用于显示的特性数值重复叠加。
 
 ## 敌人静态资料
 

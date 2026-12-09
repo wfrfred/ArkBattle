@@ -6,6 +6,10 @@ export function selectCandidate(
     candidates: unknown,
     configuration: Pick<Configuration, "elite" | "level" | "potential">,
 ): JsonObject | undefined {
+    if (candidates === null) {
+        return undefined;
+    }
+
     let selected:
         | {
               readonly data: JsonObject;

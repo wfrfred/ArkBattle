@@ -120,6 +120,8 @@ test("UI potential maps to cumulative raw ranks and selects the unlocked talent 
     assert.equal(talent(eliteOne, "1").max_times, 2);
     assert.deepEqual(eliteOne.talents.map(talent => talent.key), ["1"]);
     assert.throws(() => select(mudrock, { ...base, potential: 7 }), /configuration is outside/);
+    const phantom = tables.characters.token_10003_cgbird_bird;
+    assert.deepEqual(resolveTalents(phantom, base, null, "TOKEN").map(talent => talent.key), ["2"]);
 });
 
 test("trust rounds its increment separately and saturates at 100 percent", () => {
@@ -199,6 +201,8 @@ test("module stages use their total attributes, trust gates and potential-aware 
     assert.equal(selectModule(mudrock, tables, { ...configured(2), trust: 50 }, selectTrust(tables.favor, 50)).level, 2);
     assert.throws(() => select(mudrock, { ...configured(3), trust: 99 }), /more trust/);
     assert.throws(() => selectModule(melantha, tables, configured(1), selectTrust(tables.favor, 100)), /does not match/);
+    const modeModule = { elite: 2, level: 60, module: { id: "uniequip_002_acrbot", level: 3 } };
+    assert.equal(selectModule("char_618_acrbot", tables, modeModule, selectTrust(tables.favor, 0)).level, 3);
     const y = select(mudrock, { ...base, trust: 100, module: { id: moduleY, level: 3 } });
     assert.deepEqual(blackboard(y.moduleTrait), { atk: 0.08, def: 0.08 });
     assert.equal(y.attributes.attack, 967);
@@ -316,8 +320,15 @@ test("shared SP parsing accepts raw aliases and preserves the selected recovery 
             assert.throws(() => resolveSp(chosen(raw), recovery), /skill SP recovery/);
         }
         if (recovery === null) {
-            for (const key of ["initSp", "spCost", "maxChargeTime", "increment"]) {
-                assert.throws(() => resolveSp(chosen(aliases[0], { [key]: 1 }), null), /without SP requires zero SP values/);
+            for (const raw of aliases) {
+                for (const maxChargeTime of [0, 1]) {
+                    for (const increment of [0, 1]) {
+                        assert.equal(resolveSp(chosen(raw, { maxChargeTime, increment }), null), null);
+                    }
+                }
+            }
+            for (const [key, value] of [["initSp", 1], ["spCost", 1], ["maxChargeTime", 2], ["increment", 2]]) {
+                assert.throws(() => resolveSp(chosen(aliases[0], { [key]: value }), null), /skill without SP/);
             }
         }
     }
