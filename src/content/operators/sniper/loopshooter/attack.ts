@@ -40,7 +40,7 @@ export function behavior<H extends Operator & ActionCapability>(
         target: Ref<Target>,
         attackHit: AttackHit,
     ) => BattleState,
-    reselect = false,
+    targetPolicy: "LOCKED" | "RESELECT",
 ) {
     return {
         prepare(battle, host) {
@@ -60,7 +60,7 @@ export function behavior<H extends Operator & ActionCapability>(
         output(battle, host, self) {
             let target = self.state.round.targets[0];
             if (
-                reselect &&
+                targetPolicy === "RESELECT" &&
                 !eligible(battle, host.get(battle)!).some((candidate) => ref(candidate) === target)
             ) {
                 const [next] = targets(battle, host.get(battle)!);

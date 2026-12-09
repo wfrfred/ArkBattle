@@ -96,17 +96,17 @@ export function shieldAmount(battle: BattleState, target: Ref<Unit>): number {
 
 export function refill(
     battle: BattleState,
-    self: effects.Effect<ShieldState, Host>,
-    ratio = self.state.recoveryRatio,
+    reference: Ref<effects.Effect<ShieldState, Host>>,
+    ratio?: number,
 ): BattleState {
-    const current = ref(self).get(battle);
-    const child = current?.state.barrier;
-    const amount = child?.get(battle);
-    const hp = ownerHp(battle, self);
+    const current = reference.get(battle);
+    if (current === undefined || !isEffectiveEffect(battle, current)) {
+        return battle;
+    }
+
+    const amount = current.state.barrier?.get(battle);
+    const hp = ownerHp(battle, current);
     if (
-        current === undefined ||
-        !isEffectiveEffect(battle, current) ||
-        child == null ||
         amount === undefined ||
         !isBarrier(amount) ||
         !isEffectiveEffect(battle, amount) ||
@@ -118,7 +118,10 @@ export function refill(
     return setBarrierAmount(
         battle,
         ref(amount),
-        Math.min(hp * current.state.capRatio, amount.state.amount + hp * ratio),
+        Math.min(
+            hp * current.state.capRatio,
+            amount.state.amount + hp * (ratio ?? current.state.recoveryRatio),
+        ),
     );
 }
 
@@ -220,7 +223,7 @@ function shield(
                 owner.skill.definition.id === "skchr_cathy_2" &&
                 owner.skill.activation?.lifecycle === "ACTIVE"
                 ? battle
-                : refill(battle, self);
+                : refill(battle, ref(self));
         },
     };
 }

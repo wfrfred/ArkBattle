@@ -114,7 +114,11 @@ export function createS1(skill: Skill) {
     return replacement.create<object, object, Brigid>({
         ...slot,
         skill,
-        normal: behavior<Brigid>(timing(12), flight.normalProjectile("projectile_chr_brigid")),
-        enhanced: behavior<Brigid>(timing(12), launcher(skill)),
+        normal: behavior<Brigid>(
+            timing(12),
+            flight.normalProjectile("projectile_chr_brigid"),
+            "LOCKED",
+        ),
+        enhanced: behavior<Brigid>(timing(12), launcher(skill), "LOCKED"),
     });
 }

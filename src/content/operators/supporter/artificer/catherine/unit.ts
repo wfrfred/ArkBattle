@@ -6,7 +6,8 @@ import { baseUnit, type Operator } from "../../../common/unit.js";
 import { supplyHooks } from "../device-supply.js";
 import { createNormal } from "../attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
-import { createS1, createS2 } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { device } from "./summons/shield/unit.js";
 
 export type Catherine = Operator & ActionCapability<Catherine> & SkillCapability<Catherine>;

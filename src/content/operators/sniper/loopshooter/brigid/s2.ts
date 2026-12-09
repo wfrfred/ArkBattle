@@ -161,12 +161,12 @@ function launcher(skill: Skill) {
 export function createS2(skill: Skill) {
     const normal = createPrepared<object, object, Brigid>({
         ...slot,
-        ...behavior<Brigid>(timing(12), flight.normalProjectile("projectile_chr_brigid")),
+        ...behavior<Brigid>(timing(12), flight.normalProjectile("projectile_chr_brigid"), "LOCKED"),
     });
     const special = createPrepared<object, object, Brigid>({
         ...slot,
         id: "brigid/s2-attack",
-        ...behavior<Brigid>(timing(10), launcher(skill), true),
+        ...behavior<Brigid>(timing(10), launcher(skill), "RESELECT"),
     });
     const definition = {
         id: skill.id,
