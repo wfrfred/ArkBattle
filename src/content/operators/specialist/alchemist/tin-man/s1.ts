@@ -1,7 +1,8 @@
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { normal, prepare, slot, targets, timing, type ThrowSample } from "./attack.js";
+import { prepare, slot, targets, type ThrowSample } from "../attack.js";
+import { normal, timing } from "./attack.js";
 import { createField } from "./field.js";
 import type { Parameters } from "./parameters.js";
 import type { Tinman } from "./unit.js";

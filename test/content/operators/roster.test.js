@@ -147,6 +147,9 @@ import * as auroraUnit from "../../../dist/content/operators/defender/duelist/au
 import * as underflow from "../../../dist/content/operators/defender/sentry-protector/underflow/parameters.js";
 import * as underflowUnit from "../../../dist/content/operators/defender/sentry-protector/underflow/unit.js";
 
+import * as homebound from "../../../dist/content/operators/specialist/alchemist/homebound/parameters.js";
+import * as homeboundUnit from "../../../dist/content/operators/specialist/alchemist/homebound/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -170,6 +173,7 @@ const roster = [
     entry(roberta, robertaUnit, 0, ["uniequip_002_robrta"]),
     entry(aurora, auroraUnit, 0, ["uniequip_002_aurora"]),
     entry(underflow, underflowUnit, 0, ["uniequip_002_udflow"]),
+    entry(homebound, homeboundUnit, 1, ["uniequip_002_hbound"]),
 ];
 const fiveStarRoster = [
     entry(specter, specterUnit, 0, ["uniequip_002_ghost"]),
