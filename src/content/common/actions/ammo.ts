@@ -48,6 +48,7 @@ export interface AmmoAttackDefinition<H extends object = object, T extends Unit 
     >;
     readonly ammoPerAction: number;
     readonly consumeAt: "RELEASE" | "AFTER_OUTPUT";
+    readonly checkAt: "AFTER_OUTPUT" | "ACTION_END";
 }
 
 function validateSingleRelease(triggers: readonly Trigger<string>[] | undefined): void {
@@ -126,6 +127,10 @@ export function create<H extends object = object, T extends Unit = Unit & Vitali
 
             if (definition.consumeAt === "AFTER_OUTPUT") {
                 battle = spend(battle, self, amount);
+            }
+
+            if (definition.checkAt === "ACTION_END") {
+                return battle;
             }
 
             const current = executionRef(self).get(battle);

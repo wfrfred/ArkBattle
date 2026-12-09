@@ -271,13 +271,9 @@ test("real rarity boundaries accept unpromoted operators and enforce level and m
 
 test("selected skill duration mode is validated independently of the operator", () => {
     const choose = source => selectSkill(source.characters[mudrock], source, base);
-    for (const durationType of ["NONE", 0]) {
+    for (const durationType of ["NONE", 0, "AMMO", 1]) {
         const source = withSkillLevel(tables, mudrock, base, level => ({ ...level, durationType }));
         assert.deepEqual(choose(source), choose(tables));
-    }
-    for (const durationType of ["AMMO", 1]) {
-        const source = withSkillLevel(tables, mudrock, base, level => ({ ...level, durationType }));
-        assert.throws(() => choose(source), /does not support AMMO/);
     }
     for (const durationType of ["unsupported", undefined]) {
         const source = withSkillLevel(tables, mudrock, base, level => ({ ...level, durationType }));

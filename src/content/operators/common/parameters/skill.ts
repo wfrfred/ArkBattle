@@ -113,11 +113,9 @@ function parseSkillLevel(selected: JsonObject, ranges: Tables["ranges"]): SkillL
     switch (selected.durationType) {
         case "NONE":
         case 0:
-            break;
-
         case "AMMO":
         case 1:
-            throw new TypeError("operator skill parser does not support AMMO duration");
+            break;
 
         default:
             throw new TypeError("unsupported skill duration mode");

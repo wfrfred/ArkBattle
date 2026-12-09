@@ -36,7 +36,7 @@ test("after-output consumption cannot spend a replacement activation's ammunitio
         },
     };
     const attack = createSkillAttack({
-        id: "last-shot", normalAttack: true, ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
+        id: "last-shot", normalAttack: true, ammoPerAction: 1, consumeAt: "AFTER_OUTPUT", checkAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare,
         output: state => state,
@@ -77,7 +77,7 @@ test("release consumption precedes notification and output, and exhaustion settl
         const observed = [];
         let execution;
         const attack = createSkillAttack({
-            id: "last-shot", normalAttack: true, ammoPerAction: 1, consumeAt: "RELEASE", applyWay: "NONE",
+            id: "last-shot", normalAttack: true, ammoPerAction: 1, consumeAt: "RELEASE", checkAt: "AFTER_OUTPUT", applyWay: "NONE",
             period: { type: "FIXED", ticks: 1 },
             prepare,
             output(state, source) {
@@ -131,7 +131,7 @@ test("after-output consumption captures the activation after preparation and che
     let replacement;
     const attack = createSkillAttack({
         id: "prepared-shot", normalAttack: true, ammoPerAction: 1,
-        consumeAt: "AFTER_OUTPUT", applyWay: "NONE",
+        consumeAt: "AFTER_OUTPUT", checkAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare(state, source) {
             state = skills.finish(state, skills.ref(source.get(state).skill.activation));
@@ -178,6 +178,44 @@ test("after-output consumption captures the activation after preparation and che
     assert.equal(replacement.get(state), undefined);
 });
 
+test("action-end exhaustion preserves the tail and settles on completion or cancellation", () => {
+    for (const cancelled of [false, true]) {
+        const attack = createSkillAttack({
+            id: "last-shot", normalAttack: true, ammoPerAction: 1,
+            consumeAt: "AFTER_OUTPUT", checkAt: "ACTION_END", applyWay: "NONE",
+            period: { type: "FIXED", ticks: 4 },
+            prepare: (state, source) => ({
+                state, value: { timing: { ...immediate, durationTicks: 3 }, targets: [source] },
+            }),
+            output: state => state,
+        });
+        const definition = {
+            id: "operator", vitality: vitality(), hooks: Hooks.empty(),
+            action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
+            skill: { definition: {
+                id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
+                activation: {
+                    trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
+                    initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
+                },
+            } },
+        };
+        const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+        const source = units.ref(get(initial, 0));
+        const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
+        const fired = actions.start(activated.state, actions.ref(source.get(activated.state).action.actions.get(attack)));
+        let state = actions.advance(fired.state, fired.value);
+        assert.equal(activated.value.get(state).duration.remaining, 0);
+        assert.notEqual(fired.value.get(state), undefined);
+
+        state = cancelled
+            ? actions.cancel(state, fired.value, "INTERRUPTED")
+            : actions.advance({ ...state, tick: state.tick + 3 }, fired.value);
+        assert.equal(fired.value.get(state), undefined);
+        assert.equal(activated.value.get(state), undefined);
+    }
+});
+
 test("ammunition attacks require exactly one release, even for untyped JavaScript callers", () => {
     const timing = {
         type: "FIXED", durationTicks: 0,
@@ -185,7 +223,7 @@ test("ammunition attacks require exactly one release, even for untyped JavaScrip
     };
     const attack = createSkillAttack({
         id: "invalid-shot", normalAttack: true, ammoPerAction: 1,
-        consumeAt: "RELEASE", applyWay: "NONE",
+        consumeAt: "RELEASE", checkAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
         prepare: (state, source) => ({ state, value: { timing, targets: [source] } }),
         output: state => state,
