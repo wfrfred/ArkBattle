@@ -1,44 +1,46 @@
 ---
 name: arkbattle-content
-description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人、装置、地形、关卡等）时使用，指导机制核实、架构转译、实现与验收。
+description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人、装置、地形、关卡等）时使用，指导原生机制核实、共享配方选择、实现与验收。
 ---
 
 # 内容接入
 
-## 范围与入口
+## 1. 确定范围与阅读入口
 
-明确本次内容类别、支持范围及配置边界，保留用户指定范围。已有内容按[备忘约定](../../../docs/README.md#内容备忘)查阅对应记录，仅复核新增机制、相关版本变化或具体反证。
+明确本次支持的内容、配置及需核实的实际行为。已有内容先读[对应备忘](../../../docs/README.md#单内容备忘)，不要重复调查已闭合机制。
 
-- 干员及专属召唤物：读 [references/operator.md](references/operator.md)。
-- 敌人、装置：读 [Content 单位组织与共享工厂](../../../docs/architecture/content.md#单位内容的归属) 和对应类别的现有实现。
-- 地形、关卡：读 [Terrain](../../../docs/architecture/terrain.md)、[关卡装配](../../../docs/architecture/content.md#关卡装配) 中相关契约。
+- 干员及专属召唤物：先读所属子职业 `docs/content/operators/{profession}/{subprofession}/README.md`（基于已证原生分支契约，不以已接入人数定义共性），再读 [干员装配](references/operator.md)。首次接入新分支时，先核实已知共性并建立同一约定的分支 README。
+- 编写附着效果、异常、光环或周期 Effect：读 [Effect 编写](references/effect.md)。
+- 编写行动、技能攻击、伤疗及弹道：读 [行动与输出](references/action-and-output.md)。
+- 敌人、装置：读 [Content 归属与装配](../../../docs/architecture/content.md#单位内容的归属)；地形、关卡读 [Terrain](../../../docs/architecture/terrain.md)、[关卡装配](../../../docs/architecture/level.md)。
 
-类别专属流程按实际接入需要补充至 `references/`，不预建尚无用途的参考文件。
+选择实际需要的 reference，不默认全读。已有通用原语、公共工厂及验收入口查[公共设施目录](../../../docs/content/common/README.md)，分支程序查对应 README 和源码。Skill 不是公共设施接口清单；契约以[架构文档](../../../docs/architecture/README.md)为准。现有消费者可提供选型和装配证据；若旧实现与契约冲突，不复制旧写法，指出差异并按影响范围处理。
 
-## 分级取证
+## 2. 分级取证
 
-沿用已确认的 [项目政策](../../../docs/architecture/semantics.md#已确认的项目政策) 和标准机制。既定机制无需逐内容重复取证或停工询问。默认在 L1 或 L2 完成取证，只调查本次实现涉及的机制。涉及行动时，必须按[行动时序取证](../../../docs/architecture/content.md#行动时序取证)核实完整行为契约；调查工具及证据归档遵循 [原生机制调查](../arkbattle-native-research/SKILL.md)。
+沿用 [已确认项目政策](../../../docs/architecture/semantics.md#已确认的项目政策)和标准机制。只调查本次涉及的未闭合语义；涉及行动按[时序取证](../../../docs/architecture/content.md#行动时序取证)核对实际行为绑定。工具、证据分级和正式归档遵循 [arkbattle-native-research](../arkbattle-native-research/SKILL.md)。
 
-| 层级 | 何时使用 | 查什么，到哪里停 |
-| --- | --- | --- |
-| L1 · 必做 | 每次接入 | 核对适用原表、PRTS（如有）、内容备忘和 [已有研究](../../../docs/research/00-INDEX.md)，明确实际行为、数值及配置边界。已有证据足以确定机制即停。 |
-| L2 · 按需 | L1 缺少影响实现的参数或绑定 | 核对所需 Prefab／Bundle 及配置，补齐决定战术结果的行为绑定与数值。不以动画资源事件代替实际能力配置。配置足以判断即停。 |
-| L3 · 受限 | L1、L2 后仍有明显改变战术结果的歧义 | 说明待区分的实际结果，按原生机制调查的准入规则单点核对客户端实现。能区分结果即停。 |
+| 层级 | 查什么，到哪里停 |
+| --- | --- |
+| L1 · 必做 | 原表、PRTS（若有）、既有 Cases/备忘；明确所属机制、配置与玩法差异。已有证据足够即停。 |
+| L2 · 按需 | 仍缺影响结果的参数和绑定时核对 Prefab/Bundle，不把动画资源事件当成实际能力配置。 |
+| L3 · 受限 | L1/L2 后仍有改变战术结果的歧义，说明待区分结果，定向核对对应客户端方法；能区分即停。 |
 
-## 语义提纯与架构转译
+区分原生事实、项目允许的取舍和未核实分支；共性从首名接入时按已证机制归属，不预建未经验证的变体。新的通用证据按 Case/evidence 归档，不只留临时稿。
 
-1. 按 [语义证据与项目政策](../../../docs/architecture/content.md#语义证据与项目政策)，先明确实际玩法结果、必要状态及时间关系，区分原生事实、已确认的项目取舍和未知分支，再选择 ArkBattle 的实现表达。
-2. 对照 [Content 架构](../../../docs/architecture/content.md) 及[共享入口](../../../docs/architecture/content.md#core-标准机制与-content-共享工厂)，核对同类行为与实际共享机制，确定所属职责、状态所有权、构造期选择、生命周期及合法运行操作，而非沿原生实现结构分配模块。
-3. 需要改变 Core 契约、新增标准效果、扩展表达力不足的 Content 公共模板，或取舍有明显战术影响且尚未确认的机制时，暂停受影响部分，按[架构审查](../arkbattle-architecture-review/SKILL.md)说明缺口、最小方案与影响，由用户确认后继续。其他不受影响的部分继续。遵守[公共工厂封装边界](../../../docs/architecture/content.md#core-标准机制与-content-共享工厂)，不以绕过封装代替机制支持；既有公开契约内的组合及配置扩展可直接实现。
+## 3. 架构选择与红线
 
-- 标准效果以强制共享契约判定：跨干员、敌人、装置等来源必须共享唯一竞争组或标准机制身份，否则会错误叠加或使反制、识别失效的效果，归 `core/effects/`（新增或变更须按第 3 条暂停评审）；仅为可选复用、没有全局竞争或身份约束的实现模板，归 Content 公共配方。见[标准效果归属判据](../../../docs/architecture/effect.md#目录与职责)。
-- 禁止将非原生 FilterTag 的领域概念或自造合成标签塞入 `Tags.filters`。
-- 禁止为规避 Core 表达力缺口在公共基型上打匿名补丁，或采用破坏语义边界的绕路方案；发现 Core 缺口必须先暂停受影响部分，汇报机制证据与最小契约方案，待用户确认后再继续。
+按 [Content](../../../docs/architecture/content.md) 的四级归属与原语/配方/具体 Content 分层，先找到真实共用程序，再选择最小合法组合。构造时选择静态技能、特性、模组与共享行为，运行时只读取该机制真正变化的事实。
 
-## 实现与验收
+- 跨来源必须共享唯一竞争组或标准身份的效果归 Core；仅可选复用的程序归 Content。见 [Effect 归属](../../../docs/architecture/effect.md#目录与职责)。
+- `Tags.filters` 只能表达原生 FilterTag。禁止匿名公共基型补丁、伪标签、调用端改写工厂私有协议或其他绕开领域契约的手段。
+- 真实 Core 缺口、新增/改变标准效果、扩充表达力不足的公共模板或未确认且改变战术结果的取舍，暂停受影响部分，按 [架构审查](../arkbattle-architecture-review/SKILL.md) 汇报证据和最小方案，等待裁决；继续不受影响的部分。既有合法组合无需重复审批。
 
-- 按 [AGENTS.md](../../../AGENTS.md)、[接口约定](../../../docs/architecture/api-conventions.md) 与 [函数式内核](../../../docs/architecture/functional-core.md) 实现，保留精确类型配对、状态接续及必要的重入资格检查；遵守全仓注释原则。
-- 通过所属类别的独立构造或转换入口完成接入，明确拒绝未支持配置。按[测试规范](../../../test/README.md#content-四层验收)先从内容备忘确定核心特殊语义，再选择代表场景及其验收归属；复用合法场景夹具，不重复证明公共契约。
-- 按 [文档约定](../../../docs/README.md#内容备忘) 更新具体内容备忘及对应架构支持范围；领域契约变化时同步维护所属文档与 [语义验收](../../../docs/architecture/verification.md)。
-- 按[代码审查](../arkbattle-review/SKILL.md)检查单项及共享契约一致性，执行 `npm run check` 和 `npm test`。独立内容分别验收、原子提交；共享机制先独立收敛与验收。
-- 并行前统一装配范式、职责与共享接口，明确子任务的契约、不变量、文件所有权及验收；主 Agent 负责集成复审，不以各子任务单独通过代替集成验收。
+## 4. 实现、复审与验收
+
+遵守 [AGENTS.md](../../../AGENTS.md)、[接口约定](../../../docs/architecture/api-conventions.md)、[函数式内核](../../../docs/architecture/functional-core.md)；以精确 Ref/Definition 配对和状态接续为准，避免无意义注释、静态矩阵和防御性见证。
+
+- 按[四层验收](../../../test/README.md#content-四层验收)从核心特殊语义选择最小代表场景：Core、公共配方、分支、个体各自负责，不重复证明公共契约。
+- 按[文档约定](../../../docs/README.md#内容备忘)更新具体备忘、实际分支覆盖及相应领域支持范围；公共设施改变更新其目录，不因单一配方变化维护 Skill。
+- 按 [arkbattle-review](../arkbattle-review/SKILL.md) 做复审。单内容原子接入/局部重构运行 `npm run check`、受影响的测试文件与干员 Roster；修改 Core、公共 Content 或 Web 时，以及子批次收官，按任务约定执行全量及相应 Web 回归。验证文档链接。
+- 并行前统一共享边界、互斥文件所有权、合同、验收；主 Agent 对最终集成语义、接口、命名和文档一致性负责，不以分项测试通过代替整体验收。

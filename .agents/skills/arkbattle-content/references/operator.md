@@ -1,28 +1,47 @@
-# 干员接入
+# 干员装配与参数
 
-按 [Unit 与 Capability 的类型约束](../../../../docs/architecture/content.md#unit-与-capability-的类型约束) 和[内容归属](../../../../docs/architecture/content.md#单位内容的归属) 装配干员及专属召唤物。按上述契约的干员文件入口与行为归属组织。技能入口统一按槽位命名；`skill.ts` 与按槽拆分互斥，复杂技能按需使用 `sN/`，不为对称建空文件。
+先读所属子职业 README、单干员备忘（若已有）及[共享目录](../../../../docs/content/common/README.md)，对照实际源码；分支契约不等于当前实现覆盖。权威入口：[Content 装配](../../../../docs/architecture/content.md#单位内容的归属)、[接口约定](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)、[干员资料](../../../../docs/architecture/data.md#干员静态资料)。
 
-## 决策步骤
+## 1. 从资料到明确的构造配置
 
-1. **身份与目录**：从 `character_table.json` 确认 ID、基础职业与子职业，按本地 Profession/SubProfession 标识命名 `src/content/operators/{profession}/{subprofession}/{unit}/`。原表标识与本地标识不同时以后者为准，额外职业不改变目录归属。
-2. **配置与参数**：`resolve(configuration, tables)` 仅解析实际行为所需的属性、技能、天赋、模组及召唤物参数。核对养成和所选配置的实际生效范围；Configuration 与 SkillSelection 分开，无技能者不要求技能选择，无模组用 `null`。Parameters 是版本内纯数据中间值，不是逐干员的序列化协议。详见[干员静态资料](../../../../docs/architecture/data.md#干员静态资料)。
-3. **分支与能力**：核对原表／PRTS 基础特性及 X／Y 一级模组特性（包括隐藏天赋载体），已核实行为共性从首名接入即归子职业；直接标准配置不另包装。选择适用的基型、能力配置及元素爆发预设，高台及零阻挡干员仍有 Blocker。显式装配实际所需的行为，保留各干员的真实差异。
-4. **技能**：多技能的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 判别实际分支，`unit.ts` 按技能槽显式选择行为工厂，不以可空字段反推技能身份。调度由技能构造声明；解析分支通过 `resolveSp(level, recovery)` 校验原表 spType，无 SP 用 `null` 校验零资源，保留实际等级数值。明确持续时间／弹药及结束条件。
-5. **行动与输出**：按[普通攻击与技能切换](../../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动) 判断独立行动与替代行为。专属攻击形态内聚于技能模块，普攻不反向读取技能激活状态；共享同一攻击时钟的常规强力击选用替代型攻击组合器。明确锁定、释放、命中及成功结算的区别、伤害请求分类与 [Resource](../../../../docs/architecture/resource.md) 的接收和归属规则，按实际机制选择工厂；普通伤害使用 [HP Damage Request 构造入口](../../../../src/core/battle/resource/hp/damage/index.ts)，由具体输出程序明确威力采样、快照回退、穿透、归属及命中附件。
-6. **生命周期**：明确跨宿主 Effect 的分组、来源与依赖，核对切招、效果结束、撤退、死亡及再部署时的状态留存与清理。
-7. **Card 与编队**：用同一份 Parameters 分别提供 `create(parameters)` 与 `createCard(parameters)`。普通 Card 在 unit.ts 选用标准工厂，有专属规则或 Hook 才组织 card.ts；编队级效果由所属模块单独提供初始效果入口，不绑定 Card 初始化或 Unit 入场。调用者通过 Battle.initialCard 配对并与关卡输入合并；预置 Unit 不需要 Card，不维护普通干员中心映射。
-8. **专属召唤物**：归所属干员的 `summons/`，按实际资料声明 `TOKEN` 等职业能力；受选类别与职业独立。核实属性继承的实时值或历史快照、生成与依赖、费用、部署位、库存、冷却、资格、返费及离场清理，不默认复用普通干员卡。
+- 确认角色 ID、基础职业与子职业，目录/测试/备忘使用原表 appellation 的 lower kebab-case，职业和分支按本地 Classification。额外职业不改变目录和行为归属。
+- `resolve(configuration, tables)` 选择实际支持的配置，读取属性、技能等级、天赋、模组、范围及专属召唤参数；统一使用现有标准解析，再解释本内容的黑板。不要把原表整个角色返回给战斗程序，也不要重复保存 Card 费用或手写本可解析的部署类型。
+- 无模组明确 `null`；有技能使用 SkillSelection。技能解析核对声明的实际 SP 回复方式；无资源被动按无 SP 入口验证合法占位，容量/弹药按真实技能配置，不从原表调度标签反推行为。未知/未支持配置明确拒绝，不吞异常兜底。
+- Parameters 只包含已选中的行为所需事实。多槽用 `type: "S1" | "S2" | "S3"`，槽内保存实际配置。不用可空字段猜槽，不把 `undefined` 当业务模式；合法缺省回调与数学中性值不是此规则禁止的对象。
 
-## 共享入口
+## 2. 划分文件与构造期分派
 
-通用 Core、攻击及效果工厂见 [共享入口索引](../../../../docs/architecture/content.md#core-标准机制与-content-共享工厂)。按本次机制查阅，不复制类型和签名。
-
-| 目的 | 入口 |
+| 情形 | 写法 |
 | --- | --- |
-| 职业及子职业标识 | [classification/professions.ts](../../../../src/core/unit/capability/classification/professions.ts) |
-| 原表读取与养成解析 | [data/load.ts](../../../../src/data/load.ts)（loadTables）、[operators/common/parameters/](../../../../src/content/operators/common/parameters/) |
-| 基型与能力配置 | [operators/common/unit.ts](../../../../src/content/operators/common/unit.ts)、[content/common/capabilities.ts](../../../../src/content/common/capabilities.ts) |
-| Card 与基础费用 | [operators/common/card.ts](../../../../src/content/operators/common/card.ts) |
-| 选敌资格与空间组合、仇恨及普通近战策略 | [core/battle/targeting/](../../../../src/core/battle/targeting/)、[content/common/targeting.ts](../../../../src/content/common/targeting.ts) |
+| 普通攻击 | 完整工厂 `createNormal`；供替代组合器的未封装行为按实际职责命名，复用分支工厂时不建空壳。 |
+| 所有技能简单 | `skill.ts` 分别导出 `createS1/createS2/...`。 |
+| 任一技能含独立专属攻击、状态机、光环或弹道 | 所有已实现槽改为 `sN.ts`；较大槽用 `sN/index.ts` 加职责文件，与 `skill.ts` 互斥。 |
+| 分支基础特性/一级模组 | 已证共性归子职业，即使只有首名消费者；只实际不同的内容程序留个体。标准能力能直接表达的不额外包装。 |
+| 真正的静态差异 | 在构造时决定选哪个行为工厂、附件或程序；动态激活、目标、状态等仍在相应运行时读取。 |
 
-行为测试按基础职业和子职业放在 `test/content/operators/` 下；按[测试规范](../../../../test/README.md#content-四层验收)确定单干员验收范围。
+示意（保持既有具体技能返回类型；不是要求新建统一技能基型）：
+
+```ts
+const skill = parameters.skill.type === "S1"
+    ? createS1(parameters.skill)
+    : createS2(parameters.skill);
+```
+
+当两槽攻击形态不同，按实际 Activation 生命周期显式选择普通/技能 Action；不要让普通攻击的每次输出反推静态槽。仅数值差异可复用同一参数化工厂。不要因文件规范强拆真正共同的协议。
+
+## 3. 能力和精确类型
+
+`unit.ts` 明确具体宿主能力，在 Unit Definition 中组合实际行为和 Hook，使用 `satisfies` 或具体返回类型检查配对。Action/Skill 泛型指向相应宿主；局部程序仅要求其实际读取或修改的能力。已具备精确类型的身份保留类型；从宽 Unit 读取时用现有能力守卫，禁止用断言恢复擦除的私有状态。
+
+- 使用共享普通 Operator 基型及配置片段，不给基型挂局部匿名字段，不把部署属性等领域量塞进标签。高台/零阻挡按实际能力配置，部署格使用统一 Placement。
+- Hook/Effect/Action 的局部状态归所属程序；领域操作返回新战斗后用精确身份读取最新事实，不从旧对象推断资格。需要当前执行时区分 ACTIVE 与 ENDING，需历史来源时按相应领域契约。
+
+## 4. Card、编队和召唤物
+
+同一份 Parameters 分别提供 `create(parameters)` 和 `createCard(parameters)`，使用合法的 Battle 初始配对入口；普通 Card 不用中心注册表。普通卡只表达实际部署资格、费用、冷却，专属费用/供给规则在 Card 模块或相关内容配方。编队级初始效果由所属程序提供，不绑定 Card 初始化或 Unit 入场。
+
+召唤物归 `summons/`：核实身份、属性实时/历史继承、合法格、费用/部署位、库存/冷却、主人身份、结束与返费，各自显式配置 TOKEN/TRAP 等实际资料。稳定 Card 主人身份与具体部署实例 Ref 是不同事实；绑定到实际需结束的单位或 Activation，不默认把主人退场、技能结束、手撤、自毁混成同一终结原因。已有查询及供给机制查共享目录/分支，不为一项装置发明公共生命周期。
+
+## 5. 交付检查
+
+按[四层验收](../../../../test/README.md#content-四层验收)用公共/分支代表证明共有程序，个体验收真正特殊语义；新干员显式登记 [Roster](../../../../test/content/operators/roster.test.js) 的 parameters/unit 导入及 entry 代表配置（不是自动发现）；Roster 验收接入，不逐技能等级验证普通配置。具体备忘写三段，并更新分支 README 的实现/待支持范围与真实验收入口。已证分支契约不因暂未实现而删除。
