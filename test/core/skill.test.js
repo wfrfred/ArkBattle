@@ -699,6 +699,48 @@ test("natural SP recovery pauses without backlog and uses current recovery speed
     assert.equal(skills.recover(state, source, "EXTERNAL", 5).value.amount, 1);
 });
 
+test("resetRecovery discards natural SP timing even while blocked, without changing resources", () => {
+    const program = {
+        id: "reset-sp",
+        initialize: state => ({ state, value: {} }),
+        activation: null,
+        sp: {
+            initial: 1, capacity: 3, recovery: { type: "TIME" },
+            recoverySpeed: attribute(3.75), recoveryMultiplier: attribute(1),
+        },
+    };
+    const actionRecovery = { ...program, id: "action-sp", sp: { ...program.sp, recovery: { type: "ACTION", amount: 1 } } };
+    let state = battle([program, actionRecovery].map(program => ({
+        definition: { id: program.id, hooks: Hooks.empty(), skill: { definition: program } },
+        hooks: Hooks.empty(), initial: {}, position: [1, 1],
+    })));
+    const source = units.ref(get(state, 0));
+    const other = units.ref(get(state, 1));
+    for (let i = 0; i < 4; i++) state = step(state, []);
+    assert.deepEqual(source.get(state).skill.sp.recovery, { periodTicks: 8, remainingTicks: 4 });
+
+    state = update(state, source, units.compose(
+        skills.setRestriction("recoveryRestrictions", { id: "blocked", group: null, value: { allows: () => false } }),
+        skills.setSpContribution("recoverySpeed", { id: "haste", group: null, value: [modifier({ multiplier: 1 })] }),
+        skills.setSpContribution("recoveryMultiplier", { id: "boost", group: null, value: [modifier({ multiplier: 1 })] }),
+    ));
+    state = skills.resetRecovery(state, source);
+    assert.deepEqual(source.get(state).skill.sp.recovery, { periodTicks: 2, remainingTicks: 2 });
+    assert.equal(source.get(state).skill.sp.value, 1);
+    state = step(state, []);
+    state = update(state, source, skills.removeRestriction("recoveryRestrictions", "blocked"));
+    state = step(state, []);
+    assert.equal(source.get(state).skill.sp.value, 1);
+    state = step(state, []);
+    assert.equal(source.get(state).skill.sp.value, 2);
+
+    state = update(state, source, skills.setSpRange("recoverySpeed", { min: 0, max: 0 }));
+    state = skills.resetRecovery(state, source);
+    assert.equal(source.get(state).skill.sp.recovery, null);
+    assert.equal(source.get(state).skill.sp.value, 2);
+    assert.equal(skills.resetRecovery(state, other), state);
+});
+
 test("TIME extension stays in its round while persistent state selects a later INFINITE duration", () => {
     const program = {
         id: "timed",

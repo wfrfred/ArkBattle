@@ -49,6 +49,8 @@ TIME 配置只表示回复来源，周期由 `TICKS_PER_SECOND / 有效回复速
 - 速度变化保留绝对已过时间；速度归零使计时无效，恢复正速的当 Tick 重建完整周期，不扣减时间。
 - 达到满槽后停止消费余下时间。ACTION／HIT／NONE 不推进自然计时。
 
+显式 `resetRecovery(battle, ref)` 只重置自然回复的计时相位：TIME 按当前有效速率重建完整周期，速率为零时置 null，即使暂时阻回也不保留旧余量。非 TIME、无 SP 或不可用宿主安全无操作。它不支付、回复、重设出生 SP，不改变 Activation 或 EP；需要清空 SP 的内容分别使用余额修改和计时重置。原生 ClearCharacterSp 与 ResetSpTimer 的不同职责见 [Case 09](../research/cases/09-skill-mechanisms-and-requirements.md)。
+
 默认激活阻回由一项可移除的 recoveryRestriction 表达，资源操作不硬编码“激活必然禁止回复”。未支付开场本身不阻回，未满槽的自然及其他合资格回复仍按各自规则处理。
 
 ACTION 回复监听成功释放；普通 Action 的启动或结束不自动授予 SP。HIT 回复由 Skill 入场时登记到 hp.decrease.receiving，使用 10000 量级优先级：Context.type 为 DAMAGE、工作值未取消且为正、nature 非 LOSS、hitRecovery 为 true 时尝试回复。前置取消／归零不授予 HIT，后续抵挡／闪避不回滚已完成回复。回复仍受当前 Skill 许可与容量约束，Damage 不依赖 Skill；公共伤害阶段见[Resource](resource.md)。

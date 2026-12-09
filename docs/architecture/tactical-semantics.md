@@ -30,7 +30,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 | TARGET-07 隐匿／反隐 | 隐匿、迷彩及烟雾链；标准目标侧隐匿免疫同时压制隐匿与迷彩，保留期限及独立限制；深巡 SPT-X 已接入。 | 技术侦察兵的反隐施加，以及传统敌人自身的阻挡破隐开关与延迟恢复尚未接入；烟雾本身不因阻挡破隐。见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。 |
 | GEO-01 几何 | 连续形状、范围和扫掠。 | 特殊判定方式与动态范围，不能用通用相交代替全部选择政策。 |
 | ACTION-02 时间与中断 | 普通攻速缩放、开始预算缓存、分段等待、具体内容的首次／续轮起手（玫兰莎为例），以及释放／输出／恢复和独立取消。 | 特殊强制前后摇、连击／持续引导、额外取消与锁定政策，见[计时调查](../research/cases/07-action-timing-and-animation.md)和[行动研究](../research/cases/08-action-eligibility-and-interruption.md)。 |
-| SP-01 回复许可 | TIME／ACTION／HIT／EXTERNAL 与独立阻回。 | 特殊资源的隔离政策按实际表示接入；玛露魔力的原生 SP 复用不直接证明需要通用封闭接口，见[Skill 审查](../research/cases/09-skill-mechanisms-and-requirements.md#9-skill-覆盖审查2026-11-17)。 |
+| SP-01 回复许可 | TIME／ACTION／HIT／EXTERNAL、独立阻回及显式自然回复相位重置。 | 特殊资源的隔离政策按实际表示接入；玛露魔力的原生 SP 复用不直接证明需要通用封闭接口，见[Skill 审查](../research/cases/09-skill-mechanisms-and-requirements.md#9-skill-覆盖审查2026-11-17)。 |
 | SP-02 连击 | 成功释放的 ACTION 回复。 | 多次攻击的回复次数及例外、每段受击与每次攻击的区分。 |
 | EFFECT-02 重应用 | 五种政策、来源分组、层数和到期衰减。 | 原生重应用／修正配置的转换仍未完整接入，不能将通用引擎等同所有 Buff。 |
 | EFFECT-03 Aura | Effect、查询、子效果依赖的组合基础；[入场采样及普通空间接触光环](effect.md#8-aura-的支持边界)区分成立关系与接收子效果的生命周期。 | 真实持续复验型光环、特殊动态碰撞退出、样本替换与残留政策按实际内容接入，不提前泛化。 |

@@ -44,6 +44,7 @@ export {
     recover,
     pay,
     modify,
+    resetRecovery,
 } from "./sp.js";
 
 export type {

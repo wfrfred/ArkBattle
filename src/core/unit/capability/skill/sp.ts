@@ -318,6 +318,33 @@ export function modify(
     return applied(dispatch(battle, units.ref(self), spModified, event), amount);
 }
 
+export function resetRecovery(battle: BattleState, ref: Ref<Unit & Skill>): BattleState {
+    const self = ref.get(battle);
+    if (
+        self === undefined ||
+        !available(self) ||
+        !hasSp(self) ||
+        self.skill.definition.sp.recovery.type !== "TIME"
+    ) {
+        return battle;
+    }
+
+    const rate = resolveRecoverySpeed(battle, self) * resolveRecoveryMultiplier(battle, self);
+    const previous = self.skill.sp.recovery;
+    const periodTicks = rate > 0 ? TICKS_PER_SECOND / rate : null;
+    if (
+        periodTicks === null
+            ? previous === null
+            : previous?.periodTicks === periodTicks && previous.remainingTicks === periodTicks
+    ) {
+        return battle;
+    }
+
+    const recovery = periodTicks === null ? null : { periodTicks, remainingTicks: periodTicks };
+
+    return replaceUnits(battle, [replaceIn(self, ["skill", "sp", "recovery"], recovery)]);
+}
+
 export function advance(battle: BattleState, ref: Ref<Unit & Skill>): BattleState {
     const self = ref.get(battle);
     if (self === undefined) {
