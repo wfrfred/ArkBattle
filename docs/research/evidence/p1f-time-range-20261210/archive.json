@@ -1,0 +1,299 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-10"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-10",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "fields-and-constants.json#/provenance/client/dll",
+          "range.json#/provenance/client/dll",
+          "time.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "fields-and-constants.json#/provenance/client/metadata",
+          "range.json#/provenance/client/metadata",
+          "time.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "fields-and-constants.json",
+      "range.json",
+      "time.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "fields-and-constants.json",
+        "kind": "record",
+        "bytes": 27201,
+        "sha256": "134879f7c7fa9eb25b44128281ecd29675a322d4500ecf063481bed2bd1179ce"
+      },
+      {
+        "path": "range.json",
+        "kind": "record",
+        "bytes": 171154,
+        "sha256": "600521321c3a3bb6d3c65509d860b24080d95ee98fa94740e5b50170102cf8fd"
+      },
+      {
+        "path": "recheck.py",
+        "kind": "historical-script",
+        "bytes": 2320,
+        "sha256": "0461986f8e461389a404aa4fb4f680ce5eedb081c68cc06e8ad5825a85ebaf20"
+      },
+      {
+        "path": "time.json",
+        "kind": "record",
+        "bytes": 189338,
+        "sha256": "f42d1a3fb401425fe0f523084e593919d511696bb015a283900884bac1eaa5fb"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64525,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/64525",
+            "time.json#/result/64525/method"
+          ],
+          "fullname": "Torappu.Battle.Ability.OnTick",
+          "address": "0x18060c280"
+        },
+        {
+          "index": 66647,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/66647",
+            "time.json#/result/66647/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTick",
+          "address": "0x1806c75a0"
+        },
+        {
+          "index": 66776,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/66776",
+            "time.json#/result/66776/method"
+          ],
+          "fullname": "Torappu.Battle.Buff._PreprocessDeltaTime",
+          "address": "0x1806cd970"
+        },
+        {
+          "index": 67848,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/67848",
+            "time.json#/result/67848/method"
+          ],
+          "fullname": "Torappu.Battle.EnemySkill.OnTick",
+          "address": "0x180730520"
+        },
+        {
+          "index": 68020,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/68020",
+            "time.json#/result/68020/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_animSlowDown",
+          "address": "0x180745460"
+        },
+        {
+          "index": 68292,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/68292",
+            "time.json#/result/68292/method"
+          ],
+          "fullname": "Torappu.Battle.Entity/SpController.OnTick",
+          "address": "0x180766350"
+        },
+        {
+          "index": 76094,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76094",
+            "range.json#/result/76094/method"
+          ],
+          "fullname": "Torappu.Battle.CircleRange.UpdateExtend",
+          "address": "0x180a144c0"
+        },
+        {
+          "index": 76256,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76256",
+            "range.json#/result/76256/method"
+          ],
+          "fullname": "Torappu.Battle.GridPositionRange.get_extendable",
+          "address": "0x180a19190"
+        },
+        {
+          "index": 76263,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76263",
+            "range.json#/result/76263/method"
+          ],
+          "fullname": "Torappu.Battle.GridPositionRange.UpdateExtend",
+          "address": "0x180a20d00"
+        },
+        {
+          "index": 76306,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76306",
+            "range.json#/result/76306/method"
+          ],
+          "fullname": "Torappu.Battle.PhysicsRange.get_extendable",
+          "address": "0x180a3be80"
+        },
+        {
+          "index": 76311,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76311",
+            "range.json#/result/76311/method"
+          ],
+          "fullname": "Torappu.Battle.PhysicsRange.UpdateExtend",
+          "address": "0x180a3b920"
+        },
+        {
+          "index": 76347,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76347",
+            "range.json#/result/76347/method"
+          ],
+          "fullname": "Torappu.Battle.Range.Reset",
+          "address": "0x180a3e050"
+        },
+        {
+          "index": 76349,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/76349",
+            "range.json#/result/76349/method"
+          ],
+          "fullname": "Torappu.Battle.Range.UpdateExtend",
+          "address": "0x180a3e2e0"
+        },
+        {
+          "index": 77117,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/77117",
+            "range.json#/result/77117/method"
+          ],
+          "fullname": "Torappu.Battle.RangeSelector.OnAbilityExtendUpdated",
+          "address": "0x180a917b0"
+        },
+        {
+          "index": 79986,
+          "mode": "disasm",
+          "records": [
+            "range.json#/result/79986",
+            "range.json#/result/79986/method"
+          ],
+          "fullname": "Torappu.Battle.Unit.OnAttributeDirty",
+          "address": "0x180b451e0"
+        },
+        {
+          "index": 80549,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/80549",
+            "time.json#/result/80549/method"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.GetConvertedAnimSlowDown",
+          "address": "0x180b6f110"
+        },
+        {
+          "index": 94880,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/94880",
+            "time.json#/result/94880/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.get_affectedBySlowDown",
+          "address": "0x180fc1550"
+        },
+        {
+          "index": 94900,
+          "mode": "disasm",
+          "records": [
+            "time.json#/result/94900",
+            "time.json#/result/94900/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.OnSlowDownChanged",
+          "address": "0x180fc0eb0"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [
+        {
+          "address": "0x1871b7be0",
+          "format": "<f",
+          "records": [
+            "fields-and-constants.json#/result/constants/0x1871b7be0"
+          ]
+        },
+        {
+          "address": "0x1871b7e24",
+          "format": "<f",
+          "records": [
+            "fields-and-constants.json#/result/constants/0x1871b7e24"
+          ]
+        },
+        {
+          "address": "0x1871b8690",
+          "format": "<f",
+          "records": [
+            "fields-and-constants.json#/result/constants/0x1871b8690"
+          ]
+        },
+        {
+          "address": "0x1871ba5e0",
+          "format": "<f",
+          "records": [
+            "fields-and-constants.json#/result/constants/0x1871ba5e0"
+          ]
+        }
+      ],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

@@ -359,3 +359,24 @@ EP恢复资格的组合依据复用[当前控制器原件](../evidence/resource-
 实际 core 使用无来源方式及伤害类型筛选的事件10 BlockDamage，已进入普通 HP 损伤（含 HP ELEMENTAL）的请求均可抵挡，LOSS／EP／直接调整不属于此路径；沿用取消与 FIXED 许可规则，耗尽额度只去掉正额标记，core 不结束。父事件10则无取消、伤害额、命中或成功抵挡检查；原生普通不可伤／HIT_FAILED 后仍派发该程序。已进入该接收阶段的闪避、完全抵挡和拒收请求仍重置静默时钟，不能用实扣 HP、盾消费或 HIT 技力资格代替。一例是 5 秒一次性 waitFirst 计时后创建 1 秒 waitFirst 周期，首补约在伤判后 6 秒；后续每次尝试重置该级联。恢复时重新采样主人最大 HP 并限幅，未证实在触发之间额外持续限幅。另一实际技能通过独立周期强制触发同一 core，普通周期按所属主人技能状态门控；0盾仍是有效 core，显示／受益标记与 core 存续不能合并。此为静态已核路径，不外推到未进入接收阶段、其他特殊消失入口或多同名宿主的技能交互。
 
 [实际配置、原生锚点与复查入口](../evidence/artificer-barrier-20261209/README.md)。父子生命周期及 DEFAULT 竞争沿用 [Case 01](01-buff-installation-and-parent-scope.md)，接收阶段边界沿用本案 §11；不据此要求独立公开的屏障计时或受伤接口。
+
+## 2026-12-10 补核：固定、比例穿透与普通 HP 公式
+
+当前客户端普通 `BattleFormula.CalculateDamage #66419 → CalculateDamageNoEvent #66420 → CalculateDamageInternal #66421` 路径：来源公式事件、目标公式事件后，以当次最终伤害类型读取**当前来源**的固定及比例属性（物理 ID25/17、法术 ID27/18）。无来源两项均为零；不触发来源公式事件仍可正常读取有效来源属性。已缓存 ATK 的弹道亦同，源 null 或 transferSource=false 时不保留穿透。AttackInfo 仅有 damageType、originAtk、atk、atkScale、atkAddition，没有普通每请求独立穿透参数。见 [Case18](18-projectile-source-and-target-lifecycles.md#41-缓存-atk-不等于缓存全部来源机制)。
+
+设 A 为最终非负攻击量，D 为目标当前 DEF／RES，F 和 P 为对应来源固定、比例穿透：
+
+- 有效防御／抗性 = `max(0, D-F) × (1-P)`，固定在比例之前且不更改目标属性。
+- 物理伤害 = `max(A×0.05, A-有效防御)`；法术伤害 = `max(A×0.05, A×max(0,100-有效抗性)×0.01)`。
+- True/Elemental 路径不消费这四项。通用四层修正及范围见 [Case39](39-death-attribution-and-attribute-ranges.md)；默认均为零，固定下限0，比例范围[0,1]。同属性加法项求和，不能把多个比例穿透贡献擅自改成剩余防御乘积叠加。
+- 原生内部公式并没有再次钳位 `1-P`；默认范围下无差异，若覆写容许 P>1 且 D>F，则静态算式可超过 A。是否有实际突破范围的穿透内容尚未证实。
+
+截云及陨星 ART-Y 固定物穿100、艾雅法拉 CCR-X 固定法穿10（三档），来自固定原表 TRAIT 黑板。此为配置数值和普通消费机制的证据，未复查各模组写入 Modifier 的具体层，也未推广至 XLua、特化调用入口或实机逐帧验证。版本、所选分支、字段、常量与复跑见 [本次证据](../evidence/p1f-penetration-20261210/README.md)。
+
+## 2026-12-10 补核：固定值抵减与来源法术倍率许可
+
+普通静态 `DamageFixedValueResistance #100408` 先排除取消、要求 HP 数学伤害，再按当前 damageType 筛选；四个标准模板分别含物理、法术、真实及 HP 元素 mask，不含 EP。节点读取带符号黑板值 b（回退 `_fixedValue=0`），将当前 value 改为 `max(0,value+b)`（抵减 d≥0 对应 b=−d），经 set_value 受 flag16 固定数值权限约束，未发起 Cancel，不消耗额度，不再套用公式保底。竞争键和绝对值优先级沿用 §15 与 Case01；具体固定抵减提供者／黑板赋值仍未闭合。项目可用既有保护 Receiving 的四类独立组表达，非负抵减量作为优先级，排除 LOSS／Adjustment／EP、FIXED／CANCELLED 后只改 NORMAL，不将钳位为零额外转为取消。该参与边界是项目既定政策与普通模板的结合，而非原生存在同名 nature。
+
+来源法术倍率两配置沿用 `damage_enhance_magical` 公共竞争组；`yukari_s_2` 创建的 `damage_scale[out_mag]` 只按 MAGICAL 筛选；`yato2_e_003_t_2[magic_damage_up]` 另有前置 FilterDamageModifer，要求来源 BUFF_OWNER 且未取消，不限定攻击分类或方式。二者共同的 `DamageScale #100394` 对取消 HP Damage 不改值，并经 set_value 受固定值权限约束；此次两节点均按黑板倍率直接乘当前工作量（非叠层、非 one-minus）。原生来源事件11位于目标前置之后、普通接收之前。项目沿用源 Output 位于 Calculate 的契约，来源宿主本已由派发确定，不新增前置取消维度；共享竞争不等于共享任意内容的额外资格，也不在本笔递补不符合资格的候补。
+
+**边界提示（当前同指纹静态分支）**：get_isCancelled #73003 在 deltaType=0 外还调用 MathUtil.IsZero(value)；与 §5 零值补核的原生概括存在证据不一致。本次仅记录所见直接 getter 分支，不变更项目已定零工作值与取消的分离政策、不延伸到旧案例全部执行链或实机。详见 [本次指纹、选段与配置](../evidence/p1g-damage-permissions-20261210/README.md)。

@@ -1,0 +1,336 @@
+{
+  "collectedOn": "2026-12-10",
+  "scope": "Selected table entries, not decoded active prefab producer",
+  "source": {
+    "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+    "bytes": 5926229,
+    "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd"
+  },
+  "result": [
+    {
+      "pointer": "/uniequip_002_bdhkgt/phases/0/parts/0",
+      "equipLevel": 1,
+      "value": {
+        "resKey": "bdhkgt_equip_1_1_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 50
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "def_penetrate_fixed",
+                  "value": 100.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_bdhkgt/phases/1/parts/0",
+      "equipLevel": 2,
+      "value": {
+        "resKey": "bdhkgt_equip_1_2_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 50
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "def_penetrate_fixed",
+                  "value": 100.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_bdhkgt/phases/2/parts/0",
+      "equipLevel": 3,
+      "value": {
+        "resKey": "bdhkgt_equip_1_3_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 50
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "def_penetrate_fixed",
+                  "value": 100.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_meteo/phases/0/parts/0",
+      "equipLevel": 1,
+      "value": {
+        "resKey": "meteo_equip_1_1_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 50
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "def_penetrate_fixed",
+                  "value": 100.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_meteo/phases/1/parts/0",
+      "equipLevel": 2,
+      "value": {
+        "resKey": "meteo_equip_1_2_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 50
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "def_penetrate_fixed",
+                  "value": 100.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_meteo/phases/2/parts/0",
+      "equipLevel": 3,
+      "value": {
+        "resKey": "meteo_equip_1_3_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 50
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "def_penetrate_fixed",
+                  "value": 100.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_amgoat/phases/0/parts/0",
+      "equipLevel": 1,
+      "value": {
+        "resKey": "amgoat_equip_1_1_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "无视目标<@ba.kw>{magic_resist_penetrate_fixed}</>点法术抗性",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 60
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "magic_resist_penetrate_fixed",
+                  "value": 10.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_amgoat/phases/1/parts/0",
+      "equipLevel": 2,
+      "value": {
+        "resKey": "amgoat_equip_1_2_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "无视目标<@ba.kw>{magic_resist_penetrate_fixed}</>点法术抗性",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 60
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "magic_resist_penetrate_fixed",
+                  "value": 10.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pointer": "/uniequip_002_amgoat/phases/2/parts/0",
+      "equipLevel": 3,
+      "value": {
+        "resKey": "amgoat_equip_1_3_p1",
+        "target": "TRAIT",
+        "isToken": false,
+        "validInGameTag": null,
+        "validInMapTag": null,
+        "addOrOverrideTalentDataBundle": {
+          "candidates": null
+        },
+        "overrideTraitDataBundle": {
+          "candidates": [
+            {
+              "additionalDescription": "无视目标<@ba.kw>{magic_resist_penetrate_fixed}</>点法术抗性",
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 60
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "magic_resist_penetrate_fixed",
+                  "value": 10.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

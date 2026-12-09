@@ -364,3 +364,15 @@ MoveController.OnTick 不是普通路线速度积分的第二次入口；普通�
 ## 2026-12-08 补核：独立的非移动资格
 
 **2026-12-08（配置及静态分支）非移动资格是独立状态谓词，而非自主移动的补集。** 雪猎 S2 的 `snhunt_2[atk_up]` 在每次目标计算时取 CheckEnemyIsStayStill(BUFF_OWNER) 或目标职业 TRAP。普通 Entity.IsStayStill 默认 false，Enemy 的覆写排除 MOVE 且非 hanging、闪现、失衡、出生与重生，其他已核状态返回 true。尤其失衡会同时不满足自主移动和非移动，使“未自主移动就必获静止增伤”的模型失真。并非采样坐标变化、速度零或是否发生位移。项目现有 Ranked 敌适配 + 自主运动和失衡查询足以表达已接入范围；出生／重生／闪现的具体项目覆盖另论，不将 Ranked 与原生 Enemy 恒等。参见 [雪猎的实际目标倍率配置和静态路径](../evidence/snow-hunter-attack-scale-20261209/README.md)。
+
+## 2026-12-10 补核：地缚、浮空的存在期竞争与恢复
+
+本轮仅回答前文未覆盖的 GROUND_BOUND 与 LEVITATE 竞争。当前客户端精简指令、字段与复跑见 [P1-G 证据](../evidence/p1g-groundbound-20261210/README.md)，普通 Immune、Anti 的身份边界见 [Case19](19-effect-selection-and-immunity.md)。
+
+**N：** 当前有效空地身份 `Entity.get_changeableMotionMode` #67909 依次返回 actuallyGroundBound 的 WALK、actuallyLevitate 的 FLY，否则返回原始可变身份 `m_changeableMotionMode`。后者可与寻路方式不同，显式 Change/Reset 仍修改原始层；异常结束时无固定恢复 GROUND 的规则。两旗标分别按普通有效旗标查询，不合并为 UNMOVABLE 或 FORCE_LEVITATE。
+
+**N/I：** 两个有效旗标同时存在时，实际状态由**最近开始的有效旗标存在期**决定，不是最近安装的 Buff。#68237/#68238 在对应有效旗标 false 时清零其序号，在 true 且序号尚为零时分配下一序号，其他情况保持。普通 Immune 改变计数后同样通知 abnormal dirty；某个旗标因免疫失去有效期，撤销免疫后尚存的 raw 来源令其重新开始有效期。有效期与单实例期限分别结算；竞争失败不删除另一项，重复同旗标也不重排。两者均无效时回到当前原始身份（包括 AIR，或期间显式改变的身份）。若原始层已是 GROUND，地缚实际状态仍可能成立。
+
+**N：** `canMove` #67948 查有效 LEVITATE（不是 actuallyLevitate），而 #78750 的普通 Cursor 门禁另查 actuallyGroundBound。普通 Move/Attack/Combat 状态进入 LevitateState 使用 actuallyLevitate；该状态保持／退出也依实际浮空，进入时释放现有双向阻挡并安装 BLOCK_FREE、UNBALANCE_IMMUNE、DISARMED 三旗标 modifier（#78986，mask=0x908），退出时移除。故在地缚后来获胜、浮空 raw 旗标仍有效时，普通移动仍不许可，但不可将实际浮空状态的三项限制继续无条件附着。地缚控制器 #79407 在 actuallyGroundBound 双向边沿先写自身 active、释放入向阻挡，再发进入／退出事件；无边沿不重复清理。地缚本身没有证据支持额外普适缴械、不可阻挡或失衡免疫；普通层匹配与其他异常资格依旧独立。未核实地缚的任意强制位移、逐帧状态转换细节或活跃 XLua。
+
+**对项目（设计建议，尚未实现）：** 现有 `layer.setType` 的单值覆盖和 levitate disable 的固定 GROUND 不能表达上述变化。Layer 应拥有可显式写入的基础身份与来源作用域内的异常贡献；在宿主有效旗标边沿登记稳定单调次序，解析 winner 后发布 effective type。两项异常各自仍保有独立 Effect／免疫／Anti 与期限；移动的有效 LEVITATE 限制和实际状态的附加限制分开。关系重验在身份或已证明的实际状态边沿进行，不因每次重复贡献注册而清关系。如同既有显式切层政策，旧关系清理须防止回调创建的新关系被旧结算误删。30 Hz 内采用真实通知顺序而不是同 Tick 时间戳比较，不另追同帧竞态。liftoff 仍是阻挡模式和对地规避的机制，不写自身 Layer，也不参与此竞争。

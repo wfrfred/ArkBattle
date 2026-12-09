@@ -202,3 +202,9 @@ R_b = max(0, 各 raw flag 的 S_f)
 **持续不死的普通配置证人（D）。** 实际普通幽灵鲨 `skchr_ghost_2` 的 `ghost_s_2`（PathID −4966655046772306389，`_buffs[0]`）携带 UNDEADABLE(6) 和攻击属性，empty 模板，非归零时消费的一次性效果。技能另有独立 stun 配置。持续不死应与 [Case11](11-damage-apply-and-hp-application.md) 已确认的归零前干预、单次非致命及最终 HP／负生命下限区别开；这里不重做 setter 反编译，也不把它泛化为无法死亡、无法手撤或伤害免疫。
 
 **普通 Immune 与 Anti 的实际身份（D/I）。** 固定镜像 `9a712102` 的 `enemy_tjgly_dive`（§9 已归档）同时对 DISARMED、DOZE 等配置 Immune 与 Anti；`cosgia_t_1` 另有单独 DISARMED Immune。`ubodst_light_creator` 和 `ubtower[fire]` 都创建同时含 INVISIBLE Immune 和 Anti 的 `ubodst_light`。后一特殊配置证实反隐可能同时采用生效抑制与整份 Buff 反制，不能把所有反隐都写成净化。按 §3 原生规则，Anti(INVISIBLE) 匹配 raw INVISIBLE 而非 CAMOUFLAGE；后者受 INVISIBLE Immune 的选择限制抑制是 [Case33](33-targeting-and-targetable-pipeline.md) 中确认的另一路径。普通 DISARMED Anti 不因 FORCE_DISARMED 有相近行为便匹配后者。另有 INVINCIBLE、ALLY_TARGET_FREE、TARGET_FREE、MOTION_TARGET_FREE 的单独普通 Immune 配置；它们只影响对应 raw 异常，不自动消除共享部分结果的其他普通或组合旗标。例如普通 INVINCIBLE 免疫不等于 SLEEPING 组合免疫。以上为明确模板配置与既有静态算法的应用推断，未单独验证本次选中模板的实际内容安装、活跃 XLua 或实机。
+
+## 12. 地缚与浮空的有效旗标存在期（2026-12-10）
+
+[当前 P1-G 原生证据](../evidence/p1g-groundbound-20261210/README.md) 补足 [Case15](15-locomotion-native-semantics.md) 已有的层竞争规则。GROUND_BOUND(45) 与 LEVITATE(25) 分别查询普通 Immune，并非对方的 Anti；实际竞争按宿主最近开始的**有效旗标连续存在期**，而不是最近 Buff 的安装时间。普通 Immune 使相应 raw flag 贡献失效却不结束实例；dirty 更新清零原存在期序号，撤销最后一份普通免疫时尚存的 raw 来源恢复有效、分配新序号。多份同旗标有效重叠仍共享原存在期，未出现 false 边沿便不重排。Anti 拒装／结束匹配 raw 实例仍按 §3 独立处理。
+
+实际获胜旗标决定层及各自状态边沿，未获胜但仍有效的 LEVITATE 还参与普通 `canMove`；LevitateState 附带的 BLOCK_FREE、UNBALANCE_IMMUNE、DISARMED 在该状态退出时撤销，不能把这三枚普通旗标、LEVITATE 和 GROUND_BOUND 合成具有共同 Immune 的单一枚举。选择／应用路径的独立过滤、FORCE_LEVITATE 的特例及具体地缚模板未补查；以上限定已核普通原生分支，未实机验证。

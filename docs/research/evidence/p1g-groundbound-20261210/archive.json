@@ -1,0 +1,472 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-10"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-10",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "selected.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "selected.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "selected.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "block-layer-compare.asm",
+        "kind": "instructions",
+        "bytes": 397,
+        "sha256": "c21d066b4eb2dbdcbb5c81226fafab00c75e2ea785d8656dea48e3adade2ac96"
+      },
+      {
+        "path": "block-layer.asm",
+        "kind": "instructions",
+        "bytes": 951,
+        "sha256": "7af5a0aae3f196708410dc6751def5f9747771e0eb982862c15dbb02bc1d7cf4"
+      },
+      {
+        "path": "combat-state.asm",
+        "kind": "instructions",
+        "bytes": 1543,
+        "sha256": "31bd3ed3f0e631a4eb7bbf3fc248417bab72cb2cd0275871772e9d61ceedc007"
+      },
+      {
+        "path": "dirty-immunity-notify.asm",
+        "kind": "instructions",
+        "bytes": 1633,
+        "sha256": "a7b504568ae5ecbc4e7e858ca65f04431884e9ac9bc784bb5556ff0c38a51300"
+      },
+      {
+        "path": "dirty-immunity.asm",
+        "kind": "instructions",
+        "bytes": 280,
+        "sha256": "a11258cb9bc219b2c078524f431c6f706fb6922f600035058fab46b90a2f5cc1"
+      },
+      {
+        "path": "dirty-more.asm",
+        "kind": "instructions",
+        "bytes": 1989,
+        "sha256": "527876de7083c8286bb4df18b8a6e60a8a794744065bf4b879ed75c2ef5980a7"
+      },
+      {
+        "path": "flag-interface.asm",
+        "kind": "instructions",
+        "bytes": 146,
+        "sha256": "0aca30de0608fbc000978fbc20afb2e703d68f09d8f571373378db111047b690"
+      },
+      {
+        "path": "ground-bound-route-stop.asm",
+        "kind": "instructions",
+        "bytes": 642,
+        "sha256": "0e79bb463a35cdd1f56f2a4794453250b1e08b8d4f5bd909e3f3197cdfc037a0"
+      },
+      {
+        "path": "immune-interface.asm",
+        "kind": "instructions",
+        "bytes": 148,
+        "sha256": "42b85008252aaa7bfb0b6c9b8a9c9e1ed362b4592a56596b0e80c78beabf7e5c"
+      },
+      {
+        "path": "move-state.asm",
+        "kind": "instructions",
+        "bytes": 3729,
+        "sha256": "9a639be1a8225d3483212059e93be6179f7b8cabc290f295f9372cb7307d5c93"
+      },
+      {
+        "path": "raw-setter.asm",
+        "kind": "instructions",
+        "bytes": 760,
+        "sha256": "1144f94fcd4218f16a728cc8df8d723cf23caf4e292086ca5ef1c4684443c6b2"
+      },
+      {
+        "path": "selected.json",
+        "kind": "record",
+        "bytes": 192692,
+        "sha256": "df3f4b6f5b846f73214c672b25000050170e4ba09cf73b15c8effc6cefcdba1d"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 65741,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/15",
+            "selected.json#/result/methods/15/method"
+          ],
+          "fullname": "Torappu.Battle.Attributes.AddModifier",
+          "address": "0x180682a00"
+        },
+        {
+          "index": 65742,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/16",
+            "selected.json#/result/methods/16/method"
+          ],
+          "fullname": "Torappu.Battle.Attributes.RemoveModifier",
+          "address": "0x180684700"
+        },
+        {
+          "index": 65747,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/8",
+            "selected.json#/result/methods/8/method"
+          ],
+          "fullname": "Torappu.Battle.Attributes.GetAbnormalFlag",
+          "address": "0x1806836d0"
+        },
+        {
+          "index": 65769,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/17",
+            "selected.json#/result/methods/17/method"
+          ],
+          "fullname": "Torappu.Battle.Attributes._CalculateAbnormalDirtyByModifier",
+          "address": "0x1806850d0"
+        },
+        {
+          "index": 67909,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/0",
+            "selected.json#/result/methods/0/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_changeableMotionMode",
+          "address": "0x1807462f0"
+        },
+        {
+          "index": 67910,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/1",
+            "selected.json#/result/methods/1/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_rawChangeableMotionMode",
+          "address": "0x18074b8b0"
+        },
+        {
+          "index": 67948,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/9",
+            "selected.json#/result/methods/9/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_canMove",
+          "address": "0x180745b30"
+        },
+        {
+          "index": 68025,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/2",
+            "selected.json#/result/methods/2/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isLevitate",
+          "address": "0x1807498b0"
+        },
+        {
+          "index": 68026,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/3",
+            "selected.json#/result/methods/3/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isGroundBound",
+          "address": "0x1807493e0"
+        },
+        {
+          "index": 68027,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/4",
+            "selected.json#/result/methods/4/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isActuallyGroundBound",
+          "address": "0x180748a60"
+        },
+        {
+          "index": 68028,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/5",
+            "selected.json#/result/methods/5/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isActuallyLevitate",
+          "address": "0x180748b10"
+        },
+        {
+          "index": 68046,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/21",
+            "selected.json#/result/methods/21/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isBlockFree",
+          "address": "0x180748d80"
+        },
+        {
+          "index": 68134,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/11",
+            "selected.json#/result/methods/11/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.ChangeMotionMode",
+          "address": "0x180734090"
+        },
+        {
+          "index": 68135,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/12",
+            "selected.json#/result/methods/12/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.ResetMotionMode",
+          "address": "0x18073fb80"
+        },
+        {
+          "index": 68237,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/6",
+            "selected.json#/result/methods/6/method"
+          ],
+          "fullname": "Torappu.Battle.Entity._OnAbnormalFlagDirty",
+          "address": "0x180743630"
+        },
+        {
+          "index": 68238,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/7",
+            "selected.json#/result/methods/7/method"
+          ],
+          "fullname": "Torappu.Battle.Entity._UpdateAbnormalPresentSeq",
+          "address": "0x180744160"
+        },
+        {
+          "index": 78750,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/10",
+            "selected.json#/result/methods/10/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy._MoveByCursor",
+          "address": "0x180af33d0"
+        },
+        {
+          "index": 78802,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/13",
+            "selected.json#/result/methods/13/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.ChangeMotionMode",
+          "address": "0x180ae5490"
+        },
+        {
+          "index": 78803,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/14",
+            "selected.json#/result/methods/14/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.ResetMotionMode",
+          "address": "0x180aee580"
+        },
+        {
+          "index": 78922,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/18",
+            "selected.json#/result/methods/18/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/AttackState.OnTick",
+          "address": "0x180b00290"
+        },
+        {
+          "index": 78986,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/24",
+            "selected.json#/result/methods/24/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/LevitateState.get_abnormalFlagMask",
+          "address": "0x180b11ce0"
+        },
+        {
+          "index": 78992,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/19",
+            "selected.json#/result/methods/19/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/LevitateState.OnEnter",
+          "address": "0x180b11230"
+        },
+        {
+          "index": 78993,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/22",
+            "selected.json#/result/methods/22/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/LevitateState.OnTick",
+          "address": "0x180b11640"
+        },
+        {
+          "index": 78994,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/20",
+            "selected.json#/result/methods/20/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/LevitateState.OnExit",
+          "address": "0x180b11440"
+        },
+        {
+          "index": 78995,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/23",
+            "selected.json#/result/methods/23/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/LevitateState.CheckSwitchOut",
+          "address": "0x180b11060"
+        },
+        {
+          "index": 79407,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/methods/25",
+            "selected.json#/result/methods/25/method"
+          ],
+          "fullname": "Torappu.Battle.GroundBoundController._OnAbnormalFlagDirty",
+          "address": "0x180b24790"
+        }
+      ],
+      "blocks": [
+        {
+          "address": "0x18067de6d",
+          "records": [
+            "flag-interface.asm"
+          ]
+        },
+        {
+          "address": "0x18067e0ad",
+          "records": [
+            "immune-interface.asm"
+          ]
+        },
+        {
+          "address": "0x180685127",
+          "records": [
+            "dirty-more.asm"
+          ]
+        },
+        {
+          "address": "0x180685218",
+          "records": [
+            "dirty-immunity.asm"
+          ]
+        },
+        {
+          "address": "0x180685230",
+          "records": [
+            "dirty-immunity-notify.asm"
+          ]
+        },
+        {
+          "address": "0x18074ccdd",
+          "records": [
+            "raw-setter.asm"
+          ]
+        },
+        {
+          "address": "0x180af2679",
+          "records": [
+            "block-layer.asm"
+          ]
+        },
+        {
+          "address": "0x180af26c4",
+          "records": [
+            "block-layer-compare.asm"
+          ]
+        },
+        {
+          "address": "0x180af3a92",
+          "records": [
+            "ground-bound-route-stop.asm"
+          ]
+        },
+        {
+          "address": "0x180b03fea",
+          "records": [
+            "combat-state.asm"
+          ]
+        },
+        {
+          "address": "0x180b12183",
+          "records": [
+            "move-state.asm"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "Torappu.Battle.Attributes",
+          "records": [
+            "selected.json#/result/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Entity",
+          "records": [
+            "selected.json#/result/types/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

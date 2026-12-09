@@ -1,0 +1,398 @@
+{
+  "collectedOn": "2026-12-10",
+  "mirrorCommit": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "sources": [
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+      "selectors": [
+        {
+          "pointer": "/damage_reduce_physical",
+          "value": {
+            "templateKey": "damage_reduce_physical",
+            "effectKey": "",
+            "onEventPriority": "DEFAULT",
+            "eventToActions": {
+              "ON_TAKE_DAMAGE": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+DamageFixedValueResistance, Assembly-CSharp",
+                  "_filterDamageType": true,
+                  "_damageMask": "PHYSICAL",
+                  "_fixedValue": 0.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pointer": "/damage_reduce_magical",
+          "value": {
+            "templateKey": "damage_reduce_magical",
+            "effectKey": "",
+            "onEventPriority": "DEFAULT",
+            "eventToActions": {
+              "ON_TAKE_DAMAGE": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+DamageFixedValueResistance, Assembly-CSharp",
+                  "_filterDamageType": true,
+                  "_damageMask": "MAGICAL",
+                  "_fixedValue": 0.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pointer": "/damage_reduce_pure",
+          "value": {
+            "templateKey": "damage_reduce_pure",
+            "effectKey": "",
+            "onEventPriority": "DEFAULT",
+            "eventToActions": {
+              "ON_TAKE_DAMAGE": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+DamageFixedValueResistance, Assembly-CSharp",
+                  "_filterDamageType": true,
+                  "_damageMask": "PURE",
+                  "_fixedValue": 0.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pointer": "/damage_reduce_element",
+          "value": {
+            "templateKey": "damage_reduce_element",
+            "effectKey": "",
+            "onEventPriority": "DEFAULT",
+            "eventToActions": {
+              "ON_TAKE_DAMAGE": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+DamageFixedValueResistance, Assembly-CSharp",
+                  "_filterDamageType": true,
+                  "_damageMask": "ELEMENT",
+                  "_fixedValue": 0.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pointer": "/damage_scale[out_mag]",
+          "value": {
+            "templateKey": "damage_scale[out_mag]",
+            "effectKey": "",
+            "onEventPriority": "DEFAULT",
+            "eventToActions": {
+              "ON_OUTPUT_DAMAGE": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+                  "_filterDamageType": true,
+                  "_damageMask": "MAGICAL",
+                  "_filterApplyWay": false,
+                  "_applyWayFilter": "NONE",
+                  "_filterModifierKey": false,
+                  "_modifierKey": "",
+                  "_isOneMinus": false,
+                  "_isStackable": false,
+                  "_isValidStackCnt": false,
+                  "_cachedDeltaValueToBBKey": "",
+                  "_customKey": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pointer": "/yato2_e_003_t_2[magic_damage_up]",
+          "value": {
+            "templateKey": "yato2_e_003_t_2[magic_damage_up]",
+            "effectKey": "",
+            "onEventPriority": "DEFAULT",
+            "eventToActions": {
+              "ON_OUTPUT_DAMAGE": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer, Assembly-CSharp",
+                  "_filterAttackType": false,
+                  "_attackTypeFilter": "NONE",
+                  "_filterDamageType": true,
+                  "_damageMask": "MAGICAL",
+                  "_filterSharedMask": false,
+                  "_sharedFlag": "IS_CONTINUOUS",
+                  "_filterModifierSource": true,
+                  "_source": "BUFF_OWNER",
+                  "_filterBySourceId": false,
+                  "_sourceId": null,
+                  "_checkHasScource": false,
+                  "_isNoSource": false,
+                  "_filterModifierCancelled": true,
+                  "_filterApplyWay": false,
+                  "_applyWay": "NONE"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+                  "_filterDamageType": true,
+                  "_damageMask": "MAGICAL",
+                  "_filterApplyWay": false,
+                  "_applyWayFilter": "NONE",
+                  "_filterModifierKey": false,
+                  "_modifierKey": "",
+                  "_isOneMinus": false,
+                  "_isStackable": false,
+                  "_isValidStackCnt": false,
+                  "_cachedDeltaValueToBBKey": "",
+                  "_customKey": "damage_scale"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "pointer": "/yukari_s_2/eventToActions/ON_SKILL_START/0",
+          "value": {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "attributes": {
+                "abnormalFlags": [],
+                "abnormalImmunes": [],
+                "abnormalAntis": [],
+                "abnormalCombos": [],
+                "abnormalComboImmunes": [],
+                "attributeModifiers": []
+              },
+              "buffKey": "yukari_s_2[damage_scale]",
+              "loadFromDB": false,
+              "isDurableBuff": true,
+              "isDamageMissable": false,
+              "isSilenceable": false,
+              "isStunnable": false,
+              "isFreezable": false,
+              "isLevitatable": false,
+              "isGroundBoundable": false,
+              "statusResistable": "AUTOMATIC",
+              "templateKey": "damage_scale[out_mag]",
+              "disableOverride": false,
+              "overrideKey": "damage_enhance_magical",
+              "overrideType": "DEFAULT",
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": false,
+              "clearAllStackCntWhenTimeUp": false,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": false,
+              "overrideEffectKey": "yukari_skill_02_buff_2",
+              "overrideOnEventPriority": false,
+              "onEventPriority": "DEFAULT",
+              "audioSignal": null,
+              "lifeTimeType": "LIMITED",
+              "takeSnapshotWhenExtend": false,
+              "durationKey": "duration",
+              "remainingTimeKey": null,
+              "lifeTime": 0.0,
+              "triggerLifeType": "IMMEDIATELY",
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": true,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": [
+                "damage_scale"
+              ],
+              "stripBlackboardParamsWithBuffKey": false,
+              "blackboard": [],
+              "enableInitDirectionFromSource": false
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_useSpecialBuffSource": false,
+            "_specialBuffSource": "BUFF_SOURCE",
+            "_isDerivedBuff": false,
+            "_finishDerivedBuffIfParentFinish": false,
+            "_inherateSourceProjectileFromParentBuff": false,
+            "_hookEffectKeyFromSourceProjectile": false
+          }
+        },
+        {
+          "pointer": "/yato2_e_003_t_2[magic_damage_up][trigger]/eventToActions/ON_AFTER_OUTPUT_DAMAGE/8",
+          "value": {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "attributes": {
+                "abnormalFlags": [],
+                "abnormalImmunes": [],
+                "abnormalAntis": [],
+                "abnormalCombos": [],
+                "abnormalComboImmunes": [],
+                "attributeModifiers": []
+              },
+              "buffKey": "yato2_e_003_t_2[magic_damage_up]",
+              "loadFromDB": false,
+              "isDurableBuff": false,
+              "isDamageMissable": false,
+              "isSilenceable": false,
+              "isStunnable": false,
+              "isFreezable": false,
+              "isLevitatable": false,
+              "isGroundBoundable": false,
+              "statusResistable": "AUTOMATIC",
+              "templateKey": "yato2_e_003_t_2[magic_damage_up]",
+              "disableOverride": false,
+              "overrideKey": "damage_enhance_magical",
+              "overrideType": "DEFAULT",
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": false,
+              "clearAllStackCntWhenTimeUp": false,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": false,
+              "overrideEffectKey": null,
+              "overrideOnEventPriority": false,
+              "onEventPriority": "DEFAULT",
+              "audioSignal": null,
+              "lifeTimeType": "INFINITY",
+              "takeSnapshotWhenExtend": false,
+              "durationKey": null,
+              "remainingTimeKey": null,
+              "lifeTime": 0.0,
+              "triggerLifeType": "IMMEDIATELY",
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": true,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": [
+                "damage_scale"
+              ],
+              "stripBlackboardParamsWithBuffKey": false,
+              "blackboard": [],
+              "enableInitDirectionFromSource": false
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_useSpecialBuffSource": false,
+            "_specialBuffSource": "BUFF_SOURCE",
+            "_isDerivedBuff": false,
+            "_finishDerivedBuffIfParentFinish": false,
+            "_inherateSourceProjectileFromParentBuff": false,
+            "_hookEffectKeyFromSourceProjectile": false
+          }
+        }
+      ]
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+      "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54",
+      "selectors": [
+        {
+          "pointer": "/damage_reduce_physical[inf]",
+          "value": {
+            "overrideKey": "damage_reduce_physical",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_physical",
+            "lifeTimeType": "INFINITY"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_physical[limit]",
+          "value": {
+            "overrideKey": "damage_reduce_physical",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_physical",
+            "lifeTimeType": "LIMITED"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_magical[inf]",
+          "value": {
+            "overrideKey": "damage_reduce_magical",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_magical",
+            "lifeTimeType": "INFINITY"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_magical[limit]",
+          "value": {
+            "overrideKey": "damage_reduce_magical",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_magical",
+            "lifeTimeType": "LIMITED"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_pure[inf]",
+          "value": {
+            "overrideKey": "damage_reduce_pure",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_pure",
+            "lifeTimeType": "INFINITY"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_pure[limit]",
+          "value": {
+            "overrideKey": "damage_reduce_pure",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_pure",
+            "lifeTimeType": "LIMITED"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_element[inf]",
+          "value": {
+            "overrideKey": "damage_reduce_element",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_element",
+            "lifeTimeType": "INFINITY"
+          }
+        },
+        {
+          "pointer": "/damage_reduce_element[limit]",
+          "value": {
+            "overrideKey": "damage_reduce_element",
+            "overrideType": "DEFAULT",
+            "independentCharacterSource": false,
+            "disableOverride": false,
+            "priorityBBKeys": [
+              "damage_resistance"
+            ],
+            "templateKey": "damage_reduce_element",
+            "lifeTimeType": "LIMITED"
+          }
+        }
+      ]
+    }
+  ]
+}

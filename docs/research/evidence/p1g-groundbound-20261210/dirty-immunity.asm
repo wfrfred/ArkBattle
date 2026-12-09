@@ -1,0 +1,8 @@
+0x180685218: 33d2 xor edx, edx
+0x18068521a: 488bce mov rcx, rsi
+0x18068521d: e83e8effff call 0x18067e060
+0x180685222: 488bd8 mov rbx, rax
+0x180685225: 4823dd and rbx, rbp
+0x180685228: 488b6c2438 mov rbp, qword ptr [rsp + 0x38]
+0x18068522d: 7459 je 0x180685288
+0x18068522f: 90 nop

@@ -215,6 +215,32 @@ effective = Clamp(unclamped, currentMin, currentMax)
 
 以上是声明、镜像配置及静态普通分支所支持的机制结论，不是实机验证或对 Core 接口的自动批准。
 
+### 2026-12-10：迟钝时钟及距离扩展的战术边界
+
+[本轮定向证据与复跑](../evidence/p1f-time-range-20261210/README.md)。DLL／metadata 指纹同12-09批次；沿用旧默认值与通用模板证据。只核决定战术结果的普通时钟和形状，不调查动画后端、特化选敌或活跃 XLua。
+
+**迟钝不是全局时间倍率。** SLOW_DOWN 默认1、范围[0,1]；标准迟钝模板同时提交独立的 MOVE_SPEED、ATTACK_SPEED、SLOW_DOWN multiplier，前两项仍由既有移动和普通攻击周期消费者处理。
+
+| 消费者 | 时间政策及本次依据 |
+| --- | --- |
+| EnemySkill 自身触发冷却 | EnemySkill.Tick #67847，0x180730985 判断自身 Ability casting，未施放才在 0x1807309ae 读取宿主 slowdown，0x1807309d4 乘 dt，0x180730a0d 交 timer.Update；行为回调仍收原始 dt。其 OnTick #67848 同一乘法。首次等待和结束重置沿用 [Case08](08-action-eligibility-and-interruption.md)，不把触发冷却合并成 Ability cooldown。 |
+| 普通 Buff 期限／周期触发 | Buff._PreprocessDeltaTime #66776 先处理已许可的抵抗、元素恢复，再于 0x1806cdb91 检查 m_canSlowDown（0x1f6），0x1806cdba2 取 Buff.owner，0x1806cdbb1 读其 slowdown，0x1806cdbd7 相乘。Buff.OnTick #66647 在 0x1806c770f 先处理 dt，0x1806c778d 将同一结果供启用且许可的触发 timer 使用，0x1806c783b 扣剩余时长，0x1806c78b1 增加已经存在的时间。周期和期限仍服从原来的独立门控，不把所有 Buff 统一减慢。 |
+| 普通 SP、普通 Ability timer | Entity.OnTick #68234 在 0x18073e52f 传入普通 dt 给 SpController；SpController.OnTick #68292 于 0x180766405 以传入 dt 执行 UpdateMultiple。普通 Ability.OnTick #64525 直接将传入 dt 给 cooldown timer（0x18060c300），不是每 tick 再乘 slowdown。普通干员 Skill 的 SP 与普通冷却、期限沿用 [Case09](09-skill-mechanisms-and-requirements.md)；不能据敌方 EnemySkill wrapper 推出统一减慢技力或技能持续时间。 |
+| 有明确影响许可的 AnimatedAbility 固定冷却 | 昨日已核 cooldown getter #94897；FROM_ATTACK_SPEED 分支直接取 attackTime，另一模式需满足 affectedBySlowDown（字段 0x1e6）与 owner 条件，才除以 animSlowDown。#68020 转发 #80549，直接常量给出 clamp(1-(1-s)*1,0.03,4)，即通常范围内 max(0.03,s)（FP 精度例外）。因此受许可固定周期可增长至约33.33倍，不是 slowdown=0 时永久冻结。 |
+
+EnemySkill 和 Buff 的两种 dt 消费基于**当前已有余量**连续扣减，不更新总周期或重置进度。例如剩2秒，接下来1秒 s=0.5 只消耗0.5秒；解除后以剩1.5秒正常接续。s=0 时这两条 dt 消费上的时钟不动。普通 Ability 固定冷却反而采用同步重算周期：Entity.OnAttributeDirty #68236 识别 ID36（0x18073aa44），逐项通知 Ability slot62；AbstractAnimatedAbility.OnSlowDownChanged #94900 首先检查 affectedBySlowDown，在 mode=1 时于 0x180fc0f71 调 PeriodicTimer.ResetButKeepProgress，其他模式不执行这项冷却重算。若基础周期2秒、旧余1秒，s降到0.5后周期4秒、余2秒；解除时保留当时完成比例回来。普通攻速周期继续走 [Case07](07-action-timing-and-animation.md#3-攻速中途变化冷却保留比例但不是全部时钟一起变速) 的7／8属性刷新，不能额外再除 s。以上不证明当前已经采样的前后摇、释放事件或所有技能持续期会同步重排。
+
+**范围扩展是形状策略而非无条件增加整数格。** Range.Reset #76347 先根据 options／Blackboard 得到 rangeId 并通过虚方法重建基础形状（0x180a3e1b9），清 currentExtend，再以 original options.initialExtend 和 force=true 派发 UpdateExtend（0x180a3e22c）。#76349 普通更新以 force=false 派发；Entity.OnAttributeDirty ID15 在 0x18073b064 读有效属性，0x18073b0a6 通知 Ability slot63；RangeSelector.OnAbilityExtendUpdated #77117 调 Range.UpdateExtend（0x180a9180a）。Unit.OnAttributeDirty #79986 另通知单位范围消费者。属性更改不是只有新建选敌时才生效；不因此声称锁定目标／已有弹道全部重选。
+
+| 形状 | 选定普通分支 |
+| --- | --- |
+| PhysicsRange 方盒且 extendable=true | #76311 许可且更新值变化或 force 时，对每个 origin box 从原始尺寸／偏移计算：length=max(0, originalLength+RoundToInt(extend))，centerForward=originalCenterForward+(length-originalLength)/2；原生所写为局部 Y，X 的尺寸与偏移不变（0x180a3baf4–0x180a3bb75）；因此后缘固定，仅前缘延伸或缩短，非以中心作对称放大、非在现值上继续累加。位置由查询中心的 map-to-world transform 决定（#76312）。项目 RIGHT 相对格以 +X 为前方，等价二维转译应先在 RIGHT 局部坐标应用上述前向政策，再随 Occupancy.direction 旋转，而非钉死世界 +X 或照搬原生局部 Y。 |
+| GridPositionRange | #76256 普通恒 false；#76263 UpdateExtend 普通无操作。即使收到同一属性也不增长。 |
+| CircleRange 且 extendable=true | #76094 许可且变化或 force 时保存值，0x180a145dd 取连续 AsFloat，0x180a145e7 将原始 radius + extend 写回半径；不使用方盒的整数格取整，也不是向某一方向平移圆。负半径的进一步底层处理未核。 |
+
+例如一块 RIGHT 局部 3×1 方盒中心在(1,0)，扩展 +1 时变为 4×1，中心(1.5,0)，后缘仍为 -0.5；朝上时在世界 y 方向发生同样的前缘变化，横向宽度不变。这是形状算术的项目转译示例。实际 rangeId 生成哪几个 origin box（尤其非连续格群）、RoundToInt 中点细节、特化范围、无朝向时配置使用何种范围，均未新增通则；不把上述公式简化为所有格集合各格向前复制。旧配方中玛露西尔的 marcil_t[checker] 确有登记 ID15 ADDITION 的 power；深巡模组旧 Prefab 中存在实际 _extendable=1 的 AutoLoadBoxRange，另有不扩展配置。复用旧原件，不追角色全部绑定与资格。项目 Range capability 应保持基础形状事实与有效扩展值分开、显式选择消费政策；具体选敌、阻挡直选、独立作用范围及弹道不因此自动共享扩展。
+
+
 ## 5. 项目对应
 
 来源与 killer 的独立事实、死亡确认、来源 targetKilled 先于受害者普通 Prepare，以及 InstantKill 调用方的合法生命周期编排见 [Resource](../../architecture/resource.md)与[Lifetime](../../architecture/lifetime.md)。本案不把原生 Context 栈、原因值或对象池变成项目同名协议。
