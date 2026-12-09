@@ -376,9 +376,11 @@ Enemy 无运动 Cursor 时的距离按0处理；不是读取一个不存在的�
 
 **深巡 S2（实际配置，结合既有 Selector 静态证据）。** 活动技能的两朝向模式均实际绑定 MeleeAttack，而非沿直线飞行的 Projectile；释放时 BlockedOrAdvancedSelector 先取本体当前阻挡目标（可位于侧后方或技能范围外），再从 3-2（自身+前3格）地空普通范围候选按方向距离 postFilter=13 补足，总限额3/4，并在直接多目标输出中附停顿1s。具体释放策略含 alwaysIncludeTarget=1、alwaysPutIncludeTargetFirst=0，不据此把固定锁定目标和所有后来候选都解释为同一名单。技能 _rangeToShow 指向不同的 UdflowAdvancedSelector（_allowDistance=0.1），不是命中 selector。不要从视觉穿刺或显示范围推断弹道扫过的命中区。普通攻击另为追踪 RangedAttack，即使攻击自身阻挡者也不因此变成无弹道攻击。
 
-**风絮 S2（配置与部分推断）。** 主治疗选择 postFilter75（HP_RATIO_NOT_FULL_ASC_FLY_FIRST），优先实际 FLY 阻挡类型的未满血合格友方，再按血比；仅主目标 FLY 时 ON_ABILITY_CAST_ON_TARGET 的 second_heal 附件使用 SecondSelector 从本体范围另外选一名低血比伤员，排除首目标，不要求第二名 FLY。主弹的 splash 附件在命中目标处另行使用 SplashSelector，配置范围 x-4（中心3×3）、排除中心、按血比选择额外1→2名伤员，子弹倍率0.2→0.5且速度5，`_dontAddBuffs=1`。据实际节点/选择器静态配置推断额外同型主弹也继承 splash（`_overwriteBuffs=false`）、每枚独立以命中目标为中心而非本体范围交集，外围可超出本体射程，不做整轮去重或递归；尚未完整复核 EmitProjectileUseAbilitySelector 的继承方法体、来源退场后重新取得 SplashSelector 的路径和同血比平手，不宣称这些是已实机确认的结果。主弹本身非来源管理（_managedBySource=0），不可仅凭这一字段保证退场后能重新选择溅射对象。
+**风絮 S2（配置与部分推断）。** 主治疗选择 postFilter75（HP_RATIO_NOT_FULL_ASC_FLY_FIRST），优先实际 FLY 阻挡类型的未满血合格友方，再按血比；仅主目标 FLY 时 ON_ABILITY_CAST_ON_TARGET 的 second_heal 附件使用 SecondSelector 从本体范围另外选一名低血比伤员，排除首目标，不要求第二名 FLY。主弹的 splash 附件在命中目标处另行使用 SplashSelector，配置范围 x-4（中心3×3）、排除中心、按血比选择额外1→2名伤员，子弹倍率0.2→0.5且速度5，`_dontAddBuffs=1`。初查据实际节点/选择器配置推断额外同型主弹继承 splash、每枚独立以命中目标为中心而非本体范围交集，外围可超出本体射程，不做整轮去重或递归；同日方法体补核见下，同血比平手不追查。主弹本身非来源管理（_managedBySource=0），不可仅凭这一字段保证退场后能重新选择溅射对象。
 
 S1 与此不同：实际随机单伤员直接治疗，无上述两层弹道。该普通配置佐证治疗排序/额外选择与接收规则仍是不同阶段。
+
+**风絮二次发射节点静态补核（2026-12-09）。** EmitProjectileUseAbilitySelector 的实际 Execute 需要当前非空的 source 与可定位的 target，并从来源已附着 Ability 中查找别名（requireActive=false），查找失败直接返回。搜索中心来自节点 _targetType；_startPointTarget 只是发射挂点；本次排除名单查询后清除。实际 SplashSelector 的 x-4 可越出本体范围，每枚主弹独立选择。第二主弹的 FROM_BUFF 创建路径传入原 RangedHeal Ability（非别名 EmptyAbility），初始化读取其 activeBuffs，再处理本节点的空覆盖列表或 additive 注册，因此 second_heal 主弹也携带 splash。已发主弹独立结算，普通来源离场后不再新选溅射；技能结束后的别名附着状态未单独闭合，不能把 disabled 当作必然拒绝。上述是同版静态配置与方法体补证，不是实机。见 [新增原生选段及复跑入口](../evidence/3c-mechanisms-20261209/README.md#风絮二次发射节点窄查2026-12-09-补核)。
 
 [本批原生证据与复查命令](../evidence/3c-mechanisms-20261209/README.md)。上述补核限于静态配置及程序分支。 风絮飞行阻挡类型见 [Case 21](21-tippi-air-blocking.md)，治疗接收见 [Case 29](29-hp-and-ep-healing-settlement.md)。
 

@@ -13,7 +13,8 @@
         "gameRelativePath": "GameAssembly.dll",
         "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
         "records": [
-          "native-selected.json#/provenance/client/dll"
+          "native-selected.json#/provenance/client/dll",
+          "taraxacum-emit-native.json#/provenance/client/dll"
         ],
         "bytes": 225162728
       },
@@ -23,7 +24,8 @@
         "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
         "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
         "records": [
-          "native-selected.json#/provenance/client/metadata"
+          "native-selected.json#/provenance/client/metadata",
+          "taraxacum-emit-native.json#/provenance/client/metadata"
         ],
         "bytes": 47084612
       }
@@ -33,6 +35,7 @@
       "native-selected.json",
       "prefabs.json",
       "tables.json",
+      "taraxacum-emit-native.json",
       "timing.json"
     ],
     "tool": {
@@ -62,8 +65,8 @@
       {
         "path": "prefabs.json",
         "kind": "record",
-        "bytes": 219249,
-        "sha256": "ec43c9c94904247ec2c7f3254ca344116de6381830bbbf4b1be1a0c93db6a06d"
+        "bytes": 222273,
+        "sha256": "e0590cf6316c2f8ecf91ade4b0d6b3f87bd9475ee4fbd234cebdd7a1378ddcad"
       },
       {
         "path": "replay-holder.py",
@@ -88,6 +91,12 @@
         "kind": "record",
         "bytes": 43420,
         "sha256": "9a1c6c91404f72c900b6bd7f086c89b95c3d00ecbe8ca59902a4749de3dc8f0a"
+      },
+      {
+        "path": "taraxacum-emit-native.json",
+        "kind": "record",
+        "bytes": 88782,
+        "sha256": "8da4673735428702ffe23e3d3411d5d73c829bb74f66b516e09050e3b7cae082"
       },
       {
         "path": "timing.json",
@@ -207,6 +216,15 @@
           "address": "0x18096cfd0"
         },
         {
+          "index": 73492,
+          "mode": "metadata",
+          "records": [
+            "taraxacum-emit-native.json#/result/12"
+          ],
+          "fullname": "Torappu.Battle.Projectile/ActionController.Init",
+          "address": "0x180962200"
+        },
+        {
           "index": 75087,
           "mode": "disasm",
           "records": [
@@ -241,6 +259,15 @@
           ],
           "fullname": "Torappu.Battle.Abilities.AbstractBasicAttack.OnCastEnd",
           "address": "0x180f6e880"
+        },
+        {
+          "index": 94902,
+          "mode": "disasm",
+          "records": [
+            "taraxacum-emit-native.json#/result/7"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbstractAnimatedAbility.GetActiveBuffs",
+          "address": "0x180fc0280"
         },
         {
           "index": 95712,
@@ -313,6 +340,24 @@
           ],
           "fullname": "Torappu.Battle.Action.Nodes/UpdateBuffPriorityBlackboardValues.Execute",
           "address": "0x181104f00"
+        },
+        {
+          "index": 101523,
+          "mode": "disasm",
+          "records": [
+            "taraxacum-emit-native.json#/result/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/EmitProjectileUseAbilitySelector.Execute",
+          "address": "0x1811b78a0"
+        },
+        {
+          "index": 101527,
+          "mode": "metadata",
+          "records": [
+            "taraxacum-emit-native.json#/result/11"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/EmitProjectileUseAbilitySelector._CreateProjectileInternal",
+          "address": "0x1811b82f0"
         }
       ],
       "blocks": [],

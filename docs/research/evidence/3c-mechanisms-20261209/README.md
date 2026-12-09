@@ -87,3 +87,27 @@ uv run "$skill/scripts/config.py" "$table/battle/buff_template_data.json" --out 
 整理完成时已复验同版客户端的 24 个方法身份与 1,147 个指令字节区间、100 个配置组件的选定字段、PPtr 和 32 个不同的 MonoScript 类型、6 个 Holder 模板以及 4 个动画对象。原表 AMMO 查询同样复验 381 个等级样本。
 
 历史通用语义继续由 Cases 与原对应批次支撑；此批不留完整 DLL、metadata、Holder/Prefab/动画 dump，也不将 PRTS 社区描述等同实机或新证实的静态分支。
+
+## 风絮二次发射节点窄查（2026-12-09 补核）
+
+[新增选段](taraxacum-emit-native.json)记录本版客户端 `EmitProjectileUseAbilitySelector.Execute`（#101523）及必要的创生／注册尾段。新增同一 S2 Attack 上的 `BuffDuringCastingFixed` 组件（PathID 8114612629470640316，second_heal），其原能力 RangedHeal 的 splash activeBuff 已在前批配置中。未保存完整方法或原生资源。
+
+- Execute 的 _sourceType／_targetType 解析分别给出来源和查询中心；_startPointTarget 只改变发射挂点。当前 source 或 target 为 Unity-null 则失败；需要在 source 的已挂载 Ability 中找到别名（requireActive=false），失败直接返回。没有根据旧弹道缓存重建 selector 的回退。
+- 当前别名选择器以 _targetType 对应对象位置搜索，逐次加／清排除；SplashSelector 实际 x-4，不重套主 Attack 范围，因而可越出本体治疗范围。两枚主弹分别查询、排除本次中心。
+- _CreateProjectileInternal 的 FROM_BUFF 分支把原 Buff 的 ability（非用于选择的别名 Ability）传给 CreateProjectile。ActionController.Init 从原 ability 的 GetActiveBuffs 虚槽取初始附件列表；其后才 RegisterBuffs，空列表不覆盖，_overwriteBuffs=false 的非空列表也为 additive。第二主弹继承主 RangedHeal 的 splash。_dontAddBuffs=1 的子弹不递归仍依据既有实际配置。
+- 不要求 alias 为 ACTIVE，S2 正常结束后的别名挂载状态未单独核实；来源普通离场后不新选溅射，已发主弹的独立结算不因此取消。结论限当前静态 fallback 与上述配置，未实机/XLua 验证。
+
+同版本复查（在仓库根执行；game 与前述相同）：
+
+```sh
+skill=.agents/skills/arkbattle-native-research
+out=.cache/taraxacum-emit-replay
+mkdir -p "$out"
+uv run --locked "$skill/scripts/native.py" --game "$game" --out "$out/emit.json" disasm 101523 101527 94902
+for va in 0x1807420f5 0x18109d720 0x180a98529 0x1811b83e7 0x180962c60 0x18096223a 0x18096d8e6 0x18065863e 0x180658490; do
+    uv run --locked "$skill/scripts/native.py" --game "$game" --out "$out/$va.json" disasm-at "$va"
+done
+python docs/research/evidence/3c-mechanisms-20261209/replay-prefabs.py --game "$game" --out "$out/prefabs.json"
+```
+
+其中 batch 为 `docs/research/evidence/3c-mechanisms-20261209`，所录每段字节/VA可与复查输出直接比较。决定性字段／方法身份：GetActionTarget #98446，TryFindFirstAttachedAbility #68127 (requireActive=false)，FindTargets_DISPOSE #77319，_CreateProjectileInternal #101527，ActionController.Init #73492，AbstractAnimatedAbility.GetActiveBuffs #94902。保留原表与既有组件批次不变。

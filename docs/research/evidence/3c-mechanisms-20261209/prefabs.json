@@ -7049,6 +7049,103 @@
         "ns": "Torappu.Battle.Projectiles",
         "asm": "Assembly-CSharp.dll"
       }
+    },
+    {
+      "file": "CAB-0c741784aac589b8400bd1d3841b1780",
+      "pathId": "8114612629470640316",
+      "hierarchy": [
+        "char_4222_taraxa",
+        "Modes",
+        "S2_FlyLoop",
+        "Body",
+        "Attack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "m_FileID": 1,
+        "m_PathID": 1339719624887862345
+      },
+      "bundle": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4222_taraxa.c6ccd5.ab",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "taraxa_s2[second_heal]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "taraxa_s2[second_heal]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "topics": [
+        "Taraxacum second_heal passive attachment"
+      ],
+      "monoScript": {
+        "id": "1339719624887862345",
+        "name": "BuffDuringCastingFixed",
+        "cl": "BuffDuringCastingFixed",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      }
     }
   ]
 }
