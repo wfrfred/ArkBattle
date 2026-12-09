@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -11,6 +12,7 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import {
     create as createAttack,
     faceTarget,
+    roundHit,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
@@ -33,6 +35,7 @@ function hit(
     battle: BattleState,
     host: Ref<Gravel>,
     target: Ref<Unit & Vitality>,
+    attackHit: AttackHit,
     hitRecovery: boolean,
 ): BattleState {
     const source = host.get(battle);
@@ -41,6 +44,7 @@ function hit(
     }
 
     const request = damage.createRequest({
+        attackHit,
         source: host,
         target,
         applyWay: "MELEE",
@@ -69,6 +73,7 @@ function hit(
 export function createNormal() {
     return createAttack<Gravel>({
         id: "normal-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -83,6 +88,12 @@ export function createNormal() {
             };
         },
         output: (battle, host, self, _action, segmentIndex) =>
-            hit(battle, host, self.state.round.targets[0], segmentIndex === 0),
+            hit(
+                battle,
+                host,
+                self.state.round.targets[0],
+                roundHit(self.state.round),
+                segmentIndex === 0,
+            ),
     });
 }

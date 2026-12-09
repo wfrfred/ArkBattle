@@ -5,15 +5,17 @@ import { resolve } from "../../../../../dist/content/operators/defender/arts-pro
 import { create } from "../../../../../dist/content/operators/defender/arts-protector/czerny/unit.js";
 import { receiving, cancel } from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveAttack, setHitRateContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters as hit } from "../../../../helpers/vitality.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
+import { update } from "../../../../../dist/core/unit/index.js";
 import { finish } from "../../../../../dist/core/unit/capability/skill/index.js";
 
-test("AST-X switches to arts damage and applies an independent extra strike before ordinary damage receives", () => {
+test("AST-X adds a separate strike sharing the attack hit result, while reflection is independent", () => {
     const p = resolve({ elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10,
         module: { id: "uniequip_002_pianst", level: 1 } }, tables);
     const host = placeOperator(battle(), create(p), [1, 1]);
@@ -36,10 +38,16 @@ test("AST-X switches to arts damage and applies an independent extra strike befo
     state = advanceUntil(started.state, current => hp(current) < 9900, 70);
     near(9900 - hp(state), attack * p.moduleScale);
     const before = hp(state);
-    state = damage(state, { source: victim.ref, target: host.ref, attackType: "BUFF", parameters: hit(10, "TRUE") }).state;
+    state = update(state, host.ref, setHitRateContribution("ARTS", {
+        id: "scenario/no-arts-hit", group: null, value: [modifier({ finalScaler: 0 })],
+    }));
+    state = advanceUntil(state, current => current.events.some(event =>
+        event.type === "ACTION_RELEASED" && event.sourceUnitId === host.ref.id), 100);
+    assert.equal(hp(state), before);
+    state = damage(state, { attackHit: null, source: victim.ref, target: host.ref, attackType: "BUFF", parameters: hit(10, "TRUE") }).state;
     near(before - hp(state), attack * p.moduleScale);
     state = finish(state, started.value);
     const after = hp(state);
-    state = damage(state, { source: victim.ref, target: host.ref, attackType: "BUFF", parameters: hit(10, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: victim.ref, target: host.ref, attackType: "BUFF", parameters: hit(10, "TRUE") }).state;
     assert.equal(hp(state), after);
 });

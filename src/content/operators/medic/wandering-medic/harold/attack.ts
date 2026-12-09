@@ -27,6 +27,7 @@ export function createHeal({ id, ratio, timing, projectileId, epFirst }: HealPro
     return attack<Harold>({
         id,
         normalAttack: true,
+        hitType: null,
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing,

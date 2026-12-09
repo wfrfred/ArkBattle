@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
@@ -10,6 +11,7 @@ import type * as actions from "../../../../core/unit/capability/action/index.js"
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type AttackTiming,
@@ -24,6 +26,7 @@ import { advanceDrone, type DroneSlots, type StackParameters } from "./drone.js"
 export interface Snapshot {
     readonly attack: number;
     readonly multiplier: number;
+    readonly attackHit: AttackHit;
 }
 
 export type Hit<U extends Operator> = (
@@ -33,8 +36,13 @@ export type Hit<U extends Operator> = (
     snapshot: Snapshot,
 ) => BattleState;
 
-export function snapshotAttack(battle: BattleState, unit: Operator, multiplier: number): Snapshot {
-    return { attack: resolveAttack(battle, unit), multiplier };
+export function snapshotAttack(
+    battle: BattleState,
+    unit: Operator,
+    multiplier: number,
+    attackHit: AttackHit,
+): Snapshot {
+    return { attack: resolveAttack(battle, unit), multiplier, attackHit };
 }
 
 export function artsHit<U extends Operator>(
@@ -45,6 +53,7 @@ export function artsHit<U extends Operator>(
 ): BattleState {
     const attacker = host.get(battle);
     const request = damage.createRequest({
+        attackHit: snapshot.attackHit,
         source: attacker === undefined ? null : host,
         target,
         applyWay: "RANGED",
@@ -82,15 +91,21 @@ export function paired<U extends Operator, P extends DroneSlots>(
         unit: U,
         target: Ref<Unit & Vitality>,
         action: Ref<actions.Action<P>>,
+        attackHit: AttackHit,
     ) => {
-        battle = fireBody(battle, ref(unit), target, snapshotAttack(battle, unit, multiplier));
+        battle = fireBody(
+            battle,
+            ref(unit),
+            target,
+            snapshotAttack(battle, unit, multiplier, attackHit),
+        );
         const advanced = advanceDrone(battle, action, target, parameters);
 
         return fireDrone(
             advanced.state,
             ref(unit),
             target,
-            snapshotAttack(advanced.state, unit, multiplier * advanced.value),
+            snapshotAttack(advanced.state, unit, multiplier * advanced.value, attackHit),
         );
     };
 }
@@ -138,6 +153,7 @@ export function createAttack<U extends Operator, P extends DroneSlots>(
                     targets.length === 0
                         ? null
                         : {
+                              hitType: "ARTS",
                               targets,
                               timing:
                                   typeof timing === "function"
@@ -151,7 +167,9 @@ export function createAttack<U extends Operator, P extends DroneSlots>(
             const unit = host.get(battle)!;
             const target = self.state.round.targets[0];
 
-            return canReceiveHp(battle, target) ? fire(battle, unit, target, action) : battle;
+            return canReceiveHp(battle, target)
+                ? fire(battle, unit, target, action, roundHit(self.state.round))
+                : battle;
         },
     });
 }

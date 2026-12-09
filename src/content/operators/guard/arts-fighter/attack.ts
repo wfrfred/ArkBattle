@@ -9,6 +9,7 @@ import {
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
 import {
+    roundHit,
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
@@ -34,6 +35,7 @@ export function artsOutput<E extends object>(
         }
 
         const request = damage.createRequest({
+            attackHit: roundHit(self.state.round),
             source: host,
             target,
             applyWay: "MELEE",
@@ -56,6 +58,7 @@ export function createAttack(
 ) {
     return attack<Operator>({
         id,
+        hitType: "ARTS",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",

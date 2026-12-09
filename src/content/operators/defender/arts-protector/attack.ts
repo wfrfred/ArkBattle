@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import {
     applyDamage,
     calculateDamage,
@@ -12,11 +13,12 @@ import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vi
 import {
     create as createAttack,
     faceTarget,
+    roundHit,
     type AttackTiming,
 } from "../../../common/actions/attack.js";
 import { melee } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
-import { independentArtsDamage } from "./trait.js";
+import { artsDamageWithoutSourceFormula } from "./trait.js";
 
 export interface MeleeAttackParameters {
     readonly id: string;
@@ -31,6 +33,7 @@ export function strike(
     target: Ref<Unit & Vitality>,
     damageType: "PHYSICAL" | "ARTS",
     multiplier: number,
+    attackHit: AttackHit,
     additionalArtsScale?: number,
 ): BattleState {
     const source = host.get(battle);
@@ -43,6 +46,7 @@ export function strike(
             ? ref(source.skill.activation)
             : null;
     const request = createRequest({
+        attackHit,
         source: host,
         target,
         applyWay: "MELEE",
@@ -60,13 +64,14 @@ export function strike(
         active?.get(battle)?.lifecycle === "ACTIVE" &&
         calculated.value !== undefined
     ) {
-        battle = independentArtsDamage(
+        battle = artsDamageWithoutSourceFormula(
             battle,
             host,
             target,
             resolveAttack(battle, current),
             additionalArtsScale,
             "ADDITION",
+            attackHit,
         );
     }
 
@@ -78,6 +83,7 @@ export function createMeleeAttack(parameters: MeleeAttackParameters) {
 
     return createAttack<Operator>({
         id,
+        hitType: damageType,
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -94,7 +100,15 @@ export function createMeleeAttack(parameters: MeleeAttackParameters) {
         output(battle, host, self) {
             const target = self.state.round.targets[0];
 
-            return strike(battle, host, target, damageType, 1, additionalArtsScale);
+            return strike(
+                battle,
+                host,
+                target,
+                damageType,
+                1,
+                roundHit(self.state.round),
+                additionalArtsScale,
+            );
         },
     });
 }

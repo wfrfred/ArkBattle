@@ -10,6 +10,7 @@ import { isAlive, canReceiveHp } from "../../../../../core/unit/capability/vital
 import { ref } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import {
+    roundHit,
     faceTarget,
     type State,
     type PreparedAttackDefinition,
@@ -58,6 +59,7 @@ export function strikeTargets(
         }
 
         const request = createRequest({
+            attackHit: roundHit(self.state.round),
             source: host,
             target,
             applyWay: "MELEE",
@@ -77,6 +79,7 @@ export const normal = {
         return {
             state: battle,
             value: {
+                hitType: "PHYSICAL",
                 targets: selectTargets(battle, host.get(battle)!),
                 timing: normalTiming,
                 data: {},

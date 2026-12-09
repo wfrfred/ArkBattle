@@ -43,7 +43,7 @@ function injure(state, target, power) {
     return ep.applyDamage(request, ep.calculateDamage(state, request, null), null).state;
 }
 function wound(state, target, power) {
-    return damage(state, {source: null, target, parameters: parameters(power, "TRUE")}).state;
+    return damage(state, {attackHit: null,source: null, target, parameters: parameters(power, "TRUE")}).state;
 }
 function cast(state, medic) {
     const result = skills.activate(state, skills.ref(medic.get(state).skill), null);

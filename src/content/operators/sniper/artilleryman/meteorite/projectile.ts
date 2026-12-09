@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
 import {
     applyDamage,
@@ -34,6 +35,7 @@ interface Snapshot {
     readonly selectionSource: Meteorite;
     readonly cachedAttack: number;
     readonly attackBonus: number;
+    readonly attackHit: AttackHit;
 }
 
 type Shot = tracking.Shot<Meteorite, Target, Snapshot>;
@@ -82,6 +84,7 @@ function explode(shell: Shell) {
             const owner = source.get(battle);
             const identity = owner === undefined ? null : source;
             const request = createRequest({
+                attackHit: snapshot.attackHit,
                 source: identity,
                 target: receiver,
                 applyWay: "RANGED",
@@ -122,6 +125,7 @@ export function launcher(id: string, shell: Shell) {
         host: Ref<Meteorite>,
         targetRef: Ref<Target>,
         attackBonus: number,
+        attackHit: AttackHit,
     ): Result<ShotRef | null> => {
         const source = host.get(battle);
         const target = targetRef.get(battle);
@@ -137,6 +141,7 @@ export function launcher(id: string, shell: Shell) {
             selectionSource: source,
             cachedAttack: attack(battle, source, attackBonus),
             attackBonus,
+            attackHit,
         });
     };
 }

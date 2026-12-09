@@ -40,7 +40,12 @@ export function behavior<E extends object, H extends Operator>(
     return {
         prepare: (battle, host) => ({
             state: battle,
-            value: { targets: normalTargets(battle, host.get(battle)!), timing, data: {} },
+            value: {
+                hitType: null,
+                targets: normalTargets(battle, host.get(battle)!),
+                timing,
+                data: {},
+            },
         }),
         onStart: faceTarget,
         output: output<object, E, H>(config),

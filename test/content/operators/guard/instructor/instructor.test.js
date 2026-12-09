@@ -20,7 +20,7 @@ test("Instructor attack scale depends on the source's own blocking, and INS-X ra
     const free = target(other.state, [3, 1], { blockable: { volume: 1, restrictions: [] } });
     let state = blocking.acquire(free.state, basic.ref, held.ref);
     state = blocking.acquire(state, equipped.ref, other.ref);
-    const power = (source, victim) => damage(state, {
+    const power = (source, victim) => damage(state, { attackHit: null,
         source, target: victim, attackType: "ADDITION", applyWay: "NONE", parameters: parameters(100),
     }).value.application.hpLoss;
     near(power(basic.ref, held.ref), 100);

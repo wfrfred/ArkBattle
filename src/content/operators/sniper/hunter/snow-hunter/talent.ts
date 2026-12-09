@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
@@ -7,6 +8,7 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import {
     hasOffense,
     resolveAttack,
+    sampleHit,
     type Offense,
 } from "../../../../../core/unit/capability/offense/index.js";
 import { activationStarted } from "../../../../../core/unit/capability/skill/index.js";
@@ -24,6 +26,7 @@ interface Shot {
     readonly source: Ref<Source>;
     readonly target: Ref<Unit & Vitality>;
     readonly power: number;
+    readonly attackHit: AttackHit;
     readonly impactTick: number;
 }
 
@@ -54,6 +57,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
 
             const host = source.get(battle);
             const request = damage.createRequest({
+                attackHit: self.state.attackHit,
                 source: host === undefined ? null : source,
                 target,
                 applyWay: "RANGED",
@@ -94,8 +98,9 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                 return { state: battle, value: undefined };
             }
 
+            const sampled = sampleHit(battle, source, "PHYSICAL");
             const shot = projectiles.initialize<Shot, projectiles.Eliminatable, typeof definition>(
-                battle,
+                sampled.state,
                 {
                     definition,
                     side: source.side.value,
@@ -104,6 +109,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                         source: ref(source),
                         target,
                         power: resolveAttack(battle, source),
+                        attackHit: sampled.value,
                         impactTick: battle.tick + 3,
                     },
                 },

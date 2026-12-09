@@ -49,7 +49,7 @@ function hp(state, host) {
 
 function receive(state, target, type) {
     const request = createRequest({
-        source: null, target, applyWay: "NONE", parameters: { type, attack: { power: 2000 } },
+        attackHit: null, source: null, target, applyWay: "NONE", parameters: { type, attack: { power: 2000 } },
     });
     return applyDamage(request, calculateDamage(state, request, null), null);
 }

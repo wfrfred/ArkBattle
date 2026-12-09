@@ -41,7 +41,7 @@ function injure(state, host, type, power, source = null) {
 }
 
 function incoming(state, host, power) {
-    return damage(state, { source: null, target: host, parameters: parameters(power, "ARTS") });
+    return damage(state, { attackHit: null, source: null, target: host, parameters: parameters(power, "ARTS") });
 }
 
 function activate(state, host) {

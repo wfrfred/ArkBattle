@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
@@ -12,6 +13,7 @@ import type { SkillCapability } from "../../../../core/unit/capability/skill/ind
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
+    roundHit,
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
@@ -22,13 +24,17 @@ import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
-    const launch = singleTarget.create<Operator, { readonly power: number }>(
+    const launch = singleTarget.create<
+        Operator,
+        { readonly power: number; readonly attackHit: AttackHit }
+    >(
         { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
         (battle, host, target, snapshot) => {
             const attacker = host.get(battle);
             const source = attacker === undefined ? null : host;
 
             const request = damage.createRequest({
+                attackHit: snapshot.attackHit,
                 source,
                 target,
                 applyWay: "RANGED",
@@ -51,6 +57,7 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
     return attack<Operator>({
         id: "normal-attack",
         normalAttack: true,
+        hitType: "ARTS",
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
@@ -79,6 +86,7 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
         output: (battle, host, self) =>
             launch(battle, host, self.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
+                attackHit: roundHit(self.state.round),
             }),
     });
 }
@@ -119,6 +127,7 @@ export function restore(
     return attack<Operator>({
         id: "normal-heal",
         normalAttack: true,
+        hitType: null,
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,

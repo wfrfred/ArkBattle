@@ -33,6 +33,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 return {
                     state: battle,
                     value: {
+                        hitType: "PHYSICAL",
                         timing,
                         targets: melee(battle, source, source.range.tiles, 1),
                         data: {},

@@ -128,6 +128,7 @@ export function createS2(skill: Skill) {
             return {
                 state: battle,
                 value: {
+                    hitType: "PHYSICAL",
                     targets: selectTargets(battle, self),
                     timing,
                     data: { maniaRatio: skill.maniaRatio },

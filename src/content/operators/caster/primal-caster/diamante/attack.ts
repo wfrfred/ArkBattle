@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -27,7 +28,12 @@ export function createNormal() {
 }
 
 export function extraElementalDamage(scale: number) {
-    return (battle: BattleState, host: Ref<Kaitou>, target: Ref<Unit & Vitality>) => {
+    return (
+        battle: BattleState,
+        host: Ref<Kaitou>,
+        target: Ref<Unit & Vitality>,
+        attackHit: AttackHit,
+    ) => {
         const source = host.get(battle);
         const receiver = target.get(battle);
         if (
@@ -39,6 +45,7 @@ export function extraElementalDamage(scale: number) {
         }
 
         const request = damage.createRequest({
+            attackHit,
             source: host,
             target,
             attackType: "NORMAL",

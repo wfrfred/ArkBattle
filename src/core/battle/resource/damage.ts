@@ -1,5 +1,7 @@
 export type AttackType = "NONE" | "NORMAL" | "SPLASH" | "BUFF" | "ADDITION";
 
+export type AttackHit = "HIT" | "HIT_FAILED";
+
 export type ApplyWay = "NONE" | "MELEE" | "RANGED" | "ALL";
 
 export function mergeApplyWays(ways: Iterable<ApplyWay>): ApplyWay {

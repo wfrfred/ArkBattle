@@ -20,7 +20,7 @@ import { remove, update } from "../../../../../dist/core/unit/index.js";
 const config = {elite:2,level:80,potential:5,trust:100,skillIndex:0,skillLevel:10,module:{id:"uniequip_002_turdus",level:3}};
 const ally = (state, position, overrides = {}) => target(state,position,{side:{value:"ALLY"},...overrides});
 const hit = (state, receiver, amount) => {
-    const request = damage.createRequest({source:null,target:receiver,applyWay:"NONE",parameters:{type:"TRUE",attack:{power:amount}}});
+    const request = damage.createRequest({attackHit: null,source:null,target:receiver,applyWay:"NONE",parameters:{type:"TRUE",attack:{power:amount}}});
     return damage.applyDamage(request,damage.calculateDamage(state,request,null),null).state;
 };
 const hp = (state, receiver) => receiver.get(state).vitality.health.hp;

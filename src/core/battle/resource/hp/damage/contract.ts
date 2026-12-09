@@ -1,5 +1,5 @@
 import type { Pending } from "../decrease.js";
-import type { AttackType, ApplyWay } from "../../damage.js";
+import type { AttackType, AttackHit, ApplyWay } from "../../damage.js";
 import type { DecreaseApplication } from "../../../../unit/capability/vitality/operations.js";
 import type { Ref } from "../../../../common/ref.js";
 import type { Unit, Id } from "../../../../unit/unit.js";
@@ -41,6 +41,7 @@ export type Parameters =
 
 export interface Request {
     readonly attackType: AttackType;
+    readonly attackHit: AttackHit | null;
     readonly applyWay: ApplyWay;
     readonly nature: Nature;
     readonly hitRecovery: boolean;
@@ -64,8 +65,8 @@ export type ParametersInput =
           readonly attack: AttackParametersInput;
       };
 
-export type RequestInput = Pick<Request, "source" | "target" | "applyWay"> &
-    Partial<Omit<Request, "source" | "target" | "applyWay" | "parameters">> & {
+export type RequestInput = Pick<Request, "source" | "target" | "applyWay" | "attackHit"> &
+    Partial<Omit<Request, "source" | "target" | "applyWay" | "attackHit" | "parameters">> & {
         readonly parameters: ParametersInput;
     };
 
@@ -74,6 +75,7 @@ export function createRequest(input: RequestInput): Request {
         source,
         target,
         applyWay,
+        attackHit,
         killer = source,
         attackType = "NORMAL",
         nature = "DAMAGE",
@@ -92,6 +94,7 @@ export function createRequest(input: RequestInput): Request {
         target,
         applyWay,
         attackType,
+        attackHit,
         nature,
         hitRecovery,
         parameters:

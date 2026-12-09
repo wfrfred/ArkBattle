@@ -6,6 +6,7 @@ import {
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { melee } from "../../../../common/targeting.js";
 import {
+    roundHit,
     type ScaledAttackTiming,
     create as createAttack,
     faceTarget,
@@ -33,6 +34,7 @@ const timing = {
 export function createNormal(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "normal-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         timing,
@@ -57,6 +59,7 @@ export function createNormal(): Attack<object, object, AttackHost> {
 
             const source = host.get(battle)!;
             const request = createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

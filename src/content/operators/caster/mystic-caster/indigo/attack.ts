@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
@@ -14,6 +15,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     create as createAttack,
     faceTarget,
     type SingleAttackTiming,
@@ -49,10 +51,11 @@ export function createProjectile(id: string, multiplier: number, talent: Paramet
         battle: BattleState,
         host: Ref<Indigo>,
         target: Ref<Unit & Vitality>,
-        snapshot: { readonly attack: number },
+        snapshot: { readonly attack: number; readonly attackHit: AttackHit },
     ) {
         const attacker = host.get(battle);
         const request = damage.createRequest({
+            attackHit: snapshot.attackHit,
             source: attacker === undefined ? null : host,
             target,
             applyWay: "RANGED",
@@ -70,7 +73,7 @@ export function createProjectile(id: string, multiplier: number, talent: Paramet
             .state;
     }
 
-    return singleTarget.create<Indigo, { readonly attack: number }>(
+    return singleTarget.create<Indigo, { readonly attack: number; readonly attackHit: AttackHit }>(
         { id, speedPerSecond: 20, lifetimeTicks: secondsToTicks(10) },
         talent === null
             ? hit
@@ -136,6 +139,7 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
     const attack = createAttack<Indigo>({
         id: "normal-attack",
         normalAttack: true,
+        hitType: "ARTS",
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing(battle, host) {
@@ -165,7 +169,10 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
             battle = actions.setState(battle, ref(stored), { energy: 0 });
 
             for (let i = 0; i <= energy; i++) {
-                battle = launch(battle, host, target, { attack: resolveAttack(battle, unit) });
+                battle = launch(battle, host, target, {
+                    attack: resolveAttack(battle, unit),
+                    attackHit: roundHit(self.state.round),
+                });
             }
 
             return battle;

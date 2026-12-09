@@ -12,6 +12,7 @@ import type { Targetable } from "../../../../../core/unit/capability/targetable/
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
@@ -81,7 +82,10 @@ export function strike(scale: number, timing: ScaledAttackTiming, onHit?: Hit) {
         prepare(battle, host) {
             const selected = targets(battle, host.get(battle)!);
 
-            return { state: battle, value: { targets: selected, timing, data: {} } };
+            return {
+                state: battle,
+                value: { hitType: "PHYSICAL", targets: selected, timing, data: {} },
+            };
         },
         onStart: faceTarget,
         output(battle, host, self) {
@@ -92,6 +96,7 @@ export function strike(scale: number, timing: ScaledAttackTiming, onHit?: Hit) {
 
             const source = host.get(battle)!;
             const request = damage.createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

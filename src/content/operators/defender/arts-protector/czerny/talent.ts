@@ -61,6 +61,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
                 }
 
                 const request = damage.createRequest({
+                    attackHit: null,
                     source: ref(owner),
                     target: ref(source),
                     applyWay: context.request.applyWay,

@@ -10,6 +10,7 @@ import type { Execution } from "../../../../../core/unit/capability/action/index
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
@@ -52,6 +53,7 @@ export function strikeTargets(
         }
 
         const request = createRequest({
+            attackHit: roundHit(self.state.round),
             source: host,
             target,
             applyWay: "MELEE",
@@ -73,6 +75,7 @@ export const normal = {
         return {
             state: battle,
             value: {
+                hitType: "PHYSICAL",
                 timing: normalTiming,
                 targets: melee(battle, source, source.range.tiles, 1),
                 data: {},

@@ -54,6 +54,7 @@ export function swing<S extends object>(
             return {
                 state: rolled.state,
                 value: {
+                    hitType: "ARTS",
                     targets,
                     timing: rolled.value ? doubleTiming : normalTiming,
                     data: data(),

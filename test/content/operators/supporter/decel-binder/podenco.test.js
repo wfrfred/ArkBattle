@@ -70,8 +70,8 @@ test("S1 substitutes healing for attack and prefers lowest HP ratio", () => {
     const first = ally(host.state, [3, 1]);
     const second = ally(first.state, [2, 0]);
     const target = enemy(second.state, [3, 1]);
-    let state = damage(target.state, { source: target.ref, target: first.ref, parameters: damageParameters(2000) }).state;
-    state = damage(state, { source: target.ref, target: second.ref, parameters: damageParameters(4500) }).state;
+    let state = damage(target.state, { attackHit: null, source: target.ref, target: first.ref, parameters: damageParameters(2000) }).state;
+    state = damage(state, { attackHit: null, source: target.ref, target: second.ref, parameters: damageParameters(4500) }).state;
     state = activate(state, host.ref);
     const attack = resolveAttack(state, host.ref.get(state));
     state = advanceUntil(state, current => hp(current, second.ref) > 5500, 100);

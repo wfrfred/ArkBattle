@@ -71,7 +71,7 @@ export function behavior<H extends Operator & ActionCapability>(
     return {
         prepare: (battle, host) => ({
             state: battle,
-            value: { targets: targets(battle, host.get(battle)!), timing, data: {} },
+            value: { hitType: null, targets: targets(battle, host.get(battle)!), timing, data: {} },
         }),
         onStart: faceTarget,
         output: (battle, host, execution) => heal(battle, host, execution, scale),

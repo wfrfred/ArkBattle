@@ -28,7 +28,7 @@ test("Specter S2 keeps HP above zero across repeated lethal damage/LOSS, then st
     const { state: initial, ref: host, p } = setup();
     const hp = p.attributes.maxHp * 1.1;
     let state = chargeAndActivate(initial, host, 100).state;
-    const hit = nature => damage(state, { source: null, target: host, nature, parameters: parameters(hp * 3, "TRUE") }).state;
+    const hit = nature => damage(state, { attackHit: null, source: null, target: host, nature, parameters: parameters(hp * 3, "TRUE") }).state;
     state = hit("DAMAGE");
     assert.equal(host.get(state).vitality.health.hp, 1);
     state = hit("LOSS");
@@ -47,7 +47,7 @@ test("Specter's abyssal aura increases a late ally's damage until Specter leaves
         id: "abyssal-ally", hooks: Hooks.empty(), side: { value: "ALLY" }, tags: { groups: ["abyssal"], filters: [] },
         vitality: health(1000), offense: { attack: attribute(100) },
     }, [5, 0]);
-    const hit = (state, nature = "DAMAGE") => damage(state, {
+    const hit = (state, nature = "DAMAGE") => damage(state, { attackHit: null,
         source: ally.ref, target: enemy.ref, nature, parameters: parameters(100, "PHYSICAL"),
     }).value.application.hpLoss;
     near(hit(ally.state), 105);

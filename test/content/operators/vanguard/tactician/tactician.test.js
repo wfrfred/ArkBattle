@@ -30,7 +30,7 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
     assert.deepEqual(cards.positions(state, tokenCard), []);
     const history = state.deployment.history;
 
-    state = damage(state, { source: null, target: car, parameters: parameters(100000, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: car, parameters: parameters(100000, "TRUE") }).state;
     assert.equal(car.get(state).targetable.category, "DEVICE");
     assert.equal(car.get(state).vitality.health.hp, 1);
     assert.equal(resolveCapacity(car.get(state).definition.blocker, car.get(state).blocker), 0);
@@ -67,7 +67,7 @@ test("TAC-Y increases the target's taunt while blocked and only its own owner re
     assert.equal(blockerOf(state, enemy.ref), car);
     assert.equal(resolveTaunt(state, enemy.ref.get(state)), 1);
     const calculate = (source) => calculateDamage(state, createRequest({
-        source, target: enemy.ref, applyWay: "RANGED",
+        attackHit: null, source, target: enemy.ref, applyWay: "RANGED",
         parameters: { type: "PHYSICAL", attack: { power: 100 } },
     }), null).value.amount;
     near(calculate(owner), 165);

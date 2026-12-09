@@ -27,7 +27,7 @@ test("EVENT-01: resource operations emit actual changes and only HP cancellation
     const target = units.ref(get(state, 0));
     const hp = {
         source: null, target,
-        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "ELEMENTAL", attack: { power: 50, multiplier: 1, addition: 0 } },
+        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "ELEMENTAL", attack: { power: 50, multiplier: 1, addition: 0 } },
     };
     state = hpDamage.applyDamage(hp, hpDamage.calculateDamage(state, hp, null), null).state;
     const elementalRecovery = { source: null, target, parameters: { power: 40 } };
@@ -92,7 +92,7 @@ test("EVENT-02: a Burst keeps its original position through movement and death i
     state = update(state, target, presence.appear([4, 1]));
     const lethal = {
         source: null, target,
-        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: 2000, multiplier: 1, addition: 0 } },
+        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: 2000, multiplier: 1, addition: 0 } },
     };
     state = hpDamage.applyDamage(lethal, hpDamage.calculateDamage(state, lethal, null), null).state;
 
@@ -118,7 +118,7 @@ test("EVENT-03: typed Content events share the ordered transient output and matc
     const first = emitEvent(initial, cue, { unitId: target.id, charges: 2 });
     const damage = {
         source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE",
-        hitRecovery: true, killer: null,
+        attackHit: null, hitRecovery: true, killer: null,
         parameters: { type: "TRUE", attack: { power: 10, multiplier: 1, addition: 0 } },
     };
     const damaged = hpDamage.applyDamage(damage, hpDamage.calculateDamage(first, damage, null), null).state;

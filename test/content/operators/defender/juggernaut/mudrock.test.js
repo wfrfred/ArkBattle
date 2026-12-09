@@ -23,7 +23,7 @@ const x3MaxHp = resolve({ ...base, ...x3 }, tables).attributes.maxHp;
 const hp = (state, host) => host.get(state).vitality.health.hp;
 const sp = (state, host) => host.get(state).skill.sp.value;
 const stunned = (state, host) => forHost(state, host).some(effect => effect.definition === stun);
-const hit = (state, host, power = 100, source = null) => damage(state, {
+const hit = (state, host, power = 100, source = null) => damage(state, { attackHit: null,
     source, target: host, parameters: parameters(power, "TRUE"),
 });
 

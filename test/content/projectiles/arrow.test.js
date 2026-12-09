@@ -29,7 +29,7 @@ function setup(targetHooks = Hooks.empty()) {
   const battle = target.state;
   const state = {
     source: source.ref, target: target.ref, destination: target.ref.get(battle).position,
-    cachedAtk: 40, speedPerTick: 1, elapsedTicks: 0,
+    cachedAtk: 40, attackHit: "HIT", speedPerTick: 1, elapsedTicks: 0,
   };
   return { battle, source: source.ref, target: target.ref, state };
 }
@@ -104,7 +104,7 @@ test('an arrow publishes its arrival before dealing damage once', () => {
   assert.deepEqual(before.position, [0, 0]);
 });
 
-test('an arrow reads current source attack and falls back to its launch sample after removal', () => {
+test('an arrow falls back to its launch attack after removal and retains its sampled hit result', () => {
   const sources = [];
   const killers = [];
   const fixture = setup(Hooks.empty().set(targetApplied, {
@@ -127,6 +127,10 @@ test('an arrow reads current source attack and falls back to its launch sample a
   assert.equal(fixture.target.get(after).vitality.health.hp, 960);
   assert.deepEqual(sources, [fixture.source, null]);
   assert.deepEqual(killers, [fixture.source, fixture.source]);
+
+  const missed = launch(fixture.battle, { ...fixture.state, attackHit: "HIT_FAILED" });
+  const departed = removeUnit(missed.state, fixture.source, { reason: "SCRIPT" });
+  assert.equal(fixture.target.get(step(departed, 1)).vitality.health.hp, 1000);
 });
 
 test('an arrow continues toward the last locked position after its target goes away', () => {

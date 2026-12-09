@@ -14,7 +14,7 @@ import { attribute, vitality } from "../helpers/attribute.js";
 import { actionCapability } from "../helpers/actions.js";
 import { update } from "../../dist/core/unit/operations.js";
 import { step, isContentEvent } from "../../dist/core/battle/index.js";
-import { create as attack } from "../../dist/content/common/actions/attack.js";
+import { create as attack, roundHit } from "../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../dist/content/common/actions/event.js";
 import { damage, parameters } from "../helpers/vitality.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
@@ -378,7 +378,7 @@ test("canStart shares eligibility without preparing, allocating or changing Stat
             return { state, value: undefined };
         },
     })));
-    state = damage(state, { source: null, target: host, parameters: parameters(10, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: host, parameters: parameters(10, "TRUE") }).state;
     assert.deepEqual(observed, ["dead", "ending"]);
     assert.equal(reference.get(state), undefined);
     assertRejected(state, reference);
@@ -435,6 +435,7 @@ test("interrupted attack, successful release, and damage output are separate bus
     const program = attack({
         id: "attack",
         normalAttack: true,
+        hitType: null,
         period: { type: "FIXED", ticks: 10 },
         timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
         applyWay: "MELEE",
@@ -449,7 +450,7 @@ test("interrupted attack, successful release, and damage output are separate bus
             };
         },
         output(state, source, self) {
-            return damage(state, { source, target: self.state.round.targets[0], applyWay: "MELEE", parameters: parameters(7, "TRUE") }).state;
+            return damage(state, { attackHit: roundHit(self.state.round), source, target: self.state.round.targets[0], applyWay: "MELEE", parameters: parameters(7, "TRUE") }).state;
         },
     });
     const resource = {

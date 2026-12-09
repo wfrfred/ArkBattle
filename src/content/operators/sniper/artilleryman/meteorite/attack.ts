@@ -1,4 +1,5 @@
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
@@ -31,6 +32,7 @@ export function shot(
             return {
                 state: battle,
                 value: {
+                    hitType: "PHYSICAL",
                     targets: targets(battle, host.get(battle)!, false),
                     timing: {
                         type: "SCALED",
@@ -48,7 +50,13 @@ export function shot(
         output(battle, host, self) {
             const sampled = sampleTalent(battle);
 
-            return launch(sampled.state, host, self.state.round.targets[0], sampled.value).state;
+            return launch(
+                sampled.state,
+                host,
+                self.state.round.targets[0],
+                sampled.value,
+                roundHit(self.state.round),
+            ).state;
         },
     } satisfies Pick<
         PreparedAttackDefinition<object, object, Meteorite>,

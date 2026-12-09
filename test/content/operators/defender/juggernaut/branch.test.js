@@ -41,7 +41,7 @@ const actionRef = (state, host, id) => actions.ref(host.get(state).action.action
 const start = (state, host, id) => actions.start(state, actionRef(state, host, id));
 const hasExecution = (state, host, id) => actions.hasExecution(state, host, id);
 const trembles = (state, host) => effects.forHost(state, host).filter(effect => effect.definition === tremble).toArray();
-const wound = (state, host) => damage(state, {
+const wound = (state, host) => damage(state, { attackHit: null,
     source: null, target: host, parameters: parameters(hp(state, host) - 1, "TRUE"),
 }).state;
 

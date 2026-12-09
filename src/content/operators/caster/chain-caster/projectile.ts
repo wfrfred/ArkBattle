@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
@@ -28,6 +29,7 @@ type Target = Unit & Vitality;
 interface Snapshot {
     readonly selectionSource: Unit & Sided;
     readonly attack: number;
+    readonly attackHit: AttackHit;
 }
 
 export type ShotRef = Ref<Projectile>;
@@ -109,6 +111,7 @@ function hit(chainConfig: Chain, attackScale: number) {
 
                 const attacker = source.get(battle);
                 const request = damage.createRequest({
+                    attackHit: snapshot.attackHit,
                     source: attacker === undefined ? null : source,
                     target: receiver,
                     applyWay: "RANGED",
@@ -144,6 +147,7 @@ export function launcher(id: string, chainConfig: Chain, attackScale: number) {
         battle: BattleState,
         host: Ref<Operator>,
         target: Ref<Target>,
+        attackHit: AttackHit,
     ): Result<ShotRef | null> => {
         const source = host.get(battle);
         if (source?.lifecycle !== "ACTIVE" || !canReceiveHp(battle, target)) {
@@ -152,6 +156,7 @@ export function launcher(id: string, chainConfig: Chain, attackScale: number) {
 
         return launch(battle, host, target, {
             selectionSource: source,
+            attackHit,
             attack: resolveAttack(battle, source),
         });
     };

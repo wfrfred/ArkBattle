@@ -32,10 +32,10 @@ test("branch evades physical and Arts independently of being untargetable, and t
     assert.equal(resolveTaunt(state, host.get(state)), -1);
     assert.equal(host.get(state).targetable.restrictions.length, 0);
     for (const type of ["PHYSICAL", "ARTS"]) {
-        const result = damage(state, { source: null, target: host, parameters: parameters(1000, type) });
+        const result = damage(state, { attackHit: null, source: null, target: host, parameters: parameters(1000, type) });
         assert.equal(result.value.received.reason, "MISS");
     }
-    assert.equal(damage(state, { source: null, target: host, parameters: parameters(100, "TRUE") }).value.application.hpLoss, 100);
+    assert.equal(damage(state, { attackHit: null, source: null, target: host, parameters: parameters(100, "TRUE") }).value.application.hpLoss, 100);
 });
 
 test("AMB-X keeps same-key candidates in one group, handing over on retreat and removing on exit", () => {

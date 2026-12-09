@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../../../core/common/ref.js";
@@ -25,6 +26,7 @@ interface ShotState extends tracking.FlightState {
     readonly source: Ref<Greyy2>;
     readonly selectionSource: Greyy2;
     readonly attack: number;
+    readonly attackHit: AttackHit;
     readonly window: arrivalPulse.Window | null;
 }
 
@@ -64,6 +66,7 @@ export function launcher(skill: Skill) {
 
             const owner = source.get(battle);
             const request = damage.createRequest({
+                attackHit: self.state.attackHit,
                 source: owner === undefined ? null : source,
                 target,
                 applyWay: "RANGED",
@@ -141,7 +144,7 @@ export function launcher(skill: Skill) {
         },
     };
 
-    return (battle: BattleState, host: Ref<Greyy2>, target: Ref<Target>) => {
+    return (battle: BattleState, host: Ref<Greyy2>, target: Ref<Target>, attackHit: AttackHit) => {
         const source = host.get(battle);
         const victim = target.get(battle);
         if (
@@ -161,6 +164,7 @@ export function launcher(skill: Skill) {
                 target,
                 source: host,
                 selectionSource: source,
+                attackHit,
                 attack: resolveAttack(battle, source),
                 destination: victim.position,
                 elapsedTicks: 0,

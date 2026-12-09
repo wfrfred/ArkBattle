@@ -42,6 +42,7 @@ const bleeding: effects.Definition<Bleeding, Unit & Vitality> = {
         }
 
         const request = damage.createRequest({
+            attackHit: null,
             source: null,
             killer: self.source,
             target: self.ref.host,

@@ -1,6 +1,10 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
+import {
+    roundHit,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { artsHit, paired, selectTargets } from "../attack.js";
 import { initialDrones, type DroneSlots } from "../drone.js";
@@ -33,14 +37,20 @@ function behavior(
 
             return {
                 state: battle,
-                value: { targets, timing, data: {} },
+                value: { hitType: "ARTS", targets, timing, data: {} },
             };
         },
         output(battle, host, self, action, segment) {
             const target = self.state.round.targets[0];
 
             return canReceiveHp(battle, target)
-                ? fire(segment)(battle, host.get(battle)!, target, action)
+                ? fire(segment)(
+                      battle,
+                      host.get(battle)!,
+                      target,
+                      action,
+                      roundHit(self.state.round),
+                  )
                 : battle;
         },
     };

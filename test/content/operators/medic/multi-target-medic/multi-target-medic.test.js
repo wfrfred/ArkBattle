@@ -33,6 +33,7 @@ test("Multi-target medic selects at most three of the most injured allies", () =
         const friend = target(state, position, { side: { value: "ALLY" } });
         refs.push(friend.ref);
         const request = damage.createRequest({
+            attackHit: null,
             source: null,
             target: friend.ref,
             applyWay: "NONE",

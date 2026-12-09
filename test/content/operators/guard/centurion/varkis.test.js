@@ -48,7 +48,7 @@ function heal(state, target, power) {
 }
 
 function damageTarget(state, source, target, amount) {
-    return damage(state, { source, target, applyWay: "MELEE", parameters: damageParameters(amount, "TRUE") });
+    return damage(state, { attackHit: null, source, target, applyWay: "MELEE", parameters: damageParameters(amount, "TRUE") });
 }
 
 function barrierAmount(state, host) {

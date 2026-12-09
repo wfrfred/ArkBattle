@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-- `char_140_whitew`，两项技能、天赋及 LOR-X（`uniequip_002_whitew`）全部阶段；普通攻击及一级模组独立法术附伤沿用[领主共享机制](../../../../../src/content/operators/guard/lord/)与[附伤研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
+- `char_140_whitew`，两项技能、天赋及 LOR-X（`uniequip_002_whitew`）全部阶段；普通攻击及一级模组同轮法术附伤（保留独立伤害请求及本轮命中判定）沿用[领主共享机制](../../../../../src/content/operators/guard/lord/)与[附伤研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
 - 验收：[拉普兰德测试](../../../../../test/content/operators/guard/lord/lappland.test.js)。
 
 ## 关键机制与依据

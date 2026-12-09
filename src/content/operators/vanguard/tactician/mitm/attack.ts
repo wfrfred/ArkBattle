@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
@@ -6,7 +7,7 @@ import { fromTiles } from "../../../../../core/geometry/range.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import { create as createAttack, faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { hatred } from "../../../../common/targeting.js";
 import type { Mitm } from "./unit.js";
@@ -29,7 +30,10 @@ function targets(battle: BattleState, host: Mitm) {
 }
 
 export function createNormal(id = "normal-attack", release = 11) {
-    const launch = singleTarget.create<Mitm, { readonly power: number }>(
+    const launch = singleTarget.create<
+        Mitm,
+        { readonly power: number; readonly attackHit: AttackHit }
+    >(
         {
             id: "mitm/projectile",
             speedPerSecond: 10,
@@ -38,6 +42,7 @@ export function createNormal(id = "normal-attack", release = 11) {
         (battle, host, target, snapshot) => {
             const owner = host.get(battle);
             const request = damage.createRequest({
+                attackHit: snapshot.attackHit,
                 source: owner === undefined ? null : host,
                 target,
                 applyWay: "RANGED",
@@ -56,6 +61,7 @@ export function createNormal(id = "normal-attack", release = 11) {
 
     return createAttack<Mitm>({
         id,
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
@@ -71,6 +77,7 @@ export function createNormal(id = "normal-attack", release = 11) {
         onStart: faceTarget,
         output: (battle, host, execution) =>
             launch(battle, host, execution.state.round.targets[0], {
+                attackHit: roundHit(execution.state.round),
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });

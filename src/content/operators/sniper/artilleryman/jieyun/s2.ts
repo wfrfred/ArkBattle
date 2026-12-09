@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
@@ -19,6 +20,7 @@ import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { optional, update, type Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     createRelease,
     resetAttack,
     type ReleaseState,
@@ -39,6 +41,7 @@ interface WheelState {
     readonly source: Ref<Operator>;
     readonly selectionSource: Operator;
     readonly cachedAttack: number;
+    readonly attackHit: AttackHit;
     readonly destination: WorldPosition;
     readonly expiresAt: number | null;
     readonly flightElapsed: number;
@@ -205,6 +208,7 @@ function createWheel(skill: Skill) {
 
                 const owner = source.get(battle);
                 const request = damage.createRequest({
+                    attackHit: current.state.attackHit,
                     source: owner === undefined ? null : source,
                     target: receiver,
                     applyWay: "RANGED",
@@ -251,6 +255,7 @@ function createWheel(skill: Skill) {
         battle: BattleState,
         source: Operator,
         cast: Ref<actions.Execution<ReleaseState<CastRound>>>,
+        attackHit: AttackHit,
     ) => {
         const created = projectiles.initialize<WheelState, projectiles.Slowable, typeof definition>(
             battle,
@@ -262,6 +267,7 @@ function createWheel(skill: Skill) {
                 state: {
                     source: ref(source),
                     selectionSource: source,
+                    attackHit,
                     cachedAttack: offense.resolveAttack(battle, source),
                     destination: destination(battle, source),
                     expiresAt: null,
@@ -297,6 +303,7 @@ export function createS2(
                     active?.lifecycle !== "ACTIVE"
                         ? null
                         : {
+                              hitType: "PHYSICAL",
                               timing: {
                                   type: "FIXED",
                                   durationTicks: preDelay,
@@ -306,7 +313,8 @@ export function createS2(
                           },
             };
         },
-        output: (battle, host, self) => launch(battle, host.get(battle)!, ref(self)),
+        output: (battle, host, self) =>
+            launch(battle, host.get(battle)!, ref(self), roundHit(self.state.round)),
         canFinish: (battle, _host, self) => {
             const { finishAt } = self.state.round.data;
 

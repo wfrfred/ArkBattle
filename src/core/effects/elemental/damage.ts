@@ -21,6 +21,7 @@ export function hurt(
 
     const request = createRequest({
         attackType,
+        attackHit: null,
         applyWay: "NONE",
         source: null,
         target: units.ref(host),

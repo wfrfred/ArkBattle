@@ -55,7 +55,10 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
 
             return {
                 state: battle,
-                value: position === undefined ? null : { targets, timing, data: { position } },
+                value:
+                    position === undefined
+                        ? null
+                        : { hitType: null, targets, timing, data: { position } },
             };
         },
         onStart: faceTarget,

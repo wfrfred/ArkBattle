@@ -16,7 +16,12 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             hasTarget: (battle, unit) => hasMelee(battle, unit, unit.range.tiles),
             prepare: (battle, host) => ({
                 state: battle,
-                value: { targets: selectTargets(battle, host.get(battle)!), timing, data: {} },
+                value: {
+                    hitType: "PHYSICAL",
+                    targets: selectTargets(battle, host.get(battle)!),
+                    timing,
+                    data: {},
+                },
             }),
             onStart: faceTarget,
             output: (battle, host, self) =>

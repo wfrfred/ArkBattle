@@ -27,6 +27,7 @@ export function artsDamage(scale: number) {
             }
 
             const addition = damage.createRequest({
+                attackHit: request.attackHit,
                 source: request.source,
                 target: request.target,
                 attackType: "ADDITION",

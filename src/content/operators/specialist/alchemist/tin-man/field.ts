@@ -36,6 +36,7 @@ function dot(power: number): Definition<{ readonly next: number }, Recipient> {
             });
 
             const request = damage.createRequest({
+                attackHit: null,
                 source: null,
                 killer: self.source,
                 target: self.ref.host,

@@ -42,7 +42,7 @@ test("a configured chain locks a unique ordered path and advances each output wi
     const calls = [];
     const final = execute(initial, locked, 0.5, (state, recipient, multiplier) => {
         calls.push([recipient, multiplier]);
-        const request = damage.createRequest({
+        const request = damage.createRequest({ attackHit: null,
             source: source.ref, target: recipient, applyWay: "RANGED",
             parameters: { type: "TRUE", attack: { power: 100, multiplier } },
         });

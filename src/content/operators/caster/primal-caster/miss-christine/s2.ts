@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
@@ -11,6 +12,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type State as AttackState,
@@ -29,6 +31,7 @@ interface ShotState {
     readonly source: Ref<Christ>;
     readonly selectionSource: Christ;
     readonly attack: number;
+    readonly attackHit: AttackHit;
     readonly flightElapsed: number;
     readonly destination: WorldPosition;
     readonly window: arrivalPulse.Window | null;
@@ -77,6 +80,7 @@ function launchField(skill: Skill) {
 
             if (sourceUnit !== undefined && isInBurst(victim, "NEURAL")) {
                 const request = damage.createRequest({
+                    attackHit: self.state.attackHit,
                     source,
                     target,
                     applyWay: "NONE",
@@ -102,6 +106,7 @@ function launchField(skill: Skill) {
 
             const owner = source.get(battle);
             const request = damage.createRequest({
+                attackHit: self.state.attackHit,
                 source: owner === undefined ? null : source,
                 target,
                 applyWay: "RANGED",
@@ -199,6 +204,7 @@ function launchField(skill: Skill) {
         source: Ref<Christ>,
         execution: ShotState["execution"],
         destination: WorldPosition,
+        attackHit: AttackHit,
     ) => {
         const unit = source.get(battle)!;
         const result = projectile.initialize<ShotState, projectile.Slowable, Definition>(battle, {
@@ -209,6 +215,7 @@ function launchField(skill: Skill) {
             state: {
                 source,
                 selectionSource: unit,
+                attackHit,
                 attack: resolveAttack(battle, unit),
                 flightElapsed: 0,
                 destination,
@@ -243,6 +250,7 @@ function createCast(skill: Skill) {
             return {
                 state: battle,
                 value: {
+                    hitType: "ARTS",
                     timing: {
                         type: "FIXED",
                         durationTicks: 13,
@@ -255,7 +263,13 @@ function createCast(skill: Skill) {
         },
         onStart: faceTarget,
         output(battle, host, execution) {
-            return launch(battle, host, ref(execution), execution.state.round.data.destination);
+            return launch(
+                battle,
+                host,
+                ref(execution),
+                execution.state.round.data.destination,
+                roundHit(execution.state.round),
+            );
         },
         canFinish: (battle, _host, self) => {
             const delayAt = self.state.round.data.postDelayAt;

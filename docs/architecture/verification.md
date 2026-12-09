@@ -31,6 +31,7 @@
 | [Capability](capability.md) | 阵营、职业、阶级、标签独立而不从实体类别推导 | [Classification](../../test/core/classification.test.js) |
 | [Capability](capability.md) | 面向受当前许可约束，移动与强制转向保持独立 | [Facing](../../test/core/facing.test.js) |
 | [Capability](capability.md) | 当前相对范围可替换，不修改静态资料或历史状态 | [Range](../../test/core/range.test.js) |
+| [Capability](capability.md#offense) | 物法命中率贡献互相独立、范围固定，确定成功不抽样，低于1（含0）抽样一次并接续种子 | [Offense](../../test/core/offense.test.js) |
 
 ## Action、Skill 与 Effect
 
@@ -81,9 +82,10 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Resource](resource.md) | 请求构造仅补确定的数值默认，保留显式身份和处置政策 | [HP Request](../../test/core/resource/request.test.js) |
+| [Resource](resource.md) | 请求构造仅补确定的数值默认，保留显式身份、攻击命中上下文及处置政策 | [HP Request](../../test/core/resource/request.test.js) |
 | [Resource](resource.md) | Calculate 与 Apply 独立，公式采样、类型及 HP／EP 抗性规则按各自结算 | [Calculate](../../test/core/resource/calculation.test.js) |
 | [Resource](resource.md) | 接收资格、豁免、取消与提交基线；报告不追溯改写，Applied／Completed 与死亡归属保持顺序 | [Apply](../../test/core/resource/application.test.js) |
+| [Resource](resource.md#攻击命中快照) | 攻击快照失手在准入后、HIT 回复与闪避前取消，独立原因权限、常规接收派发及来源离场后快照有效；BUFF 和独立输出不因此取消 | [Apply](../../test/core/resource/application.test.js) |
 | [Vitality](vitality.md) | 生命债务、自然回复、生命保护和当前容量，资源写入与真正死亡相区分 | [Vitality](../../test/core/vitality.test.js) |
 | [Elemental](elemental.md) | 五型 EP 独立损失与恢复；爆发事件及唯一恢复周期分离，同步重入和离场不覆盖新轮，根寿命独立于恢复预算 | [Elemental](../../test/core/elemental.test.js) |
 | [Elemental](elemental.md) | 标准爆发实际输出、永久及独立产物、世界 Tick 周期与寿命变速、行动计数 | [标准爆发](../../test/core/effects/elemental.test.js) |
@@ -101,11 +103,11 @@
 | [Data](data.md) | 养成与选中技能、天赋及模组按原表解析，入口拒绝未支持配置 | [干员参数](../../test/content/operators/parameters.test.js) |
 | [Data](data.md) | 敌人继承与关卡覆盖规范化 | [敌人参数](../../test/content/enemies/parameters.test.js) |
 | [Content](content.md)、[Data](data.md) | 关卡装配独立于编队、原表预置及波次解析绑定实际内容 | [关卡](../../test/content/level/create.test.js)、[预置](../../test/content/level/predefined.test.js)、[路线调度](../../test/content/level/route-schedule.test.js) |
-| [Content](content.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、共享冷却、弹药 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
+| [Content](content.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
 | [Content](content.md)、[Skill](skill.md) | 未支付开场同步取消并禁止常规攻击，结束解锁，不派发攻击释放 | [Startup](../../test/content/actions/startup.test.js) |
 | [Content](content.md)、[Skill](skill.md) | 机会驱动替代攻击在实际攻击准备中激活，未启动执行时清理该轮激活 | [Replacement](../../test/content/actions/replacement.test.js) |
 | [Content](content.md) | 入场型光环在启用与目标入场时判断资格，子效果随所属作用域清理 | [Aura](../../test/content/common/aura.test.js) |
 | [Effect](effect.md#8-aura-的支持边界) | 接触成立独立于子效果拒装及提前结束，退出与重新进入恢复安装机会，同步启停不发布旧名单 | [Aura](../../test/content/common/aura.test.js) |
 | [Content](content.md)、[Targeting](targeting.md) | 公共战术选敌与仇恨、存在性查询、阻挡优先和无重复补齐 | [Content 选敌](../../test/content/common/targeting.test.js) |
-| [Content](content.md)、[Projectile](projectile.md) | 追踪、缩放飞行寿命优先于位移、到达与普通停止输出，普通弹道结束后不重复命中 | [Content 弹道](../../test/content/projectiles/) |
+| [Content](content.md)、[Projectile](projectile.md) | 追踪、缩放飞行寿命优先于位移、到达与普通停止输出，普通弹道结束后不重复命中、保留在途攻击轮命中样本 | [Content 弹道](../../test/content/projectiles/) |
 | [Content](content.md) | 编队使用已装配 Definition，已支持身份及技能、模组配置可实际部署或构造，未支持选择被拒绝 | [Roster 冒烟](../../test/content/operators/roster.test.js) |

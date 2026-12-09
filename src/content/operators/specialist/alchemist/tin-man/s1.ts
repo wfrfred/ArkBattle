@@ -19,10 +19,16 @@ export function createS1(
         enhanced: {
             hasTarget: (battle, unit) => targets(battle, unit, true).length > 0,
             prepare: (battle, host) =>
-                prepare(battle, host.get(battle)!, true, {
-                    ...timing,
-                    triggers: [{ type: "RELEASE", offsetTicks: 18 }],
-                }),
+                prepare(
+                    battle,
+                    host.get(battle)!,
+                    true,
+                    {
+                        ...timing,
+                        triggers: [{ type: "RELEASE", offsetTicks: 18 }],
+                    },
+                    null,
+                ),
             onStart: faceTarget,
             output(battle, host, self) {
                 const { destination } = self.state.round.data;

@@ -32,12 +32,12 @@ test("T1 counters ordinary arts damage synchronously before that hit raises S2 a
     }) });
     assert.equal(resolveResistance(enemy.state, host.ref.get(enemy.state)), p.attributes.resistance + p.talent.resistance);
     const started = chargeAndActivate(enemy.state, host.ref, p.skill.cost);
-    let state = damage(started.state, { source: enemy.ref, target: host.ref, applyWay: "RANGED", parameters: hit(100, "ARTS") }).state;
+    let state = damage(started.state, { attackHit: null, source: enemy.ref, target: host.ref, applyWay: "RANGED", parameters: hit(100, "ARTS") }).state;
     near(10000 - hp(state, enemy.ref), p.attributes.attack * p.talent.reflectScale);
     assert.deepEqual(paths, ["RANGED"]);
     near(resolveAttack(state, host.ref.get(state)), p.attributes.attack * (1 + p.skill.attackPerHit));
     const before = hp(state, enemy.ref);
-    state = damage(state, { source: enemy.ref, target: host.ref, attackType: "BUFF", parameters: hit(100, "ARTS") }).state;
+    state = damage(state, { attackHit: null, source: enemy.ref, target: host.ref, attackType: "BUFF", parameters: hit(100, "ARTS") }).state;
     assert.equal(hp(state, enemy.ref), before);
 });
 
@@ -52,7 +52,7 @@ test("S2 raises HP and taunt, samples stacked attack at the delayed area release
     near(maxHp(host.ref.get(state)), p.attributes.maxHp * (1 + p.skill.maxHp));
     near(resolveTaunt(state, host.ref.get(state)), p.attributes.taunt + p.skill.taunt);
     for (let i = 0; i < p.skill.maxStacks - 1; i++) {
-        state = damage(state, { source: null, target: host.ref, parameters: hit(10, "TRUE") }).state;
+        state = damage(state, { attackHit: null, source: null, target: host.ref, parameters: hit(10, "TRUE") }).state;
     }
 
     const start = started.state.tick;
@@ -62,7 +62,7 @@ test("S2 raises HP and taunt, samples stacked attack at the delayed area release
     const late = target(state, [2, 1]);
     state = late.state;
     for (let i = 0; i < 2; i++) {
-        state = damage(state, { source: null, target: host.ref, parameters: hit(10, "TRUE") }).state;
+        state = damage(state, { attackHit: null, source: null, target: host.ref, parameters: hit(10, "TRUE") }).state;
     }
     const attack = p.attributes.attack * (1 + p.skill.maxStacks * p.skill.attackPerHit);
     near(resolveAttack(state, host.ref.get(state)), attack);

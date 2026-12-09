@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
@@ -40,6 +41,7 @@ interface ShotState extends tracking.FlightState {
     readonly source: Ref<Operator>;
     readonly selectionSource: Operator;
     readonly attack: number;
+    readonly attackHit: AttackHit;
     readonly aftershockAt: number | null;
 }
 
@@ -78,6 +80,7 @@ export function launcher(id: string, aftershocks: Aftershocks, attach?: Attachme
 
             const current = source.get(battle);
             const request = damage.createRequest({
+                attackHit: self.state.attackHit,
                 source: current === undefined ? null : source,
                 target: receiver,
                 applyWay: "RANGED",
@@ -146,7 +149,12 @@ export function launcher(id: string, aftershocks: Aftershocks, attach?: Attachme
         },
     };
 
-    return (battle: BattleState, source: Ref<Operator>, target: Ref<Target>) => {
+    return (
+        battle: BattleState,
+        source: Ref<Operator>,
+        target: Ref<Target>,
+        attackHit: AttackHit,
+    ) => {
         const owner = source.get(battle);
         const victim = target.get(battle);
         if (
@@ -166,6 +174,7 @@ export function launcher(id: string, aftershocks: Aftershocks, attach?: Attachme
                 target,
                 source,
                 selectionSource: owner,
+                attackHit,
                 attack: resolveAttack(battle, owner),
                 destination: victim.position,
                 elapsedTicks: 0,

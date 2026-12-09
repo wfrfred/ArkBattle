@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
@@ -12,7 +13,11 @@ import {
 } from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
-import { create as attack, type AttackTiming } from "../../../../common/actions/attack.js";
+import {
+    roundHit,
+    create as attack,
+    type AttackTiming,
+} from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
@@ -47,6 +52,7 @@ export function createAttack(parameters: Parameters, id: string, targets: number
         host: Ref<Operator>,
         target: Ref<Unit & Vitality>,
         snapshot: number,
+        attackHit: AttackHit,
     ) {
         if (!canReceiveHp(battle, target)) {
             return battle;
@@ -69,6 +75,7 @@ export function createAttack(parameters: Parameters, id: string, targets: number
 
         const current = host.get(battle);
         const request = damage.createRequest({
+            attackHit,
             source: current === undefined ? null : host,
             target,
             applyWay: direct ? "MELEE" : "RANGED",
@@ -84,9 +91,10 @@ export function createAttack(parameters: Parameters, id: string, targets: number
             .state;
     }
 
-    const launch = singleTarget.create<Operator, { attack: number }>(
+    const launch = singleTarget.create<Operator, { attack: number; readonly attackHit: AttackHit }>(
         { id: "projectile_slbell", speedPerSecond: 6, lifetimeTicks: secondsToTicks(10) },
-        (battle, host, target, snapshot) => hit(battle, host, target, snapshot.attack),
+        (battle, host, target, snapshot) =>
+            hit(battle, host, target, snapshot.attack, snapshot.attackHit),
     );
     const timing: AttackTiming = {
         type: "SCALED",
@@ -100,6 +108,7 @@ export function createAttack(parameters: Parameters, id: string, targets: number
     return attack<Operator>({
         id,
         normalAttack: true,
+        hitType: "ARTS",
         applyWay: direct ? "MELEE" : "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: direct
@@ -129,8 +138,11 @@ export function createAttack(parameters: Parameters, id: string, targets: number
 
                 const power = resolveAttack(battle, owner);
                 battle = direct
-                    ? hit(battle, host, target, power)
-                    : launch(battle, host, target, { attack: power });
+                    ? hit(battle, host, target, power, roundHit(self.state.round))
+                    : launch(battle, host, target, {
+                          attack: power,
+                          attackHit: roundHit(self.state.round),
+                      });
             }
 
             return battle;

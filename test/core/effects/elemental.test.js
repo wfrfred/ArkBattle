@@ -10,7 +10,7 @@ import { resolveDefense } from "../../../dist/core/unit/capability/vitality/inde
 import { selectDamage } from "../../helpers/targeting.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { step as stepBattle } from "../../../dist/core/battle/index.js";
-import { create as createAttack } from "../../../dist/content/common/actions/attack.js";
+import { create as createAttack, roundHit } from "../../../dist/content/common/actions/attack.js";
 import { actionCapability } from "../../helpers/actions.js";
 import { ref as unitRef } from "../../../dist/core/unit/index.js";
 import { ref as skillRef, definition as createSkillDefinition } from "../../helpers/skill.js";
@@ -35,10 +35,10 @@ const range = [{ type: 'CIRCLE', offset: [0, 0], radius: 20 }];
 const hit = { type: 'CIRCLE', offset: [0, 0], radius: 0.1 };
 const select = selectDamage(range);
 function output(work, source, self) {
-  return damage(work, { source, target: self.state.round.targets[0], applyWay: 'MELEE', parameters: parameters(1, 'TRUE') }).state;
+  return damage(work, { attackHit: roundHit(self.state.round), source, target: self.state.round.targets[0], applyWay: 'MELEE', parameters: parameters(1, 'TRUE') }).state;
 }
 function action(interval = 1) {
-  return createAttack({ id: 'normal-attack', normalAttack: true, applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select, output });
+  return createAttack({ id: 'normal-attack', normalAttack: true, hitType: null, applyWay: 'MELEE', period: { type: "FIXED", ticks: interval }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select, output });
 }
 function definition(preset = 'ALLY', overrides = {}) {
   return { hooks: Hooks.empty(), id: `element-${preset}`,
@@ -201,7 +201,7 @@ test('necrosis does not update attack reduction after a lethal damage pulse', ()
 
 function battle(preset, type) {
   const casterAttack = createAttack({
-    id: 'normal-attack', normalAttack: true, applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
+    id: 'normal-attack', normalAttack: true, hitType: null, applyWay: 'MELEE', period: { type: "FIXED", ticks: 10000 },
     timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select,
     output(work, source, self) {
       const request = { source, target: self.state.round.targets[0], attackType: 'ADDITION', applyWay: 'MELEE', nature: 'DAMAGE', parameters: { type, power: 1000 } };
@@ -249,7 +249,7 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
 
 test('mania counts non-exempt releases once and each skill activation, caps self-damage and persists after recovery cancellation', () => {
   const attack = createAttack({
-    id: 'mania-attack', normalAttack: true, applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
+    id: 'mania-attack', normalAttack: true, hitType: null, applyWay: 'MELEE', period: { type: 'ATTACK_SPEED' }, timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] },
     select, output,
     afterOutput: (work, source, self) => dispatchReleased(work, actions.ref(self)),
   });

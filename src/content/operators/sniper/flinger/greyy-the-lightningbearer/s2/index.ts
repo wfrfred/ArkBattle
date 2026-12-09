@@ -3,6 +3,7 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type AttackTiming,
@@ -38,6 +39,7 @@ function createCast(skill: Skill) {
                 value:
                     active?.lifecycle === "ACTIVE"
                         ? {
+                              hitType: "ARTS",
                               targets: selectTargets(battle, source),
                               timing,
                               data: { activation: ref(active) },
@@ -68,7 +70,8 @@ function createCast(skill: Skill) {
                 round: { ...self.state.round, targets: [target] },
             });
         },
-        output: (battle, host, self) => launch(battle, host, self.state.round.targets[0]),
+        output: (battle, host, self) =>
+            launch(battle, host, self.state.round.targets[0], roundHit(self.state.round)),
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;
 

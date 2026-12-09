@@ -1,4 +1,9 @@
-import { create, faceTarget, type ScaledAttackTiming } from "../../../common/actions/attack.js";
+import {
+    roundHit,
+    create,
+    faceTarget,
+    type ScaledAttackTiming,
+} from "../../../common/actions/attack.js";
 import type { Operator } from "../../common/unit.js";
 import { launcher, type Aftershocks, type Attachment } from "./aftershock.js";
 import { selectTargets } from "./targeting.js";
@@ -14,6 +19,7 @@ export function createNormal(
     return create<Operator>({
         id: "normal-attack",
         normalAttack: true,
+        hitType: "PHYSICAL",
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         timing,
@@ -22,6 +28,7 @@ export function createNormal(
             state: battle,
             value: selectTargets(battle, source.get(battle)!),
         }),
-        output: (battle, host, self) => launch(battle, host, self.state.round.targets[0]),
+        output: (battle, host, self) =>
+            launch(battle, host, self.state.round.targets[0], roundHit(self.state.round)),
     });
 }

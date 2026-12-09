@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import {
     applyDamage,
@@ -22,15 +23,17 @@ const enemySide = side("ENEMY");
 
 export const moduleHookId = "arts-protector/module-received";
 
-export function independentArtsDamage(
+export function artsDamageWithoutSourceFormula(
     battle: BattleState,
     owner: Ref<Unit>,
     target: Ref<Unit & Vitality>,
     power: number,
     scale: number,
     attackType: AttackType,
+    attackHit: AttackHit | null,
 ): BattleState {
     const request = createRequest({
+        attackHit,
         source: owner,
         target,
         applyWay: "NONE",
@@ -70,13 +73,14 @@ export function reflectArts(id: string, scale: number): ReceivingHook {
             }
 
             return {
-                state: independentArtsDamage(
+                state: artsDamageWithoutSourceFormula(
                     battle,
                     context.request.target,
                     ref(source),
                     resolveAttack(battle, host),
                     scale,
                     "NORMAL",
+                    null,
                 ),
                 value: pending,
             };

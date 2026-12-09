@@ -53,13 +53,13 @@ test("Gravel S2 snapshots maximum HP, proportionally decays the remaining barrie
     const { state: initial, host, config } = setup({ skillIndex: 1 });
     const amount = config.attributes.maxHp * 2.5;
     const hp = host.get(initial).vitality.health.hp;
-    const blocked = damage(initial, { source: null, target: host, parameters: parameters(amount * 0.5, "TRUE") });
+    const blocked = damage(initial, { attackHit: null, source: null, target: host, parameters: parameters(amount * 0.5, "TRUE") });
     assert.equal(blocked.value.type, "CANCELLED");
     let state = blocked.state;
     assert.equal(host.get(state).vitality.health.hp, hp);
     state = advanceTo(state, 30);
     const remaining = amount * 0.5 * 0.9;
-    state = damage(state, { source: null, target: host, parameters: parameters(remaining + 100, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: host, parameters: parameters(remaining + 100, "TRUE") }).state;
     assert.equal(activeBarrier(state, host), undefined);
     near(host.get(state).vitality.health.hp, hp - 100);
 });

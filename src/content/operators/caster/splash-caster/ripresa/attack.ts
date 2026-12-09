@@ -1,6 +1,7 @@
 import { ref } from "../../../../../core/unit/capability/action/index.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
@@ -44,7 +45,10 @@ export function directAttack(
 
             return {
                 state: battle,
-                value: origin === undefined ? null : { targets, timing, data: { origin } },
+                value:
+                    origin === undefined
+                        ? null
+                        : { hitType: "ARTS", targets, timing, data: { origin } },
             };
         },
         output(battle, host, self) {
@@ -59,7 +63,16 @@ export function directAttack(
                     break;
                 }
 
-                battle = splashDamage(battle, host, target, "MELEE", scale, targets.length, talent);
+                battle = splashDamage(
+                    battle,
+                    host,
+                    target,
+                    "MELEE",
+                    scale,
+                    targets.length,
+                    talent,
+                    roundHit(self.state.round),
+                );
             }
 
             return battle;

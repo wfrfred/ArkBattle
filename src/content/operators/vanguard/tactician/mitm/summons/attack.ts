@@ -4,12 +4,17 @@ import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../../core/unit/index.js";
-import { create as createAttack, faceTarget } from "../../../../../common/actions/attack.js";
+import {
+    roundHit,
+    create as createAttack,
+    faceTarget,
+} from "../../../../../common/actions/attack.js";
 import type { Car } from "./unit.js";
 
 export function createNormal() {
     return createAttack<Car>({
         id: "normal-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -39,6 +44,7 @@ export function createNormal() {
             }
 
             const request = damage.createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

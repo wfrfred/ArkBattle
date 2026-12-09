@@ -7,7 +7,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import { roundHit, create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
 import type { WildMane } from "./unit.js";
 
@@ -23,6 +23,7 @@ export function select(battle: BattleState, host: Ref<WildMane>) {
 export function createNormal() {
     return createAttack<WildMane>({
         id: "normal-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -44,6 +45,7 @@ export function createNormal() {
 
             const source = host.get(battle)!;
             const request = createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

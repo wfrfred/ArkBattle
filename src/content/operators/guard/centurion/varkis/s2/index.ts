@@ -22,6 +22,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             return {
                 state: battle,
                 value: {
+                    hitType: "PHYSICAL",
                     targets: selectTargets(battle, unit),
                     timing: normalTiming,
                     data: { skillActive: unit.skill.activation?.lifecycle === "ACTIVE" },

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as rng from "../../../dist/core/battle/rng.js";
 import { topK } from "../../../dist/core/common/collection/order.js";
-import { create, createPrepared, createRelease, faceTarget } from "../../../dist/content/common/actions/attack.js";
+import { create, createPrepared, createRelease, faceTarget, roundHit } from "../../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
 import { isContentEvent } from "../../../dist/core/battle/index.js";
 import * as targeting from "../../../dist/core/battle/targeting/index.js";
@@ -23,6 +23,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { actionCapability } from "../../helpers/actions.js";
 import { setSpeedContribution } from "../../../dist/core/unit/capability/action/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
+import { setHitRateContribution, removeHitRateContribution } from "../../../dist/core/unit/capability/offense/index.js";
 import { update } from "../../../dist/core/unit/operations.js";
 import { damage, parameters } from "../../helpers/vitality.js";
 import * as healing from "../../../dist/core/battle/resource/hp/healing/index.js";
@@ -58,7 +59,7 @@ function select(state, source, count = 1) {
 
 function output(state, source, self) {
     for (const target of self.state.round.targets) {
-        state = damage(state, { source, target, applyWay: "MELEE", parameters: parameters(7, "TRUE") }).state;
+        state = damage(state, { source, target, applyWay: "MELEE", attackHit: roundHit(self.state.round), parameters: parameters(7, "TRUE") }).state;
     }
     return state;
 }
@@ -66,7 +67,7 @@ function output(state, source, self) {
 test("an attack turns once at its started program, before output, without turning again on release", () => {
     let receiver;
     const program = create({
-        id: "facing-attack", normalAttack: true, period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
+        id: "facing-attack", normalAttack: true, hitType: null, period: { type: "FIXED", ticks: 10 }, timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
         applyWay: "MELEE", onStart: faceTarget, output,
         select: state => ({ state, value: [receiver] }),
     });
@@ -108,7 +109,7 @@ test("prepared attack preserves selection state and the selected targets receive
             const selected = selectTwo(state, source);
             return { state: selected.state, value: {
                 timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 3 }] },
-                targets: selected.value, data: {},
+                targets: selected.value, data: {}, hitType: null,
             } };
         },
     });
@@ -137,7 +138,7 @@ test("prepared attack rejects an empty round without losing preparation state", 
             return {
                 state: select(state, source).state,
                 value: { timing: { type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 3 }] },
-                    targets: [], data: {} },
+                    targets: [], data: {}, hitType: null },
             };
         },
     });
@@ -156,7 +157,7 @@ test("a release-only program needs no locked target but still runs the release p
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {
             timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
-            data: { hits: 1 },
+            data: { hits: 1 }, hitType: null,
         } }),
         output(state, _host, self) {
             log.push(self.state.round.data.hits);
@@ -192,7 +193,7 @@ test("bound healing keeps its receivers when a later selection restriction would
             return {
                 state: effects.install(selected.state, selected.value[0], healFree, effectInitial).state,
                 value: { timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
-                    targets: selected.value, data: {} },
+                    targets: selected.value, data: {}, hitType: null },
             };
         },
         output(state, source, self) {
@@ -214,7 +215,7 @@ test("bound healing keeps its receivers when a later selection restriction would
     assert.equal(actions.resolveApplyWay(first.ref.get(state)), "NONE");
     for (const [target, amount] of [[first.ref, 70], [second.ref, 60]]) {
         const request = {
-            source: null, target,
+            source: null, target, attackHit: null,
             attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: amount, multiplier: 1, addition: 0 } },
         };
         state = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null).state;
@@ -231,7 +232,7 @@ test("bound healing keeps its receivers when a later selection restriction would
 
 function timedProgram(timing) {
     return create({
-        id: "timed-attack", normalAttack: true, period: { type: "ATTACK_SPEED" }, timing,
+        id: "timed-attack", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" }, timing,
         applyWay: "MELEE", select, output,
     });
 }
@@ -252,6 +253,59 @@ function runTo(state, execution, untilTick) {
     }
     return state;
 }
+
+test("a registered attack samples once before its first advance and shares the result across the round", () => {
+    let targets;
+    let reject = true;
+    const program = createPrepared({
+        id: "sampled-attack", normalAttack: true, applyWay: "MELEE",
+        period: { type: "FIXED", ticks: 4 },
+        initialize: state => ({ state, value: {} }),
+        prepare(state, host) {
+            if (reject) {
+                state = update(state, host, actions.setRestriction({
+                    id: "reject-after-prepare", group: null, value: { allows: () => false },
+                }));
+            }
+            return { state, value: {
+                timing: { type: "FIXED", durationTicks: 3, triggers: [
+                    { type: "RELEASE", offsetTicks: 1 },
+                    { type: "OUTPUT", offsetTicks: 2 },
+                ] },
+                targets, data: {}, hitType: "PHYSICAL",
+            } };
+        },
+        output,
+    });
+    const fixture = setup(actionCapability(program), 2);
+    targets = fixture.targets;
+    const source = fixture.source;
+    let state = update(fixture.state, source, setHitRateContribution("PHYSICAL", {
+        id: "miss", group: null, value: [modifier({ finalScaler: 0 })],
+    }));
+    const reference = actions.ref(source.get(state).action.actions.get(program));
+    const rejected = actions.start(state, reference);
+    assert.equal(rejected.value, null);
+    assert.equal(rejected.state.execution.rngState, state.execution.rngState);
+
+    reject = false;
+    state = update(rejected.state, source, actions.removeRestriction("reject-after-prepare"));
+    const started = actions.start(state, reference);
+    const sampledSeed = rng.next(state).state.execution.rngState;
+    assert.equal(started.state.execution.rngState, sampledSeed);
+    assert.equal(roundHit(started.value.get(started.state).state.round), "HIT_FAILED");
+
+    state = update(started.state, source, removeHitRateContribution("PHYSICAL", "miss"));
+    state = runTo(state, started.value, 3);
+    assert.deepEqual(targets.map(target => target.get(state).vitality.health.hp), [100, 100]);
+    assert.equal(state.execution.rngState, sampledSeed);
+
+    const next = actions.start({ ...state, tick: 4 }, reference);
+    assert.equal(roundHit(next.value.get(next.state).state.round), "HIT");
+    state = runTo(next.state, next.value, 7);
+    assert.deepEqual(targets.map(target => target.get(state).vitality.health.hp), [86, 86]);
+    assert.equal(state.execution.rngState, sampledSeed);
+});
 
 test("animation scale bounds separate attack release, execution occupancy and cooldown", () => {
     const timing = {
@@ -310,7 +364,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
     for (const tail of ["RELEASE", "OUTPUT"]) {
         const log = [];
         const program = create({
-            id: "multi-attack", normalAttack: true, period: { type: "ATTACK_SPEED" },
+            id: "multi-attack", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" },
             timing: {
                 type: "SCALED", beginTicks: 0, durationTicks: 1,
                 triggers: [{ type: "RELEASE", offsetTicks: 1 }, ...[0, 1].map(() => ({ type: tail, offsetTicks: 1 }))],
@@ -350,7 +404,7 @@ test("cancelling a due segment prevents the rest of the same-tick sequence", () 
     for (const stage of ["beforeRelease", "released", "output", "afterOutput"]) {
         const log = [];
         const program = create({
-            id: "interrupted-multi", normalAttack: true, period: { type: "ATTACK_SPEED" },
+            id: "interrupted-multi", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" },
             timing: {
                 type: "SCALED", beginTicks: 0, durationTicks: 1,
                 triggers: Array.from({ length: 3 }, () => ({ type: "RELEASE", offsetTicks: 1 })),

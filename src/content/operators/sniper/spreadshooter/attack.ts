@@ -10,6 +10,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
+    roundHit,
     create as attack,
     type AttackDefinition,
     type SingleScaledAttackTiming,
@@ -50,6 +51,7 @@ export function createAttack<H extends Operator = Operator>(
     return attack<H>({
         id,
         normalAttack: true,
+        hitType: "PHYSICAL",
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing,
@@ -103,6 +105,7 @@ export function createAttack<H extends Operator = Operator>(
                 }
 
                 const request = damage.createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "MELEE",

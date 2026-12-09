@@ -33,7 +33,7 @@ const candidates = units.all;
 function wound(state, target, power) {
     const request = {
         source: null, target,
-        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power, multiplier: 1, addition: 0 } },
+        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power, multiplier: 1, addition: 0 } },
     };
     return hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null).state;
 }

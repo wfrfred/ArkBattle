@@ -37,9 +37,9 @@ test("Restricting Shots excludes injured targets, slows the eligible target, and
     const actor = placeOperator(battle(), create(p), [1, 1]);
     const wounded = target(actor.state, [2, 1]);
     const healthy = target(wounded.state, [3, 1], { vitality: vitality(10000, {defense: attribute(100)}), locomotion: {halfBodyWidth: 0, speed: attribute(1), steeringParameters: {steeringFactor: 1, maxSteeringForce: 1}} }, {locomotion: {mode: "WALK"}});
-    const request = damage.createRequest({source: null, target: wounded.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 5100}}});
+    const request = damage.createRequest({attackHit: null,source: null, target: wounded.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 5100}}});
     let state = damage.applyDamage(request, damage.calculateDamage(healthy.state, request, null), null).state;
-    const half = damage.createRequest({source: null, target: healthy.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 5000}}});
+    const half = damage.createRequest({attackHit: null,source: null, target: healthy.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 5000}}});
     state = damage.applyDamage(half, damage.calculateDamage(state, half, null), null).state;
     state = chargeAndRequest(state, actor.ref, 100);
     state = advanceTo(state, state.tick + 10);

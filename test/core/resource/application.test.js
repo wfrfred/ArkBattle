@@ -19,7 +19,9 @@ import * as vitality from "../../../dist/core/unit/capability/vitality/index.js"
 import * as modifier from "../../../dist/core/common/modifier.js";
 import * as blocking from "../../../dist/core/battle/blocking/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { invincible, invincibleHpDamageRestriction } from "../../../dist/core/effects/protection.js";
+import { dodge, invincible, invincibleHpDamageRestriction } from "../../../dist/core/effects/protection.js";
+import * as offense from "../../../dist/core/unit/capability/offense/index.js";
+import * as rng from "../../../dist/core/common/rng.js";
 import * as presence from "../../../dist/core/unit/capability/presence/index.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { effectInitial } from "../../helpers/effect.js";
@@ -27,7 +29,7 @@ import { effectInitial } from "../../helpers/effect.js";
 function damageRequest(source, target, power, type = "TRUE", penetration = { fixed: 0, proportional: 0 }) {
     const attack = { power, multiplier: 1, addition: 0 };
     return {
-        source, killer: source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true,
+        source, killer: source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true,
         parameters: type === "PHYSICAL" || type === "ARTS"
             ? { type, attack, penetration }
             : { type, attack },
@@ -221,7 +223,8 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
         }),
     );
     const request = damageRequest(source, target, 30);
-    const result = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const missedAttack = { ...request, attackHit: "HIT_FAILED" };
+    const result = hpDamage.applyDamage(missedAttack, hpDamage.calculateDamage(state, missedAttack, null), null);
     assert.equal(result.value.type, "CANCELLED");
     assert.deepEqual(result.value.received, { type: "CANCELLED", amount: 30, reason: "MISS" });
     assert.equal(get(result.state, 1).vitality.health.hp, 100);
@@ -229,7 +232,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.deepEqual(receivedSp, []);
     assert.equal(commits, 0);
 
-    const rejected = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), {
+    const rejected = hpDamage.applyDamage(missedAttack, hpDamage.calculateDamage(state, missedAttack, null), {
         exclude: [],
         forbidden: new Set(["MISS"]),
     });
@@ -262,6 +265,79 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.equal(get(zeroed.state, 1).skill.sp.value, 1);
     assert.deepEqual(receivedSp, [1, 1]);
     assert.equal(commits, 2);
+});
+
+test("a failed attack snapshot cancels before HIT and dodge, even after its source leaves", () => {
+    const notifications = [];
+    const resource = {
+        id: "hit-recovery", initialize: state => ({ state, value: {} }), activation: null,
+        sp: { initial: 0, capacity: 5, recovery: { type: "HIT", amount: 1 }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
+    };
+    const targetHooks = Hooks.empty()
+        .set(hpDamage.beforeReceive, {
+            priority: 0, id: "before",
+            invoke(state, _context, pending) {
+                notifications.push(["before", pending.type]);
+                return { state, value: pending };
+            },
+        })
+        .set(hpDecrease.receiving, {
+            priority: -100, id: "receiving",
+            invoke(state, _context, pending) {
+                notifications.push(["receiving", pending.reason]);
+                return { state, value: pending };
+            },
+        })
+        .set(hpDamage.completed, {
+            priority: 0, id: "completed",
+            invoke(state, { outcome }) {
+                notifications.push(["completed", outcome.type]);
+                return { state, value: undefined };
+            },
+        });
+    let state = battle([
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), offense: { attack: defineAttribute(30) } }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: {
+            id: "target", hooks: targetHooks, vitality: defineVitality(100), skill: { definition: resource },
+        }, position: [1, 0] },
+    ]);
+    const source = units.ref(get(state, 0));
+    const target = units.ref(get(state, 1));
+    state = update(state, source, offense.setHitRateContribution("PHYSICAL", {
+        id: "reduced", group: null, value: [modifier.create({ finalScaler: 0 })],
+    }));
+    const sampled = offense.sampleHit(state, source.get(state), "PHYSICAL");
+    state = remove(sampled.state, source, { reason: "SCRIPT" });
+    state = effects.install(state, target, dodge(1, ["PHYSICAL"]), effectInitial).state;
+    const request = { ...damageRequest(null, target, 30, "PHYSICAL"), attackHit: sampled.value };
+    const apply = (request, forbidden = []) => hpDamage.applyDamage(
+        request, hpDamage.calculateDamage(state, request, null), { exclude: [], forbidden: new Set(forbidden) },
+    );
+
+    const missed = apply(request, ["MISS"]);
+    assert.deepEqual(missed.value.received, { type: "CANCELLED", amount: 30, reason: "HIT_FAILED" });
+    assert.equal(target.get(missed.state).vitality.health.hp, 100);
+    assert.equal(target.get(missed.state).skill.sp.value, 0);
+    assert.equal(missed.state.execution.rngState, state.execution.rngState);
+    assert.deepEqual(notifications, [["before", "NORMAL"], ["receiving", "HIT_FAILED"], ["completed", "CANCELLED"]]);
+
+    const evaded = apply(request, ["HIT_FAILED"]);
+    assert.equal(evaded.value.received.reason, "MISS");
+    assert.equal(evaded.state.execution.rngState, rng.next(state.execution.rngState).state);
+    assert.equal(target.get(evaded.state).skill.sp.value, 1);
+
+    const independent = apply({ ...request, attackHit: null }, ["MISS"]);
+    assert.equal(independent.value.application.hpLoss, 30);
+    const buff = apply({ ...request, attackType: "BUFF" }, ["MISS"]);
+    assert.equal(buff.value.application.hpLoss, 30);
+
+    state = update(state, target, units.setHook(hpDamage.beforeReceive, {
+        priority: 0, id: "earlier-block",
+        invoke(current, context, pending) {
+            return { state: current, value: hpDecrease.cancel(pending, "BLOCKED", context.forbidden) };
+        },
+    }));
+    assert.equal(apply(request).value.received.reason, "BLOCKED");
 });
 
 test("RESTRICTION-02: damage exemptions cover one mechanism through reentrant checks without leaking to nested damage", () => {
@@ -1021,7 +1097,7 @@ test("HP Healing accepts full resources and absent patients while damage require
     assert.deepEqual(calls, ["receive", "target", "source", "completed"]);
     assert.deepEqual(damageCommits, []);
 
-    const hpLoss = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: {
+    const hpLoss = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: {
         type: "TRUE", attack: { power: 30, multiplier: 1, addition: 0 },
     } };
     const epLoss = { target, source: null, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 200 } };

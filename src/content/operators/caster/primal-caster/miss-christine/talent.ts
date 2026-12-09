@@ -57,6 +57,7 @@ function receiver(scale: number): Definition<object, Unit & Vitality> {
                         }
 
                         const request = damage.createRequest({
+                            attackHit: null,
                             source: ref(source),
                             target: self.ref.host,
                             applyWay: "NONE",

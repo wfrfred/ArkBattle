@@ -48,14 +48,14 @@ test("S2 heals on contact death, but not nondeath departure or after ending", ()
     state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
     state = advanceUntil(state, s => host.ref.get(s).skill.activation?.lifecycle === "ACTIVE", 20);
     const before = host.ref.get(state).vitality.health.hp;
-    state = damage(state, { source: null, target: first.ref, parameters: parameters(10000,"TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: first.ref, parameters: parameters(10000,"TRUE") }).state;
     const after = before + host.parameters.attributes.maxHp * host.parameters.skill.healRatio;
     near(host.ref.get(state).vitality.health.hp, after);
-    state = damage(state, { source: null, target: outside.ref, parameters: parameters(10000,"TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: outside.ref, parameters: parameters(10000,"TRUE") }).state;
     near(host.ref.get(state).vitality.health.hp, after);
     state = remove(state, second.ref, { reason: "SCRIPT" });
     near(host.ref.get(state).vitality.health.hp, after);
     state = skills.finish(state, skills.ref(host.ref.get(state).skill.activation));
-    state = damage(state, { source: null, target: third.ref, parameters: parameters(10000, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: third.ref, parameters: parameters(10000, "TRUE") }).state;
     near(host.ref.get(state).vitality.health.hp, after);
 });

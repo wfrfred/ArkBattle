@@ -368,7 +368,7 @@ const attackInput = {
         return {
             state,
             value: {
-                targets: [vitalTarget], data: { hits: 0 },
+                targets: [vitalTarget], data: { hits: 0 }, hitType: null,
                 timing: { type: 'FIXED', durationTicks: delay, triggers: [{ type: 'RELEASE', offsetTicks: delay }] },
             },
         };
@@ -391,7 +391,7 @@ const { normalAttack: _normalAttack, ...unclassifiedAttack } = attackInput;
 attack.createPrepared(unclassifiedAttack);
 
 const simpleAttack = {
-    id: 'simple', normalAttack: false, period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
+    id: 'simple', normalAttack: false, hitType: null, period: { type: 'FIXED', ticks: 1 } as const, applyWay: 'MELEE' as const,
     timing: fixedAttack,
     select: (state: State) => ({ state, value: [vitalTarget] }),
     output(state, _host, self) {
@@ -400,6 +400,9 @@ const simpleAttack = {
     },
 } satisfies attack.AttackDefinition<object>;
 attack.create(simpleAttack);
+const { hitType: _hitType, ...withoutHitType } = simpleAttack;
+// @ts-expect-error attack factories require a declared main hit type.
+attack.create(withoutHitType);
 // @ts-expect-error the default target requirement is Vitality.
 attack.create<object>({ ...simpleAttack, select: state => ({ state, value: [ref(bare)] }) });
 
@@ -415,7 +418,7 @@ const elementalAttack = attack.create<object, Unit & elemental.Elemental>({
 });
 elementalAttack satisfies attack.Attack<object, object, object, Unit & elemental.Elemental>;
 const elementalBehavior = {
-    prepare: (state: State) => ({ state, value: { timing: fixedAttack, targets: [elementalOnly], data: { hits: 0 } } }),
+    prepare: (state: State) => ({ state, value: { timing: fixedAttack, targets: [elementalOnly], data: { hits: 0 }, hitType: null } }),
     output(state, _host, self) {
         self.state.round.targets[0] satisfies typeof elementalOnly;
         self.state.round.data.activation satisfies skills.ActivationRef | null;
@@ -443,7 +446,7 @@ inferredAttack satisfies attack.Attack<object, object, object, Unit & vitality.V
 const inferredPrepared = attack.createPrepared({
     id: 'inferred', normalAttack: false, period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
     initialize: state => ({ state, value: { uses: 0 } }),
-    prepare: state => ({ state, value: { timing: fixedAttack, targets: [elementalTarget], data: { hits: 0 } } }),
+    prepare: state => ({ state, value: { timing: fixedAttack, targets: [elementalTarget], data: { hits: 0 }, hitType: null } }),
     output(state, _host, self, action) {
         self.state.round.targets[0] satisfies typeof elementalTarget;
         return state;
@@ -454,7 +457,7 @@ inferredPrepared satisfies attack.Attack<{ uses: number }, { hits: number }, obj
 attack.createRelease<object, { hits: number }, object>({
     id: 'release', normalAttack: false, period: { type: 'FIXED', ticks: 1 }, applyWay: 'MELEE',
     initialize: state => ({ state, value: {} }),
-    prepare: state => ({ state, value: { timing: fixedAttack, data: { hits: 0 } } }),
+    prepare: state => ({ state, value: { timing: fixedAttack, data: { hits: 0 }, hitType: null } }),
     output(state, _host, self) {
         self.state.round.data.hits satisfies number;
         // @ts-expect-error a release-only action does not lock any target.
@@ -616,6 +619,9 @@ damageWithoutAttribution satisfies resource.hp.damage.Request;
 const { applyWay, ...damageWithoutWay } = request;
 // @ts-expect-error each damage request declares its way independently of its attack type.
 damageWithoutWay satisfies resource.hp.damage.Request;
+const { attackHit, ...damageWithoutHit } = request;
+// @ts-expect-error attack context (including null) must be explicit.
+damageWithoutHit satisfies resource.hp.damage.Request;
 // @ts-expect-error explicit Unit death needs an attribution decision even without damage.
 remove(battle, owner, { reason: 'DEATH' });
 declare const result: resource.hp.damage.Outcome;
@@ -779,7 +785,7 @@ livingRanged satisfies Unit & ranges.Range & vitality.Vitality;
 
 // Damage requests still require explicit causal and output facts; only neutral policies are supplied.
 const damageInput = {
-    source: owner, target: ref(livingRanged), applyWay: 'RANGED',
+    source: owner, target: ref(livingRanged), attackHit: 'HIT', applyWay: 'RANGED',
     parameters: { type: 'PHYSICAL', attack: { power: 100 }, penetration: { fixed: 10 } },
 } satisfies resource.hp.damage.RequestInput;
 damage.createRequest(damageInput) satisfies resource.hp.damage.Request;
@@ -793,6 +799,9 @@ damage.createRequest(missingSource);
 const { applyWay: _requestWay, ...missingWay } = damageInput;
 // @ts-expect-error output way must be explicit.
 damage.createRequest(missingWay);
+const { attackHit: _requestHit, ...missingHit } = damageInput;
+// @ts-expect-error no attack context can be inferred from the remaining fields.
+damage.createRequest(missingHit);
 // @ts-expect-error power cannot be supplied by a default.
 damage.createRequest({ ...damageInput, parameters: { type: 'ARTS', attack: { multiplier: 1 } } });
 // @ts-expect-error true damage has no penetration parameters.

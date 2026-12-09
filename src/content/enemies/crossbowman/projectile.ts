@@ -1,4 +1,5 @@
 import * as damage from "../../../core/battle/resource/hp/damage/index.js";
+import type { AttackHit } from "../../../core/battle/resource/damage.js";
 import type { Ref } from "../../../core/common/ref.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../core/tick.js";
@@ -11,6 +12,7 @@ interface ArrowState extends tracking.FlightState {
     readonly source: Ref<units.Unit & Offense> | null;
     readonly target: Ref<units.Unit & Vitality>;
     readonly cachedAtk: number;
+    readonly attackHit: AttackHit;
     readonly speedPerTick: number;
 }
 
@@ -47,6 +49,7 @@ export function createArrow(): projectiles.Definition<ArrowState> {
             const request = damage.createRequest({
                 source: attacker === undefined ? null : sourceRef,
                 killer: sourceRef,
+                attackHit: self.state.attackHit,
                 target,
                 applyWay: arrowApplyWay,
                 parameters: {

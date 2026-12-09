@@ -13,6 +13,7 @@ import {
 } from "../../../core/battle/index.js";
 import * as units from "../../../core/unit/index.js";
 import type { Unit } from "../../../core/unit/index.js";
+import type { AttackHit } from "../../../core/battle/resource/damage.js";
 import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import {
     ref,
@@ -28,6 +29,11 @@ import {
 import * as actions from "../../../core/unit/capability/action/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { hasFacing, fromVector, turn } from "../../../core/unit/capability/facing/index.js";
+import {
+    hasOffense,
+    sampleHit,
+    type HitRateType,
+} from "../../../core/unit/capability/offense/index.js";
 import { record } from "../../../data/json.js";
 import * as timeline from "./timeline.js";
 import * as timed from "./timed.js";
@@ -114,9 +120,21 @@ export function fromFrames(value: unknown): SingleScaledAttackTiming {
     };
 }
 
+export type HitType = HitRateType | null;
+
 export interface ReleaseRound<E extends object> {
     readonly previousReadyAtTick: number;
     readonly data: E;
+    readonly hitType: HitType;
+    readonly attackHit: AttackHit | undefined;
+}
+
+export function roundHit(round: ReleaseRound<object>): AttackHit {
+    if (round.attackHit === undefined) {
+        throw new Error("attack hit has not been sampled");
+    }
+
+    return round.attackHit;
 }
 
 export interface AttackRound<
@@ -139,6 +157,7 @@ export type State<E extends object = object, T extends Unit = Unit & Vitality> =
 export interface ReleasePrepared<E extends object> {
     readonly timing: AttackTiming;
     readonly data: E;
+    readonly hitType: HitType;
 }
 
 export interface Prepared<
@@ -178,6 +197,7 @@ export interface PreparedAttackDefinition<
 
 export interface AttackDefinition<H extends object, T extends Unit = Unit & Vitality>
     extends ActionHeader, ReleaseCallbacks<object, State<object, T>, H> {
+    readonly hitType: HitType;
     readonly timing: AttackTiming | ActionCallback<object, State<object, T>, H, AttackTiming>;
     readonly select: (
         battle: BattleState,
@@ -241,7 +261,12 @@ export function createRelease<P extends object, E extends object, H extends obje
 ): ActionDefinition<P, ReleaseState<E>, H> {
     return createReleaseProgram<P, ReleaseRound<E>, H, ReleasePrepared<E>>(
         definition,
-        ({ data }, previousReadyAtTick) => ({ previousReadyAtTick, data }),
+        ({ data, hitType }, previousReadyAtTick) => ({
+            previousReadyAtTick,
+            data,
+            hitType,
+            attackHit: undefined,
+        }),
     );
 }
 
@@ -263,10 +288,16 @@ export function createPrepared<
                 return definition.onStart?.(battle, host, self, action) ?? battle;
             },
         },
-        ({ data, targets: [target, ...others] }, previousReadyAtTick) =>
+        ({ data, hitType, targets: [target, ...others] }, previousReadyAtTick) =>
             target === undefined
                 ? null
-                : { previousReadyAtTick, data, targets: [target, ...others] },
+                : {
+                      previousReadyAtTick,
+                      data,
+                      hitType,
+                      attackHit: undefined,
+                      targets: [target, ...others],
+                  },
     );
 }
 
@@ -299,7 +330,12 @@ export function create<H extends object = object, T extends Unit = Unit & Vitali
 
             return {
                 state: battle,
-                value: { timing: input, targets: selected.value, data: {} },
+                value: {
+                    timing: input,
+                    targets: selected.value,
+                    data: {},
+                    hitType: definition.hitType,
+                },
             };
         },
     });
@@ -326,7 +362,7 @@ function createReleaseProgram<
     definition: ReleaseProgramDefinition<P, R, H, Q>,
     prepareRound: (prepared: Q, previousReadyAtTick: number) => R | null,
 ): ActionDefinition<P, ProgramState<R>, H> {
-    return timed.create<P, R, H, AttackTriggerType>({
+    const program = timed.create<P, R, H, AttackTriggerType>({
         id: definition.id,
         normalAttack: definition.normalAttack,
         applyWay: definition.applyWay,
@@ -375,6 +411,35 @@ function createReleaseProgram<
         ...(definition.canFinish === undefined ? {} : { canFinish: definition.canFinish }),
         ...(definition.onEnd === undefined ? {} : { onEnd: definition.onEnd }),
     });
+
+    return {
+        ...program,
+        onStart(battle, host, self) {
+            const identity = ref(self);
+            const current = identity.get(battle);
+            const unit = host.get(battle);
+            if (current?.lifecycle !== "ACTIVE" || unit?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
+            const { hitType } = current.state.round;
+            let attackHit: AttackHit = "HIT";
+            if (hitType !== null) {
+                if (!hasOffense(unit)) {
+                    throw new TypeError("physical and arts attack rounds require Offense");
+                }
+
+                const sampled = sampleHit(battle, unit, hitType);
+                battle = sampled.state;
+                attackHit = sampled.value;
+            }
+
+            return actions.setExecutionState(battle, identity, {
+                ...current.state,
+                round: { ...current.state.round, attackHit },
+            });
+        },
+    };
 }
 
 function release<P extends object, S extends object, H extends object>(

@@ -23,7 +23,7 @@ function enemy(state, position, taunt = 0, category = "DEFAULT") {
         targetable: { category, hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
     });
 }
-const hit = (state, target, power, type = "TRUE") => damage(state, { source: null, target, parameters: parameters(power, type) });
+const hit = (state, target, power, type = "TRUE") => damage(state, { attackHit: null, source: null, target, parameters: parameters(power, type) });
 
 test("nearby enemy deaths heal Estelle during S2 while ordinary healing selection is locked", () => {
     const { state: initial, ref: host } = setup({ module: moduleY, potential: 5, skillIndex: 1 });

@@ -133,7 +133,7 @@ test("Runtime freezes Projectile candidates before Unit callbacks and Action out
         hooks: Hooks.empty().set(unitLifecycle.tick, { id: "test/tick", priority: 0,  invoke(battle) {
         return { state: battle.tick === 0 ? create(battle, fromUnit).state : battle, value: undefined };
     } }), action: actionCapability(createAttack({
-        id: "primary", normalAttack: true, period: { type: "FIXED", ticks: 10 },
+        id: "primary", normalAttack: true, hitType: null, period: { type: "FIXED", ticks: 10 },
         timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
         applyWay: "MELEE",
         select: selectDamage([{ type: "CIRCLE", offset: [0, 0], radius: 10 }]),

@@ -8,6 +8,7 @@ import {
 import type { State as BattleState } from "../../../../../../core/battle/state.js";
 import { melee } from "../../../../../common/targeting.js";
 import {
+    roundHit,
     create as createAttack,
     faceTarget,
     resetAttack,
@@ -40,6 +41,7 @@ import { createShelter } from "./shelter.js";
 function createAttackS3(): Attack<object, object, AttackHost> {
     return createAttack<AttackHost>({
         id: "mudrock/s3",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         timing: {
@@ -86,6 +88,7 @@ function createAttackS3(): Attack<object, object, AttackHost> {
                 }
 
                 const request = createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "MELEE",

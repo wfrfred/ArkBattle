@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { State as BattleState, Result } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
@@ -8,6 +9,7 @@ import * as actions from "../../../../core/unit/capability/action/index.js";
 import { type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import {
+    roundHit,
     type PreparedAttackDefinition,
     type Prepared,
     type ScaledAttackTiming,
@@ -51,11 +53,12 @@ export function behavior<H extends Operator, R extends Round>(
         battle: BattleState,
         host: Ref<Operator>,
         targets: readonly Ref<Unit & Vitality>[],
+        attackHit: AttackHit,
     ) {
         const shots: ShotRef[] = [];
 
         for (const target of targets) {
-            const result = launch(battle, host, target);
+            const result = launch(battle, host, target, attackHit);
             battle = result.state;
 
             if (result.value !== null) {
@@ -72,7 +75,12 @@ export function behavior<H extends Operator, R extends Round>(
     > = config.waitForShots
         ? {
               output(battle, host, self) {
-                  const result = fire(battle, host, self.state.round.targets);
+                  const result = fire(
+                      battle,
+                      host,
+                      self.state.round.targets,
+                      roundHit(self.state.round),
+                  );
                   battle = result.state;
                   const identity = ref(self);
                   const current = identity.get(battle);
@@ -101,7 +109,8 @@ export function behavior<H extends Operator, R extends Round>(
               },
           }
         : {
-              output: (battle, host, self) => fire(battle, host, self.state.round.targets).state,
+              output: (battle, host, self) =>
+                  fire(battle, host, self.state.round.targets, roundHit(self.state.round)).state,
           };
 
     return {
@@ -113,7 +122,7 @@ export function behavior<H extends Operator, R extends Round>(
 
             return {
                 state: battle,
-                value: { targets, timing: config.timing, data: { shots: [] } },
+                value: { hitType: "ARTS", targets, timing: config.timing, data: { shots: [] } },
             };
         },
         onStart: faceTarget,

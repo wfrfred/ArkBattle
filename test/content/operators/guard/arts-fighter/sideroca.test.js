@@ -25,7 +25,7 @@ test("Sideroca gains permanent speed and ordinary resistance only after her own 
 
     function kill(state, killer) {
         const enemy = target(state, [5, 1], { vitality: vitality(10) });
-        return damage(enemy.state, {source: killer, target: enemy.ref, parameters: damageParameters(100, "TRUE")}).state;
+        return damage(enemy.state, { attackHit: null,source: killer, target: enemy.ref, parameters: damageParameters(100, "TRUE")}).state;
     }
 
     let state = kill(host.state, null);

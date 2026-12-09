@@ -35,6 +35,7 @@ function reflection(id: string, scale: number): ReceivingHook {
             }
 
             const request = damage.createRequest({
+                attackHit: null,
                 source: context.request.target,
                 target: ref(source),
                 applyWay: "NONE",

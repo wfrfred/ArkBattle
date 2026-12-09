@@ -453,7 +453,7 @@ test("canActivate follows host lifetime, absent skill definitions, no-SP and pas
             return { state, value: undefined };
         },
     })));
-    state = damage(state, { source: null, target: source, parameters: parameters(10, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: source, parameters: parameters(10, "TRUE") }).state;
     assert.deepEqual(observed, [false, false]);
     assert.equal(reference.get(state), undefined);
     assert.equal(skills.canActivate(state, reference, null), false);

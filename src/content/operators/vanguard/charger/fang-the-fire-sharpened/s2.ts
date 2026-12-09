@@ -21,6 +21,7 @@ export function createS2(
     const { id } = skill;
     const attack = createAttack<FangTheFireSharpened>({
         ...slot,
+        hitType: "PHYSICAL",
         id: "fang-the-fire-sharpened/hold-the-line",
         timing: { ...normalTiming, triggers: [{ type: "RELEASE", offsetTicks: 15 }] },
         onStart: faceTarget,

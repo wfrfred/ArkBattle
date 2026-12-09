@@ -15,7 +15,7 @@ import { remove } from "../../../../../dist/core/unit/index.js";
 const configuration = { elite:2,level:80,potential:1,trust:100,skillIndex:0,skillLevel:10,module:null };
 const ally = (state, position) => target(state, position, { side:{ value:"ALLY" } });
 const hit = (state, receiver, amount) => {
-    const request = damage.createRequest({source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
+    const request = damage.createRequest({attackHit: null,source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
     return damage.applyDamage(request, damage.calculateDamage(state,request,null),null).state;
 };
 

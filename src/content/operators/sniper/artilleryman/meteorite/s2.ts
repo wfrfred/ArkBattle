@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { createPrepared, faceTarget } from "../../../../common/actions/attack.js";
+import { roundHit, createPrepared, faceTarget } from "../../../../common/actions/attack.js";
 
 import type { Parameters } from "./parameters.js";
 import type { Meteorite } from "./unit.js";
@@ -86,6 +86,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
             return {
                 state,
                 value: {
+                    hitType: "PHYSICAL",
                     targets: selected,
                     timing: {
                         type: "SCALED",
@@ -107,6 +108,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
                 host,
                 self.state.round.targets[0],
                 sampled.value,
+                roundHit(self.state.round),
             );
             if (launched.value === null) {
                 return launched.state;

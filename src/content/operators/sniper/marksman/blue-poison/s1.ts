@@ -1,4 +1,4 @@
-import { faceTarget } from "../../../../common/actions/attack.js";
+import { roundHit, faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { targets } from "../targeting.js";
 import { createLaunch, normal, normalTiming, slot } from "./attack.js";
@@ -20,13 +20,15 @@ export function createS1(
             prepare: (battle, host) => ({
                 state: battle,
                 value: {
+                    hitType: "PHYSICAL",
                     targets: targets(battle, host.get(battle)!, 2),
                     timing: { ...normalTiming, maxScale: null },
                     data: {},
                 },
             }),
             onStart: faceTarget,
-            output: (battle, host, self) => enhanced(battle, host, self.state.round.targets),
+            output: (battle, host, self) =>
+                enhanced(battle, host, self.state.round.targets, roundHit(self.state.round)),
         },
     });
 }

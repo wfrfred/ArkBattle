@@ -70,8 +70,14 @@ function createModeAttack(parameters: Parameters, skill: Synchronization) {
 
     return createAttack<Click, RemoteDrones<Click>>(
         remote.initialize,
-        (battle, unit, target, action) =>
-            (unit.skill.activation === null ? normal : remote.fire)(battle, unit, target, action),
+        (battle, unit, target, action, attackHit) =>
+            (unit.skill.activation === null ? normal : remote.fire)(
+                battle,
+                unit,
+                target,
+                action,
+                attackHit,
+            ),
         (battle, host) =>
             host.get(battle)!.skill.activation !== null ? activeTiming : normalTiming,
     );

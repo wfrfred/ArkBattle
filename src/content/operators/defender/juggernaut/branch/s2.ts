@@ -15,6 +15,7 @@ import { blockable, blocker } from "../../../../../core/unit/capability/blocking
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     create as attack,
     createRelease,
     faceTarget,
@@ -85,6 +86,7 @@ function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, t
 function createS2Actions(normal: ReturnType<typeof createNormal>, { range, trembleTicks }: S2) {
     const group = attack<Host>({
         id: "branch/s2-group",
+        hitType: "PHYSICAL",
         normalAttack: true,
         applyWay: "MELEE",
         period: { type: "ATTACK_SPEED" },
@@ -120,6 +122,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
                 }
 
                 const request = createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "MELEE",
@@ -151,6 +154,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
             return {
                 state: battle,
                 value: {
+                    hitType: null,
                     data: { activation: ref(active) },
                     timing: attackTiming(30, 18),
                 },

@@ -38,7 +38,7 @@ test("AFT-Y grants arts fragility to actual blockees from any source, and cleans
     const enemy = target(ally.state, [1.5, 1], {blockable: {volume: 1, restrictions: []}});
     let state = enemy.state;
     const strike = expected => {
-        const hit = damage(state, {source: ally.ref, target: enemy.ref, parameters: damageParameters(100, "ARTS")});
+        const hit = damage(state, { attackHit: null,source: ally.ref, target: enemy.ref, parameters: damageParameters(100, "ARTS")});
         near(hit.value.application.hpLoss, expected);
         state = hit.state;
     };

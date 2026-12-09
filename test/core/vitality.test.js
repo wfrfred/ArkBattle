@@ -21,7 +21,7 @@ import { healFree } from "../../dist/core/effects/protection.js";
 import { effectInitial } from "../helpers/effect.js";
 
 const damageRequest = (source, target, power) => ({
-    source, killer: source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true,
+    source, killer: source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true,
     parameters: { type: "TRUE", attack: { power, multiplier: 1, addition: 0 } },
 });
 
@@ -65,7 +65,7 @@ test("HP-07: natural recovery samples current attributes after Effects and befor
     ]);
     const target = units.ref(get(state, 0));
     const loss = amount => ({
-        source: null, target, attackType: "NONE", applyWay: "NONE", nature: "LOSS", hitRecovery: false, killer: null,
+        source: null, target, attackType: "NONE", applyWay: "NONE", nature: "LOSS", attackHit: null, hitRecovery: false, killer: null,
         parameters: { type: "TRUE", attack: { power: amount, multiplier: 1, addition: 0 } },
     });
     const initialLoss = loss(60);

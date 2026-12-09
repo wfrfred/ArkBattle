@@ -29,6 +29,7 @@ export interface Hit extends LordHit {
 
 export function prepareNormal(battle: BattleState, unit: Frostleaf, rangedScale: number) {
     return prepare(battle, unit, {
+        type: "PHYSICAL",
         count: 1,
         meleeTiming: melee,
         rangedTiming: ranged,

@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
@@ -11,6 +12,7 @@ import type { Vitality } from "../../../../core/unit/capability/vitality/index.j
 import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
 import {
     faceTarget,
+    roundHit,
     type Prepared,
     type PreparedAttackDefinition,
     type AttackTiming,
@@ -72,6 +74,7 @@ export function selectTargets(battle: BattleState, unit: Operator, count: number
 }
 
 export interface Hit {
+    readonly attackHit: AttackHit;
     readonly way: "MELEE" | "RANGED";
     readonly type: "PHYSICAL" | "ARTS";
     readonly power: number;
@@ -92,6 +95,7 @@ export function impact(
     const source = attacker === undefined ? null : host;
 
     const request = damage.createRequest({
+        attackHit: hit.attackHit,
         source,
         target,
         applyWay: hit.way,
@@ -113,6 +117,7 @@ export interface Swing {
 }
 
 export interface Profile {
+    readonly type: Hit["type"];
     readonly count: number;
     readonly meleeTiming: AttackTiming;
     readonly rangedTiming: AttackTiming;
@@ -124,6 +129,7 @@ export function prepare(battle: BattleState, unit: Operator, profile: Profile): 
     const blocked = unit.blocker.relations.some((relation) => relation.blocked === targets[0]);
 
     return {
+        hitType: profile.type,
         targets,
         timing: blocked ? profile.meleeTiming : profile.rangedTiming,
         data: { way: blocked ? "MELEE" : "RANGED", scale: blocked ? 1 : profile.rangedScale },
@@ -172,6 +178,7 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
                 }
 
                 const sampled = input.sample(battle, swing, {
+                    attackHit: roundHit(execution.state.round),
                     way: swing.way,
                     scale: swing.scale,
                     type: input.type,
@@ -190,7 +197,6 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
 
 export interface AttackProfile extends Profile {
     readonly id: string;
-    readonly type: Hit["type"];
     readonly projectileId: string;
     readonly projectileSpeed: number;
 }

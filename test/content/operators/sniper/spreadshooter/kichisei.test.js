@@ -21,6 +21,7 @@ test("T1 counts different enemy definition IDs only, caps the post-defense bonus
     const source = placeOperator(battle(), create(p), [1, 1]);
     const victim = target(source.state, [3, 0], { vitality: vitality(10000, { defense: attribute(100) }) });
     const calculate = (state, host) => calculateDamage(state, createRequest({
+        attackHit: null,
         source: host, target: victim.ref, applyWay: "MELEE",
         parameters: { type: "PHYSICAL", attack: { power: 200 } },
     }), null).value.amount;
@@ -28,7 +29,7 @@ test("T1 counts different enemy definition IDs only, caps the post-defense bonus
     let count = 0;
     for (const [id, distinct] of [["a", true], ["a", false], ["b", true], ["c", true], ["d", true], ["e", false]]) {
         const spawned = target(state, [3, 0], { id, vitality: vitality(1) });
-        state = damage(spawned.state, { source: source.ref, target: spawned.ref, parameters: parameters(1000, "TRUE") }).state;
+        state = damage(spawned.state, { attackHit: null, source: source.ref, target: spawned.ref, parameters: parameters(1000, "TRUE") }).state;
         if (distinct) count++;
         near(calculate(state, source.ref), 100 * (1 + count * p.talent.scale));
     }

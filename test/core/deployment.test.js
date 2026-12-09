@@ -516,7 +516,7 @@ test("retreat refunds before removal, and death delays global slot release indep
     const request = {
         source: null,
         target: secondUnit,
-        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: 100, multiplier: 1, addition: 0 } },
+        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: 100, multiplier: 1, addition: 0 } },
     };
     state = damage.applyDamage(request, damage.calculateDamage(state, request, null), null).state;
     assert.equal(second.value.get(state), undefined);

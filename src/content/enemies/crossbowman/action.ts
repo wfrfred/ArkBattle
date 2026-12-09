@@ -9,6 +9,7 @@ import { hatred } from "../../common/targeting.js";
 import {
     create as createAttack,
     faceTarget,
+    roundHit,
     type Attack as BaseAttack,
 } from "../../common/actions/attack.js";
 import * as units from "../../../core/unit/index.js";
@@ -30,6 +31,7 @@ export function createMelee(): Attack {
     return createAttack<Host>({
         id: "melee",
         normalAttack: true,
+        hitType: "PHYSICAL",
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
@@ -53,6 +55,7 @@ export function createMelee(): Attack {
                 source: host,
                 target,
                 applyWay: "MELEE",
+                attackHit: roundHit(self.state.round),
                 parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
             });
 
@@ -67,6 +70,7 @@ export function createRanged(rangeRadius: number): Attack {
     return createAttack<Host>({
         id: "ranged",
         normalAttack: true,
+        hitType: "PHYSICAL",
         applyWay: arrowApplyWay,
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
@@ -117,6 +121,7 @@ export function createRanged(rangeRadius: number): Attack {
                     target: targetRef,
                     destination: target.position,
                     cachedAtk: resolveAttack(state, source),
+                    attackHit: roundHit(self.state.round),
                     speedPerTick: perSecondToPerTick(10),
                     elapsedTicks: 0,
                 },

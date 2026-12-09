@@ -63,6 +63,7 @@ function advanceAura(
         }
 
         const request = damage.createRequest({
+            attackHit: null,
             source: host,
             target,
             attackType: "BUFF",

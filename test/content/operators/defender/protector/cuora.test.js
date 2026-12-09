@@ -46,7 +46,7 @@ test("Cuora S2 stops attack, adds a block, regenerates max HP despite healFree a
     }
     assert.equal(blocking.blocked(state, host).length, 4);
     const full = current.vitality.health.hp;
-    state = damage(state, { source: null, target: host, parameters: parameters(full / 2, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: host, parameters: parameters(full / 2, "TRUE") }).state;
     state = effects.install(state, host, healFree, effectInitial).state;
     state = advanceTo(state, 30);
     near(host.get(state).vitality.health.hp, full * 0.53);

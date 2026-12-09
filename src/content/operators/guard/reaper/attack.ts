@@ -10,6 +10,7 @@ import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js
 import { all, ref } from "../../../../core/unit/index.js";
 import { turn } from "../../../../core/unit/capability/facing/index.js";
 import {
+    roundHit,
     createPrepared,
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
@@ -55,7 +56,12 @@ export function behavior<H extends Operator>(timing: ScaledAttackTiming, scale =
         prepare(battle, host) {
             return {
                 state: battle,
-                value: { timing, targets: targets(battle, host.get(battle)!), data: {} },
+                value: {
+                    hitType: "PHYSICAL",
+                    timing,
+                    targets: targets(battle, host.get(battle)!),
+                    data: {},
+                },
             };
         },
         onStart(battle, host) {
@@ -92,6 +98,7 @@ export function behavior<H extends Operator>(timing: ScaledAttackTiming, scale =
                 }
 
                 const request = damage.createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "MELEE",

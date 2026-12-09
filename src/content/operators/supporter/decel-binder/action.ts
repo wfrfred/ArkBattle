@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import { secondsToTicks } from "../../../../core/tick.js";
@@ -10,6 +11,7 @@ import { sluggish } from "../../../../core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
+    roundHit,
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
@@ -35,7 +37,7 @@ export function slow(
 }
 
 export function createProjectile(id: string, durationTicks: number) {
-    return singleTarget.create<Operator, { attack: number }>(
+    return singleTarget.create<Operator, { attack: number; readonly attackHit: AttackHit }>(
         { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
         (battle, host, target, snapshot) => {
             battle = slow(
@@ -49,6 +51,7 @@ export function createProjectile(id: string, durationTicks: number) {
             const source = attacker === undefined ? null : host;
 
             const request = damage.createRequest({
+                attackHit: snapshot.attackHit,
                 source,
                 target,
                 applyWay: "RANGED",
@@ -92,6 +95,7 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
     return attack<Operator>({
         id: "normal-attack",
         normalAttack: true,
+        hitType: "ARTS",
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
@@ -103,6 +107,7 @@ export function normal(id: string, timing: ScaledAttackTiming, durationTicks: nu
         output: (battle, host, shot) =>
             launch(battle, host, shot.state.round.targets[0], {
                 attack: resolveAttack(battle, host.get(battle)!),
+                attackHit: roundHit(shot.state.round),
             }),
     });
 }

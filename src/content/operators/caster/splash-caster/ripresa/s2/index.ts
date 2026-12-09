@@ -7,7 +7,11 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../../../core/unit/index.js";
-import { createRelease, type AttackTiming } from "../../../../../common/actions/attack.js";
+import {
+    roundHit,
+    createRelease,
+    type AttackTiming,
+} from "../../../../../common/actions/attack.js";
 import { hatred } from "../../../../../common/targeting.js";
 import { primaryCandidates } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
@@ -66,7 +70,7 @@ function createCast(parameters: Parameters, skill: Skill) {
                 state: battle,
                 value:
                     active?.lifecycle === "ACTIVE"
-                        ? { timing, data: { activation: ref(active) } }
+                        ? { hitType: "ARTS", timing, data: { activation: ref(active) } }
                         : null,
             };
         },
@@ -94,7 +98,7 @@ function createCast(parameters: Parameters, skill: Skill) {
             }).state;
 
             return ref(self).get(battle)?.lifecycle === "ACTIVE"
-                ? launch(battle, host, target, segmentIndex)
+                ? launch(battle, host, target, segmentIndex, roundHit(self.state.round))
                 : battle;
         },
         onEnd(battle, _host, self, _action, end) {

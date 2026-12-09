@@ -3,6 +3,7 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     resetAttack,
@@ -38,6 +39,7 @@ export function createS2(
         prepare: (battle, host) => ({
             state: battle,
             value: {
+                hitType: "PHYSICAL",
                 targets: targets(battle, host.get(battle)!, 3),
                 timing,
                 data: {},
@@ -47,7 +49,12 @@ export function createS2(
         output(battle, host, self, _action, segmentIndex) {
             const receivers = self.state.round.targets;
 
-            return launch(battle, host, segmentIndex === 0 ? receivers : [receivers[0]]);
+            return launch(
+                battle,
+                host,
+                segmentIndex === 0 ? receivers : [receivers[0]],
+                roundHit(self.state.round),
+            );
         },
     });
     const definition: SkillDefinition<object, object, BluePoison> = {

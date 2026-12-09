@@ -117,6 +117,7 @@ export function spores(skill: Skill) {
             },
         });
         const request = damage.createRequest({
+            attackHit: null,
             source: damageSource,
             target,
             attackType: "BUFF",

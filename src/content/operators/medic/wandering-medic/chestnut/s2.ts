@@ -51,6 +51,7 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
             return {
                 state: battle,
                 value: {
+                    hitType: null,
                     targets: selected,
                     timing: {
                         type: "SCALED",

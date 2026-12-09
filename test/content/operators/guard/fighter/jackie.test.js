@@ -22,7 +22,7 @@ function setup(skillIndex, seed = 0) {
 
 test("Jackie's successful physical evasion refreshes her attack speed without stacking", () => {
     const { state: initial, host, enemy } = setup(0, 27);
-    const hit = (state, type = "PHYSICAL") => damage(state, {
+    const hit = (state, type = "PHYSICAL") => damage(state, { attackHit: null,
         source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, type),
     });
     const arts = hit(initial, "ARTS");
@@ -43,7 +43,7 @@ test("Jackie S2 replaces normal attacks with cooldown-limited counterattacks", (
     const {state: initial, host, enemy} = setup(1, 21); // .432, .447 and .283 against 40%, 15% and 70%.
     let state = chargeAndActivate(initial, host, 30).state;
     const atk = resolve({...profile, skillIndex: 1}, tables).attributes.attack;
-    const hit = (at, type) => damage({...state, tick: at}, {source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, type)});
+    const hit = (at, type) => damage({...state, tick: at}, { attackHit: null,source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, type)});
     let incoming = hit(0, "ARTS");
     assert.equal(incoming.value.type, "APPLIED");
     state = incoming.state;

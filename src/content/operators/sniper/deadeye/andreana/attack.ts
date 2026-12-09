@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
@@ -7,6 +8,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     create as attack,
     faceTarget,
     type SingleScaledAttackTiming,
@@ -19,6 +21,7 @@ type Target = Unit & Vitality;
 
 export interface Shot {
     readonly power: number;
+    readonly attackHit: AttackHit;
 }
 
 export const timing: SingleScaledAttackTiming = {
@@ -33,6 +36,7 @@ export const timing: SingleScaledAttackTiming = {
 export function impact(battle: BattleState, host: Ref<Andreana>, target: Ref<Target>, shot: Shot) {
     const source = host.get(battle);
     const request = damage.createRequest({
+        attackHit: shot.attackHit,
         source: source === undefined ? null : host,
         target,
         applyWay: "RANGED",
@@ -53,6 +57,7 @@ export function createShot(
     return attack<Andreana>({
         id,
         normalAttack: true,
+        hitType: "PHYSICAL",
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
@@ -68,6 +73,7 @@ export function createShot(
         output: (battle, host, execution) =>
             launch(battle, host, execution.state.round.targets[0], {
                 power: resolveAttack(battle, host.get(battle)!),
+                attackHit: roundHit(execution.state.round),
             }),
     });
 }

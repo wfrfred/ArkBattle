@@ -8,6 +8,7 @@ import { selectBlocker } from "../targeting.js";
 import {
     create as createAttack,
     faceTarget,
+    roundHit,
     type Attack as BaseAttack,
 } from "../../common/actions/attack.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
@@ -22,6 +23,7 @@ export function create(): Attack {
     return createAttack<Host>({
         id: "normal-attack",
         normalAttack: true,
+        hitType: "PHYSICAL",
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
         timing: {
@@ -45,6 +47,7 @@ export function create(): Attack {
                 source: host,
                 target,
                 applyWay: "MELEE",
+                attackHit: roundHit(self.state.round),
                 parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
             });
 

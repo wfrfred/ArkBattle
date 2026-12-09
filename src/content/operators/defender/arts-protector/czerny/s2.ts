@@ -17,7 +17,7 @@ import {
     update,
     type Unit,
 } from "../../../../../core/unit/index.js";
-import { createRelease, resetAttack } from "../../../../common/actions/attack.js";
+import { createRelease, resetAttack, roundHit } from "../../../../common/actions/attack.js";
 import { strike } from "../attack.js";
 import { moduleHookId, reflectArts } from "../trait.js";
 import type { Parameters } from "./parameters.js";
@@ -63,6 +63,7 @@ export function createS2(
             return {
                 state: battle,
                 value: {
+                    hitType: "ARTS",
                     timing: {
                         type: "FIXED",
                         durationTicks: 45,
@@ -78,7 +79,15 @@ export function createS2(
                     break;
                 }
 
-                battle = strike(battle, host, target, "ARTS", skill.finalScale, moduleScale);
+                battle = strike(
+                    battle,
+                    host,
+                    target,
+                    "ARTS",
+                    skill.finalScale,
+                    roundHit(self.state.round),
+                    moduleScale,
+                );
             }
 
             return battle;

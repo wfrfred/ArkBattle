@@ -43,6 +43,7 @@ function createHeal() {
     return attack<Podenco>({
         id: "normal-heal",
         normalAttack: true,
+        hitType: null,
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing: {

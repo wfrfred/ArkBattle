@@ -24,7 +24,7 @@ test("a chain roots at the arrival position, then jumps to nearest remaining ene
     const third = target(second.state, [5.7, 1]);
     const fourth = target(third.state, [6.8, 1]);
     const fifth = target(fourth.state, [7.9, 1]);
-    const launched = launcher("test-chain", parameters.chain, 1)(fifth.state, source.ref, traced.ref);
+    const launched = launcher("test-chain", parameters.chain, 1)(fifth.state, source.ref, traced.ref, "HIT");
     const state = advanceUntil(remove(launched.state, traced.ref, { reason: "SCRIPT" }), s => launched.value.get(s) === undefined, 20);
 
     const damaged = state.events.filter(e => e.type === "DAMAGE");
@@ -46,8 +46,8 @@ test("CHA-Y uses unattenuated damage for ordinary and enhanced chains", () => {
     const source = placeOperator(battle(), create(parameters), [1, 1]);
     const first = target(source.state, [2, 1]);
     const second = target(first.state, [2.6, 1]);
-    const ordinary = launcher("test-ordinary", parameters.chain, 1)(second.state, source.ref, first.ref);
-    const enhanced = launcher("test-enhanced", parameters.skill.chain, parameters.skill.scale)(ordinary.state, source.ref, first.ref);
+    const ordinary = launcher("test-ordinary", parameters.chain, 1)(second.state, source.ref, first.ref, "HIT");
+    const enhanced = launcher("test-enhanced", parameters.skill.chain, parameters.skill.scale)(ordinary.state, source.ref, first.ref, "HIT");
     const state = advanceUntil(enhanced.state, s => ordinary.value.get(s) === undefined && enhanced.value.get(s) === undefined, 20);
 
     const damage = state.events.filter(e => e.type === "DAMAGE");

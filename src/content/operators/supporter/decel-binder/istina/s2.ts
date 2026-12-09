@@ -6,7 +6,7 @@ import type { Definition as SkillDefinition } from "../../../../../core/unit/cap
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
-import { create as attack, resetAttack } from "../../../../common/actions/attack.js";
+import { roundHit, create as attack, resetAttack } from "../../../../common/actions/attack.js";
 import { createProjectile, selectTargets } from "../action.js";
 import type { Parameters } from "./parameters.js";
 import type { Istina } from "./unit.js";
@@ -20,6 +20,7 @@ export function createS2(
     const volley = attack<Istina>({
         id: "istina/literary-storm",
         normalAttack: true,
+        hitType: "ARTS",
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing(battle, host) {
@@ -50,6 +51,7 @@ export function createS2(
 
                 battle = launch(battle, host, target, {
                     attack: offense.resolveAttack(battle, owner),
+                    attackHit: roundHit(shot.state.round),
                 });
             }
 

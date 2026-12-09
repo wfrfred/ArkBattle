@@ -61,6 +61,7 @@ test("PRI-X's hidden talent increases outgoing attack multiplier during unconsum
         },
     });
     const request = damage.createRequest({
+        attackHit: null,
         source: host, target: victim.ref, applyWay: "RANGED",
         parameters: { type: "ARTS", attack: { power: parameters.attributes.attack } },
     });

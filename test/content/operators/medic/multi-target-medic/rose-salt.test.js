@@ -37,6 +37,7 @@ const ally = (state, position, profession = { base: "GUARD", sub: "FIGHTER", ext
 const hp = (state, ref) => ref.get(state).vitality.health.hp;
 function hit(state, receiver, type, power, attackType = "NORMAL") {
     const request = damage.createRequest({
+        attackHit: null,
         source: null,
         target: receiver,
         applyWay: "NONE",

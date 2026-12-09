@@ -4,6 +4,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { all, ref } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
@@ -60,13 +61,15 @@ export function definition(
             return {
                 state: battle,
                 value: {
+                    hitType: "ARTS",
                     targets: selectNormalTargets(battle, source),
                     timing: normalTiming,
                     data: {},
                 },
             };
         },
-        output: (battle, host, self) => releaseNormal(battle, host, self.state.round.targets[0]),
+        output: (battle, host, self) =>
+            releaseNormal(battle, host, self.state.round.targets[0], roundHit(self.state.round)),
     };
 }
 

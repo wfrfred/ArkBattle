@@ -20,10 +20,10 @@ test("HP damage requests fill neutral calculation defaults for penetrating and n
     const { source, target } = participants();
     for (const type of ["PHYSICAL", "TRUE"]) {
         const request = hp.damage.createRequest({
-            source, target, applyWay: "RANGED", parameters: { type, attack: { power: 120 } },
+            source, target, attackHit: "HIT", applyWay: "RANGED", parameters: { type, attack: { power: 120 } },
         });
         assert.deepEqual(request, {
-            source, killer: source, target, applyWay: "RANGED",
+            source, killer: source, target, attackHit: "HIT", applyWay: "RANGED",
             attackType: "NORMAL", nature: "DAMAGE", hitRecovery: true,
             parameters: {
                 type,
@@ -38,7 +38,7 @@ test("HP damage requests fill neutral calculation defaults for penetrating and n
 test("HP damage requests preserve explicit policies and independent partial formula overrides", () => {
     const { source, target, killer } = participants();
     const input = Object.freeze({
-        source, target, killer, applyWay: "ALL", attackType: "BUFF", nature: "LOSS", hitRecovery: false,
+        source, target, killer, attackHit: "HIT_FAILED", applyWay: "ALL", attackType: "BUFF", nature: "LOSS", hitRecovery: false,
         parameters: Object.freeze({
             type: "PHYSICAL",
             attack: Object.freeze({ power: 0, multiplier: 0, addition: 35 }),
@@ -47,7 +47,7 @@ test("HP damage requests preserve explicit policies and independent partial form
     });
     const request = hp.damage.createRequest(input);
     assert.deepEqual(request, {
-        source, target, killer, applyWay: "ALL", attackType: "BUFF", nature: "LOSS", hitRecovery: false,
+        source, target, killer, attackHit: "HIT_FAILED", applyWay: "ALL", attackType: "BUFF", nature: "LOSS", hitRecovery: false,
         parameters: {
             type: "PHYSICAL",
             attack: { power: 0, multiplier: 0, addition: 35 },
@@ -57,7 +57,7 @@ test("HP damage requests preserve explicit policies and independent partial form
     assert.strictEqual(request.killer, killer);
 
     const arts = hp.damage.createRequest({
-        source, target, killer: null, applyWay: "MELEE", nature: "ENVIRONMENT",
+        source, target, killer: null, attackHit: null, applyWay: "MELEE", nature: "ENVIRONMENT",
         parameters: { type: "ARTS", attack: { power: 100, addition: -10 }, penetration: { proportional: 0.4 } },
     });
     assert.equal(arts.killer, null);
@@ -67,7 +67,7 @@ test("HP damage requests preserve explicit policies and independent partial form
     });
 
     const sourceless = hp.damage.createRequest({
-        source: null, target, applyWay: "NONE", parameters: { type: "TRUE", attack: { power: 7 } },
+        source: null, target, attackHit: null, applyWay: "NONE", parameters: { type: "TRUE", attack: { power: 7 } },
     });
     assert.equal(sourceless.source, null);
     assert.equal(sourceless.killer, null);
@@ -108,7 +108,7 @@ test("explicit damage inputs keep independent source and killer identities throu
     const target = ref(get(initial, 1));
     function hit(state, identity, killer, power) {
         const request = hp.damage.createRequest({
-            source: identity, killer, target, applyWay: "RANGED",
+            source: identity, killer, target, attackHit: null, applyWay: "RANGED",
             parameters: { type: "PHYSICAL", attack: { power, multiplier: 2 } },
         });
         return hp.damage.applyDamage(request, hp.damage.calculateDamage(state, request, null), null);

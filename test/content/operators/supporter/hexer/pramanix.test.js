@@ -23,26 +23,26 @@ test("T1 maintains contact while independently following the target's current bl
     const p = resolve(profile, tables);
     const source = placeOperator(battle(), create(p), [2, 1]);
     const enemy = target(source.state, [3, 1]);
-    let state = damage(enemy.state, { source: null, target: enemy.ref, parameters: hit(6500, "TRUE") }).state;
+    let state = damage(enemy.state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(6500, "TRUE") }).state;
     state = advanceTo(state, state.tick + 3);
     const before = hp(state, enemy.ref);
-    state = damage(state, { source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
     near(before - hp(state, enemy.ref), 100 * (1 + p.talent.ratio));
     state = vitality.increaseHp(state, enemy.ref, 2000).state;
     state = advanceTo(state, state.tick + 2);
     const healed = hp(state, enemy.ref);
-    state = damage(state, { source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
     near(healed - hp(state, enemy.ref), 100);
 
-    state = damage(state, { source: null, target: enemy.ref, parameters: hit(2000, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(2000, "TRUE") }).state;
     state = advanceTo(state, state.tick + 2);
     const lowAgain = hp(state, enemy.ref);
-    state = damage(state, { source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
     near(lowAgain - hp(state, enemy.ref), 100 * (1 + p.talent.ratio));
     state = update(update(state, enemy.ref, disappear()), enemy.ref, appear([7, 1]));
     state = advanceTo(state, state.tick + 2);
     const outside = hp(state, enemy.ref);
-    state = damage(state, { source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
+    state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
     near(outside - hp(state, enemy.ref), 100);
 });
 

@@ -27,7 +27,7 @@ export function chargeAction<H extends Operator & actions.ActionCapability>(
                 value:
                     action.state.energy >= maxEnergy || hasTarget(battle, unit)
                         ? null
-                        : { timing: chargeTiming(unit), data: {} },
+                        : { hitType: null, timing: chargeTiming(unit), data: {} },
             };
         },
         output(battle, _host, _self, action) {

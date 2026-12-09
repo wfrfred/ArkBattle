@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
@@ -5,6 +6,7 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import {
+    roundHit,
     faceTarget,
     type Attack,
     type PreparedAttackDefinition,
@@ -45,13 +47,17 @@ export const slot = {
     initialize: (battle: BattleState) => ({ state: battle, value: { inSession: false } }),
 } as const;
 
-const launch = singleTarget.create<Greythroat, { readonly power: number; readonly scale: number }>(
+const launch = singleTarget.create<
+    Greythroat,
+    { readonly power: number; readonly scale: number; readonly attackHit: AttackHit }
+>(
     { id: "projectile_swllow", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
     (battle, host, target, snapshot) => {
         const attacker = host.get(battle);
         const source = attacker === undefined ? null : host;
 
         const request = damage.createRequest({
+            attackHit: snapshot.attackHit,
             source,
             target,
             applyWay: "RANGED",
@@ -92,6 +98,7 @@ export function prepare(
     return {
         state: battle,
         value: {
+            hitType: "PHYSICAL" as const,
             targets: targets(battle, unit, 1),
             timing,
             data: { scale },
@@ -113,6 +120,7 @@ export function callbacks<E extends Volley>(): Pick<
             return launch(battle, host, self.state.round.targets[0], {
                 power: offense.resolveAttack(battle, host.get(battle)!),
                 scale: self.state.round.data.scale,
+                attackHit: roundHit(self.state.round),
             });
         },
         onEnd(battle, _host, _self, action, end) {

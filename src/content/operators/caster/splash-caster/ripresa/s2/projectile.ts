@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../../core/common/ref.js";
 import * as projectiles from "../../../../../../core/projectile/index.js";
@@ -17,6 +18,7 @@ interface State {
     readonly target: Ref<Target>;
     readonly source: Ref<Ripresa>;
     readonly impactTick: number;
+    readonly attackHit: AttackHit;
 }
 
 function createProjectile(
@@ -66,6 +68,7 @@ function createProjectile(
                     skill.scale,
                     targets.length,
                     talent,
+                    self.state.attackHit,
                 );
                 const receiver = target.get(battle);
                 const attacker = source.get(battle);
@@ -95,6 +98,7 @@ export function launcher(talent: Parameters["talent"], skill: Skill) {
         host: Ref<Ripresa>,
         targetRef: Ref<Target>,
         index: number,
+        attackHit: AttackHit,
     ): BattleState => {
         const source = host.get(battle);
         const target = targetRef.get(battle);
@@ -109,6 +113,7 @@ export function launcher(talent: Parameters["talent"], skill: Skill) {
             position: target.position,
             state: {
                 source: host,
+                attackHit,
                 target: targetRef,
                 impactTick: battle.tick + flightTicks,
             },

@@ -40,7 +40,7 @@ function injure(state, target, power) {
     return ep.applyDamage(request, ep.calculateDamage(state, request, null), null).state;
 }
 function wound(state, target, power) {
-    return damage(state, {source: null, target, parameters: parameters(power, "TRUE")}).state;
+    return damage(state, {attackHit: null,source: null, target, parameters: parameters(power, "TRUE")}).state;
 }
 
 test("Wandering medics admit both HP and EP needs and prioritize their selected ordering", () => {

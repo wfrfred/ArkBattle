@@ -1,3 +1,4 @@
+import { roundHit } from "../../../../../common/actions/attack.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import { all } from "../../../../../../core/unit/index.js";
@@ -30,7 +31,13 @@ export function createS2(parameters: Parameters, ignition: Ignition) {
                     )
                     .some(() => true),
             output: (battle, host, shot) =>
-                launch(battle, host, shot.state.round.targets[0], projectile),
+                launch(
+                    battle,
+                    host,
+                    shot.state.round.targets[0],
+                    projectile,
+                    roundHit(shot.state.round),
+                ),
         },
     });
 }

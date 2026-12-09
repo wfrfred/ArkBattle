@@ -1,6 +1,10 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { createRelease, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
+import {
+    roundHit,
+    createRelease,
+    type ScaledAttackTiming,
+} from "../../../../common/actions/attack.js";
 import {
     ref as executionRef,
     clearCooldown,
@@ -70,6 +74,7 @@ function createAttackS2({
             return {
                 state: battle,
                 value: {
+                    hitType: "PHYSICAL",
                     timing,
                     data: { activation: activationRef(activation) },
                 },
@@ -115,6 +120,7 @@ function createAttackS2({
                 }
 
                 const request = createRequest({
+                    attackHit: roundHit(self.state.round),
                     applyWay,
                     source: host,
                     target,

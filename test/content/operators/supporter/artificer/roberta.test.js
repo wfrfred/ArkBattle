@@ -82,15 +82,15 @@ test("the same machine retains its remaining shield charges when the protected o
     state = other.state;
     const placed = deploy(state, machineCard, [3, 0]);
     state = placed.state;
-    const hit = damage(state, { source: null, target: other.ref, parameters: parameters(50, "TRUE") });
+    const hit = damage(state, { attackHit: null, source: null, target: other.ref, parameters: parameters(50, "TRUE") });
     assert.equal(hit.value.received.reason, "BLOCKED");
     state = remove(hit.state, other.ref, { reason: "RETREAT" });
     const replacement = placeOperator(state, create(p), [4, 0]);
     state = advanceTo(replacement.state, replacement.state.tick + 1);
     near(vitality.resolveDefense(state, replacement.ref.get(state)), p.attributes.defense * 1.33);
-    const blocked = damage(state, { source: null, target: replacement.ref, parameters: parameters(50, "TRUE") });
+    const blocked = damage(state, { attackHit: null, source: null, target: replacement.ref, parameters: parameters(50, "TRUE") });
     assert.equal(blocked.value.received.reason, "BLOCKED");
-    assert.equal(damage(blocked.state, { source: null, target: replacement.ref, parameters: parameters(50, "TRUE") }).value.application.hpLoss, 50);
+    assert.equal(damage(blocked.state, { attackHit: null, source: null, target: replacement.ref, parameters: parameters(50, "TRUE") }).value.application.hpLoss, 50);
     assert.ok(owner.get(state));
     assert.ok(placed.value.get(state));
 });

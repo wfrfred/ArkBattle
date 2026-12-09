@@ -6,6 +6,7 @@ import { isUnbalanced } from "../../../../../core/unit/capability/shifting/shift
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type AttackTiming,
@@ -58,6 +59,7 @@ function createCast(skill: Skill, traitScale: number) {
                 value:
                     active?.lifecycle === "ACTIVE"
                         ? {
+                              hitType: "PHYSICAL",
                               targets: targets(battle, unit),
                               timing,
                               data: { activation: ref(active) },
@@ -81,7 +83,7 @@ function createCast(skill: Skill, traitScale: number) {
                 });
             }
 
-            return launch(battle, host, target);
+            return launch(battle, host, target, roundHit(self.state.round));
         },
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;

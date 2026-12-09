@@ -77,9 +77,11 @@ Unit Capability 装配时要求每份初始 Restriction 列表的登记 ID 唯�
 
 ### Offense
 
-Offense 保存 attack Attribute，默认下限为0；选择有效来源后按当前范围求值，不取整。查询不附加生命／空间资格，调用者先取得所需能力。
+Offense 保存 attack Attribute，默认下限为0；选择有效来源后按当前范围求值，不取整。另保存 physicalHitRate／artsHitRate 两项独立属性，固定底值1、范围[0,1]，不由每个 Unit Definition 重复配置。两项命中率分别通过 setHitRateContribution／removeHitRateContribution 管理来源，resolveHitRate 按类型和当前 BattleState／宿主求值。查询不附加生命／空间资格，调用者先取得所需能力。
 
 攻击力的采样归输出业务：普通攻击可逐输出读取；弩箭保存发射样本并按来源是否存在选择实时／缓存；泥岩 S2 在自疗和目标循环前采样一次。Offense 不统一这些时点，不在贡献变化后自动维护 Blocking。
+
+sampleHit 是接续 BattleState 的采样操作，按本轮主伤害类型选择物理或法术命中率：等于1直接成功且不消费 RNG，小于1（包括0）抽样一次，返回 HIT 或 HIT_FAILED。具体攻击轮决定调用时点及样本归属，不从最终伤害类型反推，属性变化不会重新抽取已完成样本。原生证据见[案例38的命中率补核](../research/cases/38-damage-classification-and-permissions.md)；结算规则见 [Resource](resource.md)。
 
 ## Layer 与 Hitbox
 

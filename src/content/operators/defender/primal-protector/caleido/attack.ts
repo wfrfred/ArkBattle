@@ -6,6 +6,7 @@ import { hasElemental } from "../../../../../core/unit/capability/elemental/inde
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     faceTarget,
     type State,
     type ScaledAttackTiming,
@@ -68,6 +69,7 @@ export function strike(
         }
 
         const request = createRequest({
+            attackHit: roundHit(self.state.round),
             source: host,
             target,
             applyWay: "MELEE",
@@ -94,7 +96,12 @@ export function createNormal() {
     return {
         prepare: (battle: BattleState, host: Ref<Caleido>) => ({
             state: battle,
-            value: { targets: selectTarget(battle, host.get(battle)!), timing, data: {} },
+            value: {
+                hitType: "PHYSICAL" as const,
+                targets: selectTarget(battle, host.get(battle)!),
+                timing,
+                data: {},
+            },
         }),
         onStart: faceTarget,
         output: (battle: BattleState, host: Ref<Caleido>, self: Execution<State>) =>

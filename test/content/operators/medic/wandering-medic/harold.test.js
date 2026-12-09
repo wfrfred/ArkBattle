@@ -49,7 +49,7 @@ test("Critical Care prioritizes EP injury over HP and multiplies only severe EP 
     const medic = placeOperator(battle(), create(parameters), [1, 1]);
     const wound = ally(medic.state, [2, 1]);
     const severe = ally(wound.state, [3, 1]);
-    const request = damage.createRequest({ source: null, target: wound.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 8000}} });
+    const request = damage.createRequest({ attackHit: null, source: null, target: wound.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 8000}} });
     let state = damage.applyDamage(request, damage.calculateDamage(severe.state, request, null), null).state;
     state = injure(injure(state, wound.ref, 400), severe.ref, 800);
     state = chargeAndRequest(state, medic.ref, 100);

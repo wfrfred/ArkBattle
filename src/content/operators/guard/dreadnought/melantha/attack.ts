@@ -6,6 +6,7 @@ import {
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type Attack,
@@ -64,6 +65,7 @@ function createAttack(): Attack<State, object, Host> {
                     targets.length === 0
                         ? null
                         : {
+                              hitType: "PHYSICAL",
                               targets,
                               timing: action.state.inSession
                                   ? { ...timing, beginTicks: 0 }
@@ -80,6 +82,7 @@ function createAttack(): Attack<State, object, Host> {
 
             const source = host.get(battle)!;
             const request = createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

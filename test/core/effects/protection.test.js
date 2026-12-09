@@ -31,7 +31,7 @@ function hit(state, target, power = 100, type = "PHYSICAL", options = {}) {
     const { forbidden = [], nature = "DAMAGE", source = null, attackType = "NORMAL" } = options;
     const request = {
         source, killer: null, target, attackType, applyWay: "NONE", nature,
-        hitRecovery: true, parameters: parameters(power, type),
+        attackHit: null, hitRecovery: true, parameters: parameters(power, type),
     };
     return damage.applyDamage(request, damage.calculateDamage(state, request, null), {
         exclude: [], forbidden: new Set(forbidden),

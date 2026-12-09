@@ -8,9 +8,12 @@ import { create } from "../../../../../dist/content/operators/guard/lord/leto/un
 import { resolve } from "../../../../../dist/content/operators/guard/lord/leto/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
+import { receiving } from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import { sourceFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
+import { setHitRateContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { update, setHook } from "../../../../../dist/core/unit/index.js";
 import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
@@ -80,9 +83,10 @@ test("Lord Combat prioritizes the blocked target", () => {
     assert.equal([...projectiles.all(state)].length, 0);
 });
 
-test("LOR-X adds independent Arts before the main hit, without recursion through source formula", () => {
+test("LOR-X adds a separate Arts request sharing the attack hit result, without recursion through source formula", () => {
     const host = lappland({ module: { id: "uniequip_002_whitew", level: 1 } });
     const calls = [];
+    const received = [];
     const source = update(host.state, host.ref, setHook(sourceFormula, {
         id: "observe-source", priority: 1,
         invoke(state, { request }, value) {
@@ -93,6 +97,13 @@ test("LOR-X adds independent Arts before the main hit, without recursion through
     const other = lapplandTarget(source, [3, 1]);
     const victim = lapplandTarget(other.state, [4, 1], {
         layer: { type: "AIR" },
+        hooks: Hooks.empty().set(receiving, {
+            id: "observe-receiving", priority: 1,
+            invoke(state, { request }, pending) {
+                received.push([request.attackType, pending.type === "CANCELLED" ? pending.reason : pending.type]);
+                return { state, value: pending };
+            },
+        }),
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(1, -2, 2), restrictions: [] },
     });
     let state = step(victim.state, []);
@@ -106,4 +117,10 @@ test("LOR-X adds independent Arts before the main hit, without recursion through
     near(hits[0].amount, host.parameters.attributes.attack * 0.1 * 0.8);
     near(hits[1].amount, host.parameters.attributes.attack * 0.8 - 100);
     assert.deepEqual(calls, ["NORMAL"]);
+    received.length = 0;
+    state = update(state, host.ref, setHitRateContribution("PHYSICAL", {
+        id: "scenario/no-physical-hit", group: null, value: [modifier({ finalScaler: 0 })],
+    }));
+    state = advanceUntil(state, () => received.length === 2, 100);
+    assert.deepEqual(received, [["ADDITION", "HIT_FAILED"], ["NORMAL", "HIT_FAILED"]]);
 });

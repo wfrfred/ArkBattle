@@ -1,3 +1,5 @@
+import type { AttackHit } from "../../../../core/battle/resource/damage.js";
+import { sampleHit } from "../../../../core/unit/capability/offense/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
@@ -94,13 +96,14 @@ export function createRemote<U extends Caster>(
                 nextAttackTick: nextAttackTick + actions.resolveAttackPeriod(unit),
             },
         });
-        const advanced = advanceDrone(battle, action, target, parameters, slot);
+        const sampled = sampleHit(battle, unit, "ARTS");
+        const advanced = advanceDrone(sampled.state, action, target, parameters, slot);
 
         return hit(
             advanced.state,
             host,
             ref(receiver),
-            snapshotAttack(advanced.state, unit, advanced.value),
+            snapshotAttack(advanced.state, unit, advanced.value, sampled.value),
         );
     }
 
@@ -131,6 +134,7 @@ export function createRemote<U extends Caster>(
         unit: U,
         target: Ref<Unit & Vitality>,
         action: Ref<actions.Action<RemoteDrones<U>>>,
+        attackHit: AttackHit,
     ) {
         const host = ref(unit);
         const active = unit.skill.activation;
@@ -139,7 +143,7 @@ export function createRemote<U extends Caster>(
         }
 
         const activation = ref(active);
-        battle = fireBody(battle, host, target, snapshotAttack(battle, unit, 1));
+        battle = fireBody(battle, host, target, snapshotAttack(battle, unit, 1, attackHit));
 
         for (const [slot, definition] of drones.entries()) {
             const currentHost = host.get(battle);

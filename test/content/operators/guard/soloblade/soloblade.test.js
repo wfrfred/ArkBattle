@@ -28,7 +28,7 @@ function target(state, side = "ENEMY") {
     });
 }
 const hp = (state, host) => host.get(state).vitality.health.hp;
-const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { source, target, parameters: parameters(power, type) });
+const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { attackHit: null, source, target, parameters: parameters(power, type) });
 function tickEffects(state, through) {
     for (let tick = state.tick + 1; tick <= through; tick++) state = effects.advance({ ...state, tick });
     return state;

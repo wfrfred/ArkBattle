@@ -23,7 +23,7 @@ test("Juggernaut trait excludes a wounded unit from ordinary healing on entry", 
     let state = branch.state;
     for (const ref of [ordinary.ref, branch.ref]) {
         const before = ref.get(state).vitality.health.hp;
-        state = damage(state, { source: null, target: ref, nature: "LOSS", parameters: parameters(100, "TRUE") }).state;
+        state = damage(state, { attackHit: null, source: null, target: ref, nature: "LOSS", parameters: parameters(100, "TRUE") }).state;
         assert.equal(ref.get(state).vitality.health.hp, before - 100);
     }
     const eligible = healing(medic.ref.get(state))(state);
@@ -36,7 +36,7 @@ test("UNY-X reduces ordinary damage only from its current blocked source", () =>
     const source = target(host.state, [1.2, 1], { blockable: { volume: 1, restrictions: [] } });
     const other = target(source.state, [1.3, 1]);
     const state = acquire(other.state, host.ref, source.ref);
-    const loss = (current, source) => damage(current, {
+    const loss = (current, source) => damage(current, { attackHit: null,
         source, target: host.ref, parameters: parameters(100, "TRUE"),
     }).value.application.hpLoss;
 

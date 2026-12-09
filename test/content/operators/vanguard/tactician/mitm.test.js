@@ -61,7 +61,7 @@ test("S2 pays SP only after the opening, doubles the live car's block capacity w
     let { state, owner, tokenCard, p } = setup({ skillIndex: 1 });
     const placed = deploy(state, tokenCard, [3, 1]);
     const car = placed.value;
-    state = damage(placed.state, { source: null, target: car, parameters: parameters(100, "TRUE") }).state;
+    state = damage(placed.state, { attackHit: null, source: null, target: car, parameters: parameters(100, "TRUE") }).state;
     const hp = car.get(state).vitality.health.hp;
     state = chargeAndRequest(state, owner, p.skill.cost);
     assert.equal(owner.get(state).skill.activation, null);

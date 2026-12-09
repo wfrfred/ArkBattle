@@ -6,6 +6,7 @@ import * as action from "../../../../../core/unit/capability/action/index.js";
 import { push, shiftable } from "../../../../../core/unit/capability/shifting/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     create as createAttack,
     faceTarget,
     resetAttack,
@@ -57,6 +58,7 @@ function directionalPush(
 function chargeAttack(force: number) {
     return createAttack<WildMane>({
         id: "charge-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -87,6 +89,7 @@ function chargeAttack(force: number) {
             }
 
             const request = createRequest({
+                attackHit: roundHit(execution.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

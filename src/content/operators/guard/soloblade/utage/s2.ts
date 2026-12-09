@@ -1,39 +1,18 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { applyDamage, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { update } from "../../../../../core/unit/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { createNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const { id } = skill;
-    const attack = createNormal((battle, host, self) => {
-        const target = self.state.round.targets[0];
-        if (!canReceiveHp(battle, target)) {
-            return battle;
-        }
-
-        const source = host.get(battle)!;
-        const request = createRequest({
-            source: host,
-            target,
-            applyWay: "MELEE",
-            parameters: {
-                type: source.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",
-                attack: { power: offense.resolveAttack(battle, source) },
-            },
-        });
-
-        return applyDamage(request, calculateDamage(battle, request, null), null).state;
-    });
+    const attack = createNormal((source) =>
+        source.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",
+    );
     const apply = offense.setAttackContribution({
         id,
         group: null,
@@ -60,6 +39,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                 const current = host.get(battle)!;
                 const amount = current.vitality.health.hp * skill.hpLossRatio;
                 const request = createRequest({
+                    attackHit: null,
                     source: host,
                     target: host,
                     applyWay: "NONE",

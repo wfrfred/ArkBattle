@@ -6,7 +6,7 @@ import { canReceiveHp, canReceiveDamage } from "../../../../unit/capability/vita
 import { appendEvents, type Result, type State as BattleState } from "../../../state.js";
 import type { Calculated, Outcome, Request } from "./contract.js";
 import { decrease, confirmDeath } from "../apply.js";
-import type { Pending, Reason } from "../decrease.js";
+import { cancel, type Pending, type Reason } from "../decrease.js";
 import {
     type CommitContext,
     type ReceivingContext,
@@ -65,8 +65,12 @@ export function applyDamage(
         );
     }
 
+    const pending =
+        request.attackType !== "BUFF" && request.attackHit === "HIT_FAILED"
+            ? cancel(before.value, "HIT_FAILED", context.forbidden)
+            : before.value;
     const receivingContext = { ...context, type: "DAMAGE" as const };
-    const committed = decrease(battle, receivingContext, before.value, options);
+    const committed = decrease(battle, receivingContext, pending, options);
     battle = committed.state;
     const outcome = committed.value;
     if (outcome.type !== "APPLIED") {

@@ -44,7 +44,7 @@ test("CHG-X returns current cost and receives two DP for a credited enemy kill",
     const second = deploy(state, wild, [0, 0]);
     state = second.state;
     const enemy = addTarget(state, [3, 0], { vitality: vitality(1) });
-    state = damage(enemy.state, { source: second.value, target: enemy.ref, parameters: parameters(10, "TRUE") }).state;
+    state = damage(enemy.state, { attackHit: null, source: second.value, target: enemy.ref, parameters: parameters(10, "TRUE") }).state;
     assert.equal(state.deployment.dp.balance, 99 - Math.floor(p.attributes.cost * 1.5) + 2);
     state = deployment.retreat(state, second.value);
     assert.equal(state.deployment.dp.balance, 99);

@@ -17,7 +17,7 @@ const immediate = {
 };
 
 function prepare(state, source) {
-    return { state, value: { timing: immediate, targets: [source] } };
+    return { state, value: { timing: immediate, targets: [source], hitType: null } };
 }
 
 test("after-output consumption cannot spend a replacement activation's ammunition", () => {
@@ -185,7 +185,7 @@ test("action-end exhaustion preserves the tail and settles on completion or canc
             consumeAt: "AFTER_OUTPUT", checkAt: "ACTION_END", applyWay: "NONE",
             period: { type: "FIXED", ticks: 4 },
             prepare: (state, source) => ({
-                state, value: { timing: { ...immediate, durationTicks: 3 }, targets: [source] },
+                state, value: { timing: { ...immediate, durationTicks: 3 }, targets: [source], hitType: null },
             }),
             output: state => state,
         });
@@ -225,7 +225,7 @@ test("ammunition attacks require exactly one release, even for untyped JavaScrip
         id: "invalid-shot", normalAttack: true, ammoPerAction: 1,
         consumeAt: "RELEASE", checkAt: "AFTER_OUTPUT", applyWay: "NONE",
         period: { type: "FIXED", ticks: 1 },
-        prepare: (state, source) => ({ state, value: { timing, targets: [source] } }),
+        prepare: (state, source) => ({ state, value: { timing, targets: [source], hitType: null } }),
         output: state => state,
     });
     const definition = {

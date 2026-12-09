@@ -185,7 +185,7 @@ test("sluggish immunity replaces only the sluggish speed contribution without di
 test("sleep combo immunity withdraws the complete sleep mechanism, not unrelated control or independent invincibility", () => {
     const { state, host, other } = fixture();
     function permissions(current) {
-        const hp = damage(current, { source: other, target: host, parameters: parameters(1, "TRUE") });
+        const hp = damage(current, { attackHit: null, source: other, target: host, parameters: parameters(1, "TRUE") });
         const request = { source: other, target: host, attackType: "NONE", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 1 } };
         const ep = epDamage.applyDamage(request, epDamage.calculateDamage(current, request, null), null);
         return [

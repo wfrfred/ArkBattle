@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -6,6 +7,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
+    roundHit,
     faceTarget,
     type PreparedAttackDefinition,
     type SingleScaledAttackTiming,
@@ -35,7 +37,10 @@ export const slot = {
 
 export function createLaunch(talent: Parameters["talent"], scale: number) {
     const attach = createTalent(talent, scale);
-    const launch = singleTarget.create<BluePoison, { readonly power: number }>(
+    const launch = singleTarget.create<
+        BluePoison,
+        { readonly power: number; readonly attackHit: AttackHit }
+    >(
         { id: "projectile_bluep", speedPerSecond: 10, lifetimeTicks: secondsToTicks(5) },
         (battle, host, target, snapshot) => {
             battle = attach?.(battle, host, target) ?? battle;
@@ -46,6 +51,7 @@ export function createLaunch(talent: Parameters["talent"], scale: number) {
 
             const attacker = host.get(battle);
             const request = damage.createRequest({
+                attackHit: snapshot.attackHit,
                 source: attacker === undefined ? null : host,
                 target,
                 applyWay: "RANGED",
@@ -70,11 +76,12 @@ export function createLaunch(talent: Parameters["talent"], scale: number) {
         battle: BattleState,
         host: Ref<BluePoison>,
         receivers: readonly Ref<Unit & Vitality>[],
+        attackHit: AttackHit,
     ) => {
         const power = resolveAttack(battle, host.get(battle)!);
 
         for (const target of receivers) {
-            battle = launch(battle, host, target, { power });
+            battle = launch(battle, host, target, { power, attackHit });
         }
 
         return battle;
@@ -88,13 +95,15 @@ export function normal(launch: Launch) {
         prepare: (battle, host) => ({
             state: battle,
             value: {
+                hitType: "PHYSICAL",
                 targets: targets(battle, host.get(battle)!, 1),
                 timing: normalTiming,
                 data: {},
             },
         }),
         onStart: faceTarget,
-        output: (battle, host, self) => launch(battle, host, self.state.round.targets),
+        output: (battle, host, self) =>
+            launch(battle, host, self.state.round.targets, roundHit(self.state.round)),
     } satisfies Pick<
         PreparedAttackDefinition<object, object, BluePoison>,
         "prepare" | "onStart" | "output"

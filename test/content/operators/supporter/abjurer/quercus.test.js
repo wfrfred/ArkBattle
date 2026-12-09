@@ -38,7 +38,7 @@ function friend(state, position, { maxHp = 1000, taunt = 0, category = "DEFAULT"
     }, position);
 }
 function hurt(state, target, power, type = "TRUE") {
-    return damage(state, { source: null, target, applyWay: "MELEE", parameters: damageParameters(power, type) }).state;
+    return damage(state, { attackHit: null, source: null, target, applyWay: "MELEE", parameters: damageParameters(power, type) }).state;
 }
 function sheltered(state, ref) {
     return forHost(state, ref).some(e => e.definition.id === "protection/shelter" && e.lifecycle === "ACTIVE");

@@ -15,7 +15,7 @@ import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { createPrepared } from "../../../../common/actions/attack.js";
+import { roundHit, createPrepared } from "../../../../common/actions/attack.js";
 import type { createNormal } from "./attack.js";
 import { release } from "./projectile.js";
 import type { Parameters, Volcano } from "./parameters.js";
@@ -72,6 +72,7 @@ function createAction(parameters: Parameters, skill: Volcano) {
                 return {
                     state: cast.state,
                     value: {
+                        hitType: "ARTS",
                         targets,
                         timing: {
                             type: "FIXED",
@@ -91,7 +92,7 @@ function createAction(parameters: Parameters, skill: Volcano) {
                     : [...volley.slice(0, -1), primary];
 
                 for (const target of targets) {
-                    battle = releaseVolcano(battle, host, target);
+                    battle = releaseVolcano(battle, host, target, roundHit(self.state.round));
                 }
 
                 return battle;

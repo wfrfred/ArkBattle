@@ -5,7 +5,7 @@ import {
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
+import { roundHit, create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 
@@ -13,6 +13,7 @@ export function createNormal() {
     return createAttack<Operator>({
         id: "normal-attack",
         normalAttack: true,
+        hitType: "PHYSICAL",
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         timing: {
@@ -40,6 +41,7 @@ export function createNormal() {
 
             const source = host.get(battle)!;
             const request = createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

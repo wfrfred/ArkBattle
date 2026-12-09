@@ -50,12 +50,13 @@ export function createS2(
     );
     const action = createAttack<Kjera, RemoteDrones<Kjera>>(
         remote.initialize,
-        (battle, unit, target, action) =>
+        (battle, unit, target, action, attackHit) =>
             (unit.skill.activation?.lifecycle === "ACTIVE" ? remote.fire : normal)(
                 battle,
                 unit,
                 target,
                 action,
+                attackHit,
             ),
         (battle, host) =>
             host.get(battle)!.skill.activation?.lifecycle === "ACTIVE"

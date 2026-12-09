@@ -60,6 +60,7 @@ export function createS2(
             return {
                 state: battle,
                 value: {
+                    hitType: null,
                     timing: { ...timing, triggers: [{ type: "RELEASE", offsetTicks: 17 }] },
                     data: {
                         activation: ref(active),

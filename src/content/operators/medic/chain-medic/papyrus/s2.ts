@@ -74,6 +74,7 @@ export function createS2(
                     target === undefined
                         ? null
                         : {
+                              hitType: null,
                               targets: [ref(target)],
                               timing: {
                                   type: "FIXED",

@@ -2,6 +2,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
+    roundHit,
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
@@ -21,6 +22,7 @@ const timing: ScaledAttackTiming = {
 export function createAttack(id: string) {
     return attack<Operator>({
         id,
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -39,6 +41,7 @@ export function createAttack(id: string) {
 
             const source = host.get(battle)!;
             const request = damage.createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

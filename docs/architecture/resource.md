@@ -12,7 +12,7 @@ Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与�
 来源 Formula → 目标 Formula → 基础公式 → 来源 Output → Calculated
 
 非零计算输出与基础目标资格
-→ BeforeReceive → 最新接收资格
+→ BeforeReceive → 最新接收资格 → HP Damage 攻击失手判定
 → Receiving（HP 按方向共享，EP Damage 专属，EP Healing 不执行）→ 取消与资格确认
 → 来源 BeforeCommit → 最新接收资格
 → 所属能力提交 → targetApplied → sourceApplied
@@ -54,13 +54,21 @@ HP／EP Damage 顶层必填单值 `attackType`、`applyWay` 与 `nature`：
 
 结算以完整 Request 的分类字段为准，不从阵营、距离、周期、Effect、地形或空来源推导，不改变数学伤害类型。分类采用字符串联合而非组合 mask 是项目选择；不据此断言原生禁止组合。Healing 不携带这些 Damage 分类。
 
-HP Damage 的 `createRequest(RequestInput)` 是不读取 BattleState 的构造入口。source、target、applyWay、伤害类型与 attack.power 必填；省略 killer 时取 source，显式 null 或独立 Ref 保持原值。attackType、nature、hitRecovery 默认 NORMAL、DAMAGE、true，均可覆写。攻击 multiplier、addition 默认 1、0，物法穿透的 fixed、proportional 默认 0；真实／元素伤害不接受穿透参数。构造后的 Request、Parameters 均完整，不把默认值带入运行时结算，不采样攻击力或检查接收资格。 RequestInput 与 Request 保持结构同构；其他资源直接构造完整 Request，不为形式对称增加没有实际构造收益的工厂。
+HP Damage 的 `createRequest(RequestInput)` 是不读取 BattleState 的构造入口。source、target、applyWay、attackHit、伤害类型与 attack.power 必填；省略 killer 时取 source，显式 null 或独立 Ref 保持原值。attackType、nature、hitRecovery 默认 NORMAL、DAMAGE、true，均可覆写。攻击 multiplier、addition 默认 1、0，物法穿透的 fixed、proportional 默认 0；真实／元素伤害不接受穿透参数。构造后的 Request、Parameters 均完整，不把默认值带入运行时结算，不采样攻击力、命中率或检查接收资格。 RequestInput 与 Request 保持结构同构；其他资源直接构造完整 Request，不为形式对称增加没有实际构造收益的工厂。
 
 HP 的三种 Nature、EP 的两种 Nature 分别使用各自同一管线。ENVIRONMENT 标签本身不跳过 Hook、固定数值或改变公式；source、HP hitRecovery 与本次 exclude 分别控制来源、HIT 许可与响应排除。EP 的限制与接收 Hook 通过 request.nature 实现环境免疫，取消权限仍遵守 Receiving 契约，排除 Hook 不删除登记。原生深水损伤来源与齐尔查克条件光环依据见[案例38](../research/cases/38-damage-classification-and-permissions.md#3-shared-flags-完整清单)。
 
 普通无敌和 Presence 的 HP 接收规则只允许 LOSS；流失仍计算防御并进入提交和死亡后继。具体护盾、闪避、减伤或受伤机制按自身资格处理，泥岩只接受 type 为 DAMAGE 且 nature!==LOSS。活性源石为 ENVIRONMENT，敌方深水与标准爆发 HP 输出为 DAMAGE。我方预设的狂躁周期明确允许 HIT；其它标准爆发、活性源石与敌方深水不允许，见 [Elemental](elemental.md#狂躁的行动与时间累加)。
 
 普通 HIT 回复与伤判共用 hp.decrease.receiving，Skill 的监听约定 priority=10000，普通伤判通常为 0。HIT 仅接受 type 为 DAMAGE、未取消、amount>0、nature!==LOSS 且 hitRecovery=true 的工作值，回复后原样返回；前置取消或归零不授予 HIT，后续抵挡或闪避不回滚已完成回复。实际回复仍受 SP 自身资格与容量限制，详见 [Skill](skill.md)。
+
+### 攻击命中快照
+
+HP Damage 的 `attackHit: AttackHit | null` 必须显式声明，无构造默认值；HIT／HIT_FAILED 表示已启动的攻击轮快照，null 表示无该轮上下文的独立输出（如周期伤害、反伤、自损）。本轮真实／元素主攻击等不需按物法命中率抽样时，攻击上下文明确为 HIT；不能用最终数学伤害类型、attackType、applyWay、nature 或 source 推断快照。共享该攻击轮的多目标、多段、附伤及已发弹道传递同一快照，不在 Apply 再抽样。独立输出不因来源存在而参加判定。
+
+在 BeforeReceive 和最新接收资格通过之后，HP Damage 若非 BUFF 且 attackHit 为 HIT_FAILED，对当前工作值调用 `cancel(pending, "HIT_FAILED", forbidden)`，然后继续 Receiving 与 Completed；不改变 Calculate，也不省略正常接收派发。已取消者保留原原因、禁止 HIT_FAILED 则保留原工作值；禁止 MISS 不豁免 HIT_FAILED。该前置取消阻止普通 HIT 回复与标准闪避抽样。零输出与准入拒绝的原门槛保持不变。BUFF 不受攻击失手取消影响，EP 不使用这项命中上下文。
+
+项目选择：弹道在来源离场、source 变为 null 后仍按真实发射轮快照结算；独立无源输出明确使用 null。命中快照与来源身份／击杀归属解耦，不把原生 Unity-null 过滤外推为项目的在途规则。原生边界见[案例38](../research/cases/38-damage-classification-and-permissions.md)。
 
 ## 基础公式与弱点选择
 

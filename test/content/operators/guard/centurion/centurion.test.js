@@ -32,7 +32,7 @@ function enemy(state, position, taunt = 0, category = "DEFAULT") {
         targetable: { category, hatred: "ROUTE_DISTANCE", taunt: attribute(taunt, -2, 2), restrictions: [] },
     });
 }
-const hit = (state, target, power, type = "TRUE") => damage(state, { source: null, target, parameters: parameters(power, type) });
+const hit = (state, target, power, type = "TRUE") => damage(state, { attackHit: null, source: null, target, parameters: parameters(power, type) });
 
 test("Centurion prioritizes blocked targets, fills by creation order, and keeps at least one target", () => {
     const { ref: host, state: initial } = setup();
@@ -62,7 +62,7 @@ test("CEN-Y reduces only physical damage strictly above half HP", () => {
     const full = host.get(initial).vitality.health.hp;
     assert.equal(hit(initial, host, 415, "PHYSICAL").value.application.hpLoss, 80);
     assert.equal(hit(initial, host, 100, "ARTS").value.application.hpLoss, 100);
-    assert.equal(damage(initial, { source: null, target: host, nature: "LOSS",
+    assert.equal(damage(initial, { attackHit: null, source: null, target: host, nature: "LOSS",
         parameters: parameters(415, "PHYSICAL") }).value.application.hpLoss, 100);
     assert.equal(applyAdjustment(initial, { source: null, target: host, killer: null, delta: -100 }).value.received.amount, 100);
 
@@ -86,7 +86,7 @@ test("CEN-X samples each target's blocking relationship, regardless of which all
     }, [5.5, 0]);
     let state = blocking.acquire(captive.state, ally.ref, held.ref);
     state = blocking.acquire(state, blockingEnemy.ref, captive.ref);
-    const attack = (target, nature = "DAMAGE") => damage(state, {
+    const attack = (target, nature = "DAMAGE") => damage(state, { attackHit: null,
         source: specter.ref, target, nature, parameters: parameters(100, "PHYSICAL"),
     }).value.application.hpLoss;
     near(attack(held.ref), 110);

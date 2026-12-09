@@ -42,7 +42,7 @@ function createCast(parameters: Parameters, skill: Skill) {
                 state: battle,
                 value:
                     active?.lifecycle === "ACTIVE"
-                        ? { timing, data: { activation: ref(active) } }
+                        ? { hitType: null, timing, data: { activation: ref(active) } }
                         : null,
             };
         },
@@ -89,6 +89,7 @@ export function createS2(parameters: Parameters, skill: Skill) {
             onStart(battle, host, active) {
                 const amount = host.get(battle)!.vitality.health.hp * skill.hpLossRatio;
                 const request = damage.createRequest({
+                    attackHit: null,
                     source: host,
                     target: host,
                     applyWay: "NONE",

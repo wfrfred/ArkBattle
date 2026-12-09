@@ -31,6 +31,7 @@ export function createS1(
         prepare: (battle, host) => ({
             state: battle,
             value: {
+                hitType: "PHYSICAL",
                 targets: selectTargets(battle, host.get(battle)!, 1),
                 timing,
                 data: { way: "RANGED", scale: skill.attackScale },

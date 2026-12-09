@@ -169,7 +169,7 @@ test("Unit death preserves its attribution through Effect responses and the orig
     const victimEffect = installed.value;
     const request = {
         source: null, killer, target: victim,
-        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true,
+        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true,
         parameters: { type: "TRUE", attack: { power: 40, multiplier: 1, addition: 0 } },
     };
     const ended = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);

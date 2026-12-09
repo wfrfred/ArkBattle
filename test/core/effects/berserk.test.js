@@ -20,7 +20,7 @@ const actor = (x) => ({
     definition: { id: "actor", hooks: Hooks.empty(), vitality: vitality(100), action: actionCapability() },
     hooks: Hooks.empty(), position: [x, 1], initial: {},
 });
-const hurt = (state, target, amount) => damage(state, { source: null, target, parameters: parameters(amount, "TRUE") }).state;
+const hurt = (state, target, amount) => damage(state, { attackHit: null, source: null, target, parameters: parameters(amount, "TRUE") }).state;
 
 test("berserk refreshes actual HP on enable and every Effect Tick without unchanged writes", () => {
     let state = battle([actor(1)]);

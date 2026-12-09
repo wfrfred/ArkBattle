@@ -29,7 +29,7 @@ function target(state, side = "ENEMY", position = [2, 0]) {
     });
 }
 const hp = (state, host) => host.get(state).vitality.health.hp;
-const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { source, target, parameters: parameters(power, type) });
+const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { attackHit: null, source, target, parameters: parameters(power, type) });
 
 test("Utage S2 applies a single deployment LOSS then uses Arts until the timed bonus ends", () => {
     const configuration = { skillIndex: 1 };

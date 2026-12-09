@@ -9,6 +9,7 @@ import { ref as executionRef } from "../../../../core/unit/capability/action/ind
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { resolveCapacity } from "../../../../core/unit/capability/blocking/blocker/index.js";
 import {
+    roundHit,
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
@@ -33,6 +34,7 @@ export function selectTargets(
 export function createAttack(timing: ScaledAttackTiming) {
     return attack<Operator>({
         id: "normal-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -63,6 +65,7 @@ export function createAttack(timing: ScaledAttackTiming) {
                 }
 
                 const request = createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "MELEE",

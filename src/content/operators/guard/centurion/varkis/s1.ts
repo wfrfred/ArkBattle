@@ -27,6 +27,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 return {
                     state: battle,
                     value: {
+                        hitType: "PHYSICAL",
                         targets: selectTargets(battle, host.get(battle)!, hatred(battle)),
                         timing: s1Timing,
                         data: {},

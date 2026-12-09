@@ -33,6 +33,7 @@ export function create(id: string, power: number, durationTicks: number) {
             battle = setState(battle, ref(self), { nextPulse });
             const request = createRequest({
                 source: null,
+                attackHit: null,
                 killer: self.source,
                 target: self.ref.host,
                 attackType: "BUFF",

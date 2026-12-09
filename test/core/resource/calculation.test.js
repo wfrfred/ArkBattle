@@ -19,7 +19,7 @@ import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
 function damageRequest(source, target, power, type = "TRUE", penetration = { fixed: 0, proportional: 0 }) {
     const attack = { power, multiplier: 1, addition: 0 };
     return {
-        source, killer: source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true,
+        source, killer: source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true,
         parameters: type === "PHYSICAL" || type === "ARTS"
             ? { type, attack, penetration }
             : { type, attack },
@@ -235,7 +235,7 @@ test("EP-01: full resistance preserves formula floors and sampled EP output; HP 
     const hpRequest = {
         source: null,
         target,
-        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "ELEMENTAL", attack: { power: 100, multiplier: 1, addition: 0 } },
+        attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "ELEMENTAL", attack: { power: 100, multiplier: 1, addition: 0 } },
     };
     const hp = hpDamage.applyDamage(hpRequest, hpDamage.calculateDamage(applied.state, hpRequest, null), null);
     assert.equal(hp.value.application.hpLoss, 5);

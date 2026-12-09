@@ -43,6 +43,7 @@ function loss(
             const source = self.source?.get(battle) === undefined ? null : self.source;
             const { amount } = self.state;
             const request = damage.createRequest({
+                attackHit: null,
                 source,
                 killer: self.source,
                 target: self.ref.host,

@@ -19,7 +19,7 @@ const configuration = { elite:2,level:80,potential:1,trust:100,skillIndex:0,skil
 const ally = (state,position,maxHp=10000,profession={base:"GUARD",sub:"FIGHTER",extra:[]}) =>
     target(state,position,{side:{value:"ALLY"},vitality:vitality(maxHp),profession});
 const hit = (state,receiver,amount) => {
-    const request = damage.createRequest({source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
+    const request = damage.createRequest({attackHit: null,source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
     return damage.applyDamage(request,damage.calculateDamage(state,request,null),null).state;
 };
 const shield = (state,receiver) => {

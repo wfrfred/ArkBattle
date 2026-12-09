@@ -16,6 +16,7 @@ import * as units from "../../../dist/core/unit/index.js";
 import { disarm } from "../../../dist/core/effects/abnormal/index.js";
 import { install } from "../../../dist/core/effect/index.js";
 import { create } from "../../../dist/content/common/actions/replacement.js";
+import { roundHit } from "../../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
 
 function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced = null } = {}) {
@@ -30,14 +31,14 @@ function fixture({ initial = 4, ordinary = true, special = true, prepareEnhanced
                 const value = {
                     targets: [target],
                     timing: { type: "FIXED", durationTicks: (action.state.windupTicks ?? 1) + 1, triggers: [{ type: "RELEASE", offsetTicks: action.state.windupTicks ?? 1 }] },
-                    data: {},
+                    data: {}, hitType: null,
                 };
                 return { state: role === "enhanced" && prepareEnhanced !== null
                     ? prepareEnhanced(state, host, action) : state, value };
             },
             output(state, source, self) {
                 return damage(state, { source, target: self.state.round.targets[0],
-                    applyWay: "MELEE", parameters: parameters(power, "TRUE") }).state;
+                    applyWay: "MELEE", attackHit: roundHit(self.state.round), parameters: parameters(power, "TRUE") }).state;
             },
         };
     }

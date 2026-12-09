@@ -19,7 +19,7 @@ function fixture(onAttackEnd) {
         period: { type: "FIXED", ticks: 0 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {
-            data: {}, timing: {
+            data: {}, hitType: null, timing: {
                 type: "FIXED", durationTicks: 3, triggers: [{ type: "RELEASE", offsetTicks: 2 }],
             },
         } }),

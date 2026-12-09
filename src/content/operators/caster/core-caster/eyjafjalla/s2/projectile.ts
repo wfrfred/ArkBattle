@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
@@ -27,6 +28,7 @@ interface State extends tracking.FlightState {
     readonly source: Ref<Eyjafjalla>;
     readonly selectionSource: Eyjafjalla;
     readonly cachedAttack: number;
+    readonly attackHit: AttackHit;
     readonly reached: boolean;
     readonly mainHitAttempted: boolean;
     readonly sourcePartition: Ref<Lifetime>;
@@ -81,6 +83,7 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
         }
 
         const request = damage.createRequest({
+            attackHit: self.state.attackHit,
             source: attacker === undefined ? null : sourceRef,
             target: ref(target),
             applyWay: "RANGED",
@@ -228,6 +231,7 @@ export function launch(
     host: Ref<Eyjafjalla>,
     targetRef: Ref<Target>,
     projectile: Projectile,
+    attackHit: AttackHit,
 ) {
     const source = host.get(battle);
     const target = targetRef.get(battle);
@@ -246,6 +250,7 @@ export function launch(
             destination: target.position,
             selectionSource: source,
             cachedAttack: resolveAttack(battle, source),
+            attackHit,
             elapsedTicks: 0,
             reached: false,
             sourcePartition: cardForUnit(battle, host) ?? host,

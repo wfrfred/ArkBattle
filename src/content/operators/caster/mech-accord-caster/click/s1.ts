@@ -23,8 +23,14 @@ export function createS1(
     );
     const action = createAttack<Click, DroneSlots>(
         () => initialDrones(1),
-        (battle, unit, target, action) =>
-            (unit.skill.activation === null ? normal : enhanced)(battle, unit, target, action),
+        (battle, unit, target, action, attackHit) =>
+            (unit.skill.activation === null ? normal : enhanced)(
+                battle,
+                unit,
+                target,
+                action,
+                attackHit,
+            ),
         normalTiming,
     );
     const base = {

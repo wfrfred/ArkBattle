@@ -23,6 +23,7 @@ import {
     type Attack,
     type ReleaseCallbacks,
     type SingleAttackTiming,
+    type HitType,
     type State as AttackState,
 } from "./attack.js";
 import type { ActionHeader } from "./timed.js";
@@ -36,6 +37,7 @@ export interface State {
 export interface AmmoPrepared<T extends Unit = Unit & Vitality> {
     readonly timing: SingleAttackTiming;
     readonly targets: readonly Ref<T>[];
+    readonly hitType: HitType;
 }
 
 export interface AmmoAttackDefinition<H extends object = object, T extends Unit = Unit & Vitality>

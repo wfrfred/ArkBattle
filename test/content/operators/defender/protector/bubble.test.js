@@ -35,7 +35,7 @@ function activate(state, host) {
     return chargeAndActivate(state, host, 100).state;
 }
 function incoming(state, host, source) {
-    return damage(state, { source, target: host, parameters: parameters(100, "TRUE") });
+    return damage(state, { attackHit: null, source, target: host, parameters: parameters(100, "TRUE") });
 }
 
 test("Bubble's spike shield reduces an eligible source's attack even on a blocked hit", () => {

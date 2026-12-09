@@ -81,7 +81,7 @@ function moving(state, host) {
 function hit(state, host, nature = "DAMAGE", ignore) {
     const request = {
         source: null, killer: null, target: host, attackType: "NORMAL", applyWay: "NONE", nature,
-        hitRecovery: true, parameters: parameters(100, "TRUE"),
+        attackHit: null, hitRecovery: true, parameters: parameters(100, "TRUE"),
     };
     return hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), {
         exclude: [], forbidden: new Set(), ignore,

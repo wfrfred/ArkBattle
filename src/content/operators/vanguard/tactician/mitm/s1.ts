@@ -6,7 +6,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
-import { createRelease, resetAttack } from "../../../../common/actions/attack.js";
+import { roundHit, createRelease, resetAttack } from "../../../../common/actions/attack.js";
 import { isLive, selfDestruct } from "../rally-point.js";
 import type { Skill } from "./parameters.js";
 import { mainCar } from "./summons/query.js";
@@ -32,6 +32,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: { readon
                     active?.lifecycle !== "ACTIVE"
                         ? null
                         : {
+                              hitType: "PHYSICAL",
                               timing: {
                                   type: "SCALED",
                                   beginTicks: 0,
@@ -45,7 +46,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: { readon
             };
         },
         onStart: (battle) => dp.modify(battle, skill.dp),
-        output(battle, host) {
+        output(battle, host, self) {
             const car = mainCar(battle, host);
             if (car === undefined || !isLive(battle, car)) {
                 return battle;
@@ -69,6 +70,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: { readon
                 }
 
                 const request = damage.createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "NONE",

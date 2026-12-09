@@ -6,6 +6,7 @@ import {
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
+    roundHit,
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
@@ -37,6 +38,7 @@ export function punch(
             return {
                 state: battle,
                 value: {
+                    hitType: "PHYSICAL",
                     targets,
                     timing: {
                         type: "SCALED",
@@ -59,6 +61,7 @@ export function punch(
 
             const source = host.get(state)!;
             const request = createRequest({
+                attackHit: roundHit(self.state.round),
                 source: host,
                 target,
                 applyWay: "MELEE",

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { create as createAttack } from "../../../../common/actions/attack.js";
+import { roundHit, create as createAttack } from "../../../../common/actions/attack.js";
 import {
     applyDamage,
     calculateDamage,
@@ -21,6 +21,7 @@ export type Attachment = (
 export function createNormal(attachments: readonly Attachment[]) {
     return createAttack<Ethan>({
         id: "normal-attack",
+        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
@@ -66,6 +67,7 @@ export function createNormal(attachments: readonly Attachment[]) {
                 }
 
                 const request = createRequest({
+                    attackHit: roundHit(self.state.round),
                     source: host,
                     target,
                     applyWay: "MELEE",

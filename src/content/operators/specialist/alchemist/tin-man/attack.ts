@@ -1,3 +1,4 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
@@ -11,6 +12,7 @@ import { all } from "../../../../../core/unit/index.js";
 import {
     createPrepared,
     faceTarget,
+    roundHit,
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
@@ -59,11 +61,15 @@ export const timing: ScaledAttackTiming = {
     maxScale: 1,
 };
 
-const launch = singleTarget.create<Tinman, { readonly attack: number }>(
+const launch = singleTarget.create<
+    Tinman,
+    { readonly attack: number; readonly attackHit: AttackHit }
+>(
     { id: "projectile_chr_tinman", speedPerSecond: 5, lifetimeTicks: secondsToTicks(10) },
     (battle, host, target, snapshot) => {
         const unit = host.get(battle);
         const request = damage.createRequest({
+            attackHit: snapshot.attackHit,
             source: unit === undefined ? null : host,
             target,
             applyWay: "RANGED",
@@ -85,6 +91,7 @@ export function prepare(
     unit: Tinman,
     groundOnly: boolean,
     timing: ScaledAttackTiming,
+    hitType: "PHYSICAL" | null,
 ) {
     const selected = targets(battle, unit, groundOnly);
     const target = selected[0]?.get(battle);
@@ -95,6 +102,7 @@ export function prepare(
             target === undefined
                 ? null
                 : {
+                      hitType,
                       targets: selected,
                       timing,
                       data: { destination: target.position },
@@ -104,10 +112,11 @@ export function prepare(
 
 export function normal<E extends ThrowSample>() {
     return {
-        prepare: (battle, host) => prepare(battle, host.get(battle)!, false, timing),
+        prepare: (battle, host) => prepare(battle, host.get(battle)!, false, timing, "PHYSICAL"),
         onStart: faceTarget,
         output(battle, host, self) {
             return launch(battle, host, self.state.round.targets[0], {
+                attackHit: roundHit(self.state.round),
                 attack: resolveAttack(battle, host.get(battle)!),
             });
         },

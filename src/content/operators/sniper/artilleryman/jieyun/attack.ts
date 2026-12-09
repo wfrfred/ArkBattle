@@ -1,10 +1,11 @@
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { createPrepared, faceTarget } from "../../../../common/actions/attack.js";
+import { roundHit, createPrepared, faceTarget } from "../../../../common/actions/attack.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import type { Operator } from "../../../common/unit.js";
 import { blastTargets, NORMAL_SPLASH_RADIUS, selectTargets } from "../targeting.js";
@@ -13,6 +14,7 @@ import type { Jieyun } from "./unit.js";
 interface Snapshot {
     readonly selectionSource: Operator;
     readonly cachedAttack: number;
+    readonly attackHit: AttackHit;
 }
 
 export function createNormal(id = "normal-attack", projectile = "projectile_chr_bdhkgt") {
@@ -45,6 +47,7 @@ export function createNormal(id = "normal-attack", projectile = "projectile_chr_
 
                 const current = source.get(battle);
                 const request = damage.createRequest({
+                    attackHit: snapshot.attackHit,
                     source: current === undefined ? null : source,
                     target,
                     applyWay: "RANGED",
@@ -78,6 +81,7 @@ export function createNormal(id = "normal-attack", projectile = "projectile_chr_
         prepare: (battle, host) => ({
             state: battle,
             value: {
+                hitType: "PHYSICAL",
                 targets: selectTargets(battle, host.get(battle)!, false),
                 timing: {
                     type: "SCALED",
@@ -97,6 +101,7 @@ export function createNormal(id = "normal-attack", projectile = "projectile_chr_
             return launch(battle, ref<Operator>(source), self.state.round.targets[0], {
                 cachedAttack: offense.resolveAttack(battle, source),
                 selectionSource: source,
+                attackHit: roundHit(self.state.round),
             }).state;
         },
     });

@@ -93,6 +93,7 @@ function damage(battle: BattleState, host: Ref<Unit>, amount: number, nature: Na
 
     const request = createRequest({
         attackType: "BUFF",
+        attackHit: null,
         applyWay: "NONE",
         source: null,
         target: units.ref(unit),

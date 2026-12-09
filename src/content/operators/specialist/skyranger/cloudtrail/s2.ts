@@ -71,6 +71,7 @@ function impact(
     const source = attacker === undefined ? null : host;
 
     const request = damage.createRequest({
+        attackHit: hit.attackHit,
         source,
         target,
         applyWay: "RANGED",
