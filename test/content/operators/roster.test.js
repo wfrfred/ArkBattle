@@ -159,6 +159,9 @@ import * as catherineUnit from "../../../dist/content/operators/supporter/artifi
 import * as brigid from "../../../dist/content/operators/sniper/loopshooter/brigid/parameters.js";
 import * as brigidUnit from "../../../dist/content/operators/sniper/loopshooter/brigid/unit.js";
 
+import * as kazemaru from "../../../dist/content/operators/specialist/dollkeeper/kazemaru/parameters.js";
+import * as kazemaruUnit from "../../../dist/content/operators/specialist/dollkeeper/kazemaru/unit.js";
+
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
 }
@@ -228,6 +231,7 @@ const fiveStarRoster = [
     entry(ukusik, ukusikUnit, 1, ["uniequip_002_turdus"]),
     entry(catherine, catherineUnit, 0, ["uniequip_002_cathy"]),
     entry(brigid, brigidUnit, 1, ["uniequip_002_brigid"]),
+    entry(kazemaru, kazemaruUnit, 0, ["uniequip_002_kazema"]),
 ].map(entry => ({ ...entry, level: 80 }));
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
@@ -270,6 +274,7 @@ function battle(initialCards) {
 }
 
 const activationExceptions = {
+    char_4016_kazema: ["CONTENT", "MANUAL"],
     char_4177_brigid: ["CONTENT", "MANUAL"],
     char_4162_cathy: ["PASSIVE", "MANUAL"],
     char_4066_highmo: ["CONTENT", "MANUAL"],
@@ -302,6 +307,7 @@ const activationExceptions = {
 };
 
 const recoveryExceptions = {
+    char_4016_kazema: ["ACTION", "TIME"],
     char_4177_brigid: ["ACTION", "ACTION"],
     char_4162_cathy: [null, "TIME"],
     char_4066_highmo: ["ACTION", "TIME"],
