@@ -2,26 +2,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle, get } from "../../helpers/battle.js";
-import { attribute, vitality } from "../../helpers/attribute.js";
+import { attribute, vitality, elemental } from "../../helpers/attribute.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { parameters } from "../../helpers/vitality.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import * as damage from "../../../dist/core/battle/resource/hp/damage/index.js";
+import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as decrease from "../../../dist/core/battle/resource/hp/decrease.js";
 import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as rng from "../../../dist/core/common/rng.js";
 import { setMaxMinusHpRatio } from "../../../dist/core/unit/capability/vitality/index.js";
-import { artsFragile, barrier, dodge, fragile, isBarrier, isUndead, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection.js";
+import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
+import { artsFragile, barrier, damageBlockOnce, dodge, elementalFragile, fragile, isBarrier, isUndead, physicalFragile, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection.js";
 
-function fixture(overrides = {}) {
+function fixture(overrides = {}, extraDefinition = {}) {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({
         definition: {
             id: "actor",
             hooks: Hooks.empty(),
             vitality: vitality(1000, overrides),
             targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
+            ...extraDefinition,
         },
         position: [index, 1], initial: {}, hooks: Hooks.empty(),
     })));
@@ -219,6 +222,28 @@ test("barriers absorb partially or cancel fully, obey block permissions, and ret
     assert.equal(installed.value.get(fixedPartial.state), undefined);
 });
 
+test("standard single-hit block consumes only the winning source on successful HP damage cancellation", () => {
+    const { state, source, first, second } = fixture();
+    const one = effects.install(state, first, damageBlockOnce(), { ...effectInitial, source });
+    const two = effects.install(one.state, first, damageBlockOnce(10), { ...effectInitial, source: second });
+
+    const forbidden = hit(two.state, first, 40, "PHYSICAL", { forbidden: ["BLOCKED"] });
+    assert.equal(forbidden.value.application.hpLoss, 40);
+    const loss = hit(forbidden.state, first, 20, "TRUE", { nature: "LOSS" });
+    assert.equal(loss.value.application.hpLoss, 20);
+    const adjusted = applyAdjustment(loss.state, { source: null, killer: null, target: first, delta: -10 });
+    assert.equal(hp(adjusted.state, first), 930);
+
+    const blocked = hit(fixed(adjusted.state, first), first, 100, "ELEMENTAL");
+    assert.equal(blocked.value.received.reason, "BLOCKED");
+    assert.equal(one.value.get(blocked.state), undefined);
+    assert.equal(two.value.get(blocked.state).lifecycle, "ACTIVE");
+    const again = hit(blocked.state, first, 100, "TRUE");
+    assert.equal(again.value.received.reason, "BLOCKED");
+    assert.equal(two.value.get(again.state), undefined);
+    assert.equal(hit(again.state, first).value.application.hpLoss, 100);
+});
+
 test("barrier amount can be updated by its owning program with persistent or ending depletion policy", () => {
     const { state, first } = fixture();
     const persistent = effects.install(state, first, barrier(50, false), effectInitial);
@@ -282,6 +307,26 @@ test("arts fragile competes only with its own kind and multiplies ordinary fragi
     assert.equal(hit(stronger.state, first, 100, "ARTS").value.application.hpLoss, 180);
     assert.equal(hit(stronger.state, first, 100, "PHYSICAL").value.application.hpLoss, 150);
     assert.equal(hit(effects.remove(stronger.state, stronger.value), first, 100, "ARTS").value.application.hpLoss, 150);
+});
+
+test("physical and elemental fragile each select their strongest source independently for HP damage only", () => {
+    const { state, source, first, second } = fixture({}, { elemental: elemental(allyBursts) });
+    const ordinary = effects.install(state, first, fragile(0.5), effectInitial);
+    const physicalLow = effects.install(ordinary.state, first, physicalFragile(0.25), { ...effectInitial, source });
+    const physicalHigh = effects.install(physicalLow.state, first, physicalFragile(0.5), { ...effectInitial, source: second });
+    const elementalLow = effects.install(physicalHigh.state, first, elementalFragile(0.25), { ...effectInitial, source });
+    const elementalHigh = effects.install(elementalLow.state, first, elementalFragile(0.5), { ...effectInitial, source: second });
+    const exposed = elementalHigh.state;
+
+    assert.equal(hit(exposed, first, 100, "PHYSICAL").value.application.hpLoss, 225);
+    assert.equal(hit(exposed, first, 100, "ELEMENTAL").value.application.hpLoss, 150);
+    assert.equal(hit(exposed, first, 100, "ARTS").value.application.hpLoss, 150);
+    const ep = { target: first, source, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "BURN", power: 100 } };
+    assert.equal(epDamage.applyDamage(ep, epDamage.calculateDamage(exposed, ep, null), null).value.received.amount, 100);
+
+    const weaker = effects.remove(effects.remove(exposed, physicalHigh.value), elementalHigh.value);
+    assert.equal(hit(weaker, first, 100, "PHYSICAL").value.application.hpLoss, 187.5);
+    assert.equal(hit(weaker, first, 100, "ELEMENTAL").value.application.hpLoss, 125);
 });
 
 test("fragile shares its strongest group across sources and reapplications, retaining each lifetime and hook position", () => {

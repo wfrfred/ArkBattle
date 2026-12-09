@@ -110,6 +110,28 @@ export function dodge(
     );
 }
 
+export function damageBlockOnce(priority = 0): Definition<object, Host> {
+    return receivingEffect(
+        "protection/damage-block-once",
+        { id: "protection/damage-block-once", type: "DEFAULT", priority: 0 },
+        () => ({}),
+        priority,
+        (battle, self, context, pending) => {
+            if (pending.amount <= 0) {
+                return { state: battle, value: pending };
+            }
+
+            const blocked = decrease.cancel(pending, "BLOCKED", context.forbidden);
+
+            return {
+                state:
+                    blocked.type === "CANCELLED" ? remove(battle, ref(self), "DEPLETED") : battle,
+                value: blocked,
+            };
+        },
+    );
+}
+
 export interface BarrierState {
     readonly amount: number;
     readonly endWhenDepleted: boolean;
@@ -245,4 +267,12 @@ export function fragile(ratio: number, priority = 0): Definition<object, Host> {
 
 export function artsFragile(ratio: number, priority = 0): Definition<object, Host> {
     return fragileFor("damage/arts-fragile", ["ARTS"], ratio, priority);
+}
+
+export function physicalFragile(ratio: number, priority = 0): Definition<object, Host> {
+    return fragileFor("damage/physical-fragile", ["PHYSICAL"], ratio, priority);
+}
+
+export function elementalFragile(ratio: number, priority = 0): Definition<object, Host> {
+    return fragileFor("damage/elemental-fragile", ["ELEMENTAL"], ratio, priority);
 }

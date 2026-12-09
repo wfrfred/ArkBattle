@@ -17,12 +17,15 @@ import { hasEffectiveEffect, isEffectiveEffect } from "./abnormal/rules.js";
 export {
     BARRIER,
     dodge,
+    damageBlockOnce,
     barrier,
     isBarrier,
     setBarrierAmount,
     shelter,
     fragile,
     artsFragile,
+    physicalFragile,
+    elementalFragile,
     type BarrierState,
 } from "./protection/damage.js";
 
