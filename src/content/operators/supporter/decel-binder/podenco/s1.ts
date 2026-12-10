@@ -9,43 +9,23 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
     setAttackContribution,
     removeAttackContribution,
-    resolveAttack,
 } from "../../../../../core/unit/capability/offense/index.js";
 import { all, update } from "../../../../../core/unit/index.js";
-import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import { create as attack, faceTarget } from "../../../../common/actions/attack.js";
-import * as singleTarget from "../../../../common/projectiles/single-target.js";
+import { createTrackingHeal } from "../../../common/healing.js";
 import { hatred } from "../../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Podenco } from "./unit.js";
 
-const heal = singleTarget.create<Podenco, { readonly power: number }>(
-    { id: "projectile_chr_podego_s1", speedPerSecond: 5, lifetimeTicks: secondsToTicks(10) },
-    (battle, host, target, data) => {
-        const source = host.get(battle);
-        const request = {
-            source: source === undefined ? null : host,
-            target,
-            parameters: {
-                power: source === undefined ? data.power : resolveAttack(battle, source),
-                multiplier: 1,
-            },
-        };
-
-        return healing.applyHealing(request, healing.calculateHealing(battle, request, null), null)
-            .state;
-    },
-);
-
 function createHeal() {
-    return attack<Podenco>({
-        id: "normal-heal",
-        normalAttack: true,
-        hitType: null,
-        applyWay: "NONE",
-        period: { type: "ATTACK_SPEED" },
+    return createTrackingHeal<Podenco>({
+        projectile: {
+            id: "projectile_chr_podego_s1",
+            speedPerSecond: 5,
+            lifetimeTicks: secondsToTicks(10),
+        },
+        multiplier: 1,
         timing: {
             type: "SCALED",
             beginTicks: 0,
@@ -75,11 +55,6 @@ function createHeal() {
                 ).map(ref),
             };
         },
-        onStart: faceTarget,
-        output: (battle, host, shot) =>
-            heal(battle, host, shot.state.round.targets[0], {
-                power: resolveAttack(battle, host.get(battle)!),
-            }),
     });
 }
 

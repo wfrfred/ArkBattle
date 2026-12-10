@@ -10,7 +10,7 @@
 
 - [action.ts](../../../../../src/content/operators/supporter/decel-binder/action.ts) 的 `normal`、`selectTargets`、`createProjectile` 选择当前 Range 内 DEFAULT 地空敌人、普通仇恨顺序，普攻取一名；追踪弹有效输出时先 `slow` 安装有限且不受抵抗时长修正的标准停顿，再结算法术伤害，来源注销退回发射攻击力。
 - [module.ts](../../../../../src/content/operators/supporter/decel-binder/module.ts) 的 `recoverySpeed` 按独立格范围检查在场敌方 Ranked 单位（不要求 Targetable 或可见）；按存在状态增删自然回复速度贡献，停用清除。波登可保留原表模块 `range_id` 而非使用当前攻击 Range，见[实际范围判定](../../../../research/evidence/enemy-in-range-20261206/README.md)；其他 DEC-X 实际范围仍需绑定核实。
-- 停顿时长、选择名额、弹道及条件回技范围是变化轴；技能可以明确复用或替代分支行为（群体停顿、多发攻击、治疗等），不因是凝滞师就给所有伤害或治疗附停顿。
+- 停顿时长、选择名额、弹道及条件回技范围是变化轴；技能可以明确复用或替代分支行为（群体停顿、多发攻击、治疗等），不因是凝滞师就给所有伤害或治疗附停顿。波登可 S1 使用[普通单目标追踪治疗配方](../../../common/README.md)，保留自身选靶与时序。
 
 ## 已接入干员
 

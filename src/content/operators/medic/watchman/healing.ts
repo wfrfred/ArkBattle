@@ -8,12 +8,8 @@ import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
-import {
-    create,
-    faceTarget,
-    type SingleScaledAttackTiming,
-} from "../../../common/actions/attack.js";
-import * as singleTarget from "../../../common/projectiles/single-target.js";
+import { type SingleScaledAttackTiming } from "../../../common/actions/attack.js";
+import { createTrackingHeal } from "../../common/healing.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
@@ -61,17 +57,9 @@ export function heal(
 }
 
 export function normal(id: string, speedPerSecond: number, timing: SingleScaledAttackTiming) {
-    const launch = singleTarget.create<Operator, { readonly attack: number }>(
-        { id, speedPerSecond, lifetimeTicks: secondsToTicks(10) },
-        (battle, source, target, snapshot) => heal(battle, source, target, snapshot.attack, 1),
-    );
-
-    return create<Operator>({
-        id: "normal-heal",
-        normalAttack: true,
-        applyWay: "NONE",
-        hitType: null,
-        period: { type: "ATTACK_SPEED" },
+    return createTrackingHeal<Operator>({
+        projectile: { id, speedPerSecond, lifetimeTicks: secondsToTicks(10) },
+        multiplier: 1,
         timing,
         select(battle, host) {
             const source = host.get(battle)!;
@@ -84,12 +72,6 @@ export function normal(id: string, speedPerSecond: number, timing: SingleScaledA
                     priority(battle),
                 ).map(ref),
             };
-        },
-        onStart: faceTarget,
-        output(battle, host, execution) {
-            return launch(battle, host, execution.state.round.targets[0], {
-                attack: resolveAttack(battle, host.get(battle)!),
-            });
         },
     });
 }

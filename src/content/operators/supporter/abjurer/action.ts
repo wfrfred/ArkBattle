@@ -5,22 +5,22 @@ import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
-import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
     roundHit,
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
+    type SingleScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { hatred } from "../../../common/targeting.js";
+import { createTrackingHeal, type Healed } from "../../common/healing.js";
 import type { Operator } from "../../common/unit.js";
 
 export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
@@ -91,46 +91,18 @@ export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
     });
 }
 
-export type Healed = (battle: BattleState, target: Ref<Unit & Vitality>) => BattleState;
-
 export function restore(
     id: string,
     speed: number,
-    timing: ScaledAttackTiming,
+    timing: SingleScaledAttackTiming,
     scale: number,
     onHealed?: Healed,
 ) {
-    const launch = singleTarget.create<Operator, { readonly power: number }>(
-        { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
-        (battle, host, target, snapshot) => {
-            const source = host.get(battle);
-            const request = {
-                source: source === undefined ? null : host,
-                target,
-                parameters: {
-                    power: source === undefined ? snapshot.power : resolveAttack(battle, source),
-                    multiplier: scale,
-                },
-            };
-            const result = healing.applyHealing(
-                request,
-                healing.calculateHealing(battle, request, null),
-                null,
-            );
-
-            return result.value.type === "APPLIED" && onHealed !== undefined
-                ? onHealed(result.state, target)
-                : result.state;
-        },
-    );
-
-    return attack<Operator>({
-        id: "normal-heal",
-        normalAttack: true,
-        hitType: null,
-        applyWay: "NONE",
-        period: { type: "ATTACK_SPEED" },
+    return createTrackingHeal<Operator>({
         timing,
+        projectile: { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
+        multiplier: scale,
+        ...(onHealed === undefined ? {} : { onHealed }),
         select: (battle, host) => {
             const self = host.get(battle)!;
 
@@ -152,11 +124,6 @@ export function restore(
                 ).map(ref),
             };
         },
-        onStart: faceTarget,
-        output: (battle, host, self) =>
-            launch(battle, host, self.state.round.targets[0], {
-                power: resolveAttack(battle, host.get(battle)!),
-            }),
     });
 }
 

@@ -1,3 +1,4 @@
+import type { Healed } from "../../../common/healing.js";
 import * as abjurer from "../action.js";
 
 const timing = {
@@ -12,7 +13,7 @@ const timing = {
 export function createNormal() {
     return abjurer.normal("projectile_quercu", 10, timing);
 }
-export function createRestore(healScale: number, releaseTicks: number, onHealed?: abjurer.Healed) {
+export function createRestore(healScale: number, releaseTicks: number, onHealed?: Healed) {
     return abjurer.restore(
         "projectile_quercu_heal",
         5,
