@@ -145,11 +145,9 @@ Runtime 每 Tick 在 Schedule／Unit tick 后、Elemental／Skill 前调用一�
 
 Expiration 有三种形式：DURATION 保存完整重启预算 duration、当前 remaining 与本地 rate 贡献集合（`readonly Contribution<number>[]`）；DEADLINE 保存绝对 Tick；INFINITE 不自动到期。duration 与 remaining 始终是未折算的时间预算，remaining 可大于 duration，刷新当前余量不自动改重启预算。rate 元素表示乘算因子，空集合的乘积为每 Tick 1，零因子暂停自动扣时。
 
-ACTIVE／INACTIVE 先处理时间并发布时间，再仅对 ACTIVE 调用 onTick；第三参数保存本次推进前的 Expiration，第四参数 deltaTicks 是该 Definition 选择的回调时间增量。默认 `tickClock: "WORLD"` 给出 1，每个世界 Tick 仍只调用一次；显式 `tickClock: "HOST"` 则消费同次采样的有效宿主增量。零倍率不跳过业务回调，周期程序按实际 deltaTicks 推进自己的逻辑余量。INACTIVE 不执行周期，不补发暂停期间输出。
+ACTIVE／INACTIVE 先自动扣减并发布时间，再仅对 ACTIVE 调用 onTick；第三参数保存本次推进前的时间样本。扣量为本地有效贡献乘积与宿主有效 rate 贡献乘积之积，两套集合分别解析既有竞争规则，宿主贡献先以 `applies` 筛选再竞争，仅求值有效规则的 `factor`。没有剩余预算或本地有效零因子时不求值宿主倍率；空贡献走快速路径。有效因子及最终扣量有限非负，零因子压制其他乘算因子；不存储有效倍率缓存。随后重读实例和时间，按普通／STACK 政策到期。自动扣到零仍执行最后一次自身业务，回调续期或转换时间形式以最新结果为准。
 
-HostRules.rate 先以 applies 筛选再竞争，仅求值有效规则的 factor，合成单个非负增量；相对 DURATION 自动扣量为本地有效倍率与该增量之积。本地 expiration.rate 仅属期限，不隐式缩放周期；相对寿命及 HOST 回调共享同一次宿主倍率采样，周期不从剩余期限差反推增量。即使 INFINITE／DEADLINE 无相对期限，明确消费 HOST 时间的回调仍使用该增量；没有有效期限且无 HOST 回调需求时不求值宿主规则。DEADLINE 的截止 Tick 始终是绝对的。Definition 可通过 `affectedByTimeRate: true` 声明标准迟钝作用许可，默认否；选择 HOST 时钟不等于自动获得迟钝许可。
-
-自动扣到零仍执行最后一次自身业务，回调续期或转换时间形式以最新结果为准。普通世界周期保留 `nextPeriodicTick(dueTick, currentTick, intervalTicks)` 的绝对相位契约，该纯查询不派发或补发输出，不代替业务资格判定。依赖结束可能取消尚未轮到的子实例本轮回调；不新增特殊 Tick 排序或跨领域时钟。依据 [Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)。
+有效零倍率不自动扣时，但 ACTIVE 仍运行 onTick；DEADLINE／INFINITE 的 ACTIVE 实例也照常执行业务且不求值 rate。INACTIVE 不补发暂停期间的输出。周期相位归具体 Definition；需要保留绝对相位而跳过错过的周期时，使用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`（正周期，返回严格晚于当前 Tick 的最近原相位期限）。该纯查询不派发或补发输出，不代替业务的资格判定。宿主 rate 规则仅修正期限推进，不缩放世界帧、内部周期或 onTick 次数。依赖结束可能取消尚未轮到的子实例本轮回调；不新增特殊 Tick 排序或共享时钟。
 
 ### 必要回归场景
 
@@ -214,7 +212,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
-[resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量及明确 HOST 周期的增量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 无寿命可缩时；其 resistable 仍影响对应准入／净化，显式 HOST 周期可按该规则消费修正后的增量，普通世界周期不变。
+[resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 的 resistable 属性继续只影响对应准入／净化，不参与寿命缩时。
 
 普通抵抗的 START（安装、启用前）和抵抗实际 ENABLED 通过标准抗性模块的 `acquired` 宿主 Hook 通知专用程序；不新增 Unit Capability 或通用 Effect 事件，也不把通知变成数值缓存。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
 
@@ -299,8 +297,6 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 - `massLoss`（`attribute/mass-loss`）为所有标准轻量化来源的独立 DEFAULT 组，质量等级加算 -1，不与其他普通重量修正强制竞争。
 - `peakPerformanceAttack(ratio)` 与 `peakPerformanceAttackSpeed(amount)` 为精力充沛的两个标准子项，分别在 `attribute/peak-performance/attack` 和 `attribute/peak-performance/attack-speed` DEFAULT 组取最高，输出普通攻击力乘数和实际攻速加值。血线门槛、父效果生命周期和具体参数归 Content，不能用一个竞争父项代替两个独立子项。
 - `spRecover(amount)`（`attribute/sp-recover`）为自然 SP 回复速度加值的标准 DEFAULT 组，取最高实际值；不同于回复倍率、外部技力回复及独立的坚忍回复速度贡献。
-
-[slow-down](../../src/core/effects/slow-down.ts) 提供 `slowDown(ratio, maxStacks)`：单层比例有限且在 [0,1]，实际叠层上限为正安全整数。外层 `attribute/slow-down` STACK 按 Card 来源（无 Card 时按 Unit Ref）分区，同源续期、满层仍刷新，到期结束全部层。同源持续实例保留首次 Definition，重复施加应使用同一单层比例和层数配置。各来源保留独立层数与期限；当前有效实例以实际层数乘比例计算强度，同组贡献跨来源按最高强度竞争。移速、攻速、Action 时间速率分别登记 `multiplier: -strength`；Effect 宿主 rate 独立登记 `max(0, 1 - strength)` 并仅匹配明确的迟钝许可。各贡献同组同优先级，停用撤贡献、恢复按现存层数生效；各底层属性维持其自身范围。外层 STACK 实例不因另一来源强度较高而停用；这对应原生外层叠层与内层竞争。Effect rate 不读取 Action，任何符合资格的 Unit 宿主无须具备 Action。许可固定冷却及逻辑触发时钟由 [Action](action.md) 的 TIME_RATE 对应 mode 消费；许可 Buff 的相对期限和 HOST 周期由 Effect 自己消费。自身期限及普通 SP 默认不减速。依据 [Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)。
 
 ### 标准弹药免耗
 

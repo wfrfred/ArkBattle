@@ -28,9 +28,7 @@ export function resolvePeriod(
             return definition.period.ticks;
 
         case "TIME_RATE":
-            return definition.period.mode === "DELTA"
-                ? definition.period.ticks
-                : definition.period.ticks / Math.min(4, Math.max(0.03, resolveTimeRate(source)));
+            return definition.period.ticks / Math.min(4, Math.max(0.03, resolveTimeRate(source)));
 
         case "ATTACK_SPEED":
             return resolveAttackPeriod(source);

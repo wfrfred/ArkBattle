@@ -2,10 +2,6 @@ export { ref } from "../../../common/ref.js";
 
 export type { Action } from "./action.js";
 
-export type { State as CooldownState } from "./cooldown.js";
-
-export { remaining as remainingCooldown } from "./cooldown.js";
-
 export type { Execution, ExecutionRef } from "./execution.js";
 
 export type {

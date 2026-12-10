@@ -37,7 +37,7 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；TIME_RATE/PERIOD 比例接续与 DELTA 原始余量、首次等待、执行暂停及结束重置 | [Action](../../test/core/action.test.js) |
+| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；选择性时间倍率周期独立接续冷却比例 | [Action](../../test/core/action.test.js) |
 | [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算，弹药报告区分名义消耗与实扣（含免耗） | [Skill](../../test/core/skill.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；分组竞争和合并保留正确实例及时间预算；清洗按独立实例耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
@@ -51,7 +51,6 @@
 | [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效；有效震颤从无到有同步通知 | [麻痹](../../test/core/effects/paralysis.test.js) |
 | [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序；分类型脆弱及固定抵减竞争／权限、来源法术增幅与接收阶段分离、公共单次抵挡成功消费；持续不死多来源及 HP／债务保底而不拦显式离场 | [保护](../../test/core/effects/protection.test.js) |
 | [Effect](effect.md#标准属性效果) | 虚弱、三类鼓舞、轻量化、两类精力充沛、四类目标侧属性偷取及标准自然 SP 加值各自竞争，鼓舞标记独立于准入 | [属性效果](../../test/core/effects/attribute.test.js) |
-| [Effect](effect.md#标准属性效果)、[Action](action.md) | 标准迟钝同源续期叠层、移动／行动／Effect 贡献跨源择强、无 Action 宿主及定向时间消费 | [迟钝](../../test/core/effects/slow-down.test.js) |
 | [Effect](effect.md#标准弹药免耗) | 标准免耗竞争按最高概率，禁用胜者不改选弱者 | [弹药免耗](../../test/core/effects/skill.test.js) |
 | [Effect](effect.md) | 坚忍的生命采样与独立属性绑定及乘区；起飞的层级与阻挡变化 | [坚忍](../../test/core/effects/berserk.test.js)、[起飞](../../test/core/effects/liftoff.test.js) |
 

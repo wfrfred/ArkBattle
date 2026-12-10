@@ -85,10 +85,7 @@ export function createMagazine<H extends Hunter>({ capacity, extraOnEmpty }: Par
     function available(battle: BattleState, self: Hunter): boolean {
         return !self.action.actions
             .values()
-            .some(
-                (a) =>
-                    a.execution !== null || actions.remainingCooldown(a.cooldown, battle.tick) > 0,
-            );
+            .some((a) => a.execution !== null || a.cooldown.readyAtTick > battle.tick);
     }
 
     function canShoot(battle: BattleState, self: Hunter): boolean {

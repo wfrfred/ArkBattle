@@ -1,55 +1,33 @@
-import { replaceIn } from "../../../common/object.js";
-
-export interface PeriodState {
-    readonly mode: "PERIOD";
+export interface State {
     readonly periodTicks: number;
     readonly readyAtTick: number;
 }
 
-export interface DeltaState {
-    readonly mode: "DELTA";
-    readonly periodTicks: number;
-    readonly remainingTicks: number;
-}
-
-export type State = PeriodState | DeltaState;
-
-export function initialize(periodTicks: number, tick: number): PeriodState {
-    return { mode: "PERIOD", periodTicks, readyAtTick: tick };
+export function initialize(periodTicks: number, tick: number): State {
+    return { periodTicks, readyAtTick: tick };
 }
 
 export function remaining(state: State, tick: number): number {
-    return state.mode === "PERIOD" ? Math.max(0, state.readyAtTick - tick) : state.remainingTicks;
+    return Math.max(0, state.readyAtTick - tick);
 }
 
 export function reset(state: State, tick: number): State {
-    return state.mode === "PERIOD"
-        ? replaceIn(state, ["readyAtTick"], tick + state.periodTicks)
-        : replaceIn(state, ["remainingTicks"], state.periodTicks);
+    const readyAtTick = tick + state.periodTicks;
+
+    return readyAtTick === state.readyAtTick ? state : { ...state, readyAtTick };
 }
 
 export function clear(state: State, tick: number): State {
-    return state.mode === "PERIOD"
-        ? replaceIn(state, ["readyAtTick"], tick)
-        : replaceIn(state, ["remainingTicks"], 0);
+    return state.readyAtTick === tick ? state : { ...state, readyAtTick: tick };
 }
 
-export function advance(state: DeltaState, timeRate: number): DeltaState {
-    return replaceIn(state, ["remainingTicks"], Math.max(0, state.remainingTicks - timeRate));
-}
-
-export function resizeKeepingProgress(
-    state: PeriodState,
-    periodTicks: number,
-    tick: number,
-): PeriodState {
+export function resizeKeepingProgress(state: State, periodTicks: number, tick: number): State {
     if (periodTicks === state.periodTicks) {
         return state;
     }
 
-    const left = remaining(state, tick);
-    const fraction = left === 0 ? 0 : Math.min(1, left / state.periodTicks);
+    const fraction = Math.min(1, remaining(state, tick) / state.periodTicks);
     const readyAtTick = tick + periodTicks * fraction;
 
-    return { mode: "PERIOD", periodTicks, readyAtTick };
+    return { periodTicks, readyAtTick };
 }

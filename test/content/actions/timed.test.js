@@ -55,7 +55,7 @@ test("neutral fixed actions run arbitrary same-tick labels in order, with no att
     });
 
     const { state: initial, host, action } = setup(definition);
-    let state = actions.setCooldown(initial, action, { mode: "PERIOD", periodTicks: 10, readyAtTick: 0.5 });
+    let state = actions.setCooldown(initial, action, { periodTicks: 10, readyAtTick: 0.5 });
     state = units.update(state, host, units.setHook(actions.beforeRelease, {
         id: "before", priority: 0, invoke() { assert.fail("neutral labels do not dispatch release hooks"); },
     }));

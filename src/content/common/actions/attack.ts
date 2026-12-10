@@ -123,7 +123,7 @@ export function fromFrames(value: unknown): SingleScaledAttackTiming {
 export type HitType = HitRateType | null;
 
 export interface ReleaseRound<E extends object> {
-    readonly previousReadyAtTick: number | null;
+    readonly previousReadyAtTick: number;
     readonly data: E;
     readonly hitType: HitType;
     readonly attackHit: AttackHit | undefined;
@@ -360,7 +360,7 @@ function createReleaseProgram<
     Q extends ReleasePrepared<object>,
 >(
     definition: ReleaseProgramDefinition<P, R, H, Q>,
-    prepareRound: (prepared: Q, previousReadyAtTick: number | null) => R | null,
+    prepareRound: (prepared: Q, previousReadyAtTick: number) => R | null,
 ): ActionDefinition<P, ProgramState<R>, H> {
     const program = timed.create<P, R, H, AttackTriggerType>({
         id: definition.id,
@@ -381,10 +381,7 @@ function createReleaseProgram<
                 return { state: battle, value: null };
             }
 
-            const round = prepareRound(
-                prepared.value,
-                current.cooldown.mode === "PERIOD" ? current.cooldown.readyAtTick : null,
-            );
+            const round = prepareRound(prepared.value, current.cooldown.readyAtTick);
             if (round === null) {
                 return { state: battle, value: null };
             }
@@ -395,13 +392,9 @@ function createReleaseProgram<
         },
         onStart(battle, host, self, action) {
             const { previousReadyAtTick } = self.state.round;
-            const { cooldown } = action.get(battle)!;
-            if (
-                cooldown.mode === "PERIOD" &&
-                previousReadyAtTick !== null &&
-                self.startedAtTick >= previousReadyAtTick &&
-                self.startedAtTick - previousReadyAtTick < 1
-            ) {
+            const overdue = self.startedAtTick - previousReadyAtTick;
+            if (overdue >= 0 && overdue < 1) {
+                const { cooldown } = action.get(battle)!;
                 battle = actions.setCooldown(battle, action, {
                     ...cooldown,
                     readyAtTick: previousReadyAtTick + cooldown.periodTicks,
@@ -469,12 +462,10 @@ function release<P extends object, S extends object, H extends object>(
     if (permission.value.type === "INTERRUPT") {
         const recoveryTicks = permission.value.recoveryTicks;
         const { cooldown } = action.get(battle)!;
-        if (cooldown.mode === "PERIOD") {
-            battle = actions.setCooldown(battle, action, {
-                ...cooldown,
-                readyAtTick: Math.max(cooldown.readyAtTick, battle.tick + recoveryTicks),
-            });
-        }
+        battle = actions.setCooldown(battle, action, {
+            ...cooldown,
+            readyAtTick: Math.max(cooldown.readyAtTick, battle.tick + recoveryTicks),
+        });
 
         return actions.cancel(battle, identity, "INTERRUPTED");
     }

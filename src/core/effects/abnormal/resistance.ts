@@ -90,9 +90,7 @@ export function remainingResistance(ratios: Resistance): number {
 
 const rateRule: RateRule = {
     applies: (_battle, target) =>
-        target.componentOf === null &&
-        target.resistable &&
-        (target.expiration.type === "DURATION" || target.definition.tickClock === "HOST"),
+        target.componentOf === null && target.resistable && target.expiration.type === "DURATION",
     factor: (battle, target) =>
         1 / remainingResistance(resolveResistance(battle, target.ref.host, target.definition)),
 };
