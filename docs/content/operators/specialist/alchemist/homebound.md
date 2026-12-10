@@ -11,7 +11,7 @@
 - **S1**：按原表充能上限支付一次技能（M3 为两份），动作结束即恢复 SP 回复，无需等待场结束。每位接触地面敌人独立获得移速最终倍率降低及周期法伤（M3 半径 1.5，持续 10 秒，伤害倍率 0.8、移速倍率 0.5）。同场重入重新计时；重叠场的慢速及伤害各自独立，非标准停顿。
 - **S2**：基于同一投掷机制（仅一份充能），每个接触者有独立基础周期法伤（M3 半径 2，持续 35 秒，伤害倍率 0.2）；接触开始和此后每 0.1 秒检查实际重量，达到 3 或以上时额外安装独立慢速与法伤子项（M3 伤害倍率 1.8、移速倍率 0.3），跌破时移除，重新达标时子项重新起算，不改基础伤害时钟。两类周期均首次 0.9 秒、随后每秒一次，使用发射时攻击力快照，BUFF／NONE，来源空且保留原施法者击杀归属，不继承攻击轮判定。非 Shiftable 者按轻型处理。
 - **第一天赋**：仅自身技能场接触的地面敌人受物理、法术命中率最终倍率降低，重量 >=3 切换重型降幅；接触开始立即判断、此后每 0.1 秒复查实际重量。天赋候选各属具体场，同名天赋不叠加、不随施法者离场结束；移除赢家后剩余候选按各自已更新的重量降幅竞争。依据 [Case 01](../../../../research/cases/01-buff-installation-and-parent-scope.md) 与补核 Holder 6414/6415（有效负比例）及 `_CalculatePriority` #66765（绝对值优先级）。
-- 分支共享程序：[普攻及选敌](../../../../../src/content/operators/specialist/alchemist/attack.ts)、[手动投掷](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts)、[独立接触法伤](../../../../../src/content/operators/specialist/alchemist/dot.ts)；减速、重量条件及第一天赋保留专属实现。
+- 分支共享程序：[普攻及选敌](../../../../../src/content/operators/specialist/alchemist/attack.ts)、[手动投掷](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts)、[独立接触法伤](../../../../../src/content/operators/specialist/alchemist/dot.ts)；减速、重量条件及第一天赋保留专属实现；[S1](../../../../../src/content/operators/specialist/alchemist/homebound/s1.ts)、[S2](../../../../../src/content/operators/specialist/alchemist/homebound/s2.ts) 分别在装配时选定慢速 DOT、基础 DOT 加重型子项，并按天赋解锁选择接触命中率程序，共享本体投掷时序与场参数。
 
 ## 取舍与未核实项
 

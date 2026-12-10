@@ -54,6 +54,7 @@ test("Second talent scales BUFF damage only, from any source, in its own alchemy
     const enemy = target(tinman.state,[2,1]);
     let state = chargeAndActivate(enemy.state,tinman.ref,p.skill.cost).state;
     state = advanceUntil(state,s=>field(s)?.state.phase==="FIELD",100);
+    near(resolveAttack(state,enemy.ref.get(state)),10);
     const hp = enemy.ref.get(state).vitality.health.hp;
     state = hit(state,enemy.ref,"NORMAL",100);
     near(hp-enemy.ref.get(state).vitality.health.hp,100);
@@ -88,4 +89,8 @@ test("S2 can throw without enemies, and overlapping units grant additive regener
     const before = ally.ref.get(state).vitality.health.hp;
     state = advanceTo(state,state.tick+30);
     near(ally.ref.get(state).vitality.health.hp-before,2*amount);
+    state = projectiles.remove(state,projectiles.ref(first),"ELIMINATED");
+    near(resolveRecoverySpeed(state,ally.ref.get(state)),amount);
+    state = projectiles.remove(state,projectiles.ref(field(state)),"ELIMINATED");
+    near(resolveRecoverySpeed(state,ally.ref.get(state)),0);
 });

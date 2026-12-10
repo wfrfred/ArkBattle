@@ -6,14 +6,16 @@ import { baseUnit, type Operator } from "../../../common/unit.js";
 import { alcX } from "../module.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 
 export type Homebound = Operator & ActionCapability<Homebound> & SkillCapability<Homebound>;
 
 export function create(parameters: Parameters): Homebound["definition"] {
     const { attributes, skill, talent } = parameters;
     const normal = createNormal();
-    const selected = createSkill(skill, talent, normal);
+    const selected =
+        skill.type === "S1" ? createS1(skill, talent, normal) : createS2(skill, talent, normal);
 
     return {
         ...baseUnit(operatorId, { base: "SPECIALIST", sub: "ALCHEMIST" }, parameters),

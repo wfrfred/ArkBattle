@@ -1,22 +1,15 @@
-import type { Result, State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import {
-    install,
-    type Definition,
-    type Effect,
-    type HostRef,
-} from "../../../../../core/effect/index.js";
+import { ref } from "../../../../../core/common/ref.js";
+import type { Definition } from "../../../../../core/effect/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
-import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import { weaken } from "../../../../../core/effects/attribute.js";
-import { launch, type AlchemyUnit } from "../alchemy-unit.js";
-import { createDot } from "../dot.js";
+import { attachEffects, installContact, launch } from "../alchemy-unit.js";
+import { dotContact } from "../dot.js";
 import type { Parameters } from "./parameters.js";
-import { damageTaken } from "./talent.js";
+import { talentContacts } from "./talent.js";
 
 type Recipient = Unit & vitality.Vitality;
 
@@ -30,7 +23,7 @@ function regeneration(amount: number): Definition<object, Recipient> {
                 battle,
                 self.ref.host,
                 vitality.setContribution("recoverySpeed", {
-                    id: `effect/${self.id}/recovery`,
+                    id: `@effect/${self.id}/recovery`,
                     group: null,
                     value: [modifier({ addition: amount })],
                 }),
@@ -39,69 +32,67 @@ function regeneration(amount: number): Definition<object, Recipient> {
             update(
                 battle,
                 self.ref.host,
-                vitality.removeContribution("recoverySpeed", `effect/${self.id}/recovery`),
+                vitality.removeContribution("recoverySpeed", `@effect/${self.id}/recovery`),
             ),
     };
 }
 
-export function createField(skill: Parameters["skill"], talent: Parameters["talent"]) {
-    function attach(
-        battle: BattleState,
-        field: AlchemyUnit,
-        target: Ref<Recipient & Sided>,
-    ): Result<readonly Ref<Effect>[]> {
-        const unit = target.get(battle)!;
-        const initial = {
-            source: field.state.source,
-            scopes: [ref(field)],
-            resistable: false,
-            durable: false,
-            expiration: { type: "INFINITE" as const },
-            enabled: true,
-        };
-        const effects: Ref<Effect>[] = [];
-
-        const add = <S extends object, H extends Unit>(
-            host: HostRef<H>,
-            definition: Definition<S, H>,
-        ) => {
-            const installed = install(battle, host, definition, initial);
-            battle = installed.state;
-
-            if (installed.value !== null) {
-                effects.push(installed.value);
-            }
-        };
-
-        if (unit.side.value === field.side) {
-            if (skill.type === "S2") {
-                add(target, regeneration(field.state.attack * skill.recoveryRatio));
-            }
-        } else {
-            add(
-                target,
-                createDot("tin-man/dot", field.state.attack * skill.damageScale, secondsToTicks(1)),
-            );
-
-            if (skill.type === "S1" && offense.hasOffense(unit)) {
-                add(ref(unit), weaken(skill.weaken));
-            }
-            if (talent !== null) {
-                add(target, damageTaken(talent));
-            }
-        }
-
-        return { state: battle, value: effects };
-    }
+export function createS1Field(
+    skill: Extract<Parameters["skill"], { type: "S1" }>,
+    talent: Parameters["talent"],
+) {
+    const weakness = weaken(skill.weaken);
 
     return launch(
         {
-            id: skill.type === "S1" ? "projectile_chr_tinman_s1" : "projectile_chr_tinman_s2",
+            id: "projectile_chr_tinman_s1",
             speed: 3,
             radius: skill.radius,
             durationTicks: skill.durationTicks,
-            affectsAllies: skill.type === "S2",
+            affectsAllies: false,
         },
-        attach,
+        attachEffects(
+            dotContact("tin-man/dot", skill.damageScale, secondsToTicks(1)),
+            (battle, field, target) => {
+                const unit = target.get(battle);
+
+                return unit?.lifecycle === "ACTIVE" && offense.hasOffense(unit)
+                    ? installContact(battle, field, ref(unit), weakness)
+                    : { state: battle, value: null };
+            },
+            ...talentContacts(talent),
+        ),
+    );
+}
+
+export function createS2Field(
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    talent: Parameters["talent"],
+) {
+    const enemy = attachEffects(
+        dotContact("tin-man/dot", skill.damageScale, secondsToTicks(1)),
+        ...talentContacts(talent),
+    );
+    const ally = attachEffects((battle, field, target) =>
+        installContact(
+            battle,
+            field,
+            target,
+            regeneration(field.state.attack * skill.recoveryRatio),
+        ),
+    );
+
+    return launch(
+        {
+            id: "projectile_chr_tinman_s2",
+            speed: 3,
+            radius: skill.radius,
+            durationTicks: skill.durationTicks,
+            affectsAllies: true,
+        },
+        (battle, field, target) =>
+            target.get(battle)!.side.value === field.side
+                ? ally(battle, field, target)
+                : enemy(battle, field, target),
     );
 }

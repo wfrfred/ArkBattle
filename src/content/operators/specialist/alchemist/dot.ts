@@ -4,6 +4,7 @@ import { setState, type Definition } from "../../../../core/effect/index.js";
 import { nextPeriodicTick, secondsToTicks } from "../../../../core/tick.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
+import { installContact, type ContactEffect } from "./alchemy-unit.js";
 
 type Recipient = Unit & Vitality;
 
@@ -39,4 +40,9 @@ export function createDot(
                 .state;
         },
     };
+}
+
+export function dotContact(id: string, scale: number, interval: number): ContactEffect {
+    return (battle, field, target) =>
+        installContact(battle, field, target, createDot(id, field.state.attack * scale, interval));
 }

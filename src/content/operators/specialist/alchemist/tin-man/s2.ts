@@ -1,7 +1,7 @@
 import type * as actions from "../../../../../core/unit/capability/action/index.js";
 import { createManualThrow } from "../manual-throw.js";
 import { timing } from "./attack.js";
-import { createField } from "./field.js";
+import { createS2Field } from "./field.js";
 import type { Parameters } from "./parameters.js";
 import type { Tinman } from "./unit.js";
 
@@ -18,6 +18,6 @@ export function createS2(
             faceDestination: false,
             timing: { ...timing, triggers: [{ type: "RELEASE", offsetTicks: 17 }] },
         },
-        createField(skill, talent),
+        createS2Field(skill, talent),
     );
 }

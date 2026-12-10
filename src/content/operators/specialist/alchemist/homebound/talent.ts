@@ -6,6 +6,7 @@ import { nextPeriodicTick, secondsToTicks } from "../../../../../core/tick.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { shiftable } from "../../../../../core/unit/capability/shifting/index.js";
 import { compose, update, type Unit } from "../../../../../core/unit/index.js";
+import { installContact, type ContactEffect } from "../alchemy-unit.js";
 import type { Parameters } from "./parameters.js";
 
 type Recipient = Unit & offense.Offense;
@@ -22,7 +23,7 @@ export function isHeavy(battle: BattleState, unit: Unit, threshold: number): boo
     return shiftable.hasShiftable(unit) && shiftable.resolveMassLevel(battle, unit) >= threshold;
 }
 
-export function hitRate(talent: NonNullable<Parameters["talent"]>): Definition<State, Recipient> {
+function hitRate(talent: NonNullable<Parameters["talent"]>): Definition<State, Recipient> {
     function refresh(battle: BattleState, self: Effect<State, Recipient>, next: number) {
         const unit = self.ref.host.get(battle)!;
         const penalty = isHeavy(battle, unit, talent.massThreshold) ? talent.heavy : talent.light;
@@ -79,4 +80,22 @@ export function hitRate(talent: NonNullable<Parameters["talent"]>): Definition<S
             );
         },
     };
+}
+
+export function talentContacts(talent: Parameters["talent"]): readonly ContactEffect[] {
+    if (talent === null) {
+        return [];
+    }
+
+    const definition = hitRate(talent);
+
+    return [
+        (battle, field, target) => {
+            const unit = target.get(battle);
+
+            return unit?.lifecycle === "ACTIVE" && offense.hasOffense(unit)
+                ? installContact(battle, field, ref(unit), definition)
+                : { state: battle, value: null };
+        },
+    ];
 }

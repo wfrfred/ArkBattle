@@ -11,7 +11,7 @@
 - **S1**：攻击回复，替代同一次实际攻击机会，触发须有范围内地面敌人。单元内地面敌人分别获得独立持续伤害，[标准虚弱](../../../../architecture/effect.md#标准属性效果)跨来源取强，离开单元停止；伤害为缓存攻击力计算的无来源法术 BUFF 伤害（保留原施法者击杀归属），每位接触目标首次 0.9 秒、随后每秒一次，重入重新计时。
 - **S2**：手动充能施法，不等待单元结束。优先范围内地面敌人，若无则向正前方范围内最远有效格投掷。多个单元可同时存在；各自缓存攻击力计算敌人独立 DoT 及友方地面单位生命回复速度（不是治疗）。虚弱、接触与来源/分类依据 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)、[Case 39](../../../../research/cases/39-death-attribution-and-attribute-ranges.md) 与原表 `tinman_s_1[creator]`、`tinman_s_1[dot]`、`tinman_s_2[buff]`。
 - **第二天赋**：仅自身单元接触的地面敌人受伤害修正；原表 `tinman_t_2` 在 ON_TAKE_DAMAGE 只匹配 BUFF，与普通、附加、溅射伤害分开，不新增伤害分类。重叠单元的同名天赋不重复叠加。
-- 分支共享程序：[普攻及选敌](../../../../../src/content/operators/specialist/alchemist/attack.ts)、[手动投掷](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts)、[独立接触法伤](../../../../../src/content/operators/specialist/alchemist/dot.ts)；S1 仍为同一次攻击机会的替代行为，虚弱、回复和天赋保留专属实现。
+- 分支共享程序：[普攻及选敌](../../../../../src/content/operators/specialist/alchemist/attack.ts)、[手动投掷](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts)、[独立接触法伤](../../../../../src/content/operators/specialist/alchemist/dot.ts)；S1 仍为同一次攻击机会的替代行为，虚弱、回复和天赋保留专属实现；[场程序](../../../../../src/content/operators/specialist/alchemist/tin-man/field.ts) 按槽和天赋解锁在装配时选定敌方附件，并仅在 S2 按接触者实际阵营选择敌方 DOT 或友方回复。
 
 ## 取舍与未核实项
 

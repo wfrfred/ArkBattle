@@ -1,7 +1,13 @@
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { remove, type Effect } from "../../../../core/effect/index.js";
+import {
+    install,
+    remove,
+    type Definition,
+    type Effect,
+    type HostRef,
+} from "../../../../core/effect/index.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../core/tick.js";
@@ -47,6 +53,45 @@ type Attach = (
     field: AlchemyUnit,
     target: Ref<Recipient>,
 ) => Result<readonly Ref<Effect>[]>;
+
+export type ContactEffect = (
+    battle: BattleState,
+    field: AlchemyUnit,
+    target: Ref<Recipient>,
+) => Result<Ref<Effect> | null>;
+
+export function installContact<S extends object, H extends Unit>(
+    battle: BattleState,
+    field: AlchemyUnit,
+    target: HostRef<H>,
+    definition: Definition<S, H>,
+): Result<Ref<Effect> | null> {
+    return install(battle, target, definition, {
+        source: field.state.source,
+        scopes: [ref(field)],
+        resistable: false,
+        durable: false,
+        expiration: { type: "INFINITE" },
+        enabled: true,
+    });
+}
+
+export function attachEffects(...programs: readonly ContactEffect[]): Attach {
+    return (battle, field, target) => {
+        const effects: Ref<Effect>[] = [];
+
+        for (const program of programs) {
+            const installed = program(battle, field, target);
+            battle = installed.state;
+
+            if (installed.value !== null) {
+                effects.push(installed.value);
+            }
+        }
+
+        return { state: battle, value: effects };
+    };
+}
 
 export function launch(parameters: Parameters, attach: Attach) {
     const { radius, durationTicks, affectsAllies } = parameters;

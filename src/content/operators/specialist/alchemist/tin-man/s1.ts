@@ -3,7 +3,7 @@ import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { prepare, slot, targets, type ThrowSample } from "../attack.js";
 import { normal, timing } from "./attack.js";
-import { createField } from "./field.js";
+import { createS1Field } from "./field.js";
 import type { Parameters } from "./parameters.js";
 import type { Tinman } from "./unit.js";
 
@@ -11,7 +11,7 @@ export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
     talent: Parameters["talent"],
 ) {
-    const launch = createField(skill, talent);
+    const launch = createS1Field(skill, talent);
 
     return replacement.create<object, ThrowSample, Tinman>({
         ...slot,
