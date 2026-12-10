@@ -7,7 +7,7 @@ import type { Unit } from "../../unit.js";
 import type { Action as ActionCapability, RestrictionContext } from "./capability.js";
 import { hasVitality } from "../vitality/capability.js";
 import { isAlive } from "../vitality/query.js";
-import { resolvePeriod } from "./timing.js";
+import { resolvePeriod, resolveTimeRate } from "./timing.js";
 import type { Action } from "./action.js";
 import { create as createExecution, type Execution, type ExecutionRef } from "./execution.js";
 import type { Definition, Id as DefinitionId, Period } from "./definition.js";
@@ -15,6 +15,7 @@ import * as cooldown from "./cooldown.js";
 import { executionRefs } from "./query.js";
 import { allows } from "../../../restriction.js";
 import { replaceIn } from "../../../common/object.js";
+import { assertFiniteNumber, assertNonnegativeNumber } from "../../../common/assert.js";
 
 export function setState<P extends object>(
     battle: BattleState,
@@ -32,6 +33,18 @@ export function setCooldown(
     next: cooldown.State,
 ): BattleState {
     const { unit, action } = getAction(battle, reference);
+
+    if (next.mode !== action.cooldown.mode) {
+        throw new TypeError("cannot change action cooldown mode");
+    }
+
+    assertNonnegativeNumber(next.periodTicks, "action cooldown period");
+
+    if (next.mode === "PERIOD") {
+        assertFiniteNumber(next.readyAtTick, "action cooldown ready tick");
+    } else {
+        assertNonnegativeNumber(next.remainingTicks, "action cooldown remaining ticks");
+    }
 
     return next === action.cooldown
         ? battle
@@ -111,7 +124,10 @@ export function start<P extends object, E extends object>(
                 ...unit.action,
                 actions: unit.action.actions.replace({
                     ...action,
-                    cooldown: cooldown.reset(action.cooldown, battle.tick),
+                    cooldown:
+                        action.cooldown.mode === "PERIOD"
+                            ? cooldown.reset(action.cooldown, battle.tick)
+                            : action.cooldown,
                     execution,
                 }),
                 nextExecutionId: unit.action.nextExecutionId + 1,
@@ -177,6 +193,10 @@ export const config: Execution["config"] = {
             const endingAction = endingHost.action.actions.getByExecution(reference)!;
             const definition = endingAction.definition as Definition;
             const actionRef = ref(endingAction);
+            if (endingAction.cooldown.mode === "DELTA") {
+                battle = resetCooldown(battle, actionRef);
+            }
+
             battle =
                 definition.onEnd?.(
                     battle,
@@ -264,6 +284,46 @@ export function advance(battle: BattleState, reference: ExecutionRef): BattleSta
     );
 }
 
+export function advanceCooldowns(
+    battle: BattleState,
+    candidate: Unit & ActionCapability,
+): BattleState {
+    const source = ref(candidate);
+    const unit = source.get(battle);
+    if (unit?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+
+    let actions = unit.action.actions;
+    let rate: number | undefined;
+
+    for (const entry of candidate.action.actions.values()) {
+        if (entry.execution !== null || entry.cooldown.mode !== "DELTA") {
+            continue;
+        }
+
+        const self = actions.get(ref(entry))!;
+        if (
+            self.execution !== null ||
+            self.cooldown.mode !== "DELTA" ||
+            self.cooldown.remainingTicks === 0 ||
+            (self.definition as Definition).canAdvanceCooldown?.(battle, source, self) === false
+        ) {
+            continue;
+        }
+
+        rate ??= Math.max(0, resolveTimeRate(unit));
+        const next = cooldown.advance(self.cooldown, rate);
+        if (next !== self.cooldown) {
+            actions = actions.replace({ ...self, cooldown: next });
+        }
+    }
+
+    return actions === unit.action.actions
+        ? battle
+        : replaceUnits(battle, [replaceIn(unit, ["action", "actions"], actions)]);
+}
+
 export function refreshCooldowns(
     battle: BattleState,
     source: Ref<Unit & ActionCapability>,
@@ -277,7 +337,7 @@ export function refreshCooldowns(
     let actions = unit.action.actions;
 
     for (const self of actions.values()) {
-        if (self.definition.period.type !== type) {
+        if (self.definition.period.type !== type || self.cooldown.mode === "DELTA") {
             continue;
         }
 

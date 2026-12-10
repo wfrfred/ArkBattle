@@ -14,11 +14,18 @@ export interface Definition<
     readonly id: string;
     readonly initialize: (battle: BattleState) => S;
     readonly group: Group | null;
+    readonly affectedByTimeRate?: boolean;
+    readonly tickClock?: "WORLD" | "HOST";
     readonly canEnable?: (battle: BattleState, self: Self) => boolean;
     readonly onInstall?: Callback<Self>;
     readonly onEnable?: Callback<Self>;
     readonly onDisable?: Callback<Self>;
-    readonly onTick?: (battle: BattleState, self: Self, previous: Expiration) => BattleState;
+    readonly onTick?: (
+        battle: BattleState,
+        self: Self,
+        previous: Expiration,
+        deltaTicks: number,
+    ) => BattleState;
     readonly onEnd?: (battle: BattleState, self: Self, reason: string) => BattleState;
 }
 

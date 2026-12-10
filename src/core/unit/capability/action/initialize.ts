@@ -17,8 +17,24 @@ export function initialize<P extends object, E extends object>(
         throw new TypeError("action definition identity must be nonempty");
     }
 
-    if (definition.period.type !== "ATTACK_SPEED") {
-        assertNonnegativeNumber(definition.period.ticks, "action period");
+    const period = definition.period;
+
+    if (period.type !== "ATTACK_SPEED") {
+        assertNonnegativeNumber(period.ticks, "action period");
+    }
+
+    if (period.type === "TIME_RATE") {
+        switch (period.mode) {
+            case "DELTA":
+                assertNonnegativeNumber(period.initialTicks, "action initial cooldown");
+                break;
+
+            case "PERIOD":
+                break;
+
+            default:
+                throw new TypeError("unknown time rate cooldown mode");
+        }
     }
 
     const initialized = definition.initialize(battle);
@@ -30,10 +46,17 @@ export function initialize<P extends object, E extends object>(
             definition,
             state: initialized.value,
             execution: null,
-            cooldown: cooldown.initialize(
-                resolvePeriod(source, definition),
-                initialized.state.tick,
-            ),
+            cooldown:
+                period.type === "TIME_RATE" && period.mode === "DELTA"
+                    ? {
+                          mode: "DELTA",
+                          periodTicks: period.ticks,
+                          remainingTicks: period.initialTicks,
+                      }
+                    : cooldown.initialize(
+                          resolvePeriod(source, definition),
+                          initialized.state.tick,
+                      ),
         },
     };
 }

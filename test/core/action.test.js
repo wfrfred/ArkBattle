@@ -433,7 +433,7 @@ test("attribute changes preserve independent attack cooldown progress and leave 
 
 test("time rate only resizes opt-in cooldowns while preserving completed progress", () => {
     const timed = {
-        id: "timed", normalAttack: false, applyWay: "NONE", period: { type: "TIME_RATE", ticks: 20 },
+        id: "timed", normalAttack: false, applyWay: "NONE", period: { type: "TIME_RATE", mode: "PERIOD", ticks: 20 },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: (state, source, self) => actions.finish(state, actions.ref(self)),
@@ -468,6 +468,90 @@ test("time rate only resizes opt-in cooldowns while preserving completed progres
     assert.equal(references[0].get(state).cooldown.periodTicks, 20 / 0.03);
     state = update(state, source, actions.clearTimeRateRange());
     assert.deepEqual(ready(), [22, 20, 9]);
+});
+
+test("delta time-rate cooldowns count independently until casting and reset after ending", () => {
+    const timed = {
+        id: "timed", normalAttack: false, applyWay: "NONE",
+        period: { type: "TIME_RATE", mode: "DELTA", ticks: 3, initialTicks: 2.5 },
+        initialize: state => ({ state, value: { enabled: true } }),
+        canAdvanceCooldown: (_state, _host, self) => self.state.enabled,
+        prepare: state => ({ state, value: {} }),
+        onTick(state, _host, self) {
+            return state.tick === self.startedAtTick + 2
+                ? actions.finish(state, actions.ref(self))
+                : state;
+        },
+        onEnd(state, _host, _self, action) {
+            assert.equal(action.get(state).cooldown.remainingTicks, 3);
+            return state;
+        },
+    };
+    const unrelated = {
+        id: "unrelated", normalAttack: false, applyWay: "NONE",
+        period: { type: "FIXED", ticks: 0 },
+        initialize: state => ({ state, value: {} }),
+        prepare: state => ({ state, value: {} }),
+        onTick: state => state,
+    };
+    const definition = {
+        id: "actor", hooks: Hooks.empty(),
+        action: {
+            ...actionCapability(timed, unrelated),
+            select: state => ({ state, value: state.tick >= 5 ? [timed.id] : [] }),
+        },
+    };
+    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const host = units.ref(get(state, 0));
+    const reference = actions.ref(host.get(state).action.actions.get(timed));
+    const ongoing = actions.start(state, actions.ref(host.get(state).action.actions.get(unrelated)));
+    state = ongoing.state;
+    const remaining = () => reference.get(state).cooldown.remainingTicks;
+    const execution = () => reference.get(state).execution;
+
+    assert.equal(remaining(), 2.5);
+    state = update(state, host, actions.setTimeRateContribution({
+        id: "slow", group: null, value: [modifier({ addition: -0.5 })],
+    }));
+    state = step(state, []);
+    assert.equal(remaining(), 2);
+    state = update(state, host, actions.setTimeRateRange({ min: 0, max: 0 }));
+    state = step(state, []);
+    assert.equal(remaining(), 2);
+
+    state = update(state, host, units.compose(
+        actions.clearTimeRateRange(), actions.removeTimeRateContribution("slow"),
+    ));
+    state = actions.setState(state, reference, { enabled: false });
+    state = step(state, []);
+    assert.equal(remaining(), 2);
+    state = actions.setState(state, reference, { enabled: true });
+    state = step(state, []);
+    assert.equal(remaining(), 1);
+    state = step(state, []);
+    assert.equal(remaining(), 0);
+    assert.equal(execution(), null, "ready but not selected");
+    assert.ok(ongoing.value.get(state));
+
+    state = step(state, []);
+    assert.ok(execution());
+    assert.equal(remaining(), 0, "starting does not reset a delta cooldown");
+    state = actions.setCooldown(state, reference, { ...reference.get(state).cooldown, remainingTicks: 2 });
+    state = step(state, []);
+    assert.equal(remaining(), 2, "own execution pauses even an explicitly changed cooldown");
+    state = step(state, []);
+    assert.equal(execution(), null);
+    assert.equal(remaining(), 3, "finish resets without consuming the finishing phase");
+
+    state = step(state, []);
+    assert.equal(remaining(), 2);
+    state = step(state, []);
+    assert.equal(remaining(), 1);
+    state = step(state, []);
+    assert.ok(execution(), "cooldown resumes and permits the next round");
+    state = actions.cancel(state, actions.ref(execution()), "INTERRUPTED");
+    assert.equal(execution(), null);
+    assert.equal(remaining(), 3, "cancellation also resets the full cooldown");
 });
 
 test("interrupted attack, successful release, and damage output are separate business stages", () => {

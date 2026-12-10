@@ -134,6 +134,8 @@ export function advanceActions(battle: State): State {
     for (const candidate of candidates.filter(hasAction)) {
         const source = units.ref(candidate);
 
+        battle = actions.advanceCooldowns(battle, candidate);
+
         for (const reference of forUnit(initial, source)) {
             battle = actions.advance(battle, reference);
         }

@@ -181,7 +181,11 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
             // Both actions spend the same attack interval, including an interrupted windup.
             const busy = unit.action.actions
                 .values()
-                .some((a) => a.execution !== null || a.cooldown.readyAtTick > battle.tick);
+                .some(
+                    (a) =>
+                        a.execution !== null ||
+                        actions.remainingCooldown(a.cooldown, battle.tick) > 0,
+                );
 
             return { state: battle, value: busy ? [] : [attack.id, charge.id] };
         },

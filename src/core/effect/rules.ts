@@ -5,7 +5,7 @@ import { assertNonnegativeNumber } from "../common/assert.js";
 import { resolve, type Contribution } from "../common/contribution.js";
 import { allows, type Restriction } from "../restriction.js";
 import type { Effect, HostRef } from "./effect.js";
-import { product } from "./expiration.js";
+import { product, type Expiration } from "./expiration.js";
 
 export interface AdmissionContext {
     readonly host: HostRef;
@@ -41,29 +41,27 @@ export function allowsEnable(battle: BattleState, context: EnableContext): boole
     return restrictions.length === 0 || allows(battle, context, restrictions);
 }
 
-export function durationRate(battle: BattleState, self: Effect): number {
-    const expiration = self.expiration;
+export function localDurationRate(expiration: Expiration): number {
     if (expiration.type !== "DURATION" || expiration.remaining === 0) {
         return 0;
     }
 
-    const local = expiration.rate.length === 0 ? 1 : product(resolve(expiration.rate));
-    if (local === 0) {
-        return 0;
-    }
+    return expiration.rate.length === 0 ? 1 : product(resolve(expiration.rate));
+}
 
+export function hostRate(battle: BattleState, self: Effect): number {
     const rates = battle.effects.rulesForHost(self.ref.host).rate;
     if (rates.length === 0) {
-        return local;
+        return 1;
     }
 
     const applicable = rates.filter((entry) => entry.value.applies(battle, self));
     const host = resolve(applicable).map((rule) => {
         const factor = rule.factor(battle, self);
-        assertNonnegativeNumber(factor, "host duration rate");
+        assertNonnegativeNumber(factor, "host time rate");
 
         return factor;
     });
 
-    return product([local, ...host]);
+    return product(host);
 }

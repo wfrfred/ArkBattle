@@ -66,9 +66,10 @@ test("local and applicable host rate contributions resolve separately and do not
     state = effects.setRateContribution(state, null, provider("weak", 2, 0));
     state = effects.setRateContribution(state, null, provider("strong", 3, 1, (_, self) => self.resistable));
     let ticks = 0;
-    const def = definition("timed", { onTick(b, self, previous) {
+    const def = definition("timed", { onTick(b, self, previous, deltaTicks) {
         ticks++;
         assert.equal(previous.remaining - self.expiration.remaining, 3);
+        assert.equal(deltaTicks, 1);
         return b;
     }});
     const controlled = effects.install(state, null, def, finite(10, local, true));
@@ -127,7 +128,32 @@ test("resistable, durable and rate contracts are checked on installation, writeb
     const advanced = effects.advance(merged.state);
     assert.equal(merged.value.get(advanced).expiration.remaining, 6);
     const bad = effects.setRateContribution(advanced,null,contribution("bad",{applies:()=>true,factor:()=>Infinity}));
-    assert.throws(() => effects.advance(bad), /host duration rate/);
+    assert.throws(() => effects.advance(bad), /host time rate/);
+});
+
+test("host clock samples dynamic time once, independently of local duration factors and expiration form", () => {
+    const trace = [];
+    let reads = 0;
+    let state = effects.setRateContribution(battle([]), null, contribution("rate", {
+        applies: () => true,
+        factor: () => { reads++; return 2; },
+    }));
+    const def = definition("host-clock", { tickClock: "HOST", onTick(b, self, previous, deltaTicks) {
+        assert.equal(self, self.ref.get(b));
+        trace.push([previous.remaining, self.expiration.remaining, deltaTicks]);
+        return b;
+    }});
+    const running = effects.install(state, null, def, finite(5, [contribution("local", 0.5)]));
+    const frozen = effects.install(running.state, null, def, finite(5, [contribution("local", 0)]));
+    const infinite = effects.install(frozen.state, null, def, initial);
+    const deadline = effects.install(infinite.state, null, def, { ...initial, expiration: { type: "DEADLINE", tick: 1 } });
+    const inactive = effects.install(deadline.state, null, def, { ...finite(5), enabled: false });
+    const idle = effects.install(inactive.state, null, def, { ...initial, enabled: false });
+    state = effects.advance({ ...idle.state, tick: 1 });
+    assert.deepEqual(trace, [[5, 4, 2], [5, 5, 2], [undefined, undefined, 2], [undefined, undefined, 2]]);
+    assert.equal(reads, 5);
+    assert.equal(deadline.value.get(state), undefined);
+    assert.equal(inactive.value.get(state).expiration.remaining, 3);
 });
 
 test("composition grants admission once, applies independent enable restrictions, and keeps component identity", () => {

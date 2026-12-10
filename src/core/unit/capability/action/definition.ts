@@ -11,7 +11,13 @@ export type Id = string;
 export type Period =
     | { readonly type: "ATTACK_SPEED" }
     | { readonly type: "FIXED"; readonly ticks: number }
-    | { readonly type: "TIME_RATE"; readonly ticks: number };
+    | { readonly type: "TIME_RATE"; readonly mode: "PERIOD"; readonly ticks: number }
+    | {
+          readonly type: "TIME_RATE";
+          readonly mode: "DELTA";
+          readonly ticks: number;
+          readonly initialTicks: number;
+      };
 
 export type End =
     { readonly type: "FINISHED" } | { readonly type: "CANCELLED"; readonly reason: string };
@@ -44,6 +50,7 @@ export interface Definition<
     readonly applyWay: ApplyWay;
     readonly period: Period;
     readonly initialize: (battle: BattleState) => Result<P>;
+    readonly canAdvanceCooldown?: ActionCallback<P, E, H, boolean>;
     readonly prepare: ActionCallback<P, E, H, Result<E | null>>;
     readonly onStart?: ExecutionCallback<P, E, H>;
     readonly onTick: ExecutionCallback<P, E, H>;

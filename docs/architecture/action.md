@@ -22,7 +22,7 @@ Definition 提供行动身份、攻击方式、基础时序、持久初始化、
 
 ## 3. Definition、Action 与 Execution
 
-Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `normalAttack: boolean`，声明是否属于普通攻击体系（含储能、普通治疗及替代普攻），不由攻击方式、周期或攻击释放协议推断。独立施法也可以使用攻击模板，仍按实际身份声明。具体异常的稀疏政策由所属机制模块通过类型化组合器声明在最终生成的 Definition 上，如 `silenceableAction`；通用行动定义与模板不解释或转发这些政策。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存带就绪冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
+Content 在 Action Capability 的 `definitions` 中按顺序声明行动。每项 Definition 必填 `normalAttack: boolean`，声明是否属于普通攻击体系（含储能、普通治疗及替代普攻），不由攻击方式、周期或攻击释放协议推断。独立施法也可以使用攻击模板，仍按实际身份声明。具体异常的稀疏政策由所属机制模块通过类型化组合器声明在最终生成的 Definition 上，如 `silenceableAction`；通用行动定义与模板不解释或转发这些政策。Capability 装配时逐项接续 BattleState，执行 Definition 的持久初始化，并保存按周期策略初始化的冷却和空执行槽位的 Action。`select` 仍由 Content 决定运行时选招。共享 Definition 的不同宿主分别产生私有状态。初始化期间宿主尚未登记，也不能假定兄弟能力已完成装配。
 
 Action Capability 必填 `engagementAttack: Id | null`，指明宿主基于阻挡关系的接战攻击；非空 ID 必须已登记，不要求该行动属于普通攻击体系。没有接战攻击时声明 null。接战身份独立于近战／远程、阵营及本轮选敌；同一行动可兼作未接战时的攻击并共享持久状态和冷却。具体行动选择仍由 Content 决定。依据见[Case 08 §9](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
@@ -44,17 +44,22 @@ prepare 检查本次内容条件、初始化执行数据并采样；返回 null 
 
 ## 5. Capability 与冷却
 
-Action Definition 的 period 明确选择 ATTACK_SPEED、FIXED 或 TIME_RATE。ATTACK_SPEED 读取 Capability 的有效攻速／基础间隔，FIXED 使用自身 ticks，TIME_RATE 使用自身 ticks 除以有效时间速率的消费者限制值；两份 Action 的周期相同不表示共享冷却状态。周期策略属于持久 Action，不放在单轮 Execution。
+Action Definition 的 period 明确选择 ATTACK_SPEED、FIXED 或 TIME_RATE。ATTACK_SPEED 读取 Capability 的有效攻速／基础间隔，FIXED 使用自身 ticks，TIME_RATE 通过 mode 分别选择 PERIOD（重算周期）或 DELTA（推进逻辑余量）；两份 Action 的周期相同不表示共享冷却状态。周期策略属于持久 Action，不放在单轮 Execution。
 
-间隔／速度／时间速率 Attribute 的贡献只接受静态修正列表。贡献或范围 Change 完成全批发布后，在 Settlement 按最新周期分别只刷新 ATTACK_SPEED 或 TIME_RATE 的 Cooldown，并保留完成比例；FIXED 不受这些变更影响。Content 不手工补刷新，Combat 不逐 Tick 轮询刷新。依赖其他运行事实的速率变化由所属机制在适当时点重新提交贡献。
+间隔／速度／时间速率 Attribute 的贡献只接受静态修正列表。贡献或范围 Change 完成全批发布后，在 Settlement 按最新周期分别只刷新 ATTACK_SPEED 或 TIME_RATE/PERIOD 的 Cooldown，并保留完成比例；FIXED 与 TIME_RATE/DELTA 的既有余量不参与该次重算。Content 不手工补刷新，Combat 不逐 Tick 轮询刷新。依赖其他运行事实的速率变化由所属机制在适当时点重新提交贡献。
 
 普通攻击周期为修正间隔 × 100／限制后的速度：攻速属性默认下限20，可由属性范围覆写；周期公式独立将攻速限制在10–600，有效普通攻击周期至少一 Tick。依据见[属性与周期范围](../research/cases/39-death-attribution-and-attribute-ranges.md#属性范围与消费者限制分开)。纯 Cooldown 与 FIXED／TIME_RATE 支持非负连续周期，不替具体攻击决定量化政策。
 
-时间速率 `timeRate` 默认 1、属性范围 [0,1]，不增加宿主 Definition 的配置字段；通过 `setTimeRateContribution`／`removeTimeRateContribution`、`setTimeRateRange`／`clearTimeRateRange` 变更，`resolveTimeRate` 查询有效属性。TIME_RATE 明确选择基准 ticks / clamp(timeRate, 0.03, 4) 的冷却公式，零速时仍有有限周期，并非冻结。攻速与时间速率独立，不将二者叠乘；无全局时间倍率，不隐式调整普通 SP、Effect 期限、移动或执行时间轴。资料依据见[迟钝时钟](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)。
+时间速率 `timeRate` 默认 1、属性范围 [0,1]，不增加宿主 Definition 的配置字段；通过 `setTimeRateContribution`／`removeTimeRateContribution`、`setTimeRateRange`／`clearTimeRateRange` 变更，`resolveTimeRate` 查询有效属性。TIME_RATE 的 `mode` 声明速率的作用对象：
 
-ATTACK_SPEED／FIXED／TIME_RATE 只决定周期求值。现有 Action 在启动时重置、自身执行期间继续计时；敌人技能独立的首次等待、模式暂停、自身施放暂停和结束重置仍由其内容程序组织，不因配置 FIXED 自动获得。
+- `PERIOD`：基准 ticks / clamp(timeRate, 0.03, 4)，周期变更保留完成比例，零速仍有有限周期。
+- `DELTA`：`initialTicks` 提供首次逻辑等待量，`ticks` 提供之后的完整逻辑间隔；每次 Action 时钟推进从余量扣除非负原始 timeRate（负值按零处理，不使用 PERIOD 钳制），零速冻结，解除或倍率变化不重置已有进度。自身执行期间暂停，其他行动正在执行或本轮未选中不影响推进。可选 `canAdvanceCooldown` 表达显式模式门控，不把启动 restriction 当作时钟暂停。自身已接受执行结束（正常或取消）在 onEnd 前发布完整逻辑余量；具体结束程序仍可显式操作最新冷却。
 
-reset 从当前时刻开始完整周期，clear 立即就绪。成功启动开始冷却，本轮结束保留当前冷却。周期变化不缩放已采样的执行等待，普通攻击行为（含储能与普通治疗）不足一 Tick 余量的节奏补偿归攻击模板。
+二者共享同一持久 Action Ref，但各实例只有一种冷却模式，不额外保存第二计时器。原始速率与攻速独立；标准迟钝分别登记相应贡献。普通 SP、Effect 与移动继续由各领域自行消费，不共享全局时率。依据 [Case 08](../research/cases/08-action-eligibility-and-interruption.md#8-enemyskill-的触发动作与共享-sp2026-11-10) 与 [Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)。
+
+普通 ATTACK_SPEED／FIXED／TIME_RATE/PERIOD 启动时重置、执行期间按绝对截止推进。TIME_RATE/DELTA 由 Action 阶段在执行推进与候选选择之前消费逻辑时钟；自身在该阶段开始时已有执行的实例不消费，因而其结束重置不会在同阶段再扣。首次进入该阶段可以推进等待，时钟就绪仍须真正通过启动资格。
+
+reset 重置为所选政策的完整周期／余量，clear 立即就绪。绝对冷却在启动时重置、结束保留；逻辑余量冷却在结束时重置。周期变化不缩放已采样的执行等待，普通攻击行为（含储能与普通治疗）不足一 Tick 余量的节奏补偿归攻击模板，仅适用于绝对冷却。
 
 哈蒂娅 S2、雷狼龙 S 空爆等通过保留已过时间调整本轮技能持续预算。项目由 Skill 的 `extendTime()` 修改该轮截止 Tick。 [计时调查](../research/cases/07-action-timing-and-animation.md#2026-11-20-补核保留已过时间的实际用途)
 
@@ -92,7 +97,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 攻击轮必须明确主类型 `hitType: "PHYSICAL" | "ARTS" | null`：便捷 create 由定义声明，createPrepared／createRelease 的 prepare 结果确定本轮类型，替代型与弹药工厂转交该结果。攻击模板在 Core 成功登记 Execution 后的同步 onStart（非首次时间轴推进）按 [Offense 命中率](capability.md) 抽样并发布本轮 attackHit；未登记不抽样，null 主类型不抽样并记 HIT。回调通过 roundHit 读取已发布样本，同一轮所有相关输出／发射使用该样本，不根据最终伤害类型重抽。具体治疗、纯资源和无物法主攻击使用 null 主类型。
 
-攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先补偿不足一 Tick 的冷却余量。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
+攻击在 prepare 完成后采样原绝对冷却就绪时刻（逻辑余量型为 null），首次推进对绝对冷却补偿不足一 Tick 的余量。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
 [替代型攻击组合器](../../src/content/common/actions/replacement.ts)用于常规强力击：普通与强化行为共用一个持久 Action、冷却、执行槽及跨轮会话。Skill 声明 `trigger: "CONTENT"`（从玩家视角仍为自动发动）；在真实攻击机会的 prepare 中尝试发动，资格使用 `canStart` 与强化行为显式提供的纯目标存在查询，不以普通攻击的范围或排序代替。激活拒绝时只准备普通行为；成功后才以强化行为选敌及采样时序，强化目标不必与普通目标相同。支付后重读原 Activation Ref 和攻击前置资格，准备程序返回后再次核对；若无法登记 Execution，当场结束已支付的原轮，不启动普通攻击或返还 SP。成功登记后，本轮行为按已采样的 Activation Ref 固定，Action 正常完成或取消均结束该轮 Activation；释放时仍受其阻回规则，弹道独立。仅共享实际替代同一攻击机会的行为，不用于慕斯的无 Activation 追加、独立施法或长期模式切换。
 
@@ -110,7 +115,7 @@ Trigger 是时间轴中带类型的有序触发点。攻击额外要求首先 RE
 
 玫兰莎的起手由具体内容保存攻击会话：首次带 Begin，同会话续轮只用主段，失去目标或中断后重新起手；收尾显示段不额外占用执行。
 
-beforeRelease 返回继续或中断及恢复时长；released 表示已到达成功释放点，先于伤害／治疗输出。派发要求当前执行与宿主均为 ACTIVE，首个中断停止；恢复信息交给具体攻击，不增加通用 Unit 恢复字段。
+beforeRelease 返回继续或中断及恢复时长；released 表示已到达成功释放点，先于伤害／治疗输出。派发要求当前执行与宿主均为 ACTIVE，首个中断停止；恢复信息交给具体攻击，既有恢复期限约束绝对冷却；逻辑余量型沿自身取消结束的重置政策，不新增额外世界冷却。
 
 攻击通过拦截后先执行可选 onRelease，重新读取同一 Execution 与宿主；仅两者仍为 ACTIVE 才记录 ACTION_RELEASED、派发 released，再读取最新执行的输出载荷。onRelease 位于释放许可通过之后、释放通知之前，是攻击模板的程序，不新增 Core Hook。释放通知可以取消执行或结束宿主，此时旧输出停止，已完成的释放事实和回复保留。Skill 在 released 登记 ACTION 回复，Action 本身不读取 Skill。
 

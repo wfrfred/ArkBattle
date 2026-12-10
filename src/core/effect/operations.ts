@@ -17,7 +17,8 @@ import type { Restriction } from "../restriction.js";
 import {
     allowsAdmission,
     allowsEnable,
-    durationRate,
+    hostRate,
+    localDurationRate,
     type HostRules,
     type AdmissionContext,
     type EnableContext,
@@ -32,7 +33,7 @@ import {
     createEffectRef,
     ref as effectRef,
 } from "./effect.js";
-import { elapse, expired, extendTime, fullDuration, refreshTime } from "./expiration.js";
+import { elapse, expired, extendTime, fullDuration, product, refreshTime } from "./expiration.js";
 import {
     all,
     componentsOf,
@@ -458,15 +459,28 @@ export function advance(battle: BattleState): BattleState {
         let self = reference.get(battle);
         if (self?.lifecycle === "ACTIVE" || self?.lifecycle === "INACTIVE") {
             const previousExpiration = self.expiration;
-            const expiration = elapse(previousExpiration, durationRate(battle, self));
+            const definition = self.definition as Definition;
+            const active = self.lifecycle === "ACTIVE";
+            const usesHostClock =
+                active && definition.onTick !== undefined && definition.tickClock === "HOST";
+            const local = localDurationRate(previousExpiration);
+            const host = local !== 0 || usesHostClock ? hostRate(battle, self) : 1;
+            const expiration = elapse(
+                previousExpiration,
+                host === 1 || local === 0 ? local : product([local, host]),
+            );
             if (expiration !== previousExpiration) {
                 self = { ...self, expiration };
                 battle = replaceEffect(battle, self);
             }
-            if (self.lifecycle === "ACTIVE") {
+            if (active) {
                 battle =
-                    (self.definition as Definition).onTick?.(battle, self, previousExpiration) ??
-                    battle;
+                    definition.onTick?.(
+                        battle,
+                        self,
+                        previousExpiration,
+                        usesHostClock ? host : 1,
+                    ) ?? battle;
             }
 
             battle = settleExpiration(battle, reference);
