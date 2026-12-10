@@ -5,7 +5,8 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createS1, createS2 } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { hooks } from "./talent.js";
 
 export type Gravel = Operator & ActionCapability<Gravel> & SkillCapability<Gravel>;
