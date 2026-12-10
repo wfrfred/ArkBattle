@@ -38,7 +38,7 @@ const skill = parameters.skill.type === "S1"
 
 **范例**：[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的 `Definition<Poison, Unit & Vitality>`，只要求独立周期伤害实际使用的宿主能力；完整 Unit 能力装配见上节极光。
 
-高频误区：用断言恢复擦除的私有状态；在公共基型增加匿名字段或把部署属性塞进标签。
+高频误区：用断言恢复擦除的私有状态；把一个机制的数据或状态塞进职责不相符的类型或能力。
 
 ## 4. Card、编队和召唤物
 
