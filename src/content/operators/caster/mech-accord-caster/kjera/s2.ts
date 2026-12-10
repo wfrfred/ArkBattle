@@ -8,9 +8,9 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import { update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { artsHit, createAttack } from "../attack.js";
+import { artsHit, createNormal } from "../attack.js";
 import { createRemote, lockedTarget, removeRemotes, type RemoteDrones } from "../remote.js";
-import { createNormal, normalTiming } from "./attack.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Kjera } from "./unit.js";
 
@@ -27,7 +27,7 @@ export function createS2(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S2" }>,
 ) {
-    const normal = createNormal<RemoteDrones<Kjera>>(parameters);
+    const normal = createNormalVolley<RemoteDrones<Kjera>>(parameters);
     const remote = createRemote<Kjera>(
         parameters,
         "projectile_chr_kjera_s2",
@@ -48,7 +48,7 @@ export function createS2(
                 : undefined;
         },
     );
-    const action = createAttack<Kjera, RemoteDrones<Kjera>>(
+    const action = createNormal<Kjera, RemoteDrones<Kjera>>(
         remote.initialize,
         (battle, unit, target, action, attackHit) =>
             (unit.skill.activation?.lifecycle === "ACTIVE" ? remote.fire : normal)(

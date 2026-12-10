@@ -1,14 +1,9 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import {
-    roundHit,
-    faceTarget,
-    type ScaledAttackTiming,
-} from "../../../../common/actions/attack.js";
+import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { artsHit, paired, selectTargets } from "../attack.js";
+import { artsHit, createAttackBehavior, paired, selectTargets } from "../attack.js";
 import { initialDrones, type DroneSlots } from "../drone.js";
-import { createNormal, normalTiming } from "./attack.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Minimalist } from "./unit.js";
 
@@ -24,43 +19,11 @@ const timing: ScaledAttackTiming = {
     maxScale: null,
 };
 
-type Fire = ReturnType<typeof createNormal>;
-
-function behavior(
-    timing: ScaledAttackTiming,
-    fire: (segment: number) => Fire,
-): replacement.ReplacementBehavior<DroneSlots, object, Minimalist> {
-    return {
-        onStart: faceTarget,
-        prepare(battle, host) {
-            const targets = selectTargets(battle, host.get(battle)!);
-
-            return {
-                state: battle,
-                value: { hitType: "ARTS", targets, timing, data: {} },
-            };
-        },
-        output(battle, host, self, action, segment) {
-            const target = self.state.round.targets[0];
-
-            return canReceiveHp(battle, target)
-                ? fire(segment)(
-                      battle,
-                      host.get(battle)!,
-                      target,
-                      action,
-                      roundHit(self.state.round),
-                  )
-                : battle;
-        },
-    };
-}
-
 export function createS2(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S2" }>,
 ) {
-    const normal = createNormal(parameters);
+    const normal = createNormalVolley(parameters);
     const first = paired<Minimalist, DroneSlots>(
         parameters,
         "projectile_chr_malist_s1s2",
@@ -83,9 +46,16 @@ export function createS2(
         period: { type: "ATTACK_SPEED" },
         initialize: (battle: BattleState) => ({ state: battle, value: initialDrones(1) }),
         skill,
-        normal: behavior(normalTiming, () => normal),
+        normal: createAttackBehavior<Minimalist, DroneSlots, replacement.Round>(
+            normalTiming,
+            normal,
+        ),
         enhanced: {
-            ...behavior(timing, (segment) => (segment === 0 ? first : second)),
+            ...createAttackBehavior<Minimalist, DroneSlots, replacement.Round>(
+                timing,
+                (battle, unit, target, action, attackHit, segment) =>
+                    (segment === 0 ? first : second)(battle, unit, target, action, attackHit),
+            ),
             hasTarget: (battle, unit) => selectTargets(battle, unit).length > 0,
         },
     });

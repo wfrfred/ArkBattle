@@ -3,9 +3,9 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createAttack } from "../attack.js";
+import { createNormal } from "../attack.js";
 import { initialDrones, type DroneSlots } from "../drone.js";
-import { createNormal, normalTiming } from "./attack.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -18,9 +18,9 @@ export function create(parameters: Parameters): Minimalist["definition"] {
     const program =
         skill.type === "S1"
             ? {
-                  action: createAttack<Minimalist, DroneSlots>(
+                  action: createNormal<Minimalist, DroneSlots>(
                       () => initialDrones(1),
-                      createNormal(parameters),
+                      createNormalVolley(parameters),
                       normalTiming,
                   ),
                   skill: createS1(skill),

@@ -1,4 +1,4 @@
-import { paired } from "../attack.js";
+import { artsHit, paired } from "../attack.js";
 import type { DroneSlots } from "../drone.js";
 import type { Parameters } from "./parameters.js";
 import type { Kjera } from "./unit.js";
@@ -12,6 +12,11 @@ export const normalTiming = {
     maxScale: 1,
 } as const;
 
-export function createNormal<P extends DroneSlots>(parameters: Parameters) {
-    return paired<Kjera, P>(parameters, "projectile_chr_kjera", "projectile_chr_kjera_funnel");
+export function createNormalVolley<P extends DroneSlots>(parameters: Parameters) {
+    return paired<Kjera, P>(
+        parameters,
+        "projectile_chr_kjera",
+        "projectile_chr_kjera_funnel",
+        artsHit,
+    );
 }

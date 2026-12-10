@@ -8,20 +8,21 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
 
-import { createAttack, paired } from "../attack.js";
-import { createNormal, normalTiming } from "./attack.js";
+import { artsHit, createNormal, paired } from "../attack.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 
 export function createS1(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
-    const normal = createNormal<DroneSlots>(parameters);
+    const normal = createNormalVolley<DroneSlots>(parameters);
     const enhanced = paired<Click, DroneSlots>(
         parameters,
         "projectile_chr_cammou_s1",
         "projectile_chr_cammou_funnel_s1",
+        artsHit,
     );
-    const action = createAttack<Click, DroneSlots>(
+    const action = createNormal<Click, DroneSlots>(
         () => initialDrones(1),
         (battle, unit, target, action, attackHit) =>
             (unit.skill.activation === null ? normal : enhanced)(

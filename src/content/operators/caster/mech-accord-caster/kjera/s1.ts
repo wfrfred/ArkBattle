@@ -2,9 +2,9 @@ import * as modifier from "../../../../../core/common/modifier.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
-import { createAttack } from "../attack.js";
+import { createNormal } from "../attack.js";
 import { initialDrones, type DroneSlots } from "../drone.js";
-import { createNormal, normalTiming } from "./attack.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Kjera } from "./unit.js";
 
@@ -12,9 +12,9 @@ export function createS1(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
-    const action = createAttack<Kjera, DroneSlots>(
+    const action = createNormal<Kjera, DroneSlots>(
         () => initialDrones(1),
-        createNormal<DroneSlots>(parameters),
+        createNormalVolley<DroneSlots>(parameters),
         normalTiming,
     );
     const bonus = offense.setAttackContribution({

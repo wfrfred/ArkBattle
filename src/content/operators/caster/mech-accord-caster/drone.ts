@@ -51,7 +51,7 @@ export function advanceDrone<P extends DroneSlots>(
     action: Ref<actions.Action<P>>,
     target: Ref<Unit>,
     parameters: StackParameters,
-    slot = 0,
+    slot: number,
 ) {
     const { state } = action.get(battle)!;
     const current = state.drones[slot];

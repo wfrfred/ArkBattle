@@ -10,9 +10,9 @@ import { compose, update, type Unit } from "../../../../../core/unit/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
-import { artsHit, createAttack, type Snapshot } from "../attack.js";
+import { artsHit, createNormal, type Snapshot } from "../attack.js";
 import { createRemote, lockedTarget, removeRemotes, type RemoteDrones } from "../remote.js";
-import { createNormal, normalTiming } from "./attack.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
 
@@ -60,7 +60,7 @@ function reset(battle: BattleState, host: Ref<Click>, normal: ReturnType<typeof 
 }
 
 function createModeAttack(parameters: Parameters, skill: Synchronization) {
-    const normal = createNormal<RemoteDrones<Click>>(parameters);
+    const normal = createNormalVolley<RemoteDrones<Click>>(parameters);
     const remote = createRemote<Click>(
         parameters,
         "projectile_chr_cammou_s2",
@@ -69,7 +69,7 @@ function createModeAttack(parameters: Parameters, skill: Synchronization) {
         lockedTarget,
     );
 
-    return createAttack<Click, RemoteDrones<Click>>(
+    return createNormal<Click, RemoteDrones<Click>>(
         remote.initialize,
         (battle, unit, target, action, attackHit) =>
             (unit.skill.activation === null ? normal : remote.fire)(
