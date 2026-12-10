@@ -50,7 +50,7 @@ function aura({ defense, maxCost }: NonNullable<Parameters["aura"]>) {
     }
 
     const child = {
-        id: "gravel_t_1[aura]",
+        id: "gravel/defense-aura",
         group: { id: "gravel_t_1[aura]", type: "DEFAULT", priority: -1 },
         initialize: () => ({}),
         onEnable: (battle, self) =>

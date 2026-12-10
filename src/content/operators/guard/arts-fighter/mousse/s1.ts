@@ -39,13 +39,11 @@ function scratchBonus(
 }
 
 function scratchDebuff(reduction: number): Definition<object, Unit & offense.Offense> {
-    const id = "frncat_s_1[debuff]";
-
     return {
-        id,
+        id: "mousse/scratch-debuff",
         initialize: () => ({}),
         group: {
-            id,
+            id: "frncat_s_1[debuff]",
             type: "DEFAULT",
             priority: -1,
             partition: (state, source) =>

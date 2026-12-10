@@ -42,7 +42,7 @@ function resistanceReduction(
     sourcePartition: Ref<Lifetime>,
 ): EffectDefinition<object, Target> {
     return {
-        id: "amgoat_s_2",
+        id: "eyjafjalla/resistance-reduction",
         group: {
             id: "amgoat_s_2",
             type: "DEFAULT",
