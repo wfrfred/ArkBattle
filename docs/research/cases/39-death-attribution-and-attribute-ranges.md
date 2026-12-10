@@ -236,9 +236,9 @@ EnemySkill 和 Buff 的两种 dt 消费基于**当前已有余量**连续扣减�
 | --- | --- |
 | PhysicsRange 方盒且 extendable=true | #76311 许可且更新值变化或 force 时，对每个 origin box 从原始尺寸／偏移计算：length=max(0, originalLength+RoundToInt(extend))，centerForward=originalCenterForward+(length-originalLength)/2；原生所写为局部 Y，X 的尺寸与偏移不变（0x180a3baf4–0x180a3bb75）；因此后缘固定，仅前缘延伸或缩短，非以中心作对称放大、非在现值上继续累加。位置由查询中心的 map-to-world transform 决定（#76312）。项目 RIGHT 相对格以 +X 为前方，等价二维转译应先在 RIGHT 局部坐标应用上述前向政策，再随 Occupancy.direction 旋转，而非钉死世界 +X 或照搬原生局部 Y。 |
 | GridPositionRange | #76256 普通恒 false；#76263 UpdateExtend 普通无操作。即使收到同一属性也不增长。 |
-| CircleRange 且 extendable=true | #76094 许可且变化或 force 时保存值，0x180a145dd 取连续 AsFloat，0x180a145e7 将原始 radius + extend 写回半径；不使用方盒的整数格取整，也不是向某一方向平移圆。负半径的进一步底层处理未核。 |
+| CircleRange 且 extendable=true | #76094 许可且变化或 force 时保存值，0x180a145dd 取连续 AsFloat，0x180a145e7 将原始 radius + extend 写回半径；不使用方盒的整数格取整，也不是向某一方向平移圆。负值请求在普通 UnityPlayer 半径 setter 被钳至正的极小值（下限 0.0001、上限 1000000，差绝对值 ≤ 1e-6 时不更新）；不取绝对值或按零半径处理。具体碰撞接触容差未核。见[形状补核](../evidence/p1f-range-shapes-20261210/README.md#圆半径下限)。 |
 
-例如一块 RIGHT 局部 3×1 方盒中心在(1,0)，扩展 +1 时变为 4×1，中心(1.5,0)，后缘仍为 -0.5；朝上时在世界 y 方向发生同样的前缘变化，横向宽度不变。这是形状算术的项目转译示例。实际 rangeId 生成哪几个 origin box（尤其非连续格群）、RoundToInt 中点细节、特化范围、无朝向时配置使用何种范围，均未新增通则；不把上述公式简化为所有格集合各格向前复制。旧配方中玛露西尔的 marcil_t[checker] 确有登记 ID15 ADDITION 的 power；深巡模组旧 Prefab 中存在实际 _extendable=1 的 AutoLoadBoxRange，另有不扩展配置。复用旧原件，不追角色全部绑定与资格。项目 Range capability 应保持基础形状事实与有效扩展值分开、显式选择消费政策；具体选敌、阻挡直选、独立作用范围及弹道不因此自动共享扩展。
+例如一块 RIGHT 局部 3×1 方盒中心在(1,0)，扩展 +1 时变为 4×1，中心(1.5,0)，后缘仍为 -0.5；朝上时在世界 y 方向发生同样的前缘变化，横向宽度不变。这是形状算术的项目转译示例。补核了普通 AutoLoadBoxRange 的实际 rangeId 分盒与 FP 舍入：[形状补核](../evidence/p1f-range-shapes-20261210/README.md)。RangeData 先旋转到 UP 局部，以 row、col 升序处理尚未消费的格；每个种子先沿局部正 col 取连续宽度，再沿正 row 逐行检查整个宽度，检查集合是原始 All 而非 Remaining，允许与此前方盒重叠。对应项目已支持的 RIGHT 表格 (x,y)，以 x 升序、y 降序访问，先沿 -y 扩宽，再沿 +x 扩长。以 {(0,0),(1,0),(1,1)} 为例，两方盒均覆盖 (1,0)；延伸必须作用于各原始盒，不把格阵逐行重新分盒。#76311 的 MathUtil.RoundToInt 实际调用 FP.Round，恰好中点向偶数取整（±0.5→0、±1.5→±2、±2.5→±2）。特化范围、无朝向时的配置选择仍未新增通则。旧配方中玛露西尔的 marcil_t[checker] 确有登记 ID15 ADDITION 的 power；深巡模组旧 Prefab 中存在实际 _extendable=1 的 AutoLoadBoxRange，另有不扩展配置。复用旧原件，不追角色全部绑定与资格。项目 Range capability 应保持基础形状事实与有效扩展值分开、显式选择消费政策；具体选敌、阻挡直选、独立作用范围及弹道不因此自动共享扩展。
 
 
 ## 5. 项目对应

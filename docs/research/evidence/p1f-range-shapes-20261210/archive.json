@@ -1,0 +1,212 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-10"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-10",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "fields-and-constants.json#/provenance/client/dll",
+          "native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "fields-and-constants.json#/provenance/client/metadata",
+          "native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "fields-and-constants.json",
+      "native.json",
+      "player-radius.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "fields-and-constants.json",
+        "kind": "record",
+        "bytes": 22381,
+        "sha256": "5d7d3adbd05db7b5293005bbdd765ab836e7175d062bf1072e9d895298c33545"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 282295,
+        "sha256": "f1cd37c1ba8bf218b10bd8251163a56807c3477b8deaab06a0d6263025dc4779"
+      },
+      {
+        "path": "player-radius.json",
+        "kind": "record",
+        "bytes": 17037,
+        "sha256": "99eeb38d847f28858be3a11ac3d0218384e08c0769038f1b4a466957fe17c957"
+      },
+      {
+        "path": "recheck-native.py",
+        "kind": "historical-script",
+        "bytes": 1998,
+        "sha256": "a0298b6eebe80de728bd837e27f9cc59dd24d29e692ba71a6c3d91a361139f02"
+      },
+      {
+        "path": "recheck-player.py",
+        "kind": "historical-script",
+        "bytes": 4569,
+        "sha256": "85e18739caae815115fd57289c8ae9e75a4c259d2b2625dba66a45e524c6833c"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 28916,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/28916",
+            "native.json#/result/28916/method"
+          ],
+          "fullname": "Torappu.GridPosition.get_asLocalPosition",
+          "address": "0x18214ebc0"
+        },
+        {
+          "index": 28938,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/28938",
+            "native.json#/result/28938/method"
+          ],
+          "fullname": "Torappu.GridPosition.RotateVector",
+          "address": "0x18214e640"
+        },
+        {
+          "index": 28940,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/28940",
+            "native.json#/result/28940/method"
+          ],
+          "fullname": "Torappu.GridPosition..cctor",
+          "address": "0x18214e7b0"
+        },
+        {
+          "index": 32640,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/32640",
+            "native.json#/result/32640/method"
+          ],
+          "fullname": "Torappu.RangeData.OnInit",
+          "address": "0x182473c50"
+        },
+        {
+          "index": 32641,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/32641",
+            "native.json#/result/32641/method"
+          ],
+          "fullname": "Torappu.RangeData.ConstructBoundingBoxes",
+          "address": "0x1824734e0"
+        },
+        {
+          "index": 32643,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/32643",
+            "native.json#/result/32643/method"
+          ],
+          "fullname": "Torappu.RangeData._TryFindBoundingBox",
+          "address": "0x182473cd0"
+        },
+        {
+          "index": 32648,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/32648",
+            "native.json#/result/32648/method"
+          ],
+          "fullname": "Torappu.RangeData/<>c.<ConstructBoundingBoxes>b__9_0",
+          "address": "0x18247c750"
+        },
+        {
+          "index": 76074,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/76074",
+            "native.json#/result/76074/method"
+          ],
+          "fullname": "Torappu.Battle.AutoLoadBoxRange.FetchCollidersByRangeId",
+          "address": "0x180a11f30"
+        },
+        {
+          "index": 228602,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/186a448f0",
+            "native.json#/result/186a448f0/method"
+          ],
+          "fullname": "Torappu.MathUtil.RoundToInt",
+          "address": "0x186a448f0"
+        },
+        {
+          "index": 228729,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/228729",
+            "native.json#/result/228729/method"
+          ],
+          "fullname": "Torappu.FP.Round",
+          "address": "0x186a5af30"
+        },
+        {
+          "index": 327727,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/327727",
+            "native.json#/result/327727/method"
+          ],
+          "fullname": "UnityEngine.CircleCollider2D.set_radius",
+          "address": "0x186f36830"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [
+        {
+          "address": "0x1871b7e24",
+          "format": "<f",
+          "records": [
+            "fields-and-constants.json#/result/constants/halfTile"
+          ]
+        }
+      ],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
