@@ -17,6 +17,8 @@ import type { Parameters } from "../parameters.js";
 
 interface Recovery {
     readonly nextPulse: number;
+    readonly attack: number;
+    readonly scale: number;
 }
 
 function recovery(attack: number, scale: number): effects.Definition<Recovery, Target> {
@@ -30,9 +32,11 @@ function recovery(attack: number, scale: number): effects.Definition<Recovery, T
         },
         initialize: (battle) => ({
             nextPulse: battle.tick + TICKS_PER_SECOND,
+            attack,
+            scale,
         }),
         onTick(battle, self) {
-            const { nextPulse } = self.state;
+            const { nextPulse, attack, scale } = self.state;
             if (battle.tick < nextPulse) {
                 return battle;
             }
