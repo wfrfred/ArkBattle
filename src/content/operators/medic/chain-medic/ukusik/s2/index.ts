@@ -33,7 +33,7 @@ function createCast(parameters: Parameters, skill: Skill) {
         id: "ukusik/cast-sustaining-chain",
         normalAttack: false,
         period: { type: "FIXED", ticks: 0 },
-        applyWay: "RANGED",
+        applyWay: "NONE",
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host) {
             const active = host.get(battle)?.skill.activation;

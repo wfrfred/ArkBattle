@@ -36,7 +36,7 @@ export function createAttack(parameters: Parameters, id = "normal-heal", extraTa
     return createPrepared<object, object, Ukusik>({
         id,
         normalAttack: true,
-        applyWay: "RANGED",
+        applyWay: "NONE",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle: BattleState) => ({ state: battle, value: {} }),
         ...behavior<object, Ukusik>(

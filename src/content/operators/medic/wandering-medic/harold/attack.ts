@@ -29,7 +29,7 @@ export function createHeal({ id, ratio, timing, projectileId, epFirst }: HealPro
         normalAttack: true,
         hitType: null,
         period: { type: "ATTACK_SPEED" },
-        applyWay: "RANGED",
+        applyWay: "NONE",
         timing,
         select(battle, host) {
             const self = host.get(battle)!;

@@ -37,7 +37,7 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
         id: "normal-heal",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
-        applyWay: "RANGED",
+        applyWay: "NONE",
         initialize: (state) => ({ state, value: { last: null, activation: null } }),
         prepare(battle, host) {
             const self = host.get(battle)!;

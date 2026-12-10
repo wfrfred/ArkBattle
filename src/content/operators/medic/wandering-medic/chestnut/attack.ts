@@ -18,7 +18,7 @@ export function createNormal(parameters: Parameters) {
         normalAttack: true,
         hitType: null,
         period: { type: "ATTACK_SPEED" },
-        applyWay: "RANGED",
+        applyWay: "NONE",
         timing: {
             type: "SCALED",
             beginTicks: 0,

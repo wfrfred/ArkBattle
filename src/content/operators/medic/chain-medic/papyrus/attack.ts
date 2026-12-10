@@ -20,7 +20,7 @@ export const timing: SingleScaledAttackTiming = {
 export const slot = {
     id: "normal-heal",
     normalAttack: true,
-    applyWay: "RANGED",
+    applyWay: "NONE",
     period: { type: "ATTACK_SPEED" },
     initialize: (battle: BattleState) => ({ state: battle, value: {} }),
 } as const;

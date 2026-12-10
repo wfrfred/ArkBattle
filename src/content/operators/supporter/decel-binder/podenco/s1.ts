@@ -44,7 +44,7 @@ function createHeal() {
         id: "normal-heal",
         normalAttack: true,
         hitType: null,
-        applyWay: "RANGED",
+        applyWay: "NONE",
         period: { type: "ATTACK_SPEED" },
         timing: {
             type: "SCALED",
