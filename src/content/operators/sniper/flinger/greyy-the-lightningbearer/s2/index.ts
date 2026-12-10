@@ -8,6 +8,7 @@ import {
     faceTarget,
     type AttackTiming,
 } from "../../../../../common/actions/attack.js";
+import * as paidCast from "../../../../../common/actions/paid-cast.js";
 import { selectTargets } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
 import type { Greyy2 } from "../unit.js";
@@ -75,9 +76,7 @@ function createCast(skill: Skill) {
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;
 
-            return end.type === "FINISHED"
-                ? skills.finish(battle, activation)
-                : skills.cancel(battle, activation, end.reason);
+            return paidCast.endActivation(battle, activation, end);
         },
     });
 }
@@ -100,27 +99,18 @@ function createSkill(
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
-                const source = host.get(battle);
-                if (
-                    source?.lifecycle !== "ACTIVE" ||
-                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    return battle;
-                }
 
-                const started = actions.start(battle, ref(source.action.actions.get(cast)!));
-
-                return started.value === null
-                    ? skills.cancel(started.state, ref(active), "INTERRUPTED")
-                    : started.state;
+                return paidCast.start(battle, host, ref(active), cast, "INTERRUPTED");
             },
             onEnd(battle, host, active) {
-                const execution = host.get(battle)?.action.actions.get(cast)?.execution;
-
-                return execution?.lifecycle === "ACTIVE" &&
-                    execution.state.round.data.activation === ref(active)
-                    ? actions.cancel(battle, ref(execution), "INTERRUPTED")
-                    : battle;
+                return paidCast.cancel(
+                    battle,
+                    host,
+                    ref(active),
+                    cast,
+                    (state) => state.round.data.activation,
+                    "INTERRUPTED",
+                );
             },
         },
     };

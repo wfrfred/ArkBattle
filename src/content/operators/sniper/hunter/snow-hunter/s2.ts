@@ -11,6 +11,7 @@ import {
     faceTarget,
     type AttackTiming,
 } from "../../../../common/actions/attack.js";
+import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { launcher } from "../attack.js";
 import type { Program } from "../magazine.js";
 import { targets } from "../targeting.js";
@@ -88,9 +89,7 @@ function createCast(skill: Skill, traitScale: number) {
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;
 
-            return end.type === "FINISHED"
-                ? skills.finish(battle, activation)
-                : skills.cancel(battle, activation, end.reason);
+            return paidCast.endActivation(battle, activation, end);
         },
     });
 }
@@ -120,19 +119,18 @@ export function createS2(skill: Skill, traitScale: number, magazine: Program<Sno
                 }
 
                 battle = magazine.leave(battle, host);
-                const started = actions.start(battle, ref(source.action.actions.get(action)!));
 
-                return started.value === null
-                    ? skills.cancel(started.state, ref(active), "INTERRUPTED")
-                    : started.state;
+                return paidCast.start(battle, host, ref(active), action, "INTERRUPTED");
             },
             onEnd(battle, host, active) {
-                const execution = host.get(battle)?.action.actions.get(action)?.execution;
-
-                return execution?.lifecycle === "ACTIVE" &&
-                    execution.state.round.data.activation === ref(active)
-                    ? actions.cancel(battle, ref(execution), "INTERRUPTED")
-                    : battle;
+                return paidCast.cancel(
+                    battle,
+                    host,
+                    ref(active),
+                    action,
+                    (state) => state.round.data.activation,
+                    "INTERRUPTED",
+                );
             },
         },
     };

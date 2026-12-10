@@ -12,6 +12,7 @@ import {
     faceTarget,
     type ScaledAttackTiming,
 } from "../../../../../common/actions/attack.js";
+import * as paidCast from "../../../../../common/actions/paid-cast.js";
 
 import { hatred } from "../../../../../common/targeting.js";
 import type { Parameters } from "../parameters.js";
@@ -79,9 +80,7 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;
 
-            return end.type === "FINISHED"
-                ? skills.finish(battle, activation)
-                : skills.cancel(battle, activation, end.reason);
+            return paidCast.endActivation(battle, activation, end);
         },
     });
 }
@@ -112,27 +111,18 @@ function sporesSkill(
             onStart(battle, host, active) {
                 const activation = ref(active);
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
-                const unit = host.get(battle);
-                if (
-                    unit?.lifecycle !== "ACTIVE" ||
-                    activation.get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    return battle;
-                }
 
-                const started = actions.start(battle, ref(unit.action.actions.get(cast)!));
-
-                return started.value === null
-                    ? skills.cancel(started.state, activation, "INTERRUPTED")
-                    : started.state;
+                return paidCast.start(battle, host, activation, cast, "INTERRUPTED");
             },
             onEnd(battle, host, active) {
-                const execution = host.get(battle)!.action.actions.get(cast)!.execution;
-
-                return execution?.lifecycle === "ACTIVE" &&
-                    execution.state.round.data.activation === ref(active)
-                    ? actions.cancel(battle, ref(execution), "INTERRUPTED")
-                    : battle;
+                return paidCast.cancel(
+                    battle,
+                    host,
+                    ref(active),
+                    cast,
+                    (state) => state.round.data.activation,
+                    "INTERRUPTED",
+                );
             },
         },
     } satisfies skills.Definition<object, object, Podenco>;

@@ -3,6 +3,7 @@ import { ref } from "../../../../../core/common/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { roundHit, createPrepared, faceTarget } from "../../../../common/actions/attack.js";
+import * as paidCast from "../../../../common/actions/paid-cast.js";
 
 import type { Parameters } from "./parameters.js";
 import type { Meteorite } from "./unit.js";
@@ -130,9 +131,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
                 battle = projectiles.remove(battle, shot, "EXPLICIT");
             }
 
-            return end.type === "FINISHED"
-                ? skills.finish(battle, activation)
-                : skills.cancel(battle, activation, end.reason);
+            return paidCast.endActivation(battle, activation, end);
         },
     });
 }
@@ -170,28 +169,18 @@ function createSkill(
             accepts: (battle, host) => targets(battle, host.get(battle)!, true).length > 0,
             onStart(battle, host, active) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
-                const source = host.get(battle);
-                if (
-                    source?.lifecycle !== "ACTIVE" ||
-                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    return battle;
-                }
 
-                const started = actions.start(battle, ref(source.action.actions.get(cast)!));
-
-                return started.value === null
-                    ? skills.cancel(started.state, ref(active), "INTERRUPTED")
-                    : started.state;
+                return paidCast.start(battle, host, ref(active), cast, "INTERRUPTED");
             },
             onEnd(battle, host, active) {
-                const execution = host.get(battle)!.action.actions.get(cast)!.execution;
-                if (
-                    execution?.lifecycle === "ACTIVE" &&
-                    execution.state.round.data.activation === ref(active)
-                ) {
-                    battle = actions.cancel(battle, ref(execution), "INTERRUPTED");
-                }
+                battle = paidCast.cancel(
+                    battle,
+                    host,
+                    ref(active),
+                    cast,
+                    (state) => state.round.data.activation,
+                    "INTERRUPTED",
+                );
 
                 const current = host.get(battle);
 

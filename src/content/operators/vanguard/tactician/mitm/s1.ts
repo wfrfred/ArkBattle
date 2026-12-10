@@ -7,6 +7,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
 import { roundHit, createRelease, resetAttack } from "../../../../common/actions/attack.js";
+import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { isLive, selfDestruct } from "../rally-point.js";
 import type { Skill } from "./parameters.js";
 import { mainCar } from "./summons/query.js";
@@ -94,9 +95,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: string) 
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;
 
-            return end.type === "FINISHED"
-                ? skills.finish(battle, activation)
-                : skills.cancel(battle, activation, end.reason);
+            return paidCast.endActivation(battle, activation, end);
         },
     });
     const definition = {
@@ -112,29 +111,18 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: string) 
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {
                 battle = resetAttack(battle, host, cast);
-                const source = host.get(battle);
-                if (
-                    source?.lifecycle !== "ACTIVE" ||
-                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    return battle;
-                }
 
-                const started = actions.start(battle, ref(source.action.actions.get(cast)!));
-
-                return started.value === null
-                    ? skills.cancel(started.state, ref(active), "INTERRUPTED")
-                    : started.state;
+                return paidCast.start(battle, host, ref(active), cast, "INTERRUPTED");
             },
             onEnd(battle, host, active) {
-                const execution = host.get(battle)?.action.actions.get(cast)?.execution;
-                if (
-                    execution?.lifecycle === "ACTIVE" &&
-                    execution.state.round.data.activation === ref(active)
-                ) {
-                    battle = actions.cancel(battle, ref(execution), "MODE_CHANGED");
-                }
-
+                battle = paidCast.cancel(
+                    battle,
+                    host,
+                    ref(active),
+                    cast,
+                    (state) => state.round.data.activation,
+                    "MODE_CHANGED",
+                );
                 const current = host.get(battle);
 
                 return current?.lifecycle === "ACTIVE"
