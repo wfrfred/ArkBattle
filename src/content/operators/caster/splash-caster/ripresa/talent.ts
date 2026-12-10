@@ -12,43 +12,51 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Ripresa } from "./unit.js";
 
-export function splashDamage(
-    battle: BattleState,
-    host: Ref<Ripresa>,
-    target: Ref<Unit & Vitality>,
-    applyWay: damage.ApplyWay,
-    attackScale: number,
-    targetCount: number,
-    talent: Parameters["talent"],
-    attackHit: AttackHit,
-): BattleState {
-    const source = host.get(battle);
-    if (source?.lifecycle !== "ACTIVE" || !isAlive(source) || !canReceiveHp(battle, target)) {
-        return battle;
-    }
+export function createSplashDamage(talent: Parameters["talent"]) {
+    type Output = ReturnType<typeof damage.calculateDamage>["value"];
 
-    const request = damage.createRequest({
-        attackHit,
-        source: host,
-        target,
-        applyWay,
-        parameters: {
-            type: "ARTS",
-            attack: { power: resolveAttack(battle, source), multiplier: attackScale },
-        },
-    });
-    const calculated = damage.calculateDamage(battle, request, null);
-    const output = calculated.value;
+    const amplify =
+        talent === null
+            ? (output: Output) => output
+            : (output: Output, targetCount: number) =>
+                  output?.type === "ARTS" && targetCount >= talent.minimumTargets
+                      ? { ...output, amount: output.amount * talent.scale }
+                      : output;
 
-    return damage.applyDamage(
-        request,
-        {
-            state: calculated.state,
-            value:
-                output?.type === "ARTS" && talent !== null && targetCount >= talent.minimumTargets
-                    ? { ...output, amount: output.amount * talent.scale }
-                    : output,
-        },
-        null,
-    ).state;
+    return function splashDamage(
+        battle: BattleState,
+        host: Ref<Ripresa>,
+        target: Ref<Unit & Vitality>,
+        applyWay: damage.ApplyWay,
+        attackScale: number,
+        targetCount: number,
+        attackHit: AttackHit,
+    ): BattleState {
+        const source = host.get(battle);
+        if (source?.lifecycle !== "ACTIVE" || !isAlive(source) || !canReceiveHp(battle, target)) {
+            return battle;
+        }
+
+        const request = damage.createRequest({
+            attackHit,
+            source: host,
+            target,
+            applyWay,
+            parameters: {
+                type: "ARTS",
+                attack: { power: resolveAttack(battle, source), multiplier: attackScale },
+            },
+        });
+        const calculated = damage.calculateDamage(battle, request, null);
+        const output = calculated.value;
+
+        return damage.applyDamage(
+            request,
+            {
+                state: calculated.state,
+                value: amplify(output, targetCount),
+            },
+            null,
+        ).state;
+    };
 }

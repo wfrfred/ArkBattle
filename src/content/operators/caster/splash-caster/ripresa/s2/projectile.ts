@@ -6,7 +6,7 @@ import { isAlive, type Vitality } from "../../../../../../core/unit/capability/v
 import { ref, type Unit } from "../../../../../../core/unit/index.js";
 import { splashTargets } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
-import { splashDamage } from "../talent.js";
+import { createSplashDamage } from "../talent.js";
 import type { Ripresa } from "../unit.js";
 import * as dot from "./dot.js";
 
@@ -26,6 +26,8 @@ function createProjectile(
     talent: Parameters["talent"],
     skill: Skill,
 ): projectiles.Definition<State> {
+    const splashDamage = createSplashDamage(talent);
+
     return {
         id,
         onTick(battle, self) {
@@ -67,7 +69,6 @@ function createProjectile(
                     "RANGED",
                     skill.scale,
                     targets.length,
-                    talent,
                     self.state.attackHit,
                 );
                 const receiver = target.get(battle);

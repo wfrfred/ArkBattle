@@ -10,7 +10,7 @@ import {
 import { directSplashTargets, selectPrimary, NORMAL_SPLASH_RADIUS } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Ripresa } from "./unit.js";
-import { splashDamage } from "./talent.js";
+import { createSplashDamage } from "./talent.js";
 
 export interface Round {
     readonly origin: WorldPosition;
@@ -31,6 +31,8 @@ export function directAttack(
     radius: number,
     scale: number,
 ): PreparedAttackDefinition<object, Round, Ripresa> {
+    const splashDamage = createSplashDamage(talent);
+
     return {
         id: "normal-attack",
         normalAttack: true,
@@ -70,7 +72,6 @@ export function directAttack(
                     "MELEE",
                     scale,
                     targets.length,
-                    talent,
                     roundHit(self.state.round),
                 );
             }
