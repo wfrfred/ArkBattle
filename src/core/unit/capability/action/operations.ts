@@ -10,7 +10,7 @@ import { isAlive } from "../vitality/query.js";
 import { resolvePeriod } from "./timing.js";
 import type { Action } from "./action.js";
 import { create as createExecution, type Execution, type ExecutionRef } from "./execution.js";
-import type { Definition, Id as DefinitionId } from "./definition.js";
+import type { Definition, Id as DefinitionId, Period } from "./definition.js";
 import * as cooldown from "./cooldown.js";
 import { executionRefs } from "./query.js";
 import { allows } from "../../../restriction.js";
@@ -267,6 +267,7 @@ export function advance(battle: BattleState, reference: ExecutionRef): BattleSta
 export function refreshCooldowns(
     battle: BattleState,
     source: Ref<Unit & ActionCapability>,
+    type: Exclude<Period["type"], "FIXED">,
 ): BattleState {
     const unit = source.get(battle);
     if (unit === undefined) {
@@ -276,7 +277,7 @@ export function refreshCooldowns(
     let actions = unit.action.actions;
 
     for (const self of actions.values()) {
-        if (self.definition.period.type !== "ATTACK_SPEED") {
+        if (self.definition.period.type !== type) {
             continue;
         }
 

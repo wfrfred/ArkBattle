@@ -48,6 +48,7 @@ export type { Directive, Context, BeforeReleaseHook, ReleasedHook } from "./rele
 
 export {
     resolveSpeed,
+    resolveTimeRate,
     resolveBaseInterval,
     resolveAttackPeriod,
     resolvePeriod,
@@ -63,4 +64,8 @@ export {
     clearIntervalRange,
     setSpeedRange,
     clearSpeedRange,
+    setTimeRateContribution,
+    removeTimeRateContribution,
+    setTimeRateRange,
+    clearTimeRateRange,
 } from "./attributes.js";

@@ -1,10 +1,14 @@
 import type { Unit } from "../../unit.js";
 import * as attribute from "../../attribute.js";
 import type { Definition } from "./definition.js";
-import type { Action as ActionCapability } from "./capability.js";
+import { timeRateDefinition, type Action as ActionCapability } from "./capability.js";
 
 export function resolveSpeed(source: Unit & ActionCapability): number {
     return attribute.resolve(source.definition.action.speed, source.action.speed);
+}
+
+export function resolveTimeRate(source: Unit & ActionCapability): number {
+    return attribute.resolve(timeRateDefinition, source.action.timeRate);
 }
 
 export function resolveBaseInterval(source: Unit & ActionCapability): number {
@@ -19,9 +23,16 @@ export function resolvePeriod(
     source: Unit & ActionCapability,
     definition: Pick<Definition, "period">,
 ): number {
-    return definition.period.type === "FIXED"
-        ? definition.period.ticks
-        : resolveAttackPeriod(source);
+    switch (definition.period.type) {
+        case "FIXED":
+            return definition.period.ticks;
+
+        case "TIME_RATE":
+            return definition.period.ticks / Math.min(4, Math.max(0.03, resolveTimeRate(source)));
+
+        case "ATTACK_SPEED":
+            return resolveAttackPeriod(source);
+    }
 }
 
 export function period(intervalTicks: number, speed: number): number {

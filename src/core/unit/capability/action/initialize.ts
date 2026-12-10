@@ -17,7 +17,7 @@ export function initialize<P extends object, E extends object>(
         throw new TypeError("action definition identity must be nonempty");
     }
 
-    if (definition.period.type === "FIXED") {
+    if (definition.period.type !== "ATTACK_SPEED") {
         assertNonnegativeNumber(definition.period.ticks, "action period");
     }
 

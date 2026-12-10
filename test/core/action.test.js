@@ -431,6 +431,45 @@ test("attribute changes preserve independent attack cooldown progress and leave 
     assert.deepEqual(ready(), [9, 11, 22]);
 });
 
+test("time rate only resizes opt-in cooldowns while preserving completed progress", () => {
+    const timed = {
+        id: "timed", normalAttack: false, applyWay: "NONE", period: { type: "TIME_RATE", ticks: 20 },
+        initialize: state => ({ state, value: {} }),
+        prepare: state => ({ state, value: {} }),
+        onTick: (state, source, self) => actions.finish(state, actions.ref(self)),
+    };
+    const fixed = { ...timed, id: "fixed", period: { type: "FIXED", ticks: 20 } };
+    const attackSpeed = { ...timed, id: "attack", period: { type: "ATTACK_SPEED" } };
+    let state = battle([{ definition: {
+        id: "actor", hooks: Hooks.empty(), action: actionCapability(timed, fixed, attackSpeed),
+    }, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const source = units.ref(get(state, 0));
+    const references = [timed, fixed, attackSpeed].map(definition => actions.ref(source.get(state).action.actions.get(definition)));
+    for (const reference of references) {
+        const started = actions.start(state, reference);
+        state = actions.advance(started.state, started.value);
+    }
+    const ready = () => references.map(reference => reference.get(state).cooldown.readyAtTick);
+    assert.equal(actions.resolveTimeRate(source.get(state)), 1);
+    assert.deepEqual(ready(), [20, 20, 10]);
+
+    state = update({ ...state, tick: 4 }, source, actions.setTimeRateContribution({
+        id: "slow", group: null, value: [modifier({ addition: -0.5 })],
+    }));
+    assert.deepEqual(ready(), [36, 20, 10]);
+    state = update({ ...state, tick: 8 }, source, units.compose(
+        actions.removeTimeRateContribution("slow"),
+        actions.setSpeedContribution({ id: "speed", group: null, value: [modifier({ addition: 100 })] }),
+    ));
+    assert.deepEqual(ready(), [22, 20, 9]);
+
+    state = update(state, source, actions.setTimeRateRange({ min: 0, max: 0 }));
+    assert.equal(actions.resolveTimeRate(source.get(state)), 0);
+    assert.equal(references[0].get(state).cooldown.periodTicks, 20 / 0.03);
+    state = update(state, source, actions.clearTimeRateRange());
+    assert.deepEqual(ready(), [22, 20, 9]);
+});
+
 test("interrupted attack, successful release, and damage output are separate business stages", () => {
     const program = attack({
         id: "attack",

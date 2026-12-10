@@ -12,7 +12,7 @@ Action 管理行动程序的启动、冷却、执行进度与终止；Content �
 
 ## 1. 状态与领域职责
 
-Unit 的 Action Capability 保存宿主的攻速／基础攻击间隔 Attribute、行动容器、宿主内执行启动顺序计数和启动限制。Action 保存 Definition、持久 state、Cooldown 和当前的可空 Execution 槽位。Execution 持有本轮身份、开始时刻、启动序号、生命周期与执行状态。
+Unit 的 Action Capability 保存宿主的攻速／基础攻击间隔／时间速率 Attribute、行动容器、宿主内执行启动顺序计数和启动限制。Action 保存 Definition、持久 state、Cooldown 和当前的可空 Execution 槽位。Execution 持有本轮身份、开始时刻、启动序号、生命周期与执行状态。
 
 Definition 提供行动身份、攻击方式、基础时序、持久初始化、prepare、onTick 和可选 onEnd。宿主 Ref 由内容回调参数传入，聚合不重复保存 host。Runtime 负责调度；Action 不拥有全场执行集合。
 
@@ -44,13 +44,15 @@ prepare 检查本次内容条件、初始化执行数据并采样；返回 null 
 
 ## 5. Capability 与冷却
 
-Action Definition 的 period 明确选择 ATTACK_SPEED 或 FIXED。前者读取 Capability 的有效攻速／基础间隔，后者使用自身 ticks；两份 Action 的周期相同不表示共享冷却状态。周期策略属于持久 Action，不放在单轮 Execution。
+Action Definition 的 period 明确选择 ATTACK_SPEED、FIXED 或 TIME_RATE。ATTACK_SPEED 读取 Capability 的有效攻速／基础间隔，FIXED 使用自身 ticks，TIME_RATE 使用自身 ticks 除以有效时间速率的消费者限制值；两份 Action 的周期相同不表示共享冷却状态。周期策略属于持久 Action，不放在单轮 Execution。
 
-间隔／速度 Attribute 的贡献只接受静态修正列表。贡献或范围 Change 完成全批发布后，在 Settlement 按最新周期只刷新 ATTACK_SPEED 的 Cooldown，并保留完成比例；FIXED 不受这些变更影响。Content 不手工补刷新，Combat 不逐 Tick 轮询刷新。依赖其他运行事实的速率变化由所属机制在适当时点重新提交贡献。
+间隔／速度／时间速率 Attribute 的贡献只接受静态修正列表。贡献或范围 Change 完成全批发布后，在 Settlement 按最新周期分别只刷新 ATTACK_SPEED 或 TIME_RATE 的 Cooldown，并保留完成比例；FIXED 不受这些变更影响。Content 不手工补刷新，Combat 不逐 Tick 轮询刷新。依赖其他运行事实的速率变化由所属机制在适当时点重新提交贡献。
 
-普通攻击周期为修正间隔 × 100／限制后的速度：攻速属性默认下限20，可由属性范围覆写；周期公式独立将攻速限制在10–600，有效普通攻击周期至少一 Tick。依据见[属性与周期范围](../research/cases/39-death-attribution-and-attribute-ranges.md#属性范围与消费者限制分开)。纯 Cooldown 与 FIXED 支持非负连续周期，不替具体攻击决定量化政策。
+普通攻击周期为修正间隔 × 100／限制后的速度：攻速属性默认下限20，可由属性范围覆写；周期公式独立将攻速限制在10–600，有效普通攻击周期至少一 Tick。依据见[属性与周期范围](../research/cases/39-death-attribution-and-attribute-ranges.md#属性范围与消费者限制分开)。纯 Cooldown 与 FIXED／TIME_RATE 支持非负连续周期，不替具体攻击决定量化政策。
 
-ATTACK_SPEED／FIXED 只决定周期求值。现有 Action 在启动时重置、自身执行期间继续计时；敌人技能独立的首次等待、模式暂停、自身施放暂停和结束重置仍由其内容程序组织，不因配置 FIXED 自动获得。
+时间速率 `timeRate` 默认 1、属性范围 [0,1]，不增加宿主 Definition 的配置字段；通过 `setTimeRateContribution`／`removeTimeRateContribution`、`setTimeRateRange`／`clearTimeRateRange` 变更，`resolveTimeRate` 查询有效属性。TIME_RATE 明确选择基准 ticks / clamp(timeRate, 0.03, 4) 的冷却公式，零速时仍有有限周期，并非冻结。攻速与时间速率独立，不将二者叠乘；无全局时间倍率，不隐式调整普通 SP、Effect 期限、移动或执行时间轴。资料依据见[迟钝时钟](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)。
+
+ATTACK_SPEED／FIXED／TIME_RATE 只决定周期求值。现有 Action 在启动时重置、自身执行期间继续计时；敌人技能独立的首次等待、模式暂停、自身施放暂停和结束重置仍由其内容程序组织，不因配置 FIXED 自动获得。
 
 reset 从当前时刻开始完整周期，clear 立即就绪。成功启动开始冷却，本轮结束保留当前冷却。周期变化不缩放已采样的执行等待，普通攻击行为（含储能与普通治疗）不足一 Tick 余量的节奏补偿归攻击模板。
 

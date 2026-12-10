@@ -9,7 +9,9 @@ import type { Execution } from "./execution.js";
 export type Id = string;
 
 export type Period =
-    { readonly type: "ATTACK_SPEED" } | { readonly type: "FIXED"; readonly ticks: number };
+    | { readonly type: "ATTACK_SPEED" }
+    | { readonly type: "FIXED"; readonly ticks: number }
+    | { readonly type: "TIME_RATE"; readonly ticks: number };
 
 export type End =
     { readonly type: "FINISHED" } | { readonly type: "CANCELLED"; readonly reason: string };

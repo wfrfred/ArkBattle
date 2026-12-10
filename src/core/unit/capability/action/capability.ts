@@ -34,11 +34,14 @@ interface Restrictions {
     readonly restrictions: readonly contribution.Contribution<Restriction>[];
 }
 
+export const timeRateDefinition: attribute.Definition = { default: 1, min: 0, max: 1 };
+
 export interface State extends Restrictions {
     readonly actions: Actions;
     readonly nextExecutionId: number;
     readonly interval: attribute.State;
     readonly speed: attribute.State;
+    readonly timeRate: attribute.State;
 }
 
 export interface Action<H extends object = never> {
@@ -69,6 +72,7 @@ export function initialize<U extends Unit & Pick<Action, "definition">>(
             nextExecutionId: 0,
             interval: attribute.initialize(definition.interval),
             speed: attribute.initialize(definition.speed),
+            timeRate: attribute.initialize(timeRateDefinition),
             restrictions: [],
         },
     };
