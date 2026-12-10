@@ -18,7 +18,7 @@ import {
 
 export type DisarmDefinition = Definition<object, Unit>;
 
-function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
+export function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, disarm) && !isInvincible(battle, host);
 }
 

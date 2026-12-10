@@ -21,10 +21,10 @@ import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { invisible, camouflage, invisibleAnti } from "../../../dist/core/effects/visibility.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import {
-    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, disarm, disarmImmunity, disarmAnti,
+    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, isSluggish, disarm, disarmImmunity, disarmAnti,
     sleep, sleepImmunity, isSleeping,
-    createFear, fearImmunity, fearAnti, createAttract, attractImmunity, attractAnti,
-    paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, resistance,
+    createFear, fearImmunity, fearAnti, isFeared, createAttract, attractImmunity, attractAnti, isAttracted,
+    paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, isPalsying, resistance,
 } from "../../../dist/core/effects/abnormal/index.js";
 
 function fixture() {
@@ -152,12 +152,15 @@ test("induced-movement interventions cover different factory instances; fear Ant
     const second = effects.install(rooted.state, host, anotherFear, timed(10));
     let current = second.state;
     assert.equal(host.get(current).route.overrides.length, 2);
+    assert.equal(isFeared(current, host), true);
+    assert.equal(isAttracted(current, host), true);
     assert.notEqual(route.activeContext(host.get(current)).ref, attracted.value.get(current).state.context);
 
     const rng = current.execution.rngState;
     const immune = effects.install(current, host, fearImmunity, effectInitial);
     current = immune.state;
     assert.equal(fearPart.get(current).lifecycle, "INACTIVE");
+    assert.equal(isFeared(current, host), false);
     assert.equal(second.value.get(current).lifecycle, "INACTIVE");
     assert.equal(rooted.value.get(current).lifecycle, "ACTIVE");
     assert.equal(bindPart.get(current).lifecycle, "ACTIVE");
@@ -177,9 +180,11 @@ test("induced-movement interventions cover different factory instances; fear Ant
     const attractImmune = effects.install(current, host, attractImmunity, effectInitial);
     const additional = effects.install(attractImmune.state, host, createAttract([3, 0]), timed(10));
     current = additional.state;
+    assert.equal(isAttracted(current, host), false);
     assert.equal(host.get(current).route.overrides.length, 0);
     assert.equal(route.activeContext(host.get(current)).ref, main);
     current = effects.remove(current, attractImmune.value);
+    assert.equal(isAttracted(current, host), true);
     assert.deepEqual(route.movementTarget(current, host).goal, [3, 0]);
     current = effects.install(current, host, attractAnti, effectInitial).state;
     assert.equal(attracted.value.get(current), undefined);
@@ -202,8 +207,10 @@ test("sluggish immunity wins the effect group while suppressed slows keep their 
     }));
     const slow = effects.install(current, host, sluggish, timed(2));
     assert.equal(speed(slow.state), 0.1);
+    assert.equal(isSluggish(slow.state, host), true);
     const immune = effects.install(slow.state, host, sluggishImmunity, effectInitial);
     assert.equal(slow.value.get(immune.state).lifecycle, "INACTIVE");
+    assert.equal(isSluggish(immune.state, host), false);
     assert.equal(speed(immune.state), 0.5);
     const second = effects.install(immune.state, host, sluggish, timed(4));
     assert.equal(second.value.get(second.state).lifecycle, "INACTIVE");
@@ -214,6 +221,7 @@ test("sluggish immunity wins the effect group while suppressed slows keep their 
     assert.equal(second.value.get(current).expiration.remaining, 2);
     current = effects.remove(current, immune.value);
     assert.equal(second.value.get(current).lifecycle, "ACTIVE");
+    assert.equal(isSluggish(current, host), true);
     assert.equal(speed(current), 0.1);
 });
 
@@ -362,6 +370,7 @@ test("PALSYING Immune and Anti prevent effective tremor interruption without pre
         const execution = start(protectedHost.state, host);
         const released = actions.dispatchBeforeRelease(execution.state, execution.value);
         assert.equal(released.value.type, "CONTINUE");
+        assert.equal(isPalsying(released.state, host), false);
         assert.equal(layers(released.state, host), 2);
         assert.equal(execution.value.get(released.state).lifecycle, "ACTIVE");
         const tremor = find(released.state, host, palsying.id);
@@ -369,6 +378,7 @@ test("PALSYING Immune and Anti prevent effective tremor interruption without pre
             assert.equal(tremor.lifecycle, "INACTIVE");
             const restored = effects.remove(released.state, protectedHost.value);
             assert.equal(effects.ref(tremor).get(restored).lifecycle, "ACTIVE");
+            assert.equal(isPalsying(restored, host), true);
             assert.equal(execution.value.get(restored), undefined);
         } else {
             assert.equal(tremor, undefined);

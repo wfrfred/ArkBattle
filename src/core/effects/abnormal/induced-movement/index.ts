@@ -2,6 +2,7 @@ export type { InducedMovementHost, InducedRouteState } from "./controller.js";
 
 export {
     createFear,
+    isFeared,
     fearImmunity,
     fearAnti,
     type FearState,
@@ -12,6 +13,7 @@ export {
 
 export {
     createAttract,
+    isAttracted,
     attractImmunity,
     attractAnti,
     type AttractState,

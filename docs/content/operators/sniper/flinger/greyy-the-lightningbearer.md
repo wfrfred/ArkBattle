@@ -8,7 +8,7 @@
 ## 关键机制与依据
 
 - **投掷手／BOM-X**：普通攻击跟踪地面目标，抵达时对半径 0.9 内敌人造成一次物理伤害，停留 0.15 秒后在原抵达位置独立重新查询范围，产生原表 `attack@append_atk_scale` 倍率的余震；BOM-X 以 `attack@enable_third_attack` 在同一次 Stop 增加一条独立余震，不延长驻留期。普通爆炸忽略迷彩但不忽略隐匿，不保底命中原目标；提前 Stop 可补派 Reached，消除跳过这些命中。依据 `projectile_chr_greyy2_logic` 的三组 ScaleableHitBehaviour（PathID `-831828493326905167`、`6249064236696375473`、`7251052506790072497`），[Case 17](../../../../research/cases/17-projectile-stop-and-termination.md)。
-- **天赋与模组升级**：普通主段与各余震的每个命中各自进行一次停顿概率抽样，在其主伤害计算前附加停顿；二、三级模组对当前停顿中的目标在 HP 输出阶段乘伤害倍率，包括自己刚附加的停顿。依据 `greey2_t_1` 的 ON_BUFF_START Dice 与 `greyy2_e_002_t` 的 ON_OUTPUT_DAMAGE CheckContainsBuff。
+- **天赋与模组升级**：普通主段与各余震的每个命中各自进行一次停顿概率抽样，在其主伤害计算前附加停顿；二、三级模组对当前具有有效标准停顿（`isSluggish`）的目标在 HP 输出阶段乘伤害倍率，包括自己刚附加并已生效的停顿；被停顿免疫压制的候补不算。依据 `greey2_t_1` 的 ON_BUFF_START Dice 与 `greyy2_e_002_t` 的 ON_OUTPUT_DAMAGE CheckContainsBuff。
 - **S1**：持续攻速、攻击力加成，继续使用普攻及余震，不另设技能攻击模板。
 - **S2**：可充能的手动瞬发，须有地面合格攻击目标。独立施法，释放前从自身范围重查目标，仍存活的原输入目标强制补入（单目标时优先保留该身份），雷电球按速度 8 追踪至抵达，固定在该位置；在实际到达时立即首次命中，然后按原表 `interval`（1.5 秒）周期查询半径 1 内合格地面敌人，逐项先抽样施加技能指定的停顿，再结算法术伤害。每枚球独立持续本等级 `projectile_delay_time`；不受技能激活结束或来源离场直接清理，可同时存在。依据 `skchr_greyy2_2`（RangedAttack `-4068769652025599049`，`_waitForProjectileInvalid=0`）、`projectile_chr_greyy2_s2_logic`（SelectorHitBehaviour `-6297594645437317065`，`_hitPasserby=0`、`_waitFirstPeriod=0`），[Case 17](../../../../research/cases/17-projectile-stop-and-termination.md)。社区资料见 [PRTS](https://prts.wiki/w/承曦格雷伊)。
 

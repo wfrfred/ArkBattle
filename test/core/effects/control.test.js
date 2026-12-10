@@ -16,8 +16,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
-import { hasEffectiveEffect } from "../../../dist/core/effects/abnormal/rules.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti, isStunned, isCold, isFrozen, isDisarmed, isTrembling } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -159,6 +158,7 @@ test("tremble restricts new normal attacks only while blocked, without interrupt
     assert.equal(actions.start(state, normal).value, null);
 
     state = blocking.release(state, blocking.relations(state, host));
+    assert.equal(isTrembling(state, host), true);
     const unblocked = actions.start(state, normal);
     assert.notEqual(unblocked.value, null);
     assert.equal(canMove(state, host), true);
@@ -174,6 +174,7 @@ test("tremble restricts new normal attacks only while blocked, without interrupt
     const disarmed = effects.install(shaken.state, host, disarm, effectInitial);
     state = effects.install(disarmed.state, host, trembleImmunity, effectInitial).state;
     assert.equal(shaken.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(isTrembling(state, host), false);
     assert.equal(actions.start(state, replacing).value, null);
     state = effects.install(state, host, trembleAnti, effectInitial).state;
     assert.equal(shaken.value.get(state), undefined);
@@ -207,12 +208,14 @@ test("invincibility temporarily suppresses disarm without removing it or its clo
     state = disabled.state;
     assert.equal(disabled.value.get(state).lifecycle, "INACTIVE");
     assert.equal(disabled.value.get(state).enabled, true);
+    assert.equal(isDisarmed(state, host), false);
     assert.equal(attacking.value.get(state).lifecycle, "ACTIVE");
 
     state = effects.remove(state, first.value);
     assert.equal(attacking.value.get(state).lifecycle, "ACTIVE");
     state = effects.remove(state, second.value);
     assert.equal(disabled.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(isDisarmed(state, host), true);
     assert.equal(attacking.value.get(state), undefined);
     const protectedAgain = effects.install(state, host, invincible, effectInitial);
     assert.equal(disabled.value.get(protectedAgain.state).lifecycle, "INACTIVE");
@@ -366,12 +369,12 @@ test("control suppression coordinates immediately and preserves the same effect 
     assert.throws(() => suppressWhile(stun, ["STUN"]), /own control/);
     const stunned = effects.install(state, host, silenceable(stun), timed(2));
     state = stunned.state;
-    assert.equal(hasEffectiveEffect(state, host, stun), true);
+    assert.equal(isStunned(state, host), true);
     assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
 
     const enemyFreeze = effects.install(state, host, frozenForEnemy, timed(2));
     state = effects.remove(enemyFreeze.state, stunned.value);
-    assert.equal(hasEffectiveEffect(state, host, stun), false);
+    assert.equal(isStunned(state, host), false);
     assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
     state = advance(state, state.tick + 1);
     state = effects.remove(state, enemyFreeze.value);
@@ -686,6 +689,7 @@ test("Enemy-target Cold pairs into independently scoped derived freezes without 
     const started = actions.start(state, action);
 
     state = applyColdForEnemy(started.state, host, other, 6);
+    assert.equal(isCold(state, host), true);
     assert.equal(active(state, host, coldForEnemy).length, 1);
     assert.equal(actions.resolveSpeed(host.get(state)), 70);
     assert.notEqual(started.value.get(state), undefined);
@@ -694,6 +698,7 @@ test("Enemy-target Cold pairs into independently scoped derived freezes without 
     state = applyColdForEnemy(state, host, null, 2);
     assert.equal(active(state, host, coldForEnemy).length, 2);
     assert.equal(active(state, host, frozenForEnemy).length, 2);
+    assert.equal(isCold(state, host), true);
     assert.equal(resolveResistance(state, host.get(state)), 35);
     assert.deepEqual(endings, [{ type: "CANCELLED", reason: "INTERRUPTED" }]);
     assert.equal(started.value.get(state), undefined);
@@ -730,11 +735,14 @@ test("Ally-target Cold converts with incoming duration and source; freeze refres
 
     const source = units.ref(get(state, 1));
     state = applyColdForAlly(state, host, null, 10);
+    assert.equal(isCold(state, host), true);
     state = advance(state, 1);
     state = applyColdForAlly(state, host, source, 3);
     assert.equal(active(state, host, coldForAlly).length, 0);
+    assert.equal(isCold(state, host), false);
     const freeze = effects.ref(active(state, host, frozenForAlly)[0]);
     assert.equal(freeze.get(state).source, source);
+    assert.equal(isFrozen(state, host), true);
     assert.equal(canMove(state, host), false);
     assert.equal(resolveResistance(state, host.get(state)), 50);
     state = applyColdForAlly(state, host, null, 1);
@@ -806,6 +814,7 @@ test("Frozen immunity restores only the outputs of still-living enemy-target der
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     const immune = effects.install(state, host, frozenImmunity, timed(10));
     state = immune.state;
+    assert.equal(isFrozen(state, host), false);
     assert.equal(canMove(state, host), true);
     assert.equal(resolveResistance(state, host.get(state)), 50);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
@@ -813,6 +822,7 @@ test("Frozen immunity restores only the outputs of still-living enemy-target der
     assert.equal(roots.filter(reference => reference.get(state)).length, 1);
     assert.equal(derivedFreezes.filter(reference => reference.get(state)).length, 1);
     state = effects.remove(state, immune.value);
+    assert.equal(isFrozen(state, host), true);
     assert.equal(canMove(state, host), false);
     assert.equal(resolveResistance(state, host.get(state)), 35);
     state = advance(state, 4);
@@ -854,6 +864,7 @@ test("inactive cold cannot trigger freeze", () => {
     assert.equal(applyColdForEnemy(state, host, other, 0), state);
     const disabled = effects.ref(active(state, host, coldForEnemy)[0]);
     state = effects.setEnabled(state, disabled, false);
+    assert.equal(isCold(state, host), false);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     state = applyColdForEnemy(state, host, other, 3);
     const current = effects.ref(active(state, host, coldForEnemy)[0]);

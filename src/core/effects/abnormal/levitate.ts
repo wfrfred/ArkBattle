@@ -5,7 +5,7 @@ import { duration, forHost, install, type Definition } from "../../effect/index.
 import { ref, type Unit } from "../../unit/index.js";
 import * as layer from "../../unit/capability/layer/index.js";
 import { shiftable, type Shiftable } from "../../unit/capability/shifting/index.js";
-import { LEVITATE_ID, updateLayerControl } from "./layer-control.js";
+import { LEVITATE_ID, updateLayerControl, winningLayerControl } from "./layer-control.js";
 import { immunity, anti, type AntiDefinition, type ImmunityDefinition } from "./rules.js";
 
 export type LevitateHost = Unit & layer.Layer & Shiftable;
@@ -55,6 +55,12 @@ export function applyLevitate(
         expiration: duration(effectiveTicks),
         enabled: true,
     }).state;
+}
+
+export function isLevitated(battle: BattleState, host: Ref<Unit>): boolean {
+    const unit = host.get(battle);
+
+    return unit !== undefined && winningLayerControl(unit, LEVITATE_ID);
 }
 
 export const levitateImmunity: ImmunityDefinition = immunity("immunity/levitate", [levitate.id]);

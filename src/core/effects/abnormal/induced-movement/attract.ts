@@ -1,12 +1,19 @@
 import type { State as BattleState } from "../../../battle/state.js";
 import { HIGH_COST_THRESHOLD } from "../../../battlefield/navigation/map.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
+import type { Ref } from "../../../common/ref.js";
 import type { Definition, Effect } from "../../../effect/index.js";
 import { Tile, World, type TilePosition } from "../../../geometry/coordinate.js";
-import { update } from "../../../unit/index.js";
+import { update, type Unit } from "../../../unit/index.js";
 import * as route from "../../../unit/capability/route/index.js";
 
-import { anti, immunity, type AntiDefinition, type ImmunityDefinition } from "../rules.js";
+import {
+    anti,
+    hasEffectiveEffect,
+    immunity,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "../rules.js";
 import {
     ATTRACT,
     canRefresh,
@@ -102,6 +109,10 @@ export function createAttract(target: TilePosition): AttractDefinition {
             return restrict(battle, self, false);
         },
     };
+}
+
+export function isAttracted(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, { id: ATTRACT });
 }
 
 export const attractImmunity: ImmunityDefinition = immunity("immunity/attract", [ATTRACT]);

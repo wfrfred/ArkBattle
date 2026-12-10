@@ -1,6 +1,7 @@
 export {
     type StunDefinition,
     type StunPurificationDefinition,
+    isStunned,
     stunRestriction,
     stun,
     stunImmunity,
@@ -31,6 +32,8 @@ export {
     type ColdForAllyDefinition,
     type ColdImmunityDefinition,
     type FrozenImmunityDefinition,
+    isCold,
+    isFrozen,
     applyColdForEnemy,
     applyColdForAlly,
     frozenRestriction,
@@ -58,6 +61,7 @@ export {
 export {
     type LevitateHost,
     type LevitateDefinition,
+    isLevitated,
     applyLevitate,
     levitateRestriction,
     levitate,
@@ -67,6 +71,7 @@ export {
 
 export {
     type GroundBoundDefinition,
+    isGroundBound,
     groundBound,
     groundBoundImmunity,
     groundBoundAnti,
@@ -74,6 +79,7 @@ export {
 
 export {
     type TrembleDefinition,
+    isTrembling,
     trembleRestriction,
     tremble,
     trembleImmunity,
@@ -92,6 +98,7 @@ export {
 export {
     type SluggishDefinition,
     type SluggishImmunityDefinition,
+    isSluggish,
     sluggish,
     sluggishImmunity,
 } from "./sluggish.js";
@@ -106,7 +113,9 @@ export {
     type AttractDefinition,
     type AttractEffect,
     type FearTerrainExclusion,
+    isFeared,
     createFear,
+    isAttracted,
     createAttract,
     fearImmunity,
     fearAnti,
@@ -116,6 +125,7 @@ export {
 
 export {
     type DisarmDefinition,
+    isDisarmed,
     disarmRestriction,
     disarm,
     disarmImmunity,
@@ -157,6 +167,7 @@ export {
     type ParalysisImmunityDefinition,
     paralysisExemptAction,
     isParalysisExemptAction,
+    isPalsying,
     paralysisMechanism,
     palsying,
     palsyingStarted,

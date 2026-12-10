@@ -1,13 +1,24 @@
+import type { State as BattleState } from "../../battle/state.js";
+import type { Ref } from "../../common/ref.js";
 import { update as updateUnit } from "../../unit/operations.js";
 import type { Restriction } from "../../restriction.js";
 import { containsDefinition, reconcile, type Definition } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
-import { immunity, anti, purify, type AntiDefinition, type ImmunityDefinition } from "./rules.js";
-
-export const stunRestriction: Restriction<unknown> = { allows: () => false };
+import {
+    hasEffectiveEffect,
+    immunity,
+    anti,
+    purify,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./rules.js";
 
 export type StunDefinition = Definition<object, Unit>;
+
+export type StunPurificationDefinition = Definition<object, Unit>;
+
+export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
 export const stun: StunDefinition = {
     id: "control/stun",
@@ -28,11 +39,13 @@ export const stun: StunDefinition = {
     },
 };
 
+export function isStunned(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, stun);
+}
+
 export const stunImmunity: ImmunityDefinition = immunity("immunity/stun", [stun.id]);
 
 export const stunAnti: AntiDefinition = anti("anti/stun", [stun.id]);
-
-export type StunPurificationDefinition = Definition<object, Unit>;
 
 export const stunPurification: StunPurificationDefinition = {
     id: "purification/stun",

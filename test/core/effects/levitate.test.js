@@ -16,7 +16,7 @@ import * as skills from "../../../dist/core/unit/capability/skill/index.js";
 import { blocker, blockable } from "../../../dist/core/unit/capability/blocking/index.js";
 import { pull, shiftable, unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { applyLevitate, levitate, stun, levitateImmunity, groundBound, groundBoundAnti, groundBoundImmunity, suppressWhile } from "../../../dist/core/effects/abnormal/index.js";
+import { applyLevitate, levitate, stun, levitateImmunity, groundBound, groundBoundAnti, groundBoundImmunity, suppressWhile, isLevitated, isGroundBound } from "../../../dist/core/effects/abnormal/index.js";
 
 function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions = false, asBlocker = false } = {}) {
     const action = {
@@ -172,6 +172,7 @@ test("levitate ends existing unbalance and pulls; subsequent forces are denied u
 
 test("levitate rejects air units and zero durations, and cleanup preserves independent control restrictions", () => {
     const flying = setup({ type: "AIR" });
+    assert.equal(isLevitated(flying.state, flying.host), false);
     assert.equal(applyLevitate(flying.state, flying.host, null, 5), flying.state);
     const { state, host } = setup();
     assert.equal(applyLevitate(state, host, null, 0), state);
@@ -312,11 +313,14 @@ test("only first and last effective raw sources change the layer-control presenc
 
 test("ground-bound wins over raw levitate until re-enabled, and only raw movement is forbidden", () => {
     const { state, host, ground, action } = setup();
+    assert.equal(isGroundBound(state, host), false);
     const moving = units.update(state, host, locomotion.setTarget({ nextPoint: [5, 1], goal: [5, 1] }));
     const lifting = effects.install(moving, host, levitate, effectInitial);
     const held = effects.install(lifting.state, host, groundBound, effectInitial);
     let next = held.state;
     assert.equal(hostLayer(next, host), "GROUND");
+    assert.equal(isGroundBound(next, host), true);
+    assert.equal(isLevitated(next, host), false);
     assert.equal(locomotion.advance(next, host), next);
     assert.ok(actions.start(next, actions.ref(host.get(next).action.actions.get(action))).value);
     assert.ok(skills.activate(next, skills.ref(host.get(next).skill), null).value);
@@ -328,6 +332,8 @@ test("ground-bound wins over raw levitate until re-enabled, and only raw movemen
     const immune = effects.install(next, host, groundBoundImmunity, effectInitial);
     assert.equal(held.value.get(immune.state).lifecycle, "INACTIVE");
     assert.equal(hostLayer(immune.state, host), "AIR");
+    assert.equal(isGroundBound(immune.state, host), false);
+    assert.equal(isLevitated(immune.state, host), true);
     next = effects.remove(immune.state, immune.value);
     assert.equal(hostLayer(next, host), "GROUND");
     assert.equal(lifting.value.get(next).lifecycle, "ACTIVE");

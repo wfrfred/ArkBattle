@@ -13,7 +13,13 @@ import {
 import { update, type Unit } from "../../../unit/index.js";
 import * as route from "../../../unit/capability/route/index.js";
 
-import { anti, immunity, type AntiDefinition, type ImmunityDefinition } from "../rules.js";
+import {
+    anti,
+    hasEffectiveEffect,
+    immunity,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "../rules.js";
 import {
     FEAR,
     canRefresh,
@@ -180,6 +186,10 @@ export function createFear(excluded: FearTerrainExclusion): FearDefinition {
             return restrict(battle, self, false);
         },
     };
+}
+
+export function isFeared(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, { id: FEAR });
 }
 
 export const fearImmunity: ImmunityDefinition = immunity("immunity/fear", [FEAR]);

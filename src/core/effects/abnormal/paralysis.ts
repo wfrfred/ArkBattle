@@ -90,6 +90,10 @@ export const palsying: PalsyingDefinition = {
         ),
 };
 
+export function isPalsying(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, palsying);
+}
+
 export const paralysisMechanism = { id: "elemental/neural/paralysis" } as const;
 
 export type ParalysisImmunityDefinition = EffectDefinition<object, Unit>;
@@ -239,7 +243,7 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
 
                             return {
                                 state: current,
-                                value: hasEffectiveEffect(current, self.ref.host, palsying)
+                                value: isPalsying(current, self.ref.host)
                                     ? { type: "INTERRUPT", recoveryTicks }
                                     : { type: "CONTINUE" },
                             };

@@ -1,7 +1,7 @@
 import * as rng from "../../../../../core/battle/rng.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { duration, forHost, install } from "../../../../../core/effect/index.js";
-import { sluggish } from "../../../../../core/effects/abnormal/index.js";
+import { duration, install } from "../../../../../core/effect/index.js";
+import { isSluggish, sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import type { Attachment } from "../aftershock.js";
 
@@ -40,13 +40,7 @@ export function sluggishDamage(scale: number): Hooks {
             return {
                 state: battle,
                 value:
-                    request.nature !== "LOSS" &&
-                    forHost(battle, request.target).some(
-                        (effect) =>
-                            effect.definition === sluggish &&
-                            effect.lifecycle === "ACTIVE" &&
-                            effect.enabled,
-                    )
+                    request.nature !== "LOSS" && isSluggish(battle, request.target)
                         ? amount * scale
                         : amount,
             };

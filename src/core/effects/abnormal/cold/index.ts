@@ -1,3 +1,5 @@
+export { isCold, isFrozen } from "./query.js";
+
 export {
     frozenRestriction,
     frozenForEnemy,
