@@ -14,17 +14,18 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import * as targetable from "../../../../../core/unit/capability/targetable/capability.js";
-import { optional } from "../../../../../core/unit/change.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
-import { normalTiming, slot, strike } from "./attack.js";
+import { normalTiming, slot, strike, type AttackTarget } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Talent } from "./talent.js";
 import type { Olga } from "./unit.js";
 
+type Target = Unit & targetable.Targetable;
+
 function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const tauntId = "olga/leading-taunt";
-    const taunt: Definition<object, Unit> = {
+    const taunt: Definition<object, Target> = {
         id: tauntId,
         group: { type: "EXTEND", id: tauntId, partition: (_battle, source) => source },
         initialize: () => ({}),
@@ -32,27 +33,21 @@ function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             update(
                 battle,
                 self.ref.host,
-                optional(
-                    targetable.hasTargetable,
-                    targetable.setTauntContribution({
-                        id: `@effect/${self.id}/taunt`,
-                        group: null,
-                        value: [modifier({ addition: skill.taunt })],
-                    }),
-                ),
+                targetable.setTauntContribution({
+                    id: `@effect/${self.id}/taunt`,
+                    group: null,
+                    value: [modifier({ addition: skill.taunt })],
+                }),
             ),
         onDisable: (battle, self) =>
             update(
                 battle,
                 self.ref.host,
-                optional(
-                    targetable.hasTargetable,
-                    targetable.removeTauntContribution(`@effect/${self.id}/taunt`),
-                ),
+                targetable.removeTauntContribution(`@effect/${self.id}/taunt`),
             ),
     };
     const id = "olga/leading-sluggish";
-    const parent = composeEffect<object, Unit, [typeof sluggish]>(
+    const parent = composeEffect<object, Target, [typeof sluggish]>(
         {
             id,
             group: { type: "EXTEND", id },
@@ -77,7 +72,7 @@ function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         [sluggish],
     );
 
-    return (battle: BattleState, source: Ref<Unit>, target: Ref<Unit>) =>
+    return (battle: BattleState, source: Ref<Olga>, target: Ref<AttackTarget>) =>
         install(battle, target, parent, {
             source,
             scopes: [],

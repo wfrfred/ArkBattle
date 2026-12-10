@@ -1,11 +1,10 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { forHost, install, setEnabled, type Definition } from "../../../../../core/effect/index.js";
+import { ref } from "../../../../../core/common/ref.js";
+import type { Definition } from "../../../../../core/effect/index.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { Hooks } from "../../../../../core/hook.js";
 import {
     hasSide,
     side,
@@ -22,6 +21,7 @@ import { allowsRestrictions } from "../../../../../core/unit/capability/targetab
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import { contactAura } from "../../../../common/aura.js";
+import { createModeAura } from "../mode-aura.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = units.Unit & Sided & Occupancy;
@@ -81,48 +81,13 @@ export function createTalent({ talent, skill }: Parameters) {
         talent.attack * skill.talentScale,
         skill.type === "S1" ? skill.talentRange : talent.range,
     );
-    const hooks = Hooks.empty().set(units.entered, {
-        id: "swire/talent",
-        priority: 0,
-        invoke(battle, unit) {
-            if (!hasSide(unit) || !hasOccupancy(unit)) {
-                return { state: battle, value: undefined };
-            }
 
-            const host = ref(unit);
-
-            for (const definition of [normal, enhanced]) {
-                battle = install(battle, host, definition, {
-                    source: host,
-                    scopes: [],
-                    resistable: false,
-                    durable: false,
-                    expiration: { type: "INFINITE" },
-                    enabled: definition === normal,
-                }).state;
-            }
-
-            return { state: battle, value: undefined };
-        },
-    });
-
-    function switchMode(battle: BattleState, host: Ref<Host>, active: boolean) {
-        const disable = active ? normal : enhanced;
-        const enable = active ? enhanced : normal;
-
-        for (const definition of [disable, enable]) {
-            const attached = forHost(battle, host).find(
-                (effect) => effect.definition === definition,
-            );
-            if (attached !== undefined) {
-                battle = setEnabled(battle, ref(attached), definition === enable);
-            }
-        }
-
-        return battle;
-    }
-
-    return { hooks, switchMode };
+    return createModeAura(
+        "swire/talent",
+        (unit) => (hasSide(unit) && hasOccupancy(unit) ? ref(unit) : null),
+        normal,
+        enhanced,
+    );
 }
 
 export type Talent = ReturnType<typeof createTalent>;

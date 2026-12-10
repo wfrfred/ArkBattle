@@ -75,7 +75,7 @@ export const slot = {
     "id" | "normalAttack" | "applyWay" | "period" | "initialize"
 >;
 
-type Hit = (battle: BattleState, source: Ref<Unit>, target: Ref<Target>) => BattleState;
+type Hit = (battle: BattleState, source: Ref<Olga>, target: Ref<Target>) => BattleState;
 
 export function strike(scale: number, timing: ScaledAttackTiming, onHit?: Hit) {
     return {

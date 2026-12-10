@@ -134,4 +134,13 @@ test("Olga S2 expands detection and transfers only its taunt while the earlier s
     state = advanceTo(state, firstOnSecond + p.skill.debuffTicks + 1);
     assert.equal(taunt(state, second.ref), 0);
     assert.ok(slow(state, second.ref));
+
+    state = update(state, second.ref, disappear());
+    const outer = elite(state, [4, 1], 200, { layer: { type: "AIR" } });
+    const expiry = active.state.tick + p.skill.durationTicks;
+    state = advanceTo(outer.state, expiry - 1);
+    near(atk(state, source.ref), p.attributes.attack * (1 + p.skill.attack + total));
+    state = advanceTo(state, expiry + 1);
+    near(atk(state, source.ref), p.attributes.attack * (1 + p.talent.attack));
+    assert.deepEqual(source.ref.get(state).range.tiles, p.range);
 });

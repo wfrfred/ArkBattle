@@ -2,18 +2,10 @@ import { blockedUnits } from "../../../../../core/battle/blocking/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import {
-    forHost,
-    install,
-    setEnabled,
-    setState,
-    type Definition,
-    type Effect,
-} from "../../../../../core/effect/index.js";
+import { ref } from "../../../../../core/common/ref.js";
+import { setState, type Definition, type Effect } from "../../../../../core/effect/index.js";
 import { World } from "../../../../../core/geometry/coordinate.js";
 import { containsTile, fromTiles } from "../../../../../core/geometry/range.js";
-import { Hooks } from "../../../../../core/hook.js";
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import {
     hasSide,
@@ -32,6 +24,7 @@ import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import { contactAura } from "../../../../common/aura.js";
 import { presentEnemy } from "../../../../common/targeting.js";
+import { createModeAura } from "../mode-aura.js";
 import { eliteEnemy } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 
@@ -144,50 +137,13 @@ function aura(talent: Parameters["talent"], scale: number, enhanced: boolean) {
 export function createTalent({ talent, skill }: Parameters) {
     const normal = aura(talent, 1, false);
     const enhanced = skill.type === "S2" ? aura(talent, skill.talentScale, true) : null;
-    const hooks = Hooks.empty().set(units.entered, {
-        id: "olga/talent",
-        priority: 0,
-        invoke(battle, unit) {
-            if (!hasHost(unit)) {
-                return { state: battle, value: undefined };
-            }
 
-            const host = ref(unit);
-
-            for (const definition of [normal, enhanced]) {
-                if (definition !== null) {
-                    battle = install(battle, host, definition, {
-                        source: host,
-                        scopes: [],
-                        resistable: false,
-                        durable: false,
-                        expiration: { type: "INFINITE" },
-                        enabled: definition === normal,
-                    }).state;
-                }
-            }
-
-            return { state: battle, value: undefined };
-        },
-    });
-
-    function switchMode(battle: BattleState, host: Ref<Host>, active: boolean) {
-        const disable = active ? normal : enhanced;
-        const enable = active ? enhanced : normal;
-
-        for (const definition of [disable, enable]) {
-            const attached = forHost(battle, host).find(
-                (effect) => effect.definition === definition,
-            );
-            if (attached !== undefined) {
-                battle = setEnabled(battle, ref(attached), definition === enable);
-            }
-        }
-
-        return battle;
-    }
-
-    return { hooks, switchMode };
+    return createModeAura(
+        "olga/talent",
+        (unit) => (hasHost(unit) ? ref(unit) : null),
+        normal,
+        enhanced,
+    );
 }
 
 export type Talent = ReturnType<typeof createTalent>;

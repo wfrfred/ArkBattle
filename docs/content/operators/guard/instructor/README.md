@@ -9,6 +9,7 @@
 ## 共享程序与边界
 
 - [trait.ts](../../../../../src/content/operators/guard/instructor/trait.ts) 的 `unblockedAttack` 在来源公式阶段按当前自身阻挡关系判定非 LOSS 伤害的攻击力倍率；数值随实际特性配置，具体攻击、选择和技能模式仍归个体。
+- [mode-aura.ts](../../../../../src/content/operators/guard/instructor/mode-aura.ts) 的 `createModeAura` 在宿主入场时安装普通接触光环及所配置的强化光环（默认仅启用普通光环），由技能切换时按 Definition 身份先停用旧模式，再启用新模式。具体接触范围、接收资格、竞争分组与动态采样归各自天赋，接触生命周期仍由公共 `contactAura` 管理；奥尔佳 S1 不配置强化光环。
 - 普通近战候选沿用 [targeting.ts](../../../../../src/content/common/targeting.ts) 的 `melee`；奥尔佳精英／领袖优先是个人选敌。Y 的新增部署许可应通过有效部署类型和 Card 标准配置表达，不新增攻击配方；实际装备装配尚待接入核对。
 
 ## 已接入干员
