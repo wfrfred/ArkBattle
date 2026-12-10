@@ -13,32 +13,46 @@ import { operatorId, type Parameters } from "./parameters.js";
 
 export type Utage = Operator & ActionCapability<Utage> & SkillCapability<Utage>;
 
-function combat(skill: Parameters["skill"]) {
+function combat(parameters: Parameters): Pick<Utage["definition"], "action" | "skill"> {
+    const { attributes, skill } = parameters;
+    const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
+    const normal = createNormal();
+
     if (skill.type === "S2") {
-        return createS2(skill);
+        const selected = createS2(skill, normal.id);
+
+        return {
+            action: {
+                engagementAttack: null,
+                ...period,
+                definitions: [normal, selected.attack],
+                select: (battle, self) => ({
+                    state: battle,
+                    value: [
+                        self.skill.activation?.lifecycle === "ACTIVE"
+                            ? selected.attack.id
+                            : normal.id,
+                    ],
+                }),
+            },
+            skill: { definition: selected.skill },
+        };
     }
 
-    const attack = createNormal();
-
-    return { attack, skill: createS1(skill, attack) };
+    return {
+        action: { engagementAttack: null, ...period, definitions: [normal] },
+        skill: { definition: createS1(skill, normal.id) },
+    };
 }
 
-export function create(parameters: Parameters) {
-    const { attributes, skill } = parameters;
-    const selected = combat(skill);
-
+export function create(parameters: Parameters): Utage["definition"] {
     return {
         ...baseUnit(operatorId, { base: "GUARD", sub: "SOLOBLADE" }, parameters),
         hooks: attackHealing(parameters.heal)
             .merge(berserkHooks(parameters.berserk))
             .merge(lowHpShelter(parameters.shelter))
             .merge(coldBloodHooks(parameters.coldBlood)),
-        action: {
-            engagementAttack: null,
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            definitions: [selected.attack],
-        },
-        skill: { definition: selected.skill },
+        ...combat(parameters),
     } satisfies Utage["definition"];
 }
 

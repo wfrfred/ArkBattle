@@ -1,18 +1,17 @@
 import { applyDamage, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
+import { ref } from "../../../../../core/common/ref.js";
 import { update } from "../../../../../core/unit/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
-import { createNormal } from "./attack.js";
+import { createAttack } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 
-export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
     const { id } = skill;
-    const attack = createNormal((source) =>
-        source.skill.activation?.lifecycle === "ACTIVE" ? "ARTS" : "PHYSICAL",
-    );
+    const attack = createAttack("utage/s2-attack", "ARTS");
     const apply = offense.setAttackContribution({
         id,
         group: null,
@@ -34,7 +33,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                 state: {},
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart(battle, host) {
+            onStart(battle, host, self) {
                 battle = update(battle, host, apply);
                 const current = host.get(battle)!;
                 const amount = current.vitality.health.hp * skill.hpLossRatio;
@@ -51,13 +50,17 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                     },
                 });
 
-                return applyDamage(
+                battle = applyDamage(
                     request,
                     { state: battle, value: { type: "TRUE", amount } },
                     null,
                 ).state;
+
+                return ref(self).get(battle)?.lifecycle === "ACTIVE"
+                    ? resetAttack(battle, host, attack)
+                    : battle;
             },
-            onEnd: (battle, host) => update(resetAttack(battle, host, attack), host, clear),
+            onEnd: (battle, host) => update(resetAttack(battle, host, normal), host, clear),
         },
     } satisfies Definition<object, object, Utage>;
 

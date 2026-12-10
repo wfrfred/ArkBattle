@@ -6,13 +6,12 @@ import * as blocker from "../../../../../core/unit/capability/blocking/blocker/i
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
-import type { createNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Utage } from "./unit.js";
 
 export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
-    normal: ReturnType<typeof createNormal>,
+    normal: string,
 ): Definition<object, object, Utage> {
     const { id } = skill;
     const apply = compose(

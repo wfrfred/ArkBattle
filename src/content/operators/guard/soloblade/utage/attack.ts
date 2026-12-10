@@ -6,15 +6,15 @@ import {
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
-    createPrepared,
+    create,
     faceTarget,
     roundHit,
-    type ScaledAttackTiming,
+    type SingleScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
 import type { Utage } from "./unit.js";
 
-const timing: ScaledAttackTiming = {
+const timing: SingleScaledAttackTiming = {
     type: "SCALED",
     beginTicks: 0,
     triggers: [{ type: "RELEASE", offsetTicks: 13 }],
@@ -25,34 +25,22 @@ const timing: ScaledAttackTiming = {
 
 type DamageType = "PHYSICAL" | "ARTS";
 
-export interface Swing {
-    readonly damageType: DamageType;
+export function createNormal() {
+    return createAttack("normal-attack", "PHYSICAL");
 }
 
-export function createNormal(damageType: (unit: Utage) => DamageType = () => "PHYSICAL") {
-    return createPrepared<object, Swing, Utage>({
-        id: "normal-attack",
+export function createAttack(id: string, damageType: DamageType) {
+    return create<Utage>({
+        id,
+        hitType: damageType,
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
-        initialize: (battle) => ({ state: battle, value: {} }),
-        prepare(battle, host) {
-            const unit = host.get(battle);
-            if (unit === undefined) {
-                return { state: battle, value: null };
-            }
+        timing,
+        select(battle, host) {
+            const unit = host.get(battle)!;
 
-            const type = damageType(unit);
-
-            return {
-                state: battle,
-                value: {
-                    hitType: type,
-                    targets: melee(battle, unit, unit.range.tiles, 1),
-                    timing,
-                    data: { damageType: type },
-                },
-            };
+            return { state: battle, value: melee(battle, unit, unit.range.tiles, 1) };
         },
         onStart: faceTarget,
         output(battle, host, self) {
@@ -68,7 +56,7 @@ export function createNormal(damageType: (unit: Utage) => DamageType = () => "PH
                 attackHit: roundHit(self.state.round),
                 applyWay: "MELEE",
                 parameters: {
-                    type: self.state.round.data.damageType,
+                    type: damageType,
                     attack: { power: resolveAttack(battle, source) },
                 },
             });
