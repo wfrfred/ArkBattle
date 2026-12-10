@@ -6,7 +6,7 @@ import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { Tile, type TilePosition } from "../../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../../core/hook.js";
-import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
+import { blocker, type Blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import {
@@ -16,6 +16,7 @@ import {
     initialize,
     ref,
     update,
+    type Unit,
 } from "../../../../../../core/unit/index.js";
 import { base } from "./base.js";
 import { lowlandSite } from "../../card.js";
@@ -32,7 +33,14 @@ const adjacent: readonly TilePosition[] = [
     [0, -1],
 ];
 
-function definition(owner: Owner, parameters: CarParameters) {
+type Wreck = Unit &
+    Blocker &
+    vitality.Vitality &
+    offense.Offense & {
+        readonly definition: ReturnType<typeof base>;
+    };
+
+function definition(owner: Owner, parameters: CarParameters): Wreck["definition"] {
     const { wreck } = parameters;
     const bonus = compose(
         blocker.setCapacityContribution({
@@ -64,7 +72,12 @@ function definition(owner: Owner, parameters: CarParameters) {
             id,
             priority: 0,
             invoke: (battle, self) => ({
-                state: update(battle, ref(self as Parameters<typeof bonus>[0]), bonus),
+                state:
+                    blocker.hasBlocker(self) &&
+                    vitality.hasVitality(self) &&
+                    offense.hasOffense(self)
+                        ? update(battle, ref(self), bonus)
+                        : battle,
                 value: undefined,
             }),
         }),

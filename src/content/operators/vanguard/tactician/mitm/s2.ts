@@ -8,23 +8,19 @@ import { ref, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { isLive, selfDestruct, type RallyPoint } from "../rally-point.js";
-import { createNormal } from "./attack.js";
+import { createRangedAttack } from "./attack.js";
 import type { Skill } from "./parameters.js";
 import { defend } from "./summons/defense.js";
 import { mainCar } from "./summons/query.js";
 import type { Mitm } from "./unit.js";
 
 interface State {
-    readonly car: Ref<RallyPoint> | undefined;
+    readonly car: Ref<RallyPoint> | null;
     readonly nextDp: number;
 }
 
-export function createS2(
-    skill: Extract<Skill, { type: "S2" }>,
-    liveBlock: number,
-    normal: { readonly id: string },
-) {
-    const attack = createNormal("mitm/s2-attack", 12);
+export function createS2(skill: Extract<Skill, { type: "S2" }>, liveBlock: number, normal: string) {
+    const attack = createRangedAttack("mitm/s2-attack", 12);
     const opening = startup.create("mitm/s2-opening", 5);
     const bonus = offense.setAttackContribution({
         id: skill.id,
@@ -57,16 +53,16 @@ export function createS2(
             requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: (battle) => ({
-                state: { car: undefined, nextDp: battle.tick + skill.intervalTicks },
+                state: { car: null, nextDp: battle.tick + skill.intervalTicks },
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host, active) {
-                const car = mainCar(battle, host);
+                const car = mainCar(battle, host) ?? null;
                 battle = skills.setActivationState(battle, ref(active), { ...active.state, car });
                 battle = resetAttack(update(battle, host, bonus), host, attack);
 
                 if (
-                    car === undefined ||
+                    car === null ||
                     !isLive(battle, car) ||
                     ref(active).get(battle)?.lifecycle !== "ACTIVE"
                 ) {
@@ -88,7 +84,7 @@ export function createS2(
                 );
                 const car = active.state.car;
 
-                return car !== undefined && host.get(battle)?.lifecycle === "ACTIVE"
+                return car !== null && host.get(battle)?.lifecycle === "ACTIVE"
                     ? selfDestruct(battle, car)
                     : battle;
             },

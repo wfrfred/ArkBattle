@@ -16,7 +16,7 @@ interface Cast {
     readonly activation: skills.ActivationRef;
 }
 
-export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: { readonly id: string }) {
+export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: string) {
     const cast = createRelease<object, Cast, Mitm>({
         id: "mitm/cast-s1",
         normalAttack: false,
@@ -138,7 +138,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: { readon
                 const current = host.get(battle);
 
                 return current?.lifecycle === "ACTIVE"
-                    ? actions.clearCooldown(battle, ref(current.action.actions.get(normal.id)!))
+                    ? actions.clearCooldown(battle, ref(current.action.actions.get(normal)!))
                     : battle;
             },
         },

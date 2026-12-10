@@ -19,7 +19,7 @@ function combat(parameters: Parameters): Pick<Mitm["definition"], "action" | "sk
     const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
     const normal = createNormal();
     if (skill.type === "S1") {
-        const program = createS1(skill, normal);
+        const program = createS1(skill, normal.id);
 
         return {
             action: {
@@ -35,7 +35,7 @@ function combat(parameters: Parameters): Pick<Mitm["definition"], "action" | "sk
         };
     }
 
-    const program = createS2(skill, parameters.car.liveBlock, normal);
+    const program = createS2(skill, parameters.car.liveBlock, normal.id);
 
     return {
         action: {

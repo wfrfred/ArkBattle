@@ -29,7 +29,7 @@ function targets(battle: BattleState, host: Mitm) {
     ).map(ref);
 }
 
-export function createNormal(id = "normal-attack", release = 11) {
+export function createRangedAttack(id: string, release: number) {
     const launch = singleTarget.create<
         Mitm,
         { readonly power: number; readonly attackHit: AttackHit }
@@ -81,4 +81,8 @@ export function createNormal(id = "normal-attack", release = 11) {
                 power: resolveAttack(battle, host.get(battle)!),
             }),
     });
+}
+
+export function createNormal() {
+    return createRangedAttack("normal-attack", 11);
 }
