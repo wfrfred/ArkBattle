@@ -129,6 +129,8 @@ import * as poncirus from "../../../dist/content/operators/vanguard/pioneer/ponc
 import * as poncirusUnit from "../../../dist/content/operators/vanguard/pioneer/poncirus/unit.js";
 import * as vulpisfoglia from "../../../dist/content/operators/vanguard/pioneer/vulpisfoglia/parameters.js";
 import * as vulpisfogliaUnit from "../../../dist/content/operators/vanguard/pioneer/vulpisfoglia/unit.js";
+import * as flametail from "../../../dist/content/operators/vanguard/pioneer/flametail/parameters.js";
+import * as flametailUnit from "../../../dist/content/operators/vanguard/pioneer/flametail/unit.js";
 
 // The actual coverage list belongs to this test, not to production Content.
 import * as pramanix from "../../../dist/content/operators/supporter/hexer/pramanix/parameters.js";
@@ -238,6 +240,7 @@ const fiveStarRoster = [
 const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
 const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
 const vulpis = entry(vulpisfoglia, vulpisfogliaUnit, 0, ["uniequip_002_vulpis", "uniequip_003_vulpis"], 3, 90);
+const flame = entry(flametail, flametailUnit, 0, ["uniequip_003_flamtl", "uniequip_002_flamtl"], 3, 90);
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
@@ -283,6 +286,7 @@ const activationExceptions = {
     char_4066_highmo: ["CONTENT", "MANUAL"],
     char_488_buildr: ["AUTO", "MANUAL"],
     char_4026_vulpis: ["CONTENT", "MANUAL", "MANUAL"],
+    char_420_flamtl: ["AUTO", "MANUAL", "MANUAL"],
     char_4245_alga: ["CONTENT", "MANUAL"],
     char_4054_malist: ["MANUAL", "CONTENT"],
     char_1036_fang2: ["CONTENT", "PASSIVE"],
@@ -339,7 +343,7 @@ const recoveryExceptions = {
     char_496_wildmn: [null, "TIME"],
 };
 
-const operators = [...roster, ...fiveStarRoster, eyja, mud, vulpis, mel];
+const operators = [...roster, ...fiveStarRoster, eyja, mud, vulpis, flame, mel];
 
 test("each supported operator deploys its real card and binds each selected skill", () => {
     for (const entry of operators) {
