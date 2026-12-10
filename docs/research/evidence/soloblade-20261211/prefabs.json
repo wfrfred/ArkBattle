@@ -1,0 +1,2679 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_188_helage.5c5e74.ab",
+        "sha256": "b98f4b3dafb5747e886abaeeb7c0a95790d82d97ee2ec8a9e7cc6a70851fd423"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+      }
+    ]
+  },
+  "result": [
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "-8461494323338000844",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "Default",
+        "Body",
+        "Attack"
+      ],
+      "objectSha256": "24adfdd925a230472b721bd75d03414acfaaea1a9b3abe5c82961e67188c795e",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 4381884627089348317
+      },
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 2,
+        "_selectTargetTiming": 1,
+        "_timeMode": 0,
+        "_alwaysIncludeTarget": 1,
+        "_allowNoTarget": 0,
+        "_animKey": "Attack",
+        "_endAnimKey": "Idle",
+        "_escapeTime": 0.0,
+        "_maxAnimScale": -1.0,
+        "_preDelay": 0.0,
+        "_resetCdStrategy": 1,
+        "_onlyPlayEndAnimWhenIsLastAbility": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "-8442242972163160524",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S3"
+      ],
+      "objectSha256": "010775114f7f9fcf8929f3b6b82e086329096f077f514b7beeafc4030b798524",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": -1664587580928473548
+        },
+        "_attackTrigger": {
+          "m_FileID": 0,
+          "m_PathID": 4855604815767684660
+        }
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "-5989236780850723276",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack"
+      ],
+      "objectSha256": "6a35c84ea220b681bc4398dd66046609d5684955afe3bedec403e988bfa8a591",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 4564092452218523879
+      },
+      "script": {
+        "id": "4564092452218523879",
+        "name": "ThreePartOneshotAnimation",
+        "cl": "ThreePartOneshotAnimation",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_beginAnim": "Skill_3_Begin",
+        "_oneshotAnim": "Skill_3_Loop",
+        "_endAnim": "",
+        "_maxAnimScale": -1.0,
+        "_onlyPlayBeginAnimWhenFirstAttack": 1,
+        "_minAnimScale": -1.0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "-4372027077340477900",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "objectSha256": "80c0ac9f1b62e02daf13c0f68846fc31d82aeafaa659f26971595aa74d4a39c4",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_extendable": 0,
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "-1664587580928473548",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack"
+      ],
+      "objectSha256": "415f7ceacbf573ec7dbebe45129eeab2318e7b5457bc9140c7a9ba122315a635",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 4381884627089348317
+      },
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 9220542781062399540
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 1,
+        "_selectTargetTiming": 1,
+        "_timeMode": 0,
+        "_alwaysIncludeTarget": 1,
+        "_allowNoTarget": 0,
+        "_animKey": "",
+        "_endAnimKey": "Skill_3_End",
+        "_escapeTime": 0.20000000298023224,
+        "_maxAnimScale": -1.0,
+        "_preDelay": 0.0,
+        "_resetCdStrategy": 1,
+        "_onlyPlayEndAnimWhenIsLastAbility": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "-705693183653296588",
+      "hierarchy": [
+        "char_188_helage",
+        "Talents",
+        "1"
+      ],
+      "objectSha256": "f65786db3482398f7c73239882439050ecb02f5ac5eed209327bb3775c0b472c",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_t_1",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.25,
+              "waitFirstTriggerInterval": 0,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "limit_bonus[attack_speed]",
+              "loadFromDB": 1,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "564456439961372212",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "objectSha256": "5799f9e1a2ef7c87fb0acba85e335fb970fcf88c6ee1e6698cadaaf693900871",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_extendable": 1,
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "999610989560940084",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "Default",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "objectSha256": "b5a53ada4e5f9a6cc445f6a13a1a295534e2c0ecd05822c2541104b47dec4ef3",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_limitTargetNum": 1,
+        "_maxTargetKey": "max_target",
+        "_limitedMaxTargetNumToBlockedCnt": 0,
+        "_ignoreHitRange": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "1465552611494086196",
+      "hierarchy": [
+        "char_188_helage",
+        "Talents",
+        "2"
+      ],
+      "objectSha256": "2a980f353565e8d0759b096c4de114c4b6d0018408324d61e77978b6e58d2497",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "2636664135543047732",
+      "hierarchy": [
+        "char_188_helage",
+        "Talents",
+        "2"
+      ],
+      "objectSha256": "f1c1d93ca78851b56659d32d5f7228cfd8974153799d13486d5f30ad3d09b4df",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5578302910068743633
+      },
+      "script": {
+        "id": "5578302910068743633",
+        "name": "ToggleablePassiveBuffAbility",
+        "cl": "ToggleablePassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 13,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "helage_t_2[a]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_checker": {
+          "m_FileID": 0,
+          "m_PathID": 7321282473723446836
+        },
+        "_isInverseToggle": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "2984570897770759732",
+      "hierarchy": [
+        "char_188_helage",
+        "Talents",
+        "1"
+      ],
+      "objectSha256": "a2b933b6d67292006d46d4fbe0eed127d3c1c7d542c79847241d8893f8e47116",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "3694907570153408052",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "objectSha256": "e23e3f14f22f4244b6fb5f07848c41a0681013bd071fd4bb7c196651d4d7771d",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_limitTargetNum": 1,
+        "_maxTargetKey": "max_target",
+        "_limitedMaxTargetNumToBlockedCnt": 0,
+        "_ignoreHitRange": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "5667914265057117748",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S2"
+      ],
+      "objectSha256": "a33ffb8f06a239c5558ae34f815b4ce3bd5e901b5326e0b8cde4a56efaaa60c0",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": 7291691148676122164
+        },
+        "_attackTrigger": {
+          "m_FileID": 0,
+          "m_PathID": 3497965193921185332
+        }
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "6101825231024965172",
+      "hierarchy": [
+        "char_188_helage",
+        "Trait"
+      ],
+      "objectSha256": "8b7d98d518e01e6a641837361d3d3805b61c6de34487855e8228c6afcbd8038e",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    7
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "6611185889551140404",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "Default"
+      ],
+      "objectSha256": "c97d6801ec118a82a6eed83c590ef456310aec25518389eab96c1b74a43e3519",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": -8461494323338000844
+        },
+        "_attackTrigger": {
+          "m_FileID": 0,
+          "m_PathID": -2249566916088281548
+        }
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "7291691148676122164",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack"
+      ],
+      "objectSha256": "2a92fa7a75e9a353cec18231bc9dd1689f6f7abb7ffd46488eec6d6a46808076",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -5349745400011864685
+      },
+      "script": {
+        "id": "-5349745400011864685",
+        "name": "MultiMeleeAttack",
+        "cl": "MultiMeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 1,
+        "_selectTargetTiming": 1,
+        "_timeMode": 0,
+        "_alwaysIncludeTarget": 1,
+        "_allowNoTarget": 0,
+        "_animKey": "Skill_2",
+        "_endAnimKey": "",
+        "_escapeTime": 0.0,
+        "_maxAnimScale": -1.0,
+        "_additionalTimes": 1,
+        "_waitAttackEventForAllAttacks": 1,
+        "_splitDamage": 0,
+        "_refreshInputTargetOnCheckSpell": 0,
+        "_preDelay": 0.0,
+        "_resetCdStrategy": 1,
+        "_triggerDelta": 0.0,
+        "_onlyPlayEndAnimWhenIsLastAbility": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "7321282473723446836",
+      "hierarchy": [
+        "char_188_helage",
+        "Talents",
+        "2"
+      ],
+      "objectSha256": "316037575894979c0ce63a931c44e08431a963033223caee93223e01b96ce5d8",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4412927117579039591
+      },
+      "script": {
+        "id": "-4412927117579039591",
+        "name": "BlockedToggleChecker",
+        "cl": "BlockedToggleChecker",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_blockMinCnt": 0,
+        "_blockMaxCnt": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "8464825480383907380",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "Default",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "objectSha256": "b6c3f25a4d74be7864ffd73c5d7c38920a0dd206b087cd829be9275ab2ff2a1f",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_extendable": 0,
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "9037656521088648756",
+      "hierarchy": [
+        "char_188_helage"
+      ],
+      "objectSha256": "9f112b557a5d2f0c4ca45c0be463487344defd606dc3d146550796109a6a7294",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "script": {
+        "id": "-1297314214590689040",
+        "name": "Character",
+        "cl": "Character",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_modes": {
+          "Array": [
+            {
+              "m_FileID": 0,
+              "m_PathID": 6611185889551140404
+            },
+            {
+              "m_FileID": 0,
+              "m_PathID": 5667914265057117748
+            },
+            {
+              "m_FileID": 0,
+              "m_PathID": -8442242972163160524
+            }
+          ]
+        },
+        "_traitAbility": {
+          "m_FileID": 0,
+          "m_PathID": 6101825231024965172
+        }
+      }
+    },
+    {
+      "bundle": "char_188_helage.5c5e74.ab",
+      "file": "CAB-a0694cb5fa1fa1be770e80ebeea5182e",
+      "pathId": "9220542781062399540",
+      "hierarchy": [
+        "char_188_helage",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "objectSha256": "ebb1e85b303c48ca50c9772158eb7e54fd3c4d90572d5be9bada415565c7e6d6",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_limitTargetNum": 1,
+        "_maxTargetKey": "max_target",
+        "_limitedMaxTargetNumToBlockedCnt": 0,
+        "_ignoreHitRange": 0
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-8615850934807677433",
+      "hierarchy": [
+        "skchr_helage_3"
+      ],
+      "objectSha256": "10048c640763270593ee63bbd521c7e34ac71fd78c631cf8bbe69424d59859e4",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4234909118878081699
+      },
+      "script": {
+        "id": "-4234909118878081699",
+        "name": "ActiveBuffAbility",
+        "cl": "ActiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_waitForAttackEvent": 0,
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 15,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 1,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "helage_s_2",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "switch_mode",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "helage_skill_03_buff",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "mode",
+                    "value": 2.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_s_2[effect]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "helage_skill_03_buff_02",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_escapeTime": 0.0,
+        "_preDelay": 0.0,
+        "_resetCdStrategy": 1
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-4804768822414647258",
+      "hierarchy": [
+        "skchr_helage_1"
+      ],
+      "objectSha256": "6ea3cd2702d1f61f6e9fdd92bd9b83720f1ade86c11a1466cd26fbcfc80479e6",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5227880615222932794
+      },
+      "script": {
+        "id": "5227880615222932794",
+        "name": "ReplacementSkill",
+        "cl": "ReplacementSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_allowSpRecoveryWhenAffecting": 0,
+        "_attackBlackboardModeIndex": -1,
+        "_beginAnim": "",
+        "_recoverSpIfTargetDead": 1,
+        "_useEscapeTime": 0
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-1450287558258313721",
+      "hierarchy": [
+        "skchr_helage_3"
+      ],
+      "objectSha256": "fe5f71a975941a93d11bb0d7e020a59dedb36504ae85f7051a811882a5ae77d9",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6851783972288338031
+      },
+      "script": {
+        "id": "6851783972288338031",
+        "name": "CastSkill",
+        "cl": "CastSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_allowSpRecoveryWhenAffecting": 0,
+        "_attackBlackboardModeIndex": -1,
+        "_beginAnim": "",
+        "_allowNoTarget": 1,
+        "_useEscapeTime": 0
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "5040130986390085670",
+      "hierarchy": [
+        "skchr_helage_1"
+      ],
+      "objectSha256": "dec59798be4322be59c9e923722cd10b1d20339e4021177576919e6b19b78e97",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -5349745400011864685
+      },
+      "script": {
+        "id": "-5349745400011864685",
+        "name": "MultiMeleeAttack",
+        "cl": "MultiMeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 1,
+        "_selectTargetTiming": 1,
+        "_timeMode": 0,
+        "_alwaysIncludeTarget": 1,
+        "_allowNoTarget": 0,
+        "_animKey": "Skill",
+        "_endAnimKey": "",
+        "_escapeTime": 0.0,
+        "_maxAnimScale": -1.0,
+        "_additionalTimes": 1,
+        "_waitAttackEventForAllAttacks": 1,
+        "_splitDamage": 0,
+        "_refreshInputTargetOnCheckSpell": 0,
+        "_preDelay": 0.0,
+        "_resetCdStrategy": 1,
+        "_triggerDelta": 0.0,
+        "_onlyPlayEndAnimWhenIsLastAbility": 0
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "7068383967112894300",
+      "hierarchy": [
+        "skchr_helage_2"
+      ],
+      "objectSha256": "d5338ee1acfc03b8cb969874e6a60bff6fdf410b3050718fdfb2f14a528c6146",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4234909118878081699
+      },
+      "script": {
+        "id": "-4234909118878081699",
+        "name": "ActiveBuffAbility",
+        "cl": "ActiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_waitForAttackEvent": 0,
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 1,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "helage_s_2",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "switch_mode",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "common_ignite_attack",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "mode",
+                    "value": 1.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_s_2[evade]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "evade_physical",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_escapeTime": 0.0,
+        "_preDelay": 0.0,
+        "_resetCdStrategy": 1
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "7998912798976284508",
+      "hierarchy": [
+        "skchr_helage_2"
+      ],
+      "objectSha256": "eae3853a19a156d3f173696f10d95eb489da55e29df4a2bf9716c32d4a129290",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6851783972288338031
+      },
+      "script": {
+        "id": "6851783972288338031",
+        "name": "CastSkill",
+        "cl": "CastSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_allowSpRecoveryWhenAffecting": 0,
+        "_attackBlackboardModeIndex": -1,
+        "_beginAnim": "",
+        "_allowNoTarget": 1,
+        "_useEscapeTime": 0
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-8006445450767468006",
+      "hierarchy": [
+        "uniequip_002_helage"
+      ],
+      "objectSha256": "e0c8ef3940cf592c79f4e8244039de3394906aed08eb6eb2f78e134bc7ef9df7",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -1805110554459698129
+      },
+      "script": {
+        "id": "-1805110554459698129",
+        "name": "BattleUniEquipSetting",
+        "cl": "BattleUniEquipSetting",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_effects": {
+          "Array": [
+            "equipment_system_musha_buff_x"
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-7958266129854741049",
+      "hierarchy": [
+        "helage_equip_2_2_p1"
+      ],
+      "objectSha256": "4575770f88e5118e36accdfece8361b4e171b49256dbd5cbb90c2c7d05c982aa",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait_e",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait_e",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    7
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-7808933097526379519",
+      "hierarchy": [
+        "helage_equip_2_2_p2"
+      ],
+      "objectSha256": "31bc126954ccd53283b30174c34efe8301dc9ed41d061172209e74b83783f0e1",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 2776920899325723445
+      },
+      "script": {
+        "id": "2776920899325723445",
+        "name": "HpRatioToggleChecker",
+        "cl": "HpRatioToggleChecker",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_minHpRatio": 0.0,
+        "_maxHpRatio": 1.0,
+        "_useLTForMax": 0,
+        "_loadMinHpRatioFromBlackboard": 0
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-3743739156096802336",
+      "hierarchy": [
+        "helage_equip_1_1_p1"
+      ],
+      "objectSha256": "36b0efdaab2468f759c8b4686cea7544fcb6000177d7da82c747aba6833a1091",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_e_002[resistance]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_e_002[resistance]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-3317858757332706032",
+      "hierarchy": [
+        "helage_equip_2_1_p1"
+      ],
+      "objectSha256": "369d002f4a7108bcf1b56d5a52fe7915e8e1f57e09b41d9926debcb45bd92a9b",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    7
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait_e",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait_e",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-1862370226226250751",
+      "hierarchy": [
+        "helage_equip_2_2_p2"
+      ],
+      "objectSha256": "679a296ee5ff092230e5da41d06bf04d15e3441a67a220ffd04b2d153de77a33",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5578302910068743633
+      },
+      "script": {
+        "id": "5578302910068743633",
+        "name": "ToggleablePassiveBuffAbility",
+        "cl": "ToggleablePassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 13,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "helage_t_2[a]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_checker": {
+          "m_FileID": 0,
+          "m_PathID": -7808933097526379519
+        },
+        "_isInverseToggle": 0
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-1677109731775521416",
+      "hierarchy": [
+        "helage_equip_1_3_p1"
+      ],
+      "objectSha256": "c30fbd3b7f01af8eb591240a90ed94e03535d5e6df21c7c15588c41cbb561040",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_e_002[resistance]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_e_002[resistance]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-328014189485612576",
+      "hierarchy": [
+        "helage_equip_1_1_p1"
+      ],
+      "objectSha256": "2996badc934e00e25dcc8b639667d9ea67363f3e45bdc7df3a41f0ec6217cc20",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "130634489555936772",
+      "hierarchy": [
+        "helage_equip_1_2_p1"
+      ],
+      "objectSha256": "ae1318b84b6842c25432b451b2ab85566d1a89f423eb636fd787bf6130fa6f19",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_e_002[resistance]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_e_002[resistance]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "1235379831898680738",
+      "hierarchy": [
+        "helage_equip_2_3_p2"
+      ],
+      "objectSha256": "82fc64585229c0654ab95267f769502a3feeb55d3e4ae5dce198a50877489a2a",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 2776920899325723445
+      },
+      "script": {
+        "id": "2776920899325723445",
+        "name": "HpRatioToggleChecker",
+        "cl": "HpRatioToggleChecker",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_minHpRatio": 0.0,
+        "_maxHpRatio": 1.0,
+        "_useLTForMax": 0,
+        "_loadMinHpRatioFromBlackboard": 0
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "1451579956080699380",
+      "hierarchy": [
+        "uniequip_003_helage"
+      ],
+      "objectSha256": "e18da05824026b9895a6a587ad6bc3a6f5d92bb150a8ebbd0525c78e560a9e68",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -1805110554459698129
+      },
+      "script": {
+        "id": "-1805110554459698129",
+        "name": "BattleUniEquipSetting",
+        "cl": "BattleUniEquipSetting",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_effects": {
+          "Array": [
+            "equipment_system_musha_buff_y"
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "2851161652518673784",
+      "hierarchy": [
+        "helage_equip_1_3_p1"
+      ],
+      "objectSha256": "08b2eba8a83381336485c7f45fdf2d82f51eed386f899ba91591e217ff35a686",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "3729850537430658466",
+      "hierarchy": [
+        "helage_equip_2_3_p2"
+      ],
+      "objectSha256": "583ef1fa855fd17e17cf9952e547d221c479825bd3eb97aa13ea99289223eab5",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5578302910068743633
+      },
+      "script": {
+        "id": "5578302910068743633",
+        "name": "ToggleablePassiveBuffAbility",
+        "cl": "ToggleablePassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 13,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "helage_t_2[a]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_checker": {
+          "m_FileID": 0,
+          "m_PathID": 1235379831898680738
+        },
+        "_isInverseToggle": 0
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "4669911396422149636",
+      "hierarchy": [
+        "helage_equip_1_2_p1"
+      ],
+      "objectSha256": "19292637dee2f3b3498257b6b944bb4d52848c3c4fc6f985fd62371e7101090f",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "5038622296726810018",
+      "hierarchy": [
+        "helage_equip_2_3_p2"
+      ],
+      "objectSha256": "81ac52f6db1d44deb64ff1f73bbe6670a978f2f5df80a68ba3c22cd880d817f9",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "7081474122969725953",
+      "hierarchy": [
+        "helage_equip_2_2_p2"
+      ],
+      "objectSha256": "684f1f4f89d8ee6bb7da2b728e7615860392a2595a33a7d8dbae038319b83029",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "7533436735767469718",
+      "hierarchy": [
+        "helage_equip_2_3_p1"
+      ],
+      "objectSha256": "1cc0ec41287b25b03ae33d869098b24dea59e61bca2b822245b18d2cd0b39308",
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    7
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "helage_trait_e",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "helage_trait_e",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

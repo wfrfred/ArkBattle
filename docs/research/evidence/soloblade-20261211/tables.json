@@ -1,0 +1,1370 @@
+{
+  "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "charEquip": [
+    "uniequip_001_helage",
+    "uniequip_002_helage",
+    "uniequip_003_helage"
+  ],
+  "traits": {
+    "candidates": [
+      {
+        "unlockCondition": {
+          "phase": "PHASE_0",
+          "level": 1
+        },
+        "requiredPotentialRank": 0,
+        "blackboard": [
+          {
+            "key": "value",
+            "value": 30.0,
+            "valueStr": null
+          }
+        ],
+        "overrideDescripton": "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>{value}</>生命（精英1后更新）",
+        "prefabKey": null,
+        "rangeId": null
+      },
+      {
+        "unlockCondition": {
+          "phase": "PHASE_1",
+          "level": 1
+        },
+        "requiredPotentialRank": 0,
+        "blackboard": [
+          {
+            "key": "value",
+            "value": 50.0,
+            "valueStr": null
+          }
+        ],
+        "overrideDescripton": "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>{value}</>生命（精英2后更新）",
+        "prefabKey": null,
+        "rangeId": null
+      },
+      {
+        "unlockCondition": {
+          "phase": "PHASE_2",
+          "level": 1
+        },
+        "requiredPotentialRank": 0,
+        "blackboard": [
+          {
+            "key": "value",
+            "value": 70.0,
+            "valueStr": null
+          }
+        ],
+        "overrideDescripton": "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>{value}</>生命",
+        "prefabKey": null,
+        "rangeId": null
+      }
+    ]
+  },
+  "talents": [
+    {
+      "candidates": [
+        {
+          "unlockCondition": {
+            "phase": "PHASE_0",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "prefabKey": "1",
+          "name": "月盈星亏",
+          "description": "在场时，自身获得最高+50攻击速度的<$ba.berserk>坚忍</>（损失50%生命值时达到最大加成）",
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "min_attack_speed",
+              "value": 50.0,
+              "valueStr": null
+            },
+            {
+              "key": "min_hp_ratio",
+              "value": 0.5,
+              "valueStr": null
+            }
+          ],
+          "tokenKey": null,
+          "isHideTalent": false
+        },
+        {
+          "unlockCondition": {
+            "phase": "PHASE_1",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "prefabKey": "1",
+          "name": "月盈星亏",
+          "description": "在场时，自身获得最高+75攻击速度的<$ba.berserk>坚忍</>（损失60%生命值时达到最大加成）",
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "min_attack_speed",
+              "value": 75.0,
+              "valueStr": null
+            },
+            {
+              "key": "min_hp_ratio",
+              "value": 0.4,
+              "valueStr": null
+            }
+          ],
+          "tokenKey": null,
+          "isHideTalent": false
+        },
+        {
+          "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "prefabKey": "1",
+          "name": "月盈星亏",
+          "description": "在场时，自身获得最高+100攻击速度的<$ba.berserk>坚忍</>（损失70%生命值时达到最大加成）",
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "min_attack_speed",
+              "value": 100.0,
+              "valueStr": null
+            },
+            {
+              "key": "min_hp_ratio",
+              "value": 0.3,
+              "valueStr": null
+            }
+          ],
+          "tokenKey": null,
+          "isHideTalent": false
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 1
+          },
+          "requiredPotentialRank": 0,
+          "prefabKey": "2",
+          "name": "运筹帷幄",
+          "description": "未阻挡敌人时每秒回复60生命",
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec",
+              "value": 60.0,
+              "valueStr": null
+            }
+          ],
+          "tokenKey": null,
+          "isHideTalent": false
+        },
+        {
+          "unlockCondition": {
+            "phase": "PHASE_2",
+            "level": 1
+          },
+          "requiredPotentialRank": 4,
+          "prefabKey": "2",
+          "name": "运筹帷幄",
+          "description": "未阻挡敌人时每秒回复70<@ba.talpu>（+10）</>生命",
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec",
+              "value": 70.0,
+              "valueStr": null
+            }
+          ],
+          "tokenKey": null,
+          "isHideTalent": false
+        }
+      ]
+    }
+  ],
+  "tokenKey": null,
+  "skillTokens": [
+    null,
+    null,
+    null
+  ],
+  "skills": {
+    "skchr_helage_1": [
+      {
+        "lv": 1,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 4,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.1
+        }
+      },
+      {
+        "lv": 2,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 4,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.15
+        }
+      },
+      {
+        "lv": 3,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 4,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.2
+        }
+      },
+      {
+        "lv": 4,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 3,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.25
+        }
+      },
+      {
+        "lv": 5,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 3,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.3
+        }
+      },
+      {
+        "lv": 6,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 3,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.35
+        }
+      },
+      {
+        "lv": 7,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 3,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.45
+        }
+      },
+      {
+        "lv": 8,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 3,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.55
+        }
+      },
+      {
+        "lv": 9,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 3,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.65
+        }
+      },
+      {
+        "lv": 10,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "skillType": "AUTO",
+        "init": 0,
+        "cost": 2,
+        "duration": 0.0,
+        "bb": {
+          "atk_scale": 1.75
+        }
+      }
+    ],
+    "skchr_helage_2": [
+      {
+        "lv": 1,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 0,
+        "cost": 35,
+        "duration": 10.0,
+        "bb": {
+          "atk": 0.2,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 2,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 0,
+        "cost": 34,
+        "duration": 10.0,
+        "bb": {
+          "atk": 0.25,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 3,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 0,
+        "cost": 33,
+        "duration": 10.0,
+        "bb": {
+          "atk": 0.3,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 4,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 5,
+        "cost": 32,
+        "duration": 11.0,
+        "bb": {
+          "atk": 0.35,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 5,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 5,
+        "cost": 31,
+        "duration": 11.0,
+        "bb": {
+          "atk": 0.4,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 6,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 5,
+        "cost": 30,
+        "duration": 11.0,
+        "bb": {
+          "atk": 0.45,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 7,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 10,
+        "cost": 29,
+        "duration": 12.0,
+        "bb": {
+          "atk": 0.5,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 8,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 11,
+        "cost": 28,
+        "duration": 12.0,
+        "bb": {
+          "atk": 0.6,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 9,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 12,
+        "cost": 27,
+        "duration": 12.0,
+        "bb": {
+          "atk": 0.7,
+          "prob": 0.75
+        }
+      },
+      {
+        "lv": 10,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 25,
+        "duration": 13.0,
+        "bb": {
+          "atk": 0.8,
+          "prob": 0.75
+        }
+      }
+    ],
+    "skchr_helage_3": [
+      {
+        "lv": 1,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 45,
+        "duration": 12.0,
+        "bb": {
+          "atk": 0.4,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 2,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 45,
+        "duration": 12.0,
+        "bb": {
+          "atk": 0.45,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 3,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 45,
+        "duration": 12.0,
+        "bb": {
+          "atk": 0.5,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 4,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 43,
+        "duration": 13.0,
+        "bb": {
+          "atk": 0.55,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 5,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 43,
+        "duration": 13.0,
+        "bb": {
+          "atk": 0.6,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 6,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 43,
+        "duration": 13.0,
+        "bb": {
+          "atk": 0.65,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 7,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 41,
+        "duration": 14.0,
+        "bb": {
+          "atk": 0.7,
+          "ability_range_forward_extend": 1.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 8,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 39,
+        "duration": 14.0,
+        "bb": {
+          "atk": 0.8,
+          "ability_range_forward_extend": 2.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 9,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 37,
+        "duration": 14.0,
+        "bb": {
+          "atk": 0.9,
+          "ability_range_forward_extend": 2.0,
+          "attack@max_target": 3.0
+        }
+      },
+      {
+        "lv": 10,
+        "spType": "INCREASE_WITH_TIME",
+        "skillType": "MANUAL",
+        "init": 15,
+        "cost": 35,
+        "duration": 15.0,
+        "bb": {
+          "atk": 1.0,
+          "ability_range_forward_extend": 2.0,
+          "attack@max_target": 3.0
+        }
+      }
+    ]
+  },
+  "equips": {
+    "uniequip_002_helage": {
+      "phases": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "TRAIT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "生命值低于50%时，获得25%的<$ba.protect>庇护</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "value",
+                        "value": 70.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "helage_equip_1_1_p1",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "damage_resistance",
+                        "value": 0.25,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 230.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 55.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "TRAIT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "生命值低于50%时，获得25%的<$ba.protect>庇护</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "value",
+                        "value": 70.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "helage_equip_1_2_p1",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "damage_resistance",
+                        "value": 0.25,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "在场时，自身获得最高+120攻击速度的<$ba.berserk>坚忍</>（损失60%生命值时达到最大加成）",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "月盈星亏",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "min_hp_ratio",
+                        "value": 0.4,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "min_attack_speed",
+                        "value": 120.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 300.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 75.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "TRAIT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "生命值低于50%时，获得25%的<$ba.protect>庇护</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "value",
+                        "value": 70.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "helage_equip_1_3_p1",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "damage_resistance",
+                        "value": 0.25,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "在场时，自身获得最高+130攻击速度的<$ba.berserk>坚忍</>（损失50%生命值时达到最大加成）",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "月盈星亏",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "min_hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "min_attack_speed",
+                        "value": 130.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 350.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 90.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        }
+      ]
+    },
+    "uniequip_003_helage": {
+      "phases": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": "helage_equip_2_1_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "被击倒时不撤退且回复<@ba.kw>{hp_ratio:0%}</>生命（单次部署只触发1次）",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "value",
+                        "value": 70.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "atk",
+              "value": 55.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 50.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": "helage_equip_2_2_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "被击倒时不撤退且回复<@ba.kw>{hp_ratio:0%}</>生命（单次部署只触发1次）",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "value",
+                        "value": 70.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "helage_equip_2_2_p2",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 2,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 70.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 2,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 80.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "未阻挡敌人或生命值低于30%时每秒回复70生命",
+                    "talentIndex": 1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "2",
+                    "name": "运筹帷幄",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 70.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "未阻挡敌人或生命值低于30%时每秒回复80<@ba.talpu>（+10）</>生命",
+                    "talentIndex": 1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "2",
+                    "name": "运筹帷幄",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 80.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "atk",
+              "value": 75.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 55.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": "helage_equip_2_3_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "被击倒时不撤退且回复<@ba.kw>{hp_ratio:0%}</>生命（单次部署只触发1次）",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "value",
+                        "value": 70.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "helage_equip_2_3_p2",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 2,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 80.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": 2,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.3,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 90.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "未阻挡敌人或生命值低于30%时每秒回复80生命",
+                    "talentIndex": 1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "2",
+                    "name": "运筹帷幄",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 80.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "未阻挡敌人或生命值低于30%时每秒回复90<@ba.talpu>（+10）</>生命",
+                    "talentIndex": 1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "2",
+                    "name": "运筹帷幄",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "hp_recovery_per_sec",
+                        "value": 90.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "atk",
+              "value": 90.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 60.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        }
+      ]
+    }
+  }
+}

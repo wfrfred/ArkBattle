@@ -1,0 +1,2361 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      }
+    },
+    "scope": "Selected current Windows x64 static ordinary paths; no XLua or gameplay run"
+  },
+  "result": {
+    "methods": [
+      {
+        "methodIndex": 100347,
+        "fullname": "Torappu.Battle.Action.Nodes/InverseDamage.Execute",
+        "address": "0x181161010",
+        "selectedInstructions": [
+          [
+            "0x1811610fb",
+            "call",
+            "0x1809550f0",
+            [
+              "Torappu.Battle.Modifier.get_isDamage"
+            ]
+          ],
+          [
+            "0x181161100",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x181161102",
+            "je",
+            "0x181161548",
+            []
+          ],
+          [
+            "0x181161123",
+            "call",
+            "0x1809559c0",
+            [
+              "Torappu.Battle.Modifier.get_source"
+            ]
+          ],
+          [
+            "0x181161128",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b2fb89]",
+            []
+          ],
+          [
+            "0x18116112f",
+            "mov",
+            "rdi, rax",
+            []
+          ],
+          [
+            "0x181161132",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x181161139",
+            "jne",
+            "0x181161140",
+            []
+          ],
+          [
+            "0x18116113b",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x181161140",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x181161143",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x181161145",
+            "mov",
+            "rcx, rdi",
+            []
+          ],
+          [
+            "0x181161148",
+            "call",
+            "0x186ed7790",
+            [
+              "UnityEngine.Object.op_Equality"
+            ]
+          ],
+          [
+            "0x18116114d",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x18116114f",
+            "jne",
+            "0x181161548",
+            []
+          ],
+          [
+            "0x181161170",
+            "call",
+            "0x180955bb0",
+            [
+              "Torappu.Battle.Modifier.get_target"
+            ]
+          ],
+          [
+            "0x181161175",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b2fb3c]",
+            []
+          ],
+          [
+            "0x18116117c",
+            "mov",
+            "rdi, rax",
+            []
+          ],
+          [
+            "0x18116117f",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x181161186",
+            "jne",
+            "0x18116118d",
+            []
+          ],
+          [
+            "0x181161188",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x18116118d",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x181161190",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x181161192",
+            "mov",
+            "rcx, rdi",
+            []
+          ],
+          [
+            "0x181161195",
+            "call",
+            "0x186ed7790",
+            [
+              "UnityEngine.Object.op_Equality"
+            ]
+          ],
+          [
+            "0x18116119a",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x18116119c",
+            "jne",
+            "0x181161548",
+            []
+          ],
+          [
+            "0x1811611a2",
+            "cmp",
+            "byte ptr [rsi + 0x40], al",
+            []
+          ],
+          [
+            "0x1811611a5",
+            "je",
+            "0x1811611cf",
+            []
+          ],
+          [
+            "0x1811611a7",
+            "mov",
+            "rcx, qword ptr [rip + 0x7ae6a9a]",
+            []
+          ],
+          [
+            "0x1811611ae",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x1811611b5",
+            "jne",
+            "0x1811611bc",
+            []
+          ],
+          [
+            "0x1811611b7",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x1811611bc",
+            "lea",
+            "rcx, [r14 + 0x20]",
+            []
+          ],
+          [
+            "0x1811611c0",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1811611c2",
+            "call",
+            "0x180954e20",
+            [
+              "Torappu.Battle.Modifier.get_isCancelled"
+            ]
+          ],
+          [
+            "0x1811611c7",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x1811611c9",
+            "jne",
+            "0x181161548",
+            []
+          ],
+          [
+            "0x1811611cf",
+            "mov",
+            "edx, dword ptr [rsi + 0x2c]",
+            []
+          ],
+          [
+            "0x1811611d2",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1811611d5",
+            "mov",
+            "rcx, r14",
+            []
+          ],
+          [
+            "0x1811611d8",
+            "call",
+            "0x18109d720",
+            [
+              "Torappu.Battle.Action.Nodes.GetActionTarget"
+            ]
+          ],
+          [
+            "0x1811611fb",
+            "call",
+            "0x1809559c0",
+            [
+              "Torappu.Battle.Modifier.get_source"
+            ]
+          ],
+          [
+            "0x181161260",
+            "mov",
+            "edx, dword ptr [rsi + 0x20]",
+            []
+          ],
+          [
+            "0x181161263",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x181161266",
+            "mov",
+            "ecx, dword ptr [r13 + 0x1c]",
+            []
+          ],
+          [
+            "0x18116126a",
+            "call",
+            "0x180b6e8d0",
+            [
+              "Torappu.Battle.BattleUtil.ConvertSideType"
+            ]
+          ],
+          [
+            "0x18116126f",
+            "test",
+            "r15, r15",
+            []
+          ],
+          [
+            "0x181161272",
+            "je",
+            "0x18116156f",
+            []
+          ],
+          [
+            "0x181161278",
+            "mov",
+            "ecx, dword ptr [r15 + 0x1c]",
+            []
+          ],
+          [
+            "0x18116127c",
+            "and",
+            "ecx, eax",
+            []
+          ],
+          [
+            "0x18116127e",
+            "cmp",
+            "ecx, dword ptr [r15 + 0x1c]",
+            []
+          ],
+          [
+            "0x181161282",
+            "jne",
+            "0x181161548",
+            []
+          ],
+          [
+            "0x181161308",
+            "cmp",
+            "byte ptr [rsi + 0x31], r12b",
+            []
+          ],
+          [
+            "0x18116130c",
+            "jne",
+            "0x1811614e0",
+            []
+          ],
+          [
+            "0x181161312",
+            "cmp",
+            "byte ptr [rsi + 0x28], r12b",
+            []
+          ],
+          [
+            "0x181161316",
+            "jne",
+            "0x181161374",
+            []
+          ],
+          [
+            "0x181161374",
+            "cmp",
+            "byte ptr [rsi + 0x29], r12b",
+            []
+          ],
+          [
+            "0x181161378",
+            "jne",
+            "0x1811613c5",
+            []
+          ],
+          [
+            "0x1811613c5",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1811613c7",
+            "mov",
+            "rcx, r15",
+            []
+          ],
+          [
+            "0x1811613ca",
+            "call",
+            "0x1807454e0",
+            [
+              "Torappu.Battle.Entity.get_atk"
+            ]
+          ],
+          [
+            "0x1811613cf",
+            "mov",
+            "rbx, rax",
+            []
+          ],
+          [
+            "0x1811613d2",
+            "mov",
+            "rcx, qword ptr [rip + 0x7ae686f]",
+            []
+          ],
+          [
+            "0x1811613d9",
+            "cmp",
+            "dword ptr [rcx + 0xe0], r12d",
+            []
+          ],
+          [
+            "0x1811613e0",
+            "jne",
+            "0x1811613e7",
+            []
+          ],
+          [
+            "0x1811613e2",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x1811613e7",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1811613e9",
+            "lea",
+            "rcx, [r14 + 0x20]",
+            []
+          ],
+          [
+            "0x1811613ed",
+            "call",
+            "0x180954670",
+            [
+              "Torappu.Battle.Modifier.get_applyWay"
+            ]
+          ],
+          [
+            "0x1811613f2",
+            "mov",
+            "ecx, dword ptr [rsi + 0x24]",
+            []
+          ],
+          [
+            "0x1811613f5",
+            "mov",
+            "r9, r13",
+            []
+          ],
+          [
+            "0x1811613f8",
+            "mov",
+            "qword ptr [rsp + 0x40], r12",
+            []
+          ],
+          [
+            "0x1811613fd",
+            "mov",
+            "r8, r15",
+            []
+          ],
+          [
+            "0x181161400",
+            "mov",
+            "dword ptr [rsp + 0x38], ecx",
+            []
+          ],
+          [
+            "0x181161404",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x181161407",
+            "mov",
+            "qword ptr [rsp + 0x30], rdi",
+            []
+          ],
+          [
+            "0x18116140c",
+            "lea",
+            "rcx, [rbp + 8]",
+            []
+          ],
+          [
+            "0x181161410",
+            "mov",
+            "dword ptr [rsp + 0x28], eax",
+            []
+          ],
+          [
+            "0x181161414",
+            "mov",
+            "eax, dword ptr [rsp + 0x50]",
+            []
+          ],
+          [
+            "0x181161418",
+            "mov",
+            "dword ptr [rsp + 0x20], eax",
+            []
+          ],
+          [
+            "0x18116141c",
+            "call",
+            "0x180b6d140",
+            [
+              "Torappu.Battle.BattleUtil.CalculateDamageByAtkWithSourceNoOnCalDmg"
+            ]
+          ],
+          [
+            "0x18116147a",
+            "cmp",
+            "byte ptr [rsi + 0x30], r12b",
+            []
+          ],
+          [
+            "0x18116147e",
+            "je",
+            "0x1811614a7",
+            []
+          ],
+          [
+            "0x181161480",
+            "mov",
+            "rcx, qword ptr [rip + 0x7ae67c1]",
+            []
+          ],
+          [
+            "0x181161487",
+            "cmp",
+            "dword ptr [rcx + 0xe0], r12d",
+            []
+          ],
+          [
+            "0x18116148e",
+            "jne",
+            "0x181161495",
+            []
+          ],
+          [
+            "0x181161490",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x181161495",
+            "mov",
+            "edx, 7",
+            []
+          ],
+          [
+            "0x18116149a",
+            "lea",
+            "rcx, [rsp + 0x60]",
+            []
+          ],
+          [
+            "0x18116149f",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1811614a2",
+            "call",
+            "0x180953c30",
+            [
+              "Torappu.Battle.Modifier.SetSharedFlag"
+            ]
+          ],
+          [
+            "0x1811614a7",
+            "xor",
+            "r9d, r9d",
+            []
+          ],
+          [
+            "0x1811614aa",
+            "lea",
+            "rdx, [rsp + 0x60]",
+            []
+          ],
+          [
+            "0x1811614af",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1811614b2",
+            "mov",
+            "rcx, r13",
+            []
+          ],
+          [
+            "0x1811614b5",
+            "call",
+            "0x180733590",
+            [
+              "Torappu.Battle.Entity.ApplyModifier"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 100336,
+        "fullname": "Torappu.Battle.Action.Nodes/DamageViaAttr.Execute",
+        "address": "0x18115ca00",
+        "selectedInstructions": [
+          [
+            "0x18115cabd",
+            "mov",
+            "edx, dword ptr [rsi + 0x10]",
+            []
+          ],
+          [
+            "0x18115cac0",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18115cac3",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x18115cac6",
+            "call",
+            "0x18109d720",
+            [
+              "Torappu.Battle.Action.Nodes.GetActionTarget"
+            ]
+          ],
+          [
+            "0x18115cacb",
+            "mov",
+            "edx, dword ptr [rsi + 0x14]",
+            []
+          ],
+          [
+            "0x18115cace",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18115cad1",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x18115cad4",
+            "mov",
+            "r14, rax",
+            []
+          ],
+          [
+            "0x18115cad7",
+            "call",
+            "0x18109d720",
+            [
+              "Torappu.Battle.Action.Nodes.GetActionTarget"
+            ]
+          ],
+          [
+            "0x18115cadc",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b341d5]",
+            []
+          ],
+          [
+            "0x18115cae3",
+            "mov",
+            "r15, rax",
+            []
+          ],
+          [
+            "0x18115cb11",
+            "cmp",
+            "byte ptr [rsi + 0x1c], al",
+            []
+          ],
+          [
+            "0x18115cb14",
+            "jne",
+            "0x18115cb24",
+            []
+          ],
+          [
+            "0x18115cb16",
+            "test",
+            "r14, r14",
+            []
+          ],
+          [
+            "0x18115cb19",
+            "je",
+            "0x18115cdb7",
+            []
+          ],
+          [
+            "0x18115cb1f",
+            "mov",
+            "rcx, r14",
+            []
+          ],
+          [
+            "0x18115cb22",
+            "jmp",
+            "0x18115cb5a",
+            []
+          ],
+          [
+            "0x18115cb24",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b3418d]",
+            []
+          ],
+          [
+            "0x18115cb3e",
+            "mov",
+            "rcx, r15",
+            []
+          ],
+          [
+            "0x18115cb41",
+            "call",
+            "0x186ed7790",
+            [
+              "UnityEngine.Object.op_Equality"
+            ]
+          ],
+          [
+            "0x18115cb46",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x18115cb48",
+            "jne",
+            "0x18115cd96",
+            []
+          ],
+          [
+            "0x18115cb4e",
+            "test",
+            "r15, r15",
+            []
+          ],
+          [
+            "0x18115cb51",
+            "je",
+            "0x18115cdb7",
+            []
+          ],
+          [
+            "0x18115cb57",
+            "mov",
+            "rcx, r15",
+            []
+          ],
+          [
+            "0x18115cb5a",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x18115cb5c",
+            "call",
+            "0x1807457d0",
+            [
+              "Torappu.Battle.Entity.get_attributes"
+            ]
+          ],
+          [
+            "0x18115cb61",
+            "test",
+            "rax, rax",
+            []
+          ],
+          [
+            "0x18115cb64",
+            "je",
+            "0x18115cdb7",
+            []
+          ],
+          [
+            "0x18115cb6a",
+            "mov",
+            "edx, dword ptr [rsi + 0x18]",
+            []
+          ],
+          [
+            "0x18115cb6d",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18115cb70",
+            "mov",
+            "rcx, rax",
+            []
+          ],
+          [
+            "0x18115cb73",
+            "call",
+            "0x180683df0",
+            [
+              "Torappu.Battle.Attributes.GetValue"
+            ]
+          ],
+          [
+            "0x18115cb78",
+            "xor",
+            "r12d, r12d",
+            []
+          ],
+          [
+            "0x18115cc7c",
+            "mov",
+            "dword ptr [rsp + 0x38], r8d",
+            []
+          ],
+          [
+            "0x18115cc81",
+            "mov",
+            "r8, r15",
+            []
+          ],
+          [
+            "0x18115cc84",
+            "mov",
+            "qword ptr [rsp + 0x30], rdi",
+            []
+          ],
+          [
+            "0x18115cc89",
+            "mov",
+            "dword ptr [rsp + 0x28], edx",
+            []
+          ],
+          [
+            "0x18115cc8d",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x18115cc90",
+            "mov",
+            "dword ptr [rsp + 0x20], ecx",
+            []
+          ],
+          [
+            "0x18115cc94",
+            "lea",
+            "rcx, [rbp - 0x10]",
+            []
+          ],
+          [
+            "0x18115cc98",
+            "call",
+            "0x180b6d140",
+            [
+              "Torappu.Battle.BattleUtil.CalculateDamageByAtkWithSourceNoOnCalDmg"
+            ]
+          ],
+          [
+            "0x18115cd38",
+            "cmp",
+            "dword ptr [rcx + 0xe0], r12d",
+            []
+          ],
+          [
+            "0x18115cd3f",
+            "jne",
+            "0x18115cd46",
+            []
+          ],
+          [
+            "0x18115cd41",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x18115cd46",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18115cd49",
+            "lea",
+            "rcx, [rsp + 0x50]",
+            []
+          ],
+          [
+            "0x18115cd4e",
+            "mov",
+            "edx, 0x80",
+            []
+          ],
+          [
+            "0x18115cd53",
+            "call",
+            "0x180953b20",
+            [
+              "Torappu.Battle.Modifier.SetSharedFlag"
+            ]
+          ],
+          [
+            "0x18115cd58",
+            "test",
+            "r14, r14",
+            []
+          ],
+          [
+            "0x18115cd5b",
+            "je",
+            "0x18115cdb7",
+            []
+          ],
+          [
+            "0x18115cd5d",
+            "xor",
+            "r9d, r9d",
+            []
+          ],
+          [
+            "0x18115cd60",
+            "lea",
+            "rdx, [rsp + 0x50]",
+            []
+          ],
+          [
+            "0x18115cd65",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18115cd68",
+            "mov",
+            "rcx, r14",
+            []
+          ],
+          [
+            "0x18115cd6b",
+            "call",
+            "0x180733590",
+            [
+              "Torappu.Battle.Entity.ApplyModifier"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 99652,
+        "fullname": "Torappu.Battle.Action.Nodes/AttributeModifierWithCertainBuffCount.Execute",
+        "address": "0x1810f39f0",
+        "selectedInstructions": [
+          [
+            "0x1810f3b9f",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x1810f3ba2",
+            "call",
+            "0x180737bc0",
+            [
+              "Torappu.Battle.Entity.GetBuffStackCount"
+            ]
+          ],
+          [
+            "0x1810f3ba7",
+            "mov",
+            "ebx, eax",
+            []
+          ],
+          [
+            "0x1810f3ba9",
+            "cmp",
+            "byte ptr [rsi + 0x28], r12b",
+            []
+          ],
+          [
+            "0x1810f3bad",
+            "je",
+            "0x1810f3bb9",
+            []
+          ],
+          [
+            "0x1810f3baf",
+            "test",
+            "ebx, ebx",
+            []
+          ],
+          [
+            "0x1810f3bb1",
+            "mov",
+            "eax, 1",
+            []
+          ],
+          [
+            "0x1810f3bb6",
+            "cmove",
+            "ebx, eax",
+            []
+          ],
+          [
+            "0x1810f3bb9",
+            "mov",
+            "rcx, qword ptr [rip + 0x7c3a740]",
+            []
+          ],
+          [
+            "0x1810f3bc0",
+            "cmp",
+            "dword ptr [rcx + 0xe0], r12d",
+            []
+          ],
+          [
+            "0x1810f3bc7",
+            "jne",
+            "0x1810f3bce",
+            []
+          ],
+          [
+            "0x1810f3bc9",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x1810f3bce",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1810f3bd0",
+            "mov",
+            "ecx, ebx",
+            []
+          ],
+          [
+            "0x1810f3bd2",
+            "call",
+            "0x186a5c120",
+            [
+              "Torappu.FP.op_Implicit"
+            ]
+          ],
+          [
+            "0x1810f3bd7",
+            "mov",
+            "ecx, dword ptr [rsi + 0x1c]",
+            []
+          ],
+          [
+            "0x1810f3bda",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1810f3bdc",
+            "mov",
+            "rbx, rax",
+            []
+          ],
+          [
+            "0x1810f3bdf",
+            "call",
+            "0x186a5c120",
+            [
+              "Torappu.FP.op_Implicit"
+            ]
+          ],
+          [
+            "0x1810f3be4",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1810f3be7",
+            "mov",
+            "rdx, rax",
+            []
+          ],
+          [
+            "0x1810f3bea",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x1810f3bed",
+            "call",
+            "0x186a5bd90",
+            [
+              "Torappu.FP.op_Division"
+            ]
+          ],
+          [
+            "0x1810f3bf2",
+            "mov",
+            "rcx, qword ptr [rip + 0x7cae87f]",
+            []
+          ],
+          [
+            "0x1810f3bf9",
+            "mov",
+            "rbx, rax",
+            []
+          ],
+          [
+            "0x1810f3bfc",
+            "cmp",
+            "dword ptr [rcx + 0xe0], r12d",
+            []
+          ],
+          [
+            "0x1810f3c03",
+            "jne",
+            "0x1810f3c0a",
+            []
+          ],
+          [
+            "0x1810f3c05",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x1810f3c0a",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1810f3c0c",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x1810f3c0f",
+            "call",
+            "0x186a42070",
+            [
+              "Torappu.MathUtil.Clamp01"
+            ]
+          ],
+          [
+            "0x1810f3c14",
+            "mov",
+            "rdx, qword ptr [rsp + 0x40]",
+            []
+          ],
+          [
+            "0x1810f3c19",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1810f3c1c",
+            "mov",
+            "rcx, rax",
+            []
+          ],
+          [
+            "0x1810f3c1f",
+            "call",
+            "0x186a59ed0",
+            [
+              "Torappu.FP.op_Multiply",
+              "Torappu.FP.FastMul"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 102901,
+        "fullname": "Torappu.Battle.Action.Nodes/CheckHasEnemyInRange.Execute",
+        "address": "0x181211b10",
+        "selectedInstructions": [
+          [
+            "0x181212260",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b7c021]",
+            []
+          ],
+          [
+            "0x181212267",
+            "call",
+            "0x1856735b0",
+            []
+          ],
+          [
+            "0x18121226c",
+            "test",
+            "rax, rax",
+            []
+          ],
+          [
+            "0x18121226f",
+            "je",
+            "0x181212798",
+            []
+          ],
+          [
+            "0x181212275",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x181212277",
+            "mov",
+            "rcx, rax",
+            []
+          ],
+          [
+            "0x18121227a",
+            "call",
+            "0x18067bf50",
+            [
+              "Torappu.Battle.BattleController.get_unitManager"
+            ]
+          ],
+          [
+            "0x18121227f",
+            "test",
+            "rax, rax",
+            []
+          ],
+          [
+            "0x181212282",
+            "je",
+            "0x181212798",
+            []
+          ],
+          [
+            "0x181212288",
+            "mov",
+            "rax, qword ptr [rax + 0x20]",
+            []
+          ],
+          [
+            "0x1812125e0",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x1812125e3",
+            "call",
+            "0x1806b69d0",
+            [
+              "Torappu.RoguelikeChoiceDisplayData.ShouldSerializeeffectHintType",
+              "Torappu.Battle.BObject.get_isValid"
+            ]
+          ],
+          [
+            "0x1812125e8",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x1812125ea",
+            "je",
+            "0x181212675",
+            []
+          ],
+          [
+            "0x1812125f0",
+            "mov",
+            "ecx, 0x28",
+            []
+          ],
+          [
+            "0x1812125f5",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x1812125f8",
+            "call",
+            "0x180005610",
+            []
+          ],
+          [
+            "0x1812125fd",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x1812125ff",
+            "je",
+            "0x181212675",
+            []
+          ],
+          [
+            "0x181212601",
+            "test",
+            "r12, r12",
+            []
+          ],
+          [
+            "0x181212604",
+            "je",
+            "0x181212798",
+            []
+          ],
+          [
+            "0x18121260a",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x18121260c",
+            "mov",
+            "rcx, r12",
+            []
+          ],
+          [
+            "0x18121260f",
+            "call",
+            "0x180746b20",
+            [
+              "Torappu.Battle.Entity.get_direction"
+            ]
+          ],
+          [
+            "0x181212614",
+            "mov",
+            "edi, eax",
+            []
+          ],
+          [
+            "0x181212616",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b5ce13]",
+            []
+          ],
+          [
+            "0x18121261d",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x181212624",
+            "jne",
+            "0x18121262b",
+            []
+          ],
+          [
+            "0x181212626",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x18121262b",
+            "mov",
+            "qword ptr [rsp + 0x20], r13",
+            []
+          ],
+          [
+            "0x181212630",
+            "mov",
+            "r9d, edi",
+            []
+          ],
+          [
+            "0x181212633",
+            "mov",
+            "r8, r12",
+            []
+          ],
+          [
+            "0x181212636",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x181212639",
+            "mov",
+            "rcx, qword ptr [rsp + 0x68]",
+            []
+          ],
+          [
+            "0x18121263e",
+            "call",
+            "0x180a22f70",
+            [
+              "Torappu.Battle.LitePhysicsUtil.CheckOverlapInBox"
+            ]
+          ],
+          [
+            "0x181212643",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x181212645",
+            "je",
+            "0x181212675",
+            []
+          ],
+          [
+            "0x181212647",
+            "cmp",
+            "byte ptr [rsi + 0x21], 0",
+            []
+          ],
+          [
+            "0x1812126db",
+            "mov",
+            "rcx, qword ptr [rip + 0x7b8fd96]",
+            []
+          ],
+          [
+            "0x1812126e2",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x1812126e9",
+            "jne",
+            "0x1812126f0",
+            []
+          ],
+          [
+            "0x1812126eb",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x1812126f0",
+            "xor",
+            "r9d, r9d",
+            []
+          ],
+          [
+            "0x1812126f3",
+            "mov",
+            "r8d, edi",
+            []
+          ],
+          [
+            "0x1812126f6",
+            "mov",
+            "rdx, qword ptr [rsp + 0xb0]",
+            []
+          ],
+          [
+            "0x1812126fe",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x181212701",
+            "call",
+            "0x186a422a0",
+            [
+              "Torappu.MathUtil.CompareFP"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 102466,
+        "fullname": "Torappu.Battle.Action.Nodes/FilterAbilityName.Execute",
+        "address": "0x1811fbb40",
+        "selectedInstructions": [
+          [
+            "0x1811fbbbd",
+            "mov",
+            "rcx, rsi",
+            []
+          ],
+          [
+            "0x1811fbbc0",
+            "call",
+            "0x186ed7790",
+            [
+              "UnityEngine.Object.op_Equality"
+            ]
+          ],
+          [
+            "0x1811fbbc5",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x1811fbbc7",
+            "jne",
+            "0x1811fbc05",
+            []
+          ],
+          [
+            "0x1811fbbc9",
+            "mov",
+            "rcx, qword ptr [rbx + 0x18]",
+            []
+          ],
+          [
+            "0x1811fbbcd",
+            "test",
+            "rcx, rcx",
+            []
+          ],
+          [
+            "0x1811fbbd0",
+            "je",
+            "0x1811fbc3a",
+            []
+          ],
+          [
+            "0x1811fbbd2",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1811fbbd4",
+            "cmp",
+            "byte ptr [rdi + 0x18], dl",
+            []
+          ],
+          [
+            "0x1811fbbd7",
+            "je",
+            "0x1811fbbef",
+            []
+          ],
+          [
+            "0x1811fbbef",
+            "call",
+            "0x186ed7720",
+            [
+              "UnityEngine.Object.get_name"
+            ]
+          ],
+          [
+            "0x1811fbbf4",
+            "mov",
+            "rdx, qword ptr [rdi + 0x10]",
+            []
+          ],
+          [
+            "0x1811fbbf8",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1811fbbfb",
+            "mov",
+            "rcx, rax",
+            []
+          ],
+          [
+            "0x1811fbbfe",
+            "call",
+            "0x186112890",
+            [
+              "System.String.Equals",
+              "System.String.op_Equality"
+            ]
+          ],
+          [
+            "0x1811fbc03",
+            "jmp",
+            "0x1811fbc25",
+            []
+          ],
+          [
+            "0x1811fbc05",
+            "xor",
+            "al, al",
+            []
+          ],
+          [
+            "0x1811fbc07",
+            "jmp",
+            "0x1811fbc25",
+            []
+          ]
+        ]
+      },
+      {
+        "methodIndex": 100351,
+        "fullname": "Torappu.Battle.Action.Nodes/AtkScaleUp.Execute",
+        "address": "0x181155190",
+        "selectedInstructions": [
+          [
+            "0x18115535c",
+            "cmp",
+            "byte ptr [rdi + 0x38], 0",
+            []
+          ],
+          [
+            "0x181155360",
+            "movss",
+            "xmm6, dword ptr [rdi + 0x24]",
+            []
+          ],
+          [
+            "0x181155365",
+            "mov",
+            "rcx, qword ptr [rip + 0x7bd8f94]",
+            []
+          ],
+          [
+            "0x18115536c",
+            "jne",
+            "0x1811553c4",
+            []
+          ],
+          [
+            "0x18115536e",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x181155375",
+            "mov",
+            "rbx, qword ptr [rsi + 0xe8]",
+            []
+          ],
+          [
+            "0x18115537c",
+            "mov",
+            "r14, qword ptr [rdi + 0x30]",
+            []
+          ],
+          [
+            "0x1811553a9",
+            "mov",
+            "rdx, r14",
+            []
+          ],
+          [
+            "0x1811553ac",
+            "mov",
+            "rcx, rbp",
+            []
+          ],
+          [
+            "0x1811553af",
+            "call",
+            "0x182379e60",
+            [
+              "Torappu.Blackboard.GetFpOrDefault"
+            ]
+          ],
+          [
+            "0x1811553b4",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1811553b7",
+            "mov",
+            "rdx, rax",
+            []
+          ],
+          [
+            "0x1811553ba",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x1811553bd",
+            "call",
+            "0x180b70210",
+            [
+              "Torappu.Battle.BattleUtil.MergeScale"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 80561,
+        "fullname": "Torappu.Battle.BattleUtil.MergeScale",
+        "address": "0x180b70210",
+        "selectedInstructions": [
+          [
+            "0x180b70288",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x180b7028a",
+            "xor",
+            "ecx, ecx",
+            []
+          ],
+          [
+            "0x180b7028c",
+            "call",
+            "0x186a5c120",
+            [
+              "Torappu.FP.op_Implicit"
+            ]
+          ],
+          [
+            "0x180b70291",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x180b70294",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x180b70297",
+            "mov",
+            "rcx, rdi",
+            []
+          ],
+          [
+            "0x180b7029a",
+            "mov",
+            "rsi, rax",
+            []
+          ],
+          [
+            "0x180b7029d",
+            "call",
+            "0x186a59ed0",
+            [
+              "Torappu.FP.op_Multiply",
+              "Torappu.FP.FastMul"
+            ]
+          ],
+          [
+            "0x180b702a2",
+            "mov",
+            "rcx, qword ptr [rip + 0x820e207]",
+            []
+          ],
+          [
+            "0x180b702ba",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x180b702bd",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x180b702c0",
+            "mov",
+            "rcx, rsi",
+            []
+          ],
+          [
+            "0x180b702c3",
+            "mov",
+            "rsi, qword ptr [rsp + 0x30]",
+            []
+          ],
+          [
+            "0x180b702c8",
+            "mov",
+            "rbx, qword ptr [rsp + 0x38]",
+            []
+          ],
+          [
+            "0x180b702cd",
+            "add",
+            "rsp, 0x20",
+            []
+          ],
+          [
+            "0x180b702d1",
+            "pop",
+            "rdi",
+            []
+          ],
+          [
+            "0x180b702d2",
+            "jmp",
+            "0x186a5ddb0",
+            [
+              "Torappu.TSMath.Max"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 80571,
+        "fullname": "Torappu.Battle.BattleUtil.CalculateDamageByAtkWithSourceNoOnCalDmg",
+        "address": "0x180b6d140",
+        "selectedInstructions": [
+          [
+            "0x180b6d20a",
+            "lea",
+            "rax, [rsp + 0x50]",
+            []
+          ],
+          [
+            "0x180b6d20f",
+            "mov",
+            "qword ptr [rsp + 0x28], 0",
+            []
+          ],
+          [
+            "0x180b6d218",
+            "xor",
+            "r9d, r9d",
+            []
+          ],
+          [
+            "0x180b6d21b",
+            "mov",
+            "qword ptr [rsp + 0x20], rax",
+            []
+          ],
+          [
+            "0x180b6d220",
+            "mov",
+            "r8b, 1",
+            []
+          ],
+          [
+            "0x180b6d223",
+            "mov",
+            "rdx, r15",
+            []
+          ],
+          [
+            "0x180b6d226",
+            "mov",
+            "rcx, r14",
+            []
+          ],
+          [
+            "0x180b6d229",
+            "call",
+            "0x1806b9ea0",
+            [
+              "Torappu.Battle.BattleFormula.CalculateDamage"
+            ]
+          ],
+          [
+            "0x180b6d290",
+            "call",
+            "0x180952050",
+            [
+              "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate"
+            ]
+          ]
+        ]
+      },
+      {
+        "methodIndex": 66909,
+        "fullname": "Torappu.Battle.Buff/BuffContainer.OnTakeDamage",
+        "address": "0x1806ebed0",
+        "selectedInstructions": [
+          [
+            "0x1806ebf8d",
+            "call",
+            "0x1806f1400",
+            [
+              "Torappu.Battle.Buff/BuffContainer._CheckBuffsActionValid"
+            ]
+          ],
+          [
+            "0x1806ebf92",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x1806ebf94",
+            "je",
+            "0x1806ec21c",
+            []
+          ],
+          [
+            "0x1806ebf9a",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1806ebf9c",
+            "mov",
+            "rcx, r13",
+            []
+          ],
+          [
+            "0x1806ebf9f",
+            "call",
+            "0x1806f2e80",
+            [
+              "Torappu.Battle.Buff/BuffContainer.get_context"
+            ]
+          ],
+          [
+            "0x1806ebfa4",
+            "test",
+            "rax, rax",
+            []
+          ],
+          [
+            "0x1806ebfa7",
+            "je",
+            "0x1806ec271",
+            []
+          ],
+          [
+            "0x1806ebfad",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x1806ebfaf",
+            "mov",
+            "rcx, rax",
+            []
+          ],
+          [
+            "0x1806ebfb2",
+            "call",
+            "0x180708f80",
+            [
+              "Torappu.Battle.Context.BeginChangeGard"
+            ]
+          ],
+          [
+            "0x1806ebfb7",
+            "mov",
+            "qword ptr [rsp + 0x20], rax",
+            []
+          ],
+          [
+            "0x1806ec174",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1806ec177",
+            "lea",
+            "rdx, [rsp + 0x70]",
+            []
+          ],
+          [
+            "0x1806ec17c",
+            "lea",
+            "rcx, [rsp + 0x20]",
+            []
+          ],
+          [
+            "0x1806ec181",
+            "call",
+            "0x1807068d0",
+            [
+              "Torappu.Battle.Context/ChangeGuard.set_modifier"
+            ]
+          ],
+          [
+            "0x1806ec186",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1806ec189",
+            "mov",
+            "rdx, r12",
+            []
+          ],
+          [
+            "0x1806ec18c",
+            "mov",
+            "rcx, rsi",
+            []
+          ],
+          [
+            "0x1806ec18f",
+            "call",
+            "0x1806c7170",
+            [
+              "Torappu.Battle.Buff.OnTakeDamage"
+            ]
+          ],
+          [
+            "0x1806ec194",
+            "jmp",
+            "0x1806ec000",
+            []
+          ]
+        ]
+      },
+      {
+        "methodIndex": 66673,
+        "fullname": "Torappu.Battle.Buff.OnTakeDamage",
+        "address": "0x1806c7170",
+        "selectedInstructions": [
+          [
+            "0x1806c71d5",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x1806c71d8",
+            "mov",
+            "edx, 0xa",
+            []
+          ],
+          [
+            "0x1806c71dd",
+            "mov",
+            "rcx, rdi",
+            []
+          ],
+          [
+            "0x1806c71e0",
+            "call",
+            "0x1806cc4c0",
+            [
+              "Torappu.Battle.Buff._IsActionValid"
+            ]
+          ],
+          [
+            "0x1806c71e5",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x1806c71e7",
+            "je",
+            "0x1806c730f",
+            []
+          ],
+          [
+            "0x1806c71ed",
+            "mov",
+            "r9b, 1",
+            []
+          ],
+          [
+            "0x1806c71f0",
+            "mov",
+            "qword ptr [rsp + 0x20], 0",
+            []
+          ],
+          [
+            "0x1806c71f9",
+            "mov",
+            "r8d, 0xa",
+            []
+          ],
+          [
+            "0x1806c71ff",
+            "lea",
+            "rcx, [rsp + 0x130]",
+            []
+          ],
+          [
+            "0x1806c7207",
+            "mov",
+            "rdx, rdi",
+            []
+          ],
+          [
+            "0x1806c720a",
+            "call",
+            "0x1806ce230",
+            [
+              "Torappu.Battle.Buff._RunActions"
+            ]
+          ],
+          [
+            "0x1806c720f",
+            "lea",
+            "rcx, [rsp + 0x30]",
+            []
+          ]
+        ]
+      },
+      {
+        "methodIndex": 68246,
+        "fullname": "Torappu.Battle.Entity.OnTakeDamage",
+        "address": "0x18073db90",
+        "selectedInstructions": [
+          [
+            "0x18073dcdf",
+            "call",
+            "0x180744800",
+            [
+              "Torappu.Battle.Entity._VerifyAbilityDamageMiss"
+            ]
+          ],
+          [
+            "0x18073dce4",
+            "test",
+            "al, al",
+            []
+          ],
+          [
+            "0x18073dce6",
+            "je",
+            "0x18073dd0d",
+            []
+          ],
+          [
+            "0x18073dce8",
+            "mov",
+            "rcx, qword ptr [rip + 0x8509f59]",
+            []
+          ],
+          [
+            "0x18073dcef",
+            "cmp",
+            "dword ptr [rcx + 0xe0], 0",
+            []
+          ],
+          [
+            "0x18073dcf6",
+            "jne",
+            "0x18073dcfd",
+            []
+          ],
+          [
+            "0x18073dcf8",
+            "call",
+            "0x1804a6700",
+            []
+          ],
+          [
+            "0x18073dcfd",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18073dd00",
+            "mov",
+            "edx, 6",
+            []
+          ],
+          [
+            "0x18073dd05",
+            "mov",
+            "rcx, rbx",
+            []
+          ],
+          [
+            "0x18073dd08",
+            "call",
+            "0x180951610",
+            [
+              "Torappu.Battle.Modifier.Cancel"
+            ]
+          ],
+          [
+            "0x18073dd0d",
+            "mov",
+            "rcx, qword ptr [rdi + 0xf8]",
+            []
+          ],
+          [
+            "0x18073dd14",
+            "test",
+            "rcx, rcx",
+            []
+          ],
+          [
+            "0x18073dd17",
+            "je",
+            "0x18073df74",
+            []
+          ],
+          [
+            "0x18073dd1d",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18073dd20",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x18073dd23",
+            "call",
+            "0x180766220",
+            [
+              "Torappu.Battle.Entity/SpController.OnTakeDamage"
+            ]
+          ],
+          [
+            "0x18073dd28",
+            "xor",
+            "edx, edx",
+            []
+          ],
+          [
+            "0x18073dd2a",
+            "mov",
+            "rcx, rdi",
+            []
+          ],
+          [
+            "0x18073dd2d",
+            "call",
+            "0x180745ab0",
+            [
+              "Torappu.Battle.Entity.get_buffContainer"
+            ]
+          ],
+          [
+            "0x18073dd32",
+            "test",
+            "rax, rax",
+            []
+          ],
+          [
+            "0x18073dd35",
+            "je",
+            "0x18073df74",
+            []
+          ],
+          [
+            "0x18073dd3b",
+            "xor",
+            "r8d, r8d",
+            []
+          ],
+          [
+            "0x18073dd3e",
+            "mov",
+            "rdx, rbx",
+            []
+          ],
+          [
+            "0x18073dd41",
+            "mov",
+            "rcx, rax",
+            []
+          ],
+          [
+            "0x18073dd44",
+            "call",
+            "0x1806ebed0",
+            [
+              "Torappu.Battle.Buff/BuffContainer.OnTakeDamage"
+            ]
+          ],
+          [
+            "0x18073dd49",
+            "mov",
+            "rcx, qword ptr [rip + 0x8650538]",
+            []
+          ]
+        ]
+      }
+    ],
+    "constants": {
+      "Buff.Event": {
+        "ON_BUFF_START": 0,
+        "ON_BUFF_FINISH": 1,
+        "ON_BUFF_TRIGGER": 2,
+        "ON_TARGET_KILLED": 9,
+        "ON_TAKE_DAMAGE": 10,
+        "ON_OWNER_LOCATE": 13,
+        "ON_CALCULATE_DAMAGE": 14,
+        "ON_AFTER_ATTACK": 23
+      },
+      "DamageTypeMask": {
+        "NONE": 0,
+        "PHYSICAL": 2,
+        "MAGICAL": 4,
+        "PURE": 8,
+        "HEAL": 16,
+        "ELEMENT": 32,
+        "ANY_ATTACK": 46,
+        "ANY_HEAL": 16,
+        "PHYSICAL_AND_MAGICAL": 6,
+        "ANY_ATTACK_EXCEPT_ELEMENT": 14
+      }
+    }
+  }
+}

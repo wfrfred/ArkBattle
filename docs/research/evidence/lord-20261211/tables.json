@@ -1,0 +1,5794 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sources": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      }
+    ]
+  },
+  "result": {
+    "branchEquipment": {
+      "char_193_frostl": [
+        [
+          "uniequip_001_frostl",
+          "original"
+        ],
+        [
+          "uniequip_002_frostl",
+          "lor-x"
+        ]
+      ],
+      "char_271_spikes": [
+        [
+          "uniequip_001_spikes",
+          "original"
+        ],
+        [
+          "uniequip_002_spikes",
+          "lor-y"
+        ]
+      ],
+      "char_4067_lolxh": [
+        [
+          "uniequip_001_lolxh",
+          "original"
+        ],
+        [
+          "uniequip_002_lolxh",
+          "lor-y"
+        ]
+      ],
+      "char_140_whitew": [
+        [
+          "uniequip_001_whitew",
+          "original"
+        ],
+        [
+          "uniequip_002_whitew",
+          "lor-x"
+        ]
+      ],
+      "char_294_ayer": [
+        [
+          "uniequip_001_ayer",
+          "original"
+        ],
+        [
+          "uniequip_002_ayer",
+          "lor-x"
+        ]
+      ],
+      "char_194_leto": [
+        [
+          "uniequip_001_leto",
+          "original"
+        ],
+        [
+          "uniequip_002_leto",
+          "lor-y"
+        ]
+      ],
+      "char_172_svrash": [
+        [
+          "uniequip_001_svrash",
+          "original"
+        ],
+        [
+          "uniequip_002_svrash",
+          "lor-x"
+        ]
+      ],
+      "char_293_thorns": [
+        [
+          "uniequip_001_thorns",
+          "original"
+        ],
+        [
+          "uniequip_002_thorns",
+          "lor-x"
+        ],
+        [
+          "uniequip_003_thorns",
+          "lor-d"
+        ]
+      ],
+      "char_4082_qiubai": [
+        [
+          "uniequip_001_qiubai",
+          "original"
+        ],
+        [
+          "uniequip_002_qiubai",
+          "lor-x"
+        ],
+        [
+          "uniequip_003_qiubai",
+          "lor-y"
+        ]
+      ],
+      "char_4182_oblvns": [
+        [
+          "uniequip_001_oblvns",
+          "original"
+        ],
+        [
+          "uniequip_002_oblvns",
+          "lor-y"
+        ]
+      ],
+      "char_617_sharp2": [
+        [
+          "uniequip_001_sharp2",
+          "original"
+        ],
+        [
+          "uniequip_002_sharp2",
+          "lor-x"
+        ]
+      ],
+      "char_283_midn": []
+    },
+    "operators": {
+      "char_4082_qiubai": {
+        "phases": [
+          {
+            "characterPrefabKey": "char_4082_qiubai",
+            "rangeId": "2-3",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1041,
+                  "atk": 299,
+                  "def": 191,
+                  "magicResistance": 5.0,
+                  "cost": 18,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1488,
+                  "atk": 447,
+                  "def": 263,
+                  "magicResistance": 5.0,
+                  "cost": 18,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_4082_qiubai",
+            "rangeId": "3-12",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1488,
+                  "atk": 447,
+                  "def": 263,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1959,
+                  "atk": 581,
+                  "def": 333,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3221",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 7,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_4082_qiubai",
+            "rangeId": "3-12",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1959,
+                  "atk": 581,
+                  "def": 333,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2480,
+                  "atk": 718,
+                  "def": 402,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3223",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30145",
+                "count": 3,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30084",
+                "count": 6,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 50,
+              "def": 50,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        },
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "入隙",
+                "description": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力25%的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 0.25,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "入隙",
+                "description": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力28%<@ba.talpu>（+3%）</>的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 0.28,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "入隙",
+                "description": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力40%的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 0.4,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "入隙",
+                "description": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力43%<@ba.talpu>（+3%）</>的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 0.43,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "落英",
+                "description": "攻击时有20%的几率使目标<$ba.root>束缚</>1.5秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "prob",
+                    "value": 0.2,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "duration",
+                    "value": 1.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "2",
+                "name": "落英",
+                "description": "攻击时有23%<@ba.talpu>（+3%）</>的几率使目标<$ba.root>束缚</>1.5秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "prob",
+                    "value": 0.23,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "duration",
+                    "value": 1.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "displayTokenDict": null,
+        "position": "MELEE",
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+26",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 26.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_qiubai_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30103",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_qiubai_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30073",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30155",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_qiubai_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30053",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "skillLevels": {
+          "skchr_qiubai_1": [
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 6,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 1.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 1.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 6,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 1.9,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 1.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 6,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 1.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 5,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 2.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 5,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.2,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 2.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 5,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 2.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 5,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 2.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 5,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 2.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 5,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 2.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 2.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "留羽",
+              "prefabId": "skchr_qiubai_1",
+              "rangeId": null,
+              "skillType": "AUTO",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 4,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": -1.0,
+              "blackboard": [
+                {
+                  "key": "aoe_scale",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 3.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ],
+          "skchr_qiubai_2": [
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 14,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 1.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 1.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 14,
+                "initSp": 1,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 1.65,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 1.65,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.65,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 14,
+                "initSp": 2,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 1.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 1.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.7,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 13,
+                "initSp": 2,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 1.95,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 1.95,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.75,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 13,
+                "initSp": 3,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 2.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 2.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 13,
+                "initSp": 4,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 2.25,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 2.25,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.85,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 12,
+                "initSp": 4,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 2.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 2.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 0.9,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 11,
+                "initSp": 4,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 2.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 2.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 11,
+                "initSp": 5,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 2.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 2.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 1.2,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "承影",
+              "prefabId": "skchr_qiubai_2",
+              "rangeId": "4-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 10,
+                "initSp": 5,
+                "increment": 1.0
+              },
+              "duration": 5.0,
+              "blackboard": [
+                {
+                  "key": "sword_begin_atk_scale",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_atk_scale",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "atk",
+                  "value": 1.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "sword_end_duration",
+                  "value": 4.88,
+                  "valueStr": null
+                }
+              ]
+            }
+          ],
+          "skchr_qiubai_3": [
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 64,
+                "initSp": 32,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.2,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 8.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 63,
+                "initSp": 32,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.23,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 9.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 62,
+                "initSp": 34,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.27,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 10.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 61,
+                "initSp": 34,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 10.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 5.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 60,
+                "initSp": 36,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.33,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 11.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 5.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 59,
+                "initSp": 36,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.37,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 12.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 5.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 58,
+                "initSp": 38,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 13.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 6.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 57,
+                "initSp": 40,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.45,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 13.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 6.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "talent_scale",
+                  "value": 1.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 56,
+                "initSp": 43,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 13.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 7.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "talent_scale",
+                  "value": 1.75,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "问雪",
+              "prefabId": "skchr_qiubai_3",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 55,
+                "initSp": 45,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.55,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 13.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 8.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "talent_scale",
+                  "value": 2.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "char_293_thorns": {
+        "phases": [
+          {
+            "characterPrefabKey": "char_293_thorns",
+            "rangeId": "2-3",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1096,
+                  "atk": 296,
+                  "def": 191,
+                  "magicResistance": 5.0,
+                  "cost": 18,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1567,
+                  "atk": 442,
+                  "def": 263,
+                  "magicResistance": 5.0,
+                  "cost": 18,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_293_thorns",
+            "rangeId": "3-12",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1567,
+                  "atk": 442,
+                  "def": 263,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2063,
+                  "atk": 575,
+                  "def": 333,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3221",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 3,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_293_thorns",
+            "rangeId": "3-12",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2063,
+                  "atk": 575,
+                  "def": 333,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2612,
+                  "atk": 711,
+                  "def": 402,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3223",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30044",
+                "count": 6,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 30,
+              "def": 70,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        },
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "神经腐蚀",
+                "description": "攻击使目标中毒，在3秒内每秒受到65点法术伤害（对会远程攻击的目标伤害加倍）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage[normal]",
+                    "value": 65.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage[ranged]",
+                    "value": 130.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "duration",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "神经腐蚀",
+                "description": "攻击使目标中毒，在3秒内每秒受到80<@ba.talpu>（+15）</>点法术伤害（对会远程攻击的目标伤害加倍）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage[normal]",
+                    "value": 80.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage[ranged]",
+                    "value": 160.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "duration",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "神经腐蚀",
+                "description": "攻击使目标中毒，在3秒内每秒受到125点法术伤害（对会远程攻击的目标伤害加倍）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage[normal]",
+                    "value": 125.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage[ranged]",
+                    "value": 250.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "duration",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "神经腐蚀",
+                "description": "攻击使目标中毒，在3秒内每秒受到140<@ba.talpu>（+15）</>点法术伤害（对会远程攻击的目标伤害加倍）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage[normal]",
+                    "value": 140.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage[ranged]",
+                    "value": 280.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "duration",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "故土潮声",
+                "description": "如果2秒内没有主动攻击过，每秒恢复最大生命3.5%的生命",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "delay",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                    "value": 0.035,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "2",
+                "name": "故土潮声",
+                "description": "如果2秒内没有主动攻击过，每秒恢复最大生命4%<@ba.talpu>（+0.5%）</>的生命",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "delay",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                    "value": 0.04,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "displayTokenDict": null,
+        "position": "MELEE",
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+26",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 26.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skcom_atk_up[3]",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31013",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_thorns_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30053",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_thorns_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30073",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "skillLevels": {
+          "skcom_atk_up[3]": [
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 40,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 40,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.35,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 40,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.4,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 37,
+                "initSp": 5,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.45,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 37,
+                "initSp": 5,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.5,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 37,
+                "initSp": 5,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.55,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 35,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.6,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 34,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.75,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 33,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.9,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "攻击力强化·γ型",
+              "prefabId": "skcom_atk_up",
+              "rangeId": null,
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 30,
+                "initSp": 15,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ],
+          "skchr_thorns_2": [
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 35,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 34,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 31.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.45,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 33,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 32.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 32,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 33.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.55,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 31,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 34.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 30,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 35.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.65,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 29,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 36.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.7,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.75,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 28,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 37.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.45,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.7,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 27,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 38.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 0.9,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.65,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "护身尖刺",
+              "prefabId": "skchr_thorns_2",
+              "rangeId": "3-1",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WITH_TIME",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 25,
+                "initSp": 10,
+                "increment": 1.0
+              },
+              "duration": 40.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "def",
+                  "value": 1.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "cooldown",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_target",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ],
+          "skchr_thorns_3": [
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.26,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 12.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.52,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 24.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.28,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 12.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.56,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 24.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.3,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 12.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 24.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.33,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 14.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.66,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 28.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.35,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 14.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.7,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 28.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.37,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 14.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.74,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 28.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.4,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 16.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 32.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.45,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 19.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 0.9,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 38.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 22.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 44.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            },
+            {
+              "name": "至高之术",
+              "prefabId": "skchr_thorns_3",
+              "rangeId": "3-3",
+              "skillType": "MANUAL",
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "levelUpCost": null,
+                "maxChargeTime": 1,
+                "spCost": 15,
+                "initSp": 0,
+                "increment": 1.0
+              },
+              "duration": 30.0,
+              "blackboard": [
+                {
+                  "key": "atk",
+                  "value": 0.6,
+                  "valueStr": null
+                },
+                {
+                  "key": "attack_speed",
+                  "value": 25.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].atk",
+                  "value": 1.2,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].attack_speed",
+                  "value": 50.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "thorns_s_3[b].duration",
+                  "value": -1.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "modules": {
+      "uniequip_002_qiubai": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "qiubai_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击附带<@ba.vup>{atk_scale_m:0%}</>攻击力的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk_scale_m",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 35.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 20.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "qiubai_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击附带<@ba.vup>{atk_scale_m:0%}</>攻击力的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk_scale_m",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "qiubai_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力45%的法术伤害，目标同时处于<$ba.sluggish>停顿</>和<$ba.root>束缚</>时该伤害提升至原本的1.1倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "入隙",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale_t",
+                          "value": 0.45,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 1.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力48%<@ba.talpu>（+3%）</>的法术伤害，目标同时处于<$ba.sluggish>停顿</>和<$ba.root>束缚</>时该伤害提升至原本的1.1倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "入隙",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale_t",
+                          "value": 0.48,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 1.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 48.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 35.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "qiubai_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击附带<@ba.vup>{atk_scale_m:0%}</>攻击力的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk_scale_m",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "qiubai_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力45%的法术伤害，目标同时处于<$ba.sluggish>停顿</>和<$ba.root>束缚</>时该伤害提升至原本的1.2倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "入隙",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale_t",
+                          "value": 0.45,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 1.2,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击处于<$ba.sluggish>停顿</>、<$ba.root>束缚</>的敌人时，额外造成相当于攻击力48%<@ba.talpu>（+3%）</>的法术伤害，目标同时处于<$ba.sluggish>停顿</>和<$ba.root>束缚</>时该伤害提升至原本的1.2倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "入隙",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale_t",
+                          "value": 0.48,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 1.2,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 45.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_qiubai": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在2名及以上敌人时攻击速度<@ba.vup>+12</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "qiubai_equip_2_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": [
+                        0,
+                        1,
+                        2
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "-1",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 12.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 190.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 30.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在2名及以上敌人时攻击速度<@ba.vup>+12</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "qiubai_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击时有23%的几率使目标<$ba.root>束缚</>1.5秒，首次命中敌人时提升至100%且<$ba.root>束缚</>时间提升至3秒",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "落英",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.23,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 1.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration_advanced",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击时有26%<@ba.talpu>（+3%）</>的几率使目标<$ba.root>束缚</>1.5秒，首次命中敌人时提升至100%且<$ba.root>束缚</>时间提升至3秒",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 2,
+                      "prefabKey": "2",
+                      "name": "落英",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.26,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 1.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration_advanced",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "qiubai_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": [
+                        0,
+                        1,
+                        2
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "-1",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 12.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 240.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 40.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在2名及以上敌人时攻击速度<@ba.vup>+12</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "qiubai_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击时有25%的几率使目标<$ba.root>束缚</>1.5秒，首次命中敌人时提升至100%且<$ba.root>束缚</>时间提升至3秒",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "落英",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.25,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 1.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration_advanced",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击时有28%<@ba.talpu>（+3%）</>的几率使目标<$ba.root>束缚</>1.5秒，首次命中敌人时提升至100%且<$ba.root>束缚</>时间提升至3秒",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 2,
+                      "prefabKey": "2",
+                      "name": "落英",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.28,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 1.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration_advanced",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "qiubai_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": [
+                        0,
+                        1,
+                        2
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "-1",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 12.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 280.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 50.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_thorns": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "thorns_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击附带<@ba.vup>{atk_scale_m:0%}</>攻击力的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk_scale_m",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 39.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "thorns_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击附带<@ba.vup>{atk_scale_m:0%}</>攻击力的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk_scale_m",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "thorns_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到125点法术伤害，可叠加3次（对会远程攻击的目标伤害加倍）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[normal]",
+                          "value": 125.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 250.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到140<@ba.talpu>（+15）</>点法术伤害，可叠加3次（对会远程攻击的目标伤害加倍）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[normal]",
+                          "value": 140.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 280.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 215.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 48.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "thorns_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击附带<@ba.vup>{atk_scale_m:0%}</>攻击力的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk_scale_m",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "thorns_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到135点法术伤害，可叠加4次（对会远程攻击的目标伤害加倍）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[normal]",
+                          "value": 135.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 270.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_cnt",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到150<@ba.talpu>（+15）</>点法术伤害，可叠加4次（对会远程攻击的目标伤害加倍）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[normal]",
+                          "value": 150.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 300.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_cnt",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 260.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_thorns": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "thorns_equip_2_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "造成伤害时附带相当于<@ba.kw>10%</>伤害的<$ba.dt.neural2>神经损伤</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_ratio",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_ratio",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 60.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "thorns_equip_2_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "造成伤害时附带相当于<@ba.kw>10%</>伤害的<$ba.dt.neural2>神经损伤</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_ratio",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "thorns_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到200点法术伤害（对会远程攻击的目标伤害加倍）。如果敌方单位处于<$ba.dt.neural2>神经损伤</>爆发期间，中毒伤害变为2倍且类型改为元素伤害",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage[normal]",
+                          "value": 200.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 400.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_break_multi",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到215<@ba.talpu>（+15）</>点法术伤害（对会远程攻击的目标伤害加倍）。如果敌方单位处于<$ba.dt.neural2>神经损伤</>爆发期间，中毒伤害变为2倍且类型改为元素伤害",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage[normal]",
+                          "value": 215.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 430.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_break_multi",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_ratio",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 69.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "thorns_equip_2_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "造成伤害时附带相当于<@ba.kw>10%</>伤害的<$ba.dt.neural2>神经损伤</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_ratio",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "thorns_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到300点法术伤害（对会远程攻击的目标伤害加倍）。如果敌方单位处于<$ba.dt.neural2>神经损伤</>爆发期间，中毒伤害变为2.5倍且类型改为元素伤害",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage[normal]",
+                          "value": 300.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 600.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_break_multi",
+                          "value": 2.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击使目标中毒，在3秒内每秒受到315<@ba.talpu>（+15）</>点法术伤害（对会远程攻击的目标伤害加倍）。如果敌方单位处于<$ba.dt.neural2>神经损伤</>爆发期间，中毒伤害变为2.5倍且类型改为元素伤害",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "神经腐蚀",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage[normal]",
+                          "value": 315.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage[ranged]",
+                          "value": 630.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_break_multi",
+                          "value": 2.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_ratio",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 150.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 75.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "2-3": {
+        "id": "2-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      },
+      "3-12": {
+        "id": "3-12",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      },
+      "4-1": {
+        "id": "4-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 4
+          }
+        ]
+      },
+      "3-1": {
+        "id": "3-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      },
+      "3-3": {
+        "id": "3-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      }
+    },
+    "dbBuffs": {
+      "sluggish": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "MOVE_SPEED",
+              "formulaItem": "FINAL_SCALER",
+              "value": -0.8,
+              "loadFromBlackboard": false,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "sluggish",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_sluggish",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "sluggish",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "sluggish[inf]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "MOVE_SPEED",
+              "formulaItem": "FINAL_SCALER",
+              "value": -0.8,
+              "loadFromBlackboard": false,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "sluggish",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_sluggish",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      }
+    }
+  }
+}

@@ -57,6 +57,13 @@
 | [60 史尔特尔的余烬与强制撤回](60-surtr.md) | T2 生命归零、两套模组、技能退场 | 不死、计时、禁疗配置与正常返费 |
 | [61 无畏者的阻挡倍率、免死与耀阳](61-dreadnought-block-and-sword.md) | 斯卡蒂、耀骑士临光、DRE-X／Y | 阻挡资格、免死时点、再部署倍率与召唤物借攻 |
 | [64 斗士生命阈值、山与贝洛内](64-fighter-threshold-and-bellone.md) | FGT-Y、山攻击形态、贝洛内及牵绊 | 半血边界、伤害竞争、跨实例技能恢复与平台保护 |
+| [65 重剑手受疗、自损与捕网](65-crusher-hit-healing-and-net.md) | 赫德雷、乌尔比安 X/Y、灾厄与方向锚点 | 受疗和阻挡输出、致死流失、前置自疗与伤害后牵引 |
+| [66 撼地者溅射、高台输出与强启](66-earthshaker-splash-and-highland.md) | 怒潮凛冬、佩佩、HMR-X | 主体/高台独立输出、目标计数、强启净化顺序 |
+| [67 解放者蓄势与同步反伤](67-liberator-charge-and-retaliation.md) | 玛恩纳、LIB-X、技能期切换 | 蓄势与击杀时点、反伤继承入站攻击上下文 |
+| [68 领主附伤、毒与反击](68-lord-attachments-and-counter.md) | 仇白 X/Y、棘刺 X/Δ、现行模式 | 同步/延迟附伤、范围计数和攻击家族筛选 |
+| [69 帕拉斯前格祝福与回复](69-instructor-pallas.md) | 教官、帕拉斯、INS-X/Y | 双击目标、输出触发治疗及前格实际地块资格 |
+| [70 武者输出与生命恢复](70-soloblade-output-and-recovery.md) | 赫拉格、武者 X/Y、宴对照 | 输出回血谓词、血线边界、免死后普通治疗 |
+| [71 收割者心烛与固定转伤](71-reaper-heartcandle.md) | 隐德来希、REA-X/Y、心烛 | 生命偷取、宿主绑定、初始 FIXED 接收权限与取消资格 |
 
 证据文件及复现范围见[批次索引](../evidence/README.md)。案例负责维护问题、结论及适用条件、直接证据／调用链推断、未决项和项目关联；批次 README 负责版本、指纹、文件用途和实际复现入口。
 

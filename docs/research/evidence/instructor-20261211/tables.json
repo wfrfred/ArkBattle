@@ -1,0 +1,2053 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sources": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      }
+    ]
+  },
+  "result": {
+    "character_table": {
+      "char_485_pallas": {
+        "name": "帕拉斯",
+        "position": "MELEE",
+        "profession": "WARRIOR",
+        "subProfessionId": "instructor",
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "atk_scale",
+                  "value": 1.2,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        },
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "英雄的诞生",
+                "description": "在场时，所有【米诺斯】干员生命值高于80%时获得+15%攻击力的<$ba.strong>精力充沛</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "peak_performance.hp_ratio",
+                    "value": 0.8,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "peak_performance.atk",
+                    "value": 0.15,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "英雄的诞生",
+                "description": "在场时，所有【米诺斯】干员生命值高于80%时获得+25%攻击力的<$ba.strong>精力充沛</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "peak_performance.hp_ratio",
+                    "value": 0.8,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "peak_performance.atk",
+                    "value": 0.25,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "女神的振奋",
+                "description": "每攻击一名敌人时为自身与身前一格的我方干员恢复40点生命值",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "value",
+                    "value": 40.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "女神的振奋",
+                "description": "每攻击一名敌人时为自身与身前一格的我方干员恢复45<@ba.talpu>（+5）</>点生命值",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "value",
+                    "value": 45.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_pallas_1",
+            "overrideTokenKey": null
+          },
+          {
+            "skillId": "skchr_pallas_2",
+            "overrideTokenKey": null
+          },
+          {
+            "skillId": "skchr_pallas_3",
+            "overrideTokenKey": null
+          }
+        ],
+        "rangeIds": [
+          "2-2",
+          "2-2",
+          "2-2"
+        ]
+      }
+    },
+    "uniequip_table": {
+      "uniequip_001_pallas": {
+        "uniEquipName": "帕拉斯证章",
+        "typeName2": null
+      },
+      "uniequip_002_pallas": {
+        "uniEquipName": "“故乡的山岩”",
+        "typeName2": "X"
+      },
+      "uniequip_003_pallas": {
+        "uniEquipName": "“赫里亚之辉”",
+        "typeName2": "Y"
+      }
+    },
+    "battle_equip_table": {
+      "uniequip_002_pallas": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.3,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "可以攻击到<@ba.kw>较远敌人</>，攻击自身未阻挡的敌人时攻击力提升至<@ba.kw>{atk_scale:0%}</>",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 150.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.3,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "可以攻击到<@ba.kw>较远敌人</>，攻击自身未阻挡的敌人时攻击力提升至<@ba.kw>{atk_scale:0%}</>",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时，所有【米诺斯】干员生命值高于50%时获得+27%攻击力的<$ba.strong>精力充沛</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "英雄的诞生",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "peak_performance.hp_ratio",
+                          "value": 0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "peak_performance.atk",
+                          "value": 0.27,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 180.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 73.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.3,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "可以攻击到<@ba.kw>较远敌人</>，攻击自身未阻挡的敌人时攻击力提升至<@ba.kw>{atk_scale:0%}</>",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时，所有【米诺斯】干员生命值高于50%时获得+30%攻击力的<$ba.strong>精力充沛</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "英雄的诞生",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "peak_performance.hp_ratio",
+                          "value": 0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "peak_performance.atk",
+                          "value": 0.3,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 210.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 83.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_pallas": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "可以额外部署在远程位",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "pallas_equip_2_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "buildable_type",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 40.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "可以额外部署在远程位",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "pallas_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "buildable_type",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "pallas_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "每攻击一名敌人时为自身与身前一格的我方干员恢复50点生命值并使所有【米诺斯】干员额外恢复25点生命值",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "女神的振奋",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 50.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "pallas_e_t_2.value",
+                          "value": 25.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "每攻击一名敌人时为自身与身前一格的我方干员恢复55<@ba.talpu>（+5）</>点生命值并使所有【米诺斯】干员额外恢复25点生命值",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "女神的振奋",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 55.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "pallas_e_t_2.value",
+                          "value": 25.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 50.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 4.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "可以额外部署在远程位",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "pallas_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "buildable_type",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "pallas_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "每攻击一名敌人时为自身与身前一格的我方干员恢复60点生命值并使所有【米诺斯】干员额外恢复40点生命值",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "女神的振奋",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 60.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "pallas_e_t_2.value",
+                          "value": 40.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "每攻击一名敌人时为自身与身前一格的我方干员恢复65<@ba.talpu>（+5）</>点生命值并使所有【米诺斯】干员额外恢复40点生命值",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "女神的振奋",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 65.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "pallas_e_t_2.value",
+                          "value": 40.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 60.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "range_table": {
+      "1-1": {
+        "id": "1-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          }
+        ]
+      },
+      "2-2": {
+        "id": "2-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      "3-2": {
+        "id": "3-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          }
+        ]
+      }
+    },
+    "skill_table": {
+      "skchr_pallas_1": [
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.15,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.25,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.35,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.45,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.55,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.65,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 2,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 0.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.75,
+              "valueStr": null
+            }
+          ],
+          "skillType": "AUTO"
+        }
+      ],
+      "skchr_pallas_2": [
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 34,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 33,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 32,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 31,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 30,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "duration": 22.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 29,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 22.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 22.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 27,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 22.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 25,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 25.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "ability_range_forward_extend",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@buff_prob",
+              "value": 0.85,
+              "valueStr": null
+            },
+            {
+              "key": "attack@stun",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        }
+      ],
+      "skchr_pallas_3": [
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 25,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 25,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 25,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.65,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 30,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 30,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 35,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        },
+        {
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 35,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@def",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@peak_performance.hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@block_cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "skillType": "MANUAL"
+        }
+      ]
+    },
+    "buff_table": {
+      "stun": {
+        "attributes": {
+          "abnormalFlags": [
+            "STUNNED"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "stun",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_stun",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "stun",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "peak_performance[inf]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "peak_performance",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "peak_performance",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "INFINITY",
+        "triggerCnt": 0,
+        "triggerInterval": 0.1,
+        "waitFirstTriggerInterval": false,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": true,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "peak_performance[atk]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "ATK",
+              "formulaItem": "MULTIPLIER",
+              "value": 0.0,
+              "loadFromBlackboard": true,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "peak_performance[atk]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "atk"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      }
+    }
+  }
+}

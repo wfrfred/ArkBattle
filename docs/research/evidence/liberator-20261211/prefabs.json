@@ -1,0 +1,2825 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4064_mlynar.ac0c1a.ab",
+        "sha256": "d540da9569e3adf48ae0ebc2b500e544c54bb1706b1a38573357145bb79a6669"
+      }
+    ]
+  },
+  "result": [
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-1922029342104474798",
+      "hierarchy": [
+        "skchr_mlynar_2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "c01ddf39d8b9e4a824471faa7c002d36cd4700b01a5710ea7b9d960ed8d379b2",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4234909118878081699
+      },
+      "script": {
+        "id": "-4234909118878081699",
+        "name": "ActiveBuffAbility",
+        "cl": "ActiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 8,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "mlynar_s_2",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_s_2",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "mlynar_skill_02_buff_02",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "mode",
+                    "value": 2.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_cast",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_s_cast",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "mlynar_skill_02_buff_03",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_preDelay": 0.0,
+        "_escapeTime": 0.0,
+        "_passiveBuffs": {
+          "Array": []
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-1836688351808665625",
+      "hierarchy": [
+        "skchr_mlynar_3",
+        "Aura"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "b44f7e5b585cf74b88ae5484faf19fe07dfaaf53d7df006ed349e04be13fd095",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -3637692038217913187
+      },
+      "script": {
+        "id": "-3637692038217913187",
+        "name": "TargetValidator",
+        "cl": "TargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_targetOptions": {
+          "targetSide": 2,
+          "targetMotion": 3,
+          "targetCategory": 1,
+          "enableAdvancedOptions": 1,
+          "ignoreTargetFree": 0,
+          "ignoreAllyTargetFree": 0,
+          "ignoreHealFree": 0,
+          "ignoreMotionMode": 0,
+          "ignoreTargetSide": 0,
+          "excludeSomeAbnormalFlags": 0,
+          "containSomeAbnormalFlags": 0,
+          "excludeAbnormalFlag": 0,
+          "containAbnormalFlag": 0,
+          "excludedBuffKeys": {
+            "Array": []
+          },
+          "purposeMask": 0,
+          "professionMask": 0,
+          "checkUnitType": 0,
+          "unitTypeMask": 0,
+          "onlyIgnoreSomeOfTargetFreeCase": 0,
+          "abnormalFlag": 0,
+          "abnormalCombo": 0
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "2934842963750864871",
+      "hierarchy": [
+        "skchr_mlynar_3",
+        "ActiveBuff"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "856b44c4ed75b5003966b1ef37bc46d20a313e67145d1fbff0335805a07f014f",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_cast",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_3[mark]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_3",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_s_3",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "mlynar_skill_03_buff_02",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "mode",
+                    "value": 3.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_cast[real]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_s_cast",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "mlynar_skill_03_buff_03",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "3920962154448194089",
+      "hierarchy": [
+        "skchr_mlynar_1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "83aa4879fd2c1eb2cf33a492289e1746a7fdf3c3a7557f21248db3525790da0e",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4234909118878081699
+      },
+      "script": {
+        "id": "-4234909118878081699",
+        "name": "ActiveBuffAbility",
+        "cl": "ActiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 2,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "mlynar_s_1",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "switch_mode_restart_fsm",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "mlynar_skill_01_buff_01",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "mode",
+                    "value": 1.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_cast",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_s_cast",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_preDelay": 0.0,
+        "_escapeTime": 0.0,
+        "_passiveBuffs": {
+          "Array": []
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "3932939591813220327",
+      "hierarchy": [
+        "skchr_mlynar_3",
+        "Aura"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "31d97a146c08a5d5d0cb25814592992a8dedb9aa9da83e56f82f1ce01b795490",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 9073738633337710967
+      },
+      "script": {
+        "id": "9073738633337710967",
+        "name": "AuraAbility",
+        "cl": "AuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_s_3[aura]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_s_3[aura]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": [
+                  "atk_scale"
+                ]
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_passiveBuffs": {
+          "Array": []
+        },
+        "_selfOption": 0,
+        "_removeBuffWhenTargetLeave": 1,
+        "_removeBuffWhenAbilityDetached": 1,
+        "_targetValidator": {
+          "m_FileID": 0,
+          "m_PathID": -1836688351808665625
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "5526267526020712423",
+      "hierarchy": [
+        "skchr_mlynar_3",
+        "Aura"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "19655ecc69d362b7fe89ed3c5a2e2c252c24bd5db6bb4a8fb67b9b11b653251e",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "5895740188399340073",
+      "hierarchy": [
+        "skchr_mlynar_1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "437d502e43e3a135bcb3ab801eeb1e7324466ac64050f9290154cd958a49f9b4",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6851783972288338031
+      },
+      "script": {
+        "id": "6851783972288338031",
+        "name": "CastSkill",
+        "cl": "CastSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": 1,
+        "_rangeIdModeIndex": 1,
+        "_rangeIdUsageType": 7,
+        "_playSkillBeginAnim": 1,
+        "_beginAnim": "Skill_1_Start",
+        "_trigger": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "5985193087351310311",
+      "hierarchy": [
+        "skchr_mlynar_3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "0bc5aa734331a4c0084892c4ab172770489c1ca1ce956af6f3324747961bbed4",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6851783972288338031
+      },
+      "script": {
+        "id": "6851783972288338031",
+        "name": "CastSkill",
+        "cl": "CastSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": 3,
+        "_rangeIdModeIndex": 3,
+        "_rangeIdUsageType": 7,
+        "_playSkillBeginAnim": 1,
+        "_beginAnim": "Skill_3_Start",
+        "_trigger": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "6026679842498332647",
+      "hierarchy": [
+        "skchr_mlynar_3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "996aa9605445364de9d2cd451b875e20c1c837c496af2270d263e0274dbd7128",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5588963537932396408
+      },
+      "script": {
+        "id": "5588963537932396408",
+        "name": "ActiveAbilityWrapper",
+        "cl": "ActiveAbilityWrapper",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 0,
+        "_wrappedAbilities": {
+          "Array": [
+            {
+              "m_FileID": 0,
+              "m_PathID": 2934842963750864871
+            },
+            {
+              "m_FileID": 0,
+              "m_PathID": 3932939591813220327
+            }
+          ]
+        },
+        "_preDelay": 0.0
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "8585047711012694866",
+      "hierarchy": [
+        "skchr_mlynar_2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "f3f811561c62bd3958173df08cee670c2103d679b26cf404fa3be1fd08f40404",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8629646727638121362
+      },
+      "script": {
+        "id": "-8629646727638121362",
+        "name": "CastSkillWithSuspendable",
+        "cl": "CastSkillWithSuspendable",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]skills.9ad938.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": 2,
+        "_rangeIdModeIndex": 2,
+        "_rangeIdUsageType": 7,
+        "_playSkillBeginAnim": 1,
+        "_beginAnim": "Skill_2_Start",
+        "_trigger": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_suspendableLimitedTimes": -1
+      }
+    },
+    {
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-5381781944148403341",
+      "hierarchy": [
+        "mlynar_equip_1_3_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "251460b893847f67e5b8a81bdd10d995abb3f9d3c7f4cd75e2005e4911bb9326",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]equips.77da25.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-4781657703325130873",
+      "hierarchy": [
+        "mlynar_equip_1_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "681efd6c2da8336bc9ccb03c14f76bdbbe038fcc2d60fb96c9b6a1e8e9002497",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]equips.77da25.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-1693454375334018315",
+      "hierarchy": [
+        "mlynar_equip_1_2_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "ea2e5202d81339b4148d8b3f8de84dbf72b3283d419f1e42845fd713d72fd82a",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]equips.77da25.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-1430646123680325753",
+      "hierarchy": [
+        "mlynar_equip_1_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "679ab2318b8ea9edd543a9357262936e84dcdbe3436a68afd3563797c7c1ead1",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]equips.77da25.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_e_002_tr",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_e_002_tr",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "3799202631877034741",
+      "hierarchy": [
+        "mlynar_equip_1_2_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "221c4d2df53ad282aab2d442103c9e2660706ba9f8066280ab82b52781c63f0c",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]equips.77da25.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_e_002_tr",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_e_002_tr",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "8845332814427741043",
+      "hierarchy": [
+        "mlynar_equip_1_3_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "7aad33cb87e5a537ecc6fa4251ba4d8bfef07db16b10436034a3f48b53cfe70e",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "[uc]equips.77da25.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_e_002_tr",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_e_002_tr",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-8919436891344277213",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "bbca603732bb4450fa646c75b3ab970870f2126de55c4d09110b7f1228a9a5a9",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_combat": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": -2279883596139859677
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-8855490735660207837",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "fa0dc19bbfc0c5da4a7abe0e7c39e1ebee21275bff82f25850479576e9d34053",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2632969505105631840
+      },
+      "script": {
+        "id": "-2632969505105631840",
+        "name": "SimpleUnitAnimatorHooker",
+        "cl": "SimpleUnitAnimatorHooker",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_replaceAnimPairs": {
+          "Array": [
+            {
+              "fromAnimKey": "Idle",
+              "toAnimKey": "Skill_1_Idle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-8368765077215383261",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S3",
+        "Body",
+        "BigAttack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "fcef37cff0d626000cfcb030ff4127d44afcbaa1d00d58e64fb7640f09fd4a26",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-7702020457823932125",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Others",
+        "Direction",
+        "Talents",
+        "2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "a82d9edbd94bb637150e8df191e9000b887bef2ce8c9d07f29bc99ba2b3099a1",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-6731933128991903453",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S2",
+        "Body",
+        "DoubleAttack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "ef57e035d41c45e862c19e34082f62afbbafd6dc915262834950da683d6ae5ef",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-5727052266980773597",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S1",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "bf23f8ca58d18f719faa2291596e98bb60a0fe1c003a4ab617a3f7187ac9632f",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_maxTargetKey": "max_target",
+        "_maxNum": 1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-4601660101707763421",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Others",
+        "Direction",
+        "Trait"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "1420fccb96f85a180dc1a0381e0710461ccf415955d1a7ad3f3ea545cff52ddc",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_tr",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_tr",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-4269848806710185693",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "Default",
+        "Body",
+        "AnimAttack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "5a3f4e2c55706d81811df5daa7db379270173d3f27151386087f963bda5fd81e",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-2884588080059584221",
+      "hierarchy": [
+        "char_4064_mlynar"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "b2f2bace2270469297c2ee61fc9f0df2c7778a51f23bd1df2b239591f40f4a10",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -1297314214590689040
+      },
+      "script": {
+        "id": "-1297314214590689040",
+        "name": "Character",
+        "cl": "Character",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_modes": {
+          "Array": [
+            {
+              "m_FileID": 0,
+              "m_PathID": 3098132653868380451
+            },
+            {
+              "m_FileID": 0,
+              "m_PathID": -1671222536541310685
+            },
+            {
+              "m_FileID": 0,
+              "m_PathID": 281015624591864099
+            },
+            {
+              "m_FileID": 0,
+              "m_PathID": -8919436891344277213
+            }
+          ]
+        },
+        "_buildCondition": {
+          "buildableType": 1,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 1,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "null",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-2573672186445041373",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S1",
+        "Body",
+        "Attack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "5eb9d8674d045749d1689b49f1234f301b0397540a2ded3d310073ed40f7a473",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 4381884627089348317
+      },
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 2,
+        "_selectTargetTiming": 0,
+        "_animKey": "Skill_1_Loop",
+        "_endAnimKey": "",
+        "_preDelay": 0.0,
+        "_escapeTime": 0.0,
+        "_maxAnimScale": -1.0,
+        "_atkScaleKey": "atk_scale",
+        "_attackType": 1,
+        "_damageType": 1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-2279883596139859677",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S3",
+        "Body",
+        "BigAttack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "2845d3f1efdaa14f08434b0799be4deb0de5c460e75cb168339b7e2061ed4198",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 4381884627089348317
+      },
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "BigAttack",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 1,
+        "_selectTargetTiming": 0,
+        "_animKey": "Skill_3_Loop",
+        "_endAnimKey": "",
+        "_preDelay": 0.0,
+        "_escapeTime": 0.0,
+        "_maxAnimScale": -1.0,
+        "_atkScaleKey": "atk_scale",
+        "_attackType": 1,
+        "_damageType": 1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-2266976010660810461",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "Default",
+        "Body",
+        "AnimAttack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "ca041050245503e6fc7c9b0ccb82ca8756a677df5b84bf4a52fbb1fea50b73de",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 248012603862317511
+      },
+      "script": {
+        "id": "248012603862317511",
+        "name": "NeverTrigger",
+        "cl": "NeverTrigger",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {}
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-2182796650713124573",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "d391dcb95df557a48a0742167c464bd1be8c7b44cc42505eb00ce07aebec93af",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2632969505105631840
+      },
+      "script": {
+        "id": "-2632969505105631840",
+        "name": "SimpleUnitAnimatorHooker",
+        "cl": "SimpleUnitAnimatorHooker",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_replaceAnimPairs": {
+          "Array": [
+            {
+              "fromAnimKey": "Idle",
+              "toAnimKey": "Skill_3_Idle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-1759150707629952733",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "Default",
+        "Body",
+        "AnimAttack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "7c6147cd6c10be09cbc84f1737fb13f7027d8d479f352138339fe45432c1decb",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 8145049199648393782
+      },
+      "script": {
+        "id": "8145049199648393782",
+        "name": "EmptyAnimatedAbility",
+        "cl": "EmptyAnimatedAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "AnimAttack",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 2,
+        "_selectTargetTiming": 0,
+        "_animKey": "Idle_2",
+        "_endAnimKey": "Idle",
+        "_preDelay": 0.0,
+        "_escapeTime": 0.0,
+        "_maxAnimScale": 1.0
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-1671222536541310685",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "037b84cdb00ba8002410a2934b1f21415787d12e3714d9d9a8219bedc484159c",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_combat": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": -2573672186445041373
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "-125331731020779229",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S2",
+        "Body",
+        "DoubleAttack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "3b9638011a6e0b39ddbe5fc80ffa45950648c29ad933128d6970b75a45695ff0",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_maxTargetKey": "max_target",
+        "_maxNum": 1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "281015624591864099",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "8933dd4f6d07da591cffa1af9428c9cd4fafd4ba1fc7ea9a3e264e0079df0aa9",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_combat": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": 7735429415023866147
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "447828854274519331",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Others",
+        "Direction",
+        "Talents",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "a55625b46d05a7628c515cce76dcb34c24bcaca23981be30873c32f6d94ce52e",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2726233351382997147
+      },
+      "script": {
+        "id": "-2726233351382997147",
+        "name": "Talent",
+        "cl": "Talent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_defaultModeIndex": -1,
+        "_attackBlackboardModeIndex": -1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "698888525428027683",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Others",
+        "Direction",
+        "Talents",
+        "2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "504a7b88415a5c7e4bf1f1acbca8337670b45518f8f2d0e6ccd532bafc7e5c88",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -5793748974791823428
+      },
+      "script": {
+        "id": "-5793748974791823428",
+        "name": "GlobalAuraAbility",
+        "cl": "GlobalAuraAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_targetValidator": {
+          "m_FileID": 0,
+          "m_PathID": 1126647991853117731
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_t_2[aura]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_t_2[inverse]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "mlynar_skill_02_buff_01",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": [
+                  "atk_scale"
+                ]
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_passiveBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 20,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "mlynar_t_2[self]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_selfOption": 0,
+        "_removeBuffWhenAbilityDetached": 1,
+        "_onlyDetactTargetWhenStarted": 0,
+        "_interval": 0.20000000298023224
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "704119902670745891",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S3",
+        "Body",
+        "BigAttack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "24315e8d2ea9fb0c44ed1831025e36b764e9510465b48bfeb11b366a0619ddcb",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_targetSide": 2,
+        "_targetMotion": 3,
+        "_targetCategory": 1,
+        "_maxTargetKey": "max_target",
+        "_maxNum": 1
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "1126647991853117731",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Others",
+        "Direction",
+        "Talents",
+        "2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "e7ada090c1e2571b041d6dc3b7d6bcbc25d7a64cfbbbe9c4052312ff3410d2ba",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4193039724881536599
+      },
+      "script": {
+        "id": "-4193039724881536599",
+        "name": "FilterGroupTagTargetValidator",
+        "cl": "FilterGroupTagTargetValidator",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_targetOptions": {
+          "targetSide": 1,
+          "targetMotion": 3,
+          "targetCategory": 1,
+          "enableAdvancedOptions": 1,
+          "ignoreTargetFree": 1,
+          "ignoreAllyTargetFree": 1,
+          "ignoreHealFree": 0,
+          "ignoreMotionMode": 0,
+          "ignoreTargetSide": 0,
+          "excludeSomeAbnormalFlags": 0,
+          "containSomeAbnormalFlags": 0,
+          "excludeAbnormalFlag": 0,
+          "containAbnormalFlag": 0,
+          "excludedBuffKeys": {
+            "Array": []
+          },
+          "purposeMask": 0,
+          "professionMask": 639,
+          "checkUnitType": 0,
+          "unitTypeMask": 0,
+          "onlyIgnoreSomeOfTargetFreeCase": 0,
+          "abnormalFlag": 0,
+          "abnormalCombo": 0
+        },
+        "_tags": {
+          "Array": [
+            "kazimierz"
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "3098132653868380451",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "Default"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "6125045fef93318253a71eaa53489b811b1cd6a4ecacc3d2c1f3141d9c03c5ef",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_combat": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": -1759150707629952733
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "4572598837985603875",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S1",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "ed064326736968100544c14e31ef78a9c94adfa3e01d34334206c7f09c02e128",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2891200616113119906
+      },
+      "script": {
+        "id": "-2891200616113119906",
+        "name": "AutoLoadBoxRange",
+        "cl": "AutoLoadBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_useBlackboardRangeId": 0
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "6283374048931934499",
+      "hierarchy": [
+        "char_4064_mlynar"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "0cd934899ee0c4e8b7f8c4731a60af832ee60e42fae00107035dbbadd50784c8",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -7874596179847693797
+      },
+      "script": {
+        "id": "-7874596179847693797",
+        "name": "UnitDataFlowConfig",
+        "cl": "UnitDataFlowConfig",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_config": {
+          "Array": [
+            {
+              "_formulaType": 1,
+              "_acceptEmptyBB": 0,
+              "_validateSkillIndices": 1,
+              "_skillIndices": {
+                "Array": [
+                  2
+                ]
+              },
+              "_source": 2,
+              "_sourceTalentKey": "",
+              "_sourceKey": "atk",
+              "_source2": 1,
+              "_sourceTalentKey2": "",
+              "_sourceKey2": "trait_up",
+              "_target": 1,
+              "_targetTalentKey": "",
+              "_targetKey": "atk",
+              "_overrideRangeId": 0,
+              "_type": 2
+            },
+            {
+              "_formulaType": 0,
+              "_acceptEmptyBB": 0,
+              "_validateSkillIndices": 1,
+              "_skillIndices": {
+                "Array": [
+                  2
+                ]
+              },
+              "_source": 2,
+              "_sourceTalentKey": "",
+              "_sourceKey": "max_stack_cnt",
+              "_source2": 0,
+              "_sourceTalentKey2": "",
+              "_sourceKey2": "",
+              "_target": 1,
+              "_targetTalentKey": "",
+              "_targetKey": "max_stack_cnt",
+              "_overrideRangeId": 0,
+              "_type": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "6338570613707108643",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "Default",
+        "Body",
+        "GeneralAbilities",
+        "Ability0"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "7c053fac2063fb172de1fb16ec6d5e1647e82f28646ff8f8a6e7a84f0d824240",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 5,
+                      "formulaItem": 3,
+                      "value": 0.0,
+                      "loadFromBlackboard": 0,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "mlynar_passive_block_free",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "6576879270977466659",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "892a00b75e3ba5d007af118b7e3471bbd9a5fd90b47ff79bb196b65407becaa8",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -2632969505105631840
+      },
+      "script": {
+        "id": "-2632969505105631840",
+        "name": "SimpleUnitAnimatorHooker",
+        "cl": "SimpleUnitAnimatorHooker",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_replaceAnimPairs": {
+          "Array": [
+            {
+              "fromAnimKey": "Idle",
+              "toAnimKey": "Skill_2_Idle"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "7193546588219896099",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Others",
+        "Direction",
+        "Talents",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "16033e73a1d1b62ce73d7ef850b296013eb162318e89a25296d2f761336e507c",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_t_1[atkscale]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "critical_atkscale",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "prob",
+                    "value": 1.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "mlynar_t_1[multi]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "mlynar_t_1[multi]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.20000000298023224,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": 0.05000000074505806,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "CAB-242e6c19b0fd0078119a2a2376714bb6",
+      "pathId": "7735429415023866147",
+      "hierarchy": [
+        "char_4064_mlynar",
+        "Modes",
+        "S2",
+        "Body",
+        "DoubleAttack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "objectSha256": "94ec2e6edf31ce5f99a48761154f026f518b216b036d5c78d87d8e6c4e3ec9cf",
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -5349745400011864685
+      },
+      "script": {
+        "id": "-5349745400011864685",
+        "name": "MultiMeleeAttack",
+        "cl": "MultiMeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "bundle": "char_4064_mlynar.ac0c1a.ab",
+      "value": {
+        "_metadata": {
+          "namedAsAlias": "DoubleAttack",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_selectTargetSource": 2,
+        "_selectTargetTiming": 0,
+        "_animKey": "Skill_2_Loop",
+        "_endAnimKey": "",
+        "_preDelay": 0.0,
+        "_escapeTime": 0.0,
+        "_maxAnimScale": -1.0,
+        "_atkScaleKey": "atk_scale",
+        "_attackType": 1,
+        "_damageType": 1,
+        "_additionalTimes": 1,
+        "_triggerDelta": 0.0,
+        "_waitAttackEventForAllAttacks": 1,
+        "_refreshInputTargetOnCheckSpell": 0,
+        "_refreshTimesOnCheckAnotherSpell": 0
+      }
+    }
+  ]
+}

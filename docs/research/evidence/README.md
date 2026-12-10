@@ -165,3 +165,10 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [arts-fighter-20261211](arts-fighter-20261211/README.md) | 维娜、薇薇安娜、史尔特尔真实技能与模组、生命及伤害路径 |
 | [dreadnought-block-and-sword-20261211](dreadnought-block-and-sword-20261211/README.md) | 无畏者阻挡倍率、免死恢复、耀阳借攻、临光退场倍率 |
 | [fighter-20261211](fighter-20261211/README.md) | 半血门槛、山技能与贝洛内跨实例接续、牵绊及平台 |
+| [crusher-20261211](crusher-20261211/README.md) | 重剑手受疗、自损、捕网及跨实例技能恢复 |
+| [earthshaker-20261211](earthshaker-20261211/README.md) | 撼地者溅射与高台输出、强启及模组目标计数 |
+| [liberator-20261211](liberator-20261211/README.md) | 解放者蓄势、实际反伤接收与出手上下文 |
+| [lord-20261211](lord-20261211/README.md) | 领主附伤、反击、毒的家族、范围计数 |
+| [instructor-20261211](instructor-20261211/README.md) | 教官多段、帕拉斯回复与前格祝福 |
+| [soloblade-20261211](soloblade-20261211/README.md) | 武者输出回血、免死恢复与血线条件 |
+| [reaper-20261211](reaper-20261211/README.md) | 收割者心烛绑定、固定转伤和生命偷取 |

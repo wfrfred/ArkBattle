@@ -1,0 +1,309 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    }
+  },
+  "result": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+    "rows": [
+      {
+        "index": 189,
+        "key": "evade_physical",
+        "events": [
+          {
+            "event": 10,
+            "actions": [
+              {
+                "_damageMask": "PHYSICAL",
+                "_applyWayFilter": "ALL",
+                "$type": "Torappu.Battle.Action.Nodes+Evade"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 220,
+        "key": "helage_trait",
+        "events": [
+          {
+            "event": 11,
+            "actions": [
+              {
+                "_targetType": "BUFF_OWNER",
+                "_sourceType": "BUFF_OWNER",
+                "_ignoreHealFree": true,
+                "_healValueKey": "value",
+                "$type": "Torappu.Battle.Action.Nodes+FixedValueHeal"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 333,
+        "key": "switch_mode",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_modeIndex": 1,
+                "_loadModeFromBlackboard": true,
+                "_restoreDefault": false,
+                "_restartFSM": false,
+                "_targetType": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+              }
+            ]
+          },
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_modeIndex": 0,
+                "_loadModeFromBlackboard": false,
+                "_restoreDefault": true,
+                "_restartFSM": false,
+                "_targetType": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 355,
+        "key": "utage_trait",
+        "events": [
+          {
+            "event": 11,
+            "actions": [
+              {
+                "_sideMask": "ENEMY",
+                "_sourceType": "MODIFIER_SOURCE",
+                "_targetType": "MODIFIER_TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+IfDamageTargetSide"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_sourceType": "BUFF_OWNER",
+                "_ignoreHealFree": true,
+                "_healValueKey": "value",
+                "$type": "Torappu.Battle.Action.Nodes+FixedValueHeal"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6897,
+        "key": "limit_bonus[attack_speed]",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_minHpRatio": 0.0,
+                "_maxHpRatio": 1.0,
+                "_attributeType": "ATTACK_SPEED",
+                "_overrideSource": false,
+                "_hpRatioSource": "SOURCE",
+                "$type": "Torappu.Battle.Action.Nodes+HpRatioToAttributeAdd"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6968,
+        "key": "helage_e_002[resistance]",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_targetType": "SOURCE",
+                  "_condType": "LT",
+                  "_value": 0.0,
+                  "_useSourceHpRatio": false,
+                  "_sourceType": "SOURCE",
+                  "_blackboardPrefix": null,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+                },
+                "_succeedNodes": [
+                  {
+                    "_conditionNode": {
+                      "_derviedBuffKey": "damage_resistance",
+                      "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                    },
+                    "_succeedNodes": null,
+                    "_failNodes": [
+                      {
+                        "_buffKey": "damage_resistance[inf]",
+                        "_buffOwner": "BUFF_OWNER",
+                        "_isDerivedBuff": true,
+                        "_loadFromBlackboard": false,
+                        "_finishDerivedBuffIfParentFinish": true,
+                        "_failIfNotAdded": false,
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+                      }
+                    ],
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_derviedBuffKey": "damage_resistance",
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                  },
+                  {
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7013,
+        "key": "helage_trait_e",
+        "events": [
+          {
+            "event": 27,
+            "actions": [
+              {
+                "_blockThisHpSet": false,
+                "_dontConsumeWhenUndeadable": true,
+                "$type": "Torappu.Battle.Action.Nodes+ConsumeTrySetHpZeroModifier"
+              }
+            ]
+          },
+          {
+            "event": 82,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsConsumerOfTrySetHpZeroModifier"
+              },
+              {
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": []
+                  },
+                  "buffKey": "helage_trait_e[heal]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "helage_trait_e[heal]",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "LIMITED",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.01,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_useSpecialBuffSource": false,
+                "_specialBuffSource": "BUFF_SOURCE",
+                "_isDerivedBuff": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_inherateSourceProjectileFromParentBuff": false,
+                "_hookEffectKeyFromSourceProjectile": false,
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7014,
+        "key": "helage_trait_e[heal]",
+        "events": [
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_healTarget": "BUFF_OWNER",
+                "_getMaxHpFromTarget": false,
+                "_ignoreHealFree": true,
+                "_skipModifierEvent": false,
+                "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio"
+              },
+              {
+                "_buffKey": "helage_trait_e",
+                "_loadFromBlackboard": false,
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_alsoClearNullSource": false,
+                "_finishHostBuff": false,
+                "_excludeThisBuff": false,
+                "_decCntKey": null,
+                "_decCnt": 1,
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_sourceType": "BUFF_OWNER",
+                "_effectKey": "uniequip_002_musha_02",
+                "_useSourceFaceVactor": false,
+                "_useSourceToTargetDirection": false,
+                "_useConstDirection": false,
+                "_constDirection": "UP",
+                "_createEffectHoldBySource": false,
+                "_createEffectConstDirectionHoldBySource": false,
+                "_useAttackPlaybackSpeed": false,
+                "_manualSetPlaybackSpeed": false,
+                "_blackboardKey": "",
+                "_playbackSpeed": 1.0,
+                "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
