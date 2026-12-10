@@ -10,7 +10,7 @@
 
 - **园丁**：同阵营基础职业 SUPPORTER（非额外职业）、DEFAULT 合格友方含自身，增加攻击力，模组2/3 追加攻速。附着及出生时采样资格，之后暂时消失/禁选不重验，来源退场撤销。依据[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/podenco.md)与 [静态 GlobalAura](../../../../research/evidence/eyjafjalla-20261129/talents/README.md)。
 - **S1**：开启时取消旧模式，普攻替换为治疗当前 Range 内最低 HP 比例合格友方，含自身；普通攻击停顿附件不作用于疗愈。依据[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/podenco.md)。
-- **S2·孢子云**：独立瞬发施法，需攻击范围内可选敌人，释放前丢失目标则向输入位置发射；到达固定中心半径0.9、持续5～6秒。云内地空 DEFAULT 目标（忽略迷彩、非隐匿）首次进入即时伤害，各自间隔1秒，连续停留5～6段；持续停顿、沉默，离区/云结束撤销，短离重进恢复控制但保留上次伤害间隔。BUFF／RANGED／ARTS 伤害，取来源实时 ATK，离场后缓存发射攻击力/选择身份；云不依赖来源在场。完成施法即恢复 SP 接收、外源充满可立即再施法，非普通攻击冷却。依据[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/podenco.md)及 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)。
+- **S2·孢子云**：独立瞬发施法，需攻击范围内可选敌人，释放前丢失目标则向输入位置发射；到达固定中心半径0.9、持续5～6秒。云内地空 DEFAULT 目标（忽略迷彩、非隐匿）首次进入即时伤害，各自间隔1秒，连续停留5～6段；持续停顿、沉默，离区/云结束撤销，短离重进恢复控制但保留上次伤害间隔。BUFF／RANGED／ARTS 伤害，取来源实时 ATK，离场后缓存发射攻击力/选择身份；云不依赖来源在场。独立施法与当次激活精确配对，启动失败、完成或中断只终结对应轮次。完成施法即恢复 SP 接收、外源充满可立即再施法，非普通攻击冷却。依据[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/podenco.md)及 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)。
 
 ## 取舍与未核实项
 

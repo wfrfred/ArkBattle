@@ -18,6 +18,21 @@ import type { Parameters } from "../parameters.js";
 import { spores } from "./spores.js";
 import type { Podenco } from "../unit.js";
 
+interface Cast {
+    readonly position: WorldPosition;
+    readonly activation: skills.ActivationRef;
+}
+
+function candidates(battle: BattleState, self: Podenco) {
+    return all(battle)
+        .filter(targeting.damage(self)(battle))
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(targeting.inLayers(["GROUND", "AIR"]))
+        .filter(
+            targeting.inRange(self.position, fromTiles(self.range.tiles, self.occupancy.direction)),
+        );
+}
+
 function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
     const launch = spores(s);
     const timing: ScaledAttackTiming = {
@@ -29,28 +44,20 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
         maxScale: 1,
     };
 
-    return createPrepared<object, { readonly position: WorldPosition }, Podenco>({
-        id: "cast-spores",
+    return createPrepared<object, Cast, Podenco>({
+        id: "podenco/cast-spores",
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: {} }),
         prepare(battle, host) {
             const self = host.get(battle)!;
-            const targets = topK(
-                all(battle)
-                    .filter(targeting.damage(self)(battle))
-                    .filter(targeting.inCategories(["DEFAULT"]))
-                    .filter(targeting.inLayers(["GROUND", "AIR"]))
-                    .filter(
-                        targeting.inRange(
-                            self.position,
-                            fromTiles(self.range.tiles, self.occupancy.direction),
-                        ),
-                    ),
-                1,
-                hatred(battle),
-            ).map(ref);
+            const active = self.skill.activation;
+            if (active?.lifecycle !== "ACTIVE") {
+                return { state: battle, value: null };
+            }
+
+            const targets = topK(candidates(battle, self), 1, hatred(battle)).map(ref);
             const position = targets[0]?.get(battle)?.position;
 
             return {
@@ -58,22 +65,23 @@ function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {
                 value:
                     position === undefined
                         ? null
-                        : { hitType: null, targets, timing, data: { position } },
+                        : {
+                              hitType: null,
+                              targets,
+                              timing,
+                              data: { position, activation: ref(active) },
+                          },
             };
         },
         onStart: faceTarget,
         output: (battle, host, self) =>
             launch(battle, host, self.state.round.targets[0], self.state.round.data.position),
-        onEnd(battle, host, _self, _action, end) {
-            const active = host.get(battle)!.skill.activation;
-
-            if (active?.lifecycle !== "ACTIVE") {
-                return battle;
-            }
+        onEnd(battle, _host, self, _action, end) {
+            const { activation } = self.state.round.data;
 
             return end.type === "FINISHED"
-                ? skills.finish(battle, ref(active))
-                : skills.cancel(battle, ref(active), end.reason);
+                ? skills.finish(battle, activation)
+                : skills.cancel(battle, activation, end.reason);
         },
     });
 }
@@ -99,28 +107,15 @@ function sporesSkill(
         ...base,
         activation: {
             ...base.activation,
-            accepts: (battle, host) => {
-                const self = host.get(battle)!;
-
-                return all(battle)
-                    .filter(targeting.damage(self)(battle))
-                    .filter(targeting.inCategories(["DEFAULT"]))
-                    .filter(targeting.inLayers(["GROUND", "AIR"]))
-                    .filter(
-                        targeting.inRange(
-                            self.position,
-                            fromTiles(self.range.tiles, self.occupancy.direction),
-                        ),
-                    )
-                    .some(() => true);
-            },
+            accepts: (battle, host) => candidates(battle, host.get(battle)!).some(() => true),
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {
+                const activation = ref(active);
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
                 const unit = host.get(battle);
                 if (
                     unit?.lifecycle !== "ACTIVE" ||
-                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
+                    activation.get(battle)?.lifecycle !== "ACTIVE"
                 ) {
                     return battle;
                 }
@@ -128,14 +123,15 @@ function sporesSkill(
                 const started = actions.start(battle, ref(unit.action.actions.get(cast)!));
 
                 return started.value === null
-                    ? skills.cancel(started.state, ref(active), "INTERRUPTED")
+                    ? skills.cancel(started.state, activation, "INTERRUPTED")
                     : started.state;
             },
-            onEnd(battle, host) {
-                const action = host.get(battle)!.action.actions.get(cast)!;
+            onEnd(battle, host, active) {
+                const execution = host.get(battle)!.action.actions.get(cast)!.execution;
 
-                return action.execution?.lifecycle === "ACTIVE"
-                    ? actions.cancel(battle, ref(action.execution), "INTERRUPTED")
+                return execution?.lifecycle === "ACTIVE" &&
+                    execution.state.round.data.activation === ref(active)
+                    ? actions.cancel(battle, ref(execution), "INTERRUPTED")
                     : battle;
             },
         },
