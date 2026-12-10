@@ -1,0 +1,87 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+    }
+  },
+  "result": [
+    {
+      "name": "projectile_chr_irene_s_3",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-3908122580920915335",
+      "classid": 4,
+      "objectSha256": "2a379402150a5c325dc5fcfa238a63fcc6928ce9bd084672fce91b777ebca29a",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": 8989877877805394553
+        },
+        "m_LocalRotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 1.0
+        },
+        "m_LocalPosition": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "m_LocalScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "m_Children": {
+          "Array": [
+            {
+              "m_FileID": 0,
+              "m_PathID": 6467533564365023865
+            }
+          ]
+        },
+        "m_Father": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        }
+      }
+    },
+    {
+      "name": "projectile_chr_irene_s_3",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-3904969354919368071",
+      "classid": 58,
+      "objectSha256": "1a208f900aa3884968482ec61ce9886c3146c6b751130eed67bedd18bf80216c",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": 8989877877805394553
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.100000023841858
+      }
+    }
+  ]
+}

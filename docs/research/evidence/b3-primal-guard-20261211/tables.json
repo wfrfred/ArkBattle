@@ -1,0 +1,5600 @@
+{
+  "provenance": {
+    "root": "assets/arknights-game-data/zh_CN/gamedata",
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "excel/character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "excel/skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "excel/uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "excel/battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "excel/range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1",
+      "buff_table": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54",
+      "battle/buff_template_data": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+    }
+  },
+  "result": {
+    "excel/character_table": {
+      "char_4231_clemnt": {
+        "name": "克莱门莎",
+        "profession": "WARRIOR",
+        "subProfessionId": "primguard",
+        "description": "能够阻挡两个敌人，可以造成<@ba.kw>元素伤害</>",
+        "displayTokenDict": null,
+        "phases": [
+          {
+            "characterPrefabKey": "char_4231_clemnt",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1116,
+                  "atk": 410,
+                  "def": 178,
+                  "magicResistance": 10.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1550,
+                  "atk": 587,
+                  "def": 245,
+                  "magicResistance": 10.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_4231_clemnt",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1550,
+                  "atk": 587,
+                  "def": 245,
+                  "magicResistance": 10.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2040,
+                  "atk": 763,
+                  "def": 315,
+                  "magicResistance": 10.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3221",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 3,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_4231_clemnt",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2040,
+                  "atk": 763,
+                  "def": 315,
+                  "magicResistance": 10.0,
+                  "cost": 23,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2720,
+                  "atk": 920,
+                  "def": 371,
+                  "magicResistance": 10.0,
+                  "cost": 23,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3223",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30014",
+                "count": 9,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_clemnt_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31093",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31094",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30155",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31084",
+                    "count": 2,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_clemnt_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31104",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31113",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 10,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_clemnt_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31053",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30165",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "生死定夺",
+                "description": "造成物理伤害时有25%概率攻击力提升至120%，目标防御力低于初始值时概率提升至50%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "t1_atk_scale",
+                    "value": 1.2,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_normal",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_special",
+                    "value": 0.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "生死定夺",
+                "description": "造成物理伤害时有25%概率攻击力提升至135%<@ba.talpu>（+15%）</>，目标防御力低于初始值时概率提升至50%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "t1_atk_scale",
+                    "value": 1.35,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_normal",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_special",
+                    "value": 0.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "生死定夺",
+                "description": "造成物理伤害时有25%概率攻击力提升至135%，目标防御力低于初始值时概率提升至50%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "t1_atk_scale",
+                    "value": 1.35,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_normal",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_special",
+                    "value": 0.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "生死定夺",
+                "description": "造成物理伤害时有25%概率攻击力提升至150%<@ba.talpu>（+15%）</>，目标防御力低于初始值时概率提升至50%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "t1_atk_scale",
+                    "value": 1.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_normal",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "prob_special",
+                    "value": 0.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "习得性防御",
+                "description": "受到来自自身前方单位造成的物理和法术伤害降低30%，若伤害来源为【海怪】，则降低50%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance_normal",
+                    "value": 0.3,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_resistance_seamonster",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "tag",
+                    "value": 0.0,
+                    "valueStr": "seamonster"
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "习得性防御",
+                "description": "受到来自自身前方单位造成的物理和法术伤害降低35%<@ba.talpu>（+5%）</>，若伤害来源为【海怪】，则降低55%<@ba.talpu>（+5%）</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance_normal",
+                    "value": 0.35,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_resistance_seamonster",
+                    "value": 0.55,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "tag",
+                    "value": 0.0,
+                    "valueStr": "seamonster"
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null
+      },
+      "char_4247_oxi": {
+        "name": "塔露拉",
+        "profession": "WARRIOR",
+        "subProfessionId": "primguard",
+        "description": "能够阻挡两个敌人，可以造成<@ba.kw>元素伤害</>",
+        "displayTokenDict": null,
+        "phases": [
+          {
+            "characterPrefabKey": "char_4247_oxi",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1449,
+                  "atk": 400,
+                  "def": 202,
+                  "magicResistance": 10.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1907,
+                  "atk": 572,
+                  "def": 281,
+                  "magicResistance": 10.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_4247_oxi",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1907,
+                  "atk": 572,
+                  "def": 281,
+                  "magicResistance": 10.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2415,
+                  "atk": 743,
+                  "def": 361,
+                  "magicResistance": 10.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3221",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30012",
+                "count": 12,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_4247_oxi",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2415,
+                  "atk": 743,
+                  "def": 361,
+                  "magicResistance": 10.0,
+                  "cost": 23,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2910,
+                  "atk": 875,
+                  "def": 425,
+                  "magicResistance": 10.0,
+                  "cost": 23,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3223",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30165",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30054",
+                "count": 2,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_oxi_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31083",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31074",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_oxi_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31073",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31114",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31064",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30165",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31114",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_oxi_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30043",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "绝不妥协",
+                "description": "攻击造成法术伤害；造成法术伤害时附带3%的<$ba.dt.burning2>灼燃损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "arcane_idle_delay",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step_interval",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_max",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_damage_ratio",
+                    "value": 0.03,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "绝不妥协",
+                "description": "攻击造成法术伤害；造成法术伤害时附带5%<@ba.talpu>（+2%）</>的<$ba.dt.burning2>灼燃损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "arcane_idle_delay",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step_interval",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_max",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_damage_ratio",
+                    "value": 0.05,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "绝不妥协",
+                "description": "攻击造成法术伤害；造成法术伤害时附带6%的<$ba.dt.burning2>灼燃损伤</>；停止攻击3秒后法术和元素伤害逐渐提升（最高提升9%，每次攻击时衰减）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "arcane_idle_delay",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step_interval",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step",
+                    "value": 0.015,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_max",
+                    "value": 0.09,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_damage_ratio",
+                    "value": 0.06,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "绝不妥协",
+                "description": "攻击造成法术伤害；造成法术伤害时附带8%<@ba.talpu>（+2%）</>的<$ba.dt.burning2>灼燃损伤</>；停止攻击3秒后法术和元素伤害逐渐提升（最高提升12%<@ba.talpu>（+3%）</>，每次攻击时衰减）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "arcane_idle_delay",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step_interval",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_max",
+                    "value": 0.12,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_damage_ratio",
+                    "value": 0.08,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "绝不妥协",
+                "description": "攻击造成法术伤害；造成法术伤害时附带11%的<$ba.dt.burning2>灼燃损伤</>；停止攻击3秒后法术和元素伤害逐渐提升（最高提升15%，每次攻击时衰减）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "arcane_idle_delay",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step_interval",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step",
+                    "value": 0.025,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_max",
+                    "value": 0.15,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_damage_ratio",
+                    "value": 0.11,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "绝不妥协",
+                "description": "攻击造成法术伤害；造成法术伤害时附带13%<@ba.talpu>（+2%）</>的<$ba.dt.burning2>灼燃损伤</>；停止攻击3秒后法术和元素伤害逐渐提升（最高提升18%<@ba.talpu>（+3%）</>，每次攻击时衰减）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "arcane_idle_delay",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step_interval",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_step",
+                    "value": 0.03,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "arcane_max",
+                    "value": 0.18,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_damage_ratio",
+                    "value": 0.13,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "我即火焰",
+                "description": "在场时，全场敌人<$ba.dt.burning2>灼燃损伤</>爆发后5秒内，于可通行地面留下持续3秒的“足迹”（最多25格），每0.3秒造成塔露拉攻击力12%的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "field_duration",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "field_interval",
+                    "value": 0.3,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "field_atk_scale",
+                    "value": 0.12,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_count",
+                    "value": 25.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "2",
+                "name": "我即火焰",
+                "description": "在场时，全场敌人<$ba.dt.burning2>灼燃损伤</>爆发后5秒内，于可通行地面留下持续4<@ba.talpu>（+1）</>秒的“足迹”（最多25格），每0.3秒造成塔露拉攻击力15%<@ba.talpu>（+3%）</>的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "field_duration",
+                    "value": 4.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "field_interval",
+                    "value": 0.3,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "field_atk_scale",
+                    "value": 0.15,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_count",
+                    "value": 25.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null
+      }
+    },
+    "excel/skill_table": {
+      "skchr_clemnt_1": {
+        "skillId": "skchr_clemnt_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.95,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.05,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.1,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.15,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 2,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 2,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.65,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.35,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "冲蚀",
+            "rangeId": null,
+            "description": "下次攻击的攻击力提高至<@ba.vup>{atk_scale:0%}</>并造成相当于物理伤害<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 2,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.35,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_clemnt_2": {
+        "skillId": "skchr_clemnt_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 8,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 8,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.55,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 8,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 9,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.65,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 9,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 9,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 12,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.85,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 13,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 13,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.35,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 2.95,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "风暴潮",
+            "rangeId": "4-1",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击速度<@ba.vup>+{attack_speed}</>，每次攻击对目标及其周围最多<@ba.vup>5</>名地面敌人造成相当于攻击力<@ba.vup>{attack@aoe_atk_scale:0%}</>的物理伤害；向前方召唤浮游放逐舱，放逐舱使周围累计不超过<@ba.vup>{attack@max_passenger_mass}</>重量的最多<@ba.vup>15</>名地面敌人不断向前移动；放逐舱在移动3格后消失并留下漩涡，处于漩涡的所有敌人移动速度<@ba.vup>{attack@move_speed:0%}</>且每秒受到<@ba.vup>200</>点<$ba.dt.erosion2>侵蚀损伤</>和相当于攻击力<@ba.vup>{attack@physical_atk_scale:0%}</>的物理伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_2",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aoe_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_mass",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_passenger_cnt",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@water_element",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@physical_atk_scale",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_clemnt_3": {
+        "skillId": "skchr_clemnt_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 60,
+              "initSp": 25,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 60,
+              "initSp": 25,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 60,
+              "initSp": 25,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 58,
+              "initSp": 27,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 27,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 1.85,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 50,
+              "initSp": 27,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 28,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.7,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 29,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.8,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 2.1,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 30,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "与海为敌",
+            "rangeId": "3-2",
+            "description": "攻击范围<@ba.vup>扩大</>，攻击目标数<@ba.vup>+2</>，每次攻击对目标造成相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的物理伤害并额外造成相当于物理伤害<@ba.vup>{attack@ep_damage_ratio:0%}</>的<$ba.dt.erosion2>侵蚀损伤</>；当全场有敌人<$ba.dt.erosion2>侵蚀损伤</>爆发时，消耗1发弹药对目标所在位置及其周围四格内所有地面敌人造成<@ba.vup>3</>次相当于攻击力<@ba.vup>{s3_atk_scale:0%}</>的物理伤害与相当于攻击力<@ba.vup>{ep_damage_scale:0%}</>的元素伤害\\n<@ba.rem>技能装有{trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 42,
+              "initSp": 30,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_clemnt_3",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "attack@max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@atk_scale",
+                "value": 2.35,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_damage_ratio",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_life_time",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "s3_atk_scale",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "trigger_time",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "audio_trigger_cnt",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_break_duration",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_oxi_1": {
+        "skillId": "skchr_oxi_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 3.4,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 3.6,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 3.8,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 4.3,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 4.6,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 4.9,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 2.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 5.2,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 2.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 5.5,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 2.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "照霎白夜",
+            "rangeId": null,
+            "description": "对目标所在地块上的所有地面敌人造成攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，并造成<@ba.vup>{fear:0.0}</>秒<$ba.fear>恐惧</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "fear",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_oxi_2": {
+        "skillId": "skchr_oxi_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 10,
+              "initSp": 16,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 10,
+              "initSp": 16,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.32,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.32,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 10,
+              "initSp": 16,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.35,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.35,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 9,
+              "initSp": 17,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.37,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.37,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 9,
+              "initSp": 17,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 9,
+              "initSp": 17,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 2.1,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.43,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.43,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 8,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.47,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.47,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 8,
+              "initSp": 19,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 8,
+              "initSp": 20,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 2.7,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.55,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.55,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "阂断骤雪",
+            "rangeId": null,
+            "description": "获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>（持续<@ba.vup>{shelter_hold_duration:0.0}</>秒后逐渐降低），对攻击来源造成塔露拉攻击力<@ba.vup>{retaliate_atk_scale:0%}</>的范围法术伤害，并治疗塔露拉相当于伤害量<@ba.vup>{heal_ratio:0%}</>的生命值；之后<@ba.vup>{stack_duration:0.0}</>秒内攻击所有阻挡的敌人，攻击力<@ba.vup>+{atk:0%}</>和防御力<@ba.vup>+{def:0%}</>（可叠加<@ba.vup>5</>层）\\n<@ba.rem>受到攻击后触发，可充能{max_stack_cnt:0}次</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 5,
+              "spCost": 7,
+              "initSp": 21,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "skill_duration",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "damage_remaining_scale",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_resistance",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "shelter_hold_duration",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "retaliate_atk_scale",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "heal_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_stack_cnt",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "stack_duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_radius",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@buffed_attack_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_oxi_3": {
+        "skillId": "skchr_oxi_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0.0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.02,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.075,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.04,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.15,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.08,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.12,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.45,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.16,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.75,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.24,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.32,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "日冕重烈",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>；停止攻击以持续引导场地进入以下状态：每<@ba.vup>{normal_interval:0.00}</>秒在5行范围内，朝部署方向召唤“簇火”，“簇火”碰到敌人时爆炸造成攻击力<@ba.vup>{heatwave_atk_scale:0%}</>的范围法术伤害；若目标处于<$ba.dt.burning2>灼燃损伤</>爆发期间则改为造成元素伤害\\n<$ba.overdrive>过载</>：“簇火”生成间隔缩短至<@ba.vup>{overload_interval:0}</>秒，范围扩展最多13行\\n被同波次的多个“簇火”命中时，后续“簇火”造成的伤害降低至<@ba.vup>{same_wave_repeat_damage_scale:0%}</>\\n<@ba.rem>该技能可随时主动关闭</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 38,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_oxi_3",
+            "duration": 36.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "heatwave_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "normal_interval",
+                "value": 2.67,
+                "valueStr": null
+              },
+              {
+                "key": "overload_interval",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_speed",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "normal_half_width",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "overload_half_width",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_range",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "range_radius",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "random_birth_delay",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "wave_exit_distance",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "same_wave_repeat_damage_scale",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "excel/uniequip_table": {
+      "charEquipSelectedKeys": [],
+      "equipDictSelectedKeys": []
+    },
+    "excel/battle_equip_table": {},
+    "excel/range_table": {
+      "1-1": {
+        "id": "1-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          }
+        ]
+      },
+      "4-1": {
+        "id": "4-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 4
+          }
+        ]
+      },
+      "3-2": {
+        "id": "3-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          }
+        ]
+      },
+      "x-5": {
+        "id": "x-5",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 0
+          }
+        ]
+      }
+    },
+    "buff_table": {
+      "ep_damage_based_on_damage_value": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "ep_damage_based_on_damage_value",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "ep_damage_based_on_damage_value",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": [
+          {
+            "key": "element_type",
+            "value": 0.0,
+            "valueStr": null
+          },
+          {
+            "key": "damage_type",
+            "value": 0.0,
+            "valueStr": null
+          }
+        ],
+        "enableInitDirectionFromSource": false
+      },
+      "damage_resistance[limit]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "damage_resistance",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "damage_resistance",
+        "disableOverride": false,
+        "overrideKey": "damage_resistance[bonus]",
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "damage_resistance[limit]",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "damage_resistance"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "fear": {
+        "attributes": {
+          "abnormalFlags": [
+            "FEARED"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "fear",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "YES",
+        "templateKey": "fear_buff",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "common_buff_fear",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "fear",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      }
+    },
+    "battle/buff_template_data": {
+      "ep_damage_based_on_damage_value": {
+        "templateKey": "ep_damage_based_on_damage_value",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_AFTER_OUTPUT_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IsDamage, Assembly-CSharp"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ApplyElementDamageBasedOnDamageValue, Assembly-CSharp",
+              "_elementType": "DARK",
+              "_sourceType": "SOURCE",
+              "_targetType": "MODIFIER_TARGET",
+              "_filterDamageType": true,
+              "_damageMask": "NONE"
+            }
+          ]
+        }
+      },
+      "oxi_t_2_fire_break_detector": {
+        "templateKey": "oxi_t_2_fire_break_detector",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BEFORE_EP_BREAK_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FilterEPBreakRecoveryType, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_recoveryType": "FIRE",
+              "_skipInEPBreakRecoveryCheck": true,
+              "_readTypeFromBb": false,
+              "_bbKey": ""
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB, Assembly-CSharp",
+              "_blackboardKey": "interval",
+              "_blackboardSource": "CURRENT",
+              "_keySource": "CONSTANT",
+              "_keyTargetType": "TARGET",
+              "_value": 0.5,
+              "_copyFromKey": "field_interval",
+              "_assignString": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": null,
+                  "abnormalImmunes": null,
+                  "abnormalAntis": null,
+                  "abnormalCombos": null,
+                  "abnormalComboImmunes": null,
+                  "attributeModifiers": null
+                },
+                "buffKey": "oxi_t_2_trail",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "oxi_t_2_trail",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "EXTEND",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": "duration",
+                "remainingTimeKey": null,
+                "lifeTime": 5.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 0.5,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [
+                  {
+                    "key": "duration",
+                    "value": 5.0,
+                    "valueStr": null
+                  }
+                ],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_buffKeys": [
+                "oxi_t_2_trail"
+              ],
+              "isAND": true,
+              "_loadFromBlackboard": false,
+              "_checkBuffSource": true,
+              "_buffSourceType": "BUFF_SOURCE",
+              "_checkSourceHost": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+RefreshTimedTileLease, Assembly-CSharp",
+              "_abilityOwnerType": "BUFF_SOURCE",
+              "_tileOwnerType": "BUFF_OWNER",
+              "_abilityName": "oxi_fire_field_lease",
+              "_durationKey": null
+            }
+          ]
+        }
+      },
+      "clemnt_s3[ep_break_listener]": {
+        "templateKey": "clemnt_s3[ep_break_listener]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_EP_BREAK_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FilterEPBreakRecoveryType, Assembly-CSharp",
+              "_target": "BUFF_OWNER",
+              "_recoveryType": "WATER",
+              "_skipInEPBreakRecoveryCheck": false,
+              "_readTypeFromBb": false,
+              "_bbKey": null
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "clemnt_s3[ep_break_mark]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": "ep_break_duration",
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            }
+          ]
+        }
+      },
+      "force_disarmed_cross_content_keys": [
+        "redace_tal_trigger",
+        "enemy_dthmak[lock]",
+        "enemy_trcerb_position_check",
+        "trap_ftshad[mode]",
+        "enemy_mjcbln_shield",
+        "enemy_sui[stress]",
+        "enemy_mainline12[detect_p2_progressController]",
+        "enemy_wdncr[triggerSwitchMode]",
+        "enemy_mpprme_fly",
+        "enemy_wmshp_switch_mode[end]",
+        "mlyss_wtrman_s_begin",
+        "excu2_t_1",
+        "catap2_s2[extra_ability]",
+        "titi_s_2[self]",
+        "clemnt_s2[switch_mode]",
+        "ubtower_turn",
+        "halfIdle_enemy_unmovable",
+        "enemy_shchmr_disarm",
+        "enemy_xbbtl_s_trigger[run]",
+        "enemy_xbdrcar[passive]",
+        "enemy_xbelep[inv]",
+        "sandbox_trap_buff[disable_in_rush]",
+        "sandbox_disable_self_in_rush",
+        "sandbox_trap_buff[res]"
+      ],
+      "oxi_s_2_guard_manager": {
+        "templateKey": "oxi_s_2_guard_manager",
+        "effectKey": "",
+        "onEventPriority": "HIGH_PRIORITY"
+      },
+      "UNMOVABLE_PRIVATE_cross_content_keys": [
+        "enemy_duspfr_t[deadboom]",
+        "enemy_mheagl_fly[frozen]",
+        "enemy_cstlrs_trigger_all_boom",
+        "enemy_ristar_star_mode_2",
+        "enemy_trcerb_position_check",
+        "ymgung_m1_a[stop_move_end]",
+        "enemy_mjcbln_shield",
+        "enemy_spbell_s[pray]",
+        "enemy_tjgly_dive",
+        "enemy_pycspy_t[listener]",
+        "aglina_a[fly_blocked]",
+        "enemy_mainline12[detect_p2_progressController]",
+        "enemy_wdncr[triggerSwitchMode]",
+        "dyegrd_t[delay_dot]",
+        "spawnp_t[count_manager_m0]",
+        "racing_mode_falldown_listener",
+        "enemy_mcndog_block_mark",
+        "enemy_mugoam_do_pass_the_ball",
+        "enemy_mugoam_do_pass_the_ball[to_gp]",
+        "enemy_blksnk[s2_trigger]",
+        "enemy_hlystp[s2_trigger]",
+        "dctwch_p2_reborn_transition_enter",
+        "dctwch_p2_transition_enter",
+        "acfnca[finish-unmovable]",
+        "yu_s_2[try_tp]",
+        "clemnt_s2[projectile_hit]",
+        "enemy_ubhh_trace_range_checker",
+        "enemy_ubba_trace_range_checker",
+        "enemy_ublyb_trace_range_checker",
+        "halfIdle_lhdoor_tp",
+        "enemy_syzeni_def",
+        "enemy_syzeni_def[n]",
+        "enemy_smedzi_doom",
+        "enemy_xbdit[fake]",
+        "enemy_xbpln[light_trigger]"
+      ],
+      "TELEPORTED_cross_content_keys": [
+        "recalv2_stmram_immune_check",
+        "shu_s_3[enemy][mark]",
+        "clemnt_s2[projectile_hit]",
+        "vampir[return_trace]",
+        "vampir[in_attack]",
+        "vampir[in_trace]",
+        "vampir[flag]",
+        "vampir[fly]"
+      ],
+      "ISOLATE_cross_content_keys": [
+        "shu_s_3[enemy][mark]",
+        "clemnt_s2[projectile_hit]"
+      ]
+    }
+  }
+}

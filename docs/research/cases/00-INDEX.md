@@ -64,6 +64,13 @@
 | [69 帕拉斯前格祝福与回复](69-instructor-pallas.md) | 教官、帕拉斯、INS-X/Y | 双击目标、输出触发治疗及前格实际地块资格 |
 | [70 武者输出与生命恢复](70-soloblade-output-and-recovery.md) | 赫拉格、武者 X/Y、宴对照 | 输出回血谓词、血线边界、免死后普通治疗 |
 | [71 收割者心烛与固定转伤](71-reaper-heartcandle.md) | 隐德来希、REA-X/Y、心烛 | 生命偷取、宿主绑定、初始 FIXED 接收权限与取消资格 |
+| [72 本源近卫放逐、反击及竞争](72-primguard-transport-and-retaliation.md) | 克莱门莎、塔露拉 | 放逐及传送资格、无源敌弹发射者、原位庇护 |
+| [73 剑豪浮空及牵引](73-sword-levitation-and-tremble.md) | 艾丽妮、锏 | 双击与浮空、穿透、零倍率牵引输出 |
+| [74 哨戒铁卫屏障、面向及冲锋](74-sentry-shield-facing-and-rush.md) | 涤火杰西卡、机械师 | 空间延伸、超额屏障与同步反击、手牌冲锋 |
+| [75 守护者治疗与播种](75-guardian-healing-and-sown-tiles.md) | 瑕光、黍、塞雷娅 | 治疗阈值、地块播种与原位回传契约 |
+| [76 不屈者屏障及死亡爆炸](76-juggernaut-barrier-and-death-blast.md) | 斥罪、暴躁铁皮 | 反伤上下文、反杀补盾、小睡免疫、死亡爆炸 |
+| [77 决战者技力回复及形态切换](77-duelist-recovery-and-transformation.md) | 森蚺 | 空挡自然回复与加算贡献、被挡眩晕、攻击形态 |
+| [78 余的火墙及传送](78-yu-firewall-and-teleport.md) | 余 | 跨墙法伤、消弹、传送资格和灼燃 |
 
 证据文件及复现范围见[批次索引](../evidence/README.md)。案例负责维护问题、结论及适用条件、直接证据／调用链推断、未决项和项目关联；批次 README 负责版本、指纹、文件用途和实际复现入口。
 

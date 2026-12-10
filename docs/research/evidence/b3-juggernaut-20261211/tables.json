@@ -1,0 +1,3814 @@
+{
+  "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "sources": [
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+      "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+      "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+      "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+      "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+      "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+    }
+  ],
+  "result": {
+    "character_table": {
+      "char_4065_judge": {
+        "name": "斥罪",
+        "profession": "TANK",
+        "subProfessionId": "unyield",
+        "displayTokenDict": null,
+        "skills": [
+          {
+            "skillId": "skchr_judge_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30043",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31064",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_judge_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30103",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31064",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_judge_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30073",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30155",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "律法卫士",
+                "description": "部署后立即获得相当于生命上限30%的<$ba.barrier>屏障</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp_ratio",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "kill_hp_ratio",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "born_hp_ratio",
+                    "value": 0.3,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "higher_effect_hp_ratio",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "律法卫士",
+                "description": "部署后立即获得相当于生命上限35%<@ba.talpu>（+5%）</>的<$ba.barrier>屏障</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp_ratio",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "kill_hp_ratio",
+                    "value": 0.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "born_hp_ratio",
+                    "value": 0.35,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "higher_effect_hp_ratio",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "律法卫士",
+                "description": "部署后立即获得相当于生命上限30%的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限6%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp_ratio",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "kill_hp_ratio",
+                    "value": 0.06,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "born_hp_ratio",
+                    "value": 0.3,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "higher_effect_hp_ratio",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "律法卫士",
+                "description": "部署后立即获得相当于生命上限35%<@ba.talpu>（+5%）</>的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限6%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp_ratio",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "kill_hp_ratio",
+                    "value": 0.06,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "born_hp_ratio",
+                    "value": 0.35,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "higher_effect_hp_ratio",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "律法卫士",
+                "description": "部署后立即获得相当于生命上限50%的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限10%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp_ratio",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "kill_hp_ratio",
+                    "value": 0.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "born_hp_ratio",
+                    "value": 0.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "higher_effect_hp_ratio",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "律法卫士",
+                "description": "部署后立即获得相当于生命上限55%<@ba.talpu>（+5%）</>的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限10%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_hp_ratio",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "kill_hp_ratio",
+                    "value": 0.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "born_hp_ratio",
+                    "value": 0.55,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "higher_effect_hp_ratio",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "荆棘环身",
+                "description": "拥有来源于自身的<$ba.barrier>屏障</>时，每次受到攻击对目标造成相当于斥罪攻击力50%的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 0.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "荆棘环身",
+                "description": "拥有来源于自身的<$ba.barrier>屏障</>时，每次受到攻击对目标造成相当于斥罪攻击力53%<@ba.talpu>（+3%）</>的法术伤害",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 0.53,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "phases": [
+          {
+            "characterPrefabKey": "char_4065_judge",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1732,
+                  "atk": 368,
+                  "def": 234,
+                  "magicResistance": 10.0,
+                  "cost": 32,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 2279,
+                  "atk": 512,
+                  "def": 355,
+                  "magicResistance": 10.0,
+                  "cost": 32,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_4065_judge",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2279,
+                  "atk": 512,
+                  "def": 355,
+                  "magicResistance": 10.0,
+                  "cost": 34,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2960,
+                  "atk": 683,
+                  "def": 474,
+                  "magicResistance": 10.0,
+                  "cost": 34,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3231",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30062",
+                "count": 6,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 3,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_4065_judge",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2960,
+                  "atk": 683,
+                  "def": 474,
+                  "magicResistance": 10.0,
+                  "cost": 36,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 4055,
+                  "atk": 876,
+                  "def": 616,
+                  "magicResistance": 10.0,
+                  "cost": 36,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3233",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30135",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30074",
+                "count": 8,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+28",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 28.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ]
+      },
+      "char_618_acrbot": {
+        "name": "“暴躁铁皮”",
+        "profession": "TANK",
+        "subProfessionId": "unyield",
+        "displayTokenDict": null,
+        "skills": [
+          {
+            "skillId": "skchr_acrbot_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "荒蛮之心",
+                "description": "被击倒时，以自身为中心造成相当于攻击力100%的法术溅射伤害并<$ba.stun>晕眩</>目标3秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "stun",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "projectile_range",
+                    "value": 1.7,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "荒蛮之心",
+                "description": "被击倒时，以自身为中心造成相当于攻击力150%的法术溅射伤害并<$ba.stun>晕眩</>目标5秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk_scale",
+                    "value": 1.5,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "stun",
+                    "value": 5.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "projectile_range",
+                    "value": 1.7,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "酋长之威",
+                "description": "阻挡数+1，攻击距离+1，同时攻击阻挡的所有敌人；卫戍协议中可以穿戴4件装备，精锐状态攻击距离额外+1，可以额外穿戴2件装备",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "ability_range_forward_extend",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 60
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "酋长之威",
+                "description": "阻挡数+1，攻击距离+1，同时攻击阻挡的所有敌人；卫戍协议中可以穿戴4件装备，精锐状态攻击距离额外+1，可以额外穿戴2件装备",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "ability_range_forward_extend",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "block_cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "phases": [
+          {
+            "characterPrefabKey": "char_618_acrbot",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1900,
+                  "atk": 372,
+                  "def": 249,
+                  "magicResistance": 10.0,
+                  "cost": 34,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 2501,
+                  "atk": 518,
+                  "def": 378,
+                  "magicResistance": 10.0,
+                  "cost": 34,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_618_acrbot",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2501,
+                  "atk": 518,
+                  "def": 378,
+                  "magicResistance": 10.0,
+                  "cost": 36,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 3249,
+                  "atk": 691,
+                  "def": 504,
+                  "magicResistance": 10.0,
+                  "cost": 36,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_618_acrbot",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 3249,
+                  "atk": 691,
+                  "def": 504,
+                  "magicResistance": 10.0,
+                  "cost": 38,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 4452,
+                  "atk": 887,
+                  "def": 655,
+                  "magicResistance": 10.0,
+                  "cost": 38,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          }
+        ],
+        "trait": null,
+        "potentialRanks": []
+      }
+    },
+    "skill_table": {
+      "skchr_judge_1": [
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.45,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.65,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.9,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 4.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 1.95,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 4.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "下次攻击额外造成相当于攻击力<@ba.vup>{atk_scale_2:0%}</>的法术伤害\\n<$ba.charged>蓄力</>额外效果：攻击时攻击力提升至<@ba.vup>{judge_s_1_enhance_checker.atk_scale:0%}</>并使目标<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 3,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "blackboard": [
+            {
+              "key": "atk_scale_2",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "judge_s_1_enhance_checker.atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "stun",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        }
+      ],
+      "skchr_judge_2": [
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 40,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.4,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 39,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 0.75,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.4,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 38,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.4,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 37,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.6,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 36,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 0.95,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.6,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.6,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 34,
+            "initSp": 14,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.8,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 32,
+            "initSp": 16,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.8,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 31,
+            "initSp": 18,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 0.8,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        },
+        {
+          "description": "停止攻击，获得<@ba.vup>{damage_resistance:0%}</>的<$ba.protect>庇护</>，每秒对周围所有地面敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，技能期间第一天赋的<$ba.barrier>屏障</>获取效果提升<@ba.vup>{shield_scale:0%}</>",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 30,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "damage_resistance",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "shield_scale",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": "x-4"
+        }
+      ],
+      "skchr_judge_3": [
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 30,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 29,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.2,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.4,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 27,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.6,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 26,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.8,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 25,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 24,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 3.2,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 22,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 3.5,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 21,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 3.7,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "立即获得相当于生命上限<@ba.vup>{hp_ratio:0%}</>的<$ba.barrier>屏障</>，攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，自身更容易受到敌人攻击",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 20,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "base_attack_time",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        }
+      ],
+      "skchr_acrbot_1": [
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 24,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.45,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 23,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.5,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 22,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.55,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 21,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.6,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 20,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.65,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 19,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.7,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 18,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 1.9,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.75,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 17,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.8,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 16,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.1,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 0.9,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        },
+        {
+          "description": "攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+{atk:0%}</>，生命上限<@ba.vup>+{max_hp:0%}</>，技能期间免疫<$ba.debuff>异常状态</>并同时攻击敌方与我方",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 15,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": -0.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 2.2,
+              "valueStr": null
+            },
+            {
+              "key": "max_hp",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ],
+          "rangeId": null
+        }
+      ]
+    },
+    "uniequip_table": {
+      "charEquip": {
+        "char_4065_judge": [
+          "uniequip_001_judge",
+          "uniequip_002_judge",
+          "uniequip_003_judge"
+        ],
+        "char_618_acrbot": [
+          "uniequip_001_acrbot",
+          "uniequip_002_acrbot"
+        ]
+      },
+      "equipDict": {
+        "uniequip_001_judge": {
+          "uniEquipName": "斥罪证章",
+          "typeIcon": "original",
+          "charId": "char_4065_judge",
+          "type": "INITIAL",
+          "uniEquipId": "uniequip_001_judge"
+        },
+        "uniequip_002_judge": {
+          "uniEquipName": "通往未来的荆棘之路",
+          "typeIcon": "uny-x",
+          "charId": "char_4065_judge",
+          "type": "ADVANCED",
+          "uniEquipId": "uniequip_002_judge"
+        },
+        "uniequip_003_judge": {
+          "uniEquipName": "“无罪”",
+          "typeIcon": "uny-y",
+          "charId": "char_4065_judge",
+          "type": "ADVANCED",
+          "uniEquipId": "uniequip_003_judge"
+        },
+        "uniequip_001_acrbot": {
+          "uniEquipName": "“暴躁铁皮”证章",
+          "typeIcon": "original",
+          "charId": "char_618_acrbot",
+          "type": "INITIAL",
+          "uniEquipId": "uniequip_001_acrbot"
+        },
+        "uniequip_002_acrbot": {
+          "uniEquipName": "“暴躁铁皮”证章",
+          "typeIcon": "uny-x",
+          "charId": "char_618_acrbot",
+          "type": "ADVANCED",
+          "uniEquipId": "uniequip_002_acrbot"
+        }
+      }
+    },
+    "battle_equip_table": {
+      "uniequip_002_judge": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "judge_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale",
+                          "value": 0.85,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 150.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 35.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 15.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "judge_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale",
+                          "value": 0.85,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得相当于生命上限60%的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限11%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "律法卫士",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp_ratio",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "kill_hp_ratio",
+                          "value": 0.11,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "born_hp_ratio",
+                          "value": 0.6,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "higher_effect_hp_ratio",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得相当于生命上限65%<@ba.talpu>（+5%）</>的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限11%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 2,
+                      "prefabKey": "1",
+                      "name": "律法卫士",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp_ratio",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "kill_hp_ratio",
+                          "value": 0.11,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "born_hp_ratio",
+                          "value": 0.65,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "higher_effect_hp_ratio",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 230.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 43.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 26.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "judge_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale",
+                          "value": 0.85,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得相当于生命上限70%的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限12%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "律法卫士",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp_ratio",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "kill_hp_ratio",
+                          "value": 0.12,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "born_hp_ratio",
+                          "value": 0.7,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "higher_effect_hp_ratio",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得相当于生命上限75%<@ba.talpu>（+5%）</>的<$ba.barrier>屏障</>，每击倒一名敌人时获得相当于生命上限12%的<$ba.barrier>屏障</>（最多不超过生命上限300%）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 2,
+                      "prefabKey": "1",
+                      "name": "律法卫士",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp_ratio",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "kill_hp_ratio",
+                          "value": 0.12,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "born_hp_ratio",
+                          "value": 0.75,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "higher_effect_hp_ratio",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 300.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 50.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 33.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_judge": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "judge_equip_2_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "周围8格没有友方干员时攻击力和防御力<@ba.kw>+8%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "def",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 60.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 48.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "judge_equip_2_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "周围8格没有友方干员时攻击力和防御力<@ba.kw>+8%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "def",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "拥有来源于自身的<$ba.barrier>屏障</>时，每次受到攻击对目标造成相当于斥罪攻击力55%的法术伤害",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "荆棘环身",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.55,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "拥有来源于自身的<$ba.barrier>屏障</>时，每次受到攻击对目标造成相当于斥罪攻击力58%<@ba.talpu>（+3%）</>的法术伤害",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "荆棘环身",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.58,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 75.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 60.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "judge_equip_2_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "周围8格没有友方干员时攻击力和防御力<@ba.kw>+8%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "def",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "拥有来源于自身的<$ba.barrier>屏障</>时，每次受到攻击对目标造成相当于斥罪攻击力58%的法术伤害",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "荆棘环身",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.58,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "拥有来源于自身的<$ba.barrier>屏障</>时，每次受到攻击对目标造成相当于斥罪攻击力61%<@ba.talpu>（+3%）</>的法术伤害",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "荆棘环身",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.61,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 85.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 70.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_acrbot": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "acrbot_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale",
+                          "value": 0.85,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 30.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 15.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "acrbot_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale",
+                          "value": 0.85,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "被击倒时，以自身为中心造成相当于攻击力200%的法术溅射伤害并<$ba.stun>晕眩</>目标5秒",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "荒蛮之心",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "stun",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "projectile_range",
+                          "value": 1.7,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 240.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 37.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 27.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "acrbot_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "受到来自自身阻挡单位的伤害降低<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale",
+                          "value": 0.85,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "被击倒时，以自身为中心造成相当于攻击力200%的法术溅射伤害并<$ba.stun>晕眩</>目标7秒",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "荒蛮之心",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "stun",
+                          "value": 7.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "projectile_range",
+                          "value": 1.7,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 320.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 43.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "range_table": {
+      "1-1": {
+        "id": "1-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          }
+        ]
+      },
+      "x-4": {
+        "id": "x-4",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      }
+    },
+    "buff_table": {
+      "stun": {
+        "attributes": {
+          "abnormalFlags": [
+            "STUNNED"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "stun",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_stun",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "stun",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "doze": {
+        "attributes": {
+          "abnormalFlags": [
+            "DOZE"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "doze",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "YES",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_doze",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "doze",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "sleep": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": [
+            "SLEEPING"
+          ],
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "sleep",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_sleep",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "sleep",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "damage_resistance[inf]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "damage_resistance",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "damage_resistance",
+        "disableOverride": false,
+        "overrideKey": "damage_resistance[bonus]",
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "damage_resistance"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      }
+    }
+  }
+}

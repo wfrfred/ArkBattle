@@ -1,0 +1,22 @@
+# 73 · 剑豪的浮空、战栗与多段伤害
+
+本例覆盖艾丽妮与锏。原表、国服 Windows 客户端的实际能力、弹体、Buff 和默认前后骨架见[复查批次](../evidence/b3-swordmaster-20261211/README.md)。两人的攻击间隔都是 1.3 秒。普攻为一轮、两次动画 OnAttack、两笔独立的近战物理伤害；两笔共用来源命中样本，分别计算穿透、目标闪避、抵挡与受击后继。攻击回复只在有资格的轮首次输出回复一次。ExecuteSpell 以 spellCnt==0 守住轮通知，逐段通知另外派发。[攻回](09-skill-mechanisms-and-requirements.md) · [命中](38-damage-classification-and-permissions.md) · [本次选段](../evidence/b3-swordmaster-20261211/native.json)
+
+## 艾丽妮的首击先浮空
+
+- S1 的 MultiMeleeAttack 在启动时保留输入目标。第一段附着 isDamageMissable=false 的普通浮空，随后才算主击；第二段只对原对象再算一笔。首段击倒不换敌，受到闪避／来源失手也不会撤销先前已装的浮空。这里没有重量过滤。重量超过 3 时按普通浮空期限减半；地缚和浮空的实效竞争交给标准机制。
+- S2 的攻击名单在启动时确定，实际 active buff 为 `irene_s_2[levitate]`，仅在目标有效重量 ≤3 时创建浮空；超重敌人仍吃物理伤害。这是[Case 15 旧例句](15-locomotion-native-semantics.md)提到的重量门槛的实际归属。S3 首段对全部合格地面目标同样先申请浮空，无 S2 的门槛。S1/S2/S3 的附件均在所属物理伤害之前。[实际技能绑定](../evidence/b3-swordmaster-20261211/prefabs.json) · [S2 条件](../evidence/b3-swordmaster-20261211/holder.json) · [主动附件顺序](27-attack-additions-and-damage-events.md)
+- 一天赋在每笔公式开始的 event14 先查目标 LEVITATE 旗标，再查 FLY_ONLY，任一满足必取比例穿透；其余目标各笔 50% 抽样。与“能否选中此目标”分开，已生效的首段浮空可使首笔即获保底。S1 或 S3 对重量 4 地面敌人仍可首笔获保底，S2 对同一敌人只掷 50%。Y 固定穿透与天赋比例共存，例如 DEF 570、固定 70、比例 50%，结算 DEF 为 250。对同时持有地缚／浮空的对象分别检查实际旗标及有效层，不用一次 AIR 选择包办二者。[天赋模板](../evidence/b3-swordmaster-20261211/holder.json)
+- S3 可以仅凭空中目标开出。首段与快速射击是顺序组的两个能力，首段起手 8F、4F释放。射击能力立即开始、按黑板间隔逐发重选范围内一个随机地／空合格中心。没有优先浮空过滤，也没有从首段名单抽样。每发通过瞬达弹体，以命中位置、双运动层、圆半径 1.1 选受害者，可溅到起手范围外；HitBehaviour 开启 ignoreCamouflage。该段独立于首段的攻击命中样本，连发保持本段样本，弹体继承；每笔物理独立判天赋与接收。动画含六个 OnAttack，实际发数和间隔由 MultiRangedAttack 驱动。[射击与命中](../evidence/b3-swordmaster-20261211/prefabs.json) · [圆形碰撞体](../evidence/b3-swordmaster-20261211/splash.json) · [动画](../evidence/b3-swordmaster-20261211/irene-animation.json)
+
+## 锏的斩击、战栗与钩索
+
+- 天赋在伤害公式内对每个受害者、每笔独立掷骰。命中天赋先放大防前攻击，再对合格敌人尝试普通战栗并依当前阻挡关系尝试打断其接战普攻，T2 检查有效战栗并加比例穿透。因此同一笔即可受益，战栗免疫时仍取得攻击倍率；主击稍后被闪避或抵挡也不回滚已发生的控制。战栗的启动限制与施加时按 Ability 身份中断遵从 [Case 08](08-action-eligibility-and-interruption.md)。S2/S3 的持续标志把 T1 概率置为 100%。[实际天赋程序](../evidence/b3-swordmaster-20261211/holder.json)
+- S1 SP 满且当前攻击结束时切换技能准备模式，可用周围地面敌人作为替代攻击机会。两段各在释放时以自身为原点重新择最多配置人数；首段击倒后第二段可换人。都在一轮内，共用普通替代轮的攻速和命中。艾丽妮 S1 使用同类复击 Ability，但用启动输入、没有这种重选。
+- S2 的 AnimatedActionToTargetAbility 在首个 OnAttack 为当时选中的目标装主动附件。每个敌人只在安装时读一次“是否已被任意来源阻挡”，分别装 3 次或 2 次的程序。单次间隔 0.01 秒、不等首周期，每笔为有源 PHYSICAL／NORMAL／MELEE、标记 blkkgt_s2_dot，正常来源与目标公式、可受击回技。离开范围或阻挡关系变化不会改成另一套次数。该能力直接继承 AbstractAnimatedAbility，没有 AbstractBasicAttack 的命中抽样；定期 Buff 也不另掷来源命中，使用 attackHit=null，每笔目标闪避仍有效。骨架后续多枚 OnAttack 不独立追加伤害。项目按 30 Hz 处理亚帧间隔。[能力绑定](../evidence/b3-swordmaster-20261211/prefabs.json) · [逐笔程序](../evidence/b3-swordmaster-20261211/holder.json) · [能力基类和触发](../evidence/b3-swordmaster-20261211/native.json)
+- S3 的 8F Begin 是开技前摇。并行组内，Damage 立即开始、每 0.3 秒一次共十次，各次重新按阻挡优先及推进度选地／空目标；一条近战多段共享其一轮 attackHit。Pull 独立按地空目标选择器每 1 秒发一次钩索，共 3 次，力度 1。末段是独立 RangedAttack，在 Skill_3_End 第 10F 重选并发瞬达钩索，其物理主击有自己的来源命中判定，力度 2。每个已选目标各一枚。链接时长 1 秒，绑定 stopAfterPulledBack，采用标准牵引衰减、重量资格和收缩阻挡范围（通常近停约 0.6708 格）；已到位结束这一条牵引，不令此前没有失衡的对象先陷入失衡。Pull 的 RangedAttack 黑板前缀 p_ 仅有 force/hit_interval，预制物理倍率为 0；DoSetData 依据物理伤害类型仍建立伤害节点。链接弹到达主目标即命中，OnHitTarget 先调用基础命中再开始牵引。ApplyDamage 仅在倍率小于零时走负倍率拒绝分支，零倍率沿正常公式与接收处理。因此三次钩索各自仍可发起零倍率的远程物理笔，保留牵引能力本轮自己的命中与公式前置天赋，不能因平时不减 HP 就省略伤害请求。零工作值与取消分别遵从项目政策。十段期间的 BuffDuringCastingFixed 才提供无敌、眩晕免疫和冻结免疫，不能覆盖整段 Begin 和 End。[真实钩索与行动](../evidence/b3-swordmaster-20261211/prefabs.json) · [近停、重量与逐帧力](15-locomotion-native-semantics.md) · [时间轴](../evidence/b3-swordmaster-20261211/blkkgt-animation.json)
+- SWO-X 的 10% 是来源输出段伤害乘数；实际以 SKILL 家族和技能窗口的 ATTACK_OR_COMBAT 两路识别。锏另认 blkkgt_s2_dot，否则会遗漏 S2 的独立 Buff 伤害。Y 的首次进圈只给地面合法对象，携带 AuraAbility 的 once-per-target 和记在目标上的永久 marker，标准战栗本身只有 6 秒。该技能配置还有阻挡变化→己方阻挡对象的独立补挂路径；范围光环的 marker 实例 durable，阻挡补挂实例按其自身配置，不能把每次入圈都重置为 6 秒。[X、Y 模板](../evidence/b3-swordmaster-20261211/holder.json) · [装备上下文](../evidence/b3-swordmaster-20261211/prefabs.json)
+
+## 艾丽妮的模式限定模组
+
+原表 004 是 ISW-α，三级均将战斗行为以 roguelike 限定。一级再部署时长 ×0.4，部署得 8 SP。二／三级按所带技能选择专属区域弹体；空中敌方的物理接收 ×2.0／2.4，其他合格干员部署时对区内地面敌人申请 3 秒普通浮空。区域在撤退后保留，下次本人部署先清除受管理的旧弹体、记录卡 UID／方向／原格再新建。三级才绑 spawn 监听，浮空结束后经 0.1 秒再次检查敌人存活，以临时零牌价从该 UID 的 Deck 尝试正常部署；操作成功后才给新 Unit 一次满额强制补 SP 并请求开启所带技能，随后清临时牌价。重新部署需要合法地块、库存冷却和额度，技能仍按本身资格发动。这里创建新 Unit 与新技能，不接续旧技能进度。区域弹体没有独立 HP、部署位、召唤牌。普通关只使用三级对应基础模组面板。[分模式原表](../evidence/b3-swordmaster-20261211/tables.json) · [区域、标志和生命周期](../evidence/b3-swordmaster-20261211/holder.json) · [部署节点的 Deck 调用](../evidence/b3-swordmaster-20261211/native.json)

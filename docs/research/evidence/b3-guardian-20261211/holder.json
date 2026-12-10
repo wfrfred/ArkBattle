@@ -1,0 +1,2344 @@
+{
+ "provenance": {
+  "source": {
+   "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+   "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+  }
+ },
+ "result": {
+  "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+  "pathId": "6070581171229484677",
+  "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+  "rows": [
+   {
+    "index": 71,
+    "key": "atk_to_hp_recovery",
+    "events": [
+     {
+      "event": 2,
+      "actions": [
+       {
+        "_getAtkFromTarget": false,
+        "_getAtkTargetType": "SOURCE",
+        "$type": "Torappu.Battle.Action.Nodes+AtkToHpRecovery"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 76,
+    "key": "blemsh_s_1_heal",
+    "events": [
+     {
+      "event": 18,
+      "actions": [
+       {
+        "_sourceType": "SOURCE",
+        "_targetType": "SOURCE",
+        "_abilityName": "",
+        "_excludeTarget": false,
+        "_excludeTargetType": "TARGET",
+        "_checkCanUseAbilityFlag": false,
+        "_returnFalseIfNoTarget": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerAbilityUseSelector"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+       },
+       {
+        "_decCntIfStack": false,
+        "_updateOverrideMap": true,
+        "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 77,
+    "key": "blemsh_s_3_extra_dmg",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_sourceType": "SOURCE",
+        "_targetType": "TARGET",
+        "_damageType": "MAGICAL",
+        "_atkScaleVar": "atk_scale",
+        "_defaultAtkScale": 1.0,
+        "_applyWay": "NONE",
+        "_baseOnHostAtk": false,
+        "_emitSourceOnCalculateDamage": false,
+        "_attackType": "NORMAL",
+        "_forceUseProjectileCachedAtk": false,
+        "_ignoreForSp": false,
+        "_ignoreMissFlag": "NONE",
+        "_ignoreCancelReasonMask": "NONE",
+        "_modifierKey": "",
+        "_assignRealDamageToBB": false,
+        "_assignFinalDamageToBB": false,
+        "_skipModifierEvent": false,
+        "_noSource": false,
+        "_onlyUseSourceOnCalculateDamage": false,
+        "_getCachedAtkFromBlackboard": false,
+        "_cachedAtkKey": "atk",
+        "_useSourceWhenUseCachedAtk": false,
+        "_setSharedFlag": false,
+        "_sharedFlagIndex": "IS_CONTINUOUS",
+        "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 78,
+    "key": "blemsh_s_3_heal",
+    "events": [
+     {
+      "event": 11,
+      "actions": [
+       {
+        "_sourceType": "SOURCE",
+        "_targetType": "SOURCE",
+        "_abilityName": "",
+        "_excludeTarget": true,
+        "_excludeTargetType": "TARGET",
+        "_checkCanUseAbilityFlag": false,
+        "_returnFalseIfNoTarget": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerAbilityUseSelector"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 79,
+    "key": "blemsh_t_1",
+    "events": [
+     {
+      "event": 22,
+      "actions": [
+       {
+        "_targetType": "BUFF_OWNER",
+        "_modifyByRatio": false,
+        "_modifyRatio": 0.0,
+        "_modifyByRatioBasedOnCurSP": false,
+        "_modifyBySpCost": false,
+        "_dontCheckSpType": false,
+        "_spMask": "INCREASE_WHEN_TAKEN_DAMAGE",
+        "_forceFlag": false,
+        "_dontShowSpUI": false,
+        "_modifyValue": 0,
+        "_spString": "sp",
+        "_isMinis": false,
+        "_customModifierKey": "",
+        "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 80,
+    "key": "blemsh_t_2",
+    "events": [
+     {
+      "event": 14,
+      "actions": [
+       {
+        "_abnormalCombo": "SLEEPING",
+        "_targetType": "TARGET",
+        "_isUnset": false,
+        "_strictCombo": false,
+        "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalCombo"
+       },
+       {
+        "_filterApplyWay": false,
+        "_filterProjectileKey": "",
+        "_applyWay": "NONE",
+        "_defaultValue": 1.0,
+        "_filterNoneApplyWay": false,
+        "_cancelIfAtkScaleZero": false,
+        "_atkScaleKey": "atk_scale",
+        "_overwriteAtkScale": false,
+        "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp"
+       }
+      ]
+     },
+     {
+      "event": 11,
+      "actions": [
+       {
+        "_sharedFlagIndex": "DAMAGE_CAN_HURT_SLEEPING_ENTITY",
+        "$type": "Torappu.Battle.Action.Nodes+SetSharedFlag"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 122,
+    "key": "damage_scale[mag]",
+    "events": [
+     {
+      "event": 10,
+      "actions": [
+       {
+        "_filterDamageType": true,
+        "_damageMask": "MAGICAL",
+        "_filterApplyWay": false,
+        "_applyWayFilter": "NONE",
+        "_filterModifierKey": false,
+        "_modifierKey": "",
+        "_isOneMinus": false,
+        "_isStackable": false,
+        "_isValidStackCnt": false,
+        "_cachedDeltaValueToBBKey": "",
+        "_customKey": "",
+        "$type": "Torappu.Battle.Action.Nodes+DamageScale"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 128,
+    "key": "demkni_t_1",
+    "events": [
+     {
+      "event": 2,
+      "actions": [
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+           {
+            "attributeType": "ATK",
+            "formulaItem": "MULTIPLIER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           },
+           {
+            "attributeType": "DEF",
+            "formulaItem": "MULTIPLIER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           }
+          ]
+         },
+         "buffKey": "demkni_t_1[stack]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "empty",
+         "disableOverride": false,
+         "overrideKey": "",
+         "overrideType": "STACK",
+         "maxStackCnt": 5,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": "demkni_buff_01_self",
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": null,
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 129,
+    "key": "demkni_t_2",
+    "events": [
+     {
+      "event": 8,
+      "actions": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+       },
+       {
+        "_targetType": "MODIFIER_TARGET",
+        "_modifyByRatio": false,
+        "_modifyRatio": 0.0,
+        "_modifyByRatioBasedOnCurSP": false,
+        "_modifyBySpCost": false,
+        "_dontCheckSpType": false,
+        "_spMask": "ALL",
+        "_forceFlag": false,
+        "_dontShowSpUI": false,
+        "_modifyValue": 0,
+        "_spString": "sp",
+        "_isMinis": false,
+        "_customModifierKey": "",
+        "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 267,
+    "key": "modify_sp[trigger]",
+    "events": [
+     {
+      "event": 2,
+      "actions": [
+       {
+        "_targetType": "TARGET",
+        "_modifyByRatio": false,
+        "_modifyRatio": 0.0,
+        "_modifyByRatioBasedOnCurSP": false,
+        "_modifyBySpCost": false,
+        "_dontCheckSpType": false,
+        "_spMask": "ALL",
+        "_forceFlag": false,
+        "_dontShowSpUI": false,
+        "_modifyValue": 0,
+        "_spString": "sp",
+        "_isMinis": false,
+        "_customModifierKey": "",
+        "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+       },
+       {
+        "_targetType": "TARGET",
+        "_sourceType": "SOURCE",
+        "_effectKey": "",
+        "_useSourceFaceVactor": false,
+        "_useSourceToTargetDirection": false,
+        "_useConstDirection": false,
+        "_constDirection": "UP",
+        "_createEffectHoldBySource": false,
+        "_createEffectConstDirectionHoldBySource": false,
+        "_useAttackPlaybackSpeed": false,
+        "_manualSetPlaybackSpeed": false,
+        "_blackboardKey": "",
+        "_playbackSpeed": 1.0,
+        "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 363,
+    "key": "blemsh_s_2[lock]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_FroceFaceFront": true,
+        "$type": "Torappu.Battle.Action.Nodes+ForceCharacterAnimatorFaceFront"
+       }
+      ]
+     },
+     {
+      "event": 1,
+      "actions": [
+       {
+        "_FroceFaceFront": false,
+        "$type": "Torappu.Battle.Action.Nodes+ForceCharacterAnimatorFaceFront"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 631,
+    "key": "damage_resistance[IncludePure]",
+    "events": [
+     {
+      "event": 10,
+      "actions": [
+       {
+        "_filterDamageType": true,
+        "_damageMask": "ANY_ATTACK",
+        "_filterApplyWay": false,
+        "_applyWayFilter": "NONE",
+        "_filterModifierKey": false,
+        "_modifierKey": "",
+        "_isOneMinus": true,
+        "_isStackable": false,
+        "_isValidStackCnt": false,
+        "_cachedDeltaValueToBBKey": "",
+        "_customKey": "",
+        "$type": "Torappu.Battle.Action.Nodes+DamageScale"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 632,
+    "key": "blemsh_e_2_talent",
+    "events": [
+     {
+      "event": 13,
+      "actions": [
+       {
+        "_conditionNode": {
+         "_targetType": "BUFF_OWNER",
+         "_groupTag": "kazimierz",
+         "$type": "Torappu.Battle.Action.Nodes+CheckCharacterGroupTag"
+        },
+        "_succeedNodes": [
+         {
+          "_buff": {
+           "attributes": {
+            "abnormalFlags": [],
+            "abnormalImmunes": [],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [],
+            "attributeModifiers": []
+           },
+           "buffKey": "blemsh_e_sp",
+           "loadFromDB": false,
+           "isDurableBuff": false,
+           "isDamageMissable": false,
+           "isSilenceable": false,
+           "isStunnable": false,
+           "isFreezable": false,
+           "isLevitatable": false,
+           "isGroundBoundable": false,
+           "statusResistable": "AUTOMATIC",
+           "templateKey": "modify_sp[start]",
+           "disableOverride": false,
+           "overrideKey": null,
+           "overrideType": "DEFAULT",
+           "maxStackCnt": 1,
+           "refreshRemainingTimeWhenStackMax": false,
+           "clearAllStackCntWhenTimeUp": false,
+           "maxValidStackCnt": -1,
+           "independentCharacterSource": false,
+           "overrideEffectKey": null,
+           "overrideOnEventPriority": false,
+           "onEventPriority": "DEFAULT",
+           "audioSignal": null,
+           "lifeTimeType": "IMMEDIATELY",
+           "takeSnapshotWhenExtend": false,
+           "durationKey": null,
+           "remainingTimeKey": null,
+           "lifeTime": 0.0,
+           "triggerLifeType": "IMMEDIATELY",
+           "triggerCnt": 0,
+           "triggerInterval": -1.0,
+           "waitFirstTriggerInterval": true,
+           "firstTriggerInterval": -1.0,
+           "priority": -1,
+           "priorityBBKeys": [],
+           "stripBlackboardParamsWithBuffKey": true,
+           "blackboard": [],
+           "enableInitDirectionFromSource": false
+          },
+          "_buffOwner": "BUFF_SOURCE",
+          "_useSpecialBuffSource": false,
+          "_specialBuffSource": "BUFF_SOURCE",
+          "_isDerivedBuff": false,
+          "_finishDerivedBuffIfParentFinish": false,
+          "_inherateSourceProjectileFromParentBuff": false,
+          "_hookEffectKeyFromSourceProjectile": false,
+          "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+         }
+        ],
+        "_failNodes": null,
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 635,
+    "key": "demkni_e_2_talent2",
+    "events": [
+     {
+      "event": 8,
+      "actions": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+       },
+       {
+        "_conditionNode": {
+         "_targetType": "MODIFIER_TARGET",
+         "_groupTag": "rhine",
+         "$type": "Torappu.Battle.Action.Nodes+CheckCharacterGroupTag"
+        },
+        "_succeedNodes": [
+         {
+          "_buff": {
+           "attributes": {
+            "abnormalFlags": [],
+            "abnormalImmunes": [],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [],
+            "attributeModifiers": []
+           },
+           "buffKey": "demkni_e_sp[rhine]",
+           "loadFromDB": false,
+           "isDurableBuff": false,
+           "isDamageMissable": false,
+           "isSilenceable": false,
+           "isStunnable": false,
+           "isFreezable": false,
+           "isLevitatable": false,
+           "isGroundBoundable": false,
+           "statusResistable": "AUTOMATIC",
+           "templateKey": "modify_sp[start]",
+           "disableOverride": false,
+           "overrideKey": null,
+           "overrideType": "DEFAULT",
+           "maxStackCnt": 1,
+           "refreshRemainingTimeWhenStackMax": false,
+           "clearAllStackCntWhenTimeUp": false,
+           "maxValidStackCnt": -1,
+           "independentCharacterSource": false,
+           "overrideEffectKey": null,
+           "overrideOnEventPriority": false,
+           "onEventPriority": "DEFAULT",
+           "audioSignal": null,
+           "lifeTimeType": "IMMEDIATELY",
+           "takeSnapshotWhenExtend": false,
+           "durationKey": null,
+           "remainingTimeKey": null,
+           "lifeTime": 0.0,
+           "triggerLifeType": "IMMEDIATELY",
+           "triggerCnt": 0,
+           "triggerInterval": -1.0,
+           "waitFirstTriggerInterval": true,
+           "firstTriggerInterval": -1.0,
+           "priority": -1,
+           "priorityBBKeys": [],
+           "stripBlackboardParamsWithBuffKey": true,
+           "blackboard": [],
+           "enableInitDirectionFromSource": false
+          },
+          "_buffOwner": "MODIFIER_TARGET",
+          "_useSpecialBuffSource": false,
+          "_specialBuffSource": "BUFF_SOURCE",
+          "_isDerivedBuff": false,
+          "_finishDerivedBuffIfParentFinish": false,
+          "_inherateSourceProjectileFromParentBuff": false,
+          "_hookEffectKeyFromSourceProjectile": false,
+          "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+         }
+        ],
+        "_failNodes": [
+         {
+          "_buff": {
+           "attributes": {
+            "abnormalFlags": [],
+            "abnormalImmunes": [],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [],
+            "attributeModifiers": []
+           },
+           "buffKey": "demkni_e_sp",
+           "loadFromDB": false,
+           "isDurableBuff": false,
+           "isDamageMissable": false,
+           "isSilenceable": false,
+           "isStunnable": false,
+           "isFreezable": false,
+           "isLevitatable": false,
+           "isGroundBoundable": false,
+           "statusResistable": "AUTOMATIC",
+           "templateKey": "modify_sp[start]",
+           "disableOverride": false,
+           "overrideKey": null,
+           "overrideType": "DEFAULT",
+           "maxStackCnt": 1,
+           "refreshRemainingTimeWhenStackMax": false,
+           "clearAllStackCntWhenTimeUp": false,
+           "maxValidStackCnt": -1,
+           "independentCharacterSource": false,
+           "overrideEffectKey": null,
+           "overrideOnEventPriority": false,
+           "onEventPriority": "DEFAULT",
+           "audioSignal": null,
+           "lifeTimeType": "IMMEDIATELY",
+           "takeSnapshotWhenExtend": false,
+           "durationKey": null,
+           "remainingTimeKey": null,
+           "lifeTime": 0.0,
+           "triggerLifeType": "IMMEDIATELY",
+           "triggerCnt": 0,
+           "triggerInterval": -1.0,
+           "waitFirstTriggerInterval": true,
+           "firstTriggerInterval": -1.0,
+           "priority": -1,
+           "priorityBBKeys": [],
+           "stripBlackboardParamsWithBuffKey": true,
+           "blackboard": [],
+           "enableInitDirectionFromSource": false
+          },
+          "_buffOwner": "MODIFIER_TARGET",
+          "_useSpecialBuffSource": false,
+          "_specialBuffSource": "BUFF_SOURCE",
+          "_isDerivedBuff": false,
+          "_finishDerivedBuffIfParentFinish": false,
+          "_inherateSourceProjectileFromParentBuff": false,
+          "_hookEffectKeyFromSourceProjectile": false,
+          "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+         }
+        ],
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 636,
+    "key": "set_heal_scale_by_hpratio",
+    "events": [
+     {
+      "event": 8,
+      "actions": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+       },
+       {
+        "_conditionNode": {
+         "_targetType": "MODIFIER_TARGET",
+         "_condType": "LT",
+         "_value": 0.0,
+         "_useSourceHpRatio": false,
+         "_sourceType": "SOURCE",
+         "_blackboardPrefix": null,
+         "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+        },
+        "_succeedNodes": [
+         {
+          "_scaleKey": null,
+          "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+         }
+        ],
+        "_failNodes": null,
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5351,
+    "key": "shu_s_3[heal_in_attack]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_sourceType": "SOURCE",
+        "_targetType": "TARGET",
+        "_useAbilityFromTarget": false,
+        "_abilityFromTargetType": "SOURCE",
+        "_abilityName": "Heal",
+        "_excludeTarget": false,
+        "_excludeTargetType": "SOURCE",
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": []
+         },
+         "buffKey": "shu_s_3[heal]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "heal_on_start",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "DEFAULT",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": null,
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "IMMEDIATELY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_actionFailedIfNoTarget": false,
+        "_overrideBuffSourceType": false,
+        "_buffSourceType": "SOURCE",
+        "_assignTargetCntToBB": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5352,
+    "key": "shu_s_3[enemy][mark]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_conditionNode": {
+         "_targetType": "BUFF_OWNER",
+         "$type": "Torappu.Battle.Action.Nodes+CheckEntityDisappeared"
+        },
+        "_succeedNodes": [
+         {
+          "_decCntIfStack": false,
+          "_updateOverrideMap": true,
+          "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+         }
+        ],
+        "_failNodes": [
+         {
+          "_conditionNode": {
+           "_targetType": "BUFF_SOURCE",
+           "_buffKeys": [
+            "shu_s_3"
+           ],
+           "isAND": true,
+           "_loadFromBlackboard": false,
+           "_checkBuffSource": false,
+           "_buffSourceType": "BUFF_SOURCE",
+           "_checkSourceHost": false,
+           "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+          },
+          "_succeedNodes": [
+           {
+            "_conditionNode": {
+             "_targetType": "BUFF_OWNER",
+             "_buffKeys": [
+              "immune_shu_blink"
+             ],
+             "isAND": true,
+             "_loadFromBlackboard": false,
+             "_checkBuffSource": false,
+             "_buffSourceType": "BUFF_SOURCE",
+             "_checkSourceHost": false,
+             "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+            },
+            "_succeedNodes": [
+             {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+             }
+            ],
+            "_failNodes": [
+             {
+              "_sourceType": "BUFF_SOURCE",
+              "_buffKey": "shu_s_3",
+              "_loadFromBlackboard": false,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_attachToSourceHost": false,
+              "_finishDerivedBuffIfNoParent": false,
+              "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuffById"
+             },
+             {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "max_distance",
+              "_valueKey": "max_distance",
+              "_buffKey": "shu_s_3",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+             },
+             {
+              "_targetType": "BUFF_OWNER",
+              "_assignTargetTokenOrHost": false,
+              "_assignGridPosition": true,
+              "_colKey": "start_col",
+              "_rowKey": "start_row",
+              "_xKey": null,
+              "_yKey": null,
+              "_assignAsString": false,
+              "_bbKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+AssignRootTileToBB"
+             }
+            ],
+            "$type": "Torappu.Battle.Action.Nodes+IfElse"
+           }
+          ],
+          "_failNodes": [
+           {
+            "_decCntIfStack": false,
+            "_updateOverrideMap": true,
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+           }
+          ],
+          "$type": "Torappu.Battle.Action.Nodes+IfElse"
+         }
+        ],
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       }
+      ]
+     },
+     {
+      "event": 28,
+      "actions": [
+       {
+        "_decCntIfStack": false,
+        "_updateOverrideMap": true,
+        "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+       }
+      ]
+     },
+     {
+      "event": 44,
+      "actions": [
+       {
+        "_targetType": "BUFF_OWNER",
+        "_colKey": "start_col",
+        "_rowKey": "start_row",
+        "_valueToCompare": 0,
+        "_anotherKeyToCompare": "max_distance",
+        "_condType": "GE",
+        "$type": "Torappu.Battle.Action.Nodes+FilterRootTileOffset"
+       },
+       {
+        "_force": false,
+        "_triggerDerivedBuffs": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+       }
+      ]
+     },
+     {
+      "event": 2,
+      "actions": [
+       {
+        "_abnormalFlag": "TELEPORTED",
+        "_targetType": "BUFF_OWNER",
+        "_isUnset": false,
+        "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalImmune"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+       },
+       {
+        "_abnormalCombo": "ISOLATE",
+        "_targetType": "BUFF_OWNER",
+        "_isUnset": false,
+        "_strictCombo": false,
+        "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalCombo"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+       },
+       {
+        "_targetType": "TARGET",
+        "_sourceType": "SOURCE",
+        "_effectKey": "shu_teleport_hit",
+        "_useSourceFaceVactor": false,
+        "_useSourceToTargetDirection": false,
+        "_useConstDirection": false,
+        "_constDirection": "UP",
+        "_createEffectHoldBySource": false,
+        "_createEffectConstDirectionHoldBySource": false,
+        "_useAttackPlaybackSpeed": false,
+        "_manualSetPlaybackSpeed": false,
+        "_blackboardKey": "",
+        "_playbackSpeed": 1.0,
+        "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+       },
+       {
+        "_targetType": "BUFF_OWNER",
+        "_colKey": "start_col",
+        "_rowKey": "start_row",
+        "_useSnapshotTile": false,
+        "_disableCurrentStillPull": true,
+        "_randomOffset": -1.0,
+        "_randomOffsetKey": "",
+        "_randomOffsetInnerRange": -1.0,
+        "_findNearestPassableTile": false,
+        "_releaseFromBlocker": false,
+        "_checkTeleportImmune": true,
+        "$type": "Torappu.Battle.Action.Nodes+ForceSetToTilePosition"
+       },
+       {
+        "_targetType": "TARGET",
+        "_sourceType": "SOURCE",
+        "_effectKey": "shu_teleport_hit_02",
+        "_useSourceFaceVactor": false,
+        "_useSourceToTargetDirection": false,
+        "_useConstDirection": false,
+        "_constDirection": "UP",
+        "_createEffectHoldBySource": false,
+        "_createEffectConstDirectionHoldBySource": false,
+        "_useAttackPlaybackSpeed": false,
+        "_manualSetPlaybackSpeed": false,
+        "_blackboardKey": "",
+        "_playbackSpeed": 1.0,
+        "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5353,
+    "key": "shu_s_3[refresh][buff]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_targetType": "BUFF_OWNER",
+        "_excludeThisBuff": false,
+        "_excludeInTriggerAll": false,
+        "_buffKeys": [
+         "shu_s_3[in_range]"
+        ],
+        "_forceTrigger": false,
+        "_triggerAllBuffs": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5354,
+    "key": "shu_s_3[trigger]",
+    "events": [
+     {
+      "event": 32,
+      "actions": [
+       {
+        "_targetType": "BUFF_OWNER",
+        "_excludeThisBuff": false,
+        "_excludeInTriggerAll": false,
+        "_buffKeys": [
+         "shu_s_3"
+        ],
+        "_forceTrigger": false,
+        "_triggerAllBuffs": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+       },
+       {
+        "_decCntIfStack": false,
+        "_updateOverrideMap": true,
+        "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5355,
+    "key": "shu_s_3[in_range]",
+    "events": [
+     {
+      "event": 32,
+      "actions": [
+       {
+        "_force": false,
+        "_triggerDerivedBuffs": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+       }
+      ]
+     },
+     {
+      "event": 2,
+      "actions": [
+       {
+        "_targetType": "BUFF_SOURCE",
+        "_blackboardKey": "atk",
+        "_valueKey": "current_atk",
+        "_buffKey": "shu_s_3",
+        "_filterBuffSource": false,
+        "_sourceType": "TARGET",
+        "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+       },
+       {
+        "_targetType": "BUFF_SOURCE",
+        "_blackboardKey": "attack_speed",
+        "_valueKey": "current_attack_speed",
+        "_buffKey": "shu_s_3",
+        "_filterBuffSource": false,
+        "_sourceType": "TARGET",
+        "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+       },
+       {
+        "_targetType": "BUFF_OWNER",
+        "_attributeType": "ATK",
+        "_valueKey": "atk",
+        "_formulaType": "MULTIPLIER",
+        "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB"
+       },
+       {
+        "_targetType": "BUFF_OWNER",
+        "_attributeType": "ATTACK_SPEED",
+        "_valueKey": "attack_speed",
+        "_formulaType": "ADDITION",
+        "$type": "Torappu.Battle.Action.Nodes+AttributeModifierWithBB"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5356,
+    "key": "shu_s_3[enemy][leave]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_buffKey": "shu_s_3[enemy][enter]",
+        "_loadFromBlackboard": false,
+        "_decCntIfStack": false,
+        "_updateOverrideMap": true,
+        "_targetType": "BUFF_OWNER",
+        "_checkBuffSource": false,
+        "_sourceType": "BUFF_SOURCE",
+        "_alsoClearNullSource": false,
+        "_finishHostBuff": false,
+        "_excludeThisBuff": false,
+        "_decCntKey": null,
+        "_decCnt": 1,
+        "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5357,
+    "key": "shu_s_3[enemy][enter]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_targetType": "BUFF_SOURCE",
+        "_blackboardKey": "enemy_count",
+        "_buffKey": "shu_s_3",
+        "_addition": 1.0,
+        "_additionKey": null,
+        "_useCurBuffBBWhenDoAddition": false,
+        "_useCurBuffBBWhenCheckMaxValue": false,
+        "_maxValueKey": null,
+        "_isMinus": false,
+        "_checkBuffSource": false,
+        "$type": "Torappu.Battle.Action.Nodes+AddBuffBlackboard"
+       },
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": []
+         },
+         "buffKey": "shu_s_3[trigger]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "shu_s_3[trigger]",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "UNIQUE",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": null,
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_SOURCE",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+       },
+       {
+        "_targetType": "BUFF_OWNER",
+        "_buffKeys": [
+         "shu_s_3[enemy][mark]"
+        ],
+        "isAND": true,
+        "_loadFromBlackboard": false,
+        "_checkBuffSource": false,
+        "_buffSourceType": "BUFF_SOURCE",
+        "_checkSourceHost": false,
+        "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+       },
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": []
+         },
+         "buffKey": "shu_s_3[enemy][mark]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "shu_s_3[enemy][mark]",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "UNIQUE",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": "shu_talent_buff_03",
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": "shu_s_3[enemy][mark]",
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "INFINITY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+       }
+      ]
+     },
+     {
+      "event": 1,
+      "actions": [
+       {
+        "_targetType": "BUFF_SOURCE",
+        "_blackboardKey": "enemy_count",
+        "_buffKey": "shu_s_3",
+        "_addition": 1.0,
+        "_additionKey": null,
+        "_useCurBuffBBWhenDoAddition": false,
+        "_useCurBuffBBWhenCheckMaxValue": false,
+        "_maxValueKey": null,
+        "_isMinus": true,
+        "_checkBuffSource": false,
+        "$type": "Torappu.Battle.Action.Nodes+AddBuffBlackboard"
+       },
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": []
+         },
+         "buffKey": "shu_s_3[trigger]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "shu_s_3[trigger]",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "UNIQUE",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": null,
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_SOURCE",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+       }
+      ]
+     },
+     {
+      "event": 32,
+      "actions": [
+       {
+        "_conditionNode": {
+         "_targetType": "BUFF_SOURCE",
+         "_buffKeys": [
+          "shu_s_3"
+         ],
+         "isAND": true,
+         "_loadFromBlackboard": false,
+         "_checkBuffSource": false,
+         "_buffSourceType": "BUFF_SOURCE",
+         "_checkSourceHost": false,
+         "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+        },
+        "_succeedNodes": [
+         {
+          "_sourceType": "BUFF_SOURCE",
+          "_buffKey": "shu_s_3",
+          "_loadFromBlackboard": false,
+          "_finishDerivedBuffIfParentFinish": true,
+          "_attachToSourceHost": false,
+          "_finishDerivedBuffIfNoParent": false,
+          "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuffById"
+         }
+        ],
+        "_failNodes": [
+         {
+          "_decCntIfStack": false,
+          "_updateOverrideMap": true,
+          "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+         }
+        ],
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5358,
+    "key": "shu_s_3",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_modeIndex": 0,
+        "_loadModeFromBlackboard": true,
+        "_restoreDefault": false,
+        "_restartFSM": true,
+        "_targetType": "TARGET",
+        "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+       }
+      ]
+     },
+     {
+      "event": 1,
+      "actions": [
+       {
+        "_modeIndex": 0,
+        "_loadModeFromBlackboard": false,
+        "_restoreDefault": true,
+        "_restartFSM": true,
+        "_targetType": "TARGET",
+        "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+       }
+      ]
+     },
+     {
+      "event": 8,
+      "actions": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+       },
+       {
+        "_ownerType": "BUFF_OWNER",
+        "_targetType": "MODIFIER_TARGET",
+        "_abilityName": "EnemyListener",
+        "_checkCanUseAblityFlag": false,
+        "_castDirectly": false,
+        "_useFirstActiveAbility": false,
+        "_useCastResult": false,
+        "_triggerHostAbility": false,
+        "_notInterruptAbilityIfCasting": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerAbility"
+       }
+      ]
+     },
+     {
+      "event": 32,
+      "actions": [
+       {
+        "_ownerType": "BUFF_OWNER",
+        "_abilityName": "EnemyListener",
+        "_checkCanUseAblityFlag": false,
+        "_syncAbilityName": "DoFarm",
+        "$type": "Torappu.Battle.Action.Nodes+RefreshAttachListenerToTileAbility"
+       }
+      ]
+     },
+     {
+      "event": 2,
+      "actions": [
+       {
+        "_targetType": "BUFF_OWNER",
+        "_anotherBuff": false,
+        "_buffKey": null,
+        "_blackboardKey": "enemy_count",
+        "_blackboardKeyFromBb": null,
+        "_valueToCompare": 0,
+        "_anotherKeyToCompare": "cache_enemy_count",
+        "_condType": "EQUALS",
+        "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+       },
+       {
+        "_blackboardKeys": "cache_enemy_count",
+        "_fromBlackboardKeys": "enemy_count",
+        "_value": 0.0,
+        "_addBasedOriginValue": false,
+        "_checkFromBlackboardValue": false,
+        "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+       },
+       {
+        "_inputKey": "enemy_count",
+        "_outputKey": "current_stack",
+        "_multiplyParamKey": null,
+        "_dividedParamKey": null,
+        "_useRemainder": false,
+        "_addParamKey": null,
+        "_minusParamKey": null,
+        "_minValueKey": null,
+        "_maxValueKey": "e_max_stack_cnt",
+        "_finalAbs": true,
+        "_finalCeil": false,
+        "_finalFloor": false,
+        "_finalRound": false,
+        "_useAbilityBlackboard": false,
+        "_abilityName": "",
+        "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+       },
+       {
+        "_targetType": "BUFF_OWNER",
+        "_anotherBuff": false,
+        "_buffKey": null,
+        "_blackboardKey": "current_stack",
+        "_blackboardKeyFromBb": null,
+        "_valueToCompare": 0,
+        "_anotherKeyToCompare": "cache_current_stack",
+        "_condType": "EQUALS",
+        "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+       },
+       {
+        "_blackboardKeys": "cache_current_stack",
+        "_fromBlackboardKeys": "current_stack",
+        "_value": 0.0,
+        "_addBasedOriginValue": false,
+        "_checkFromBlackboardValue": false,
+        "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+       },
+       {
+        "_inputKey": "e_atk",
+        "_outputKey": "current_atk",
+        "_multiplyParamKey": "current_stack",
+        "_dividedParamKey": null,
+        "_useRemainder": false,
+        "_addParamKey": null,
+        "_minusParamKey": null,
+        "_minValueKey": null,
+        "_maxValueKey": "",
+        "_finalAbs": true,
+        "_finalCeil": false,
+        "_finalFloor": false,
+        "_finalRound": false,
+        "_useAbilityBlackboard": false,
+        "_abilityName": "",
+        "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+       },
+       {
+        "_inputKey": "e_attack_speed",
+        "_outputKey": "current_attack_speed",
+        "_multiplyParamKey": "current_stack",
+        "_dividedParamKey": null,
+        "_useRemainder": false,
+        "_addParamKey": null,
+        "_minusParamKey": null,
+        "_minValueKey": null,
+        "_maxValueKey": "",
+        "_finalAbs": true,
+        "_finalCeil": false,
+        "_finalFloor": false,
+        "_finalRound": false,
+        "_useAbilityBlackboard": false,
+        "_abilityName": "",
+        "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+       },
+       {
+        "_sourceType": "BUFF_SOURCE",
+        "_targetType": "BUFF_OWNER",
+        "_targetOptions": {
+         "targetSide": "ALLY",
+         "targetMotion": "ALL",
+         "targetCategory": "NONE,DEFAULT",
+         "enableAdvancedOptions": false,
+         "ignoreTargetFree": false,
+         "ignoreAllyTargetFree": false,
+         "ignoreHealFree": false,
+         "ignoreMotionMode": false,
+         "ignoreTargetSide": false,
+         "excludeSomeAbnormalFlags": false,
+         "containSomeAbnormalFlags": false,
+         "excludeAbnormalFlag": "STUNNED",
+         "containAbnormalFlag": "STUNNED",
+         "excludedBuffKeys": null,
+         "purposeMask": "NONE",
+         "professionMask": "NONE,WARRIOR,SNIPER,TANK,MEDIC,SUPPORT,CASTER,SPECIAL,PIONEER",
+         "checkUnitType": false,
+         "unitTypeMask": "NONE",
+         "onlyIgnoreSomeOfTargetFreeCase": false,
+         "abnormalFlag": "STUNNED",
+         "abnormalCombo": "SLEEPING"
+        },
+        "_useCentainSide": false,
+        "_side": "NONE",
+        "_useHostAsSource": false,
+        "_excludeTarget": false,
+        "_excludeCurAtkTarget": false,
+        "_alwaysIncudeCurAtkTarget": false,
+        "_alwaysIncludeSourceBlocker": false,
+        "_randomTarget": false,
+        "_limitMaxTarget": false,
+        "_useAttackRange": true,
+        "_useCurrentModeRange": false,
+        "_useRangeToShow": false,
+        "_rangeTargetSideType": "ALLY",
+        "_rangeModeIndex": -1,
+        "_useTargetRangeInsteadOfSource": false,
+        "_rangeId": null,
+        "_useRadius": false,
+        "_useGlobalRange": false,
+        "_radius": 0.0,
+        "_filterByBuildableType": false,
+        "_allowedBuildableType": "NONE",
+        "_filterByTags": false,
+        "_allowFilterTags": null,
+        "_checkGiantTrapAllLocateTiles": false,
+        "_buffs": [
+         {
+          "attributes": {
+           "abnormalFlags": [],
+           "abnormalImmunes": [],
+           "abnormalAntis": [],
+           "abnormalCombos": [],
+           "abnormalComboImmunes": [],
+           "attributeModifiers": []
+          },
+          "buffKey": "shu_s_3[refresh][buff]",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "shu_s_3[refresh][buff]",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "IMMEDIATELY",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": null,
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+         }
+        ],
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_removeExcludeTargetBeforeShrink": false,
+        "_filterTargets": false,
+        "_filterType": "ALL",
+        "_maxTargetKey": "max_target",
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuffInRange"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5359,
+    "key": "shu_s_2",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_modeIndex": 0,
+        "_loadModeFromBlackboard": true,
+        "_restoreDefault": false,
+        "_restartFSM": true,
+        "_targetType": "TARGET",
+        "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+       },
+       {
+        "_blackboardKeys": "extra_extend_scale",
+        "_fromBlackboardKeys": "extra_extend_scale",
+        "fromAbilityBlackBoard": false,
+        "_fromBuffBlackboard": false,
+        "_buffKey": null,
+        "_value": 0.0,
+        "_useSnapshotAbility": false,
+        "_useOtherAbility": true,
+        "_abilityName": "DoFarm",
+        "_abilityOwnerType": "BUFF_OWNER",
+        "_isUpdateSelector": false,
+        "_assignString": false,
+        "_stringValue": null,
+        "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard"
+       },
+       {
+        "_ownerType": "BUFF_OWNER",
+        "_abilityName": "DoFarm",
+        "_checkCanUseAblityFlag": false,
+        "_syncAbilityName": "",
+        "$type": "Torappu.Battle.Action.Nodes+RefreshAttachListenerToTileAbility"
+       }
+      ]
+     },
+     {
+      "event": 1,
+      "actions": [
+       {
+        "_modeIndex": 0,
+        "_loadModeFromBlackboard": false,
+        "_restoreDefault": true,
+        "_restartFSM": true,
+        "_targetType": "TARGET",
+        "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+       },
+       {
+        "_blackboardKeys": "extra_extend_scale",
+        "_fromBlackboardKeys": null,
+        "fromAbilityBlackBoard": false,
+        "_fromBuffBlackboard": false,
+        "_buffKey": null,
+        "_value": 1.0,
+        "_useSnapshotAbility": false,
+        "_useOtherAbility": true,
+        "_abilityName": "DoFarm",
+        "_abilityOwnerType": "BUFF_OWNER",
+        "_isUpdateSelector": false,
+        "_assignString": false,
+        "_stringValue": null,
+        "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard"
+       },
+       {
+        "_ownerType": "BUFF_OWNER",
+        "_abilityName": "DoFarm",
+        "_checkCanUseAblityFlag": false,
+        "_syncAbilityName": "",
+        "$type": "Torappu.Battle.Action.Nodes+RefreshAttachListenerToTileAbility"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5360,
+    "key": "shu_t_1",
+    "events": [
+     {
+      "event": 8,
+      "actions": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+       },
+       {
+        "_ownerType": "BUFF_OWNER",
+        "_targetType": "MODIFIER_TARGET",
+        "_abilityName": "DoFarm",
+        "_rangeIdKey": "none",
+        "_rangeId": "x-5",
+        "_useHostAsOwner": false,
+        "_useTargetRootTile": false,
+        "_useTileFromBb": false,
+        "_tileRowKey": "row",
+        "_tileColKey": "col",
+        "_exceptTargetRootTile": false,
+        "_returnWhetherCreateNewTileListener": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerAttachListenerToTileAbility"
+       }
+      ]
+     },
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_ownerType": "BUFF_OWNER",
+        "_targetType": "BUFF_OWNER",
+        "_abilityName": "DoFarm",
+        "_rangeIdKey": "born_range_id",
+        "_rangeId": "",
+        "_useHostAsOwner": false,
+        "_useTargetRootTile": false,
+        "_useTileFromBb": false,
+        "_tileRowKey": "row",
+        "_tileColKey": "col",
+        "_exceptTargetRootTile": false,
+        "_returnWhetherCreateNewTileListener": false,
+        "$type": "Torappu.Battle.Action.Nodes+TriggerAttachListenerToTileAbility"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5361,
+    "key": "shu_t_1[char]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_blackboardKey": "extend_scale",
+        "_blackboardSource": "CURRENT",
+        "_keySource": "CONSTANT",
+        "_keyTargetType": "TARGET",
+        "_value": 1.0,
+        "_copyFromKey": null,
+        "_assignString": false,
+        "$type": "Torappu.Battle.Action.Nodes+AssignValueToBB"
+       },
+       {
+        "_inputKey": "extend_scale",
+        "_outputKey": "extend_scale",
+        "_multiplyParamKey": "extra_extend_scale",
+        "_dividedParamKey": null,
+        "_useRemainder": false,
+        "_addParamKey": null,
+        "_minusParamKey": null,
+        "_minValueKey": null,
+        "_maxValueKey": null,
+        "_finalAbs": true,
+        "_finalCeil": false,
+        "_finalFloor": false,
+        "_finalRound": false,
+        "_useAbilityBlackboard": false,
+        "_abilityName": "",
+        "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+       },
+       {
+        "_conditionNode": {
+         "_targetType": "BUFF_OWNER",
+         "_anotherBuff": false,
+         "_buffKey": null,
+         "_blackboardKey": "casted_times",
+         "_blackboardKeyFromBb": null,
+         "_valueToCompare": 0,
+         "_anotherKeyToCompare": "extra_count",
+         "_condType": "GE",
+         "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+        },
+        "_succeedNodes": [
+         {
+          "_inputKey": "extend_scale",
+          "_outputKey": "extend_scale",
+          "_multiplyParamKey": "extra_scale",
+          "_dividedParamKey": null,
+          "_useRemainder": false,
+          "_addParamKey": "",
+          "_minusParamKey": null,
+          "_minValueKey": null,
+          "_maxValueKey": null,
+          "_finalAbs": true,
+          "_finalCeil": false,
+          "_finalFloor": false,
+          "_finalRound": false,
+          "_useAbilityBlackboard": false,
+          "_abilityName": "",
+          "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+         }
+        ],
+        "_failNodes": null,
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       },
+       {
+        "_targetType": "TARGET",
+        "_blackboardKey": "current_scale",
+        "_valueKey": "extend_scale",
+        "_buffKey": "shu_farm_buff[char]",
+        "_filterBuffSource": true,
+        "_sourceType": "BUFF_SOURCE",
+        "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+       },
+       {
+        "_conditionNode": {
+         "_targetType": "BUFF_OWNER",
+         "_anotherBuff": false,
+         "_buffKey": null,
+         "_blackboardKey": "current_scale",
+         "_blackboardKeyFromBb": null,
+         "_valueToCompare": 0,
+         "_anotherKeyToCompare": "extend_scale",
+         "_condType": "EQUALS",
+         "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+        },
+        "_succeedNodes": null,
+        "_failNodes": [
+         {
+          "_buffKey": "shu_farm_buff[char]",
+          "_loadFromBlackboard": false,
+          "_decCntIfStack": false,
+          "_updateOverrideMap": true,
+          "_targetType": "BUFF_OWNER",
+          "_checkBuffSource": true,
+          "_sourceType": "BUFF_SOURCE",
+          "_alsoClearNullSource": false,
+          "_finishHostBuff": false,
+          "_excludeThisBuff": false,
+          "_decCntKey": null,
+          "_decCnt": 1,
+          "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+         },
+         {
+          "_inputKey": "hp_recovery_per_sec",
+          "_outputKey": "hp_recovery_per_sec",
+          "_multiplyParamKey": "extend_scale",
+          "_dividedParamKey": null,
+          "_useRemainder": false,
+          "_addParamKey": null,
+          "_minusParamKey": null,
+          "_minValueKey": null,
+          "_maxValueKey": null,
+          "_finalAbs": true,
+          "_finalCeil": false,
+          "_finalFloor": false,
+          "_finalRound": false,
+          "_useAbilityBlackboard": false,
+          "_abilityName": "",
+          "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+         },
+         {
+          "_inputKey": "damage_resistance",
+          "_outputKey": "damage_resistance",
+          "_multiplyParamKey": "extend_scale",
+          "_dividedParamKey": null,
+          "_useRemainder": false,
+          "_addParamKey": null,
+          "_minusParamKey": null,
+          "_minValueKey": null,
+          "_maxValueKey": null,
+          "_finalAbs": true,
+          "_finalCeil": false,
+          "_finalFloor": false,
+          "_finalRound": false,
+          "_useAbilityBlackboard": false,
+          "_abilityName": "",
+          "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+         },
+         {
+          "_buff": {
+           "attributes": {
+            "abnormalFlags": [],
+            "abnormalImmunes": [],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [],
+            "attributeModifiers": []
+           },
+           "buffKey": "shu_farm_buff[char]",
+           "loadFromDB": false,
+           "isDurableBuff": false,
+           "isDamageMissable": false,
+           "isSilenceable": false,
+           "isStunnable": false,
+           "isFreezable": false,
+           "isLevitatable": false,
+           "isGroundBoundable": false,
+           "statusResistable": "AUTOMATIC",
+           "templateKey": "shu_farm_buff[char]",
+           "disableOverride": false,
+           "overrideKey": null,
+           "overrideType": "UNIQUE",
+           "maxStackCnt": 1,
+           "refreshRemainingTimeWhenStackMax": false,
+           "clearAllStackCntWhenTimeUp": false,
+           "maxValidStackCnt": -1,
+           "independentCharacterSource": true,
+           "overrideEffectKey": null,
+           "overrideOnEventPriority": false,
+           "onEventPriority": "DEFAULT",
+           "audioSignal": null,
+           "lifeTimeType": "INFINITY",
+           "takeSnapshotWhenExtend": false,
+           "durationKey": null,
+           "remainingTimeKey": null,
+           "lifeTime": 0.0,
+           "triggerLifeType": "IMMEDIATELY",
+           "triggerCnt": 0,
+           "triggerInterval": -1.0,
+           "waitFirstTriggerInterval": true,
+           "firstTriggerInterval": -1.0,
+           "priority": -1,
+           "priorityBBKeys": [],
+           "stripBlackboardParamsWithBuffKey": false,
+           "blackboard": [],
+           "enableInitDirectionFromSource": false
+          },
+          "_buffOwner": "BUFF_OWNER",
+          "_useSpecialBuffSource": false,
+          "_specialBuffSource": "BUFF_SOURCE",
+          "_isDerivedBuff": false,
+          "_finishDerivedBuffIfParentFinish": true,
+          "_inherateSourceProjectileFromParentBuff": false,
+          "_hookEffectKeyFromSourceProjectile": false,
+          "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+         }
+        ],
+        "$type": "Torappu.Battle.Action.Nodes+IfElse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 5362,
+    "key": "shu_farm_buff[char]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_sourceType": "BUFF_SOURCE",
+        "_buffKey": "shu_t_1",
+        "_loadFromBlackboard": false,
+        "_finishDerivedBuffIfParentFinish": true,
+        "_attachToSourceHost": false,
+        "_finishDerivedBuffIfNoParent": false,
+        "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuffById"
+       },
+       {
+        "_buffKey": "damage_resistance[inf]",
+        "_buffOwner": "BUFF_OWNER",
+        "_isDerivedBuff": true,
+        "_loadFromBlackboard": false,
+        "_finishDerivedBuffIfParentFinish": true,
+        "_failIfNotAdded": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuffById"
+       },
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": [
+           {
+            "attributeType": "HP_RECOVERY_PER_SEC",
+            "formulaItem": "ADDITION",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+           }
+          ]
+         },
+         "buffKey": "shu_farm_buff[char][buff][recover]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "empty",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "DEFAULT",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": null,
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "INFINITY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": true,
+        "_finishDerivedBuffIfParentFinish": true,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 6953,
+    "key": "heal_scale_up[hpratio][LE]",
+    "events": [
+     {
+      "event": 8,
+      "actions": [
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+       },
+       {
+        "_targetType": "MODIFIER_TARGET",
+        "_condType": "LE",
+        "_value": 0.0,
+        "_useSourceHpRatio": false,
+        "_sourceType": "SOURCE",
+        "_blackboardPrefix": null,
+        "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+       },
+       {
+        "_scaleKey": "",
+        "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 6999,
+    "key": "blemsh_e_003[block_sleep]",
+    "events": [
+     {
+      "event": 0,
+      "actions": [
+       {
+        "_targetType": "BUFF_OWNER",
+        "_buffKeys": [
+         "blemsh_e_003[range_sleep]"
+        ],
+        "isAND": false,
+        "_loadFromBlackboard": false,
+        "_checkBuffSource": false,
+        "_buffSourceType": "BUFF_SOURCE",
+        "_checkSourceHost": false,
+        "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+       },
+       {
+        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+       },
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": [],
+          "abnormalImmunes": [],
+          "abnormalAntis": [],
+          "abnormalCombos": [
+           "SLEEPING"
+          ],
+          "abnormalComboImmunes": [],
+          "attributeModifiers": []
+         },
+         "buffKey": "blemsh_e_003[block_sleep]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "empty",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "DEFAULT",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": "blemsh_skill_02_buff_02",
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "LIMITED",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": "sleep_duration",
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "index": 7000,
+    "key": "blemsh_e_003[sleep]",
+    "events": [
+     {
+      "event": 1,
+      "actions": [
+       {
+        "_sourceType": "BUFF_SOURCE",
+        "_targetType": "BUFF_OWNER",
+        "_targetOptions": {
+         "targetSide": "ENEMY",
+         "targetMotion": "WALK_ONLY",
+         "targetCategory": "NONE,DEFAULT",
+         "enableAdvancedOptions": true,
+         "ignoreTargetFree": false,
+         "ignoreAllyTargetFree": false,
+         "ignoreHealFree": false,
+         "ignoreMotionMode": false,
+         "ignoreTargetSide": false,
+         "excludeSomeAbnormalFlags": false,
+         "containSomeAbnormalFlags": false,
+         "excludeAbnormalFlag": "STUNNED",
+         "containAbnormalFlag": "STUNNED",
+         "excludedBuffKeys": null,
+         "purposeMask": "NONE",
+         "professionMask": "NONE",
+         "checkUnitType": false,
+         "unitTypeMask": "NONE",
+         "onlyIgnoreSomeOfTargetFreeCase": false,
+         "abnormalFlag": "STUNNED",
+         "abnormalCombo": "SLEEPING"
+        },
+        "_useCentainSide": false,
+        "_side": "NONE",
+        "_useHostAsSource": false,
+        "_excludeTarget": false,
+        "_excludeCurAtkTarget": false,
+        "_alwaysIncudeCurAtkTarget": false,
+        "_alwaysIncludeSourceBlocker": false,
+        "_randomTarget": false,
+        "_limitMaxTarget": false,
+        "_useAttackRange": false,
+        "_useCurrentModeRange": false,
+        "_useRangeToShow": false,
+        "_rangeTargetSideType": "ALLY",
+        "_rangeModeIndex": -1,
+        "_useTargetRangeInsteadOfSource": false,
+        "_rangeId": "0-1",
+        "_useRadius": false,
+        "_useGlobalRange": false,
+        "_radius": 0.0,
+        "_filterByBuildableType": false,
+        "_allowedBuildableType": "NONE",
+        "_filterByTags": false,
+        "_allowFilterTags": null,
+        "_checkGiantTrapAllLocateTiles": false,
+        "_buffs": [
+         {
+          "attributes": {
+           "abnormalFlags": [],
+           "abnormalImmunes": [],
+           "abnormalAntis": [],
+           "abnormalCombos": [
+            "SLEEPING"
+           ],
+           "abnormalComboImmunes": [],
+           "attributeModifiers": []
+          },
+          "buffKey": "blemsh_e_003[range_sleep]",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "empty",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": "blemsh_skill_02_buff_02",
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "sleep_duration",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "IMMEDIATELY",
+          "triggerCnt": 0,
+          "triggerInterval": -1.0,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": false,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+         }
+        ],
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_removeExcludeTargetBeforeShrink": false,
+        "_filterTargets": false,
+        "_filterType": "ALL",
+        "_maxTargetKey": "max_target",
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuffInRange"
+       },
+       {
+        "_buff": {
+         "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+         },
+         "buffKey": "blemsh_e_003[block_sleep]",
+         "loadFromDB": false,
+         "isDurableBuff": false,
+         "isDamageMissable": false,
+         "isSilenceable": false,
+         "isStunnable": false,
+         "isFreezable": false,
+         "isLevitatable": false,
+         "isGroundBoundable": false,
+         "statusResistable": "AUTOMATIC",
+         "templateKey": "blemsh_e_003[block_sleep]",
+         "disableOverride": false,
+         "overrideKey": null,
+         "overrideType": "DEFAULT",
+         "maxStackCnt": 1,
+         "refreshRemainingTimeWhenStackMax": false,
+         "clearAllStackCntWhenTimeUp": false,
+         "maxValidStackCnt": -1,
+         "independentCharacterSource": false,
+         "overrideEffectKey": null,
+         "overrideOnEventPriority": false,
+         "onEventPriority": "DEFAULT",
+         "audioSignal": null,
+         "lifeTimeType": "IMMEDIATELY",
+         "takeSnapshotWhenExtend": false,
+         "durationKey": null,
+         "remainingTimeKey": null,
+         "lifeTime": 0.0,
+         "triggerLifeType": "IMMEDIATELY",
+         "triggerCnt": 0,
+         "triggerInterval": -1.0,
+         "waitFirstTriggerInterval": true,
+         "firstTriggerInterval": -1.0,
+         "priority": -1,
+         "priorityBBKeys": [],
+         "stripBlackboardParamsWithBuffKey": false,
+         "blackboard": [],
+         "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_isDerivedBuff": false,
+        "_finishDerivedBuffIfParentFinish": false,
+        "_considerEnemyAsBlocker": false,
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuffToBlockee"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

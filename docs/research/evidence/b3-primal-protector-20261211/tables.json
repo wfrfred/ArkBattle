@@ -1,0 +1,4725 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    }
+  },
+  "result": {
+    "character_table": {
+      "char_2026_yu": {
+        "name": "余",
+        "profession": "TANK",
+        "subProfessionId": "primprotector",
+        "phases": [
+          {
+            "characterPrefabKey": "char_2026_yu",
+            "rangeId": "0-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1368,
+                  "atk": 303,
+                  "def": 217,
+                  "magicResistance": 10.0,
+                  "cost": 22,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1800,
+                  "atk": 421,
+                  "def": 324,
+                  "magicResistance": 10.0,
+                  "cost": 22,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_2026_yu",
+            "rangeId": "0-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1800,
+                  "atk": 421,
+                  "def": 324,
+                  "magicResistance": 10.0,
+                  "cost": 24,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2433,
+                  "atk": 548,
+                  "def": 444,
+                  "magicResistance": 10.0,
+                  "cost": 24,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3231",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30062",
+                "count": 6,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_2026_yu",
+            "rangeId": "0-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2433,
+                  "atk": 548,
+                  "def": 444,
+                  "magicResistance": 10.0,
+                  "cost": 26,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 3333,
+                  "atk": 685,
+                  "def": 577,
+                  "magicResistance": 10.0,
+                  "cost": 26,
+                  "blockCnt": 3,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3233",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30135",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31024",
+                "count": 5,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_yu_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30103",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_yu_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31043",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30155",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 2,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_yu_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30023",
+                    "count": 10,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "礼尚往来",
+                "description": "阻挡敌人时自身获得15%的<$ba.protect>庇护</>，并使阻挡的目标每秒受到相当于攻击力25%的法术伤害和相当于攻击力8%的<$ba.dt.burning2>灼燃损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.15,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].atk_scale",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].ep_damage_ratio",
+                    "value": 0.08,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].interval",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "礼尚往来",
+                "description": "阻挡敌人时自身获得20%<@ba.talpu>（+5%）</>的<$ba.protect>庇护</>，并使阻挡的目标每秒受到相当于攻击力25%的法术伤害和相当于攻击力8%的<$ba.dt.burning2>灼燃损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.2,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].atk_scale",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].ep_damage_ratio",
+                    "value": 0.08,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].interval",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "礼尚往来",
+                "description": "阻挡敌人时自身获得25%的<$ba.protect>庇护</>，并使阻挡的目标每秒受到相当于攻击力40%的法术伤害和相当于攻击力12%的<$ba.dt.burning2>灼燃损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].atk_scale",
+                    "value": 0.4,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].ep_damage_ratio",
+                    "value": 0.12,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].interval",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "1",
+                "name": "礼尚往来",
+                "description": "阻挡敌人时自身获得30%<@ba.talpu>（+5%）</>的<$ba.protect>庇护</>，并使阻挡的目标每秒受到相当于攻击力40%的法术伤害和相当于攻击力12%的<$ba.dt.burning2>灼燃损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.3,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].atk_scale",
+                    "value": 0.4,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].ep_damage_ratio",
+                    "value": 0.12,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "yu_t_1[enemy].interval",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "闲云隐市",
+                "description": "场上干员数量不低于4时，自身每秒回复相当于生命上限1.5%的生命与<$ba.dt.element>元素损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 4.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_heal_ratio",
+                    "value": 0.015,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                    "value": 0.015,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "interval",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "闲云隐市",
+                "description": "场上干员数量不低于4时，自身每秒回复相当于生命上限2%<@ba.talpu>（+0.5%）</>的生命与<$ba.dt.element>元素损伤</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 4.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ep_heal_ratio",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                    "value": 0.02,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "interval",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "生命上限+270",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "MAX_HP",
+                    "formulaItem": "ADDITION",
+                    "value": 270.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 300,
+              "atk": 30,
+              "def": 30,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "displayTokenDict": null
+      }
+    },
+    "skill_table": {
+      "skchr_yuki_1": {
+        "skillId": "skchr_yuki_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 32,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 31,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 27,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 26,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 21,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "敌飙",
+            "rangeId": null,
+            "description": "攻击范围<@ba.vup>+{ABILITY_RANGE_FORWARD_EXTEND}格</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 15,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_1",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_yuki_2": {
+        "skillId": "skchr_yuki_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.22,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 34,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.23,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.24,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 32,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 31,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.26,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.27,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 29,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.28,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 28,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.3,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 27,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.32,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "凝武",
+            "rangeId": null,
+            "description": "攻击变为投掷回旋的大飞镖，短时间内使命中目标的移动速度<@ba.vup>降低{-attack@move_speed:0%}</>，并每秒受到相当于攻击力<@ba.vup>{attack@atk_scale:0%}</>的<@ba.vup>法术伤害</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yuki_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@duration",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@move_speed",
+                "value": -0.35,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_yukari_1": {
+        "skillId": "skchr_yukari_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 34,
+              "initSp": 2,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 2,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.55,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 32,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.55,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 28,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.65,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 26,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.65,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 24,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.75,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "龙卷箭",
+            "rangeId": null,
+            "description": "立即发射三发箭矢，每发对目标造成相当于<@ba.vup>{multi_atk_scale:0%}</>攻击力的法术伤害，随后追加一次相当于攻击力<@ba.vup>{final_atk_scale:0%}</>的范围法术伤害并<$ba.levitate>浮空</>所有目标<@ba.vup>{levitate}</>秒",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "multi_atk_scale",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "final_atk_scale",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "levitate",
+                "value": 1.5,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_yukari_2": {
+        "skillId": "skchr_yukari_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 48,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 47,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 46,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 43,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 41,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 39,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 36,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "明镜止水",
+            "rangeId": null,
+            "description": "为范围内最多<@ba.vup>{max_target}</>名我方干员（优先选择结城理、术师干员）施加<$ba.triggereffect>触发型效果</>：\\n干员施放技能后，自身在<@ba.vup>{duration}</>秒内获得<@ba.vup>{damage_up:0%}</><$ba.magicarcane>术法充盈</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yukari_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_up",
+                "value": 0.3,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_yu_1": {
+        "skillId": "skchr_yu_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 24,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.15,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.15,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 23,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 21,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.35,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.35,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 19,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 18,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 17,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "今日做东",
+            "rangeId": null,
+            "description": "被动效果：自身更容易受到敌人攻击\\n生命上限<@ba.vup>+{max_hp:0%}</>，防御力<@ba.vup>+{def:0%}</>，每次受到攻击对目标造成相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 16,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_1",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "taunt_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_yu_2": {
+        "skillId": "skchr_yu_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 34,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 32,
+              "initSp": 12,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 31,
+              "initSp": 12,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 12,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 29,
+              "initSp": 14,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 28,
+              "initSp": 16,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 27,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 2.6,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "厚礼上宾",
+            "rangeId": "x-1",
+            "description": "立即对周围所有敌人造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害并将其中的地面可达目标传送至自身位置，阻挡数<@ba.vup>+{block_cnt}</>，生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，普通攻击造成<@ba.vup>法术</>伤害",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 26,
+              "initSp": 20,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_2",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "block_cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_yu_3": {
+        "skillId": "skchr_yu_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 40.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 40.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 21,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 40.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 24,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 41.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.06,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 27,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 41.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.06,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 30,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 41.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.06,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 33,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 42.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.07,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 36,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 43.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.08,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 39,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 44.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.09,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.15,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "灶里乾坤",
+            "rangeId": null,
+            "description": "生命上限<@ba.vup>+{max_hp:0%}</>，攻击力<@ba.vup>+{atk:0%}</>，防御力<@ba.vup>+{def:0%}</>，将第二天赋效果赋予全场所有干员；生成一面跨越整个战场的火墙，其他友方穿过火墙造成法术伤害时附带相当于余攻击力<@ba.vup>{ep_damage_ratio:0%}</>的<$ba.dt.burning2>灼燃损伤</>，敌方子弹穿过火墙时有<@ba.vup>{prob:0%}</>几率被清除",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 55,
+              "initSp": 42,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_yu_3",
+            "duration": 45.0,
+            "blackboard": [
+              {
+                "key": "max_hp",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "ep_damage_ratio",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "prob",
+                "value": 0.2,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "uniequip_table": {
+      "uniequip_001_yuki": {
+        "uniEquipId": "uniequip_001_yuki",
+        "uniEquipName": "白雪证章",
+        "typeIcon": "original",
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "equipShiningColor": "grey",
+        "showEvolvePhase": "PHASE_2",
+        "unlockEvolvePhase": "PHASE_0",
+        "unlockLevel": 0
+      },
+      "uniequip_002_yuki": {
+        "uniEquipId": "uniequip_002_yuki",
+        "uniEquipName": "手里剑",
+        "typeIcon": "art-y",
+        "typeName1": "ART",
+        "typeName2": "Y",
+        "equipShiningColor": "red",
+        "showEvolvePhase": "PHASE_2",
+        "unlockEvolvePhase": "PHASE_2",
+        "unlockLevel": 40
+      },
+      "uniequip_001_yu": {
+        "uniEquipId": "uniequip_001_yu",
+        "uniEquipName": "余证章",
+        "typeIcon": "original",
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "equipShiningColor": "grey",
+        "showEvolvePhase": "PHASE_2",
+        "unlockEvolvePhase": "PHASE_0",
+        "unlockLevel": 0
+      },
+      "uniequip_002_yu": {
+        "uniEquipId": "uniequip_002_yu",
+        "uniEquipName": "人间百味",
+        "typeIcon": "prp-x",
+        "typeName1": "PRP",
+        "typeName2": "X",
+        "equipShiningColor": "red",
+        "showEvolvePhase": "PHASE_2",
+        "unlockEvolvePhase": "PHASE_2",
+        "unlockLevel": 60
+      },
+      "uniequip_001_yukari": {
+        "uniEquipId": "uniequip_001_yukari",
+        "uniEquipName": "岳羽由加莉证章",
+        "typeIcon": "original",
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "equipShiningColor": "grey",
+        "showEvolvePhase": "PHASE_2",
+        "unlockEvolvePhase": "PHASE_0",
+        "unlockLevel": 0
+      },
+      "uniequip_002_yukari": {
+        "uniEquipId": "uniequip_002_yukari",
+        "uniEquipName": "命运的奖赏",
+        "typeIcon": "ran-x",
+        "typeName1": "RAN",
+        "typeName2": "X",
+        "equipShiningColor": "red",
+        "showEvolvePhase": "PHASE_2",
+        "unlockEvolvePhase": "PHASE_2",
+        "unlockLevel": 50
+      },
+      "charEquip": [
+        "uniequip_001_yu",
+        "uniequip_002_yu"
+      ]
+    },
+    "battle_equip_table": {
+      "uniequip_002_yuki": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "yuki_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 40
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "def_penetrate_fixed",
+                          "value": 100.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "yuki_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 40
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "def_penetrate_fixed",
+                          "value": 100.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "yuki_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "击倒敌人后10秒内技力回复速度+0.2/s",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 40
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": "风旭",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.2,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 10.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 20.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 4.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "yuki_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击时无视敌人<@ba.vup>{def_penetrate_fixed}</>点的防御力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 40
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "def_penetrate_fixed",
+                          "value": 100.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "yuki_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "击倒敌人后10秒内技力回复速度+0.3/s",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 40
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": "风旭",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.3,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 10.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 30.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_yu": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "yu_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "阻挡敌人时，自身造成的元素损伤提升<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_scale",
+                          "value": 1.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "yu_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "阻挡敌人时，自身造成的元素损伤提升<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_scale",
+                          "value": 1.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "场上干员数量不低于3时，自身每秒回复相当于生命上限1.5%的生命与<$ba.dt.element>元素损伤</>；不低于5时，自身对处于<$ba.dt.burning2>灼燃损伤</>爆发期间的目标造成的法术伤害提升9%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "闲云隐市",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.015,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                          "value": 0.015,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "场上干员数量不低于3时，自身每秒回复相当于生命上限2%<@ba.talpu>（+0.5%）</>的生命与<$ba.dt.element>元素损伤</>；不低于5时，自身对处于<$ba.dt.burning2>灼燃损伤</>爆发期间的目标造成的法术伤害提升9%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "闲云隐市",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.02,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                          "value": 0.02,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "yu_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": [
+                        3
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "20",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.09,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "yu_equip_1_2_p3",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": [
+                        0,
+                        1,
+                        2
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "21",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.09,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 300.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 70.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "yu_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "阻挡敌人时，自身造成的元素损伤提升<@ba.kw>15%</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_damage_scale",
+                          "value": 1.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "场上干员数量不低于2时，自身每秒回复相当于生命上限1.5%的生命与<$ba.dt.element>元素损伤</>；不低于4时，自身对处于<$ba.dt.burning2>灼燃损伤</>爆发期间的目标造成的法术伤害提升14%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "闲云隐市",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.015,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                          "value": 0.015,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "场上干员数量不低于2时，自身每秒回复相当于生命上限2%<@ba.talpu>（+0.5%）</>的生命与<$ba.dt.element>元素损伤</>；不低于4时，自身对处于<$ba.dt.burning2>灼燃损伤</>爆发期间的目标造成的法术伤害提升14%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "闲云隐市",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.02,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                          "value": 0.02,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "yu_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": [
+                        3
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "20",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 4.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.14,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "yu_equip_1_3_p3",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": [
+                        0,
+                        1,
+                        2
+                      ],
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "21",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 4.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.14,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 400.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 85.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_yukari": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "yukari_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内有干员处于技能持续期间时，自身攻击力<@ba.kw>+{atk:0%}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": "20_root",
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "yukari_equip_1_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -2,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "20_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 36.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 10.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "yukari_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内有干员处于技能持续期间时，自身攻击力<@ba.kw>+{atk:0%}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": "20_root",
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "yukari_equip_1_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -2,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "20_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "技能结束后，治疗自身和攻击范围内最多3名干员相当于岳羽由加莉攻击力110%的生命值",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "治愈之风",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_target",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "heal_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 140.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 42.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 15.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "yukari_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内有干员处于技能持续期间时，自身攻击力<@ba.kw>+{atk:0%}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": "20_root",
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "yukari_equip_1_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -2,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "20_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.08,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "技能结束后，治疗自身和攻击范围内最多3名干员相当于岳羽由加莉攻击力120%的生命值",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "治愈之风",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_target",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "heal_scale",
+                          "value": 1.2,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 48.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "range_table": {
+      "0-1": {
+        "id": "0-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          }
+        ]
+      },
+      "x-1": {
+        "id": "x-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 2,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": -2
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -2,
+            "col": 0
+          }
+        ]
+      }
+    }
+  }
+}

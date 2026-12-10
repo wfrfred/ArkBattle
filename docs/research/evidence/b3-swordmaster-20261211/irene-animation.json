@@ -1,0 +1,629 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-11",
+    "scope": "One charart bundle, selected animation durations and event names",
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4009_irene.ab",
+      "sha256": "8837305d82c6717fca9d9f62b3549d9fa20be2699a3e33c3f6f0cd07b9907d98"
+    },
+    "decoder": {
+      "path": "/home/wfrfred/workspace/Arknights-Universal-Engine/packages/spine/src/skeleton.js",
+      "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a"
+    }
+  },
+  "result": {
+    "skeletons": [
+      {
+        "file": "CAB-48fd656842b65242a8d4075a61030221",
+        "pathId": "-4459133033827335622",
+        "name": "char_4009_irene.skel",
+        "payloadSha256": "014828639eb3112f139f0019e21385e222869ba8f11cdab0940086745c87c8e0",
+        "animations": [
+          {
+            "name": "Attack",
+            "duration": 1.2999999523162842,
+            "frames": 38.999998569488525,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.46666666865348816,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 14.000000059604645
+              },
+              {
+                "name": "OnAttack",
+                "time": 0.5666666626930237,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 16.99999988079071
+              }
+            ]
+          },
+          {
+            "name": "Skill_1",
+            "duration": 1.2999999523162842,
+            "frames": 38.999998569488525,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.36666667461395264,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 11.000000238418579
+              },
+              {
+                "name": "OnAttack",
+                "time": 0.6666666865348816,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 20.000000596046448
+              }
+            ]
+          },
+          {
+            "name": "Skill_2",
+            "duration": 1,
+            "frames": 30,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.2666666805744171,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 8.000000417232513
+              }
+            ]
+          },
+          {
+            "name": "Skill_3_Attack",
+            "duration": 3.8333332538604736,
+            "frames": 114.99999761581421,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.3333333432674408,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 10.000000298023224
+              },
+              {
+                "name": "OnAttack",
+                "time": 0.8666666746139526,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 26.00000023841858
+              },
+              {
+                "name": "OnAttack",
+                "time": 1.399999976158142,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 41.99999928474426
+              },
+              {
+                "name": "OnAttack",
+                "time": 1.9333332777023315,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 57.999998331069946
+              },
+              {
+                "name": "OnAttack",
+                "time": 2.4666666984558105,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 74.00000095367432
+              },
+              {
+                "name": "OnAttack",
+                "time": 3,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 90
+              }
+            ]
+          },
+          {
+            "name": "Skill_3_Start",
+            "duration": 0.2666666805744171,
+            "frames": 8.000000417232513,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.13333334028720856,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 4.000000208616257
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "file": "CAB-48fd656842b65242a8d4075a61030221",
+        "pathId": "1802323151571781125",
+        "name": "build_char_4009_irene.skel",
+        "payloadSha256": "8ac5bd02a5aac8457c82b834c6390b696b67223eedeb94a29555a8cdfae7c867",
+        "animations": []
+      },
+      {
+        "file": "CAB-48fd656842b65242a8d4075a61030221",
+        "pathId": "6209252132648479393",
+        "name": "char_4009_irene.skel",
+        "payloadSha256": "ba785f3a0b383fb2618fadaa818b41a12f0cf3499daf3e18fd5370c57b98a1a3",
+        "animations": [
+          {
+            "name": "Attack",
+            "duration": 1.2999999523162842,
+            "frames": 38.999998569488525,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.46666666865348816,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 14.000000059604645
+              },
+              {
+                "name": "OnAttack",
+                "time": 0.5666666626930237,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 16.99999988079071
+              }
+            ]
+          },
+          {
+            "name": "Skill_1",
+            "duration": 1.2999999523162842,
+            "frames": 38.999998569488525,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.4000000059604645,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 12.000000178813934
+              },
+              {
+                "name": "OnAttack",
+                "time": 0.6666666865348816,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 20.000000596046448
+              }
+            ]
+          },
+          {
+            "name": "Skill_2",
+            "duration": 1,
+            "frames": 30,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.2666666805744171,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 8.000000417232513
+              }
+            ]
+          },
+          {
+            "name": "Skill_3_Attack",
+            "duration": 3.8333332538604736,
+            "frames": 114.99999761581421,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.3333333432674408,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 10.000000298023224
+              },
+              {
+                "name": "OnAttack",
+                "time": 0.8666666746139526,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 26.00000023841858
+              },
+              {
+                "name": "OnAttack",
+                "time": 1.399999976158142,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 41.99999928474426
+              },
+              {
+                "name": "OnAttack",
+                "time": 1.9333332777023315,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 57.999998331069946
+              },
+              {
+                "name": "OnAttack",
+                "time": 2.4666666984558105,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 74.00000095367432
+              },
+              {
+                "name": "OnAttack",
+                "time": 3,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 90
+              }
+            ]
+          },
+          {
+            "name": "Skill_3_Start",
+            "duration": 0.2666666805744171,
+            "frames": 8.000000417232513,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 0.13333334028720856,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 4.000000208616257
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mappers": [
+      {
+        "file": "CAB-48fd656842b65242a8d4075a61030221",
+        "pathId": "2352034306093796223",
+        "hash": "90ebd49965cf37bdbb4fd00d5272a493e92542efd080f38aa97a10df135d21eb",
+        "animations": [
+          {
+            "animKey": "Attack",
+            "animName": "Attack",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_1",
+            "animName": "Skill_1",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_2",
+            "animName": "Skill_2",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_Attack",
+            "animName": "Skill_3_Attack",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          },
+          {
+            "animKey": "Skill_3_Start",
+            "animName": "Skill_3_Start",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 1
+          }
+        ],
+        "front": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": -846684141296301185
+          },
+          "muzzlaTransform": {
+            "m_FileID": 0,
+            "m_PathID": -1546318642399229057
+          },
+          "hitTransform": {
+            "m_FileID": 0,
+            "m_PathID": 717739346275912575
+          },
+          "headTransform": {
+            "m_FileID": 0,
+            "m_PathID": 6983302832268430207
+          },
+          "shadowTransform": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint0": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint1": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint2": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint3": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint4": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint5": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint6": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint7": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint8": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint9": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint10": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint11": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint12": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint13": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint14": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint15": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint16": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint17": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint18": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint19": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint20": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint21": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint22": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint23": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          }
+        },
+        "back": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": 1583595253793147775
+          },
+          "muzzlaTransform": {
+            "m_FileID": 0,
+            "m_PathID": 4707398155542383487
+          },
+          "hitTransform": {
+            "m_FileID": 0,
+            "m_PathID": 4963914342430460799
+          },
+          "headTransform": {
+            "m_FileID": 0,
+            "m_PathID": 6983302832268430207
+          },
+          "shadowTransform": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint0": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint1": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint2": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint3": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint4": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint5": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint6": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint7": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint8": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint9": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint10": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint11": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint12": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint13": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint14": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint15": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint16": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint17": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint18": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint19": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint20": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint21": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint22": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "specialPoint23": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          }
+        },
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 7647785617504526080
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "file": "CAB-48fd656842b65242a8d4075a61030221",
+        "side": "front",
+        "mapper": "2352034306093796223",
+        "component": "-846684141296301185",
+        "asset": "-4109030449091191620",
+        "skeleton": "-4459133033827335622"
+      },
+      {
+        "file": "CAB-48fd656842b65242a8d4075a61030221",
+        "side": "back",
+        "mapper": "2352034306093796223",
+        "component": "1583595253793147775",
+        "asset": "8436141764163975755",
+        "skeleton": "6209252132648479393"
+      }
+    ]
+  }
+}

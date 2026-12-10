@@ -1,0 +1,246 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4231_clemnt.b6d1f5.ab",
+        "sha256": "ef5deb7b9040ed8bdae91017640e1f6dedd76998d23c5d50fb4e950d75b56c79"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4247_oxi.b4ca79.ab",
+        "sha256": "f98302c864f68bebd3c2d73fcc194ae88c4879fbc969e4296ffc5b6ee00e54b5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      }
+    ]
+  },
+  "result": [
+    {
+      "bundle": "char_4231_clemnt.b6d1f5.ab",
+      "file": "CAB-ff54cb8e9743ece72d7bf9f1719d21f2",
+      "pathId": "-6316184325800065153",
+      "hierarchy": [
+        "char_4231_clemnt"
+      ],
+      "objectSha256": "215344e9be5140777916425896d120108add66470e4ebaa8d977ab31dee57fc2",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.25
+      }
+    },
+    {
+      "bundle": "char_4231_clemnt.b6d1f5.ab",
+      "file": "CAB-ff54cb8e9743ece72d7bf9f1719d21f2",
+      "pathId": "-282240124118366337",
+      "hierarchy": [
+        "char_4231_clemnt",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "objectSha256": "7ae34454351207d942ada65fb48da63ac5cf7ff03c29babce3f49480c73d91bf",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.100000023841858
+      }
+    },
+    {
+      "bundle": "char_4231_clemnt.b6d1f5.ab",
+      "file": "CAB-ff54cb8e9743ece72d7bf9f1719d21f2",
+      "pathId": "7327642836634306431",
+      "hierarchy": [
+        "char_4231_clemnt",
+        "Modes",
+        "S2[Down]",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "objectSha256": "aa3fd3ac8ab45490991529b1246fd1682b3d5e9e720ed8711b270fa11c781016",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.100000023841858
+      }
+    },
+    {
+      "bundle": "char_4247_oxi.b4ca79.ab",
+      "file": "CAB-50957c839ad15761a76da95977849b20",
+      "pathId": "6414460004244152983",
+      "hierarchy": [
+        "char_4247_oxi"
+      ],
+      "objectSha256": "1db48291f6d61c5e40b48fd5fe99cb1639206acb0423191e083c5b11a7471c9c",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.25
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-8031834410303221549",
+      "hierarchy": [
+        "projectile_chr_clemnt_s2_lr"
+      ],
+      "objectSha256": "a2ddd74922323e30d437d91c3d63aec0788953bab25fb18f7782d1aa858b6d44",
+      "script": 61,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Size": {
+          "x": 1.100000023841858,
+          "y": 1.100000023841858
+        }
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-4941108407096457107",
+      "hierarchy": [
+        "projectile_chr_oxi_s_3_heatwave"
+      ],
+      "objectSha256": "65c693fab2eb9d0b3b19a4090957b394c3b87514e644f0642cb2e7101f9219d1",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.5
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "2460481059359770985",
+      "hierarchy": [
+        "projectile_chr_oxi_s_3_heatwave_graphic"
+      ],
+      "objectSha256": "09ba130209e7188c91287f3e1a2a404b58f54e4d791af32ec1a70479c029fe73",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.5
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "2469600786052670173",
+      "hierarchy": [
+        "projectile_chr_clemnt_s2_ud"
+      ],
+      "objectSha256": "bf87cb205c9d2c57c75d99d475fd1da00249364a1f4580ad5004928d4fd57041",
+      "script": 61,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Size": {
+          "x": 1.100000023841858,
+          "y": 1.100000023841858
+        }
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "8082545550854482912",
+      "hierarchy": [
+        "projectile_chr_clemnt_s2_range"
+      ],
+      "objectSha256": "d430951efd30e967af1613750b6c44910ebcfef843640a2f5d39612b7432a813",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.5
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "8940212831856851243",
+      "hierarchy": [
+        "projectile_chr_oxi_s_3_heatwave_logic"
+      ],
+      "objectSha256": "f14dd6e873e09905ab4e13f2e0418596914cb9d3fb9e31e2b607662568b10a2f",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.5
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-2712675455802759379",
+      "hierarchy": [
+        "skchr_oxi_2",
+        "InputTargetValidator"
+      ],
+      "objectSha256": "806e4349c34db344c174ce7ac5072bfb2df59bc35c4d32a66ea8d6ec1b342985",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.0
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-2276138122779121875",
+      "hierarchy": [
+        "skchr_oxi_2",
+        "Selector"
+      ],
+      "objectSha256": "e1ecb774f8f424373d50644e1e683a735b1292b9a22c2bcc43d4c601aec254e9",
+      "script": 58,
+      "fields": {
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.8999999761581421
+      }
+    }
+  ]
+}
