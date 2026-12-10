@@ -1,7 +1,7 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { normalAttack } from "../action.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -12,10 +12,17 @@ export type Matterhorn = Operator & ActionCapability<Matterhorn> & SkillCapabili
 
 export function create(parameters: Parameters) {
     const { attributes, resistanceBonus } = parameters;
-    const normal = normalAttack({
-        durationTicks: 40,
-        maxScale: 2,
-        triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+    const normal = createMeleeAttack({
+        id: "normal-attack",
+        damageType: "PHYSICAL",
+        timing: {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 40,
+            triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+            minScale: 0.1,
+            maxScale: 2,
+        },
     });
 
     return {

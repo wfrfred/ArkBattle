@@ -3,7 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { normalAttack } from "../action.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 import { blockedDefense } from "../trait.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
@@ -21,10 +21,17 @@ export function create(parameters: Parameters): Bison["definition"] {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [
-                normalAttack({
-                    durationTicks: 35,
-                    maxScale: 1.1,
-                    triggers: [{ type: "RELEASE", offsetTicks: 16 }],
+                createMeleeAttack({
+                    id: "normal-attack",
+                    damageType: "PHYSICAL",
+                    timing: {
+                        type: "SCALED",
+                        beginTicks: 0,
+                        durationTicks: 35,
+                        triggers: [{ type: "RELEASE", offsetTicks: 16 }],
+                        minScale: 0.1,
+                        maxScale: 1.1,
+                    },
                 }),
             ],
         },

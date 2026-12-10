@@ -1,7 +1,7 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { normalAttack } from "../action.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 import { blockedDefense as blockedDefenseHooks } from "../trait.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
@@ -14,10 +14,17 @@ export type Bubble = Operator & ActionCapability<Bubble> & SkillCapability<Bubbl
 
 export function create(parameters: Parameters) {
     const { attributes, blockedDefense } = parameters;
-    const normal = normalAttack({
-        durationTicks: 30,
-        maxScale: 2,
-        triggers: [{ type: "RELEASE", offsetTicks: 11 }],
+    const normal = createMeleeAttack({
+        id: "normal-attack",
+        damageType: "PHYSICAL",
+        timing: {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 30,
+            triggers: [{ type: "RELEASE", offsetTicks: 11 }],
+            minScale: 0.1,
+            maxScale: 2,
+        },
     });
 
     return {

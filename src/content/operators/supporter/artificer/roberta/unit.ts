@@ -3,7 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createNormal } from "../attack.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 import { supplyHooks } from "../device-supply.js";
 import { machine as createMachine } from "./summons/machine/unit.js";
 import { createS1, createS2 } from "./skill.js";
@@ -13,7 +13,18 @@ export type Roberta = Operator & ActionCapability<Roberta> & SkillCapability<Rob
 
 export function create(parameters: Parameters) {
     const { attributes, machine } = parameters;
-    const attack = createNormal(46);
+    const attack = createMeleeAttack({
+        id: "normal-attack",
+        damageType: "PHYSICAL",
+        timing: {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 46,
+            triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+            minScale: 0.1,
+            maxScale: 1,
+        },
+    });
 
     return {
         ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),

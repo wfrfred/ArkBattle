@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- 基础容量由标准属性解析、普通攻击直接使用[公共近战选敌](../../../../../src/content/common/targeting.ts)，无需分支包装。
+- 基础容量由标准属性解析、普通攻击及青枳同义技能攻击模式直接使用[公共单体近战攻击](../../../../../src/content/operators/common/attack.ts)，无需分支包装。
 - [trait.ts](../../../../../src/content/operators/vanguard/pioneer/trait.ts) 的 `blockedAttributes` 在登场安装动态属性贡献，依据当前阻挡关系决定 SOL-X 攻防状态；不存储另外一份阻挡数量。具体攻击时序、技能产费周期、天赋与未来的首次部署优惠配置归实际机制，不定义统一产费技能或预置 SOL-Y 程序。
 
 ## 已接入干员

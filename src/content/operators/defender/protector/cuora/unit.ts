@@ -1,7 +1,7 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { normalAttack } from "../action.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 import { blockedDefense as blockedDefenseHooks } from "../trait.js";
 import { talent } from "./talent.js";
 import { create as createOperatorCard } from "../../../common/card.js";
@@ -13,10 +13,17 @@ export type Cuora = Operator & ActionCapability<Cuora> & SkillCapability<Cuora>;
 
 export function create(parameters: Parameters) {
     const { attributes, blockedDefense, defenseSpecialization } = parameters;
-    const normal = normalAttack({
-        durationTicks: 30,
-        maxScale: 2,
-        triggers: [{ type: "RELEASE", offsetTicks: 13 }],
+    const normal = createMeleeAttack({
+        id: "normal-attack",
+        damageType: "PHYSICAL",
+        timing: {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 30,
+            triggers: [{ type: "RELEASE", offsetTicks: 13 }],
+            minScale: 0.1,
+            maxScale: 2,
+        },
     });
 
     return {

@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/supporter/artificer/attack.ts) 的 `createNormal` 组合普通近战选择及单体物理结算，具体动画时长由角色提供。
+- [公共单体近战攻击](../../../../../src/content/operators/common/attack.ts) 的 `createMeleeAttack` 组合普通近战选择及单体物理结算，具体动画时序由角色提供。
 - [device-supply.ts](../../../../../src/content/operators/supporter/artificer/device-supply.ts) 的 `supplyHooks` / `recharge` 以主人身份、装置 ID 组织独立有限 DEFAULT 卡；入场恢复初始库存和冷却、部署消耗库存并计再部署时间、区分库存上限与在场上限、主人离场耗尽牌库存。部署还要求主人有效及普通格；装置退出由各自的主人存续逻辑完成，不会因普通撤退补货或返费。见 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md)。
 - [module.ts](../../../../../src/content/operators/supporter/artificer/module.ts) 的 `deviceSupply` 按装置 ID 读取 CRA-X 两项参数，不重复消费陈述特性的 `cnt`。现配方只支持费用与库存上限变化，CRA-Y 冷却、多个装置的组合与个体供给条件是后续变化轴。
 - 装置效果、初始和在场库存数、补货时点、存在期限及蓝图／调配等特殊机制归个人；现有两名不构成所有工匠装置无敌、全部位或不限部署人数等未来绑定的证据。

@@ -1,17 +1,9 @@
-import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { roundHit, create as attack, faceTarget } from "../../../../common/actions/attack.js";
-import { melee } from "../../../../common/targeting.js";
-import type { Operator } from "../../../common/unit.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 
 export function createAttack(id: string) {
-    return attack<Operator>({
+    return createMeleeAttack({
         id,
-        hitType: "PHYSICAL",
-        normalAttack: true,
-        period: { type: "ATTACK_SPEED" },
-        applyWay: "MELEE",
+        damageType: "PHYSICAL",
         timing: {
             type: "SCALED",
             beginTicks: 0,
@@ -19,30 +11,6 @@ export function createAttack(id: string) {
             triggers: [{ type: "RELEASE", offsetTicks: 15 }],
             minScale: 0.1,
             maxScale: 1,
-        },
-        onStart: faceTarget,
-        select(battle, host) {
-            const source = host.get(battle)!;
-
-            return { state: battle, value: melee(battle, source, source.range.tiles, 1) };
-        },
-        output(battle, host, self) {
-            const target = self.state.round.targets[0];
-            if (!canReceiveHp(battle, target)) {
-                return battle;
-            }
-
-            const source = host.get(battle)!;
-            const request = damage.createRequest({
-                attackHit: roundHit(self.state.round),
-                source: host,
-                target,
-                applyWay: "MELEE",
-                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
-            });
-
-            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-                .state;
         },
     });
 }

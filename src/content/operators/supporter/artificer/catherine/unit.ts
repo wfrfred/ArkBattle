@@ -4,7 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { supplyHooks } from "../device-supply.js";
-import { createNormal } from "../attack.js";
+import { createMeleeAttack } from "../../../common/attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -14,7 +14,18 @@ export type Catherine = Operator & ActionCapability<Catherine> & SkillCapability
 
 function combat(parameters: Parameters): Pick<Catherine["definition"], "action" | "skill"> {
     const { attributes, skill } = parameters;
-    const normal = createNormal(45);
+    const normal = createMeleeAttack({
+        id: "normal-attack",
+        damageType: "PHYSICAL",
+        timing: {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 45,
+            triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+            minScale: 0.1,
+            maxScale: 1,
+        },
+    });
     const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
 
     switch (skill.type) {

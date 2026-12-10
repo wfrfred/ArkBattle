@@ -9,7 +9,7 @@
 
 ## 共享程序与边界
 
-- [trait.ts](../../../../../src/content/operators/vanguard/charger/trait.ts) 的 `hooks` 消费 Core `targetKilled`，按配置给敌方击杀产费；`deployable` 选择标准返费上限与倍率，不自行维护部署账本。普通近战选择直接复用 [公共 targeting.ts](../../../../../src/content/common/targeting.ts)，阻挡容量由标准属性表达。
+- [trait.ts](../../../../../src/content/operators/vanguard/charger/trait.ts) 的 `hooks` 消费 Core `targetKilled`，按配置给敌方击杀产费；`deployable` 选择标准返费上限与倍率，不自行维护部署账本。野鬃普通攻击采用[公共单体近战攻击](../../../../../src/content/operators/common/attack.ts)，历阵锐枪芬的替代攻击及野鬃的推力攻击保留各自程序并复用 [公共 targeting.ts](../../../../../src/content/common/targeting.ts)，阻挡容量由标准属性表达。
 - 个人首次部署优惠、天赋编队减费、额外技能产费和特殊群攻属于各自机制，不与基础击杀费用、返费限额混用。CHG-Y 按实际低血目标资格和伤害计算绑定后再共享，不预设特殊实现。
 
 ## 已接入干员
