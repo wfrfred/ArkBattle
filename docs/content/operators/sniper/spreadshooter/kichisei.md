@@ -15,4 +15,4 @@
 ## 取舍与未核实项
 
 - 原生敌方类型身份用当前已接入 Enemy 的 Ranked 身份及 Definition ID 适配，不按显示名称或 Unit Ref 去重。多目标按既有散射手顺序完成伤害，前一目标击倒产生的后续伤害倍率可用于下一目标。
-- ON_AFTER_ATTACK 对单释放攻击按完整输出的 afterOutput 表达，未复制来源旗标 Buff FSM；控制使用现有标准效果及各自抗性政策。未执行实机验证原生内部同帧事件细序。
+- ON_AFTER_ATTACK 对单释放攻击按完整输出的 afterOutput 表达，未复制来源旗标 Buff FSM。各槽进度保存在当次 Activation，专属 Action 在准备时将绑定的激活 Ref 固定到实际轮次；轮末推进及 S2 附加控制只读取本轮仍为 ACTIVE 的 Activation。控制使用现有标准效果及各自抗性政策。未执行实机验证原生内部同帧事件细序。

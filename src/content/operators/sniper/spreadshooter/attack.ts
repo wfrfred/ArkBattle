@@ -11,8 +11,10 @@ import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vi
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
     roundHit,
-    create as attack,
+    createPrepared,
+    validateTiming,
     type AttackDefinition,
+    type PreparedAttackDefinition,
     type SingleScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 import { hatred } from "../../../common/targeting.js";
@@ -20,11 +22,21 @@ import type { Operator } from "../../common/unit.js";
 
 type Target = Unit & Vitality;
 
-export type Attachment<H extends Operator = Operator> = (
+export type Attachment<H extends Operator = Operator, E extends object = object> = (
     battle: BattleState,
     source: H,
     target: Ref<Target>,
+    data: E,
 ) => BattleState;
+
+interface PreparedAttack<P extends object, E extends object, H extends Operator> extends Pick<
+    PreparedAttackDefinition<P, E, H>,
+    "id" | "initialize" | "afterOutput"
+> {
+    readonly timing: SingleScaledAttackTiming;
+    readonly prepareData: (battle: BattleState, state: P) => E | null;
+    readonly attachments: readonly Attachment<H, E>[];
+}
 
 function targets(battle: BattleState, source: Operator) {
     return sort(
@@ -48,15 +60,49 @@ export function createAttack<H extends Operator = Operator>(
     attachments: readonly Attachment<H>[],
     afterOutput?: AttackDefinition<H>["afterOutput"],
 ) {
-    return attack<H>({
+    return createPreparedAttack<object, object, H>({
         id,
+        timing,
+        initialize: (battle) => ({ state: battle, value: {} }),
+        prepareData: () => ({}),
+        attachments,
+        ...(afterOutput === undefined ? {} : { afterOutput }),
+    });
+}
+
+export function createPreparedAttack<P extends object, E extends object, H extends Operator>({
+    id,
+    timing,
+    initialize,
+    prepareData,
+    attachments,
+    afterOutput,
+}: PreparedAttack<P, E, H>) {
+    validateTiming(timing);
+
+    return createPrepared<P, E, H>({
+        id,
+        initialize,
         normalAttack: true,
-        hitType: "PHYSICAL",
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
-        timing,
         ...(afterOutput === undefined ? {} : { afterOutput }),
-        select: (battle, host) => ({ state: battle, value: targets(battle, host.get(battle)!) }),
+        prepare(battle, host, self) {
+            const data = prepareData(battle, self.state);
+
+            return {
+                state: battle,
+                value:
+                    data === null
+                        ? null
+                        : {
+                              timing,
+                              data,
+                              hitType: "PHYSICAL",
+                              targets: targets(battle, host.get(battle)!),
+                          },
+            };
+        },
         onStart(battle, host) {
             const source = host.get(battle)!;
 
@@ -90,7 +136,7 @@ export function createAttack<H extends Operator = Operator>(
                 }
 
                 for (const attach of attachments) {
-                    battle = attach(battle, source, target);
+                    battle = attach(battle, source, target, self.state.round.data);
                     source = host.get(battle);
 
                     if (

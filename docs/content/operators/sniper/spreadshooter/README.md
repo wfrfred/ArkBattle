@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/sniper/spreadshooter/attack.ts) 的 `createAttack` 建立直接全量群攻，必须有目标方开始，释放时重查名单，无目标则取消并清冷却；逐目标复验实际接收资格，附加行为先于本笔主伤害，整轮结束可执行后继。具体模式的时序、附加输出与轮末逻辑由角色配置，不推定所有技能形态都直接攻击整个范围。
+- [attack.ts](../../../../../src/content/operators/sniper/spreadshooter/attack.ts) 的 `createAttack` 建立直接全量群攻，`createPreparedAttack` 供需要精确持久 Action 状态和轮级数据的攻击形态使用（例如吉星绑定当次 Activation）。须在准备时满足资格并有目标方开始，释放时重查名单，无目标则取消并清冷却；逐目标复验实际接收资格，附加行为先于本笔主伤害，附加行为与轮末后继可读取本轮数据。具体模式的时序、附加输出与轮末逻辑由角色配置，不推定所有技能形态都直接攻击整个范围。
 - [trait.ts](../../../../../src/content/operators/sniper/spreadshooter/trait.ts) 的 `closeRangeAttack` 使用独立格范围与倍率，复用 [狙击公共近距来源倍率](../../../../../src/content/operators/sniper/common/close-range.ts)；不改变选敌射程。其他角色实际近排范围绑定、特殊伤害是否使用该倍率及模式差异需按能力核实。
 
 ## 已接入干员

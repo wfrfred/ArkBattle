@@ -6,6 +6,7 @@ import { create } from "../../../../../dist/content/operators/sniper/spreadshoot
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { bind, sluggish, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { calculateDamage, createRequest } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
@@ -51,7 +52,7 @@ function nextRound(state, targets) {
     return advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE" && e.targetUnitId === targets[0].id), 130);
 }
 
-test("S1 applies a single additive attack stack after the complete volley, saturates and clears", () => {
+test("S1 stacks once per volley, saturates and starts fresh after switching back", () => {
     const scene = skillScene(0);
     const { source, targets, p } = scene;
     let state = scene.state;
@@ -65,18 +66,35 @@ test("S1 applies a single additive attack stack after the complete volley, satur
     }
     state = advanceTo(state, source.get(state).skill.activation.duration.endsAtTick + 1);
     near(resolveAttack(state, source.get(state)), base);
+    state = nextRound(state, targets);
+    for (const hit of state.events.filter(e => e.type === "DAMAGE")) near(hit.amount, base);
+
+    state = chargeAndRequest(state, source, p.skill.cost);
+    state = nextRound(state, targets);
+    for (const hit of state.events.filter(e => e.type === "DAMAGE")) near(hit.amount, base);
+    near(resolveAttack(state, source.get(state)), base * (1 + p.skill.attack));
 });
 
-test("S2 applies one shared slow, bind, stun phase to the whole volley and then cycles", () => {
+test("S2 cycles control once per volley and resets to slow on the next activation", () => {
     const scene = skillScene(1);
-    const { source, targets } = scene;
+    const { source, targets, p } = scene;
+    const control = (state, target) => effects.forHost(state, target).filter(e => [sluggish, bind, stun].includes(e.definition) && e.lifecycle === "ACTIVE").toArray().map(e => e.definition);
     let state = scene.state;
     for (const status of [sluggish, bind, stun, sluggish]) {
         state = nextRound(state, targets);
+        for (const hit of state.events.filter(e => e.type === "DAMAGE")) near(hit.amount, p.attributes.attack * (1 + p.skill.attack));
         for (const target of targets) {
-            const active = effects.forHost(state, target).filter(e => [sluggish, bind, stun].includes(e.definition) && e.lifecycle === "ACTIVE").toArray();
-            assert.deepEqual(active.map(e => e.definition), [status]);
+            assert.deepEqual(control(state, target), [status]);
         }
     }
-    assert.ok(source.get(state).skill.activation);
+
+    state = skills.finish(state, skills.ref(source.get(state).skill.activation));
+    for (const target of targets) assert.deepEqual(control(state, target), [sluggish]);
+    state = advanceTo(state, state.tick + p.skill.sluggishTicks);
+    state = nextRound(state, targets);
+    for (const target of targets) assert.deepEqual(control(state, target), []);
+
+    state = chargeAndRequest(state, source, p.skill.cost);
+    state = nextRound(state, targets);
+    for (const target of targets) assert.deepEqual(control(state, target), [sluggish]);
 });

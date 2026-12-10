@@ -3,29 +3,22 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createAttack } from "../attack.js";
+import { createNormal } from "./attack.js";
 import { closeRangeAttack } from "../trait.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createSkill } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { hooks } from "./talent.js";
 
 export type Kichisei = Operator & ActionCapability<Kichisei> & SkillCapability<Kichisei>;
 
 export function create(parameters: Parameters): Kichisei["definition"] {
     const { attributes } = parameters;
-    const normal = createAttack<Kichisei>(
-        "normal-attack",
-        {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 70,
-            minScale: 0.1,
-            maxScale: null,
-            triggers: [{ type: "RELEASE", offsetTicks: 15 }],
-        },
-        [],
-    );
-    const program = createSkill(parameters.skill, normal);
+    const normal = createNormal();
+    const program =
+        parameters.skill.type === "S1"
+            ? createS1(parameters.skill, normal)
+            : createS2(parameters.skill, normal);
 
     return {
         ...baseUnit(operatorId, { base: "SNIPER", sub: "SPREADSHOOTER" }, parameters),
