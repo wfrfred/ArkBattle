@@ -17,48 +17,49 @@ import type { Parameters } from "../parameters.js";
 
 interface Recovery {
     readonly nextPulse: number;
-    readonly attack: number | null;
-    readonly scale: number;
 }
 
-const recovery: effects.Definition<Recovery, Target> = {
-    id: "ukusik/sustained-healing",
-    group: {
+function recovery(attack: number, scale: number): effects.Definition<Recovery, Target> {
+    return {
         id: "ukusik/sustained-healing",
-        type: "EXTEND",
-        partition: (battle, source) =>
-            source === null ? null : (cardForUnit(battle, source) ?? source),
-    },
-    initialize: (battle) => ({
-        nextPulse: battle.tick + TICKS_PER_SECOND,
-        attack: null,
-        scale: 0,
-    }),
-    onTick(battle, self) {
-        const { nextPulse, attack, scale } = self.state;
-        if (battle.tick < nextPulse) {
-            return battle;
-        }
+        group: {
+            id: "ukusik/sustained-healing",
+            type: "EXTEND",
+            partition: (battle, source) =>
+                source === null ? null : (cardForUnit(battle, source) ?? source),
+        },
+        initialize: (battle) => ({
+            nextPulse: battle.tick + TICKS_PER_SECOND,
+        }),
+        onTick(battle, self) {
+            const { nextPulse } = self.state;
+            if (battle.tick < nextPulse) {
+                return battle;
+            }
 
-        battle = effects.setState(battle, ref(self), {
-            ...self.state,
-            nextPulse: nextPeriodicTick(nextPulse, battle.tick, TICKS_PER_SECOND),
-        });
+            battle = effects.setState(battle, ref(self), {
+                ...self.state,
+                nextPulse: nextPeriodicTick(nextPulse, battle.tick, TICKS_PER_SECOND),
+            });
 
-        if (attack === null || !canReceiveHp(battle, self.ref.host)) {
-            return battle;
-        }
+            if (!canReceiveHp(battle, self.ref.host)) {
+                return battle;
+            }
 
-        const request = {
-            source: self.source?.get(battle)?.lifecycle === "ACTIVE" ? self.source : null,
-            target: self.ref.host,
-            parameters: { power: attack, multiplier: scale },
-        };
+            const request = {
+                source: self.source?.get(battle)?.lifecycle === "ACTIVE" ? self.source : null,
+                target: self.ref.host,
+                parameters: { power: attack, multiplier: scale },
+            };
 
-        return healing.applyHealing(request, healing.calculateHealing(battle, request, null), null)
-            .state;
-    },
-};
+            return healing.applyHealing(
+                request,
+                healing.calculateHealing(battle, request, null),
+                null,
+            ).state;
+        },
+    };
+}
 
 interface Concealment {
     readonly nextCheck: number;
@@ -112,19 +113,7 @@ export function attachment(skill: Extract<Parameters["skill"], { type: "S2" }>):
             enabled: true,
             expiration: effects.duration(skill.durationTicks),
         };
-        const installed = effects.install(battle, target, recovery, initial);
-        battle = installed.state;
-
-        if (installed.value !== null) {
-            const current = effects.get(battle, installed.value, recovery);
-            if (current?.state.attack === null) {
-                battle = effects.setState(battle, ref(current), {
-                    ...current.state,
-                    attack,
-                    scale: skill.pulseScale,
-                });
-            }
-        }
+        battle = effects.install(battle, target, recovery(attack, skill.pulseScale), initial).state;
 
         const unit = target.get(battle);
 
