@@ -4,13 +4,11 @@ import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/fighter/jackie/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/fighter/jackie/unit.js";
-import { advanceActions } from "../../../../../dist/core/battle/step.js";
-import * as effects from "../../../../../dist/core/effect/index.js";
-import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
+import { step } from "../../../../../dist/core/battle/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target, chargeAndActivate } from "../../../../helpers/scenario.js";
+import { placeOperator, target, chargeAndActivate, advanceTo, advanceUntil } from "../../../../helpers/scenario.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
 
 const profile = {elite: 2, level: 70, potential: 5, trust: 100, module: {id: "uniequip_002_jaksel", level: 3}, skillIndex: 0, skillLevel: 10};
@@ -30,12 +28,12 @@ test("Jackie's successful physical evasion refreshes her attack speed without st
     const dodged = hit(arts.state);
     assert.equal(dodged.value.received.reason, "MISS");
     assert.equal(resolveSpeed(host.get(dodged.state)), 112);
-    const second = hit({ ...dodged.state, tick: 1 });
+    const second = hit(step(dodged.state, []));
     assert.equal(second.value.received.reason, "MISS");
     assert.equal(resolveSpeed(host.get(second.state)), 112);
-    let state = effects.advance({ ...second.state, tick: 150 });
+    let state = advanceTo(second.state, 151);
     assert.equal(resolveSpeed(host.get(state)), 112);
-    state = effects.advance({ ...state, tick: 151 });
+    state = step(state, []);
     assert.equal(resolveSpeed(host.get(state)), 100);
 });
 
@@ -43,20 +41,28 @@ test("Jackie S2 replaces normal attacks with cooldown-limited counterattacks", (
     const {state: initial, host, enemy} = setup(1, 21); // .432, .447 and .283 against 40%, 15% and 70%.
     let state = chargeAndActivate(initial, host, 30).state;
     const atk = resolve({...profile, skillIndex: 1}, tables).attributes.attack;
-    const hit = (at, type) => damage({...state, tick: at}, { attackHit: null,source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, type)});
-    let incoming = hit(0, "ARTS");
+    const hit = (type) => damage(state, { attackHit: null,source: enemy, target: host, applyWay: "MELEE", parameters: parameters(600, type)});
+    let incoming = hit("ARTS");
     assert.equal(incoming.value.type, "APPLIED");
     state = incoming.state;
     assert.equal(resolveSpeed(host.get(state)), 100);
-    incoming = hit(0, "PHYSICAL");
+    incoming = hit("PHYSICAL");
     assert.equal(incoming.value.received.reason, "MISS");
     state = incoming.state;
-    incoming = hit(1, "PHYSICAL");
+    state = step(state, []);
+    incoming = hit("PHYSICAL");
     assert.equal(incoming.value.received.reason, "MISS");
     state = incoming.state;
-    for (let tick = 1; tick <= 25; tick++) state = advanceActions({...state, tick});
-    assert.deepEqual(state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id).map(e => e.amount), [atk * 1.6]);
-    state = skills.advance({...state, tick: 540}, host);
-    for (let tick = 540; tick < 570; tick++) state = advanceActions({...state, tick});
-    assert.equal(state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id).at(-1).amount, atk);
+    const hits = state => state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id);
+    const counterHits = [];
+    while (state.tick < 540) {
+        state = step(state, []);
+        counterHits.push(...hits(state));
+    }
+    assert.deepEqual(counterHits.map(e => e.amount), [atk * 1.6]);
+    assert.notEqual(host.get(state).skill.activation, null);
+    state = step(state, []);
+    assert.equal(host.get(state).skill.activation, null);
+    state = advanceUntil(state, state => hits(state).length > 0, 30);
+    assert.equal(hits(state)[0].amount, atk);
 });

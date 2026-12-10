@@ -1,38 +1,14 @@
-// Contract: [Content](../../../../../docs/content/operators/guard/soloblade/utage.md).
+// Contract: [Content](../../../../../docs/content/operators/guard/soloblade/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tables } from "../../../../helpers/tables.js";
-import { resolve } from "../../../../../dist/content/operators/guard/soloblade/utage/parameters.js";
-import { create } from "../../../../../dist/content/operators/guard/soloblade/utage/unit.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import * as targeting from "../../../../../dist/core/battle/targeting/index.js";
-import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target as addTarget } from "../../../../helpers/scenario.js";
-import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
-import { attribute } from "../../../../helpers/attribute.js";
-import { damage, parameters } from "../../../../helpers/vitality.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
+import { step } from "../../../../../dist/core/battle/index.js";
+import { setup, target, hp, hit } from "./scenario.js";
 
-const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_utage", level: 1 };
-const build = (configuration = {}) => resolve({ ...base, ...configuration }, tables);
-const setup = (configuration = {}) => placeOperator(
-    battle([], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite }), create(build(configuration)), [1, 0],
-);
-function target(state, side = "ENEMY") {
-    return addTarget(state, [2, 0], {
-        side: { value: side }, profession: { base: "TRAP", sub: null, extra: [] },
-        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
-        blockable: { volume: 1, restrictions: [] },
-    });
-}
-const hp = (state, host) => host.get(state).vitality.health.hp;
-const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { attackHit: null, source, target, parameters: parameters(power, type) });
-function tickEffects(state, through) {
-    for (let tick = state.tick + 1; tick <= through; tick++) state = effects.advance({ ...state, tick });
-    return state;
-}
 
 test("Soloblade trait heals during damage output even when the target subsequently blocks, and excludes friendly targets", () => {
     const { state: initial, ref: host } = setup();
@@ -54,12 +30,12 @@ test("SBL-X shelter activates only below its health threshold and ends on recove
     const { state: initial, ref: host } = setup({ module: moduleX });
     const full = hp(initial, host);
     let state = hit(initial, host, full / 2).state;
-    state = tickEffects(state, 1);
+    state = step(state, []);
     const wounded = hit(state, host, 100, "ARTS");
     assert.equal(wounded.value.application.hpLoss, 100);
-    state = tickEffects(wounded.state, 2);
+    state = step(wounded.state, []);
     assert.equal(hit(state, host, 100, "ARTS").value.application.hpLoss, 75);
     state = vitality.increaseHp(state, host, 200).state;
-    state = tickEffects(state, 3);
+    state = step(state, []);
     assert.equal(hit(state, host, 100, "ARTS").value.application.hpLoss, 100);
 });

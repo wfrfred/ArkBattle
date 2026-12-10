@@ -1,9 +1,6 @@
 // Contract: [Content](../../../../../docs/content/operators/guard/soloblade/utage.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tables } from "../../../../helpers/tables.js";
-import { resolve } from "../../../../../dist/content/operators/guard/soloblade/utage/parameters.js";
-import { create } from "../../../../../dist/content/operators/guard/soloblade/utage/unit.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
@@ -11,27 +8,9 @@ import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advanceActions } from "../../../../../dist/core/battle/step.js";
-import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target as addTarget, near as approximate, advanceTo, advanceUntil } from "../../../../helpers/scenario.js";
-import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
-import { attribute, vitality as vitalityDefinition } from "../../../../helpers/attribute.js";
-import { damage, parameters } from "../../../../helpers/vitality.js";
-
-const base = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
-const build = (configuration = {}) => resolve({ ...base, ...configuration }, tables);
-const setup = (configuration = {}) => placeOperator(
-    battle([], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite }), create(build(configuration)), [1, 0],
-);
-function target(state, side = "ENEMY", position = [2, 0], maxHp = 10000) {
-    return addTarget(state, position, {
-        side: { value: side }, profession: { base: "TRAP", sub: null, extra: [] },
-        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
-        blockable: { volume: 1, restrictions: [] },
-        vitality: vitalityDefinition(maxHp),
-    });
-}
-const hp = (state, host) => host.get(state).vitality.health.hp;
-const hit = (state, target, power, type = "TRUE", source = null) => damage(state, { attackHit: null, source, target, parameters: parameters(power, type) });
+import { near as approximate, advanceTo, advanceUntil } from "../../../../helpers/scenario.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { build, setup, target, hp, hit } from "./scenario.js";
 
 test("Utage S2 applies a single deployment LOSS then uses Arts until the timed bonus ends", () => {
     const configuration = { skillIndex: 1 };
@@ -74,15 +53,32 @@ test("S1 interrupts attacking, sets zero blocker capacity, and regenerates maxim
     assert.equal(actions.hasExecution(state, host, null), false);
     assert.equal(resolveCapacity(host.get(state).definition.blocker, host.get(state).blocker), 0);
     assert.equal(blocking.blockerOf(state, enemy.ref), undefined);
-    for (let tick = 1; tick <= 30; tick++) {
-        state = vitality.advance({ ...state, tick }, host);
-        state = advanceActions(state);
-    }
+    state = advanceTo(state, 30);
     approximate(hp(state, host), full * 0.6);
     assert.equal(hp(state, enemy.ref), 10000);
-    state = skills.advance({ ...state, tick: 240 }, host);
+    state = advanceTo(state, 241);
     assert.equal(resolveCapacity(host.get(state).definition.blocker, host.get(state).blocker), 1);
     assert.equal(vitality.resolveRecoverySpeed(state, host.get(state)), 0);
-    for (let tick = 240; tick <= 280; tick++) state = advanceActions({ ...state, tick });
+    state = advanceTo(state, 281);
     assert.ok(hp(state, enemy.ref) < 10000);
+});
+
+test("Utage's Cold Blood increases attack and defense strictly below its HP threshold", () => {
+    const configuration = { module: { id: "uniequip_002_utage", level: 3 } };
+    const resolved = build(configuration);
+    const { state: initial, ref: host } = setup(configuration);
+    const full = hp(initial, host);
+    const threshold = full * resolved.coldBlood.threshold;
+    const stats = state => [
+        resolveAttack(state, host.get(state)),
+        vitality.resolveDefense(state, host.get(state)),
+    ];
+    const baseStats = stats(initial);
+    let state = step(hit(initial, host, full - threshold).state, []);
+    assert.deepEqual(stats(state), baseStats);
+    state = step(hit(state, host, 1).state, []);
+    approximate(stats(state)[0], baseStats[0] * (1 + resolved.coldBlood.attack));
+    approximate(stats(state)[1], baseStats[1] * (1 + resolved.coldBlood.defense));
+    state = step(vitality.increaseHp(state, host, 1).state, []);
+    assert.deepEqual(stats(state), baseStats);
 });
