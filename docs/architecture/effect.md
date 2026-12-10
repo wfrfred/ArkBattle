@@ -292,6 +292,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 其余标准属性竞争组（[Case 01 公共属性型竞争键](../research/cases/01-buff-installation-and-parent-scope.md#2026-12-09-补核公共属性型竞争键)）：
 
 - 鼓舞：`encourageAttack(amount)`、`encourageDefense(amount)`、`encourageMaxHp(amount)` 接收有限非负的实际采样量，分别按 `attribute/encourage/attack`、`attribute/encourage/defense`、`attribute/encourage/max-hp` 的 DEFAULT 组取最高，并在对应属性的最终加值乘区输出。不同属性独立竞争；来源取样、刷新与父项生命由 Content 决定。项目比较实际采样量，不将这一政策声称为精确复刻原生自动优先级的黑板量化。依据 [Case 01 §5](../research/cases/01-buff-installation-and-parent-scope.md#5-鼓舞对照贡献有采样事实与刷新过程)。
+- 目标侧属性偷取：`stealAttackTarget(amount)`、`stealDefenseTarget(amount)`、`stealMaxHpTarget(amount)`、`stealAttackSpeedTarget(amount)` 分别使用 `attribute/steal-target/{attack,defense,max-hp,attack-speed}` DEFAULT 竞争组，跨来源取最高非负采样量，以 `finalAddition: -amount` 扣减。不同属性、普通减益与偷取者自身收益相互独立，实际取样、上限及双端生命周期由 Content 表达；见 [Case 59](../research/cases/59-viviana.md)。
 - `encourageImmunity`（`attribute/encourage-immunity`）是标准选择身份，`isEncourageImmune(battle, host)` 查询有效标记。需要排除该组的鼓舞选择器显式消费此谓词；标记自身不设置 admission 免疫或净化。依据 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。
 - `massLoss`（`attribute/mass-loss`）为所有标准轻量化来源的独立 DEFAULT 组，质量等级加算 -1，不与其他普通重量修正强制竞争。
 - `peakPerformanceAttack(ratio)` 与 `peakPerformanceAttackSpeed(amount)` 为精力充沛的两个标准子项，分别在 `attribute/peak-performance/attack` 和 `attribute/peak-performance/attack-speed` DEFAULT 组取最高，输出普通攻击力乘数和实际攻速加值。血线门槛、父效果生命周期和具体参数归 Content，不能用一个竞争父项代替两个独立子项。

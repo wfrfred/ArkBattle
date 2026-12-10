@@ -13,11 +13,12 @@ import * as effects from "../../../dist/core/effect/index.js";
 import {
     encourageAttack, encourageDefense, encourageMaxHp, encourageImmunity, isEncourageImmune,
     massLoss, peakPerformanceAttack, peakPerformanceAttackSpeed, spRecover, weaken,
+    stealAttackTarget, stealDefenseTarget, stealMaxHpTarget, stealAttackSpeedTarget,
 } from "../../../dist/core/effects/attribute.js";
 import { berserk, spRecovery } from "../../../dist/core/effects/berserk.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as offense from "../../../dist/core/unit/capability/offense/index.js";
-import { resolveSpeed } from "../../../dist/core/unit/capability/action/index.js";
+import { resolveSpeed, setSpeedContribution } from "../../../dist/core/unit/capability/action/index.js";
 import { resolveRecoverySpeed } from "../../../dist/core/unit/capability/skill/index.js";
 import { shiftable } from "../../../dist/core/unit/capability/shifting/index.js";
 import * as health from "../../../dist/core/unit/capability/vitality/index.js";
@@ -87,6 +88,55 @@ test("encourage uses independently competing sampled final additions for attack,
     state = effects.remove(state, stronger.value);
     state = effects.remove(state, moreHp.value);
     assert.deepEqual(values(), [200, 380, 1600]);
+});
+
+test("target attribute theft independently subtracts the strongest sampled final amount across sources", () => {
+    const host = spawn(battle(), {
+        id: "host", hooks: Hooks.empty(), offense: { attack: attribute(100) },
+        vitality: vitality(1000, { defense: attribute(200) }),
+        action: actionCapability(),
+    }, [1, 1]);
+    const first = spawn(host.state, { id: "source", hooks: Hooks.empty() }, [2, 1]);
+    const second = spawn(first.state, { id: "source", hooks: Hooks.empty() }, [3, 1]);
+    const ordinary = { id: "ordinary", group: null, value: [modifier({ multiplier: 0.5 })] };
+    let state = update(second.state, host.ref, offense.setAttackContribution(ordinary));
+    state = update(state, host.ref, health.setContribution("defense", ordinary));
+    state = update(state, host.ref, health.setMaxHpContribution(ordinary));
+    state = update(state, host.ref, setSpeedContribution(ordinary));
+    const values = () => {
+        const unit = host.ref.get(state);
+        return [
+            offense.resolveAttack(state, unit),
+            health.resolveDefense(state, unit),
+            health.resolveMaxHp(unit.definition.vitality, unit.vitality),
+            resolveSpeed(unit),
+        ];
+    };
+    const one = { ...effectInitial, source: first.ref };
+    const two = { ...effectInitial, source: second.ref };
+    const attack = effects.install(state, host.ref, stealAttackTarget(20), one);
+    const defense = effects.install(attack.state, host.ref, stealDefenseTarget(60), one);
+    const hp = effects.install(defense.state, host.ref, stealMaxHpTarget(100), one);
+    const speed = effects.install(hp.state, host.ref, stealAttackSpeedTarget(15), one);
+    state = speed.state;
+    assert.deepEqual(values(), [130, 240, 1400, 135]);
+
+    const attack2 = effects.install(state, host.ref, stealAttackTarget(40), two);
+    const defense2 = effects.install(attack2.state, host.ref, stealDefenseTarget(30), two);
+    const hp2 = effects.install(defense2.state, host.ref, stealMaxHpTarget(200), two);
+    const speed2 = effects.install(hp2.state, host.ref, stealAttackSpeedTarget(10), two);
+    state = speed2.state;
+    assert.deepEqual(values(), [110, 240, 1300, 135]);
+
+    state = effects.remove(state, attack2.value);
+    state = effects.remove(state, defense.value);
+    state = effects.remove(state, hp2.value);
+    state = effects.remove(state, speed.value);
+    assert.deepEqual(values(), [130, 270, 1400, 140]);
+    for (const held of [attack, defense2, hp, speed2]) {
+        state = effects.remove(state, held.value);
+    }
+    assert.deepEqual(values(), [150, 300, 1500, 150]);
 });
 
 test("encourage immunity is an effective selection marker, not an effect admission rule", () => {

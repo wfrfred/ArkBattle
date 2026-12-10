@@ -31,6 +31,14 @@ export type PeakPerformanceAttackSpeedDefinition = Definition<
     Unit & action.ActionCapability
 >;
 
+export type StealAttackTargetDefinition = Definition<object, Unit & offense.Offense>;
+
+export type StealDefenseTargetDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export type StealMaxHpTargetDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export type StealAttackSpeedTargetDefinition = Definition<object, Unit & action.ActionCapability>;
+
 export type SpRecoverDefinition = Definition<object, Unit & skill.SkillCapability>;
 
 function competingAttribute<H extends Unit>(
@@ -158,6 +166,54 @@ export function peakPerformanceAttackSpeed(amount: number): PeakPerformanceAttac
         "attribute/peak-performance/attack-speed",
         amount,
         modifier({ addition: amount }),
+        action.setSpeedContribution,
+        action.removeSpeedContribution,
+    );
+}
+
+export function stealAttackTarget(amount: number): StealAttackTargetDefinition {
+    assertNonnegativeNumber(amount, "attack steal amount");
+
+    return competingAttribute(
+        "attribute/steal-target/attack",
+        amount,
+        modifier({ finalAddition: -amount }),
+        offense.setAttackContribution,
+        offense.removeAttackContribution,
+    );
+}
+
+export function stealDefenseTarget(amount: number): StealDefenseTargetDefinition {
+    assertNonnegativeNumber(amount, "defense steal amount");
+
+    return competingAttribute(
+        "attribute/steal-target/defense",
+        amount,
+        modifier({ finalAddition: -amount }),
+        (entry) => vitality.setContribution("defense", entry),
+        (id) => vitality.removeContribution("defense", id),
+    );
+}
+
+export function stealMaxHpTarget(amount: number): StealMaxHpTargetDefinition {
+    assertNonnegativeNumber(amount, "maximum HP steal amount");
+
+    return competingAttribute(
+        "attribute/steal-target/max-hp",
+        amount,
+        modifier({ finalAddition: -amount }),
+        vitality.setMaxHpContribution,
+        vitality.removeMaxHpContribution,
+    );
+}
+
+export function stealAttackSpeedTarget(amount: number): StealAttackSpeedTargetDefinition {
+    assertNonnegativeNumber(amount, "attack speed steal amount");
+
+    return competingAttribute(
+        "attribute/steal-target/attack-speed",
+        amount,
+        modifier({ finalAddition: -amount }),
         action.setSpeedContribution,
         action.removeSpeedContribution,
     );
