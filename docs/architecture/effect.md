@@ -218,7 +218,7 @@ Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候�
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、attribute、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、attribute、damage、skill、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 **标准效果归属判据**：凡跨干员、敌人、装置等来源必须共享唯一竞争组或标准机制身份，否则会发生错误叠加、反制或识别失效的效果，必须由 `core/effects/` 提供统一契约；发现新增或变更该标准效果的需求，先暂停受影响部分并进行架构评审。仅提供可选实现复用、并不承担全局竞争或身份契约的程序，归 Content 公共配方，具体施加对象、参数和生命周期仍由各消费者决定。
 
@@ -273,10 +273,12 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 - 非公共竞争组的计次抵挡仍由具体 Content 的 Effect 通过 HP decrease receiving Hook 与 `BLOCKED` 取消协议实现。泥岩的恢复库存和罗比菈塔造型仪的来源库存各自拥有自己的 State、消耗程序和覆盖政策；目前没有实际内容需要统一的计次盾库存接口。成功抵挡先提交消耗，再执行可能重入的具体后继；独立观察者使用 HP damage Completed。不把专属库存或独立组的盾迁入公共单次抵挡组。
 - `barrier(amount, endWhenDepleted?, priority)` 保存剩余额度，`setBarrierAmount` 允许明确更新及按耗尽政策结束；衰减、补充等具体业务归内容。非正工作值跳过；禁止 BLOCKED 时不耗盾；完整吸收取消伤害，部分吸收减少 NORMAL 工作值。FIXED 即使不允许改值，额度不足时仍会按吸收量消费。依据[抵挡及屏障研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
 - `shelter(ratio, priority)` 仅对正数 NORMAL 物理／法术伤害工作值减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
-- `fragile(ratio, priority)` 表达标准脆弱增伤比例，在 NORMAL 物理／法术／真实 HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。不响应元素伤害、LOSS、FIXED、Adjustment、已取消或非正工作值；不另区分攻击方式及环境来源。不同来源和期限共用 DEFAULT 覆盖组 `damage/fragile`，取最高比例，同级、候补时长及恢复顺序沿用普通覆盖组。与庇护等其他伤判按已登记的优先级及顺序正常结算。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)。
-- `artsFragile(ratio, priority)` 限于法术伤害，接收权限与普通脆弱相同；独立 DEFAULT 组 `damage/arts-fragile` 内取最高，与普通脆弱及其他接收效果按其优先级正常乘算。原生 `weak[magic][inf]`／`weak[magic][limit]` 共用 `weak[magic][bonus]`，与 `weak[bonus]` 独立；见[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)。
+- `fragile(type, ratio, priority)` 表达标准脆弱，在正数 NORMAL HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。`FragileType` 包含 GENERAL（物理／法术／真实）、PHYSICAL、ARTS、ELEMENTAL（各匹配对应 HP 类型，不含 EP）。四者各自独立 DEFAULT 竞争组，键分别为 `damage/fragile`、`damage/physical-fragile`、`damage/arts-fragile`、`damage/elemental-fragile`，同组取最高比例。各组与其他接收效果按登记优先级及顺序正常结算，不响应 LOSS、FIXED、Adjustment 或已取消工作值，不另区分攻击方式、环境来源。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)、[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)及 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
+- `damageReduction(type, amount, priority)` 按最终 HP 伤害类型（PHYSICAL／ARTS／TRUE／ELEMENTAL）进入独立 DEFAULT 组 `damage/{type}-reduction`（type 小写），同组取最高非负固定抵减量。只对匹配类型的 NORMAL 工作值计算 `max(0, amountBefore - amount)`；不响应 FIXED、LOSS、Adjustment、取消或 EP。归零仍是非取消的工作值，不消耗护盾额度、不重走伤害公式保底。依据 [Case 38 固定值抵减补核](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
 
-- `physicalFragile(ratio, priority)` 与 `elementalFragile(ratio, priority)` 分别只放大 NORMAL 物理 HP／元素 HP 伤害，沿用 `fragile` 许可与比率输入，独立 DEFAULT 键为 `damage/physical-fragile`、`damage/elemental-fragile`。元素脆弱不作用于 EP 损伤，各类脆弱按各自组取最高后正常乘算。依据 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
+### 标准来源伤害效果
+
+[damage](../../src/core/effects/damage.ts) 提供 `artsDamageEnhance(ratio, priority)`。共享 `damage/arts-enhance` DEFAULT 组内选择最高有限非负比例；在来源 `damage.output` 阶段，按最终 ARTS 类型将工作值乘 `1 + ratio`，排除 LOSS。安装时登记、结束时撤除，只有当前 ACTIVE 实例参与；与目标侧 ARTS 脆弱及固定抵减独立。来源按现有派发宿主确定，遵循 [Resource](resource.md) 的 Calculate→Apply 顺序，后续接收阶段固定或取消不回溯重算来源输出。具体内容的额外攻击资格不由共享竞争组推定。依据 [Case 38 固定值抵减与来源法术倍率许可](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
 
 ### 标准属性效果
 

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { silence } from "../../../../../core/effects/abnormal/index.js";
-import { fragile } from "../../../../../core/effects/protection/damage.js";
+import { fragile } from "../../../../../core/effects/protection.js";
 import { isAlive, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
@@ -15,7 +15,7 @@ export function createTalent({
         ...(silenceTicks === 0 ? [] : [{ definition: silence, ticks: silenceTicks }]),
         ...(weakness === null
             ? []
-            : [{ definition: fragile(weakness.ratio), ticks: weakness.durationTicks }]),
+            : [{ definition: fragile("GENERAL", weakness.ratio), ticks: weakness.durationTicks }]),
     ];
 
     return (battle: BattleState, host: Ref<Unit>, target: Ref<Unit & Vitality>) => {

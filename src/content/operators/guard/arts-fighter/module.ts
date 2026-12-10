@@ -8,7 +8,7 @@ import {
     type Definition,
     type Effect,
 } from "../../../../core/effect/index.js";
-import { artsFragile } from "../../../../core/effects/protection/damage.js";
+import { fragile } from "../../../../core/effects/protection.js";
 import { Hooks } from "../../../../core/hook.js";
 import {
     compose,
@@ -83,7 +83,7 @@ export function blockedArtsFragile(ratio: number) {
     }
 
     const id = "arts-fighter/module-blocked-fragile";
-    const fragile = artsFragile(ratio);
+    const fragileDefinition = fragile("ARTS", ratio);
 
     function clear(state: State, self: Effect<FragileState, FragileHost>): State {
         state = setState(state, ref(self), { recipients: [] });
@@ -132,7 +132,7 @@ export function blockedArtsFragile(ratio: number) {
                 continue;
             }
 
-            const installed = install(state, ref(target), fragile, {
+            const installed = install(state, ref(target), fragileDefinition, {
                 source: host,
                 scopes: [parent],
                 resistable: false,

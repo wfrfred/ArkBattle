@@ -23,9 +23,7 @@ export {
     setBarrierAmount,
     shelter,
     fragile,
-    artsFragile,
-    physicalFragile,
-    elementalFragile,
+    damageReduction,
     type BarrierState,
     type BarrierEffect,
     type BarrierDefinition,
@@ -33,7 +31,9 @@ export {
     type DodgeDefinition,
     type DamageBlockOnceDefinition,
     type ShelterDefinition,
+    type FragileType,
     type FragileDefinition,
+    type DamageReductionDefinition,
 } from "./protection/damage.js";
 
 export const invincibleRestriction: targetable.Restriction = {

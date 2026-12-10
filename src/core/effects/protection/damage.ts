@@ -241,13 +241,16 @@ export function shelter(ratio: number, priority = 0): ShelterDefinition {
     );
 }
 
-function fragileFor(
-    id: string,
-    damageTypes: readonly DamageType[],
-    ratio: number,
-    priority: number,
-): Definition<object, DamageProtectionHost> {
+export type FragileType = "GENERAL" | "PHYSICAL" | "ARTS" | "ELEMENTAL";
+
+export type FragileDefinition = Definition<object, DamageProtectionHost>;
+
+export function fragile(type: FragileType, ratio: number, priority = 0): FragileDefinition {
     assertNonnegativeNumber(ratio, "fragile ratio");
+
+    const id = type === "GENERAL" ? "damage/fragile" : `damage/${type.toLowerCase()}-fragile`;
+    const damageTypes: readonly DamageType[] =
+        type === "GENERAL" ? ["PHYSICAL", "ARTS", "TRUE"] : [type];
 
     return receivingEffect(
         id,
@@ -268,20 +271,31 @@ function fragileFor(
     );
 }
 
-export type FragileDefinition = Definition<object, DamageProtectionHost>;
+export type DamageReductionDefinition = Definition<object, DamageProtectionHost>;
 
-export function fragile(ratio: number, priority = 0): FragileDefinition {
-    return fragileFor("damage/fragile", ["PHYSICAL", "ARTS", "TRUE"], ratio, priority);
-}
+export function damageReduction(
+    type: DamageType,
+    amount: number,
+    priority = 0,
+): DamageReductionDefinition {
+    assertNonnegativeNumber(amount, "damage reduction amount");
 
-export function artsFragile(ratio: number, priority = 0): FragileDefinition {
-    return fragileFor("damage/arts-fragile", ["ARTS"], ratio, priority);
-}
+    const id = `damage/${type.toLowerCase()}-reduction`;
 
-export function physicalFragile(ratio: number, priority = 0): FragileDefinition {
-    return fragileFor("damage/physical-fragile", ["PHYSICAL"], ratio, priority);
-}
+    return receivingEffect(
+        id,
+        { id, type: "DEFAULT", priority: amount },
+        () => ({}),
+        priority,
+        (battle, _self, context, pending) => {
+            if (pending.type !== "NORMAL" || context.calculated.type !== type) {
+                return { state: battle, value: pending };
+            }
 
-export function elementalFragile(ratio: number, priority = 0): FragileDefinition {
-    return fragileFor("damage/elemental-fragile", ["ELEMENTAL"], ratio, priority);
+            return {
+                state: battle,
+                value: { ...pending, amount: Math.max(0, pending.amount - amount) },
+            };
+        },
+    );
 }

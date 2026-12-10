@@ -7,7 +7,7 @@ import {
     type Definition,
     type Effect,
 } from "../../../../../core/effect/index.js";
-import { fragile } from "../../../../../core/effects/protection/damage.js";
+import { fragile } from "../../../../../core/effects/protection.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasSide } from "../../../../../core/unit/capability/classification/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
@@ -28,7 +28,7 @@ interface State {
 }
 
 function controller(talent: NonNullable<Parameters["talent"]>): Definition<State, Target> {
-    const protection = fragile(talent.ratio);
+    const protection = fragile("GENERAL", talent.ratio);
 
     function refresh(battle: BattleState, self: Effect<State, Target>): BattleState {
         const host = self.ref.host.get(battle);

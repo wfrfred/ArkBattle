@@ -15,7 +15,8 @@ import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustmen
 import * as rng from "../../../dist/core/common/rng.js";
 import { setMaxMinusHpRatio } from "../../../dist/core/unit/capability/vitality/index.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { artsFragile, barrier, damageBlockOnce, dodge, elementalFragile, fragile, isBarrier, isUndead, physicalFragile, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection.js";
+import { artsDamageEnhance } from "../../../dist/core/effects/damage.js";
+import { barrier, damageBlockOnce, damageReduction, dodge, fragile, isBarrier, isUndead, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection.js";
 
 function fixture(overrides = {}, extraDefinition = {}) {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({
@@ -178,7 +179,7 @@ test("barrier, shelter and fragile still skip nonpositive receiving work values"
     }));
     const shield = effects.install(reduced, first, barrier(100), effectInitial);
     const sheltered = effects.install(shield.state, first, shelter(0.5), effectInitial);
-    const exposed = effects.install(sheltered.state, first, fragile(0.5), effectInitial);
+    const exposed = effects.install(sheltered.state, first, fragile("GENERAL", 0.5), effectInitial);
     const observed = units.update(exposed.state, first, units.setHook(decrease.receiving, {
         id: "observe", priority: -100,
         invoke(state, _context, pending) {
@@ -286,7 +287,7 @@ test("shelter competes by strength, preserves fixed and nonphysical/nonarts dama
 
 test("fragile amplifies the receiving amount after physical and arts formulas, including ordinary true damage", () => {
     const { state, source, first, second } = fixture({ defense: attribute(80), resistance: attribute(20, 0, 100) });
-    const installed = effects.install(state, first, fragile(0.5), effectInitial);
+    const installed = effects.install(state, first, fragile("GENERAL", 0.5), effectInitial);
     const modified = installed.state;
     assert.equal(hit(modified, first, 100, "PHYSICAL", { source }).value.application.hpLoss, 30);
     assert.equal(hit(modified, first, 100, "ARTS", { source }).value.application.hpLoss, 120);
@@ -301,9 +302,9 @@ test("fragile amplifies the receiving amount after physical and arts formulas, i
 
 test("arts fragile competes only with its own kind and multiplies ordinary fragile", () => {
     const { state, first } = fixture({ resistance: attribute(20, 0, 100) });
-    const ordinary = effects.install(state, first, fragile(0.5), effectInitial);
-    const weaker = effects.install(ordinary.state, first, artsFragile(0.25), effectInitial);
-    const stronger = effects.install(weaker.state, first, artsFragile(0.5), effectInitial);
+    const ordinary = effects.install(state, first, fragile("GENERAL", 0.5), effectInitial);
+    const weaker = effects.install(ordinary.state, first, fragile("ARTS", 0.25), effectInitial);
+    const stronger = effects.install(weaker.state, first, fragile("ARTS", 0.5), effectInitial);
     assert.equal(hit(stronger.state, first, 100, "ARTS").value.application.hpLoss, 180);
     assert.equal(hit(stronger.state, first, 100, "PHYSICAL").value.application.hpLoss, 150);
     assert.equal(hit(effects.remove(stronger.state, stronger.value), first, 100, "ARTS").value.application.hpLoss, 150);
@@ -311,11 +312,11 @@ test("arts fragile competes only with its own kind and multiplies ordinary fragi
 
 test("physical and elemental fragile each select their strongest source independently for HP damage only", () => {
     const { state, source, first, second } = fixture({}, { elemental: elemental(allyBursts) });
-    const ordinary = effects.install(state, first, fragile(0.5), effectInitial);
-    const physicalLow = effects.install(ordinary.state, first, physicalFragile(0.25), { ...effectInitial, source });
-    const physicalHigh = effects.install(physicalLow.state, first, physicalFragile(0.5), { ...effectInitial, source: second });
-    const elementalLow = effects.install(physicalHigh.state, first, elementalFragile(0.25), { ...effectInitial, source });
-    const elementalHigh = effects.install(elementalLow.state, first, elementalFragile(0.5), { ...effectInitial, source: second });
+    const ordinary = effects.install(state, first, fragile("GENERAL", 0.5), effectInitial);
+    const physicalLow = effects.install(ordinary.state, first, fragile("PHYSICAL", 0.25), { ...effectInitial, source });
+    const physicalHigh = effects.install(physicalLow.state, first, fragile("PHYSICAL", 0.5), { ...effectInitial, source: second });
+    const elementalLow = effects.install(physicalHigh.state, first, fragile("ELEMENTAL", 0.25), { ...effectInitial, source });
+    const elementalHigh = effects.install(elementalLow.state, first, fragile("ELEMENTAL", 0.5), { ...effectInitial, source: second });
     const exposed = elementalHigh.state;
 
     assert.equal(hit(exposed, first, 100, "PHYSICAL").value.application.hpLoss, 225);
@@ -336,10 +337,10 @@ test("fragile shares its strongest group across sources and reapplications, reta
         source: owner,
         expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] },
     });
-    const low = effects.install(state, first, fragile(0.5), duration(5, source));
+    const low = effects.install(state, first, fragile("GENERAL", 0.5), duration(5, source));
     const shielded = effects.install(low.state, first, barrier(100), effectInitial);
-    const high = effects.install(shielded.state, first, fragile(1), duration(1, second));
-    const renewed = effects.install(high.state, first, fragile(0.5), duration(4, source));
+    const high = effects.install(shielded.state, first, fragile("GENERAL", 1), duration(1, second));
+    const renewed = effects.install(high.state, first, fragile("GENERAL", 0.5), duration(4, source));
     assert.notEqual(renewed.value, low.value);
     assert.equal(low.value.get(renewed.state).lifecycle, "INACTIVE");
     // High is later than the barrier, so only the remainder is amplified.
@@ -360,11 +361,56 @@ test("fragile shares its strongest group across sources and reapplications, reta
     assert.equal(hit(removed, first, 200, "TRUE").value.application.hpLoss, 100);
 });
 
+test("damage reduction selects the strongest fixed amount per final HP damage type without cancelling", () => {
+    const { state, source, first, second } = fixture({ defense: attribute(40) }, { elemental: elemental(allyBursts) });
+    const low = effects.install(state, first, damageReduction("PHYSICAL", 10), { ...effectInitial, source });
+    const high = effects.install(low.state, first, damageReduction("PHYSICAL", 20), { ...effectInitial, source: second });
+    const elementalReduction = effects.install(high.state, first, damageReduction("ELEMENTAL", 15), effectInitial);
+    const protectedState = elementalReduction.state;
+
+    assert.equal(hit(protectedState, first).value.application.hpLoss, 40);
+    assert.equal(hit(effects.remove(protectedState, high.value), first).value.application.hpLoss, 50);
+    const zero = hit(protectedState, first, 40);
+    assert.equal(zero.value.type, "APPLIED");
+    assert.deepEqual(zero.value.received, { type: "NORMAL", amount: 0 });
+    assert.equal(zero.value.application.hpLoss, 0);
+    assert.equal(hit(fixed(protectedState, first), first).value.application.hpLoss, 60);
+
+    const converted = units.update(protectedState, first, units.setHook(damage.targetFormula, {
+        id: "elemental-conversion", priority: 0,
+        invoke: (state, _context, parameters) => ({ state, value: { type: "ELEMENTAL", attack: parameters.attack } }),
+    }));
+    assert.equal(hit(converted, first).value.application.hpLoss, 85);
+    const ep = { target: first, source, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "BURN", power: 100 } };
+    assert.equal(epDamage.applyDamage(ep, epDamage.calculateDamage(protectedState, ep, null), null).value.received.amount, 100);
+});
+
+test("arts damage enhancement selects the strongest source output and stacks with receiving arts fragile", () => {
+    const { state, source, first, second } = fixture({ resistance: attribute(20, 0, 100) });
+    const low = effects.install(state, source, artsDamageEnhance(0.25), { ...effectInitial, source });
+    const high = effects.install(low.state, source, artsDamageEnhance(0.5), { ...effectInitial, source: second });
+    const exposed = effects.install(high.state, first, fragile("ARTS", 0.25), effectInitial);
+    const converted = units.update(exposed.state, first, units.setHook(damage.targetFormula, {
+        id: "arts-conversion", priority: 0,
+        invoke: (state, _context, parameters) => ({ state, value: { ...parameters, type: "ARTS" } }),
+    }));
+
+    assert.equal(hit(converted, first, 100, "PHYSICAL", { source }).value.application.hpLoss, 150);
+    const restored = effects.remove(converted, high.value);
+    assert.equal(hit(restored, first, 100, "PHYSICAL", { source }).value.application.hpLoss, 125);
+    assert.equal(hit(converted, first, 100, "PHYSICAL", { source: second }).value.application.hpLoss, 100);
+    assert.equal(hit(converted, second, 100, "PHYSICAL", { source }).value.application.hpLoss, 100);
+    assert.equal(hit(converted, first, 100, "PHYSICAL", { source, nature: "LOSS" }).value.application.hpLoss, 80);
+    assert.equal(hit(fixed(converted, first), first, 100, "PHYSICAL", { source }).value.application.hpLoss, 120);
+});
+
 test("standard protection constructors reject invalid configuration", () => {
     assert.throws(() => dodge(-0.1, ["PHYSICAL"]), RangeError);
     assert.throws(() => dodge(1.1, ["ARTS"]), RangeError);
     assert.throws(() => barrier(Infinity), RangeError);
     assert.throws(() => shelter(Number.NaN), RangeError);
-    assert.throws(() => fragile(-0.1), RangeError);
-    assert.doesNotThrow(() => fragile(2));
+    assert.throws(() => fragile("GENERAL", -0.1), RangeError);
+    assert.doesNotThrow(() => fragile("GENERAL", 2));
+    assert.throws(() => damageReduction("ARTS", -1), RangeError);
+    assert.throws(() => artsDamageEnhance(Infinity), RangeError);
 });
