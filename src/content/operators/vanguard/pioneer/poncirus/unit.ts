@@ -7,7 +7,8 @@ import { baseUnit, type Operator } from "../../../common/unit.js";
 import { blockedAttributes } from "../trait.js";
 import { createAttack } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createS1, createS2 } from "./skill.js";
+import { createS1 } from "./s1.js";
+import { createS2 } from "./s2.js";
 import { talentHooks } from "./talent.js";
 
 export type Poncirus = Operator & ActionCapability<Poncirus> & SkillCapability<Poncirus>;

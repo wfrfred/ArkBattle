@@ -8,23 +8,6 @@ import { resetAttack } from "../../../../common/actions/attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Poncirus } from "./unit.js";
 
-export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    return {
-        id: skill.id,
-        sp: skill.sp,
-        initialize: (battle) => ({ state: battle, value: {} }),
-        activation: {
-            trigger: "AUTO",
-            startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
-            ignoreRestrictions: [],
-            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
-            onStart: (battle) => dp.modify(battle, skill.dp),
-        },
-    } satisfies Definition;
-}
-
 interface State {
     readonly used: boolean;
 }
