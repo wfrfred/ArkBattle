@@ -1,0 +1,1508 @@
+{
+  "collectedOn": "2026-12-11",
+  "client": {
+    "dll": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "metadataVersion": 29,
+    "imageBase": "0x180000000"
+  },
+  "methods": [
+    {
+      "index": 102972,
+      "fullname": "Torappu.Battle.Action.Nodes/CheckBlocked.Execute",
+      "address": "0x18121f310",
+      "slot": 6,
+      "selectedInstructions": [
+        {
+          "address": "0x18121f4ba",
+          "bytes": "488b13",
+          "op": "mov rdx, qword ptr [rbx]"
+        },
+        {
+          "address": "0x18121f4bd",
+          "bytes": "488b82d00a0000",
+          "op": "mov rax, qword ptr [rdx + 0xad0]"
+        },
+        {
+          "address": "0x18121f4c4",
+          "bytes": "488b92d80a0000",
+          "op": "mov rdx, qword ptr [rdx + 0xad8]"
+        },
+        {
+          "address": "0x18121f4cb",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x18121f4ce",
+          "bytes": "ffd0",
+          "op": "call rax"
+        },
+        {
+          "address": "0x18121f4d0",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x18121f4d2",
+          "bytes": "0f84dc040000",
+          "op": "je 0x18121f9b4"
+        },
+        {
+          "address": "0x18121f4d8",
+          "bytes": "807f1400",
+          "op": "cmp byte ptr [rdi + 0x14], 0"
+        },
+        {
+          "address": "0x18121f4dc",
+          "bytes": "0f8401010000",
+          "op": "je 0x18121f5e3"
+        },
+        {
+          "address": "0x18121f5d2",
+          "bytes": "410ac5",
+          "op": "or al, r13b"
+        },
+        {
+          "address": "0x18121f5d5",
+          "bytes": "0f84d9030000",
+          "op": "je 0x18121f9b4"
+        },
+        {
+          "address": "0x18121f5db",
+          "bytes": "4c8ba42488000000",
+          "op": "mov r12, qword ptr [rsp + 0x88]"
+        },
+        {
+          "address": "0x18121f5e3",
+          "bytes": "807f1500",
+          "op": "cmp byte ptr [rdi + 0x15], 0"
+        },
+        {
+          "address": "0x18121f5e7",
+          "bytes": "0f85be010000",
+          "op": "jne 0x18121f7ab"
+        },
+        {
+          "address": "0x18121f5ed",
+          "bytes": "807f1c00",
+          "op": "cmp byte ptr [rdi + 0x1c], 0"
+        },
+        {
+          "address": "0x18121f5f1",
+          "bytes": "0f848b010000",
+          "op": "je 0x18121f782"
+        },
+        {
+          "address": "0x18121f782",
+          "bytes": "b001",
+          "op": "mov al, 1"
+        },
+        {
+          "address": "0x18121f784",
+          "bytes": "e949020000",
+          "op": "jmp 0x18121f9d2"
+        },
+        {
+          "address": "0x18121f789",
+          "bytes": "0fb7c9",
+          "op": "movzx ecx, cx"
+        },
+        {
+          "address": "0x18121f87f",
+          "bytes": "e8aca689ff",
+          "op": "call 0x180ab9f30",
+          "callees": [
+            "Torappu.Battle.Character.FetchTokenOrHost"
+          ]
+        },
+        {
+          "address": "0x18121f922",
+          "bytes": "e839698dff",
+          "op": "call 0x180af6260",
+          "callees": [
+            "Torappu.Battle.Enemy.get_blocker"
+          ]
+        },
+        {
+          "address": "0x18121f927",
+          "bytes": "4c8bf0",
+          "op": "mov r14, rax"
+        },
+        {
+          "address": "0x18121f92a",
+          "bytes": "488b0d8713a707",
+          "op": "mov rcx, qword ptr [rip + 0x7a71387]"
+        },
+        {
+          "address": "0x18121f931",
+          "bytes": "83b9e000000000",
+          "op": "cmp dword ptr [rcx + 0xe0], 0"
+        },
+        {
+          "address": "0x18121f938",
+          "bytes": "7505",
+          "op": "jne 0x18121f93f"
+        },
+        {
+          "address": "0x18121f93a",
+          "bytes": "e8c16d28ff",
+          "op": "call 0x1804a6700",
+          "callees": []
+        },
+        {
+          "address": "0x18121f93f",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x18121f942",
+          "bytes": "488bd7",
+          "op": "mov rdx, rdi"
+        },
+        {
+          "address": "0x18121f945",
+          "bytes": "498bce",
+          "op": "mov rcx, r14"
+        },
+        {
+          "address": "0x18121f948",
+          "bytes": "e8437ecb05",
+          "op": "call 0x186ed7790",
+          "callees": [
+            "UnityEngine.Object.op_Equality"
+          ]
+        },
+        {
+          "address": "0x18121f94d",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x18121f94f",
+          "bytes": "7508",
+          "op": "jne 0x18121f959"
+        }
+      ]
+    },
+    {
+      "index": 78087,
+      "fullname": "Torappu.Battle.Character.get_isInCombat",
+      "address": "0x180acbe20",
+      "slot": 153,
+      "selectedInstructions": [
+        {
+          "address": "0x180acbe72",
+          "bytes": "4885c9",
+          "op": "test rcx, rcx"
+        },
+        {
+          "address": "0x180acbe75",
+          "bytes": "751e",
+          "op": "jne 0x180acbe95"
+        },
+        {
+          "address": "0x180acbe77",
+          "bytes": "488b8b40050000",
+          "op": "mov rcx, qword ptr [rbx + 0x540]"
+        },
+        {
+          "address": "0x180acbe7e",
+          "bytes": "4885c9",
+          "op": "test rcx, rcx"
+        },
+        {
+          "address": "0x180acbe81",
+          "bytes": "7422",
+          "op": "je 0x180acbea5"
+        },
+        {
+          "address": "0x180acbe83",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180acbe85",
+          "bytes": "e876040500",
+          "op": "call 0x180b1c300",
+          "callees": [
+            "Torappu.Battle.BlockManager.get_blockEnemyCnt"
+          ]
+        },
+        {
+          "address": "0x180acbe8a",
+          "bytes": "85c0",
+          "op": "test eax, eax"
+        },
+        {
+          "address": "0x180acbe8c",
+          "bytes": "0f9fc0",
+          "op": "setg al"
+        },
+        {
+          "address": "0x180acbe8f",
+          "bytes": "4883c420",
+          "op": "add rsp, 0x20"
+        },
+        {
+          "address": "0x180acbe93",
+          "bytes": "5b",
+          "op": "pop rbx"
+        },
+        {
+          "address": "0x180acbe94",
+          "bytes": "c3",
+          "op": "ret "
+        }
+      ]
+    },
+    {
+      "index": 78617,
+      "fullname": "Torappu.Battle.Enemy.get_isInCombat",
+      "address": "0x180af8780",
+      "slot": 153,
+      "selectedInstructions": [
+        {
+          "address": "0x180af87e8",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180af87ea",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x180af87ed",
+          "bytes": "e86edaffff",
+          "op": "call 0x180af6260",
+          "callees": [
+            "Torappu.Battle.Enemy.get_blocker"
+          ]
+        },
+        {
+          "address": "0x180af87f2",
+          "bytes": "488b0dbf841908",
+          "op": "mov rcx, qword ptr [rip + 0x81984bf]"
+        },
+        {
+          "address": "0x180af87f9",
+          "bytes": "488bf8",
+          "op": "mov rdi, rax"
+        },
+        {
+          "address": "0x180af87fc",
+          "bytes": "83b9e000000000",
+          "op": "cmp dword ptr [rcx + 0xe0], 0"
+        },
+        {
+          "address": "0x180af8803",
+          "bytes": "7505",
+          "op": "jne 0x180af880a"
+        },
+        {
+          "address": "0x180af8805",
+          "bytes": "e8f6de9aff",
+          "op": "call 0x1804a6700",
+          "callees": []
+        },
+        {
+          "address": "0x180af880a",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x180af880d",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180af880f",
+          "bytes": "488bcf",
+          "op": "mov rcx, rdi"
+        },
+        {
+          "address": "0x180af8812",
+          "bytes": "e819f13d06",
+          "op": "call 0x186ed7930",
+          "callees": [
+            "UnityEngine.Object.op_Inequality"
+          ]
+        },
+        {
+          "address": "0x180af8817",
+          "bytes": "488b7c2430",
+          "op": "mov rdi, qword ptr [rsp + 0x30]"
+        },
+        {
+          "address": "0x180af881c",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x180af881e",
+          "bytes": "7408",
+          "op": "je 0x180af8828"
+        },
+        {
+          "address": "0x180af8820",
+          "bytes": "b001",
+          "op": "mov al, 1"
+        },
+        {
+          "address": "0x180af8822",
+          "bytes": "4883c420",
+          "op": "add rsp, 0x20"
+        },
+        {
+          "address": "0x180af8826",
+          "bytes": "5b",
+          "op": "pop rbx"
+        },
+        {
+          "address": "0x180af8827",
+          "bytes": "c3",
+          "op": "ret "
+        },
+        {
+          "address": "0x180af8828",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180af882a",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x180af882d",
+          "bytes": "e87ed6ffff",
+          "op": "call 0x180af5eb0",
+          "callees": [
+            "Torappu.Battle.Enemy.get_blockManager"
+          ]
+        },
+        {
+          "address": "0x180af8832",
+          "bytes": "4885c0",
+          "op": "test rax, rax"
+        },
+        {
+          "address": "0x180af8835",
+          "bytes": "7425",
+          "op": "je 0x180af885c"
+        },
+        {
+          "address": "0x180af8837",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180af8839",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x180af883c",
+          "bytes": "e8bf3a0200",
+          "op": "call 0x180b1c300",
+          "callees": [
+            "Torappu.Battle.BlockManager.get_blockEnemyCnt"
+          ]
+        },
+        {
+          "address": "0x180af8841",
+          "bytes": "85c0",
+          "op": "test eax, eax"
+        },
+        {
+          "address": "0x180af8843",
+          "bytes": "0f9fc0",
+          "op": "setg al"
+        },
+        {
+          "address": "0x180af8846",
+          "bytes": "4883c420",
+          "op": "add rsp, 0x20"
+        },
+        {
+          "address": "0x180af884a",
+          "bytes": "5b",
+          "op": "pop rbx"
+        },
+        {
+          "address": "0x180af884b",
+          "bytes": "c3",
+          "op": "ret "
+        }
+      ]
+    },
+    {
+      "index": 98174,
+      "fullname": "Torappu.Battle.Abilities.SetAtkScaleAsHostBasedFixed.OnEvent",
+      "address": "0x1810a3340",
+      "slot": 10,
+      "selectedInstructions": [
+        {
+          "address": "0x1810a349c",
+          "bytes": "8d542468",
+          "op": "lea edx, [rsp + 0x68]"
+        },
+        {
+          "address": "0x1810a34a0",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x1810a34a3",
+          "bytes": "e848fda1ff",
+          "op": "call 0x180ac31f0",
+          "callees": [
+            "Torappu.Battle.Character.TryGetAtkAsHostBased"
+          ]
+        },
+        {
+          "address": "0x1810a34a8",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x1810a34aa",
+          "bytes": "0f84b9000000",
+          "op": "je 0x1810a3569"
+        },
+        {
+          "address": "0x1810a34e1",
+          "bytes": "e84a8c9b05",
+          "op": "call 0x186a5c130",
+          "callees": [
+            "Torappu.FP.op_Implicit"
+          ]
+        },
+        {
+          "address": "0x1810a34e6",
+          "bytes": "488b542468",
+          "op": "mov rdx, qword ptr [rsp + 0x68]"
+        },
+        {
+          "address": "0x1810a34eb",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x1810a34ee",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x1810a34f1",
+          "bytes": "e8da699b05",
+          "op": "call 0x186a59ed0",
+          "callees": [
+            "Torappu.FP.op_Multiply",
+            "Torappu.FP.FastMul"
+          ]
+        },
+        {
+          "address": "0x1810a34f6",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x1810a34f8",
+          "bytes": "488bcf",
+          "op": "mov rcx, rdi"
+        },
+        {
+          "address": "0x1810a34fb",
+          "bytes": "488bd8",
+          "op": "mov rbx, rax"
+        },
+        {
+          "address": "0x1810a34fe",
+          "bytes": "e83de656ff",
+          "op": "call 0x180611b40",
+          "callees": [
+            "Torappu.Battle.AbilityStandard/Behaviour.get_owner"
+          ]
+        },
+        {
+          "address": "0x1810a3503",
+          "bytes": "0f28742430",
+          "op": "movaps xmm6, xmmword ptr [rsp + 0x30]"
+        },
+        {
+          "address": "0x1810a3508",
+          "bytes": "4885c0",
+          "op": "test rax, rax"
+        },
+        {
+          "address": "0x1810a350b",
+          "bytes": "0f8481000000",
+          "op": "je 0x1810a3592"
+        },
+        {
+          "address": "0x1810a3511",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x1810a3513",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x1810a3516",
+          "bytes": "e8c51f6aff",
+          "op": "call 0x1807454e0",
+          "callees": [
+            "Torappu.Battle.Entity.get_atk"
+          ]
+        },
+        {
+          "address": "0x1810a351b",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x1810a351e",
+          "bytes": "488bd0",
+          "op": "mov rdx, rax"
+        },
+        {
+          "address": "0x1810a3521",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x1810a3524",
+          "bytes": "e867889b05",
+          "op": "call 0x186a5bd90",
+          "callees": [
+            "Torappu.FP.op_Division"
+          ]
+        },
+        {
+          "address": "0x1810a3555",
+          "bytes": "2420",
+          "op": "and al, 0x20"
+        },
+        {
+          "address": "0x1810a3557",
+          "bytes": "0000",
+          "op": "add byte ptr [rax], al"
+        },
+        {
+          "address": "0x1810a3559",
+          "bytes": "0000",
+          "op": "add byte ptr [rax], al"
+        },
+        {
+          "address": "0x1810a355b",
+          "bytes": "4533c9",
+          "op": "xor r9d, r9d"
+        },
+        {
+          "address": "0x1810a355e",
+          "bytes": "41b001",
+          "op": "mov r8b, 1"
+        },
+        {
+          "address": "0x1810a3561",
+          "bytes": "488bd3",
+          "op": "mov rdx, rbx"
+        },
+        {
+          "address": "0x1810a3564",
+          "bytes": "e8a7a7ecff",
+          "op": "call 0x180f6dd10",
+          "callees": [
+            "Torappu.Battle.Abilities.AbstractBasicAttack.ApplyAtkScale"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 78205,
+      "fullname": "Torappu.Battle.Character.TryGetAtkAsHostBased",
+      "address": "0x180ac31f0",
+      "slot": 65535,
+      "selectedInstructions": [
+        {
+          "address": "0x180ac32ca",
+          "bytes": "e81122c8ff",
+          "op": "call 0x1807454e0",
+          "callees": [
+            "Torappu.Battle.Entity.get_atk"
+          ]
+        },
+        {
+          "address": "0x180ac32cf",
+          "bytes": "488b0da2f12d08",
+          "op": "mov rcx, qword ptr [rip + 0x82df1a2]"
+        },
+        {
+          "address": "0x180ac32d6",
+          "bytes": "488bd8",
+          "op": "mov rbx, rax"
+        },
+        {
+          "address": "0x180ac32d9",
+          "bytes": "83b9e000000000",
+          "op": "cmp dword ptr [rcx + 0xe0], 0"
+        },
+        {
+          "address": "0x180ac32e0",
+          "bytes": "7505",
+          "op": "jne 0x180ac32e7"
+        },
+        {
+          "address": "0x180ac32e2",
+          "bytes": "e819349eff",
+          "op": "call 0x1804a6700",
+          "callees": []
+        },
+        {
+          "address": "0x180ac32e7",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180ac32e9",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x180ac32ec",
+          "bytes": "e88f03f805",
+          "op": "call 0x186a43680",
+          "callees": [
+            "Torappu.MathUtil.IsZero"
+          ]
+        },
+        {
+          "address": "0x180ac32f1",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x180ac32f3",
+          "bytes": "0f8557010000",
+          "op": "jne 0x180ac3450"
+        },
+        {
+          "address": "0x180ac3336",
+          "bytes": "e805a70700",
+          "op": "call 0x180b3da40",
+          "callees": [
+            "Torappu.Battle.UnitManager.GetFirstCharacterByUid"
+          ]
+        },
+        {
+          "address": "0x180ac335b",
+          "bytes": "e8d0454106",
+          "op": "call 0x186ed7930",
+          "callees": [
+            "UnityEngine.Object.op_Inequality"
+          ]
+        },
+        {
+          "address": "0x180ac3360",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x180ac3362",
+          "bytes": "0f85d7000000",
+          "op": "jne 0x180ac343f"
+        },
+        {
+          "address": "0x180ac33a9",
+          "bytes": "e8e285c4ff",
+          "op": "call 0x18070b990",
+          "callees": [
+            "Torappu.Battle.Deck.FindCard"
+          ]
+        },
+        {
+          "address": "0x180ac33ae",
+          "bytes": "4885c0",
+          "op": "test rax, rax"
+        },
+        {
+          "address": "0x180ac33b1",
+          "bytes": "0f8499000000",
+          "op": "je 0x180ac3450"
+        },
+        {
+          "address": "0x180ac33b7",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180ac33b9",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x180ac33d5",
+          "bytes": "e8f6ccc5ff",
+          "op": "call 0x1807200d0",
+          "callees": [
+            "Torappu.Battle.Deck/Card/ObscuredAttributesSnapshot.get_atk"
+          ]
+        },
+        {
+          "address": "0x180ac342a",
+          "bytes": "488b5c2460",
+          "op": "mov rbx, qword ptr [rsp + 0x60]"
+        },
+        {
+          "address": "0x180ac342f",
+          "bytes": "488906",
+          "op": "mov qword ptr [rsi], rax"
+        },
+        {
+          "address": "0x180ac3432",
+          "bytes": "b001",
+          "op": "mov al, 1"
+        },
+        {
+          "address": "0x180ac3434",
+          "bytes": "488b742468",
+          "op": "mov rsi, qword ptr [rsp + 0x68]"
+        },
+        {
+          "address": "0x180ac3439",
+          "bytes": "4883c450",
+          "op": "add rsp, 0x50"
+        },
+        {
+          "address": "0x180ac343d",
+          "bytes": "5f",
+          "op": "pop rdi"
+        },
+        {
+          "address": "0x180ac343e",
+          "bytes": "c3",
+          "op": "ret "
+        },
+        {
+          "address": "0x180ac343f",
+          "bytes": "4885db",
+          "op": "test rbx, rbx"
+        },
+        {
+          "address": "0x180ac3442",
+          "bytes": "7459",
+          "op": "je 0x180ac349d"
+        },
+        {
+          "address": "0x180ac3444",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180ac3446",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x180ac3449",
+          "bytes": "e89220c8ff",
+          "op": "call 0x1807454e0",
+          "callees": [
+            "Torappu.Battle.Entity.get_atk"
+          ]
+        },
+        {
+          "address": "0x180ac344e",
+          "bytes": "ebda",
+          "op": "jmp 0x180ac342a"
+        },
+        {
+          "address": "0x180ac3465",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180ac3467",
+          "bytes": "0f57c0",
+          "op": "xorps xmm0, xmm0"
+        },
+        {
+          "address": "0x180ac346a",
+          "bytes": "e8c18cf905",
+          "op": "call 0x186a5c130",
+          "callees": [
+            "Torappu.FP.op_Implicit"
+          ]
+        },
+        {
+          "address": "0x180ac346f",
+          "bytes": "488b5c2460",
+          "op": "mov rbx, qword ptr [rsp + 0x60]"
+        },
+        {
+          "address": "0x180ac3474",
+          "bytes": "488906",
+          "op": "mov qword ptr [rsi], rax"
+        },
+        {
+          "address": "0x180ac3477",
+          "bytes": "32c0",
+          "op": "xor al, al"
+        }
+      ]
+    },
+    {
+      "index": 77457,
+      "fullname": "Torappu.Battle.TileSelector._DoFilter",
+      "address": "0x180aa4560",
+      "slot": 44,
+      "selectedInstructions": [
+        {
+          "address": "0x180aa49ff",
+          "bytes": "83fb2f",
+          "op": "cmp ebx, 0x2f"
+        },
+        {
+          "address": "0x180aa4a02",
+          "bytes": "0f87ba7a0000",
+          "op": "ja 0x180aac4c2"
+        },
+        {
+          "address": "0x180aa4a08",
+          "bytes": "488d15f1b555ff",
+          "op": "lea rdx, [rip - 0xaa4a0f]"
+        },
+        {
+          "address": "0x180aa4a0f",
+          "bytes": "8b8c9a40c8aa00",
+          "op": "mov ecx, dword ptr [rdx + rbx*4 + 0xaac840]"
+        },
+        {
+          "address": "0x180aa4a16",
+          "bytes": "4803ca",
+          "op": "add rcx, rdx"
+        },
+        {
+          "address": "0x180aa4a19",
+          "bytes": "ffe1",
+          "op": "jmp rcx"
+        },
+        {
+          "address": "0x180aa5ec8",
+          "bytes": "e8331ce7ff",
+          "op": "call 0x180917b00",
+          "callees": [
+            "Torappu.Battle.Tile.GetCharacter"
+          ]
+        },
+        {
+          "address": "0x180aa5eed",
+          "bytes": "e83e1a4306",
+          "op": "call 0x186ed7930",
+          "callees": [
+            "UnityEngine.Object.op_Inequality"
+          ]
+        },
+        {
+          "address": "0x180aa5ef2",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x180aa5ef4",
+          "bytes": "741f",
+          "op": "je 0x180aa5f15"
+        },
+        {
+          "address": "0x180aa5ef6",
+          "bytes": "488b8c24a8040000",
+          "op": "mov rcx, qword ptr [rsp + 0x4a8]"
+        },
+        {
+          "address": "0x180aa5efe",
+          "bytes": "4885c9",
+          "op": "test rcx, rcx"
+        },
+        {
+          "address": "0x180aa5f01",
+          "bytes": "0f84e2650000",
+          "op": "je 0x180aac4e9"
+        },
+        {
+          "address": "0x180aa5f07",
+          "bytes": "4c8b0542952d08",
+          "op": "mov r8, qword ptr [rip + 0x82d9542]"
+        },
+        {
+          "address": "0x180aa5f0e",
+          "bytes": "8bd3",
+          "op": "mov edx, ebx"
+        },
+        {
+          "address": "0x180aa5f10",
+          "bytes": "e8dbf24004",
+          "op": "call 0x184eb51f0",
+          "callees": []
+        },
+        {
+          "address": "0x180aa5fba",
+          "bytes": "e8011de7ff",
+          "op": "call 0x180917cc0",
+          "callees": [
+            "Torappu.Battle.Tile.GetEntities_DISPOSE"
+          ]
+        },
+        {
+          "address": "0x180aa5fed",
+          "bytes": "e81ed1ffff",
+          "op": "call 0x180aa3110",
+          "callees": [
+            "Torappu.Battle.TileSelector._CheckEntities"
+          ]
+        },
+        {
+          "address": "0x180aa5ff2",
+          "bytes": "84c0",
+          "op": "test al, al"
+        },
+        {
+          "address": "0x180aa5ff4",
+          "bytes": "7420",
+          "op": "je 0x180aa6016"
+        },
+        {
+          "address": "0x180aa5ff6",
+          "bytes": "8bd7",
+          "op": "mov edx, edi"
+        },
+        {
+          "address": "0x180aa5ff8",
+          "bytes": "ffc7",
+          "op": "inc edi"
+        },
+        {
+          "address": "0x180aa6122",
+          "bytes": "e8e9c8fcff",
+          "op": "call 0x180a72a10",
+          "callees": [
+            "Torappu.Battle.FilterUtil.FilterTileWithinSliceInplace"
+          ]
+        },
+        {
+          "address": "0x180aa6127",
+          "bytes": "89442450",
+          "op": "mov dword ptr [rsp + 0x50], eax"
+        },
+        {
+          "address": "0x180aa612b",
+          "bytes": "8b8c24a0000000",
+          "op": "mov ecx, dword ptr [rsp + 0xa0]"
+        },
+        {
+          "address": "0x180aa6132",
+          "bytes": "2bc8",
+          "op": "sub ecx, eax"
+        },
+        {
+          "address": "0x180aa6134",
+          "bytes": "85c9",
+          "op": "test ecx, ecx"
+        },
+        {
+          "address": "0x180aa6136",
+          "bytes": "0f8ed11e0000",
+          "op": "jle 0x180aa800d"
+        },
+        {
+          "address": "0x180aa616b",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x180aa616d",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x180aa6170",
+          "bytes": "e8ab09caff",
+          "op": "call 0x180746b20",
+          "callees": [
+            "Torappu.Battle.Entity.get_direction"
+          ]
+        },
+        {
+          "address": "0x180aa6175",
+          "bytes": "85c0",
+          "op": "test eax, eax"
+        },
+        {
+          "address": "0x180aa6177",
+          "bytes": "0f8429020000",
+          "op": "je 0x180aa63a6"
+        },
+        {
+          "address": "0x180aa617d",
+          "bytes": "83e801",
+          "op": "sub eax, 1"
+        },
+        {
+          "address": "0x180aa6180",
+          "bytes": "7417",
+          "op": "je 0x180aa6199"
+        },
+        {
+          "address": "0x180aa6182",
+          "bytes": "83e801",
+          "op": "sub eax, 1"
+        },
+        {
+          "address": "0x180aa6185",
+          "bytes": "0f8439060000",
+          "op": "je 0x180aa67c4"
+        },
+        {
+          "address": "0x180aa618b",
+          "bytes": "83f801",
+          "op": "cmp eax, 1"
+        },
+        {
+          "address": "0x180aa618e",
+          "bytes": "0f841c040000",
+          "op": "je 0x180aa65b0"
+        },
+        {
+          "address": "0x180aa6194",
+          "bytes": "e934080000",
+          "op": "jmp 0x180aa69cd"
+        }
+      ]
+    },
+    {
+      "index": 68190,
+      "fullname": "Torappu.Battle.Entity.OnFinish",
+      "address": "0x18073c380",
+      "slot": 123,
+      "selectedInstructions": [
+        {
+          "address": "0x18073c75f",
+          "bytes": "4533c9",
+          "op": "xor r9d, r9d"
+        },
+        {
+          "address": "0x18073c762",
+          "bytes": "4c8bc6",
+          "op": "mov r8, rsi"
+        },
+        {
+          "address": "0x18073c765",
+          "bytes": "8bd5",
+          "op": "mov edx, ebp"
+        },
+        {
+          "address": "0x18073c767",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x18073c76a",
+          "bytes": "e8f1bffaff",
+          "op": "call 0x1806e8760",
+          "callees": [
+            "Torappu.Battle.Buff/BuffContainer.OnOwnerFinish"
+          ]
+        },
+        {
+          "address": "0x18073c76f",
+          "bytes": "33d2",
+          "op": "xor edx, edx"
+        },
+        {
+          "address": "0x18073c771",
+          "bytes": "488bcf",
+          "op": "mov rcx, rdi"
+        },
+        {
+          "address": "0x18073c774",
+          "bytes": "e837930000",
+          "op": "call 0x180745ab0",
+          "callees": [
+            "Torappu.Battle.Entity.get_buffContainer"
+          ]
+        },
+        {
+          "address": "0x18073c779",
+          "bytes": "4885c0",
+          "op": "test rax, rax"
+        },
+        {
+          "address": "0x18073c77c",
+          "bytes": "0f8495000000",
+          "op": "je 0x18073c817"
+        },
+        {
+          "address": "0x18073c782",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x18073c785",
+          "bytes": "b201",
+          "op": "mov dl, 1"
+        },
+        {
+          "address": "0x18073c787",
+          "bytes": "488bc8",
+          "op": "mov rcx, rax"
+        },
+        {
+          "address": "0x18073c78a",
+          "bytes": "e8c1a2f9ff",
+          "op": "call 0x1806d6a50",
+          "callees": [
+            "Torappu.Battle.Buff/BuffContainer.Clear"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 79969,
+      "fullname": "Torappu.Battle.Unit.OnFinish",
+      "address": "0x180b45b40",
+      "slot": 123,
+      "selectedInstructions": [
+        {
+          "address": "0x180b45bae",
+          "bytes": "e8cd67bfff",
+          "op": "call 0x18073c380",
+          "callees": [
+            "Torappu.Battle.Entity.OnFinish"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 78284,
+      "fullname": "Torappu.Battle.Character.OnFinish",
+      "address": "0x180abe4c0",
+      "slot": 123,
+      "selectedInstructions": [
+        {
+          "address": "0x180abe5f9",
+          "bytes": "e842750800",
+          "op": "call 0x180b45b40",
+          "callees": [
+            "Torappu.Battle.Unit.OnFinish"
+          ]
+        },
+        {
+          "address": "0x180abe6d3",
+          "bytes": "e8582abaff",
+          "op": "call 0x180661130",
+          "callees": [
+            "Torappu.Battle.BattleController.OnCharacterFinished"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 66877,
+      "fullname": "Torappu.Battle.Buff/BuffContainer.Clear",
+      "address": "0x1806d6a50",
+      "slot": 65535,
+      "selectedInstructions": [
+        {
+          "address": "0x1806d6c28",
+          "bytes": "4c89642428",
+          "op": "mov qword ptr [rsp + 0x28], r12"
+        },
+        {
+          "address": "0x1806d6c2d",
+          "bytes": "44887c2420",
+          "op": "mov byte ptr [rsp + 0x20], r15b"
+        },
+        {
+          "address": "0x1806d6c32",
+          "bytes": "41b101",
+          "op": "mov r9b, 1"
+        },
+        {
+          "address": "0x1806d6c35",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x1806d6c38",
+          "bytes": "488bd0",
+          "op": "mov rdx, rax"
+        },
+        {
+          "address": "0x1806d6c3b",
+          "bytes": "498bcd",
+          "op": "mov rcx, r13"
+        },
+        {
+          "address": "0x1806d6c3e",
+          "bytes": "e8edbd0100",
+          "op": "call 0x1806f2a30",
+          "callees": [
+            "Torappu.Battle.Buff/BuffContainer._FinishBuff"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 66889,
+      "fullname": "Torappu.Battle.Buff/BuffContainer._FinishBuff",
+      "address": "0x1806f2a30",
+      "slot": 65535,
+      "selectedInstructions": [
+        {
+          "address": "0x1806f2ab9",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x1806f2abc",
+          "bytes": "400fb6d5",
+          "op": "movzx edx, bpl"
+        },
+        {
+          "address": "0x1806f2ac0",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x1806f2ac3",
+          "bytes": "e828eefcff",
+          "op": "call 0x1806c18f0",
+          "callees": [
+            "Torappu.Battle.Buff.MarkFinish"
+          ]
+        },
+        {
+          "address": "0x1806f2ac8",
+          "bytes": "0fb6942480000000",
+          "op": "movzx edx, byte ptr [rsp + 0x80]"
+        },
+        {
+          "address": "0x1806f2ad0",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x1806f2ad3",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x1806f2ad6",
+          "bytes": "e8251ffdff",
+          "op": "call 0x1806c4a00",
+          "callees": [
+            "Torappu.Battle.Buff.OnFinish"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 66645,
+      "fullname": "Torappu.Battle.Buff.OnFinish",
+      "address": "0x1806c4a00",
+      "slot": 65535,
+      "selectedInstructions": [
+        {
+          "address": "0x1806c4a65",
+          "bytes": "388bfb010000",
+          "op": "cmp byte ptr [rbx + 0x1fb], cl"
+        },
+        {
+          "address": "0x1806c4a6b",
+          "bytes": "0f85d2000000",
+          "op": "jne 0x1806c4b43"
+        },
+        {
+          "address": "0x1806c4a71",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x1806c4a74",
+          "bytes": "c683fb01000001",
+          "op": "mov byte ptr [rbx + 0x1fb], 1"
+        },
+        {
+          "address": "0x1806c4a7b",
+          "bytes": "b201",
+          "op": "mov dl, 1"
+        },
+        {
+          "address": "0x1806c4a7d",
+          "bytes": "488bcb",
+          "op": "mov rcx, rbx"
+        },
+        {
+          "address": "0x1806c4a80",
+          "bytes": "e80bb9ffff",
+          "op": "call 0x1806c0390",
+          "callees": [
+            "Torappu.Battle.Buff.ClearDerivedBuffsIfNot"
+          ]
+        },
+        {
+          "address": "0x1806c4a85",
+          "bytes": "41b101",
+          "op": "mov r9b, 1"
+        },
+        {
+          "address": "0x1806c4a88",
+          "bytes": "48c744242000000000",
+          "op": "mov qword ptr [rsp + 0x20], 0"
+        },
+        {
+          "address": "0x1806c4a91",
+          "bytes": "41b801000000",
+          "op": "mov r8d, 1"
+        },
+        {
+          "address": "0x1806c4a97",
+          "bytes": "488d4c2430",
+          "op": "lea rcx, [rsp + 0x30]"
+        },
+        {
+          "address": "0x1806c4a9c",
+          "bytes": "488bd3",
+          "op": "mov rdx, rbx"
+        },
+        {
+          "address": "0x1806c4a9f",
+          "bytes": "e88c970000",
+          "op": "call 0x1806ce230",
+          "callees": [
+            "Torappu.Battle.Buff._RunActions"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 99825,
+      "fullname": "Torappu.Battle.Action.Nodes/CreateCardBuff.Execute",
+      "address": "0x18110f490",
+      "slot": 6,
+      "selectedInstructions": [
+        {
+          "address": "0x18110f66d",
+          "bytes": "e8eeb29bff",
+          "op": "call 0x180aca960",
+          "callees": [
+            "Torappu.Battle.Character.get_cardUid"
+          ]
+        },
+        {
+          "address": "0x18110f672",
+          "bytes": "4533c0",
+          "op": "xor r8d, r8d"
+        },
+        {
+          "address": "0x18110f675",
+          "bytes": "8bd0",
+          "op": "mov edx, eax"
+        },
+        {
+          "address": "0x18110f677",
+          "bytes": "488bce",
+          "op": "mov rcx, rsi"
+        },
+        {
+          "address": "0x18110f67a",
+          "bytes": "e811c35fff",
+          "op": "call 0x18070b990",
+          "callees": [
+            "Torappu.Battle.Deck.FindCard"
+          ]
+        },
+        {
+          "address": "0x18110f67f",
+          "bytes": "488bf8",
+          "op": "mov rdi, rax"
+        },
+        {
+          "address": "0x18110f682",
+          "bytes": "4885c0",
+          "op": "test rax, rax"
+        },
+        {
+          "address": "0x18110f685",
+          "bytes": "0f84de010000",
+          "op": "je 0x18110f869"
+        },
+        {
+          "address": "0x18110f6b3",
+          "bytes": "4c8bcf",
+          "op": "mov r9, rdi"
+        },
+        {
+          "address": "0x18110f6b6",
+          "bytes": "48c744242000000000",
+          "op": "mov qword ptr [rsp + 0x20], 0"
+        },
+        {
+          "address": "0x18110f6bf",
+          "bytes": "4c8bc3",
+          "op": "mov r8, rbx"
+        },
+        {
+          "address": "0x18110f6c2",
+          "bytes": "498bd6",
+          "op": "mov rdx, r14"
+        },
+        {
+          "address": "0x18110f6c5",
+          "bytes": "488bcd",
+          "op": "mov rcx, rbp"
+        },
+        {
+          "address": "0x18110f6c8",
+          "bytes": "e8f375ffff",
+          "op": "call 0x181106cc0",
+          "callees": [
+            "Torappu.Battle.Action.Nodes/BaseCreateCardBuff.DoCreateCardBuff"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 99851,
+      "fullname": "Torappu.Battle.Action.Nodes/BaseCreateCardBuff.DoCreateCardBuff",
+      "address": "0x181106cc0",
+      "slot": 65535,
+      "selectedInstructions": [
+        {
+          "address": "0x181106e4c",
+          "bytes": "e8cfc654ff",
+          "op": "call 0x180653520",
+          "callees": [
+            "Torappu.Battle.BattleController.CreateCardBuffWithBlackboard"
+          ]
+        }
+      ]
+    }
+  ],
+  "jumpTable": {
+    "entryAddress": "0x180aac86c",
+    "caseIndex": 11,
+    "rva": "0xaa5e89"
+  }
+}

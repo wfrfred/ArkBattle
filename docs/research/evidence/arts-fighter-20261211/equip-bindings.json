@@ -1,0 +1,273 @@
+{
+  "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "source": "zh_CN/gamedata/excel/battle_equip_table.json",
+  "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+  "result": {
+    "uniequip_003_siege2": [
+      {
+        "level": 1,
+        "parts": [
+          {
+            "resKey": "siege2_equip_2_1_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "siege2_equip_2_1_p2",
+            "isToken": true,
+            "target": "TRAIT",
+            "keys": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "parts": [
+          {
+            "resKey": "siege2_equip_2_2_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "siege2_equip_2_2_p2",
+            "isToken": true,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "siege2_equip_2_2_p3",
+            "isToken": false,
+            "target": "TALENT",
+            "keys": [
+              "10_root",
+              "10_root"
+            ]
+          },
+          {
+            "resKey": "siege2_equip_2_2_p4",
+            "isToken": true,
+            "target": "TALENT",
+            "keys": [
+              "10_root",
+              "10_root"
+            ]
+          },
+          {
+            "resKey": "siege2_equip_2_2_p5",
+            "isToken": false,
+            "target": "TALENT",
+            "keys": [
+              "2",
+              "2"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "parts": [
+          {
+            "resKey": "siege2_equip_2_3_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "siege2_equip_2_3_p2",
+            "isToken": true,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "siege2_equip_2_3_p3",
+            "isToken": false,
+            "target": "TALENT",
+            "keys": [
+              "10_root",
+              "10_root"
+            ]
+          },
+          {
+            "resKey": "siege2_equip_2_3_p4",
+            "isToken": true,
+            "target": "TALENT",
+            "keys": [
+              "10_root",
+              "10_root"
+            ]
+          },
+          {
+            "resKey": "siege2_equip_2_3_p5",
+            "isToken": false,
+            "target": "TALENT",
+            "keys": [
+              "2",
+              "2"
+            ]
+          }
+        ]
+      }
+    ],
+    "uniequip_003_surtr": [
+      {
+        "level": 1,
+        "parts": [
+          {
+            "resKey": "surtr_equip_2_1_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "parts": [
+          {
+            "resKey": "surtr_equip_2_2_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "surtr_equip_2_2_p2",
+            "isToken": false,
+            "target": "TALENT",
+            "keys": [
+              "2",
+              "2"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "parts": [
+          {
+            "resKey": "surtr_equip_2_3_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": "surtr_equip_2_3_p2",
+            "isToken": false,
+            "target": "TALENT",
+            "keys": [
+              "2",
+              "2"
+            ]
+          }
+        ]
+      }
+    ],
+    "uniequip_002_vvana": [
+      {
+        "level": 1,
+        "parts": [
+          {
+            "resKey": "vvana_equip_1_1_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "parts": [
+          {
+            "resKey": "vvana_equip_1_2_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": null,
+            "isToken": false,
+            "target": "TALENT_DATA_ONLY",
+            "keys": [
+              "1",
+              "1"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "parts": [
+          {
+            "resKey": "vvana_equip_1_3_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": null,
+            "isToken": false,
+            "target": "TALENT_DATA_ONLY",
+            "keys": [
+              "1",
+              "1"
+            ]
+          }
+        ]
+      }
+    ],
+    "uniequip_003_vvana": [
+      {
+        "level": 1,
+        "parts": [
+          {
+            "resKey": "vvana_equip_2_1_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "parts": [
+          {
+            "resKey": "vvana_equip_2_2_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": null,
+            "isToken": false,
+            "target": "TALENT_DATA_ONLY",
+            "keys": [
+              "2",
+              "2"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "parts": [
+          {
+            "resKey": "vvana_equip_2_3_p1",
+            "isToken": false,
+            "target": "TRAIT",
+            "keys": []
+          },
+          {
+            "resKey": null,
+            "isToken": false,
+            "target": "TALENT_DATA_ONLY",
+            "keys": [
+              "2",
+              "2"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

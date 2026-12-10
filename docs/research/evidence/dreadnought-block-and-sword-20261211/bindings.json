@@ -1,0 +1,2661 @@
+{
+  "collectedOn": "2026-12-11",
+  "sources": [
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_263_skadi.f4c84f.ab",
+      "bytes": 22561,
+      "sha256": "6abdd6d8e06d467e999c1d4749baade27553f449e46e14e8cd57f17f8dade8bd"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1014_nearl2.f055b8.ab",
+      "bytes": 22919,
+      "sha256": "f824346fa561f83d2e9ed953fb933b1a9ba94f112a17296773a15a7ceb44a470"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+      "bytes": 1377178,
+      "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+      "bytes": 756668,
+      "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "bytes": 5092044,
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+      "bytes": 487229,
+      "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "bytes": 2255782,
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    }
+  ],
+  "gameData": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+    "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+  },
+  "parts": {
+    "uniequip_002_skadi": [
+      [
+        {
+          "resKey": "skadi_equip_1_1_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        }
+      ],
+      [
+        {
+          "resKey": "skadi_equip_1_2_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": "skadi_equip_1_2_p2",
+          "isToken": false,
+          "target": "TALENT"
+        }
+      ],
+      [
+        {
+          "resKey": "skadi_equip_1_3_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": "skadi_equip_1_3_p2",
+          "isToken": false,
+          "target": "TALENT"
+        }
+      ]
+    ],
+    "uniequip_003_skadi": [
+      [
+        {
+          "resKey": "skadi_equip_2_1_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        }
+      ],
+      [
+        {
+          "resKey": "skadi_equip_2_2_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": null,
+          "isToken": false,
+          "target": "TALENT_DATA_ONLY"
+        }
+      ],
+      [
+        {
+          "resKey": "skadi_equip_2_3_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": null,
+          "isToken": false,
+          "target": "TALENT_DATA_ONLY"
+        }
+      ]
+    ],
+    "uniequip_002_nearl2": [
+      [
+        {
+          "resKey": "nearl2_equip_1_1_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": "token_nearl2_equip_1_1_p1",
+          "isToken": true,
+          "target": "TRAIT"
+        }
+      ],
+      [
+        {
+          "resKey": "nearl2_equip_1_2_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": "token_nearl2_equip_1_2_p1",
+          "isToken": true,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": null,
+          "isToken": false,
+          "target": "TALENT_DATA_ONLY"
+        }
+      ],
+      [
+        {
+          "resKey": "nearl2_equip_1_3_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": "token_nearl2_equip_1_3_p1",
+          "isToken": true,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": null,
+          "isToken": false,
+          "target": "TALENT_DATA_ONLY"
+        }
+      ]
+    ],
+    "uniequip_003_nearl2": [
+      [
+        {
+          "resKey": "nearl2_equip_2_1_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        }
+      ],
+      [
+        {
+          "resKey": "nearl2_equip_2_2_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": null,
+          "isToken": false,
+          "target": "TALENT_DATA_ONLY"
+        },
+        {
+          "resKey": "nearl2_equip_2_2_p2",
+          "isToken": false,
+          "target": "TALENT"
+        },
+        {
+          "resKey": "nearl2_equip_2_2_p3",
+          "isToken": false,
+          "target": "TALENT"
+        }
+      ],
+      [
+        {
+          "resKey": "nearl2_equip_2_3_p1",
+          "isToken": false,
+          "target": "TRAIT"
+        },
+        {
+          "resKey": null,
+          "isToken": false,
+          "target": "TALENT_DATA_ONLY"
+        },
+        {
+          "resKey": "nearl2_equip_2_3_p2",
+          "isToken": false,
+          "target": "TALENT"
+        },
+        {
+          "resKey": "nearl2_equip_2_3_p3",
+          "isToken": false,
+          "target": "TALENT"
+        }
+      ]
+    ]
+  },
+  "components": [
+    {
+      "bundle": "charpack/char_263_skadi.f4c84f.ab",
+      "serializedFile": "CAB-5dbb19434dee837fff9924ac8abd8a19",
+      "pathId": "-6203921406167984886",
+      "objectSha256": "28e70ac41c38bf26d87bca020e662e5195824c4d4f635721924e13f26c61b462",
+      "hierarchy": [
+        "char_263_skadi",
+        "Talents",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "-278880736274685586",
+        "name": "DeckBuffTalent",
+        "cl": "DeckBuffTalent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_options": {
+          "selector": {
+            "categoryMask": 1023,
+            "filterTag": "abyssal",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          },
+          "minCntToTrig": 0,
+          "useOtherSelectorWhenGetBuff": 0,
+          "selectorWhenGetBuff": {
+            "categoryMask": 0,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          }
+        },
+        "_deckBuffs": {
+          "Array": [
+            {
+              "cardEffectType": 0,
+              "lifeType": 0,
+              "affectInHand": 0,
+              "affectOutOfHand": 0,
+              "wontSpawnWhenRallyPointSwitch": 0,
+              "showToastWhenAffect": 0,
+              "cardAnimWhenDeckbuffAdd": "",
+              "ignoreSpecialBuild": 0,
+              "buff": {
+                "buffKey": "skadi_t_1",
+                "templateKey": "empty",
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 1,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "blackboard": {
+                  "Array": []
+                },
+                "lifeTimeType": 2,
+                "durationKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "charpack/char_1014_nearl2.f055b8.ab",
+      "serializedFile": "CAB-1967e1a2417bf4affbcdb0ab8594ef70",
+      "pathId": "-5647250190620592765",
+      "objectSha256": "6b4d4cee5c98eeec3fe73f52f7b095631ed238e1c6c0ac076926371885628314",
+      "hierarchy": [
+        "char_1014_nearl2",
+        "Others",
+        "Direction",
+        "Talents",
+        "1",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "7080728813803358465",
+        "name": "AdvancedSelector",
+        "cl": "AdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_ignoreMotionMode": 0,
+        "_limitTargetNum": 0,
+        "_maxTargetKey": "max_target",
+        "_maxNum": 1
+      }
+    },
+    {
+      "bundle": "charpack/char_1014_nearl2.f055b8.ab",
+      "serializedFile": "CAB-1967e1a2417bf4affbcdb0ab8594ef70",
+      "pathId": "-4516670402379287165",
+      "objectSha256": "d8d608d622886da4fb2d9a646b08170f36cb7f074d23dee67dd0f7301992d56a",
+      "hierarchy": [
+        "char_1014_nearl2",
+        "Others",
+        "Direction",
+        "Talents",
+        "1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": -5647250190620592765
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_activeBuffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_t_1[combo]",
+              "templateKey": "nearl2_t_1[combo]",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 0,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            },
+            {
+              "buffKey": "stun",
+              "templateKey": "empty",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 1,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        },
+        "_atkScaleKey": "atk_scale",
+        "_attackType": 1,
+        "_damageType": 3
+      }
+    },
+    {
+      "bundle": "charpack/char_1014_nearl2.f055b8.ab",
+      "serializedFile": "CAB-1967e1a2417bf4affbcdb0ab8594ef70",
+      "pathId": "3206336965391119747",
+      "objectSha256": "fb7d0f0d8e9376b861aab49e41f4f710bc62d66d1dbca762333fcc9e2cb927c8",
+      "hierarchy": [
+        "char_1014_nearl2",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "8145049199648393782",
+        "name": "EmptyAnimatedAbility",
+        "cl": "EmptyAnimatedAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_activeBuffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_s_3[damage]",
+              "templateKey": "nearl2_s_3[damage]",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 0,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "charpack/char_1014_nearl2.f055b8.ab",
+      "serializedFile": "CAB-1967e1a2417bf4affbcdb0ab8594ef70",
+      "pathId": "4138643275793921411",
+      "objectSha256": "2b62245ed3a130c435063ce65700285765bb527b8f4d4ce53e102aa381756d37",
+      "hierarchy": [
+        "char_1014_nearl2",
+        "CommonAbilities",
+        "DieToKillToken"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "DieToKillToken",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_c[kill_token]",
+              "templateKey": "die_to_kill_token",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-8168043877704648255",
+      "objectSha256": "c4b61c0c708e8e2cd081b41f55746048992415d0fda6fbbc6ba4551adba15830",
+      "hierarchy": [
+        "sktok_nearl2_3",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "7080728813803358465",
+        "name": "AdvancedSelector",
+        "cl": "AdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_ignoreMotionMode": 0,
+        "_limitTargetNum": 0,
+        "_maxTargetKey": "max_target",
+        "_maxNum": 1
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-4621350421976157959",
+      "objectSha256": "b6e3d38ad856f8d75450618b974a5faffa9208bd1a2131d8066871069ffdc2f9",
+      "hierarchy": [
+        "skchr_nearl2_2",
+        "OccupyZero"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "OccupyZero",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "character_occupy_zero",
+              "templateKey": "character_occupy_zero",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            },
+            {
+              "buffKey": "nearl2_s_2[end]",
+              "templateKey": "nearl2_s_2[end]",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-1589227541800240578",
+      "objectSha256": "440b7f180e4b59a99fcb1ae6cbb9c690581cb8ff3e83ad4018f3e272ced46060",
+      "hierarchy": [
+        "skchr_nearl2_3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "-4234909118878081699",
+        "name": "ActiveBuffAbility",
+        "cl": "ActiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_s_3",
+              "templateKey": "nearl2_s_3",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 1,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 2,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 1,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "1149999816210528705",
+      "objectSha256": "30a77c27cc232538fe030304eb6304d79b4af7ada2d859b8bd7b0bf80fa73daf",
+      "hierarchy": [
+        "sktok_nearl2_3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": -8168043877704648255
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_activeBuffs": {
+          "Array": [
+            {
+              "buffKey": "stun",
+              "templateKey": "empty",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 1,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            },
+            {
+              "buffKey": "nearl2_sword_t_1[combo]",
+              "templateKey": "nearl2_sword_t_1[combo]",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 0,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        },
+        "_atkScaleKey": "atk_scale",
+        "_attackType": 1,
+        "_damageType": 3
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "1940174877217438270",
+      "objectSha256": "2dc6994c6cc73732f2e1fd5b4641e7dfa170275f9de8363e352983dc725fdd75",
+      "hierarchy": [
+        "skchr_nearl2_3",
+        "Sword"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "8619153315442756891",
+        "name": "SpawnTokenOnTileByIDAbility",
+        "cl": "SpawnTokenOnTileByIDAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 2187672139474909758
+        },
+        "_metadata": {
+          "namedAsAlias": "Sword",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_activeBuffs": {
+          "Array": []
+        },
+        "_tokenId": "token_10019_nearl2_sword",
+        "_useOwnerHost": 0,
+        "_checkTokenMaxDeployCnt": 0,
+        "_forceSpawn": 0
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "2187672139474909758",
+      "objectSha256": "eb4a1d1a5e2892c33375a4914a51af0d3d46d638b645232659f388f5dec1cf4e",
+      "hierarchy": [
+        "skchr_nearl2_3",
+        "Sword",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "-7891991905135157257",
+        "name": "TileSelector",
+        "cl": "TileSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_options": {
+          "buildableType": 1,
+          "allowNoneBuildableType": 0,
+          "passableMask": 3,
+          "allowNonePassableMask": 0,
+          "checkBuildableOrPassable": 0,
+          "checkExtraBuildableCheckers": 1,
+          "advancedBuildableMask": 1,
+          "advancedBuildableMaskExcept": 0,
+          "allowAllAdvancedBuildableMask": 0,
+          "heightType": 0,
+          "checkHeightType": 0,
+          "checkTileMode": 0,
+          "modeIndex": -1,
+          "checkTileMoveCost": 0,
+          "moveCostCompareType": 0,
+          "moveCostThreshold": 0,
+          "allowedTileBlackboardKey": "",
+          "excludeTileBlackboardKey": "",
+          "checkTileTypes": 0,
+          "exceptTileTypes": 0,
+          "tileTypesMask": 1,
+          "checkTileHidden": 0
+        },
+        "_filterType": 11,
+        "_limitTargetNum": 1,
+        "_maxNum": 1,
+        "_targetSide": 2,
+        "_targetMotion": 1,
+        "_targetCategory": 1
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "3821144515257842113",
+      "objectSha256": "fa9306335dadaa24af269ac61172aa523890ba9b86a351dbc608d2d744efa530",
+      "hierarchy": [
+        "sktok_nearl2_3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "-8889599326590946271",
+        "name": "SetAtkScaleAsHostBasedFixed",
+        "cl": "SetAtkScaleAsHostBasedFixed",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {}
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "4081529614346664510",
+      "objectSha256": "01f14391578adc1ebaef0ba53b4ae7b19dfe87b857d282fc66ba9e407728e7e6",
+      "hierarchy": [
+        "skchr_nearl2_3",
+        "Sword",
+        "Selector"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "-4310568981281620583",
+        "name": "ConstBoxRange",
+        "cl": "ConstBoxRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_rangeId": "x-5"
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]skills.9ad938.ab",
+      "serializedFile": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "5804812200407054910",
+      "objectSha256": "3304fced88ced194831bb5859b39f9f5c318528ebb7c9323ed7c0add6531b6d6",
+      "hierarchy": [
+        "skchr_nearl2_3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "6851783972288338031",
+        "name": "CastSkill",
+        "cl": "CastSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_attackBlackboardModeIndex": 3,
+        "_availableValidator": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_onlyAvailableWhenTokenValid": 0
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-7809414324321101351",
+      "objectSha256": "0770793564b3e684bee4ddced60d6d9aac524d7a648cc9ee6354a189022e8f03",
+      "hierarchy": [
+        "skadi_equip_1_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "skadi_e_muso",
+              "templateKey": "skadi_e_muso",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-5194459401659265568",
+      "objectSha256": "ce54584078280765a0856374407702c562aa4db9c9bd6b4709ec24bfaaaf66dd",
+      "hierarchy": [
+        "skadi_equip_2_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "skadi_e_tr",
+              "templateKey": "skadi_e_tr",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-3490974994670836454",
+      "objectSha256": "a554268652daca08c3f4c0003f25e7caf19735a8a2046b816d858c706709a298",
+      "hierarchy": [
+        "skadi_equip_1_3_p2"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "-278880736274685586",
+        "name": "DeckBuffTalent",
+        "cl": "DeckBuffTalent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_options": {
+          "selector": {
+            "categoryMask": 1023,
+            "filterTag": "abyssal",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          },
+          "minCntToTrig": 0,
+          "useOtherSelectorWhenGetBuff": 0,
+          "selectorWhenGetBuff": {
+            "categoryMask": 0,
+            "filterTag": "",
+            "subprofessionTag": "",
+            "onlySelectMe": 0,
+            "excludeMe": 0,
+            "mapTags": {
+              "Array": []
+            },
+            "enableOverride": 0,
+            "excludeNotInHand": 0,
+            "excludeNotShowInCardList": 0,
+            "excludeHiddenByCardState": 0
+          }
+        },
+        "_deckBuffs": {
+          "Array": [
+            {
+              "cardEffectType": 0,
+              "lifeType": 0,
+              "affectInHand": 0,
+              "affectOutOfHand": 0,
+              "wontSpawnWhenRallyPointSwitch": 0,
+              "showToastWhenAffect": 0,
+              "cardAnimWhenDeckbuffAdd": "",
+              "ignoreSpecialBuild": 0,
+              "buff": {
+                "buffKey": "skadi_e_maxhp",
+                "templateKey": "empty",
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 0,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "blackboard": {
+                  "Array": []
+                },
+                "lifeTimeType": 2,
+                "durationKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0
+              }
+            },
+            {
+              "cardEffectType": 0,
+              "lifeType": 0,
+              "affectInHand": 0,
+              "affectOutOfHand": 0,
+              "wontSpawnWhenRallyPointSwitch": 0,
+              "showToastWhenAffect": 0,
+              "cardAnimWhenDeckbuffAdd": "",
+              "ignoreSpecialBuild": 0,
+              "buff": {
+                "buffKey": "skadi_e_atk",
+                "templateKey": "empty",
+                "attributes": {
+                  "abnormalFlags": {
+                    "Array": []
+                  },
+                  "abnormalImmunes": {
+                    "Array": []
+                  },
+                  "abnormalAntis": {
+                    "Array": []
+                  },
+                  "abnormalCombos": {
+                    "Array": []
+                  },
+                  "abnormalComboImmunes": {
+                    "Array": []
+                  },
+                  "attributeModifiers": {
+                    "Array": [
+                      {
+                        "attributeType": 1,
+                        "formulaItem": 1,
+                        "value": 0.0,
+                        "loadFromBlackboard": 1,
+                        "fetchBaseValueFromSourceEntity": 0
+                      }
+                    ]
+                  }
+                },
+                "blackboard": {
+                  "Array": []
+                },
+                "lifeTimeType": 2,
+                "durationKey": "",
+                "overrideOnEventPriority": 0,
+                "onEventPriority": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "5999816881247820274",
+      "objectSha256": "2004a78fbf8be74987979e39d92b1bb7644887c037003f3286a1583d4dd05e94",
+      "hierarchy": [
+        "nearl2_equip_2_3_p3"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "4381884627089348317",
+        "name": "MeleeAttack",
+        "cl": "MeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 4456227671019952626
+        },
+        "_metadata": {
+          "namedAsAlias": "rebornAttack",
+          "blackboardPrefix": ""
+        },
+        "_waitForAttackEvent": 1,
+        "_activeBuffs": {
+          "Array": [
+            {
+              "buffKey": "stun",
+              "templateKey": "empty",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 1,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            },
+            {
+              "buffKey": "nearl2_t_1[combo]",
+              "templateKey": "nearl2_t_1[combo]",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 0,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        },
+        "_atkScaleKey": "atk_scale",
+        "_attackType": 1,
+        "_damageType": 3
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "6544304085167031618",
+      "objectSha256": "dcfaae90fe15d8183f0d64fbd1dde53afbf0910df8178384cf72af898582df6d",
+      "hierarchy": [
+        "nearl2_equip_2_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_e_003_tr",
+              "templateKey": "nearl2_e_003_tr",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "7178230382538225149",
+      "objectSha256": "b22fe1e188cb2f38667197f2eb7bfa6edf9d0dee1f63393fc7d97466677df1ce",
+      "hierarchy": [
+        "token_nearl2_equip_1_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_e_dmg",
+              "templateKey": "nearl2_e_dmg",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "battle/prefabs/[uc]equips.77da25.ab",
+      "serializedFile": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "9124251072690386382",
+      "objectSha256": "37227917693d57bf43bd79e54eecd37ff0335a54c3ca52e97771b514faccd373",
+      "hierarchy": [
+        "nearl2_equip_1_1_p1"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_e_dmg",
+              "templateKey": "nearl2_e_dmg",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bundle": "pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "serializedFile": "CAB-f68700761ef4b9b267b0af89309727d6",
+      "pathId": "-8790415676196283635",
+      "objectSha256": "f5f7a71c06c8568e32f5376bf6d5fd03c08bad18c84f36d50f8f6c93451ebb47",
+      "hierarchy": [
+        "token_10019_nearl2_sword",
+        "Modes",
+        "Default",
+        "Body",
+        "Attack"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "248012603862317511",
+        "name": "NeverTrigger",
+        "cl": "NeverTrigger",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {}
+    },
+    {
+      "bundle": "pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "serializedFile": "CAB-f68700761ef4b9b267b0af89309727d6",
+      "pathId": "-971224434277639411",
+      "objectSha256": "636410b7fcf596b569d429196dd2132ffadaae564568998a0e9e154c4bf28029",
+      "hierarchy": [
+        "token_10019_nearl2_sword",
+        "CommonAbilities",
+        "HealFree"
+      ],
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "fields": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "HealFree",
+          "blackboardPrefix": ""
+        },
+        "_buffs": {
+          "Array": [
+            {
+              "buffKey": "nearl2_sword[heal_free]",
+              "templateKey": "empty",
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    7
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 13,
+                      "formulaItem": 3,
+                      "value": 0.0,
+                      "loadFromBlackboard": 0,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 19,
+                      "formulaItem": 3,
+                      "value": 0.0,
+                      "loadFromBlackboard": 0,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "blackboard": {
+                "Array": []
+              },
+              "lifeTimeType": 2,
+              "durationKey": "duration",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "holder": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03"
+  },
+  "selectedTemplates": [
+    {
+      "templateIndex": 132,
+      "templateKey": "die_to_kill_token",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 4,
+          "actions": [
+            {
+              "_checkContainsBuff": false,
+              "_buffKey": "",
+              "_checkModes": false,
+              "_modes": [],
+              "_snapshotSourceAsTarget": false,
+              "$type": "Torappu.Battle.Action.Nodes+KillTokens"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 763,
+      "templateKey": "skadi_e_muso",
+      "effectKey": "",
+      "onEventPriority": -3000,
+      "events": [
+        {
+          "event": 27,
+          "actions": [
+            {
+              "_blockThisHpSet": false,
+              "_dontConsumeWhenUndeadable": true,
+              "$type": "Torappu.Battle.Action.Nodes+ConsumeTrySetHpZeroModifier"
+            }
+          ]
+        },
+        {
+          "event": 82,
+          "actions": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IsConsumerOfTrySetHpZeroModifier"
+            },
+            {
+              "_buff": {
+                "buffKey": "skadi_e_muso[reborn_effect]",
+                "templateKey": "skadi_e_muso[heal]",
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "MAX_HP",
+                      "formulaItem": "FINAL_SCALER",
+                      "value": 0.25,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    },
+                    {
+                      "attributeType": "ATTACK_SPEED",
+                      "formulaItem": "ADDITION",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "blackboard": [],
+                "lifeTimeType": "INFINITY",
+                "durationKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT"
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 764,
+      "templateKey": "skadi_e_muso[heal]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_healTarget": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_ignoreHealFree": false,
+              "_skipModifierEvent": true,
+              "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 765,
+      "templateKey": "nearl2_e_dmg",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 14,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "TARGET",
+                "_checkBlockedBySource": false,
+                "_checkBlockedBySourceToken": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_checkBlockedCount": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBlocked"
+              },
+              "_succeedNodes": [
+                {
+                  "_filterApplyWay": false,
+                  "_filterProjectileKey": "",
+                  "_applyWay": "NONE",
+                  "_defaultValue": 1.0,
+                  "_filterNoneApplyWay": false,
+                  "_cancelIfAtkScaleZero": false,
+                  "_atkScaleKey": "atk_scale",
+                  "_overwriteAtkScale": false,
+                  "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 970,
+      "templateKey": "nearl2_s_2",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 2,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "_buffPair": {
+                "buff": {
+                  "buffKey": "nearl2_s_2[shield][common]",
+                  "templateKey": "nearl2_s_2[shield]",
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": []
+                  },
+                  "blackboard": [
+                    {
+                      "key": "max_stack_cnt",
+                      "value": -1.0,
+                      "valueStr": ""
+                    },
+                    {
+                      "key": "max_valid_stack_cnt",
+                      "value": -1.0,
+                      "valueStr": ""
+                    }
+                  ],
+                  "lifeTimeType": "INFINITY",
+                  "durationKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT"
+                },
+                "useBlackboard": true,
+                "count": 0,
+                "peeling": -4
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuffs"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "times",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 1,
+              "_anotherKeyToCompare": null,
+              "_condType": "GE",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+            },
+            {
+              "_buff": {
+                "buffKey": "nearl2_s_2[shield][a]",
+                "templateKey": "nearl2_s_2[shield]",
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "blackboard": [],
+                "lifeTimeType": "INFINITY",
+                "durationKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT"
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "times",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 2,
+              "_anotherKeyToCompare": null,
+              "_condType": "GE",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+            },
+            {
+              "_buff": {
+                "buffKey": "nearl2_s_2[shield][b]",
+                "templateKey": "nearl2_s_2[shield]",
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "blackboard": [],
+                "lifeTimeType": "INFINITY",
+                "durationKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT"
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "times",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 3,
+              "_anotherKeyToCompare": null,
+              "_condType": "GE",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+            },
+            {
+              "_buff": {
+                "buffKey": "nearl2_s_2[shield][c]",
+                "templateKey": "nearl2_s_2[shield]",
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "blackboard": [],
+                "lifeTimeType": "INFINITY",
+                "durationKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT"
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "times",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 4,
+              "_anotherKeyToCompare": null,
+              "_condType": "GE",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+            },
+            {
+              "_buff": {
+                "buffKey": "nearl2_s_2[shield][d]",
+                "templateKey": "nearl2_s_2[shield]",
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "blackboard": [],
+                "lifeTimeType": "INFINITY",
+                "durationKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT"
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_buffKey": "nearl2_s_2[withdraw]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            },
+            {
+              "_buffKey": "nearl2_s_2[withdraw][combo]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 971,
+      "templateKey": "nearl2_s_2[shield]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 10,
+          "actions": [
+            {
+              "_filterDamageType": false,
+              "_damageMask": "NONE",
+              "_useDynamicVar": false,
+              "_allowNegativeDynamicVar": false,
+              "_useFixedValue": false,
+              "_showDamageNumber": false,
+              "_specifyBlockEffect": null,
+              "_useSource": true,
+              "_sourceType": "BUFF_OWNER",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_showShieldUI": false,
+              "$type": "Torappu.Battle.Action.Nodes+BlockDamage"
+            },
+            {
+              "_decCntIfStack": true,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 972,
+      "templateKey": "nearl2_s_2[withdraw]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_target": "BUFF_OWNER",
+              "_donotInheritBlackboard": false,
+              "_lifeType": "UNTIL_NEXT_SPAWN",
+              "_isRatio": true,
+              "_enableMaxStackCount": false,
+              "_filterIsInHand": false,
+              "_useCardBuffKey": false,
+              "_cardBuffKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+CreateCardBuff"
+            },
+            {
+              "_withdrawSource": true,
+              "_switchToDeadState": true,
+              "_force": true,
+              "_needLog": false,
+              "$type": "Torappu.Battle.Action.Nodes+Withdraw"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 973,
+      "templateKey": "nearl2_s_2[end]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_buffKeys": [
+                  "nearl2_t_1[mark]"
+                ],
+                "isAND": true,
+                "_loadFromBlackboard": false,
+                "_checkBuffSource": false,
+                "_buffSourceType": "BUFF_SOURCE",
+                "_checkSourceHost": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+              },
+              "_succeedNodes": [
+                {
+                  "_buff": {
+                    "buffKey": "nearl2_s_2[withdraw][combo]",
+                    "templateKey": "nearl2_s_2[withdraw]",
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "blackboard": [],
+                    "lifeTimeType": "INFINITY",
+                    "durationKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT"
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_buff": {
+                    "buffKey": "nearl2_s_2[withdraw]",
+                    "templateKey": "nearl2_s_2[withdraw]",
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "blackboard": [],
+                    "lifeTimeType": "INFINITY",
+                    "durationKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT"
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 974,
+      "templateKey": "nearl2_s_3",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 3,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "_ownerType": "BUFF_OWNER",
+              "_targetType": "BUFF_OWNER",
+              "_abilityName": "Sword",
+              "_checkCanUseAblityFlag": false,
+              "_castDirectly": true,
+              "_useFirstActiveAbility": false,
+              "_useCastResult": false,
+              "_triggerHostAbility": false,
+              "_notInterruptAbilityIfCasting": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerAbility"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "_checkContainsBuff": false,
+              "_buffKey": "",
+              "_checkModes": false,
+              "_modes": [],
+              "_snapshotSourceAsTarget": false,
+              "$type": "Torappu.Battle.Action.Nodes+KillTokens"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 975,
+      "templateKey": "nearl2_s_3[damage]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_checkBlockedBySource": true,
+                "_checkBlockedBySourceToken": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_checkBlockedCount": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBlocked"
+              },
+              "_succeedNodes": [
+                {
+                  "_sourceType": "SOURCE",
+                  "_targetType": "TARGET",
+                  "_damageType": "PURE",
+                  "_atkScaleVar": "atk_scale",
+                  "_defaultAtkScale": 1.0,
+                  "_applyWay": "MELEE",
+                  "_baseOnHostAtk": false,
+                  "_emitSourceOnCalculateDamage": false,
+                  "_attackType": "NORMAL",
+                  "_forceUseProjectileCachedAtk": false,
+                  "_ignoreForSp": false,
+                  "_ignoreMissFlag": "NONE",
+                  "_ignoreCancelReasonMask": "NONE",
+                  "_modifierKey": "",
+                  "_assignRealDamageToBB": false,
+                  "_assignFinalDamageToBB": false,
+                  "_skipModifierEvent": false,
+                  "_noSource": false,
+                  "_onlyUseSourceOnCalculateDamage": false,
+                  "_getCachedAtkFromBlackboard": false,
+                  "_cachedAtkKey": "atk",
+                  "_useSourceWhenUseCachedAtk": false,
+                  "_setSharedFlag": false,
+                  "_sharedFlagIndex": "IS_CONTINUOUS",
+                  "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_conditionNode": {
+                    "_targetType": "BUFF_OWNER",
+                    "_checkBlockedBySource": false,
+                    "_checkBlockedBySourceToken": true,
+                    "_sourceType": "BUFF_SOURCE",
+                    "_checkBlockedCount": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckBlocked"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "_sourceType": "SOURCE",
+                      "_targetType": "TARGET",
+                      "_damageType": "PURE",
+                      "_atkScaleVar": "atk_scale",
+                      "_defaultAtkScale": 1.0,
+                      "_applyWay": "MELEE",
+                      "_baseOnHostAtk": false,
+                      "_emitSourceOnCalculateDamage": false,
+                      "_attackType": "NORMAL",
+                      "_forceUseProjectileCachedAtk": false,
+                      "_ignoreForSp": false,
+                      "_ignoreMissFlag": "NONE",
+                      "_ignoreCancelReasonMask": "NONE",
+                      "_modifierKey": "",
+                      "_assignRealDamageToBB": false,
+                      "_assignFinalDamageToBB": false,
+                      "_skipModifierEvent": false,
+                      "_noSource": false,
+                      "_onlyUseSourceOnCalculateDamage": false,
+                      "_getCachedAtkFromBlackboard": false,
+                      "_cachedAtkKey": "atk",
+                      "_useSourceWhenUseCachedAtk": false,
+                      "_setSharedFlag": false,
+                      "_sharedFlagIndex": "IS_CONTINUOUS",
+                      "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "_sourceType": "SOURCE",
+                      "_targetType": "TARGET",
+                      "_damageType": "PHYSICAL",
+                      "_atkScaleVar": "atk_scale",
+                      "_defaultAtkScale": 1.0,
+                      "_applyWay": "MELEE",
+                      "_baseOnHostAtk": false,
+                      "_emitSourceOnCalculateDamage": false,
+                      "_attackType": "NORMAL",
+                      "_forceUseProjectileCachedAtk": false,
+                      "_ignoreForSp": false,
+                      "_ignoreMissFlag": "NONE",
+                      "_ignoreCancelReasonMask": "NONE",
+                      "_modifierKey": "",
+                      "_assignRealDamageToBB": false,
+                      "_assignFinalDamageToBB": false,
+                      "_skipModifierEvent": false,
+                      "_noSource": false,
+                      "_onlyUseSourceOnCalculateDamage": false,
+                      "_getCachedAtkFromBlackboard": false,
+                      "_cachedAtkKey": "atk",
+                      "_useSourceWhenUseCachedAtk": false,
+                      "_setSharedFlag": false,
+                      "_sharedFlagIndex": "IS_CONTINUOUS",
+                      "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+                    }
+                  ],
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 977,
+      "templateKey": "nearl2_sword_t_1[combo]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_buffKeys": [
+                "nearl2_sword_t_1[mark]"
+              ],
+              "isAND": true,
+              "_loadFromBlackboard": false,
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE",
+              "_checkSourceHost": false,
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+            },
+            {
+              "_sourceType": "SOURCE",
+              "_targetType": "TARGET",
+              "_damageType": "PURE",
+              "_atkScaleVar": "atk_scale",
+              "_defaultAtkScale": 1.0,
+              "_applyWay": "MELEE",
+              "_baseOnHostAtk": true,
+              "_emitSourceOnCalculateDamage": true,
+              "_attackType": "NORMAL",
+              "_forceUseProjectileCachedAtk": false,
+              "_ignoreForSp": false,
+              "_ignoreMissFlag": "NONE",
+              "_ignoreCancelReasonMask": "NONE",
+              "_modifierKey": "",
+              "_assignRealDamageToBB": false,
+              "_assignFinalDamageToBB": false,
+              "_skipModifierEvent": false,
+              "_noSource": false,
+              "_onlyUseSourceOnCalculateDamage": false,
+              "_getCachedAtkFromBlackboard": false,
+              "_cachedAtkKey": "atk",
+              "_useSourceWhenUseCachedAtk": false,
+              "_setSharedFlag": false,
+              "_sharedFlagIndex": "IS_CONTINUOUS",
+              "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 1140,
+      "templateKey": "skadi_e_tr",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 14,
+          "actions": [
+            {
+              "_targetType": "TARGET",
+              "_checkBlockedBySource": false,
+              "_checkBlockedBySourceToken": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_checkBlockedCount": false,
+              "$type": "Torappu.Battle.Action.Nodes+CheckBlocked"
+            },
+            {
+              "_filterApplyWay": false,
+              "_filterProjectileKey": "",
+              "_applyWay": "NONE",
+              "_defaultValue": 1.0,
+              "_filterNoneApplyWay": false,
+              "_cancelIfAtkScaleZero": false,
+              "_atkScaleKey": "atk_scale",
+              "_overwriteAtkScale": false,
+              "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 7038,
+      "templateKey": "nearl2_3_003_tr[heal]",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_healTarget": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_ignoreHealFree": false,
+              "_skipModifierEvent": true,
+              "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_buffKeys": [
+                "nearl2_e_003_t[mark]"
+              ],
+              "isAND": true,
+              "_loadFromBlackboard": false,
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE",
+              "_checkSourceHost": false,
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+            },
+            {
+              "_ownerType": "BUFF_OWNER",
+              "_targetType": "BUFF_OWNER",
+              "_abilityName": "rebornAttack",
+              "_checkCanUseAblityFlag": false,
+              "_castDirectly": true,
+              "_useFirstActiveAbility": false,
+              "_useCastResult": false,
+              "_triggerHostAbility": false,
+              "_notInterruptAbilityIfCasting": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerAbility"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "templateIndex": 7039,
+      "templateKey": "nearl2_e_003_tr",
+      "effectKey": "",
+      "onEventPriority": 0,
+      "events": [
+        {
+          "event": 27,
+          "actions": [
+            {
+              "_blockThisHpSet": false,
+              "_dontConsumeWhenUndeadable": true,
+              "$type": "Torappu.Battle.Action.Nodes+ConsumeTrySetHpZeroModifier"
+            }
+          ]
+        },
+        {
+          "event": 82,
+          "actions": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IsConsumerOfTrySetHpZeroModifier"
+            },
+            {
+              "_buff": {
+                "buffKey": "nearl2_e_003_tr[reborn]",
+                "templateKey": "nearl2_3_003_tr[heal]",
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "MAX_HP",
+                      "formulaItem": "FINAL_SCALER",
+                      "value": 0.25,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    },
+                    {
+                      "attributeType": "ATTACK_SPEED",
+                      "formulaItem": "ADDITION",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "blackboard": [],
+                "lifeTimeType": "INFINITY",
+                "durationKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT"
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "persistentCacheVerification": {
+    "relativeToGame": "Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+    "rawSha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+    "byteCount": 2255959,
+    "holder": {
+      "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+      "pathId": "6070581171229484677",
+      "objectSha256": "5d0bb283b2af8884c0747ee79736f68b093d0b0c79648cad1c6e1f822c274514"
+    },
+    "comparedEventProgramsAndPriorities": [
+      "die_to_kill_token",
+      "skadi_e_muso",
+      "skadi_e_muso[heal]",
+      "nearl2_e_dmg",
+      "nearl2_t_1[mark]",
+      "nearl2_t_1[combo]",
+      "nearl2_s_2",
+      "nearl2_s_2[shield]",
+      "nearl2_s_2[withdraw]",
+      "nearl2_s_2[end]",
+      "nearl2_s_3",
+      "nearl2_s_3[damage]",
+      "nearl2_s_3[effect]",
+      "nearl2_sword_t_1[combo]",
+      "skadi_e_tr",
+      "nearl2_3_003_tr[heal]",
+      "nearl2_e_003_tr",
+      "halfIdle_dmg_scale_up[attack_blocked_enemy]"
+    ]
+  }
+}

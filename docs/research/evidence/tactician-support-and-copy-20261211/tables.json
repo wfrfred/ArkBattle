@@ -1,0 +1,1351 @@
+{
+  "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "sha256": {
+    "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+    "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+    "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+    "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+    "assets/arknights-game-data/zh_CN/gamedata/buff_table.json": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54",
+    "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+    "assets/arknights-game-data/zh_CN/gamedata/battle/battle_misc_table.json": "ed684500ee5295d1d44e79cf1c615963535de8e5fea6c357ba3ded20c349c3e5"
+  },
+  "templates": {
+    "mlyss_wtrman_s_begin": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector, Assembly-CSharp",
+            "_sourceType": "BUFF_OWNER",
+            "_targetType": "TARGET",
+            "_abilityName": "wtrman_trigger",
+            "_excludeTarget": false,
+            "_buff": {
+              "buffKey": "mlyss_wtrman_interrupt_skill",
+              "isDamageMissable": false,
+              "templateKey": "mlyss_wtrman_interrupt_skill",
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "INFINITY",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_isDerivedBuff": true,
+            "_buffSourceType": "SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateCardBuffToAllCard, Assembly-CSharp",
+            "_exceptTokenAndTrap": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ModifyOverlapSourceIdWithAllCardId, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_exceptTokenAndTrap": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateDeckBuff, Assembly-CSharp",
+            "_exceptTokenAndTrap": true,
+            "_excludeTarget": false,
+            "_target": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateDeckBuff, Assembly-CSharp",
+            "_exceptTokenAndTrap": false,
+            "_excludeTarget": false,
+            "_target": "BUFF_OWNER"
+          }
+        ],
+        "ON_BUFF_FINISH": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SetTilesEnableOverlap, Assembly-CSharp",
+            "_sourceType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ModifyOverlapSourceIdWithAllCardId, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_exceptTokenAndTrap": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+InterruptCharacterSkill, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishCardBuffsByKey, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishDeckBuffByKey, Assembly-CSharp",
+            "_target": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishDeckBuffByKey, Assembly-CSharp",
+            "_target": "BUFF_OWNER"
+          }
+        ],
+        "ON_ENTITY_WILL_OVERLAP": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ModifyAttributeRawDataByEntity, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "TARGET",
+            "_useCardSnapshot": true,
+            "_useRatio": true,
+            "_typesNeedtoUseRatio": [
+              "MAX_HP",
+              "ATK",
+              "DEF",
+              "MAGIC_RESISTANCE"
+            ],
+            "_typesNeedtoModify": [
+              "MAX_HP",
+              "ATK",
+              "DEF",
+              "MAGIC_RESISTANCE",
+              "BLOCK_CNT",
+              "BASE_ATTACK_TIME"
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SetBodyDirection, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_useDirectionFromBlackboard": true,
+            "_directionKey": "direction"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishCardBuffsByKey, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SetTilesEnableOverlap, Assembly-CSharp",
+            "_sourceType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishDeckBuffByKey, Assembly-CSharp",
+            "_target": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishDeckBuffByKey, Assembly-CSharp",
+            "_target": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio, Assembly-CSharp",
+            "_getMaxHpFromTarget": false,
+            "_ignoreHealFree": true,
+            "_skipModifierEvent": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ModifyOverlapSourceIdWithAllCardId, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_exceptTokenAndTrap": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+            "_buffKey": "mlyss_wtrman_t_1[block_cnt]",
+            "_targetType": "BUFF_OWNER",
+            "_checkBuffSource": false,
+            "_sourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "buffKey": "mlyss_wtrman_during_anim",
+              "isDamageMissable": false,
+              "templateKey": "empty",
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "INFINITY",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_isDerivedBuff": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckBuildableType, Assembly-CSharp",
+              "_target": "TARGET",
+              "_buildableType": "MELEE",
+              "_checkOriginCondition": true
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterAttackTriggerRangeId, Assembly-CSharp",
+                "_target": "BUFF_OWNER",
+                "_source": "TARGET",
+                "_sourceMode": 0,
+                "_modes": [
+                  2,
+                  5
+                ]
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_abilityName": "SwitchMeleeBegin"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "buffKey": "mlyss_wtrman_melee[mark]",
+                  "isDamageMissable": false,
+                  "templateKey": "empty",
+                  "overrideKey": null,
+                  "overrideType": "EXTEND",
+                  "lifeTimeType": "INFINITY",
+                  "priorityBBKeys": [],
+                  "blackboard": []
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                "_buffKey": "mlyss_wtrman_range[mark]",
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE"
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterAttackTriggerRangeId, Assembly-CSharp",
+                "_target": "BUFF_OWNER",
+                "_source": "TARGET",
+                "_sourceMode": 0,
+                "_modes": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_abilityName": "SwitchRangeBegin"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "buffKey": "mlyss_wtrman_range[mark]",
+                  "isDamageMissable": false,
+                  "templateKey": "empty",
+                  "overrideKey": null,
+                  "overrideType": "EXTEND",
+                  "lifeTimeType": "INFINITY",
+                  "priorityBBKeys": [],
+                  "blackboard": []
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                "_buffKey": "mlyss_wtrman_melee[mark]",
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE"
+              }
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+            "_buffKey": "mlyss_wtrman_t_2[range_cnt]",
+            "_targetType": "BUFF_OWNER",
+            "_checkBuffSource": false,
+            "_sourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_abilityName": "steal_atk"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_abilityName": "steal_def"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+FilterSubProfessionAttackType, Assembly-CSharp",
+              "_targetAttackType": "PHYSICAL",
+              "_targetType": "TARGET"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+ReplaceAbilityDamageType, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_modes": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "_damageType": "PHYSICAL"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "buffKey": "mlyss_wtrman_physical",
+                  "isDamageMissable": false,
+                  "templateKey": "empty",
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "lifeTimeType": "INFINITY",
+                  "priorityBBKeys": [],
+                  "blackboard": []
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                "_buffKey": "mlyss_wtrman_physical",
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+ReplaceAbilityDamageType, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_modes": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "_damageType": "MAGICAL"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "mlyss_wtrman_summon[override]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ModifyAttributeRawDataByEntity, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_SOURCE",
+            "_useCardSnapshot": false,
+            "_useRatio": false,
+            "_typesNeedtoUseRatio": [],
+            "_typesNeedtoModify": [
+              "MAX_HP",
+              "ATK",
+              "DEF",
+              "MAGIC_RESISTANCE",
+              "BLOCK_CNT",
+              "BASE_ATTACK_TIME"
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ModifyCharacterAttackTriggerRangeId, Assembly-CSharp",
+            "_target": "TARGET",
+            "_source": "BUFF_SOURCE",
+            "_sourceMode": 3,
+            "_modes": [
+              3,
+              4
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ClearCharacterSp, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_SOURCE",
+            "_buffKeys": [
+              "mlyss_wtrman_physical"
+            ],
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ReplaceAbilityDamageType, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_modes": [
+              3,
+              4
+            ],
+            "_damageType": "PHYSICAL"
+          }
+        ],
+        "ON_BUFF_FINISH": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_OWNER",
+            "_blackboardKey": ""
+          }
+        ]
+      }
+    },
+    "mlyss_wtrman_[summon_refresh]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio, Assembly-CSharp",
+            "_getMaxHpFromTarget": false,
+            "_ignoreHealFree": true,
+            "_skipModifierEvent": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_OWNER",
+            "_blackboardKey": ""
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKeys": [
+              "mlyss_wtrman_summon[trigger]"
+            ],
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+            "_buffKey": "mlyss_wtrman_summon[trigger]",
+            "_targetType": "BUFF_OWNER",
+            "_checkBuffSource": false,
+            "_sourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "buffKey": "mlyss_wtrman_summon[trigger]",
+              "isDamageMissable": false,
+              "templateKey": "mlyss_wtrman_summon[trigger]",
+              "overrideKey": "mlyss_wtrman_range",
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "INFINITY",
+              "priorityBBKeys": [
+                "priority_flag"
+              ],
+              "blackboard": [
+                {
+                  "key": "priority_flag",
+                  "value": 1.0,
+                  "valueStr": ""
+                }
+              ]
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_isDerivedBuff": false
+          }
+        ]
+      }
+    },
+    "mlyss_wtrman_t_2[range]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_ABILITY_CAST_ON_TARGET": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterAbilityFamily, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "buffKey": "mlyss_wtrman_t_2[range_cnt]",
+              "isDamageMissable": false,
+              "templateKey": "empty",
+              "overrideKey": null,
+              "overrideType": "STACK",
+              "lifeTimeType": "INFINITY",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_isDerivedBuff": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKey": "mlyss_wtrman_t_2[range_cnt]",
+            "_stackCountKey": "max_stack_cnt",
+            "_condType": "GE",
+            "_checkBuffSource": false,
+            "_sourceType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+            "_buffKey": "mlyss_wtrman_t_2[range_cnt]",
+            "_targetType": "BUFF_OWNER",
+            "_checkBuffSource": false,
+            "_sourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_abilityName": "EmitProjectile"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_abilityName": "SpawnTokenCommon"
+          }
+        ]
+      }
+    },
+    "mlyss_wtrman_t_2[melee]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BEFORE_TARGET_APPLY_MODIFIER": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterAbilityName, Assembly-CSharp",
+            "_abilityName": "wtrman_melee_Attack"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+            "_targetType": "MODIFIER_TARGET",
+            "_abilityName": "steal_atk"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+            "_targetType": "MODIFIER_TARGET",
+            "_abilityName": "steal_def"
+          }
+        ]
+      }
+    },
+    "mlyss_s_3[token_buff_range]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_ABILITY_SPELL_ON": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterAbilityFamily, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "buffKey": "mlyss_s_3[unmoveable]",
+              "isDamageMissable": false,
+              "templateKey": "empty",
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "LIMITED",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_buffOwner": "MAIN_TARGET",
+            "_isDerivedBuff": false
+          }
+        ]
+      }
+    },
+    "mlyss_e_004[tr]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_AFTER_OUTPUT_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ApplyElementDamageBasedOnDamageValue, Assembly-CSharp",
+            "_elementType": "WATER",
+            "_sourceType": "BUFF_OWNER",
+            "_targetType": "MODIFIER_TARGET",
+            "_filterDamageType": false,
+            "_damageMask": "NONE"
+          }
+        ]
+      }
+    },
+    "mlyss_e_004[t1]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BEFORE_EP_BREAK_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterEPBreakRecoveryType, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_recoveryType": "WATER",
+            "_skipInEPBreakRecoveryCheck": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuffToToken, Assembly-CSharp",
+            "_sourceType": "BUFF_SOURCE",
+            "_excludeTarget": false,
+            "_targetType": "BUFF_SOURCE",
+            "_buffData": {
+              "buffKey": "mlyss_e_004[t1][token-sp]",
+              "isDamageMissable": false,
+              "templateKey": "mlyss_e_004[t1][token-sp]",
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "IMMEDIATELY",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_isDerivedBuff": false
+          }
+        ],
+        "ON_EP_BREAK_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterEPBreakRecoveryType, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_recoveryType": "WATER",
+            "_skipInEPBreakRecoveryCheck": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage, Assembly-CSharp",
+            "_sourceType": "BUFF_SOURCE",
+            "_targetType": "BUFF_OWNER",
+            "_damageType": "ELEMENT",
+            "_atkScaleVar": "atk_scale",
+            "_defaultAtkScale": 1.0,
+            "_applyWay": "NONE",
+            "_baseOnHostAtk": false,
+            "_attackType": "NORMAL",
+            "_skipModifierEvent": false
+          }
+        ]
+      }
+    },
+    "vigil_wolf_t_1[listener]": {
+      "onEventPriority": "LOWEST_PRIORITY",
+      "events": {
+        "ON_BEFORE_TRY_SET_HP_ZERO": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SwitchRallyPointCategory, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "buffKey": "vigil_wolf_t_1[audio]",
+              "isDamageMissable": false,
+              "templateKey": "empty",
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "INFINITY",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_isDerivedBuff": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+            "_modeIndex": 0,
+            "_targetType": "TARGET"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "SOURCE",
+            "_blackboardKey": ""
+          }
+        ],
+        "ON_APPLYING_SKIPPED_MODIFIER": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKeys": [
+              "vigil_wolf_t_1_enhance[holder]"
+            ],
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IsDamage, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKeys": [
+              "vigil_wolf_t_1_enhance[holder]"
+            ],
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CompareModifierValueWithTargetType, Assembly-CSharp",
+            "_condType": "GE",
+            "_targetType": "HP",
+            "_ratio": 1.0
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CancelModifier, Assembly-CSharp",
+            "_reason": "NONE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_buffKeys": [
+                "vigil_wolf_t_1_enhance[trigger_override]"
+              ],
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+                "_targetType": "TARGET",
+                "_sourceType": "SOURCE",
+                "_blackboardKey": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                "_buffKey": "vigil_wolf_Idle_2",
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE"
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+                "_targetType": "TARGET",
+                "_sourceType": "SOURCE",
+                "_blackboardKey": ""
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                "_buffKey": "vigil_wolf_Idle_1",
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE"
+              }
+            ]
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishOneBuffById, Assembly-CSharp",
+            "_buffKey": "vigil_wolf_t_1_enhance[holder]",
+            "_targetType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+            "_buffKey": "vigil_wolf_t_1_enhance[trigger_override]",
+            "_targetType": "BUFF_OWNER",
+            "_checkBuffSource": false,
+            "_sourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio, Assembly-CSharp",
+            "_getMaxHpFromTarget": true,
+            "_ignoreHealFree": true,
+            "_skipModifierEvent": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_buffKeys": [
+                "vigil_e_002_tr"
+              ],
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_blackboardKey": "evade_duration",
+                "_buffKey": "vigil_e_002_tr",
+                "_sourceType": "TARGET"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_blackboardKey": "prob",
+                "_buffKey": "vigil_e_002_tr",
+                "_sourceType": "TARGET"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "buffKey": "vigil_e_002_t_1[evade]",
+                  "isDamageMissable": false,
+                  "templateKey": "evade_physical",
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "lifeTimeType": "LIMITED",
+                  "priorityBBKeys": [],
+                  "blackboard": []
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false
+              }
+            ]
+          }
+        ],
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKeys": [
+              "vigil_wolf_t_1_enhance[holder]"
+            ],
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CompareModifierValueWithTargetType, Assembly-CSharp",
+            "_condType": "GE",
+            "_targetType": "HP",
+            "_ratio": 1.0
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CancelModifier, Assembly-CSharp",
+            "_reason": "NONE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+FilterModifierCancelReason, Assembly-CSharp",
+              "_reason": "UNHURTABLE"
+            },
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                "_conditionNode": {
+                  "$type": "Torappu.Battle.Action.Nodes+FilterModifierCancelReason, Assembly-CSharp",
+                  "_reason": "MISS"
+                },
+                "_failNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                    "_conditionNode": {
+                      "$type": "Torappu.Battle.Action.Nodes+FilterModifierCancelReason, Assembly-CSharp",
+                      "_reason": "BLOCKED"
+                    },
+                    "_failNodes": [
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                        "_conditionNode": {
+                          "$type": "Torappu.Battle.Action.Nodes+FilterModifierCancelReason, Assembly-CSharp",
+                          "_reason": "BLOCKED_WITH_DAMAGE_NUMBER"
+                        },
+                        "_failNodes": [
+                          {
+                            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                            "_conditionNode": {
+                              "$type": "Torappu.Battle.Action.Nodes+FilterModifierCancelReason, Assembly-CSharp",
+                              "_reason": "INTERRUPT"
+                            },
+                            "_failNodes": [
+                              {
+                                "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                                "_conditionNode": {
+                                  "$type": "Torappu.Battle.Action.Nodes+FilterModifierCancelReason, Assembly-CSharp",
+                                  "_reason": "HIT_FAILED"
+                                },
+                                "_failNodes": [
+                                  {
+                                    "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                                    "_conditionNode": {
+                                      "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                                      "_targetType": "BUFF_OWNER",
+                                      "_buffKeys": [
+                                        "vigil_wolf_t_1_enhance[trigger_override]"
+                                      ],
+                                      "_checkBuffSource": false,
+                                      "_buffSourceType": "BUFF_SOURCE"
+                                    },
+                                    "_succeedNodes": [
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+                                        "_targetType": "TARGET",
+                                        "_sourceType": "SOURCE",
+                                        "_blackboardKey": ""
+                                      },
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                                        "_buffKey": "vigil_wolf_Idle_2",
+                                        "_targetType": "BUFF_OWNER",
+                                        "_checkBuffSource": false,
+                                        "_sourceType": "BUFF_SOURCE"
+                                      }
+                                    ],
+                                    "_failNodes": [
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+                                        "_targetType": "TARGET",
+                                        "_sourceType": "SOURCE",
+                                        "_blackboardKey": ""
+                                      },
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                                        "_buffKey": "vigil_wolf_Idle_1",
+                                        "_targetType": "BUFF_OWNER",
+                                        "_checkBuffSource": false,
+                                        "_sourceType": "BUFF_SOURCE"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$type": "Torappu.Battle.Action.Nodes+FinishOneBuffById, Assembly-CSharp",
+                                    "_buffKey": "vigil_wolf_t_1_enhance[holder]",
+                                    "_targetType": "BUFF_OWNER"
+                                  },
+                                  {
+                                    "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                                    "_buffKey": "vigil_wolf_t_1_enhance[trigger_override]",
+                                    "_targetType": "BUFF_OWNER",
+                                    "_checkBuffSource": false,
+                                    "_sourceType": "BUFF_SOURCE"
+                                  },
+                                  {
+                                    "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio, Assembly-CSharp",
+                                    "_getMaxHpFromTarget": true,
+                                    "_ignoreHealFree": true,
+                                    "_skipModifierEvent": true
+                                  },
+                                  {
+                                    "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                                  },
+                                  {
+                                    "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                                    "_conditionNode": {
+                                      "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                                      "_targetType": "BUFF_OWNER",
+                                      "_buffKeys": [
+                                        "vigil_e_002_tr"
+                                      ],
+                                      "_checkBuffSource": false,
+                                      "_buffSourceType": "BUFF_SOURCE"
+                                    },
+                                    "_succeedNodes": [
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers, Assembly-CSharp",
+                                        "_targetType": "BUFF_OWNER",
+                                        "_blackboardKey": "evade_duration",
+                                        "_buffKey": "vigil_e_002_tr",
+                                        "_sourceType": "TARGET"
+                                      },
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                                      },
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers, Assembly-CSharp",
+                                        "_targetType": "BUFF_OWNER",
+                                        "_blackboardKey": "prob",
+                                        "_buffKey": "vigil_e_002_tr",
+                                        "_sourceType": "TARGET"
+                                      },
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+                                      },
+                                      {
+                                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                                        "_buff": {
+                                          "buffKey": "vigil_e_002_t_1[evade]",
+                                          "isDamageMissable": false,
+                                          "templateKey": "evade_physical",
+                                          "overrideKey": null,
+                                          "overrideType": "DEFAULT",
+                                          "lifeTimeType": "LIMITED",
+                                          "priorityBBKeys": [],
+                                          "blackboard": []
+                                        },
+                                        "_buffOwner": "BUFF_OWNER",
+                                        "_isDerivedBuff": false
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vigil_wolf_s_3[damage]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage, Assembly-CSharp",
+            "_sourceType": "SOURCE",
+            "_targetType": "TARGET",
+            "_damageType": "MAGICAL",
+            "_atkScaleVar": "vigil_wolf_s_3.atk_scale",
+            "_defaultAtkScale": 1.0,
+            "_applyWay": "MELEE",
+            "_baseOnHostAtk": true,
+            "_attackType": "NORMAL",
+            "_skipModifierEvent": false
+          }
+        ]
+      }
+    },
+    "vigil_s_3[buff]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_checkBlockedBySource": false,
+            "_checkBlockedBySourceToken": true,
+            "_sourceType": "BUFF_SOURCE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage, Assembly-CSharp",
+            "_sourceType": "SOURCE",
+            "_targetType": "TARGET",
+            "_damageType": "MAGICAL",
+            "_atkScaleVar": "vigil_s_3.atk_scale",
+            "_defaultAtkScale": 1.0,
+            "_applyWay": "RANGED",
+            "_baseOnHostAtk": false,
+            "_attackType": "NORMAL",
+            "_skipModifierEvent": false
+          }
+        ]
+      }
+    },
+    "closur_s_2[friend]": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_TRIGGER": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+            "_conditionsNode": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsCharacter, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_buffKey": null,
+                "_blackboardKey": "isBorn",
+                "_condType": "GT"
+              }
+            ],
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfConditions, Assembly-CSharp",
+                "_conditionsNode": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterCharacterLastDeathReason, Assembly-CSharp",
+                    "_finishReason": "MOVE_LIKE_RESPAWN_SELF"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+FilterCharacterLastDeathReason, Assembly-CSharp",
+                    "_finishReason": "MOVE_LIKE_RESPAWN_EXTERNAL"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+AssignAttributeToBB, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_attributeType": "COST",
+                    "_blackboardKey": "cost"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams, Assembly-CSharp",
+                    "_multiplyParamKey": "cost_return",
+                    "_abilityName": ""
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+RoundBuffBlackboard, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_blackboardKey": "cost",
+                    "_buffKey": "",
+                    "_roundType": "Ceil"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+ModifyCost, Assembly-CSharp",
+                    "_sourceType": "BUFF_SOURCE",
+                    "_blackboardKey": "cost"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_sourceType": "BUFF_SOURCE",
+                    "_blackboardKey": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckCharacterInBornState, Assembly-CSharp"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+EnsureBlackboardDefaultValue, Assembly-CSharp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "closur_tr": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_CALCULATE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+              "_targetType": "TARGET",
+              "_checkBlockedBySource": false,
+              "_checkBlockedBySourceToken": true,
+              "_sourceType": "BUFF_OWNER"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp, Assembly-CSharp",
+                "_filterApplyWay": false,
+                "_applyWay": "NONE"
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                "_conditionNode": {
+                  "$type": "Torappu.Battle.Action.Nodes+CheckBlockerContainsBuff, Assembly-CSharp",
+                  "_targetType": "TARGET",
+                  "_buffKeys": [
+                    "closur_friend"
+                  ],
+                  "_checkBuffSource": true,
+                  "_buffSourceType": "BUFF_OWNER"
+                },
+                "_succeedNodes": [
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp, Assembly-CSharp",
+                    "_filterApplyWay": false,
+                    "_applyWay": "NONE"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "closur_ourbase_aura": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_BUFF_FINISH": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuffsByIdByBuffSource, Assembly-CSharp",
+            "_buffKey": "closur_friend",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_SOURCE"
+          }
+        ],
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseHostAsSource, Assembly-CSharp",
+            "_sourceType": "BUFF_SOURCE",
+            "_targetType": "BUFF_OWNER",
+            "_buffData": {
+              "buffKey": "closur_friend",
+              "isDamageMissable": false,
+              "templateKey": "empty",
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "lifeTimeType": "INFINITY",
+              "priorityBBKeys": [],
+              "blackboard": []
+            },
+            "_isDerivedBuff": false
+          }
+        ]
+      }
+    },
+    "closur_e_002_tr": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+            "_targetType": "MODIFIER_SOURCE",
+            "_checkBlockedBySource": true,
+            "_checkBlockedBySourceToken": false,
+            "_sourceType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+            "_filterDamageType": false,
+            "_damageMask": "NONE",
+            "_filterApplyWay": false
+          }
+        ]
+      }
+    },
+    "vigil_e_002_tr": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+            "_targetType": "MODIFIER_SOURCE",
+            "_checkBlockedBySource": true,
+            "_checkBlockedBySourceToken": false,
+            "_sourceType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+            "_filterDamageType": false,
+            "_damageMask": "NONE",
+            "_filterApplyWay": false
+          }
+        ]
+      }
+    },
+    "mlyss_e_002_tr": {
+      "onEventPriority": "DEFAULT",
+      "events": {
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckBlocked, Assembly-CSharp",
+            "_targetType": "MODIFIER_SOURCE",
+            "_checkBlockedBySource": true,
+            "_checkBlockedBySourceToken": false,
+            "_sourceType": "BUFF_OWNER"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+            "_filterDamageType": false,
+            "_damageMask": "NONE",
+            "_filterApplyWay": false
+          }
+        ]
+      }
+    }
+  },
+  "stealTemplates": {
+    "steal_attr_target[atk]": {
+      "attributes": {
+        "abnormalFlags": null,
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": [
+          {
+            "attributeType": "ATK",
+            "formulaItem": "FINAL_ADDITION",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+          }
+        ]
+      },
+      "templateKey": "steal_attr_target",
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "independentCharacterSource": false,
+      "priorityBBKeys": [
+        "atk"
+      ]
+    },
+    "steal_attr_self[atk]": {
+      "attributes": {
+        "abnormalFlags": null,
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": null
+      },
+      "templateKey": "empty",
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "independentCharacterSource": false,
+      "priorityBBKeys": null
+    },
+    "steal_attr_target[def]": {
+      "attributes": {
+        "abnormalFlags": null,
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": [
+          {
+            "attributeType": "DEF",
+            "formulaItem": "FINAL_ADDITION",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+          }
+        ]
+      },
+      "templateKey": "steal_attr_target",
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "independentCharacterSource": false,
+      "priorityBBKeys": [
+        "def"
+      ]
+    },
+    "steal_attr_self[def]": {
+      "attributes": {
+        "abnormalFlags": null,
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": null
+      },
+      "templateKey": "empty",
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "independentCharacterSource": false,
+      "priorityBBKeys": null
+    }
+  },
+  "tokens": {
+    "token_10028_vigil_wolf": {
+      "position": "MELEE",
+      "skills": [
+        "sktok_vigil_wolf_1",
+        "sktok_vigil_wolf_2",
+        "sktok_vigil_wolf_3"
+      ]
+    },
+    "token_10030_mlyss_wtrman": {
+      "position": "ALL",
+      "skills": [
+        "sktok_mlyss_wtrman_1",
+        "sktok_mlyss_wtrman_2",
+        "sktok_mlyss_wtrman_3"
+      ]
+    },
+    "token_10066_closur_ourbase": {
+      "position": "ALL",
+      "skills": [
+        "sktok_closur_ourbase1",
+        "sktok_closur_ourbase2",
+        "sktok_closur_ourbase3"
+      ]
+    }
+  }
+}
