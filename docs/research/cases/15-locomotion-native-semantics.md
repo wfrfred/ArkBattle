@@ -376,3 +376,11 @@ MoveController.OnTick 不是普通路线速度积分的第二次入口；普通�
 **N：** `canMove` #67948 查有效 LEVITATE（不是 actuallyLevitate），而 #78750 的普通 Cursor 门禁另查 actuallyGroundBound。普通 Move/Attack/Combat 状态进入 LevitateState 使用 actuallyLevitate；该状态保持／退出也依实际浮空，进入时释放现有双向阻挡并安装 BLOCK_FREE、UNBALANCE_IMMUNE、DISARMED 三旗标 modifier（#78986，mask=0x908），退出时移除。故在地缚后来获胜、浮空 raw 旗标仍有效时，普通移动仍不许可，但不可将实际浮空状态的三项限制继续无条件附着。地缚控制器 #79407 在 actuallyGroundBound 双向边沿先写自身 active、释放入向阻挡，再发进入／退出事件；无边沿不重复清理。地缚本身没有证据支持额外普适缴械、不可阻挡或失衡免疫；普通层匹配与其他异常资格依旧独立。未核实地缚的任意强制位移、逐帧状态转换细节或活跃 XLua。
 
 **对项目（设计建议，尚未实现）：** 现有 `layer.setType` 的单值覆盖和 levitate disable 的固定 GROUND 不能表达上述变化。Layer 应拥有可显式写入的基础身份与来源作用域内的异常贡献；在宿主有效旗标边沿登记稳定单调次序，解析 winner 后发布 effective type。两项异常各自仍保有独立 Effect／免疫／Anti 与期限；移动的有效 LEVITATE 限制和实际状态的附加限制分开。关系重验在身份或已证明的实际状态边沿进行，不因每次重复贡献注册而清关系。如同既有显式切层政策，旧关系清理须防止回调创建的新关系被旧结算误删。30 Hz 内采用真实通知顺序而不是同 Tick 时间戳比较，不另追同帧竞态。liftoff 仍是阻挡模式和对地规避的机制，不写自身 Layer，也不参与此竞争。
+
+### 2026-12-10 补核：显式身份修改的实际消费者
+
+**N：** 当前 native 的具体消费者是 `Torappu.Battle.Action.Nodes/ChangeMotionMode.Execute` #103906：选定目标 Entity；`_resetToDefault=false` 时按黑板／默认参数读取 mode，再以 slot 98 派发 Change；true 时以 slot 99 派发 Reset。直接引用扫描无法发现该虚调用：Entity 基类入口的 E8/E9 只命中 Character／Enemy 覆盖及 XLua base proxy，两个 Enemy 覆盖没有直接外部调用候选。Enemy 端两覆盖均在基类 raw 写入后独立 ReleaseBlock；Character 端则独立 ClearAllBlockees。raw setter 的直接调用来自初始化、显式 Change／Reset 以及 ChangePathMotionMode。本次节点参数、目标类型、slot、调用地址与指纹见[显式调用点证据](../evidence/g1-layer-callers-20261210/README.md)。
+
+**配置：** 既有 Case31 的模板已经给出普通节点在内容中的三个阶段样本：`enemy_cjstel_fly` 的 ON_BUFF_START 显式切 FLY 并换寻路方式；`vampir[dive]` 的 ON_BUFF_FINISH 显式切 WALK 并换寻路方式；`enemy_bqthie_move[passive]` 开始显式 FLY、ON_BUFF_TRIGGER 的条件分支显式 WALK。这是各模板选择执行节点，不是 Buff 贡献的普适安装／删除副作用。未找到该有限样本中的 Reset=true 正例，不宣称无实际消费者。
+
+**I：** 显式 Change/Reset 可在同值调用时产生主动脱离；地缚／浮空则走前节的异常存在期、有效身份 getter 与状态控制器，不以显式节点写 raw 身份。不能从显式入口的 release 推导所有 Layer contribution add/remove 都需 release；应分别保持已证明的实际状态边沿及各显式业务命令的副作用。结论不覆盖运行时 XLua／特化调用。

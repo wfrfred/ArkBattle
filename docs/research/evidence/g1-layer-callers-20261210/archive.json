@@ -1,0 +1,229 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-10"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-10",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "direct-xrefs.json#/provenance/client/dll",
+          "init-selected.json#/provenance/client/dll",
+          "selected.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "direct-xrefs.json#/provenance/client/metadata",
+          "init-selected.json#/provenance/client/metadata",
+          "selected.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "direct-xrefs.json",
+      "init-selected.json",
+      "selected.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "direct-xrefs.json",
+        "kind": "record",
+        "bytes": 20073,
+        "sha256": "a62dd2af2b76f3a8ada9de2a15b89d4a49e0bf37576bec92bb2603e8f342271a"
+      },
+      {
+        "path": "init-selected.json",
+        "kind": "record",
+        "bytes": 19828,
+        "sha256": "2c199a1caf8175d0c55f5f42d0910c93ab4e812a61f4fd28fa1c511d7a9946b5"
+      },
+      {
+        "path": "selected.json",
+        "kind": "record",
+        "bytes": 113617,
+        "sha256": "918da83e26e557c909dd2673b2864733f93b9ea7c3292b2efd68d2627ac778dd"
+      },
+      {
+        "path": "virtual-dispatch-tail.asm",
+        "kind": "instructions",
+        "bytes": 735,
+        "sha256": "f383c1a48f097a48999cdd2c8553b4d03e18e7ca51296a3bd056024b38b67d39"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 67908,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/12",
+            "selected.json#/result/12/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.set_changeableMotionMode",
+          "address": "0x18074cc80"
+        },
+        {
+          "index": 68133,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/7",
+            "selected.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.ChangePathMotionMode",
+          "address": "0x180734120"
+        },
+        {
+          "index": 68134,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/1",
+            "selected.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.ChangeMotionMode",
+          "address": "0x180734090"
+        },
+        {
+          "index": 68135,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/2",
+            "selected.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.ResetMotionMode",
+          "address": "0x18073fb80"
+        },
+        {
+          "index": 78217,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/5",
+            "selected.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Character.ChangeMotionMode",
+          "address": "0x180ab8870"
+        },
+        {
+          "index": 78218,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/6",
+            "selected.json#/result/6/method"
+          ],
+          "fullname": "Torappu.Battle.Character.ResetMotionMode",
+          "address": "0x180ac17f0"
+        },
+        {
+          "index": 78368,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/8",
+            "selected.json#/result/8/method"
+          ],
+          "fullname": "Torappu.Battle.Character.<>xLuaBaseProxy_ChangeMotionMode",
+          "address": "0x180ac3a60"
+        },
+        {
+          "index": 78369,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/9",
+            "selected.json#/result/9/method"
+          ],
+          "fullname": "Torappu.Battle.Character.<>xLuaBaseProxy_ResetMotionMode",
+          "address": "0x180ac3cd0"
+        },
+        {
+          "index": 78802,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/3",
+            "selected.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.ChangeMotionMode",
+          "address": "0x180ae5490"
+        },
+        {
+          "index": 78803,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/4",
+            "selected.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.ResetMotionMode",
+          "address": "0x180aee580"
+        },
+        {
+          "index": 78873,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/10",
+            "selected.json#/result/10/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.<>xLuaBaseProxy_ChangeMotionMode",
+          "address": "0x180ac3a60"
+        },
+        {
+          "index": 78874,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/11",
+            "selected.json#/result/11/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.<>xLuaBaseProxy_ResetMotionMode",
+          "address": "0x180ac3cd0"
+        },
+        {
+          "index": 98446,
+          "mode": "metadata",
+          "records": [
+            "selected.json#/metadata/targetGetter"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes.GetActionTarget",
+          "address": "0x18109d720"
+        },
+        {
+          "index": 103906,
+          "mode": "disasm",
+          "records": [
+            "selected.json#/result/0",
+            "selected.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ChangeMotionMode.Execute",
+          "address": "0x181282240"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
