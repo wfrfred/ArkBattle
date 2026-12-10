@@ -179,6 +179,8 @@ R_b = max(0, 各 raw flag 的 S_f)
 
 **停顿例外（D/I）**：镜像 `immune_by_respawn_cnt` 中检查 `sluggish_immune=1` 后创建无限期、无属性或异常的 `common_sluggish_immune`，DEFAULT，overrideKey=sluggish，通过黑板 priority_flag=10 设置高优先级；标准停顿同 key DEFAULT，默认 priority=-1。危机词条 `enemy_patrt_5` 实际配置要求行军姿态爱国者获得该机制（相关危机路径未另核 Prefab）。结合 Case01 的覆盖队列，正常停顿免疫应通过该组的无减速高优先级贡献表达，而不是一种假造的 AbnormalFlag 或清除停顿的 Anti。与该词条同时配置的移动速度下限等其他内容机制独立。
 
+**项目实现（2026-12-11）**：回归原生 Effect 覆盖组的实际有效身份：标准停顿与空免疫共享 DEFAULT 组 `control/sluggish`；免疫胜出时停顿实例 INACTIVE 且独立期限保留，仅实际胜出的停顿登记移速修正。不再把竞争下沉为中性移速贡献。
+
 **麻痹的两个身份及显式程序（D/N/I）**：镜像 `common_palsy_immune` 显式列出 PALSY 与 PALSYING；`enemy_stmkgt_t[reborn_bomb]` 只含后者，`enemy_tjgly_dive` 对前后二者同时列出普通 Immune 和 Anti。不能把它们合并为一个解释为「禁止/删除一切麻痹现象」的开关。Case25 §12 已确认标准神经爆发在 PALSY Immune 条件下跳过加层但仍结算伤害；已存在层不因该条件执行重置或清除，既有独立抵抗落层时钟亦没有免疫门槛。
 
 普通 `palsy[stack]` 的 ON_ABILITY_START 检查 PALSY Immune，再按合格 ATTACK_OR_COMBAT 安装独立触发项；ON_BUFF_TRIGGER 先尝试创建 `palsying`（允许 AddBuff 失败），再消费层数，最后 TriggerPalsy。当前原生 Enemy.OnTriggerPalsy #78796 在 0x180aecda2 调用有效 PALSYING getter（0x180749db9 查询 flag 40），为 false 于 0x180aecda9 跳到 0x180aece46 直接返回；有效震颤才进入 0x180aece09 的 DoFinish 和状态机切换。故只具有 PALSYING Immune／Anti 而可被 PALSY 触发时，标准剩余层仍被消费，但在无其他有效 PALSYING 时本次震颤不取消攻击，不产生该控制状态。反过来 PALSY Immune 或 Anti 不自动停用或结束已经独立存在的震颤。实际 `palsy_trigger` 有两秒延迟和多个独立事件，普通模板的已置入触发和强制 ON_BUFF_TRIGGER 路径没有显式重新检查 PALSY Immune；这不等价于持续轮询免疫，已有触发项与后置获得免疫的精确时序尚不穷尽。项目目前简化在 beforeRelease 处观察麻痹触发，若沿用该建模选择，需在此检查 PALSY Immune 并保留已有层及其自然掉层，不能因此宣称已复刻独立延迟触发。直接赋予 PALSYING 的 0.5s 控制仍依附其自身身份。

@@ -191,7 +191,7 @@ test("induced-movement interventions cover different factory instances; fear Ant
     assert.notEqual(effects.install(current, host, anotherFear, timed(5)).value, null);
 });
 
-test("sluggish immunity replaces only the sluggish speed contribution without disabling its effects", () => {
+test("sluggish immunity wins the effect group while suppressed slows keep their lifetimes", () => {
     const { state, host } = fixture();
     const speed = current => {
         const self = host.get(current);
@@ -203,16 +203,17 @@ test("sluggish immunity replaces only the sluggish speed contribution without di
     const slow = effects.install(current, host, sluggish, timed(2));
     assert.equal(speed(slow.state), 0.1);
     const immune = effects.install(slow.state, host, sluggishImmunity, effectInitial);
-    assert.equal(slow.value.get(immune.state).lifecycle, "ACTIVE");
+    assert.equal(slow.value.get(immune.state).lifecycle, "INACTIVE");
     assert.equal(speed(immune.state), 0.5);
     const second = effects.install(immune.state, host, sluggish, timed(4));
-    assert.equal(second.value.get(second.state).lifecycle, "ACTIVE");
+    assert.equal(second.value.get(second.state).lifecycle, "INACTIVE");
     assert.equal(speed(second.state), 0.5);
     current = effects.advance({ ...second.state, tick: 1 });
     current = effects.advance({ ...current, tick: 2 });
     assert.equal(slow.value.get(current), undefined);
     assert.equal(second.value.get(current).expiration.remaining, 2);
     current = effects.remove(current, immune.value);
+    assert.equal(second.value.get(current).lifecycle, "ACTIVE");
     assert.equal(speed(current), 0.1);
 });
 

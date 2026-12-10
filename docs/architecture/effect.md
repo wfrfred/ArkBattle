@@ -203,10 +203,10 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 | 眩晕、寒冷、冻结、浮空、地缚、沉默、战栗、束缚、恐惧、诱导 | 有 | 有 |
 | 麻痹（PALSY）／麻痹震颤（PALSYING） | 分别独立 | 分别独立 |
 | 沉睡（SLEEPING 组合） | `sleepImmunity` | 无对应组合 Anti |
-| 停顿（sluggish） | `sluggishImmunity`（同族高优先级无减速贡献） | 无对应普通异常身份 |
+| 停顿（sluggish） | `sluggishImmunity`（同一 DEFAULT 覆盖组的高优先级空 Effect） | 无对应普通异常身份 |
 | 缴械（disarm） | `disarmImmunity`（另有无敌的生效条件） | `disarmAnti` |
 
-普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫只压制同组移速贡献。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询按保留的 Definition.id 判定，不要求 Definition 对象引用相等；标准机制 ID 不得被无关效果复用。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
+普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫通过同一 DEFAULT Effect 覆盖组竞争，使停顿候补停用并保留期限，而不是普通异常 enable 限制。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询按保留的 Definition.id 判定，不要求 Definition 对象引用相等；标准机制 ID 不得被无关效果复用。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
@@ -230,7 +230,7 @@ Elemental 拥有 EP 与唯一 Recovery；标准元素 Effect 通过 `burst.creat
 
 stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限制并取消当前 Action；停用只撤销自身登记，中断中重读当前实例及宿主生效资格。Facing 强制转向只绕过转向限制，不恢复其他能力。标准可抵抗的独立眩晕施加使用 DURATION 与 resistable=true；内部组件及其他明确不可抵抗的原生变体不复制 Definition。
 
-bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的每个实例独立计时，以同组速度 Contribution 提供 0.2 的最终乘区；同组只有一个有效贡献，与其他速度修正正常结算。
+bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的各实例独立计时，共享 `control/sluggish` DEFAULT Effect 组（priority 0），只有当前胜出实例登记 0.2 的移速最终乘区；sluggishImmunity 是同组 priority 10 的空 Effect，不登记移速修正。候补独立扣时，免疫结束后仍有效期内的停顿恢复；其它速度修正独立正常结算。
 
 [cold](../../src/core/effects/abnormal/cold/index.ts) 按常规目标预设分别提供 `coldForEnemy`、`coldForAlly`、`frozenForEnemy`、`frozenForAlly`，以及 `applyColdForEnemy(battle, target, source, durationTicks)`、`applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口（零时长及已离场宿主不处理）。ForEnemy／ForAlly 指标准对敌／对我方施加预设，并不是运行时目标阵营校验；同名机制的具体模板由施加者决定，不按宿主阵营或来源 Ref 在运行时倒推出属性效果。寒冷的 ASPD −30 同组贡献不叠加；两套冻结共享限制和中断行为，只有 `frozenForEnemy` 提供同组 RES −15。
 

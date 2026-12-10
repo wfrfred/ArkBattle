@@ -654,11 +654,14 @@ test("overlapping sluggish instances impose one speed multiplier without restric
     state = second.state;
 
     assert.notEqual(first.value, second.value);
+    assert.equal(first.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(second.value.get(state).lifecycle, "INACTIVE");
     assert.equal(moveSpeed(state, host), 0.1);
     assert.equal(canMove(state, host), true);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     state = advance(state, 2);
     assert.equal(first.value.get(state), undefined);
+    assert.equal(second.value.get(state).lifecycle, "ACTIVE");
     assert.equal(moveSpeed(state, host), 0.1);
     state = effects.setEnabled(state, second.value, false);
     assert.equal(moveSpeed(state, host), 0.5);
