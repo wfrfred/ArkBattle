@@ -1,0 +1,2470 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        },
+        "Torappu.Common.dll": {
+          "address": 6578948016,
+          "methodPointers": 6593946048,
+          "count": 6299,
+          "fileBacked": true
+        },
+        "ThirdPartyAssembly.dll": {
+          "address": 6578947360,
+          "methodPointers": 6593838176,
+          "count": 12671,
+          "fileBacked": true
+        },
+        "mscorlib.dll": {
+          "address": 6578598064,
+          "methodPointers": 6593514672,
+          "count": 14069,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsModule.dll": {
+          "address": 6579137328,
+          "methodPointers": 6594321056,
+          "count": 6132,
+          "fileBacked": true
+        },
+        "System.dll": {
+          "address": 6578863392,
+          "methodPointers": 6593779952,
+          "count": 7005,
+          "fileBacked": true
+        },
+        "Unity.InputSystem.dll": {
+          "address": 6579012288,
+          "methodPointers": 6594003520,
+          "count": 5703,
+          "fileBacked": true
+        },
+        "Unity.Mathematics.dll": {
+          "address": 6579074880,
+          "methodPointers": 6594069008,
+          "count": 9336,
+          "fileBacked": true
+        },
+        "UnityEngine.CoreModule.dll": {
+          "address": 6579123264,
+          "methodPointers": 6594253344,
+          "count": 4162,
+          "fileBacked": true
+        },
+        "System.Xml.dll": {
+          "address": 6578853440,
+          "methodPointers": 6593751696,
+          "count": 3283,
+          "fileBacked": true
+        },
+        "Newtonsoft.Json.dll": {
+          "address": 6578708352,
+          "methodPointers": 6593643424,
+          "count": 2998,
+          "fileBacked": true
+        },
+        "Unity.TextMeshPro.dll": {
+          "address": 6579088512,
+          "methodPointers": 6594222576,
+          "count": 1618,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.dll": {
+          "address": 6578765584,
+          "methodPointers": 6593693744,
+          "count": 1885,
+          "fileBacked": true
+        },
+        "spine-unity.dll": {
+          "address": 6578795232,
+          "methodPointers": 6593716736,
+          "count": 1988,
+          "fileBacked": true
+        },
+        "protobuf-net.Core.dll": {
+          "address": 6578710624,
+          "methodPointers": 6593669712,
+          "count": 1952,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Runtime.dll": {
+          "address": 6566151040,
+          "methodPointers": 6589042560,
+          "count": 2565,
+          "fileBacked": true
+        },
+        "UnityEngine.UI.dll": {
+          "address": 6579192096,
+          "methodPointers": 6594383152,
+          "count": 2042,
+          "fileBacked": true
+        },
+        "Cinemachine.dll": {
+          "address": 6566128240,
+          "methodPointers": 6589023168,
+          "count": 1160,
+          "fileBacked": true
+        },
+        "ICSharpCode.SharpZipLib.dll": {
+          "address": 6566177280,
+          "methodPointers": 6589088352,
+          "count": 1256,
+          "fileBacked": true
+        },
+        "DOTween.dll": {
+          "address": 6566159760,
+          "methodPointers": 6589066512,
+          "count": 1188,
+          "fileBacked": true
+        },
+        "System.Core.dll": {
+          "address": 6578837824,
+          "methodPointers": 6593739856,
+          "count": 1117,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreTextEngineModule.dll": {
+          "address": 6579136400,
+          "methodPointers": 6594316976,
+          "count": 370,
+          "fileBacked": true
+        },
+        "Unity.Postprocessing.Runtime.dll": {
+          "address": 6579079408,
+          "methodPointers": 6594215728,
+          "count": 810,
+          "fileBacked": true
+        },
+        "Sirenix.Utilities.dll": {
+          "address": 6578784336,
+          "methodPointers": 6593708944,
+          "count": 968,
+          "fileBacked": true
+        },
+        "Mono.Security.dll": {
+          "address": 6578597904,
+          "methodPointers": 6593510176,
+          "count": 562,
+          "fileBacked": true
+        },
+        "UnityEngine.IMGUIModule.dll": {
+          "address": 6579127024,
+          "methodPointers": 6594296000,
+          "count": 724,
+          "fileBacked": true
+        },
+        "Unity.Timeline.dll": {
+          "address": 6579092784,
+          "methodPointers": 6594237280,
+          "count": 876,
+          "fileBacked": true
+        },
+        "Sirenix.OdinInspector.Attributes.dll": {
+          "address": 6578742304,
+          "methodPointers": 6593689760,
+          "count": 462,
+          "fileBacked": true
+        },
+        "Hypergryph.OneChannel.dll": {
+          "address": 6566166960,
+          "methodPointers": 6589080128,
+          "count": 758,
+          "fileBacked": true
+        },
+        "System.Collections.Immutable.dll": {
+          "address": 6578819264,
+          "methodPointers": 6593732960,
+          "count": 825,
+          "fileBacked": true
+        },
+        "ConsolePro.dll": {
+          "address": 6566140304,
+          "methodPointers": 6589036048,
+          "count": 793,
+          "fileBacked": true
+        },
+        "Assembly-CSharp-firstpass.dll": {
+          "address": 6564982464,
+          "methodPointers": 6587158432,
+          "count": 747,
+          "fileBacked": true
+        },
+        "P31RestKit.dll": {
+          "address": 6578710464,
+          "methodPointers": 6593667408,
+          "count": 287,
+          "fileBacked": true
+        },
+        "UnityEngine.ParticleSystemModule.dll": {
+          "address": 6579130144,
+          "methodPointers": 6594303440,
+          "count": 491,
+          "fileBacked": true
+        },
+        "clipper_library.dll": {
+          "address": 6566129264,
+          "methodPointers": 6589034064,
+          "count": 216,
+          "fileBacked": true
+        },
+        "Hypergryph.StateSync.dll": {
+          "address": 6566172080,
+          "methodPointers": 6589086672,
+          "count": 210,
+          "fileBacked": true
+        },
+        "torappu.CrashSight.Standalone.dll": {
+          "address": 6579001056,
+          "methodPointers": 6594000736,
+          "count": 280,
+          "fileBacked": true
+        },
+        "UnityEngine.AnimationModule.dll": {
+          "address": 6579097216,
+          "methodPointers": 6594248432,
+          "count": 368,
+          "fileBacked": true
+        },
+        "UnityEngine.AndroidJNIModule.dll": {
+          "address": 6579095424,
+          "methodPointers": 6594246416,
+          "count": 252,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsNativeModule.dll": {
+          "address": 6579181936,
+          "methodPointers": 6594380176,
+          "count": 245,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestModule.dll": {
+          "address": 6579193088,
+          "methodPointers": 6594400768,
+          "count": 143,
+          "fileBacked": true
+        },
+        "DOTween.Modules.dll": {
+          "address": 6566152368,
+          "methodPointers": 6589064432,
+          "count": 235,
+          "fileBacked": true
+        },
+        "System.Xml.Linq.dll": {
+          "address": 6578840016,
+          "methodPointers": 6593749808,
+          "count": 210,
+          "fileBacked": true
+        },
+        "XNode.dll": {
+          "address": 6579196592,
+          "methodPointers": 6594404080,
+          "count": 199,
+          "fileBacked": true
+        },
+        "UnityEngine.PhysicsModule.dll": {
+          "address": 6579131920,
+          "methodPointers": 6594311936,
+          "count": 182,
+          "fileBacked": true
+        },
+        "UnityEngine.Physics2DModule.dll": {
+          "address": 6579131008,
+          "methodPointers": 6594310144,
+          "count": 172,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreFontEngineModule.dll": {
+          "address": 6579134496,
+          "methodPointers": 6594314848,
+          "count": 121,
+          "fileBacked": true
+        },
+        "System.Numerics.dll": {
+          "address": 6578838304,
+          "methodPointers": 6593748848,
+          "count": 77,
+          "fileBacked": true
+        },
+        "UnityEngine.AIModule.dll": {
+          "address": 6579093568,
+          "methodPointers": 6594244832,
+          "count": 153,
+          "fileBacked": true
+        },
+        "UnityEngine.AudioModule.dll": {
+          "address": 6579098224,
+          "methodPointers": 6594252352,
+          "count": 96,
+          "fileBacked": true
+        },
+        "UnityEngine.UIModule.dll": {
+          "address": 6579182576,
+          "methodPointers": 6594382224,
+          "count": 116,
+          "fileBacked": true
+        },
+        "Hypergryph.Browser.dll": {
+          "address": 6566161136,
+          "methodPointers": 6589076416,
+          "count": 196,
+          "fileBacked": true
+        },
+        "UnityEngine.XRModule.dll": {
+          "address": 6579195040,
+          "methodPointers": 6594402800,
+          "count": 67,
+          "fileBacked": true
+        },
+        "Torappu.CETest.dll": {
+          "address": 6578947856,
+          "methodPointers": 6593945376,
+          "count": 84,
+          "fileBacked": true
+        },
+        "UnityEngine.TextRenderingModule.dll": {
+          "address": 6579136800,
+          "methodPointers": 6594320176,
+          "count": 50,
+          "fileBacked": true
+        },
+        "UnityEngine.InputLegacyModule.dll": {
+          "address": 6579127488,
+          "methodPointers": 6594302384,
+          "count": 71,
+          "fileBacked": true
+        },
+        "UnityEngine.TerrainModule.dll": {
+          "address": 6579133520,
+          "methodPointers": 6594314496,
+          "count": 41,
+          "fileBacked": true
+        },
+        "UnityEngine.SharedInternalsModule.dll": {
+          "address": 6579132544,
+          "methodPointers": 6594313728,
+          "count": 68,
+          "fileBacked": true
+        },
+        "UnityEngine.TilemapModule.dll": {
+          "address": 6579137152,
+          "methodPointers": 6594320624,
+          "count": 42,
+          "fileBacked": true
+        },
+        "UnityEngine.VFXModule.dll": {
+          "address": 6579193904,
+          "methodPointers": 6594402144,
+          "count": 33,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.Config.dll": {
+          "address": 6578742576,
+          "methodPointers": 6593693568,
+          "count": 22,
+          "fileBacked": true
+        },
+        "UnityEngine.AssetBundleModule.dll": {
+          "address": 6579097664,
+          "methodPointers": 6594252128,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.SubsystemsModule.dll": {
+          "address": 6579133168,
+          "methodPointers": 6594314272,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestWWWModule.dll": {
+          "address": 6579193568,
+          "methodPointers": 6594402016,
+          "count": 15,
+          "fileBacked": true
+        },
+        "UnityEngine.VideoModule.dll": {
+          "address": 6579194160,
+          "methodPointers": 6594402432,
+          "count": 18,
+          "fileBacked": true
+        },
+        "UnityEngine.DirectorModule.dll": {
+          "address": 6579123584,
+          "methodPointers": 6594295680,
+          "count": 34,
+          "fileBacked": true
+        },
+        "UnityEngine.InputModule.dll": {
+          "address": 6579127744,
+          "methodPointers": 6594303248,
+          "count": 17,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityAnalyticsModule.dll": {
+          "address": 6579192304,
+          "methodPointers": 6594400672,
+          "count": 12,
+          "fileBacked": true
+        },
+        "Hypergryph.EventLogSDK.dll": {
+          "address": 6566162032,
+          "methodPointers": 6589077984,
+          "count": 181,
+          "fileBacked": true
+        },
+        "UnityEngine.JSONSerializeModule.dll": {
+          "address": 6579128000,
+          "methodPointers": 6594303384,
+          "count": 7,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestTextureModule.dll": {
+          "address": 6579193312,
+          "methodPointers": 6594401920,
+          "count": 12,
+          "fileBacked": true
+        },
+        "UnityEngine.VRModule.dll": {
+          "address": 6579194368,
+          "methodPointers": 6594402608,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Torappu.Sofdec.dll": {
+          "address": 6579001504,
+          "methodPointers": 6594002976,
+          "count": 66,
+          "fileBacked": true
+        },
+        "UnityEngine.ImageConversionModule.dll": {
+          "address": 6579123952,
+          "methodPointers": 6594295960,
+          "count": 4,
+          "fileBacked": true
+        },
+        "UnityEngine.WindModule.dll": {
+          "address": 6579194592,
+          "methodPointers": 6594402688,
+          "count": 13,
+          "fileBacked": true
+        },
+        "UnityEngine.GridModule.dll": {
+          "address": 6579123760,
+          "methodPointers": 6594295952,
+          "count": 1,
+          "fileBacked": true
+        },
+        "UnityEngine.ScreenCaptureModule.dll": {
+          "address": 6579132096,
+          "methodPointers": 6594313712,
+          "count": 1,
+          "fileBacked": true
+        },
+        "Hypergryph.GameUpdate.dll": {
+          "address": 6566162496,
+          "methodPointers": 6589079440,
+          "count": 71,
+          "fileBacked": true
+        },
+        "Unity.Profiling.Core.dll": {
+          "address": 6579079792,
+          "methodPointers": 6594222240,
+          "count": 41,
+          "fileBacked": true
+        },
+        "System.Configuration.dll": {
+          "address": 6578819584,
+          "methodPointers": 6593739568,
+          "count": 35,
+          "fileBacked": true
+        },
+        "System.Runtime.Serialization.dll": {
+          "address": 6578838688,
+          "methodPointers": 6593749760,
+          "count": 6,
+          "fileBacked": true
+        },
+        "System.Runtime.CompilerServices.Unsafe.dll": {
+          "address": 6578838480,
+          "methodPointers": 6593749744,
+          "count": 2,
+          "fileBacked": true
+        },
+        "Unity.MemoryProfiler.dll": {
+          "address": 6579075072,
+          "methodPointers": 6594215664,
+          "count": 8,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Vp9.Runtime.dll": {
+          "address": 6566151248,
+          "methodPointers": 6589064352,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Hypergryph.Log.dll": {
+          "address": 6566162720,
+          "methodPointers": 6589080016,
+          "count": 14,
+          "fileBacked": true
+        },
+        "XNode.Groups.dll": {
+          "address": 6579195392,
+          "methodPointers": 6594404048,
+          "count": 3,
+          "fileBacked": true
+        },
+        "AntiSDK.dll": {
+          "address": 6564978624,
+          "methodPointers": 6587158400,
+          "count": 3,
+          "fileBacked": true
+        },
+        "Torappu.UICommonEditor.dll": {
+          "address": 6579001680,
+          "methodPointers": 6594003504,
+          "count": 2,
+          "fileBacked": true
+        },
+        "enum2int.dll": {
+          "address": 6566159920,
+          "methodPointers": 6594669632,
+          "count": 2,
+          "fileBacked": false
+        },
+        "__Generated": {
+          "address": 6579196768,
+          "methodPointers": 6594405672,
+          "count": 3,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "scope": "Selected ordinary Windows x64 branch excerpts only. Each bytesSha256 covers the referenced complete range, including unexcerpted instructions.",
+  "metadataFieldOffsets": {
+    "ChainLightningHitBehaviour.m_freeJumpBonusTarget": 236,
+    "ChainLightningHitBehaviour.m_atkScale": 228,
+    "ChainedSelectorWithFilter.m_maxTarget": 256
+  },
+  "metadataEnums": [
+    {
+      "name": "Torappu.Battle.AbilityStandard/Event",
+      "values": {
+        "ON_ATTACHED": 0,
+        "ON_DETACHED": 1,
+        "ON_CAST_START": 2,
+        "ON_CAST_END": 3,
+        "ON_SPELL_ON": 4,
+        "ON_SPELL_END": 5,
+        "ON_ATTACK_FINISH": 6,
+        "ON_ATTACK_CHECK_POINT": 7,
+        "ON_OVERLOAD": 8
+      }
+    },
+    {
+      "name": "Torappu.Battle.Buff/Event",
+      "values": {
+        "ON_BUFF_START": 0,
+        "ON_BUFF_FINISH": 1,
+        "ON_BUFF_TRIGGER": 2,
+        "ON_OWNER_KILLED": 3,
+        "ON_OWNER_FINISH": 4,
+        "ON_BEFORE_APPLYING_MODIFIER": 5,
+        "ON_APPLYING_MODIFIER": 6,
+        "ON_APPLIED_MODIFIER": 7,
+        "ON_OUTPUT_MODIFIER": 8,
+        "ON_TARGET_KILLED": 9,
+        "ON_TAKE_DAMAGE": 10,
+        "ON_OUTPUT_DAMAGE": 11,
+        "ON_OWNER_BORN": 12,
+        "ON_OWNER_LOCATE": 13,
+        "ON_CALCULATE_DAMAGE": 14,
+        "ON_EVADE_DAMAGE": 15,
+        "ON_ABILITY_START": 16,
+        "ON_ABILITY_FINISH": 17,
+        "ON_ABILITY_SPELL_ON": 18,
+        "ON_ABILITY_CAST_ON_TARGET": 19,
+        "ON_SKILL_FINISH": 20,
+        "ON_AFTER_OUTPUT_DAMAGE": 21,
+        "ON_OUTPUT_ATK_OR_HEAL": 22,
+        "ON_AFTER_ATTACK": 23,
+        "ON_BUFF_ENABLE": 24,
+        "ON_BUFF_DISABLE": 25,
+        "ON_BEFORE_ATTACK": 26,
+        "ON_BEFORE_TRY_SET_HP_ZERO": 27,
+        "ON_BEFORE_DISAPPEAR": 28,
+        "ON_OWNER_KILLED_BY_MAIN_TARGET": 29,
+        "ON_ABNORMAL_FLAG_DIRTY": 30,
+        "ON_AFTER_CALCULATE_DAMAGE": 31,
+        "ON_BUFF_LATE_ENABLE": 32,
+        "ON_SKILL_START": 33,
+        "ON_OWNER_REACH_EXIT": 34,
+        "ON_OWNER_POST_BORN": 35,
+        "ON_OTHER_BUFF_START": 36,
+        "ON_OWNER_BLOCKEE_CHANGED": 37,
+        "ON_COLLIDE_WITH_HIGHLAND": 38,
+        "ON_BEFORE_EXIT_UNBALANCED_STATE": 39,
+        "ON_CALCULATE_CACHED_PROJECTILE_DAMAGE": 40,
+        "ON_APPLYING_SKIPPED_MODIFIER": 41,
+        "ON_ABILITY_INTERRUPTED": 42,
+        "ON_BEFORE_APPEAR": 43,
+        "ON_OWNER_ROOT_TILE_CHANGED": 44,
+        "ON_OTHER_RESISTABLE_BUFF_START": 45,
+        "ON_BEFORE_TRY_SET_EP_ZERO": 46,
+        "ON_ES_OVER_ZERO": 47,
+        "ON_ENTER_MAGICCIRCUIT": 48,
+        "ON_LEAVE_MAGICCIRCUIT": 49,
+        "ON_OWNER_DYING": 50,
+        "ON_GAME_OVER": 51,
+        "ON_MAKE_ENEMY_UNBALANCED": 52,
+        "ON_END_PULLING": 53,
+        "ON_BLOCK_DAMAGE": 54,
+        "ON_OWNER_OVERLAPPED": 55,
+        "ON_BOSS_WAVE_WILL_START": 56,
+        "ON_LEGION_MODE_DRAW_CARD": 57,
+        "ON_LEGION_MODE_REFRESH_CARD": 58,
+        "ON_MOTION_MODE_CHANGED": 59,
+        "ON_SANDBOX_OWNER_RES_CHANGED": 60,
+        "ON_BEFORE_TARGET_APPLY_MODIFIER": 61,
+        "ON_ENTER_LEVITATE_STATE": 62,
+        "ON_BEFORE_EXIT_LEVITATE_STATE": 63,
+        "ON_ENTITY_WILL_OVERLAP": 64,
+        "ON_SKILL_CAST_SUCCEED": 65,
+        "ON_DIRECTION_CHANGED": 66,
+        "ON_BEFORE_DIRECTION_CHANGE": 67,
+        "ON_TAKE_EP_DAMAGE": 68,
+        "ON_EP_BREAK_START": 69,
+        "ON_EP_BREAK_FINISH": 70,
+        "ON_BEFORE_FALLDOWN": 71,
+        "ON_OWNER_BEFORE_DEAD": 72,
+        "ON_BEING_CALCULATE_DAMAGE": 73,
+        "ON_STAGE_END": 74,
+        "ON_UNIT_SWITCH_MODE": 75,
+        "COOPERATE_PLAYER_DYING": 76,
+        "COOPERATE_PLAYER_REVIVE": 77,
+        "ON_ENTER_UNBALANCED_STATE": 78,
+        "ON_BEFORE_EP_BREAK_FINISH": 79,
+        "ON_TOGGLE_SKILL_START": 80,
+        "ON_BEFORE_EP_BREAK_START": 81,
+        "ON_POST_TRY_SET_HP_ZERO": 82,
+        "ON_AFTER_OUTPUT_ELEMENT_DAMAGE": 83,
+        "ON_BEFORE_ABILITY_SPELL_ON": 84,
+        "ON_AFTER_OUTPUT_HEAL": 85,
+        "ON_LEGION_MODE_DANGER_LEVEL_REFRESH": 86,
+        "ON_HALF_IDLE_TRAP_CHECK_UPGRADE": 87,
+        "ON_HALF_IDLE_KAWA_CLEANED": 88,
+        "ON_HALF_IDLE_KAWA_POLLUTED": 89,
+        "HALF_IDLE_GAIN_EQUIP": 90,
+        "HALF_IDLE_GAIN_TRAP": 91,
+        "ON_OUTPUT_ATK_OR_HEAL_EACH_SPELL": 92,
+        "ON_PALSY_OVERFLOW": 93,
+        "ON_TRIGGER_PALSY": 94,
+        "ON_SKILL_RETRIGGERED": 95,
+        "ON_AUTO_CHESS_MODE_CHANGED": 96,
+        "ON_OWNER_BLOCK_MODE_CHANGED": 97,
+        "ON_OWNER_HP_FULL": 98,
+        "ON_PROJECTILE_SELECT_TARGETS": 99,
+        "ON_OWNER_REBORN": 100,
+        "ON_SANDBOX_V3_RESOURCE_CNT_CHANGE": 101,
+        "ON_BLOCK_CNT_CHANGE": 102,
+        "ON_SANDBOX_V3_RECIPE_CHANGE": 103,
+        "ON_ENTER_GROUND_BOUND_STATE": 104,
+        "ON_BEFORE_EXIT_GROUND_BOUND_STATE": 105,
+        "ON_OTHER_BUFF_LATE_ENABLE": 106,
+        "ON_PROJECTILE_BORN": 107,
+        "ON_PROJECTILE_HIT_TARGET": 108,
+        "ON_OWNER_BORN_EXIT": 109,
+        "ON_NIGHTMARE_WAKE": 110,
+        "ON_BUFF_BEFORE_FINISH": 111,
+        "E_NUM": 112
+      }
+    },
+    {
+      "name": "Torappu.AbnormalFlag",
+      "values": {
+        "STUNNED": 0,
+        "SP_RECOVER_STOPPED": 1,
+        "TARGET_FREE": 2,
+        "BLOCK_FREE": 3,
+        "HIDDEN": 4,
+        "INVINCIBLE": 5,
+        "UNDEADABLE": 6,
+        "HEAL_FREE": 7,
+        "UNBALANCE_IMMUNE": 8,
+        "INVISIBLE": 9,
+        "UNUSED_PLACEHOLDER_2": 14,
+        "ALLY_TARGET_FREE": 15,
+        "UNUSED_PLACEHOLDER_1": 10,
+        "DISARMED": 11,
+        "SILENCED": 12,
+        "UNMOVABLE": 13,
+        "FROZEN": 16,
+        "CAMOUFLAGE": 17,
+        "FORCE_DISARMED": 18,
+        "STUNNED_NO_AMPLIFY_DAMAGE": 19,
+        "DISABLE_COMBAT": 20,
+        "ELEMENT_FREE_ALL": 21,
+        "UNMOVABLE_PRIVATE": 22,
+        "COLD": 23,
+        "SKILL_NOT_ACTIVATABLE": 24,
+        "LEVITATE": 25,
+        "DURANCE": 26,
+        "NOT_WITHDRAWABLE": 27,
+        "OUT_OF_GROUND": 28,
+        "SP_MODIFY_STOPPED": 29,
+        "ANTI_STATUS_RESISTABLE": 30,
+        "DISARMED_COMBAT": 31,
+        "TOWER_TARGET_FREE": 32,
+        "FEARED": 33,
+        "SKILL_ACTIVABLE_IN_ABNORMAL": 34,
+        "MOTION_TARGET_FREE": 35,
+        "FORCE_LEVITATE": 36,
+        "BUFF_ADD_CAN_BE_CANCELED_IF_DEFENSE": 37,
+        "DEFENSE_BUFF_ADD_IF_CANCELABLE_BUFF": 38,
+        "PALSY": 39,
+        "PALSYING": 40,
+        "ATTRACTED": 41,
+        "FEARED_PRIVATE": 42,
+        "DOZE": 43,
+        "TELEPORTED": 44,
+        "GROUND_BOUND": 45,
+        "E_NUM": 46
+      }
+    },
+    {
+      "name": "Torappu.BuildableType",
+      "values": {
+        "NONE": 0,
+        "MELEE": 1,
+        "RANGED": 2,
+        "ALL": 3
+      }
+    }
+  ],
+  "keyLiterals": [
+    {
+      "slot": "0x188c750d8",
+      "encoded": "0xa000e699",
+      "index": 29516,
+      "value": "extra_cnt"
+    },
+    {
+      "slot": "0x188cf9dd8",
+      "encoded": "0xa000d86d",
+      "index": 27702,
+      "value": "chain.extra_cnt"
+    },
+    {
+      "slot": "0x188c76c60",
+      "encoded": "0xa000e6b1",
+      "index": 29528,
+      "value": "extra_value"
+    },
+    {
+      "slot": "0x188cc5110",
+      "encoded": "0xa0010045",
+      "index": 32802,
+      "value": "max_target"
+    },
+    {
+      "slot": "0x188cfa028",
+      "encoded": "0xa000d86f",
+      "index": 27703,
+      "value": "chain.{0}"
+    }
+  ],
+  "result": [
+    {
+      "method": {
+        "nameIndex": 1820,
+        "declaringType": 12881,
+        "returnType": 85307,
+        "parameterStart": 86462,
+        "genericContainerIndex": -1,
+        "token": 100752331,
+        "flags": 198,
+        "iflags": 0,
+        "slot": 4,
+        "parameterCount": 3,
+        "index": 89034,
+        "image": "Assembly-CSharp.dll",
+        "address": 6457076976,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Projectiles.ChainLightningHitBehaviour.Init",
+        "returnTypeName": "void",
+        "parameters": [
+          {
+            "nameIndex": 70900,
+            "token": 134304209,
+            "typeIndex": 59377,
+            "index": 86462,
+            "name": "start",
+            "typeName": "Torappu.Battle.ILocatable"
+          },
+          {
+            "nameIndex": 6862,
+            "token": 134304210,
+            "typeIndex": 59377,
+            "index": 86463,
+            "name": "target",
+            "typeName": "Torappu.Battle.ILocatable"
+          },
+          {
+            "nameIndex": 2446959,
+            "token": 134304211,
+            "typeIndex": 67211,
+            "index": 86464,
+            "name": "projectile",
+            "typeName": "Torappu.Battle.Projectile"
+          }
+        ]
+      },
+      "address": "0x180df2cf0",
+      "aliases": [
+        89034
+      ],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180df2e17",
+      "decodedEnd": "0x180df2e17",
+      "decodedBytes": 295,
+      "fullyDecoded": true,
+      "bytesSha256": "592ce05d503a450fa90a2df3b61458d15d46e09914b1508c162a7cd0ba007544",
+      "capstoneVersion": "5.0.7",
+      "instructions": []
+    },
+    {
+      "method": null,
+      "address": "0x180df2e17",
+      "aliases": [],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180df338a",
+      "decodedEnd": "0x180df338a",
+      "decodedBytes": 1395,
+      "fullyDecoded": true,
+      "bytesSha256": "7a2df81f78016cc289aa7983a6f6c80c361f738ca5ffd4cfc9e54329cb8cdf0e",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180df2f60",
+          "bytes": "4038b7ac000000",
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rdi + 0xac], sil"
+        },
+        {
+          "address": "0x180df2f67",
+          "bytes": "f30f1187e4000000",
+          "mnemonic": "movss",
+          "operands": "dword ptr [rdi + 0xe4], xmm0"
+        },
+        {
+          "address": "0x180df2f6f",
+          "bytes": "4c8b356221e807",
+          "mnemonic": "mov",
+          "operands": "r14, qword ptr [rip + 0x7e82162]",
+          "ripReferences": [
+            "0x188c750d8"
+          ]
+        },
+        {
+          "address": "0x180df2f76",
+          "bytes": "4c0f45355a6ef007",
+          "mnemonic": "cmovne",
+          "operands": "r14, qword ptr [rip + 0x7f06e5a]",
+          "ripReferences": [
+            "0x188cf9dd8"
+          ]
+        },
+        {
+          "address": "0x180df2f7e",
+          "bytes": "33d2",
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": "0x180df2f80",
+          "bytes": "488bcb",
+          "mnemonic": "mov",
+          "operands": "rcx, rbx"
+        },
+        {
+          "address": "0x180df2f83",
+          "bytes": "e8b8f5b7ff",
+          "mnemonic": "call",
+          "operands": "0x180972540",
+          "target": "0x180972540",
+          "methods": [
+            "Torappu.Battle.Projectile.get_blackboard"
+          ]
+        },
+        {
+          "address": "0x180df2f88",
+          "bytes": "4885c0",
+          "mnemonic": "test",
+          "operands": "rax, rax"
+        },
+        {
+          "address": "0x180df2f8b",
+          "bytes": "0f8434040000",
+          "mnemonic": "je",
+          "operands": "0x180df33c5",
+          "target": "0x180df33c5",
+          "targetOutsideRange": true,
+          "methods": []
+        },
+        {
+          "address": "0x180df2f91",
+          "bytes": "4533c9",
+          "mnemonic": "xor",
+          "operands": "r9d, r9d"
+        },
+        {
+          "address": "0x180df2f94",
+          "bytes": "4889742420",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x20], rsi"
+        },
+        {
+          "address": "0x180df2f99",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180df2f9c",
+          "bytes": "498bd6",
+          "mnemonic": "mov",
+          "operands": "rdx, r14"
+        },
+        {
+          "address": "0x180df2f9f",
+          "bytes": "488bc8",
+          "mnemonic": "mov",
+          "operands": "rcx, rax"
+        },
+        {
+          "address": "0x180df2fa2",
+          "bytes": "e809705801",
+          "mnemonic": "call",
+          "operands": "0x182379fb0",
+          "target": "0x182379fb0",
+          "methods": [
+            "Torappu.Blackboard.GetIntOrDefault"
+          ]
+        },
+        {
+          "address": "0x180df2fa7",
+          "bytes": "8987ec000000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rdi + 0xec], eax"
+        }
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 3230779,
+        "declaringType": 12881,
+        "returnType": 85307,
+        "parameterStart": 86466,
+        "genericContainerIndex": -1,
+        "token": 100752333,
+        "flags": 129,
+        "iflags": 0,
+        "slot": 65535,
+        "parameterCount": 1,
+        "index": 89036,
+        "image": "Assembly-CSharp.dll",
+        "address": 6457079568,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Projectiles.ChainLightningHitBehaviour._HitTargets",
+        "returnTypeName": "void",
+        "parameters": [
+          {
+            "nameIndex": 1120209,
+            "token": 134304213,
+            "typeIndex": 18394,
+            "index": 86466,
+            "name": "targets",
+            "typeName": "type(kind=0x15, data=0x188e270c0)"
+          }
+        ]
+      },
+      "address": "0x180df3710",
+      "aliases": [
+        89036
+      ],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180df379c",
+      "decodedEnd": "0x180df379c",
+      "decodedBytes": 140,
+      "fullyDecoded": true,
+      "bytesSha256": "97924c0826dfb177d35fcbbcb2f4cf94c2631ddfb53d68e354718907399aee54",
+      "capstoneVersion": "5.0.7",
+      "instructions": []
+    },
+    {
+      "method": null,
+      "address": "0x180df379c",
+      "aliases": [],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180df3bae",
+      "decodedEnd": "0x180df3bae",
+      "decodedBytes": 1042,
+      "fullyDecoded": true,
+      "bytesSha256": "c00e448591e495af2f2bf2f5a3cd73d3ee2d0ef2e8aa7e6522b3f6b0ba44695b",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180df3a59",
+          "bytes": "4585ff",
+          "mnemonic": "test",
+          "operands": "r15d, r15d"
+        },
+        {
+          "address": "0x180df3a5c",
+          "bytes": "7e69",
+          "mnemonic": "jle",
+          "operands": "0x180df3ac7",
+          "target": "0x180df3ac7",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180df3a5e",
+          "bytes": "4585e4",
+          "mnemonic": "test",
+          "operands": "r12d, r12d"
+        },
+        {
+          "address": "0x180df3a61",
+          "bytes": "7f61",
+          "mnemonic": "jg",
+          "operands": "0x180df3ac4",
+          "target": "0x180df3ac4",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180df3a63",
+          "bytes": "488b158632fa07",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rip + 0x7fa3286]",
+          "ripReferences": [
+            "0x188d96cf0"
+          ]
+        },
+        {
+          "address": "0x180df3a6a",
+          "bytes": "458d4fff",
+          "mnemonic": "lea",
+          "operands": "r9d, [r15 - 1]"
+        },
+        {
+          "address": "0x180df3a6e",
+          "bytes": "33c9",
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": "0x180df3a70",
+          "bytes": "4c8bc7",
+          "mnemonic": "mov",
+          "operands": "r8, rdi"
+        },
+        {
+          "address": "0x180df3a73",
+          "bytes": "e8081421ff",
+          "mnemonic": "call",
+          "operands": "0x180004e80",
+          "target": "0x180004e80",
+          "methods": []
+        },
+        {
+          "address": "0x180df3a78",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180df3a7b",
+          "bytes": "488bd0",
+          "mnemonic": "mov",
+          "operands": "rdx, rax"
+        },
+        {
+          "address": "0x180df3a7e",
+          "bytes": "488bce",
+          "mnemonic": "mov",
+          "operands": "rcx, rsi"
+        },
+        {
+          "address": "0x180df3a81",
+          "bytes": "e87a020000",
+          "mnemonic": "call",
+          "operands": "0x180df3d00",
+          "target": "0x180df3d00",
+          "methods": [
+            "Torappu.Battle.Projectiles.ChainLightningHitBehaviour._IsFreeJump"
+          ]
+        },
+        {
+          "address": "0x180df3a86",
+          "bytes": "84c0",
+          "mnemonic": "test",
+          "operands": "al, al"
+        },
+        {
+          "address": "0x180df3a88",
+          "bytes": "753d",
+          "mnemonic": "jne",
+          "operands": "0x180df3ac7",
+          "target": "0x180df3ac7",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180df3a8a",
+          "bytes": "488b0d6fa8f307",
+          "mnemonic": "mov",
+          "operands": "rcx, qword ptr [rip + 0x7f3a86f]",
+          "ripReferences": [
+            "0x188d2e300"
+          ]
+        },
+        {
+          "address": "0x180df3a91",
+          "bytes": "f30f10b6e4000000",
+          "mnemonic": "movss",
+          "operands": "xmm6, dword ptr [rsi + 0xe4]"
+        },
+        {
+          "address": "0x180df3a99",
+          "bytes": "4439a9e0000000",
+          "mnemonic": "cmp",
+          "operands": "dword ptr [rcx + 0xe0], r13d"
+        },
+        {
+          "address": "0x180df3aa0",
+          "bytes": "7505",
+          "mnemonic": "jne",
+          "operands": "0x180df3aa7",
+          "target": "0x180df3aa7",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180df3aa2",
+          "bytes": "e8592c6bff",
+          "mnemonic": "call",
+          "operands": "0x1804a6700",
+          "target": "0x1804a6700",
+          "methods": []
+        },
+        {
+          "address": "0x180df3aa7",
+          "bytes": "33d2",
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": "0x180df3aa9",
+          "bytes": "0f28c6",
+          "mnemonic": "movaps",
+          "operands": "xmm0, xmm6"
+        },
+        {
+          "address": "0x180df3aac",
+          "bytes": "e87f86c605",
+          "mnemonic": "call",
+          "operands": "0x186a5c130",
+          "target": "0x186a5c130",
+          "methods": [
+            "Torappu.FP.op_Implicit"
+          ]
+        },
+        {
+          "address": "0x180df3ab1",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180df3ab4",
+          "bytes": "488bd0",
+          "mnemonic": "mov",
+          "operands": "rdx, rax"
+        },
+        {
+          "address": "0x180df3ab7",
+          "bytes": "488bcb",
+          "mnemonic": "mov",
+          "operands": "rcx, rbx"
+        },
+        {
+          "address": "0x180df3aba",
+          "bytes": "e851c7d7ff",
+          "mnemonic": "call",
+          "operands": "0x180b70210",
+          "target": "0x180b70210",
+          "methods": [
+            "Torappu.Battle.BattleUtil.MergeScale"
+          ]
+        },
+        {
+          "address": "0x180df3abf",
+          "bytes": "488bd8",
+          "mnemonic": "mov",
+          "operands": "rbx, rax"
+        },
+        {
+          "address": "0x180df3ac2",
+          "bytes": "eb03",
+          "mnemonic": "jmp",
+          "operands": "0x180df3ac7",
+          "target": "0x180df3ac7",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180df3ac4",
+          "bytes": "41ffcc",
+          "mnemonic": "dec",
+          "operands": "r12d"
+        },
+        {
+          "address": "0x180df3ac7",
+          "bytes": "33d2",
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": "0x180df3ae2",
+          "bytes": "41b001",
+          "mnemonic": "mov",
+          "operands": "r8b, 1"
+        },
+        {
+          "address": "0x180df3ae5",
+          "bytes": "44886c2420",
+          "mnemonic": "mov",
+          "operands": "byte ptr [rsp + 0x20], r13b"
+        },
+        {
+          "address": "0x180df3aea",
+          "bytes": "488bd3",
+          "mnemonic": "mov",
+          "operands": "rdx, rbx"
+        },
+        {
+          "address": "0x180df3aed",
+          "bytes": "488bc8",
+          "mnemonic": "mov",
+          "operands": "rcx, rax"
+        },
+        {
+          "address": "0x180df3af0",
+          "bytes": "e8ab75b7ff",
+          "mnemonic": "call",
+          "operands": "0x18096b0a0",
+          "target": "0x18096b0a0",
+          "methods": [
+            "Torappu.Battle.Projectile.ApplyAtkScaleToDamageNode"
+          ]
+        },
+        {
+          "address": "0x180df3af5",
+          "bytes": "488b15f431fa07",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rip + 0x7fa31f4]",
+          "ripReferences": [
+            "0x188d96cf0"
+          ]
+        },
+        {
+          "address": "0x180df3afc",
+          "bytes": "33c9",
+          "mnemonic": "xor",
+          "operands": "ecx, ecx"
+        },
+        {
+          "address": "0x180df3afe",
+          "bytes": "458bcf",
+          "mnemonic": "mov",
+          "operands": "r9d, r15d"
+        },
+        {
+          "address": "0x180df3b01",
+          "bytes": "4c8bc7",
+          "mnemonic": "mov",
+          "operands": "r8, rdi"
+        },
+        {
+          "address": "0x180df3b04",
+          "bytes": "e8771321ff",
+          "mnemonic": "call",
+          "operands": "0x180004e80",
+          "target": "0x180004e80",
+          "methods": []
+        },
+        {
+          "address": "0x180df3b09",
+          "bytes": "b912000000",
+          "mnemonic": "mov",
+          "operands": "ecx, 0x12"
+        },
+        {
+          "address": "0x180df3b0e",
+          "bytes": "4533c9",
+          "mnemonic": "xor",
+          "operands": "r9d, r9d"
+        },
+        {
+          "address": "0x180df3b11",
+          "bytes": "4c8bc0",
+          "mnemonic": "mov",
+          "operands": "r8, rax"
+        },
+        {
+          "address": "0x180df3b14",
+          "bytes": "488bd6",
+          "mnemonic": "mov",
+          "operands": "rdx, rsi"
+        },
+        {
+          "address": "0x180df3b17",
+          "bytes": "e8441b21ff",
+          "mnemonic": "call",
+          "operands": "0x180005660",
+          "target": "0x180005660",
+          "methods": []
+        },
+        {
+          "address": "0x180df3b87",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180df3b8a",
+          "bytes": "488bd0",
+          "mnemonic": "mov",
+          "operands": "rdx, rax"
+        },
+        {
+          "address": "0x180df3b8d",
+          "bytes": "488bce",
+          "mnemonic": "mov",
+          "operands": "rcx, rsi"
+        },
+        {
+          "address": "0x180df3b90",
+          "bytes": "e86b010000",
+          "mnemonic": "call",
+          "operands": "0x180df3d00",
+          "target": "0x180df3d00",
+          "methods": [
+            "Torappu.Battle.Projectiles.ChainLightningHitBehaviour._IsFreeJump"
+          ]
+        },
+        {
+          "address": "0x180df3b95",
+          "bytes": "84c0",
+          "mnemonic": "test",
+          "operands": "al, al"
+        },
+        {
+          "address": "0x180df3b97",
+          "bytes": "740a",
+          "mnemonic": "je",
+          "operands": "0x180df3ba3",
+          "target": "0x180df3ba3",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180df3b99",
+          "bytes": "448ba6ec000000",
+          "mnemonic": "mov",
+          "operands": "r12d, dword ptr [rsi + 0xec]"
+        },
+        {
+          "address": "0x180df3ba0",
+          "bytes": "41ffc4",
+          "mnemonic": "inc",
+          "operands": "r12d"
+        },
+        {
+          "address": "0x180df3ba3",
+          "bytes": "41ffc7",
+          "mnemonic": "inc",
+          "operands": "r15d"
+        },
+        {
+          "address": "0x180df3ba6",
+          "bytes": "458bef",
+          "mnemonic": "mov",
+          "operands": "r13d, r15d"
+        },
+        {
+          "address": "0x180df3ba9",
+          "bytes": "e984fcffff",
+          "mnemonic": "jmp",
+          "operands": "0x180df3832",
+          "target": "0x180df3832",
+          "targetOutsideRange": false,
+          "methods": []
+        }
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 1410780,
+        "declaringType": 11391,
+        "returnType": 85307,
+        "parameterStart": 76178,
+        "genericContainerIndex": -1,
+        "token": 100740047,
+        "flags": 198,
+        "iflags": 0,
+        "slot": 22,
+        "parameterCount": 1,
+        "index": 76750,
+        "image": "Assembly-CSharp.dll",
+        "address": 6453381408,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.ChainedSelectorWithFilter.SetData",
+        "returnTypeName": "void",
+        "parameters": [
+          {
+            "nameIndex": 3124,
+            "token": 134293912,
+            "typeIndex": 46380,
+            "index": 76178,
+            "name": "blackboard",
+            "typeName": "Torappu.Blackboard"
+          }
+        ]
+      },
+      "address": "0x180a6c920",
+      "aliases": [
+        76750
+      ],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180a6c9c3",
+      "decodedEnd": "0x180a6c9c3",
+      "decodedBytes": 163,
+      "fullyDecoded": true,
+      "bytesSha256": "f2fc83b7f5216d159937e4fa04dc44f637d2d69ab4240824192778019fedcd35",
+      "capstoneVersion": "5.0.7",
+      "instructions": []
+    },
+    {
+      "method": null,
+      "address": "0x180a6c9c3",
+      "aliases": [],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180a6ca66",
+      "decodedEnd": "0x180a6ca66",
+      "decodedBytes": 163,
+      "fullyDecoded": true,
+      "bytesSha256": "ccf20c8fb19ecbe00af56511d676e57d2a65edf341972aeaafbb0a0b093f81ac",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180a6c9cf",
+          "bytes": "488b153a872508",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rip + 0x825873a]",
+          "ripReferences": [
+            "0x188cc5110"
+          ]
+        },
+        {
+          "address": "0x180a6c9d6",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180a6c9d9",
+          "bytes": "488b0d48d62808",
+          "mnemonic": "mov",
+          "operands": "rcx, qword ptr [rip + 0x828d648]",
+          "ripReferences": [
+            "0x188cfa028"
+          ]
+        },
+        {
+          "address": "0x180a6c9e0",
+          "bytes": "e8ab6f6a05",
+          "mnemonic": "call",
+          "operands": "0x186113990",
+          "target": "0x186113990",
+          "methods": [
+            "System.String.Format"
+          ]
+        },
+        {
+          "address": "0x180a6c9e5",
+          "bytes": "488bf0",
+          "mnemonic": "mov",
+          "operands": "rsi, rax"
+        },
+        {
+          "address": "0x180a6c9e8",
+          "bytes": "eb07",
+          "mnemonic": "jmp",
+          "operands": "0x180a6c9f1",
+          "target": "0x180a6c9f1",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6c9f1",
+          "bytes": "33ed",
+          "mnemonic": "xor",
+          "operands": "ebp, ebp"
+        },
+        {
+          "address": "0x180a6c9f3",
+          "bytes": "4038abd9000000",
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rbx + 0xd9], bpl"
+        },
+        {
+          "address": "0x180a6c9fa",
+          "bytes": "7440",
+          "mnemonic": "je",
+          "operands": "0x180a6ca3c",
+          "target": "0x180a6ca3c",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6c9fc",
+          "bytes": "4038abd8000000",
+          "mnemonic": "cmp",
+          "operands": "byte ptr [rbx + 0xd8], bpl"
+        },
+        {
+          "address": "0x180a6ca03",
+          "bytes": "7418",
+          "mnemonic": "je",
+          "operands": "0x180a6ca1d",
+          "target": "0x180a6ca1d",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6ca05",
+          "bytes": "488b1554a22008",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rip + 0x820a254]",
+          "ripReferences": [
+            "0x188c76c60"
+          ]
+        },
+        {
+          "address": "0x180a6ca0c",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180a6ca0f",
+          "bytes": "488b0d12d62808",
+          "mnemonic": "mov",
+          "operands": "rcx, qword ptr [rip + 0x828d612]",
+          "ripReferences": [
+            "0x188cfa028"
+          ]
+        },
+        {
+          "address": "0x180a6ca16",
+          "bytes": "e8756f6a05",
+          "mnemonic": "call",
+          "operands": "0x186113990",
+          "target": "0x186113990",
+          "methods": [
+            "System.String.Format"
+          ]
+        },
+        {
+          "address": "0x180a6ca1b",
+          "bytes": "eb07",
+          "mnemonic": "jmp",
+          "operands": "0x180a6ca24",
+          "target": "0x180a6ca24",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6ca1d",
+          "bytes": "488b053ca22008",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr [rip + 0x820a23c]",
+          "ripReferences": [
+            "0x188c76c60"
+          ]
+        },
+        {
+          "address": "0x180a6ca24",
+          "bytes": "41b101",
+          "mnemonic": "mov",
+          "operands": "r9b, 1"
+        },
+        {
+          "address": "0x180a6ca27",
+          "bytes": "48896c2420",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x20], rbp"
+        },
+        {
+          "address": "0x180a6ca2c",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180a6ca2f",
+          "bytes": "488bd0",
+          "mnemonic": "mov",
+          "operands": "rdx, rax"
+        },
+        {
+          "address": "0x180a6ca32",
+          "bytes": "488bcf",
+          "mnemonic": "mov",
+          "operands": "rcx, rdi"
+        },
+        {
+          "address": "0x180a6ca35",
+          "bytes": "e876d59001",
+          "mnemonic": "call",
+          "operands": "0x182379fb0",
+          "target": "0x182379fb0",
+          "methods": [
+            "Torappu.Blackboard.GetIntOrDefault"
+          ]
+        },
+        {
+          "address": "0x180a6ca3a",
+          "bytes": "8be8",
+          "mnemonic": "mov",
+          "operands": "ebp, eax"
+        },
+        {
+          "address": "0x180a6ca3c",
+          "bytes": "448b83d0000000",
+          "mnemonic": "mov",
+          "operands": "r8d, dword ptr [rbx + 0xd0]"
+        },
+        {
+          "address": "0x180a6ca43",
+          "bytes": "41b101",
+          "mnemonic": "mov",
+          "operands": "r9b, 1"
+        },
+        {
+          "address": "0x180a6ca46",
+          "bytes": "488bd6",
+          "mnemonic": "mov",
+          "operands": "rdx, rsi"
+        },
+        {
+          "address": "0x180a6ca49",
+          "bytes": "48c744242000000000",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x20], 0"
+        },
+        {
+          "address": "0x180a6ca52",
+          "bytes": "488bcf",
+          "mnemonic": "mov",
+          "operands": "rcx, rdi"
+        },
+        {
+          "address": "0x180a6ca55",
+          "bytes": "e856d59001",
+          "mnemonic": "call",
+          "operands": "0x182379fb0",
+          "target": "0x182379fb0",
+          "methods": [
+            "Torappu.Blackboard.GetIntOrDefault"
+          ]
+        },
+        {
+          "address": "0x180a6ca5a",
+          "bytes": "488b742448",
+          "mnemonic": "mov",
+          "operands": "rsi, qword ptr [rsp + 0x48]"
+        },
+        {
+          "address": "0x180a6ca5f",
+          "bytes": "03c5",
+          "mnemonic": "add",
+          "operands": "eax, ebp"
+        },
+        {
+          "address": "0x180a6ca61",
+          "bytes": "488b6c2440",
+          "mnemonic": "mov",
+          "operands": "rbp, qword ptr [rsp + 0x40]"
+        }
+      ]
+    },
+    {
+      "method": null,
+      "address": "0x180a6ca66",
+      "aliases": [],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180a6ca96",
+      "decodedEnd": "0x180a6ca96",
+      "decodedBytes": 48,
+      "fullyDecoded": true,
+      "bytesSha256": "7622d005dc7e2ab26beda839a217de6c65b8e60a0dcc74772dd4295070cc380d",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180a6ca66",
+          "bytes": "898300010000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rbx + 0x100], eax"
+        }
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 2857139,
+        "declaringType": 11391,
+        "returnType": 28591,
+        "parameterStart": 76179,
+        "genericContainerIndex": -1,
+        "token": 100740048,
+        "flags": 196,
+        "iflags": 0,
+        "slot": 13,
+        "parameterCount": 1,
+        "index": 76751,
+        "image": "Assembly-CSharp.dll",
+        "address": 6453379792,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.ChainedSelectorWithFilter.DoFindTargets_DISPOSE",
+        "returnTypeName": "type(kind=0x15, data=0x188f2a020)",
+        "parameters": [
+          {
+            "nameIndex": 1384,
+            "token": 134293913,
+            "typeIndex": 84960,
+            "index": 76179,
+            "name": "pos",
+            "typeName": "UnityEngine.Vector2"
+          }
+        ]
+      },
+      "address": "0x180a6c2d0",
+      "aliases": [
+        76751
+      ],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180a6c855",
+      "decodedEnd": "0x180a6c855",
+      "decodedBytes": 1413,
+      "fullyDecoded": true,
+      "bytesSha256": "92645d82b67c682d88022027bbc4d73f4c284fe54a83549cdc78d8932bb44c24",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180a6c492",
+          "bytes": "e8c91afdff",
+          "mnemonic": "call",
+          "operands": "0x180a3df60",
+          "target": "0x180a3df60",
+          "methods": [
+            "Torappu.Battle.Range.FindTargets_DISPOSE"
+          ]
+        },
+        {
+          "address": "0x180a6c555",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180a6c558",
+          "bytes": "488b93f8000000",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rbx + 0xf8]"
+        },
+        {
+          "address": "0x180a6c55f",
+          "bytes": "488bcb",
+          "mnemonic": "mov",
+          "operands": "rcx, rbx"
+        },
+        {
+          "address": "0x180a6c562",
+          "bytes": "e869080000",
+          "mnemonic": "call",
+          "operands": "0x180a6cdd0",
+          "target": "0x180a6cdd0",
+          "methods": [
+            "Torappu.Battle.ChainedSelectorWithFilter._IsFreeJump"
+          ]
+        },
+        {
+          "address": "0x180a6c567",
+          "bytes": "448bbb00010000",
+          "mnemonic": "mov",
+          "operands": "r15d, dword ptr [rbx + 0x100]"
+        },
+        {
+          "address": "0x180a6c56e",
+          "bytes": "418d4fff",
+          "mnemonic": "lea",
+          "operands": "ecx, [r15 - 1]"
+        },
+        {
+          "address": "0x180a6c572",
+          "bytes": "84c0",
+          "mnemonic": "test",
+          "operands": "al, al"
+        },
+        {
+          "address": "0x180a6c574",
+          "bytes": "440f44f9",
+          "mnemonic": "cmove",
+          "operands": "r15d, ecx"
+        },
+        {
+          "address": "0x180a6c578",
+          "bytes": "44897c2438",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rsp + 0x38], r15d"
+        },
+        {
+          "address": "0x180a6c57d",
+          "bytes": "418bfe",
+          "mnemonic": "mov",
+          "operands": "edi, r14d"
+        },
+        {
+          "address": "0x180a6c580",
+          "bytes": "89bc24b8010000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rsp + 0x1b8], edi"
+        },
+        {
+          "address": "0x180a6c587",
+          "bytes": "413bff",
+          "mnemonic": "cmp",
+          "operands": "edi, r15d"
+        },
+        {
+          "address": "0x180a6c58a",
+          "bytes": "0f8dee010000",
+          "mnemonic": "jge",
+          "operands": "0x180a6c77e",
+          "target": "0x180a6c77e",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6c590",
+          "bytes": "4c8b6340",
+          "mnemonic": "mov",
+          "operands": "r12, qword ptr [rbx + 0x40]"
+        },
+        {
+          "address": "0x180a6c64d",
+          "bytes": "e80e19fdff",
+          "mnemonic": "call",
+          "operands": "0x180a3df60",
+          "target": "0x180a3df60",
+          "methods": [
+            "Torappu.Battle.Range.FindTargets_DISPOSE"
+          ]
+        },
+        {
+          "address": "0x180a6c671",
+          "bytes": "e8aa080000",
+          "mnemonic": "call",
+          "operands": "0x180a6cf20",
+          "target": "0x180a6cf20",
+          "methods": [
+            "Torappu.Battle.ChainedSelectorWithFilter._PickTarget"
+          ]
+        },
+        {
+          "address": "0x180a6c6b9",
+          "bytes": "4533c0",
+          "mnemonic": "xor",
+          "operands": "r8d, r8d"
+        },
+        {
+          "address": "0x180a6c6bc",
+          "bytes": "488b93f8000000",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rbx + 0xf8]"
+        },
+        {
+          "address": "0x180a6c6c3",
+          "bytes": "488bcb",
+          "mnemonic": "mov",
+          "operands": "rcx, rbx"
+        },
+        {
+          "address": "0x180a6c6c6",
+          "bytes": "e805070000",
+          "mnemonic": "call",
+          "operands": "0x180a6cdd0",
+          "target": "0x180a6cdd0",
+          "methods": [
+            "Torappu.Battle.ChainedSelectorWithFilter._IsFreeJump"
+          ]
+        },
+        {
+          "address": "0x180a6c6cb",
+          "bytes": "84c0",
+          "mnemonic": "test",
+          "operands": "al, al"
+        },
+        {
+          "address": "0x180a6c6cd",
+          "bytes": "7409",
+          "mnemonic": "je",
+          "operands": "0x180a6c6d8",
+          "target": "0x180a6c6d8",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6c6cf",
+          "bytes": "ffcf",
+          "mnemonic": "dec",
+          "operands": "edi"
+        },
+        {
+          "address": "0x180a6c6d1",
+          "bytes": "89bc24b8010000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [rsp + 0x1b8], edi"
+        },
+        {
+          "address": "0x180a6c6d8",
+          "bytes": "488b8bf0000000",
+          "mnemonic": "mov",
+          "operands": "rcx, qword ptr [rbx + 0xf0]"
+        },
+        {
+          "address": "0x180a6c6df",
+          "bytes": "4885c9",
+          "mnemonic": "test",
+          "operands": "rcx, rcx"
+        },
+        {
+          "address": "0x180a6c6e2",
+          "bytes": "0f845b010000",
+          "mnemonic": "je",
+          "operands": "0x180a6c843",
+          "target": "0x180a6c843",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180a6c6e8",
+          "bytes": "4c8b05d94a3408",
+          "mnemonic": "mov",
+          "operands": "r8, qword ptr [rip + 0x8344ad9]",
+          "ripReferences": [
+            "0x188db11c8"
+          ]
+        },
+        {
+          "address": "0x180a6c6ef",
+          "bytes": "488b93f8000000",
+          "mnemonic": "mov",
+          "operands": "rdx, qword ptr [rbx + 0xf8]"
+        },
+        {
+          "address": "0x180a6c6f6",
+          "bytes": "e8d55babff",
+          "mnemonic": "call",
+          "operands": "0x1805222d0",
+          "target": "0x1805222d0",
+          "methods": []
+        },
+        {
+          "address": "0x180a6c6fb",
+          "bytes": "90",
+          "mnemonic": "nop",
+          "operands": ""
+        },
+        {
+          "address": "0x180a6c6fc",
+          "bytes": "4c8b442430",
+          "mnemonic": "mov",
+          "operands": "r8, qword ptr [rsp + 0x30]"
+        },
+        {
+          "address": "0x180a6c777",
+          "bytes": "ffc7",
+          "mnemonic": "inc",
+          "operands": "edi"
+        },
+        {
+          "address": "0x180a6c779",
+          "bytes": "e902feffff",
+          "mnemonic": "jmp",
+          "operands": "0x180a6c580",
+          "target": "0x180a6c580",
+          "targetOutsideRange": false,
+          "methods": []
+        }
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 2857139,
+        "declaringType": 11493,
+        "returnType": 28591,
+        "parameterStart": 77236,
+        "genericContainerIndex": -1,
+        "token": 100740828,
+        "flags": 196,
+        "iflags": 0,
+        "slot": 13,
+        "parameterCount": 1,
+        "index": 77531,
+        "image": "Assembly-CSharp.dll",
+        "address": 6453652800,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.TokenOrAdvancedSelector.DoFindTargets_DISPOSE",
+        "returnTypeName": "type(kind=0x15, data=0x188f2a020)",
+        "parameters": [
+          {
+            "nameIndex": 1384,
+            "token": 134294970,
+            "typeIndex": 84960,
+            "index": 77236,
+            "name": "pos",
+            "typeName": "UnityEngine.Vector2"
+          }
+        ]
+      },
+      "address": "0x180aaed40",
+      "aliases": [
+        77531
+      ],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180aaf204",
+      "decodedEnd": "0x180aaf204",
+      "decodedBytes": 1220,
+      "fullyDecoded": true,
+      "bytesSha256": "cb61325513add975aa43ddb6b96b7467a02bfde30e85ccb5ca9c619c02f3a833",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180aaef61",
+          "bytes": "498bcd",
+          "mnemonic": "mov",
+          "operands": "rcx, r13"
+        },
+        {
+          "address": "0x180aaef64",
+          "bytes": "e8f75bf8ff",
+          "mnemonic": "call",
+          "operands": "0x180a34b60",
+          "target": "0x180a34b60",
+          "methods": [
+            "Torappu.Battle.AdvancedSelector.get_maxTargetNum"
+          ]
+        },
+        {
+          "address": "0x180aaef69",
+          "bytes": "4885db",
+          "mnemonic": "test",
+          "operands": "rbx, rbx"
+        },
+        {
+          "address": "0x180aaef6c",
+          "bytes": "0f848c020000",
+          "mnemonic": "je",
+          "operands": "0x180aaf1fe",
+          "target": "0x180aaf1fe",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180aaef72",
+          "bytes": "48c744242000000000",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x20], 0"
+        },
+        {
+          "address": "0x180aaef7b",
+          "bytes": "4d8b8d50010000",
+          "mnemonic": "mov",
+          "operands": "r9, qword ptr [r13 + 0x150]"
+        },
+        {
+          "address": "0x180aaef82",
+          "bytes": "4d8bc6",
+          "mnemonic": "mov",
+          "operands": "r8, r14"
+        },
+        {
+          "address": "0x180aaef85",
+          "bytes": "8bd0",
+          "mnemonic": "mov",
+          "operands": "edx, eax"
+        },
+        {
+          "address": "0x180aaef87",
+          "bytes": "488bcb",
+          "mnemonic": "mov",
+          "operands": "rcx, rbx"
+        },
+        {
+          "address": "0x180aaef8a",
+          "bytes": "e8a1af0000",
+          "mnemonic": "call",
+          "operands": "0x180ab9f30",
+          "target": "0x180ab9f30",
+          "methods": [
+            "Torappu.Battle.Character.FetchTokenOrHost"
+          ]
+        },
+        {
+          "address": "0x180aaef8f",
+          "bytes": "4180bd4001000000",
+          "mnemonic": "cmp",
+          "operands": "byte ptr [r13 + 0x140], 0"
+        },
+        {
+          "address": "0x180aaef97",
+          "bytes": "7425",
+          "mnemonic": "je",
+          "operands": "0x180aaefbe",
+          "target": "0x180aaefbe",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180aaef99",
+          "bytes": "33d2",
+          "mnemonic": "xor",
+          "operands": "edx, edx"
+        },
+        {
+          "address": "0x180aaef9b",
+          "bytes": "498bcd",
+          "mnemonic": "mov",
+          "operands": "rcx, r13"
+        },
+        {
+          "address": "0x180aaef9e",
+          "bytes": "e8ed040000",
+          "mnemonic": "call",
+          "operands": "0x180aaf490",
+          "target": "0x180aaf490",
+          "methods": [
+            "Torappu.Battle.TokenOrAdvancedSelector.get_character"
+          ]
+        },
+        {
+          "address": "0x180aaefa3",
+          "bytes": "4d85f6",
+          "mnemonic": "test",
+          "operands": "r14, r14"
+        },
+        {
+          "address": "0x180aaf066",
+          "bytes": "e8f5eef8ff",
+          "mnemonic": "call",
+          "operands": "0x180a3df60",
+          "target": "0x180a3df60",
+          "methods": [
+            "Torappu.Battle.Range.FindTargets_DISPOSE"
+          ]
+        },
+        {
+          "address": "0x180aaf0ee",
+          "bytes": "e89d864206",
+          "mnemonic": "call",
+          "operands": "0x186ed7790",
+          "target": "0x186ed7790",
+          "methods": [
+            "UnityEngine.Object.op_Equality"
+          ]
+        },
+        {
+          "address": "0x180aaf0f3",
+          "bytes": "8bb42498010000",
+          "mnemonic": "mov",
+          "operands": "esi, dword ptr [rsp + 0x198]"
+        },
+        {
+          "address": "0x180aaf0fa",
+          "bytes": "84c0",
+          "mnemonic": "test",
+          "operands": "al, al"
+        },
+        {
+          "address": "0x180aaf0fc",
+          "bytes": "7513",
+          "mnemonic": "jne",
+          "operands": "0x180aaf111",
+          "target": "0x180aaf111",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180aaf0fe",
+          "bytes": "ffc7",
+          "mnemonic": "inc",
+          "operands": "edi"
+        },
+        {
+          "address": "0x180aaf100",
+          "bytes": "ebb6",
+          "mnemonic": "jmp",
+          "operands": "0x180aaf0b8",
+          "target": "0x180aaf0b8",
+          "targetOutsideRange": false,
+          "methods": []
+        },
+        {
+          "address": "0x180aaf102",
+          "bytes": "4c8b05bf203008",
+          "mnemonic": "mov",
+          "operands": "r8, qword ptr [rip + 0x83020bf]",
+          "ripReferences": [
+            "0x188db11c8"
+          ]
+        },
+        {
+          "address": "0x180aaf109",
+          "bytes": "498bd7",
+          "mnemonic": "mov",
+          "operands": "rdx, r15"
+        },
+        {
+          "address": "0x180aaf10c",
+          "bytes": "e8bf31a7ff",
+          "mnemonic": "call",
+          "operands": "0x1805222d0",
+          "target": "0x1805222d0",
+          "methods": []
+        },
+        {
+          "address": "0x180aaf111",
+          "bytes": "41ffc4",
+          "mnemonic": "inc",
+          "operands": "r12d"
+        },
+        {
+          "address": "0x180aaf17f",
+          "bytes": "4c8b07",
+          "mnemonic": "mov",
+          "operands": "r8, qword ptr [rdi]"
+        },
+        {
+          "address": "0x180aaf182",
+          "bytes": "498b80c0030000",
+          "mnemonic": "mov",
+          "operands": "rax, qword ptr [r8 + 0x3c0]"
+        },
+        {
+          "address": "0x180aaf189",
+          "bytes": "4d8b80c8030000",
+          "mnemonic": "mov",
+          "operands": "r8, qword ptr [r8 + 0x3c8]"
+        },
+        {
+          "address": "0x180aaf190",
+          "bytes": "498bd6",
+          "mnemonic": "mov",
+          "operands": "rdx, r14"
+        },
+        {
+          "address": "0x180aaf193",
+          "bytes": "498bcd",
+          "mnemonic": "mov",
+          "operands": "rcx, r13"
+        },
+        {
+          "address": "0x180aaf196",
+          "bytes": "ffd0",
+          "mnemonic": "call",
+          "operands": "rax"
+        },
+        {
+          "address": "0x180aaf198",
+          "bytes": "498bc6",
+          "mnemonic": "mov",
+          "operands": "rax, r14"
+        }
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 2857139,
+        "declaringType": 11344,
+        "returnType": 28591,
+        "parameterStart": 75906,
+        "genericContainerIndex": -1,
+        "token": 100739756,
+        "flags": 196,
+        "iflags": 0,
+        "slot": 13,
+        "parameterCount": 1,
+        "index": 76459,
+        "image": "Assembly-CSharp.dll",
+        "address": 6453107248,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.AdvancedSelectorTokenOrHost.DoFindTargets_DISPOSE",
+        "returnTypeName": "type(kind=0x15, data=0x188f2a020)",
+        "parameters": [
+          {
+            "nameIndex": 1384,
+            "token": 134293640,
+            "typeIndex": 84960,
+            "index": 75906,
+            "name": "pos",
+            "typeName": "UnityEngine.Vector2"
+          }
+        ]
+      },
+      "address": "0x180a29a30",
+      "aliases": [
+        76459
+      ],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180a29ada",
+      "decodedEnd": "0x180a29ada",
+      "decodedBytes": 170,
+      "fullyDecoded": true,
+      "bytesSha256": "b218757cc4ba339e9e55060af2b444680c5fdedefb4af0da4626ca41b1bc6976",
+      "capstoneVersion": "5.0.7",
+      "instructions": []
+    },
+    {
+      "method": null,
+      "address": "0x180a29b7d",
+      "aliases": [],
+      "boundary": "PE .pdata range containing entry; separate funclets/tail targets require expansion",
+      "end": "0x180a29df7",
+      "decodedEnd": "0x180a29df7",
+      "decodedBytes": 634,
+      "fullyDecoded": true,
+      "bytesSha256": "a5f1176c39ea0f61ac12d77b60a84c9edee8aa8d05ceeae4075b0f75425f8039",
+      "capstoneVersion": "5.0.7",
+      "instructions": [
+        {
+          "address": "0x180a29cca",
+          "bytes": "e861020900",
+          "mnemonic": "call",
+          "operands": "0x180ab9f30",
+          "target": "0x180ab9f30",
+          "methods": [
+            "Torappu.Battle.Character.FetchTokenOrHost"
+          ]
+        },
+        {
+          "address": "0x180a29cf1",
+          "bytes": "e86a040000",
+          "mnemonic": "call",
+          "operands": "0x180a2a160",
+          "target": "0x180a2a160",
+          "methods": [
+            "Torappu.Battle.AdvancedSelectorTokenOrHost.get_character"
+          ]
+        },
+        {
+          "address": "0x180a29cf6",
+          "bytes": "4885c0",
+          "mnemonic": "test",
+          "operands": "rax, rax"
+        },
+        {
+          "address": "0x180a29cf9",
+          "bytes": "0f8432010000",
+          "mnemonic": "je",
+          "operands": "0x180a29e31",
+          "target": "0x180a29e31",
+          "targetOutsideRange": true,
+          "methods": []
+        },
+        {
+          "address": "0x180a29cff",
+          "bytes": "4533c9",
+          "mnemonic": "xor",
+          "operands": "r9d, r9d"
+        },
+        {
+          "address": "0x180a29d02",
+          "bytes": "48c744242000000000",
+          "mnemonic": "mov",
+          "operands": "qword ptr [rsp + 0x20], 0"
+        },
+        {
+          "address": "0x180a29d0b",
+          "bytes": "4c8bc6",
+          "mnemonic": "mov",
+          "operands": "r8, rsi"
+        },
+        {
+          "address": "0x180a29d0e",
+          "bytes": "ba80000000",
+          "mnemonic": "mov",
+          "operands": "edx, 0x80"
+        },
+        {
+          "address": "0x180a29d13",
+          "bytes": "488bc8",
+          "mnemonic": "mov",
+          "operands": "rcx, rax"
+        },
+        {
+          "address": "0x180a29d16",
+          "bytes": "e815020900",
+          "mnemonic": "call",
+          "operands": "0x180ab9f30",
+          "target": "0x180ab9f30",
+          "methods": [
+            "Torappu.Battle.Character.FetchTokenOrHost"
+          ]
+        }
+      ]
+    }
+  ]
+}

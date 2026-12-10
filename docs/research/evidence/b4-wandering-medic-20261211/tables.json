@@ -1,0 +1,2414 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    }
+  },
+  "result": {
+    "actor": {
+      "name": "纯烬艾雅法拉",
+      "subProfessionId": "wandermedic",
+      "phases": [
+        {
+          "characterPrefabKey": "char_1016_agoat2",
+          "rangeId": "3-3",
+          "maxLevel": 50,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 789,
+                "atk": 148,
+                "def": 47,
+                "magicResistance": 10.0,
+                "cost": 14,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 50,
+              "data": {
+                "maxHp": 1039,
+                "atk": 244,
+                "def": 69,
+                "magicResistance": 10.0,
+                "cost": 14,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": null
+        },
+        {
+          "characterPrefabKey": "char_1016_agoat2",
+          "rangeId": "3-17",
+          "maxLevel": 80,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1039,
+                "atk": 244,
+                "def": 69,
+                "magicResistance": 10.0,
+                "cost": 16,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 80,
+              "data": {
+                "maxHp": 1237,
+                "atk": 339,
+                "def": 87,
+                "magicResistance": 10.0,
+                "cost": 16,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": [
+            {
+              "id": "3261",
+              "count": 5,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30012",
+              "count": 12,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30032",
+              "count": 5,
+              "type": "MATERIAL"
+            }
+          ]
+        },
+        {
+          "characterPrefabKey": "char_1016_agoat2",
+          "rangeId": "3-17",
+          "maxLevel": 90,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1237,
+                "atk": 339,
+                "def": 87,
+                "magicResistance": 10.0,
+                "cost": 16,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 90,
+              "data": {
+                "maxHp": 1439,
+                "atk": 424,
+                "def": 109,
+                "magicResistance": 10.0,
+                "cost": 16,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": [
+            {
+              "id": "3263",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30125",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30044",
+              "count": 5,
+              "type": "MATERIAL"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skillId": "skchr_agoat2_1",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 8,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30014",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30053",
+                  "count": 8,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 12,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30064",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31034",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 15,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30155",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30054",
+                  "count": 4,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_0",
+            "level": 1
+          }
+        },
+        {
+          "skillId": "skchr_agoat2_2",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 8,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30094",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30033",
+                  "count": 7,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 12,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30014",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30054",
+                  "count": 8,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 15,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30115",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31044",
+                  "count": 6,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_1",
+            "level": 1
+          }
+        },
+        {
+          "skillId": "skchr_agoat2_3",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 8,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31044",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30013",
+                  "count": 9,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 12,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31034",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31014",
+                  "count": 8,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 15,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30125",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30094",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_2",
+            "level": 1
+          }
+        }
+      ],
+      "talents": [
+        {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_1",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "1",
+              "name": "氤氲",
+              "description": "普通治疗使目标每秒额外受到一次治疗量和<$ba.dt.element>元素损伤</>回复量为8%的增益治疗，持续4秒（最多叠加3层）",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.08,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 4.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 3.0,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            },
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "1",
+              "name": "氤氲",
+              "description": "普通治疗使目标每秒额外受到一次治疗量和<$ba.dt.element>元素损伤</>回复量为10%的增益治疗，持续6秒（最多叠加3层）",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 6.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 3.0,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            }
+          ]
+        },
+        {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "2",
+              "name": "火山灰疗愈",
+              "description": "攻击范围内的友方单位生命上限+6%，且受到的<$ba.dt.element>元素损伤</>降低12%",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "max_hp",
+                  "value": 0.06,
+                  "valueStr": null
+                },
+                {
+                  "key": "ep_damage_resistance",
+                  "value": 0.12,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            },
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 4,
+              "prefabKey": "2",
+              "name": "火山灰疗愈",
+              "description": "攻击范围内的友方单位生命上限+8%<@ba.talpu>（+2%）</>，且受到的<$ba.dt.element>元素损伤</>降低12%",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "max_hp",
+                  "value": 0.08,
+                  "valueStr": null
+                },
+                {
+                  "key": "ep_damage_resistance",
+                  "value": 0.12,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            }
+          ]
+        }
+      ],
+      "trait": {
+        "candidates": [
+          {
+            "unlockCondition": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "blackboard": [
+              {
+                "key": "ep_heal_ratio",
+                "value": 0.5,
+                "valueStr": null
+              }
+            ],
+            "overrideDescripton": "恢复友方单位生命，并回复相当于攻击力<@ba.kw>{ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>（可以回复未受伤友方单位的<$ba.dt.element>元素损伤</>）",
+            "prefabKey": null,
+            "rangeId": null
+          }
+        ]
+      },
+      "potentialRanks": [
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "再部署时间-4秒",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "RESPAWN_TIME",
+                  "formulaItem": "ADDITION",
+                  "value": -4.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "攻击力+23",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "ATK",
+                  "formulaItem": "ADDITION",
+                  "value": 23.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "CUSTOM",
+          "description": "第二天赋效果增强",
+          "buff": null,
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        }
+      ],
+      "favorKeyFrames": [
+        {
+          "level": 0,
+          "data": {
+            "maxHp": 0,
+            "atk": 0,
+            "def": 0,
+            "magicResistance": 0.0,
+            "cost": 0,
+            "blockCnt": 0,
+            "moveSpeed": 0.0,
+            "attackSpeed": 0.0,
+            "baseAttackTime": 0.0,
+            "respawnTime": 0,
+            "hpRecoveryPerSec": 0.0,
+            "spRecoveryPerSec": 0.0,
+            "maxDeployCount": 0,
+            "maxDeckStackCnt": 0,
+            "tauntLevel": 0,
+            "massLevel": 0,
+            "baseForceLevel": 0,
+            "blockVolume": -1,
+            "stunImmune": false,
+            "silenceImmune": false,
+            "sleepImmune": false,
+            "frozenImmune": false,
+            "levitateImmune": false,
+            "disarmedCombatImmune": false,
+            "fearedImmune": false,
+            "palsyImmune": false,
+            "attractImmune": false,
+            "teleportImmune": false,
+            "groundBoundImmune": false
+          }
+        },
+        {
+          "level": 50,
+          "data": {
+            "maxHp": 200,
+            "atk": 45,
+            "def": 0,
+            "magicResistance": 0.0,
+            "cost": 0,
+            "blockCnt": 0,
+            "moveSpeed": 0.0,
+            "attackSpeed": 0.0,
+            "baseAttackTime": 0.0,
+            "respawnTime": 0,
+            "hpRecoveryPerSec": 0.0,
+            "spRecoveryPerSec": 0.0,
+            "maxDeployCount": 0,
+            "maxDeckStackCnt": 0,
+            "tauntLevel": 0,
+            "massLevel": 0,
+            "baseForceLevel": 0,
+            "blockVolume": -1,
+            "stunImmune": false,
+            "silenceImmune": false,
+            "sleepImmune": false,
+            "frozenImmune": false,
+            "levitateImmune": false,
+            "disarmedCombatImmune": false,
+            "fearedImmune": false,
+            "palsyImmune": false,
+            "attractImmune": false,
+            "teleportImmune": false,
+            "groundBoundImmune": false
+          }
+        }
+      ],
+      "displayTokenDict": null
+    },
+    "skills": {
+      "skchr_agoat2_1": [
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 80,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.02,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 78,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.03,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 76,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.04,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 74,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.04,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 72,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.05,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 70,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.06,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 68,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.06,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 64,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.07,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 62,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.08,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "无声润物",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，每次可额外治疗一名单位，攻击范围内所有友方单位每秒回复纯烬艾雅法拉攻击力<@ba.vup>{agoat2_s_1[aura].ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>\\n<@ba.rem>持续时间无限</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "agoat2_s_1[aura].ep_heal_ratio",
+              "value": 0.08,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_agoat2_2": [
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 30,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 3.5,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 29,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 4.5,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 27,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 12.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 26,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 5.5,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 12.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 25,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 12.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 24,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 6.5,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 14.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 22,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 7.5,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 16.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 21,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 8.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 18.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "云霭荫佑",
+          "rangeId": null,
+          "description": "立即对攻击范围内所有友方单位进行一次治疗，并生成一个持续<@ba.vup>{duration}</>秒的范围<$ba.epbarrier>损伤屏障</>，为范围内的友方单位吸收相当于攻击力<@ba.vup>{agoat2_s_2[shield].atk_scale:0%}</>的<$ba.dt.element>元素损伤</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 20,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "agoat2_s_2[shield].atk_scale",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 20.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_agoat2_3": [
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 80,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 79,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 2.3,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 78,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 2.6,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 75,
+            "initSp": 30,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 2.9,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 74,
+            "initSp": 30,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 3.2,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 73,
+            "initSp": 30,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 3.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 70,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 3.8,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 66,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 4.2,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 63,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 4.6,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "火山回响",
+          "rangeId": null,
+          "description": "攻击范围扩大至整个战场，治疗变为<@ba.vup>{attack@heal_scale:0%}</>治疗量和<$ba.dt.element>元素损伤</>回复量的<@ba.vup>5</>连发，优先治疗不同的目标，第二天赋的效果提升至<@ba.vup>{talent_scale}</>倍",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_agoat2_3",
+          "duration": 50.0,
+          "blackboard": [
+            {
+              "key": "attack@heal_scale",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "talent_scale",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "equipment": {
+      "uniequip_001_agoat2": {
+        "name": "纯烬艾雅法拉证章",
+        "icon": "original",
+        "phases": null
+      },
+      "uniequip_002_agoat2": {
+        "name": "想要留住的声音",
+        "icon": "wdm-x",
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.6,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "恢复友方单位生命，并回复相当于攻击力<@ba.kw>{ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>（可以回复未受伤友方单位的<$ba.dt.element>元素损伤</>）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 110.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 25.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.6,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "恢复友方单位生命，并回复相当于攻击力<@ba.kw>{ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>（可以回复未受伤友方单位的<$ba.dt.element>元素损伤</>）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方单位生命上限+6%，且受到的<$ba.dt.element>元素损伤</>降低14%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "火山灰疗愈",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp",
+                          "value": 0.06,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_damage_resistance",
+                          "value": 0.14,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方单位生命上限+8%<@ba.talpu>（+2%）</>，且受到的<$ba.dt.element>元素损伤</>降低14%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "火山灰疗愈",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp",
+                          "value": 0.08,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_damage_resistance",
+                          "value": 0.14,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 125.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 36.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.6,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "恢复友方单位生命，并回复相当于攻击力<@ba.kw>{ep_heal_ratio:0%}</>的<$ba.dt.element>元素损伤</>（可以回复未受伤友方单位的<$ba.dt.element>元素损伤</>）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方单位生命上限+8%，且受到的<$ba.dt.element>元素损伤</>降低14%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "火山灰疗愈",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp",
+                          "value": 0.08,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_damage_resistance",
+                          "value": 0.14,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方单位生命上限+10%<@ba.talpu>（+2%）</>，且受到的<$ba.dt.element>元素损伤</>降低14%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "火山灰疗愈",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_hp",
+                          "value": 0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_damage_resistance",
+                          "value": 0.14,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 140.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 44.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_agoat2": {
+        "name": "想要留下的生命",
+        "icon": "wdm-y",
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "agoat2_equip_2_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在受到元素损伤的友方单位时，攻击速度<@ba.vup>+{attack_speed}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 8.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "agoat2_equip_2_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在受到元素损伤的友方单位时，攻击速度<@ba.vup>+{attack_speed}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 8.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "普通治疗使目标每秒额外受到一次治疗量和<$ba.dt.element>元素损伤</>回复量为12%的增益治疗，持续7秒（最多叠加3层）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "氤氲",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.12,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 7.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 48.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "agoat2_equip_2_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在受到元素损伤的友方单位时，攻击速度<@ba.vup>+{attack_speed}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 8.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ep_heal_ratio",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "普通治疗使目标每秒额外受到一次治疗量和<$ba.dt.element>元素损伤</>回复量为13%的增益治疗，持续8秒（最多叠加3层）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "氤氲",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.13,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 8.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 60.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "3-3": {
+        "id": "3-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      },
+      "3-17": {
+        "id": "3-17",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 2,
+            "col": 1
+          },
+          {
+            "row": 2,
+            "col": 2
+          },
+          {
+            "row": 2,
+            "col": 3
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          },
+          {
+            "row": -2,
+            "col": 1
+          },
+          {
+            "row": -2,
+            "col": 2
+          },
+          {
+            "row": -2,
+            "col": 3
+          }
+        ]
+      }
+    }
+  }
+}

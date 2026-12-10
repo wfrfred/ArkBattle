@@ -1,0 +1,3255 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    }
+  },
+  "result": {
+    "character_table": {
+      "char_332_archet": {
+        "name": "空弦",
+        "profession": "SNIPER",
+        "subProfessionId": "fastshot",
+        "phases": [
+          {
+            "characterPrefabKey": "char_332_archet",
+            "rangeId": "3-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 725,
+                  "atk": 178,
+                  "def": 61,
+                  "magicResistance": 0.0,
+                  "cost": 12,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1036,
+                  "atk": 298,
+                  "def": 102,
+                  "magicResistance": 0.0,
+                  "cost": 12,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_332_archet",
+            "rangeId": "3-3",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1036,
+                  "atk": 298,
+                  "def": 102,
+                  "magicResistance": 0.0,
+                  "cost": 14,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1364,
+                  "atk": 427,
+                  "def": 146,
+                  "magicResistance": 0.0,
+                  "cost": 14,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3241",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 7,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 5,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_332_archet",
+            "rangeId": "3-3",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1364,
+                  "atk": 427,
+                  "def": 146,
+                  "magicResistance": 0.0,
+                  "cost": 14,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 1705,
+                  "atk": 528,
+                  "def": 172,
+                  "magicResistance": 0.0,
+                  "cost": 14,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3243",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30014",
+                "count": 8,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_archet_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30043",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_archet_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30053",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_archet_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30063",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "兰登战术",
+                "description": "在场时所有【狙击】干员的攻击回复技能每3秒回复1点技力",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "sp",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "interval",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "兰登战术",
+                "description": "在场时所有【狙击】干员的攻击回复技能每2.5秒回复1点技力",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "sp",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "interval",
+                    "value": 2.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "铁弦",
+                "description": "部署后立即获得一层<$ba.shield>护盾</>，护盾破裂后获得7点技力",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "sp",
+                    "value": 7.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "铁弦",
+                "description": "部署后立即获得一层<$ba.shield>护盾</>，护盾破裂后获得9<@ba.talpu>（+2）</>点技力",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "sp",
+                    "value": 9.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-4秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -4.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+27",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 27.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 90,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "displayTokenDict": null,
+        "nationId": "laterano",
+        "groupId": null,
+        "teamId": null
+      }
+    },
+    "skill_table": {
+      "skchr_archet_1": {
+        "skillId": "skchr_archet_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 5,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 5,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.75,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.25,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 5,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 4,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.85,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.35,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 4,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 4,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.95,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.45,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 4,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 4,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.1,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 4,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·散逸",
+            "rangeId": null,
+            "description": "下次攻击造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害，并额外选择目标周围最多<@ba.vup>{show_max_target}</>名其他敌人造成攻击力<@ba.vup>{atk_scale_2:0%}</>的物理伤害",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 3,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale_2",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "show_max_target",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_archet_2": {
+        "skillId": "skchr_archet_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 14,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.08,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 14,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 14,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.12,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 13,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.14,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 13,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.16,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 13,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.18,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 2,
+              "spCost": 12,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 2,
+              "spCost": 11,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.25,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 3,
+              "spCost": 10,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·追猎",
+            "rangeId": null,
+            "description": "立即发射箭矢对目标进行攻击力<@ba.vup>{atk_scale:0%}</>的<@ba.vup>{times}</>次攻击，可弹射至目标周围的下一个未选择过的敌人（每次弹射减少1次攻击次数）；<@ba.rem>可充能{cnt}次</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 3,
+              "spCost": 9,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "times",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_archet_3": {
+        "skillId": "skchr_archet_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 39,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 38,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.05,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 37,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 36,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.1,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 34,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.15,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 32,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "箭矢·暴风",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>，攻击变为<@ba.vup>{attack@times}</>连击，每次可以攻击<@ba.vup>{attack@max_target}</>个敌人",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_archet_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@max_target",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@times",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "battle_equip_table": {
+      "uniequip_002_archet": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "范围内存在地面敌人时攻击速度<@ba.kw>+8</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "archet_equip_1_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 8.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 17.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 17.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 2.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "范围内存在地面敌人时攻击速度<@ba.kw>+8</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "archet_equip_1_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 8.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "archet_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得5点技力与一层<$ba.shield>护盾</>，护盾破裂后获得7点技力",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "铁弦",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "archet_e_t_2.sp",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 7.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得5点技力与一层<$ba.shield>护盾</>，护盾破裂后获得9点<@ba.talpu>（+2）</>技力",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "铁弦",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "archet_e_t_2.sp",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 9.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 22.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 22.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 3.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "范围内存在地面敌人时攻击速度<@ba.kw>+8</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "archet_equip_1_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 8.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "archet_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得9点技力与一层<$ba.shield>护盾</>，护盾破裂后获得7点技力",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "铁弦",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "archet_e_t_2.sp",
+                          "value": 9.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 7.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "部署后立即获得9点技力与一层<$ba.shield>护盾</>，护盾破裂后获得9点<@ba.talpu>（+2）</>技力",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "铁弦",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "archet_e_t_2.sp",
+                          "value": 9.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 9.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 24.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 24.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 4.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_archet": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "archet_equip_2_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击空中单位时攻击力提升至<@ba.kw>{atk_scale:0%}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 90.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 32.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "archet_equip_2_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击空中单位时攻击力提升至<@ba.kw>{atk_scale:0%}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时所有【狙击】干员的攻击回复技能每2.3秒回复1点技力，场上存在其他【狙击】干员时自身改为每2秒回复1点技力",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "兰登战术",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 2.3,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "archet_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 130.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 40.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "archet_equip_2_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击空中单位时攻击力提升至<@ba.kw>{atk_scale:0%}</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时所有【狙击】干员的攻击回复技能每2.2秒回复1点技力，场上存在其他【狙击】干员时自身改为每1.8秒回复1点技力",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "兰登战术",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 2.2,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "archet_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 1.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 48.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_004_archet": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "在<@ba.kw>集成战略</>中，每有一个携带攻击回复技能的干员在场，空弦攻击距离+1（最高提升至+3）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "archet_equip_3_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ability_range_forward_extend",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_valid_stack_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 32.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "在<@ba.kw>集成战略</>中，每有一个携带攻击回复技能的干员在场，空弦攻击距离+1（最高提升至+3）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "archet_equip_3_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ability_range_forward_extend",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_valid_stack_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时所有【狙击】干员的攻击回复技能每2.5秒回复1点技力；在<@ba.kw>集成战略</>中，所有干员的攻击回复技能都享受该效果且能被空弦的攻击回复技力",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "#",
+                      "name": "兰登战术",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "archet_equip_3_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp_onattack",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "在<@ba.kw>集成战略</>中，每有一个携带攻击回复技能的干员在场，空弦攻击距离+1（最高提升至+3）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "archet_equip_3_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "ability_range_forward_extend",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_valid_stack_cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时所有【狙击】干员的攻击回复技能每2.5秒回复1点技力；在<@ba.kw>集成战略</>中，所有干员的攻击回复技能都享受该效果且能被空弦的攻击回复技力，所有干员的攻击回复技能持续时间内攻击力+50%",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "#",
+                      "name": "兰登战术",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "archet_equip_3_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp_onattack",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 8.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "uniequip_table": {
+      "charEquip": {
+        "char_332_archet": [
+          "uniequip_001_archet",
+          "uniequip_002_archet",
+          "uniequip_003_archet",
+          "uniequip_004_archet"
+        ]
+      },
+      "equipDict": {
+        "uniequip_001_archet": {
+          "uniEquipId": "uniequip_001_archet",
+          "uniEquipName": "空弦证章",
+          "typeIcon": "original",
+          "typeName1": "ORIGINAL",
+          "typeName2": null,
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_0",
+          "unlockLevel": 0
+        },
+        "uniequip_002_archet": {
+          "uniEquipId": "uniequip_002_archet",
+          "uniEquipName": "“明天的种子”",
+          "typeIcon": "mar-y",
+          "typeName1": "MAR",
+          "typeName2": "Y",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        },
+        "uniequip_003_archet": {
+          "uniEquipId": "uniequip_003_archet",
+          "uniEquipName": "旧日重现",
+          "typeIcon": "mar-x",
+          "typeName1": "MAR",
+          "typeName2": "X",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        },
+        "uniequip_004_archet": {
+          "uniEquipId": "uniequip_004_archet",
+          "uniEquipName": "空弦特限证章",
+          "typeIcon": "isw-a",
+          "typeName1": "ISW",
+          "typeName2": "A",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        }
+      }
+    },
+    "range_table": {
+      "3-3": {
+        "id": "3-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      },
+      "3-1": {
+        "id": "3-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      }
+    }
+  }
+}

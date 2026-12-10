@@ -1,0 +1,5735 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    }
+  },
+  "result": {
+    "character_table": {
+      "char_430_fartth": {
+        "name": "远牙",
+        "profession": "SNIPER",
+        "subProfessionId": "longrange",
+        "phases": [
+          {
+            "characterPrefabKey": "char_430_fartth",
+            "rangeId": "3-3",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 749,
+                  "atk": 535,
+                  "def": 79,
+                  "magicResistance": 0.0,
+                  "cost": 20,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 973,
+                  "atk": 744,
+                  "def": 106,
+                  "magicResistance": 0.0,
+                  "cost": 20,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_430_fartth",
+            "rangeId": "3-9",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 973,
+                  "atk": 744,
+                  "def": 106,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1217,
+                  "atk": 980,
+                  "def": 133,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3241",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 7,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_430_fartth",
+            "rangeId": "3-9",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1217,
+                  "atk": 980,
+                  "def": 133,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 1522,
+                  "atk": 1196,
+                  "def": 163,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3243",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30135",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31054",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skcom_quickattack[3]",
+            "overridePrefabKey": "skchr_fartth_1",
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31013",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_fartth_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30063",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_fartth_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31023",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "凝神",
+                "description": "最近10秒内未受伤害时，攻击力+10%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk",
+                    "value": 0.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "delay",
+                    "value": 10.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "凝神",
+                "description": "最近10秒内未受伤害时，攻击力+13%<@ba.talpu>（+3%）</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk",
+                    "value": 0.13,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "delay",
+                    "value": 10.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "凝神",
+                "description": "最近10秒内未受伤害时，攻击力+15%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk",
+                    "value": 0.15,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "delay",
+                    "value": 10.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "凝神",
+                "description": "最近10秒内未受伤害时，攻击力+18%<@ba.talpu>（+3%）</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk",
+                    "value": 0.18,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "delay",
+                    "value": 10.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "屏息",
+                "description": "技能开启时不容易成为敌人的目标，且攻击无视目标的物理闪避",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "taunt_level",
+                    "value": -1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-4秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -4.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+40",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 40.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 100,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "displayTokenDict": null,
+        "nationId": "kazimierz",
+        "groupId": "pinus",
+        "teamId": null
+      },
+      "char_4193_lemuen": {
+        "name": "蕾缪安",
+        "profession": "SNIPER",
+        "subProfessionId": "longrange",
+        "phases": [
+          {
+            "characterPrefabKey": "char_4193_lemuen",
+            "rangeId": "3-3",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 713,
+                  "atk": 537,
+                  "def": 85,
+                  "magicResistance": 0.0,
+                  "cost": 20,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 926,
+                  "atk": 747,
+                  "def": 114,
+                  "magicResistance": 0.0,
+                  "cost": 20,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_4193_lemuen",
+            "rangeId": "3-9",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 926,
+                  "atk": 747,
+                  "def": 114,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1158,
+                  "atk": 984,
+                  "def": 143,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3241",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30062",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30012",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_4193_lemuen",
+            "rangeId": "3-9",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1158,
+                  "atk": 984,
+                  "def": 143,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 1448,
+                  "atk": 1201,
+                  "def": 175,
+                  "magicResistance": 0.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.7,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3243",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31024",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_lemuen_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31043",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30155",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31074",
+                    "count": 2,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_lemuen_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31064",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30023",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_lemuen_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31033",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31094",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30165",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "跨境追缉许可",
+                "description": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过10秒后被通缉，蕾缪安可以攻击到所有被通缉的目标",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 10.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "跨境追缉许可",
+                "description": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过8<@ba.talpu>（-2）</>秒后被通缉，蕾缪安可以攻击到所有被通缉的目标",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 8.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "跨境追缉许可",
+                "description": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过8秒后被通缉，受到拉特兰干员的攻击时伤害提升15%，蕾缪安可以攻击到所有被通缉的目标",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 8.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale",
+                    "value": 1.15,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "跨境追缉许可",
+                "description": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过6<@ba.talpu>（-2）</>秒后被通缉，受到拉特兰干员的攻击时伤害提升18%<@ba.talpu>（+3%）</>，蕾缪安可以攻击到所有被通缉的目标",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 6.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale",
+                    "value": 1.18,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "逃犯引渡手续",
+                "description": "在场20秒后，攻击力+10%，自身弹药类技能弹药上限+1",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 20.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "atk",
+                    "value": 0.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "add_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "ex_add_count",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-4秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -4.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+46",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 46.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 100,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "displayTokenDict": null,
+        "nationId": "laterano",
+        "groupId": null,
+        "teamId": null
+      }
+    },
+    "skill_table": {
+      "skcom_quickattack[3]": {
+        "skillId": "skcom_quickattack[3]",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 44,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.22,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 43,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.24,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 42,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.27,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 25.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 41,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.29,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 25.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.31,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 25.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 39,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.34,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 38,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.37,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 37,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "迅捷打击·γ型",
+            "rangeId": null,
+            "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skcom_quickattack",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.45,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_fartth_2": {
+        "skillId": "skchr_fartth_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 25.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 60.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 26.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 65.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 27.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 70.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 28.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 75.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 29.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 80.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 30.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 85.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 21,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 31.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 90.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 22,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 32.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 95.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 23,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 33.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 100.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "同盟支援",
+            "rangeId": null,
+            "description": "可以攻击到范围外被阻挡的敌方单位，攻击速度<@ba.vup>+{attack_speed}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 25,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_2",
+            "duration": 35.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 110.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_fartth_3": {
+        "skillId": "skchr_fartth_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 29,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.65,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 28,
+              "initSp": 5,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 27,
+              "initSp": 6,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 26,
+              "initSp": 6,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.85,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 6,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 16.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 0.9,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.25,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 24,
+              "initSp": 7,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 17.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.3,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 23,
+              "initSp": 8,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 18.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.3,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 9,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 19.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.3,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "光羽箭",
+            "rangeId": null,
+            "description": "攻击范围改为前方<@ba.rem>无限长的直线</>，攻击力<@ba.vup>+{atk:0%}</>，攻击原本范围以外的目标时，造成的伤害提高至<@ba.vup>{damage_scale:0%}</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_fartth_3",
+            "duration": 20.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "damage_scale",
+                "value": 1.4,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_lemuen_1": {
+        "skillId": "skchr_lemuen_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 12,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 12,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.55,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 12,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 11,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.65,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 11,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 11,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.75,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 10,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 9,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 9,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "重逢问候",
+            "rangeId": null,
+            "description": "攻击时攻击力提升至<@ba.vup>{attack@atk_scale:0%}</>，额外攻击1名敌人\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "AUTO",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WHEN_ATTACK",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 8,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_1",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@atk_scale",
+                "value": 2.1,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_lemuen_2": {
+        "skillId": "skchr_lemuen_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 6,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 35.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 39,
+              "initSp": 6,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 40.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 38,
+              "initSp": 8,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 45.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.2,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 37,
+              "initSp": 8,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 50.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.55,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 36,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 55.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.55,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 60.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.4,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.55,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 34,
+              "initSp": 12,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 65.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 12.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.9,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 13,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 70.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 12.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.9,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 32,
+              "initSp": 14,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 75.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 7.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 12.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 3.9,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "归乡邀约",
+            "rangeId": null,
+            "description": "攻击速度<@ba.vup>+{attack_speed}</>，攻击力<@ba.vup>+{atk:0%}</>，场上有被通缉敌人时会消耗子弹对其瞄准最多<@ba.vup>{attack@aim_duration}</>秒后进行无视闪避的狙击（期间攻击力从<@ba.vup>{attack@main_atk_scale:0%}</>逐渐提升至<@ba.vup>{attack@fin_atk_scale:0%}</>，攻击力高于敌人剩余生命值和防御力之和时停止瞄准并立刻攻击）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack_speed",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trigger_time",
+                "value": 7.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_duration",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@trig_cnt",
+                "value": 14.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@interval",
+                "value": 0.25,
+                "valueStr": null
+              },
+              {
+                "key": "attack@ex_atk_scale",
+                "value": 0.175,
+                "valueStr": null
+              },
+              {
+                "key": "attack@main_atk_scale",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@fin_atk_scale",
+                "value": 4.25,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_lemuen_3": {
+        "skillId": "skchr_lemuen_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 48,
+              "initSp": 23,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.1,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 47,
+              "initSp": 24,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.4,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 46,
+              "initSp": 25,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 45,
+              "initSp": 26,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.4,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 44,
+              "initSp": 27,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 43,
+              "initSp": 28,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.6,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 42,
+              "initSp": 29,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 3.9,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.7,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 41,
+              "initSp": 30,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 4.1,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 39,
+              "initSp": 31,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 4.3,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "礼炮·强制追思",
+            "rangeId": null,
+            "description": "停止攻击，每<@ba.vup>{attack@aim_interval}</>秒消耗1发子弹依次锁定敌人，技能结束时对每名被锁定的敌人所在位置进行轰炸，轰炸造成攻击力<@ba.vup>{attack@proj_atk_scale_2:0%}</>的范围物理伤害（中心伤害提升至攻击力的<@ba.vup>{attack@proj_atk_scale_1:0%}</>）\\n<@ba.rem>攻击装有{attack@trigger_time}发弹药，打完后结束（可随时停止技能）</>",
+            "skillType": "MANUAL",
+            "durationType": "AMMO",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 38,
+              "initSp": 32,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_lemuen_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "attack@trigger_time",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@projectile_range",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@aim_interval",
+                "value": 0.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@emit_offset",
+                "value": 0.2,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_1",
+                "value": 4.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_1",
+                "value": 0.8,
+                "valueStr": null
+              },
+              {
+                "key": "attack@proj_atk_scale_2",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack@dist_2",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "attack@limited_hit_time",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "battle_equip_table": {
+      "uniequip_002_fartth": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "fartth_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 70.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "fartth_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近8秒内未受伤害时，攻击力+20%",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.2,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 8.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近8秒内未受伤害时，攻击力+23%<@ba.talpu>（+3%）</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.23,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 8.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 85.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "fartth_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近6秒内未受伤害时，攻击力+22%",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.22,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 6.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近6秒内未受伤害时，攻击力+25%<@ba.talpu>（+3%）</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.25,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 6.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_fartth": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "fartth_equip_2_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击的敌人未被击倒时自身额外获得<@ba.kw>{sp}</>点技力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 80.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "fartth_equip_2_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击的敌人未被击倒时自身额外获得<@ba.kw>{sp}</>点技力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "fartth_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近5秒内未受伤害时，攻击力+15%，攻击速度+4",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.15,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近5秒内未受伤害时，攻击力+18%<@ba.talpu>（+3%）</>，攻击速度+4",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.18,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 100.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "fartth_equip_2_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击的敌人未被击倒时自身额外获得<@ba.kw>{sp}</>点技力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "fartth_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近3秒内未受伤害时，攻击力+15%，攻击速度+7",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.15,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 7.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "最近3秒内未受伤害时，攻击力+18%<@ba.talpu>（+3%）</>，攻击速度+7",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "凝神",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.18,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 7.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 120.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_lemuen": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "lemuen_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击的敌人未被击倒时自身额外获得<@ba.kw>{sp}</>点技力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 80.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "lemuen_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击的敌人未被击倒时自身额外获得<@ba.kw>{sp}</>点技力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场20秒后，攻击力+15%，自身弹药类技能弹药上限+2",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "逃犯引渡手续",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 20.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.15,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "add_count",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ex_add_count",
+                          "value": 0.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 100.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "lemuen_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击的敌人未被击倒时自身额外获得<@ba.kw>{sp}</>点技力",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场15秒后，攻击力+18%，自身弹药类技能弹药上限+2，其他拉特兰干员弹药类技能弹药上限+1",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "逃犯引渡手续",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 15.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.18,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "add_count",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "ex_add_count",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 120.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_lemuen": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "lemuen_equip_2_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 15.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "lemuen_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "lemuen_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过7秒后被通缉，受到来自拉特兰干员的伤害提升19%，来自蕾缪安的伤害改为提升25%；蕾缪安可以攻击到所有被通缉的目标",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "跨境追缉许可",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 7.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.19,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_add",
+                          "value": 0.06,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过5<@ba.talpu>（-2）</>秒后被通缉，受到来自拉特兰干员的伤害提升22%<@ba.talpu>（+3%）</>，来自蕾缪安的伤害改为提升28%<@ba.talpu>（+3%）</>；蕾缪安可以攻击到所有被通缉的目标",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "跨境追缉许可",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.22,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_add",
+                          "value": 0.06,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 18.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击越远的敌人造成的伤害越高（最高提升<@ba.kw>{damage_scale:0%}</>）",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "lemuen_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "max_dist",
+                          "value": 4.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "min_dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "lemuen_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过6秒后被通缉，受到来自拉特兰干员的伤害提升22%，来自蕾缪安的伤害改为提升32%；蕾缪安可以攻击到所有被通缉的目标",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "跨境追缉许可",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 6.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.22,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_add",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "精英或领袖敌人在拉特兰干员的攻击范围内停留超过4<@ba.talpu>（-2）</>秒后被通缉，受到来自拉特兰干员的伤害提升25%<@ba.talpu>（+3%）</>，来自蕾缪安的伤害改为提升35%<@ba.talpu>（+3%）</>；蕾缪安可以攻击到所有被通缉的目标",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "跨境追缉许可",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 4.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale",
+                          "value": 1.25,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_add",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "uniequip_table": {
+      "charEquip": {
+        "char_430_fartth": [
+          "uniequip_001_fartth",
+          "uniequip_002_fartth",
+          "uniequip_003_fartth"
+        ],
+        "char_4193_lemuen": [
+          "uniequip_001_lemuen",
+          "uniequip_002_lemuen",
+          "uniequip_003_lemuen"
+        ]
+      },
+      "equipDict": {
+        "uniequip_001_fartth": {
+          "uniEquipId": "uniequip_001_fartth",
+          "uniEquipName": "远牙证章",
+          "typeIcon": "original",
+          "typeName1": "ORIGINAL",
+          "typeName2": null,
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_0",
+          "unlockLevel": 0
+        },
+        "uniequip_002_fartth": {
+          "uniEquipId": "uniequip_002_fartth",
+          "uniEquipName": "首战支援套组",
+          "typeIcon": "dea-x",
+          "typeName1": "DEA",
+          "typeName2": "X",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        },
+        "uniequip_003_fartth": {
+          "uniEquipId": "uniequip_003_fartth",
+          "uniEquipName": "支持者来信",
+          "typeIcon": "dea-y",
+          "typeName1": "DEA",
+          "typeName2": "Y",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        },
+        "uniequip_001_lemuen": {
+          "uniEquipId": "uniequip_001_lemuen",
+          "uniEquipName": "蕾缪安证章",
+          "typeIcon": "original",
+          "typeName1": "ORIGINAL",
+          "typeName2": null,
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_0",
+          "unlockLevel": 0
+        },
+        "uniequip_002_lemuen": {
+          "uniEquipId": "uniequip_002_lemuen",
+          "uniEquipName": "“弹匣与花窗”",
+          "typeIcon": "dea-y",
+          "typeName1": "DEA",
+          "typeName2": "Y",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        },
+        "uniequip_003_lemuen": {
+          "uniEquipId": "uniequip_003_lemuen",
+          "uniEquipName": "胜算",
+          "typeIcon": "dea-x",
+          "typeName1": "DEA",
+          "typeName2": "X",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "unlockLevel": 60
+        }
+      }
+    },
+    "range_table": {
+      "3-3": {
+        "id": "3-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      },
+      "3-9": {
+        "id": "3-9",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 2,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 1
+          },
+          {
+            "row": 2,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 4
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          },
+          {
+            "row": -2,
+            "col": 0
+          },
+          {
+            "row": -2,
+            "col": 1
+          },
+          {
+            "row": -2,
+            "col": 2
+          }
+        ]
+      },
+      "0-1": {
+        "id": "0-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          }
+        ]
+      }
+    }
+  }
+}

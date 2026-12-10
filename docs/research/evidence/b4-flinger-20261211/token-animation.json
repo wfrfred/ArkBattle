@@ -1,0 +1,68 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-11",
+    "scope": "SingleSpineAnimator on the shield token, Born animation and single skeleton binding",
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    "decoder": {
+      "path": "/home/wfrfred/workspace/Arknights-Universal-Engine/packages/spine/src/skeleton.js",
+      "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a"
+    }
+  },
+  "result": {
+    "skeletons": [
+      {
+        "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+        "pathId": "5856936162893705321",
+        "name": "token_10012_rosmon_shield.skel",
+        "payloadSha256": "41b119061455d8e777b1b59b55ad9dbd106ec38305906e7371273c44dddd004a",
+        "animations": [
+          {
+            "name": "Start",
+            "duration": 0.13333334028720856,
+            "frames": 4.000000208616257,
+            "events": []
+          }
+        ]
+      }
+    ],
+    "mappers": [
+      {
+        "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+        "pathId": "-2944363193809649314",
+        "hash": "080c434e7c9bd2fc385187efac638c1cedb4efa5a3c6b0f6f6111f0be40c768b",
+        "animations": [
+          {
+            "animKey": "Born",
+            "animName": "Start",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          }
+        ],
+        "front": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": -5722795033234325154
+          }
+        },
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6360585277869116281
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+        "side": "single",
+        "mapper": "-2944363193809649314",
+        "component": "-5722795033234325154",
+        "asset": "-2800269032766874681",
+        "skeleton": "5856936162893705321"
+      }
+    ]
+  }
+}

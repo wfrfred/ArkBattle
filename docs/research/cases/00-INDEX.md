@@ -71,6 +71,16 @@
 | [76 不屈者屏障及死亡爆炸](76-juggernaut-barrier-and-death-blast.md) | 斥罪、暴躁铁皮 | 反伤上下文、反杀补盾、小睡免疫、死亡爆炸 |
 | [77 决战者技力回复及形态切换](77-duelist-recovery-and-transformation.md) | 森蚺 | 空挡自然回复与加算贡献、被挡眩晕、攻击形态 |
 | [78 余的火墙及传送](78-yu-firewall-and-teleport.md) | 余 | 跨墙法伤、消弹、传送资格和灼燃 |
+| [79 神射手远距、弹药与轰炸](79-deadeye-range-ammo-and-bombardment.md) | 远牙、蕾缪安 | 距离、弹药、回技资格与子弹命中状态 |
+| [80 Mon3tr 链治疗与返回](80-monstr-healing-and-return.md) | Mon3tr、重构体 | 预算/衰减分离、特殊移动的技能接续 |
+| [81 投掷手首击与余震](81-flinger-first-hit-and-aftershocks.md) | 迷迭香及战术装备 | 首弹与余震、目标资格、召唤装置清理 |
+| [82 鸿雪与打字机](82-pozemka-typewriter.md) | 鸿雪、打字机、ARC-X/Y | 主体/召唤物行动、独立伤害、正前闪避豁免 |
+| [83 华法琳治疗与血样](83-warfarin-healing-and-blood-sample.md) | PHY-X/Y、华法琳 | 治疗前血线、逐笔额外治疗、死亡回技和流失 |
+| [84 炮手地雷与附着炸弹](84-artilleryman-w-mines-and-attached-bombs.md) | W、地雷、D12 | 实际发射者、来源/命中快照、眩晕增伤与回技 |
+| [85 空弦散射与弹射](85-archetto-scatter-and-bounce.md) | 空弦、MAR、ISW-α | 动态弹射、逐段伤害、当前命中与释放回技 |
+| [86 夜莺法伤屏障及幻影](86-nightingale-arts-barrier-and-cage.md) | 夜莺、幻影、RIN-X/Y | 伤害类型筛选的额度屏障、供牌与留场 |
+| [87 纯烬元素治疗与共享屏障](87-eyjafjalla-elemental-healing-and-shared-barrier.md) | 纯烬艾雅法拉、WDM-X/Y | 共享 EP 屏障、五段重选、双轴资格 |
+| [88 流明抵抗、净化与治疗](88-lumen-resistable-healing.md) | 流明、疗养师 X/Y | 可抵抗开始通知、远距资格、弹药净化 |
 
 证据文件及复现范围见[批次索引](../evidence/README.md)。案例负责维护问题、结论及适用条件、直接证据／调用链推断、未决项和项目关联；批次 README 负责版本、指纹、文件用途和实际复现入口。
 

@@ -179,3 +179,13 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [b3-juggernaut-20261211](b3-juggernaut-20261211/README.md) | 反伤上下文、反杀补盾、小睡免疫、死亡爆炸 |
 | [b3-duelist-20261211](b3-duelist-20261211/README.md) | 空挡自然回复与加算贡献、被挡眩晕、攻击形态 |
 | [b3-primal-protector-20261211](b3-primal-protector-20261211/README.md) | 跨墙法伤、消弹、传送资格和灼燃 |
+| [b4-deadeye-20261211](b4-deadeye-20261211/README.md) | 距离、弹药、回技资格与子弹命中状态 |
+| [b4-chain-medic-20261211](b4-chain-medic-20261211/README.md) | 预算/衰减分离、特殊移动的技能接续 |
+| [b4-flinger-20261211](b4-flinger-20261211/README.md) | 首弹与余震、目标资格、召唤装置清理 |
+| [b4-heavyshooter-20261211](b4-heavyshooter-20261211/README.md) | 主体/召唤物行动、独立伤害、正前闪避豁免 |
+| [b4-medic-20261211](b4-medic-20261211/README.md) | 治疗前血线、逐笔额外治疗、死亡回技和流失 |
+| [b4-artilleryman-20261211](b4-artilleryman-20261211/README.md) | 实际发射者、来源/命中快照、眩晕增伤与回技 |
+| [b4-marksman-20261211](b4-marksman-20261211/README.md) | 动态弹射、逐段伤害、当前命中与释放回技 |
+| [b4-multi-target-medic-20261211](b4-multi-target-medic-20261211/README.md) | 伤害类型筛选的额度屏障、供牌与留场 |
+| [b4-wandering-medic-20261211](b4-wandering-medic-20261211/README.md) | 共享 EP 屏障、五段重选、双轴资格 |
+| [b4-therapist-20261211](b4-therapist-20261211/README.md) | 可抵抗开始通知、远距资格、弹药净化 |

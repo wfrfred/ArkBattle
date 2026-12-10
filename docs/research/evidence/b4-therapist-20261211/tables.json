@@ -1,0 +1,3297 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1",
+      "../buff_table": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+    }
+  },
+  "result": {
+    "actor": {
+      "name": "流明",
+      "rarity": "TIER_6",
+      "profession": "MEDIC",
+      "subProfessionId": "healer",
+      "position": "RANGED",
+      "phases": [
+        {
+          "characterPrefabKey": "char_4042_lumen",
+          "rangeId": "3-3",
+          "maxLevel": 50,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1000,
+                "atk": 189,
+                "def": 48,
+                "magicResistance": 10.0,
+                "cost": 21,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 80,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 50,
+              "data": {
+                "maxHp": 1317,
+                "atk": 311,
+                "def": 70,
+                "magicResistance": 10.0,
+                "cost": 21,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 80,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": null
+        },
+        {
+          "characterPrefabKey": "char_4042_lumen",
+          "rangeId": "3-4",
+          "maxLevel": 80,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1317,
+                "atk": 311,
+                "def": 70,
+                "magicResistance": 10.0,
+                "cost": 23,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 80,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 80,
+              "data": {
+                "maxHp": 1569,
+                "atk": 432,
+                "def": 88,
+                "magicResistance": 10.0,
+                "cost": 23,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 80,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": [
+            {
+              "id": "3261",
+              "count": 5,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30042",
+              "count": 8,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30052",
+              "count": 3,
+              "type": "MATERIAL"
+            }
+          ]
+        },
+        {
+          "characterPrefabKey": "char_4042_lumen",
+          "rangeId": "3-4",
+          "maxLevel": 90,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1569,
+                "atk": 432,
+                "def": 88,
+                "magicResistance": 10.0,
+                "cost": 23,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 80,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 90,
+              "data": {
+                "maxHp": 1825,
+                "atk": 540,
+                "def": 111,
+                "magicResistance": 10.0,
+                "cost": 23,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 80,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": [
+            {
+              "id": "3263",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30145",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30064",
+              "count": 5,
+              "type": "MATERIAL"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skillId": "skchr_lumen_1",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 8,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30084",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31053",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 12,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30044",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31024",
+                  "count": 7,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 15,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30135",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30054",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_0",
+            "level": 1
+          }
+        },
+        {
+          "skillId": "skchr_lumen_2",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 8,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30094",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30073",
+                  "count": 7,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 12,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30054",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "31054",
+                  "count": 8,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 15,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30145",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30094",
+                  "count": 4,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_1",
+            "level": 1
+          }
+        },
+        {
+          "skillId": "skchr_lumen_3",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 8,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30104",
+                  "count": 3,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30083",
+                  "count": 9,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 12,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30064",
+                  "count": 3,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30044",
+                  "count": 6,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 15,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30125",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30084",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_2",
+            "level": 1
+          }
+        }
+      ],
+      "talents": [
+        {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_1",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "1",
+              "name": "凡人之愿",
+              "description": "治疗的目标获得2秒<$ba.buffres>抵抗</>，若目标生命值高于75%则改为4秒<$ba.buffres>抵抗</>",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "status_resistance[limit]",
+                  "value": 2.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lumen_t_1[special].status_resistance[limit]",
+                  "value": 4.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "one_minus_status_resistance",
+                  "value": -0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "lumen_t_1[special].one_minus_status_resistance",
+                  "value": -0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "hp_ratio",
+                  "value": 0.75,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            },
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "1",
+              "name": "凡人之愿",
+              "description": "治疗的目标获得4秒<$ba.buffres>抵抗</>，若目标生命值高于75%则改为6秒<$ba.buffres>抵抗</>",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "status_resistance[limit]",
+                  "value": 4.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "lumen_t_1[special].status_resistance[limit]",
+                  "value": 6.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "one_minus_status_resistance",
+                  "value": -0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "lumen_t_1[special].one_minus_status_resistance",
+                  "value": -0.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "hp_ratio",
+                  "value": 0.75,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            }
+          ]
+        },
+        {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "2",
+              "name": "应急处理",
+              "description": "攻击范围内的友方受到异常状态时，立刻治疗目标相当于流明攻击力80%的生命，该效果有12秒冷却时间",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 12.0,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            },
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 4,
+              "prefabKey": "2",
+              "name": "应急处理",
+              "description": "攻击范围内的友方受到异常状态时，立刻治疗目标相当于流明攻击力80%的生命，该效果有10<@ba.talpu>（-2）</>秒冷却时间",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                },
+                {
+                  "key": "duration",
+                  "value": 10.0,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            }
+          ]
+        }
+      ],
+      "trait": {
+        "candidates": [
+          {
+            "unlockCondition": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "blackboard": [
+              {
+                "key": "heal_scale",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ],
+            "overrideDescripton": "拥有较大治疗范围，但在治疗较远目标时治疗量变为<@ba.kw>{heal_scale:0%}</>",
+            "prefabKey": null,
+            "rangeId": null
+          }
+        ]
+      },
+      "potentialRanks": [
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "再部署时间-10秒",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "RESPAWN_TIME",
+                  "formulaItem": "ADDITION",
+                  "value": -10.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "CUSTOM",
+          "description": "第二天赋效果增强",
+          "buff": null,
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        }
+      ],
+      "favorKeyFrames": [
+        {
+          "level": 0,
+          "data": {
+            "maxHp": 0,
+            "atk": 0,
+            "def": 0,
+            "magicResistance": 0.0,
+            "cost": 0,
+            "blockCnt": 0,
+            "moveSpeed": 0.0,
+            "attackSpeed": 0.0,
+            "baseAttackTime": 0.0,
+            "respawnTime": 0,
+            "hpRecoveryPerSec": 0.0,
+            "spRecoveryPerSec": 0.0,
+            "maxDeployCount": 0,
+            "maxDeckStackCnt": 0,
+            "tauntLevel": 0,
+            "massLevel": 0,
+            "baseForceLevel": 0,
+            "blockVolume": -1,
+            "stunImmune": false,
+            "silenceImmune": false,
+            "sleepImmune": false,
+            "frozenImmune": false,
+            "levitateImmune": false,
+            "disarmedCombatImmune": false,
+            "fearedImmune": false,
+            "palsyImmune": false,
+            "attractImmune": false,
+            "teleportImmune": false,
+            "groundBoundImmune": false
+          }
+        },
+        {
+          "level": 50,
+          "data": {
+            "maxHp": 0,
+            "atk": 45,
+            "def": 30,
+            "magicResistance": 0.0,
+            "cost": 0,
+            "blockCnt": 0,
+            "moveSpeed": 0.0,
+            "attackSpeed": 0.0,
+            "baseAttackTime": 0.0,
+            "respawnTime": 0,
+            "hpRecoveryPerSec": 0.0,
+            "spRecoveryPerSec": 0.0,
+            "maxDeployCount": 0,
+            "maxDeckStackCnt": 0,
+            "tauntLevel": 0,
+            "massLevel": 0,
+            "baseForceLevel": 0,
+            "blockVolume": -1,
+            "stunImmune": false,
+            "silenceImmune": false,
+            "sleepImmune": false,
+            "frozenImmune": false,
+            "levitateImmune": false,
+            "disarmedCombatImmune": false,
+            "fearedImmune": false,
+            "palsyImmune": false,
+            "attractImmune": false,
+            "teleportImmune": false,
+            "groundBoundImmune": false
+          }
+        }
+      ],
+      "displayTokenDict": null
+    },
+    "skills": {
+      "skchr_lumen_1": [
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 13,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 13,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.27,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 13,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.32,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.37,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沐雨",
+          "rangeId": null,
+          "description": "下次攻击使目标和周围的友军每秒受到相当于<@ba.vup>{aura.heal_scale:0%}</>流明攻击力的治疗效果，持续<@ba.vup>{aura.projectile_life_time}</>秒",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 10,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "aura.heal_scale",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "aura.projectile_life_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "aura.interval",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_lumen_2": [
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 19,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 19,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 18,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 18,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 16,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 15,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 2.2,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 14,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 2.4,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "沛霖",
+          "rangeId": null,
+          "description": "立刻恢复攻击范围内最多<@ba.vup>{max_target}</>名友方单位相当于攻击力<@ba.vup>{heal_scale:0%}</>的生命；\\n<$ba.charged>蓄力</>额外效果：并解除目标所受的<$ba.debuff>异常状态</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 13,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 2.6,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_lumen_3": [
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 65,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 64,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.25,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.23,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 63,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.26,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 61,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.33,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 59,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.36,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 57,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 30.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 53,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 30.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 1.85,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 7.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "灯火不灭",
+          "rangeId": null,
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，攻击速度<@ba.vup>+{attack_speed}</>，优先治疗处于<$ba.debuff>异常状态</>中的单位；只在治疗<$ba.debuff>异常状态</>中的单位时会消耗子弹，使该次治疗量提升至攻击力的<@ba.vup>{heal_scale:0%}</>并解除目标所受的<$ba.debuff>异常状态</>\\n<@ba.rem>攻击装有<@ba.vup>{attack@trigger_time}</>发子弹，打完后技能结束（期间可随时停止技能）</>",
+          "skillType": "MANUAL",
+          "durationType": "AMMO",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_lumen_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "attack_speed",
+              "value": 30.0,
+              "valueStr": null
+            },
+            {
+              "key": "heal_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@trigger_time",
+              "value": 8.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 0.55,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "charEquip": [
+      "uniequip_001_lumen",
+      "uniequip_002_lumen",
+      "uniequip_003_lumen"
+    ],
+    "equipment": {
+      "uniequip_002_lumen": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "lumen_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "自身获得<$ba.buffres>抵抗</>且更不容易受到敌人的攻击",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "taunt_level",
+                          "value": -1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 30.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "lumen_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "自身获得<$ba.buffres>抵抗</>且更不容易受到敌人的攻击",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "taunt_level",
+                          "value": -1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "治疗的目标获得5秒<$ba.buffres>抵抗</>，若目标生命值高于75%则改为7秒<$ba.buffres>抵抗</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "凡人之愿",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "status_resistance[limit]",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lumen_t_1[special].status_resistance[limit]",
+                          "value": 7.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lumen_t_1[special].one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "hp_ratio",
+                          "value": 0.75,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 140.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 40.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "lumen_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "自身获得<$ba.buffres>抵抗</>且更不容易受到敌人的攻击",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "taunt_level",
+                          "value": -1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "治疗的目标获得5秒<$ba.buffres>抵抗</>，若目标生命值高于75%则改为8秒<$ba.buffres>抵抗</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "凡人之愿",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "status_resistance[limit]",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lumen_t_1[special].status_resistance[limit]",
+                          "value": 8.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lumen_t_1[special].one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "hp_ratio",
+                          "value": 0.75,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_lumen": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "拥有较大治疗范围，治疗较远目标时治疗量<@ba.kw>不再降低</>",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 30.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "拥有较大治疗范围，治疗较远目标时治疗量<@ba.kw>不再降低</>",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方受到异常状态时，立刻治疗目标相当于流明攻击力90%的生命，该效果有11秒冷却时间",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "应急处理",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.9,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 11.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方受到异常状态时，立刻治疗目标相当于流明攻击力90%的生命，该效果有9<@ba.talpu>（-2）</>秒冷却时间",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "应急处理",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 0.9,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 9.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 40.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 25.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "拥有较大治疗范围，治疗较远目标时治疗量<@ba.kw>不再降低</>",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方受到异常状态时，立刻治疗目标相当于流明攻击力100%的生命，该效果有10秒冷却时间",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "应急处理",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 10.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击范围内的友方受到异常状态时，立刻治疗目标相当于流明攻击力100%的生命，该效果有8<@ba.talpu>（-2）</>秒冷却时间",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "应急处理",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "heal_scale",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 8.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 28.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "branchActors": {
+      "char_385_finlpp": "清流",
+      "char_348_ceylon": "锡兰",
+      "char_436_whispr": "絮雨",
+      "char_4173_nowell": "诺威尔",
+      "char_4042_lumen": "流明"
+    },
+    "branchEquipment": [
+      {
+        "owner": "char_4042_lumen",
+        "name": "纯铜单筒望远镜",
+        "equipId": "uniequip_002_lumen",
+        "icon": "wah-x",
+        "parts": [
+          {
+            "resKey": "lumen_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "自身获得<$ba.buffres>抵抗</>且更不容易受到敌人的攻击",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 0.8,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "taunt_level",
+                      "value": -1.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "one_minus_status_resistance",
+                      "value": -0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_348_ceylon",
+        "name": "野外考察套装",
+        "equipId": "uniequip_002_ceylon",
+        "icon": "wah-x",
+        "parts": [
+          {
+            "resKey": "ceylon_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "自身获得<$ba.buffres>抵抗</>且更不容易受到敌人的攻击",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 0.8,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "taunt_level",
+                      "value": -1.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "one_minus_status_resistance",
+                      "value": -0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_436_whispr",
+        "name": "古朴的急救箱",
+        "equipId": "uniequip_002_whispr",
+        "icon": "wah-x",
+        "parts": [
+          {
+            "resKey": "whispr_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "自身获得<$ba.buffres>抵抗</>且更不容易受到敌人的攻击",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 0.8,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "taunt_level",
+                      "value": -1.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "one_minus_status_resistance",
+                      "value": -0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_385_finlpp",
+        "name": "“江河之韵”",
+        "equipId": "uniequip_002_finlpp",
+        "icon": "wah-y",
+        "parts": [
+          {
+            "resKey": null,
+            "target": "TRAIT_DATA_ONLY",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": null,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 40
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.0,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": "拥有较大治疗范围，治疗较远目标时治疗量<@ba.kw>不再降低</>",
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_4042_lumen",
+        "name": "“幸运”",
+        "equipId": "uniequip_003_lumen",
+        "icon": "WAH-Y",
+        "parts": [
+          {
+            "resKey": null,
+            "target": "TRAIT_DATA_ONLY",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": null,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.0,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": "拥有较大治疗范围，治疗较远目标时治疗量<@ba.kw>不再降低</>",
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_4173_nowell",
+        "name": "致祖父",
+        "equipId": "uniequip_002_nowell",
+        "icon": "wah-y",
+        "parts": [
+          {
+            "resKey": null,
+            "target": "TRAIT_DATA_ONLY",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": null,
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.0,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": "拥有较大治疗范围，治疗较远目标时治疗量<@ba.kw>不再降低</>",
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "ranges": {
+      "2-3": {
+        "id": "2-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      },
+      "3-3": {
+        "id": "3-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      },
+      "3-4": {
+        "id": "3-4",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 2,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 1
+          },
+          {
+            "row": 2,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          },
+          {
+            "row": -2,
+            "col": 0
+          },
+          {
+            "row": -2,
+            "col": 1
+          },
+          {
+            "row": -2,
+            "col": 2
+          }
+        ]
+      },
+      "x-4": {
+        "id": "x-4",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      }
+    },
+    "buffData": {
+      "purify": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "purify",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "purify",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "IMMEDIATELY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "status_resistance[inf]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "ONE_MINUS_STATUS_RESISTANCE",
+              "formulaItem": "FINAL_SCALER",
+              "value": 0.0,
+              "loadFromBlackboard": true,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "status_resistance[inf]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": "status_resistance[bonus]",
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "one_minus_status_resistance"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": [],
+        "enableInitDirectionFromSource": false
+      },
+      "status_resistance[limit]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "ONE_MINUS_STATUS_RESISTANCE",
+              "formulaItem": "FINAL_SCALER",
+              "value": 0.0,
+              "loadFromBlackboard": true,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "status_resistance[limit]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": "status_resistance[bonus]",
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "status_resistance[limit]",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "one_minus_status_resistance"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": [],
+        "enableInitDirectionFromSource": false
+      }
+    },
+    "branchTraits": {
+      "char_385_finlpp": {
+        "rangeIds": [
+          "3-3",
+          "3-4",
+          "3-4"
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "拥有较大治疗范围，但在治疗较远目标时治疗量变为<@ba.kw>{heal_scale:0%}</>",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_348_ceylon": {
+        "rangeIds": [
+          "3-3",
+          "3-4",
+          "3-4"
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "拥有较大治疗范围，但在治疗较远目标时治疗量变为<@ba.kw>{heal_scale:0%}</>",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_436_whispr": {
+        "rangeIds": [
+          "3-3",
+          "3-4",
+          "3-4"
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "拥有较大治疗范围，但在治疗较远目标时治疗量变为<@ba.kw>{heal_scale:0%}</>",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_4173_nowell": {
+        "rangeIds": [
+          "3-3",
+          "3-4",
+          "3-4"
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "拥有较大治疗范围，但在治疗较远目标时治疗量变为<@ba.kw>{heal_scale:0%}</>",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_4042_lumen": {
+        "rangeIds": [
+          "3-3",
+          "3-4",
+          "3-4"
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "heal_scale",
+                  "value": 0.8,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "拥有较大治疗范围，但在治疗较远目标时治疗量变为<@ba.kw>{heal_scale:0%}</>",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

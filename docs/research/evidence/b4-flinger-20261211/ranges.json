@@ -1,0 +1,243 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      }
+    ]
+  },
+  "result": [
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-7765152505234818704",
+      "hierarchy": [
+        "projectile_chr_rosmon_after_shock"
+      ],
+      "objectSha256": "35d63bc8c115558085f1f835833554720f4fbf5967a96049975ba0f55a48e0b0",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.8999999761581421
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-5370322986888039148",
+      "hierarchy": [
+        "projectile_chr_rosmon_s1"
+      ],
+      "objectSha256": "c669c49b1622f9fa75278b99cef21b0640ccce6336d94b4d16676f990e90ff1f",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.8999999761581421
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "638686656884811086",
+      "hierarchy": [
+        "projectile_chr_rosmon_B"
+      ],
+      "objectSha256": "f359a3ba6e4e15d07dfca674248db33a6b4ecbcfab97272a409baa166bfa1dec",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.8999999761581421
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "1669800983806341684",
+      "hierarchy": [
+        "projectile_chr_rosmon_s2_after_shock"
+      ],
+      "objectSha256": "ddea40aac05c4e7010b1a30c218f2582139142201ebce6b3e62454e14016e8e4",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.5
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "6236940736852187368",
+      "hierarchy": [
+        "projectile_chr_rosmon_A"
+      ],
+      "objectSha256": "b3f3424b5d63159fc0bec73bce9cb4013c461181eb724d207e5a905228559665",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.8999999761581421
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "6641270259893966817",
+      "hierarchy": [
+        "projectile_chr_rosmon_s3"
+      ],
+      "objectSha256": "1d7d94bbadb8f969eae4238c67d816ea874a719dac52cfe11231d38f50d52ee9",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.8999999761581421
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "6926444252901000317",
+      "hierarchy": [
+        "projectile_chr_rosmon_s2"
+      ],
+      "objectSha256": "540e502cd5571006a811654768c1383ad64a3b72601ff543a99043d2a406274d",
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.5
+      }
+    }
+  ]
+}

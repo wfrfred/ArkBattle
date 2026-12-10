@@ -1,0 +1,207 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    }
+  },
+  "result": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+    "rows": [
+      {
+        "index": 75,
+        "key": "bldsk_s_1",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_healTarget": "BUFF_OWNER",
+                "_getMaxHpFromTarget": false,
+                "_ignoreHealFree": false,
+                "_skipModifierEvent": false,
+                "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 265,
+        "key": "modify_sp[start]",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_targetType": "TARGET",
+                "_modifyByRatio": false,
+                "_modifyRatio": 0.0,
+                "_modifyByRatioBasedOnCurSP": false,
+                "_modifyBySpCost": false,
+                "_dontCheckSpType": false,
+                "_spMask": "ALL",
+                "_forceFlag": false,
+                "_dontShowSpUI": false,
+                "_modifyValue": 0,
+                "_spString": "sp",
+                "_isMinis": false,
+                "_customModifierKey": "",
+                "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 553,
+        "key": "periodic_damage_by_hp_ratio[skip_modifier_fix]",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_targetType": "TARGET",
+                "_getMaxHpFromTarget": false,
+                "_damageType": "PURE",
+                "_applyWay": "NONE",
+                "_ignoreForSp": true,
+                "_isUndeadable": false,
+                "_attackType": "NORMAL",
+                "_skipModifierEvent": true,
+                "_multiplyByKey": false,
+                "_multiplierKey": "cnt",
+                "_noSourceDamage": false,
+                "$type": "Torappu.Battle.Action.Nodes+DamageViaMaxHpRatio"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6103,
+        "key": "reckpr_e_002_tr",
+        "events": [
+          {
+            "event": 8,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+              },
+              {
+                "_targetType": "MODIFIER_TARGET",
+                "_condType": "LT",
+                "_value": 0.0,
+                "_useSourceHpRatio": false,
+                "_sourceType": "SOURCE",
+                "_blackboardPrefix": null,
+                "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+              },
+              {
+                "_scaleKey": "",
+                "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6934,
+        "key": "acmedc_e_tr",
+        "events": [
+          {
+            "event": 8,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+              },
+              {
+                "_targetType": "MODIFIER_TARGET",
+                "_condType": "LT",
+                "_value": 0.0,
+                "_useSourceHpRatio": false,
+                "_sourceType": "SOURCE",
+                "_blackboardPrefix": null,
+                "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+              },
+              {
+                "_scaleKey": "heal_scale",
+                "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6953,
+        "key": "heal_scale_up[hpratio][LE]",
+        "events": [
+          {
+            "event": 8,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+              },
+              {
+                "_targetType": "MODIFIER_TARGET",
+                "_condType": "LE",
+                "_value": 0.0,
+                "_useSourceHpRatio": false,
+                "_sourceType": "SOURCE",
+                "_blackboardPrefix": null,
+                "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+              },
+              {
+                "_scaleKey": "",
+                "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6954,
+        "key": "heal_scale_up[lowland]",
+        "events": [
+          {
+            "event": 8,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+              },
+              {
+                "_targetType": "MODIFIER_TARGET",
+                "_heightType": "LOWLAND",
+                "_isUnset": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckHeightTypeOfCharacterRootTile"
+              },
+              {
+                "_scaleKey": "",
+                "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7113,
+        "key": "kalts_e_003_trait",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_targetType": "BUFF_OWNER",
+                "_maxTarget": 2,
+                "_modeIndex": -1,
+                "$type": "Torappu.Battle.Action.Nodes+ModifyAttackMaxTarget"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

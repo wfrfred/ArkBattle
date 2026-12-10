@@ -1,0 +1,101 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-11",
+    "scope": "Mine SingleSpineAnimator, Born and Attack single skeleton binding",
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+      "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+    },
+    "decoder": {
+      "path": "/home/wfrfred/workspace/Arknights-Universal-Engine/packages/spine/src/skeleton.js",
+      "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a"
+    }
+  },
+  "result": {
+    "skeletons": [
+      {
+        "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+        "pathId": "-7181632286887031868",
+        "name": "token_10008_cqbw_box.skel",
+        "payloadSha256": "81da3d6f08b08d4b0ae5d45bdbaef98c4cf57f4af5ff14cf4cbc29bd9bea46b3",
+        "animations": [
+          {
+            "name": "Attack",
+            "duration": 1.5,
+            "frames": 45,
+            "events": [
+              {
+                "name": "OnAttack",
+                "time": 1.5,
+                "event": 0,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 45
+              }
+            ]
+          },
+          {
+            "name": "Start",
+            "duration": 0.5,
+            "frames": 15,
+            "events": [
+              {
+                "name": "OnStart",
+                "time": 0.5,
+                "event": 1,
+                "int": 0,
+                "float": 0,
+                "string": "",
+                "frames": 15
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mappers": [
+      {
+        "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+        "pathId": "2997146159075460808",
+        "hash": "6957feffc7b9143cf53603282f8eb3244ba5b9a215e68c6428538b77ffe70109",
+        "animations": [
+          {
+            "animKey": "Born",
+            "animName": "Start",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          },
+          {
+            "animKey": "Attack",
+            "animName": "Attack",
+            "loop": 0,
+            "speed": 1.0,
+            "ignoreMissing": 0
+          }
+        ],
+        "front": {
+          "skeleton": {
+            "m_FileID": 0,
+            "m_PathID": -1065196337216583992
+          }
+        },
+        "script": {
+          "m_FileID": 1,
+          "m_PathID": 6360585277869116281
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "file": "CAB-f68700761ef4b9b267b0af89309727d6",
+        "side": "single",
+        "mapper": "2997146159075460808",
+        "component": "-1065196337216583992",
+        "asset": "7728758430416209641",
+        "skeleton": "-7181632286887031868"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2389 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "sha256": {
+      "character_table": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "skill_table": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "battle_equip_table": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "uniequip_table": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "range_table": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    }
+  },
+  "result": {
+    "actor": {
+      "name": "华法琳",
+      "rarity": "TIER_5",
+      "profession": "MEDIC",
+      "subProfessionId": "physician",
+      "position": "RANGED",
+      "phases": [
+        {
+          "characterPrefabKey": "char_171_bldsk",
+          "rangeId": "3-1",
+          "maxLevel": 50,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 805,
+                "atk": 172,
+                "def": 55,
+                "magicResistance": 0.0,
+                "cost": 17,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 50,
+              "data": {
+                "maxHp": 1135,
+                "atk": 282,
+                "def": 80,
+                "magicResistance": 0.0,
+                "cost": 17,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": null
+        },
+        {
+          "characterPrefabKey": "char_171_bldsk",
+          "rangeId": "3-3",
+          "maxLevel": 70,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1135,
+                "atk": 282,
+                "def": 80,
+                "magicResistance": 0.0,
+                "cost": 19,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 70,
+              "data": {
+                "maxHp": 1368,
+                "atk": 404,
+                "def": 100,
+                "magicResistance": 0.0,
+                "cost": 19,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": [
+            {
+              "id": "3261",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30052",
+              "count": 4,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30022",
+              "count": 2,
+              "type": "MATERIAL"
+            }
+          ]
+        },
+        {
+          "characterPrefabKey": "char_171_bldsk",
+          "rangeId": "3-3",
+          "maxLevel": 80,
+          "attributesKeyFrames": [
+            {
+              "level": 1,
+              "data": {
+                "maxHp": 1368,
+                "atk": 404,
+                "def": 100,
+                "magicResistance": 0.0,
+                "cost": 19,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            },
+            {
+              "level": 80,
+              "data": {
+                "maxHp": 1520,
+                "atk": 505,
+                "def": 125,
+                "magicResistance": 0.0,
+                "cost": 19,
+                "blockCnt": 1,
+                "moveSpeed": 1.0,
+                "attackSpeed": 100.0,
+                "baseAttackTime": 2.85,
+                "respawnTime": 70,
+                "hpRecoveryPerSec": 0.0,
+                "spRecoveryPerSec": 1.0,
+                "maxDeployCount": 1,
+                "maxDeckStackCnt": 0,
+                "tauntLevel": 0,
+                "massLevel": 0,
+                "baseForceLevel": 0,
+                "blockVolume": -1,
+                "stunImmune": false,
+                "silenceImmune": false,
+                "sleepImmune": false,
+                "frozenImmune": false,
+                "levitateImmune": false,
+                "disarmedCombatImmune": false,
+                "fearedImmune": false,
+                "palsyImmune": false,
+                "attractImmune": false,
+                "teleportImmune": false,
+                "groundBoundImmune": false
+              }
+            }
+          ],
+          "evolveCost": [
+            {
+              "id": "3263",
+              "count": 3,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30064",
+              "count": 5,
+              "type": "MATERIAL"
+            },
+            {
+              "id": "30023",
+              "count": 17,
+              "type": "MATERIAL"
+            }
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "skillId": "skchr_bldsk_1",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 5,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30024",
+                  "count": 3,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30103",
+                  "count": 3,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30044",
+                  "count": 3,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30024",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 10,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30125",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30094",
+                  "count": 4,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_0",
+            "level": 1
+          }
+        },
+        {
+          "skillId": "skchr_bldsk_2",
+          "overridePrefabKey": null,
+          "overrideTokenKey": null,
+          "levelUpCostCond": [
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 28800,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 5,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30034",
+                  "count": 3,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30013",
+                  "count": 4,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 57600,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 6,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30054",
+                  "count": 3,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30034",
+                  "count": 5,
+                  "type": "MATERIAL"
+                }
+              ]
+            },
+            {
+              "unlockCond": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "lvlUpTime": 86400,
+              "levelUpCost": [
+                {
+                  "id": "3303",
+                  "count": 10,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30135",
+                  "count": 4,
+                  "type": "MATERIAL"
+                },
+                {
+                  "id": "30064",
+                  "count": 3,
+                  "type": "MATERIAL"
+                }
+              ]
+            }
+          ],
+          "unlockCond": {
+            "phase": "PHASE_1",
+            "level": 1
+          }
+        }
+      ],
+      "talents": [
+        {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_1",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "1",
+              "name": "血液样本回收",
+              "description": "攻击范围内有敌人倒下时，为自身和范围内随机一名友方单位回复1点技力",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "bldsk_t_1[self].sp",
+                  "value": 1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "bldsk_t_1[rand].sp",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            },
+            {
+              "unlockCondition": {
+                "phase": "PHASE_2",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "prefabKey": "1",
+              "name": "血液样本回收",
+              "description": "攻击范围内有敌人倒下时，为自身和范围内随机一名友方单位回复2点技力",
+              "rangeId": null,
+              "blackboard": [
+                {
+                  "key": "bldsk_t_1[self].sp",
+                  "value": 2.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "bldsk_t_1[rand].sp",
+                  "value": 2.0,
+                  "valueStr": null
+                }
+              ],
+              "tokenKey": null,
+              "isHideTalent": false
+            }
+          ]
+        }
+      ],
+      "trait": null,
+      "potentialRanks": [
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "再部署时间-4秒",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "RESPAWN_TIME",
+                  "formulaItem": "ADDITION",
+                  "value": -4.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "攻击力+27",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "ATK",
+                  "formulaItem": "ADDITION",
+                  "value": 27.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "再部署时间-6秒",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "RESPAWN_TIME",
+                  "formulaItem": "ADDITION",
+                  "value": -6.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        },
+        {
+          "type": "BUFF",
+          "description": "部署费用-1",
+          "buff": {
+            "attributes": {
+              "abnormalFlags": null,
+              "abnormalImmunes": null,
+              "abnormalAntis": null,
+              "abnormalCombos": null,
+              "abnormalComboImmunes": null,
+              "attributeModifiers": [
+                {
+                  "attributeType": "COST",
+                  "formulaItem": "ADDITION",
+                  "value": -1.0,
+                  "loadFromBlackboard": false,
+                  "fetchBaseValueFromSourceEntity": false
+                }
+              ]
+            }
+          },
+          "equivalentCost": null
+        }
+      ],
+      "favorKeyFrames": [
+        {
+          "level": 0,
+          "data": {
+            "maxHp": 0,
+            "atk": 0,
+            "def": 0,
+            "magicResistance": 0.0,
+            "cost": 0,
+            "blockCnt": 0,
+            "moveSpeed": 0.0,
+            "attackSpeed": 0.0,
+            "baseAttackTime": 0.0,
+            "respawnTime": 0,
+            "hpRecoveryPerSec": 0.0,
+            "spRecoveryPerSec": 0.0,
+            "maxDeployCount": 0,
+            "maxDeckStackCnt": 0,
+            "tauntLevel": 0,
+            "massLevel": 0,
+            "baseForceLevel": 0,
+            "blockVolume": -1,
+            "stunImmune": false,
+            "silenceImmune": false,
+            "sleepImmune": false,
+            "frozenImmune": false,
+            "levitateImmune": false,
+            "disarmedCombatImmune": false,
+            "fearedImmune": false,
+            "palsyImmune": false,
+            "attractImmune": false,
+            "teleportImmune": false,
+            "groundBoundImmune": false
+          }
+        },
+        {
+          "level": 50,
+          "data": {
+            "maxHp": 0,
+            "atk": 75,
+            "def": 0,
+            "magicResistance": 0.0,
+            "cost": 0,
+            "blockCnt": 0,
+            "moveSpeed": 0.0,
+            "attackSpeed": 0.0,
+            "baseAttackTime": 0.0,
+            "respawnTime": 0,
+            "hpRecoveryPerSec": 0.0,
+            "spRecoveryPerSec": 0.0,
+            "maxDeployCount": 0,
+            "maxDeckStackCnt": 0,
+            "tauntLevel": 0,
+            "massLevel": 0,
+            "baseForceLevel": 0,
+            "blockVolume": -1,
+            "stunImmune": false,
+            "silenceImmune": false,
+            "sleepImmune": false,
+            "frozenImmune": false,
+            "levitateImmune": false,
+            "disarmedCombatImmune": false,
+            "fearedImmune": false,
+            "palsyImmune": false,
+            "attractImmune": false,
+            "teleportImmune": false,
+            "groundBoundImmune": false
+          }
+        }
+      ],
+      "displayTokenDict": null
+    },
+    "skills": {
+      "skchr_bldsk_1": [
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.11,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.16,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.17,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 3,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.19,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 3,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.21,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 3,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.23,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "紧急包扎",
+          "rangeId": null,
+          "description": "下次治疗额外回复目标最大生命值的<@ba.vup>{hp_ratio:0%}</>\\n<@ba.rem>只当目标生命值不满一半时才会触发，可充能{ct}次</>",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_ATTACK",
+            "levelUpCost": null,
+            "maxChargeTime": 4,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_1",
+          "duration": 0.0,
+          "blackboard": [
+            {
+              "key": "hp_ratio",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "ct",
+              "value": 4.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_bldsk_2": [
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 35,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 35,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 35,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 45,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 45,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 45,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "不稳定血浆",
+          "rangeId": null,
+          "description": "自身和攻击范围内随机一名我方单位获得以下状态：\\n攻击力<@ba.vup>+{atk:0%}</>，每秒流失<@ba.vdown>{hp_ratio:0%}</>最大生命值，持续<@ba.vup>{duration}</>秒",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 50,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_bldsk_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.03,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "duration",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "charEquip": [
+      "uniequip_001_bldsk",
+      "uniequip_002_bldsk"
+    ],
+    "equipment": {
+      "phases": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": "bldsk_equip_1_1_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "heal_scale",
+                        "value": 1.15,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 40.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 30.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": "bldsk_equip_1_2_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "heal_scale",
+                        "value": 1.15,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "攻击范围内有敌人倒下时，为自身和范围内随机一名友方单位回复2点技力，敌人为精英或领袖时技力额外回复1点",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "血液样本回收",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "bldsk_t_1[self][no].sp",
+                        "value": 2.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "bldsk_t_1[rand][no].sp",
+                        "value": 2.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "bldsk_t_1[self][ex].sp",
+                        "value": 3.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "bldsk_t_1[rand][ex].sp",
+                        "value": 3.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 65.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 40.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": "bldsk_equip_1_3_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "heal_scale",
+                        "value": 1.15,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "hp_ratio",
+                        "value": 0.5,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "攻击范围内有敌人倒下时，为自身和范围内随机一名友方单位回复2点技力，敌人为精英或领袖时技力额外回复2点",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 50
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "血液样本回收",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "bldsk_t_1[self][no].sp",
+                        "value": 2.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "bldsk_t_1[rand][no].sp",
+                        "value": 2.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "bldsk_t_1[self][ex].sp",
+                        "value": 4.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "bldsk_t_1[rand][ex].sp",
+                        "value": 4.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 80.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 47.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        }
+      ]
+    },
+    "branchActors": {
+      "char_285_medic2": "Lancet-2",
+      "char_120_hibisc": "芙蓉",
+      "char_212_ansel": "安赛尔",
+      "char_506_rmedic": "预备干员-后勤",
+      "char_117_myrrh": "末药",
+      "char_187_ccheal": "嘉维尔",
+      "char_298_susuro": "苏苏洛",
+      "char_605_cmedic": "预备干员-医疗",
+      "char_108_silent": "赫默",
+      "char_171_bldsk": "华法琳",
+      "char_345_folnic": "亚叶",
+      "char_510_amedic": "Touch",
+      "char_4196_reckpr": "录武官",
+      "char_402_tuye": "图耶",
+      "char_147_shining": "闪灵",
+      "char_613_acmedc": "Touch",
+      "char_003_kalts": "凯尔希"
+    },
+    "branchEquipment": [
+      {
+        "owner": "char_003_kalts",
+        "name": "Mon2tr",
+        "equipId": "uniequip_002_kalts",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "kalts_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_147_shining",
+        "name": "干枯剑鞘",
+        "equipId": "uniequip_002_shining",
+        "icon": "phy-y",
+        "parts": [
+          {
+            "resKey": "shining_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗地面单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_402_tuye",
+        "name": "集水装置",
+        "equipId": "uniequip_002_tuye",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "tuye_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_345_folnic",
+        "name": "母亲的领巾",
+        "equipId": "uniequip_002_folnic",
+        "icon": "phy-y",
+        "parts": [
+          {
+            "resKey": "folnic_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗地面单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_171_bldsk",
+        "name": "应急储备",
+        "equipId": "uniequip_002_bldsk",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "bldsk_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_108_silent",
+        "name": "紧急防卫程序",
+        "equipId": "uniequip_002_silent",
+        "icon": "phy-y",
+        "parts": [
+          {
+            "resKey": "silent_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗地面单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_298_susuro",
+        "name": "医不自治",
+        "equipId": "uniequip_002_susuro",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "susuro_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 40
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_187_ccheal",
+        "name": "“请遵医嘱”",
+        "equipId": "uniequip_002_ccheal",
+        "icon": "phy-y",
+        "parts": [
+          {
+            "resKey": "ccheal_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗地面单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 40
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_117_myrrh",
+        "name": "“生命的短暂”",
+        "equipId": "uniequip_002_myrrh",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "myrrh_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 40
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_147_shining",
+        "name": "“使徒”",
+        "equipId": "uniequip_003_shining",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "shining_equip_2_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_003_kalts",
+        "name": "医者",
+        "equipId": "uniequip_003_kalts",
+        "icon": "phy-y",
+        "parts": [
+          {
+            "resKey": "kalts_equip_2_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗地面单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_003_kalts",
+        "name": "凯尔希特限证章",
+        "equipId": "uniequip_004_kalts",
+        "icon": "isw-a",
+        "parts": [
+          {
+            "resKey": "kalts_equip_3_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "在<@ba.kw>集成战略</>中，同时治疗<@ba.kw>两</>个目标",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_613_acmedc",
+        "name": "Touch证章",
+        "equipId": "uniequip_002_acmedc",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "acmedc_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 60
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "owner": "char_4196_reckpr",
+        "name": "未完成的录武簿",
+        "equipId": "uniequip_002_reckpr",
+        "icon": "phy-x",
+        "parts": [
+          {
+            "resKey": "reckpr_equip_1_1_p1",
+            "target": "TRAIT",
+            "isToken": false,
+            "validInGameTag": null,
+            "validInMapTag": null,
+            "addOrOverrideTalentDataBundle": {
+              "candidates": null
+            },
+            "overrideTraitDataBundle": {
+              "candidates": [
+                {
+                  "additionalDescription": "治疗生命值低于50%的友方单位时治疗量提升<@ba.kw>15%</>",
+                  "unlockCondition": {
+                    "phase": "PHASE_2",
+                    "level": 50
+                  },
+                  "requiredPotentialRank": 0,
+                  "blackboard": [
+                    {
+                      "key": "heal_scale",
+                      "value": 1.15,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ],
+                  "overrideDescripton": null,
+                  "prefabKey": null,
+                  "rangeId": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "ranges": {
+      "3-1": {
+        "id": "3-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      },
+      "3-3": {
+        "id": "3-3",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      }
+    }
+  }
+}

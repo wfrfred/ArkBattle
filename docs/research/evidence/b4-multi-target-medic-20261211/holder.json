@@ -1,0 +1,180 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    }
+  },
+  "result": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+    "rows": [
+      {
+        "index": 105,
+        "key": "charge_token[born]",
+        "events": [
+          {
+            "event": 12,
+            "actions": [
+              {
+                "_cntKey": "cnt",
+                "_rechargeTiming": "NORMAL",
+                "_refreshRemainingCnt": false,
+                "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 147,
+        "key": "empty",
+        "events": []
+      },
+      {
+        "index": 188,
+        "key": "evade_magic",
+        "events": [
+          {
+            "event": 10,
+            "actions": [
+              {
+                "_damageMask": "MAGICAL",
+                "_applyWayFilter": "ALL",
+                "$type": "Torappu.Battle.Action.Nodes+Evade"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 189,
+        "key": "evade_physical",
+        "events": [
+          {
+            "event": 10,
+            "actions": [
+              {
+                "_damageMask": "PHYSICAL",
+                "_applyWayFilter": "ALL",
+                "$type": "Torappu.Battle.Action.Nodes+Evade"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 301,
+        "key": "shield_magic",
+        "events": [
+          {
+            "event": 10,
+            "actions": [
+              {
+                "_filterDamageType": true,
+                "_damageMask": "MAGICAL",
+                "_useDynamicVar": true,
+                "_allowNegativeDynamicVar": false,
+                "_useFixedValue": false,
+                "_showDamageNumber": false,
+                "_specifyBlockEffect": null,
+                "_useSource": false,
+                "_sourceType": "SOURCE",
+                "_filterApplyWay": false,
+                "_applyWayFilter": "NONE",
+                "_showShieldUI": true,
+                "$type": "Torappu.Battle.Action.Nodes+BlockDamage"
+              },
+              {
+                "_var": "dynamic",
+                "_noVarShowWarning": true,
+                "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+              },
+              {
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 333,
+        "key": "switch_mode",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_modeIndex": 1,
+                "_loadModeFromBlackboard": true,
+                "_restoreDefault": false,
+                "_restartFSM": false,
+                "_targetType": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+              }
+            ]
+          },
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_modeIndex": 0,
+                "_loadModeFromBlackboard": false,
+                "_restoreDefault": true,
+                "_restartFSM": false,
+                "_targetType": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 553,
+        "key": "periodic_damage_by_hp_ratio[skip_modifier_fix]",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_targetType": "TARGET",
+                "_getMaxHpFromTarget": false,
+                "_damageType": "PURE",
+                "_applyWay": "NONE",
+                "_ignoreForSp": true,
+                "_isUndeadable": false,
+                "_attackType": "NORMAL",
+                "_skipModifierEvent": true,
+                "_multiplyByKey": false,
+                "_multiplierKey": "cnt",
+                "_noSourceDamage": false,
+                "$type": "Torappu.Battle.Action.Nodes+DamageViaMaxHpRatio"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1136,
+        "key": "cgbird_e_healup",
+        "events": [
+          {
+            "event": 6,
+            "actions": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+IsHeal"
+              },
+              {
+                "_scaleKey": null,
+                "$type": "Torappu.Battle.Action.Nodes+ModifierScaleUp"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
