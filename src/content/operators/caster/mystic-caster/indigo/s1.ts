@@ -7,14 +7,14 @@ import { compose } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-import { createAttacks, createNormal, createProjectile, skillTiming, type Mode } from "./attack.js";
+import { createAttacks, normalMode, createProjectile, skillTiming, type Mode } from "./attack.js";
 import { modeChange } from "./mode.js";
 
 export function createS1(
     parameters: Parameters,
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
-    const normal = createNormal(parameters);
+    const normal = normalMode(parameters);
     const active: Mode = {
         launch: createProjectile("projectile_chr_indigo_s1", skill.attackScale, parameters.talent),
         timing: skillTiming,

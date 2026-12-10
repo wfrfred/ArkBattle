@@ -7,7 +7,7 @@ import type { Greythroat } from "./unit.js";
 import {
     callbacks,
     configure,
-    createNormal,
+    normalBehavior,
     hasTarget,
     prepare,
     slot,
@@ -32,7 +32,7 @@ export function createS1(s: Extract<Parameters["skill"], { type: "S1" }>) {
     const result = replacement.create<Session, Volley, Greythroat>({
         ...slot,
         skill: s,
-        normal: createNormal<replacement.Round<Volley>>(),
+        normal: normalBehavior<replacement.Round<Volley>>(),
         enhanced: {
             ...shared,
             hasTarget,

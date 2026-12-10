@@ -131,7 +131,7 @@ export function callbacks<E extends Volley>(): Pick<
     };
 }
 
-export function createNormal<E extends Volley>() {
+export function normalBehavior<E extends Volley>() {
     return {
         ...callbacks<E>(),
         prepare: (battle: BattleState, host: Ref<Greythroat>, self: actions.Action<Session>) =>

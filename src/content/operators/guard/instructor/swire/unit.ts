@@ -4,7 +4,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { unblockedAttack } from "../trait.js";
-import { createAttack } from "./attack.js";
+import { createAttack, createNormal } from "./attack.js";
 import { moduleRecovery } from "./module.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1, createS2 } from "./skill.js";
@@ -14,7 +14,7 @@ export type Swire = Operator & ActionCapability<Swire> & SkillCapability<Swire>;
 
 export function create(parameters: Parameters): Swire["definition"] {
     const { attributes, skill } = parameters;
-    const normal = createAttack("normal-attack");
+    const normal = createNormal();
     const attack = createAttack(skill.type === "S1" ? "swire/command" : "swire/joint-action");
     const talent = createTalent(parameters);
 

@@ -10,10 +10,7 @@ import { timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Astesia } from "./unit.js";
 
-export function createS2(
-    skill: Extract<Parameters["skill"], { type: "S2" }>,
-    normal: { readonly id: string },
-) {
+export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
     const { id } = skill;
     const attack = createAttack("astesia/astral-blade", timing, (source) =>
         Math.max(1, blocker.resolveCapacity(source.definition.blocker, source.blocker)),

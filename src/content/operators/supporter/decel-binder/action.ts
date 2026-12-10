@@ -90,7 +90,7 @@ export function selectTargets(battle: BattleState, self: Operator, maxTargets: n
     ).map(ref);
 }
 
-export function normal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
+export function createNormal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
     const launch = createProjectile(id, durationTicks);
 
     return attack<Operator>({

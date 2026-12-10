@@ -13,3 +13,7 @@ const timing: SingleScaledAttackTiming = {
 export function createAttack(id: string) {
     return createMeleeAttack({ id, damageType: "PHYSICAL", timing });
 }
+
+export function createNormal() {
+    return createAttack("normal-attack");
+}

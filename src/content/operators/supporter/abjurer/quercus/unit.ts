@@ -28,7 +28,7 @@ export function create(parameters: Parameters): Quercus["definition"] {
                 parameters.attributes.baseAttackTime,
             ),
             definitions: [normal, restore.action],
-            select: select(normal, restore.action),
+            select: select(normal.id, restore.action.id),
         },
         skill: { definition: restore.skill },
         hooks: hooks(parameters),

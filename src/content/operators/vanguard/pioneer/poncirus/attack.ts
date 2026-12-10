@@ -14,3 +14,7 @@ export function createAttack(id: string) {
         },
     });
 }
+
+export function createNormal() {
+    return createAttack("normal-attack");
+}

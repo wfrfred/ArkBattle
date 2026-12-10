@@ -3,7 +3,7 @@ import type { SkillCapability, Skill } from "../../../../../core/unit/capability
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { normal } from "../healing.js";
+import { createNormal } from "../healing.js";
 import type { Mode } from "./flight.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -16,7 +16,7 @@ export type Taraxacum = Operator &
 
 export function create(parameters: Parameters): Taraxacum["definition"] {
     const { attributes, skill, talent } = parameters;
-    const ground = normal("projectile_chr_taraxa_a", 11, {
+    const ground = createNormal("projectile_chr_taraxa_a", 11, {
         type: "SCALED",
         beginTicks: 0,
         durationTicks: 85,

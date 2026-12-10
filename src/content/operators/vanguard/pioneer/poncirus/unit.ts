@@ -5,7 +5,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { blockedAttributes } from "../trait.js";
-import { createAttack } from "./attack.js";
+import { createAttack, createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -15,7 +15,7 @@ export type Poncirus = Operator & ActionCapability<Poncirus> & SkillCapability<P
 
 export function create(parameters: Parameters): Poncirus["definition"] {
     const { attributes, skill, module, talent } = parameters;
-    const normal = createAttack("normal-attack");
+    const normal = createNormal();
     const special = createAttack("poncirus/skill-attack");
     const action = {
         engagementAttack: null,

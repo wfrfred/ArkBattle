@@ -25,7 +25,7 @@ function combat(parameters: Parameters): Pick<Sideroca["definition"], "action" |
             };
 
         case "S2": {
-            const special = createS2(skill, normal);
+            const special = createS2(skill, normal.id);
 
             return {
                 action: {

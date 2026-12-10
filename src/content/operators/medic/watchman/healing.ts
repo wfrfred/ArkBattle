@@ -56,7 +56,7 @@ export function heal(
         .state;
 }
 
-export function normal(id: string, speedPerSecond: number, timing: SingleScaledAttackTiming) {
+export function createNormal(id: string, speedPerSecond: number, timing: SingleScaledAttackTiming) {
     return createTrackingHeal<Operator>({
         projectile: { id, speedPerSecond, lifetimeTicks: secondsToTicks(10) },
         multiplier: 1,

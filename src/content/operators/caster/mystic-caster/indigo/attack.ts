@@ -105,7 +105,7 @@ export interface Mode {
     readonly timing: (unit: Indigo, charging: boolean) => SingleAttackTiming;
 }
 
-export function createNormal(parameters: Parameters): Mode {
+export function normalMode(parameters: Parameters): Mode {
     return {
         launch: createProjectile("projectile_chr_indigo", 1, parameters.talent),
         timing: (_unit, charging) => ({

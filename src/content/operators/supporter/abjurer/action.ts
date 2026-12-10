@@ -23,7 +23,7 @@ import { hatred } from "../../../common/targeting.js";
 import { createTrackingHeal, type Healed } from "../../common/healing.js";
 import type { Operator } from "../../common/unit.js";
 
-export function normal(id: string, speed: number, timing: ScaledAttackTiming) {
+export function createNormal(id: string, speed: number, timing: ScaledAttackTiming) {
     const launch = singleTarget.create<
         Operator,
         { readonly power: number; readonly attackHit: AttackHit }
@@ -127,9 +127,9 @@ export function restore(
     });
 }
 
-export function select(normal: { readonly id: string }, restore: { readonly id: string }) {
+export function select(normal: string, restore: string) {
     return (state: BattleState, self: Unit & SkillCapability) => ({
         state,
-        value: self.skill.activation === null ? [normal.id] : [restore.id],
+        value: self.skill.activation === null ? [normal] : [restore],
     });
 }

@@ -10,7 +10,7 @@ import type { Greythroat } from "./unit.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
-import { configure, createNormal, prepare, slot, type Session, type Volley } from "./attack.js";
+import { configure, normalBehavior, prepare, slot, type Session, type Volley } from "./attack.js";
 
 const s2Timing: ScaledAttackTiming = {
     type: "SCALED",
@@ -26,7 +26,7 @@ const s2Timing: ScaledAttackTiming = {
 };
 
 function createAttack() {
-    const normal = createNormal<Volley>();
+    const normal = normalBehavior<Volley>();
 
     return createPrepared<Session, Volley, Greythroat>({
         ...slot,

@@ -4,7 +4,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { normal } from "../action.js";
+import { createNormal } from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -12,7 +12,7 @@ import { createS2 } from "./s2.js";
 export type Earthspirit = Operator & ActionCapability<Earthspirit> & SkillCapability<Earthspirit>;
 
 export function create(p: Parameters): Earthspirit["definition"] {
-    const attack = normal(
+    const attack = createNormal(
         "projectile_skgoat",
         {
             type: "SCALED",

@@ -13,7 +13,7 @@ import { all, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
-import { createAttacks, createNormal, createProjectile, skillTiming, type Mode } from "./attack.js";
+import { createAttacks, normalMode, createProjectile, skillTiming, type Mode } from "./attack.js";
 import { modeChange } from "./mode.js";
 
 type Aura = ReadonlyMap<Ref<Unit & Vitality>, number>;
@@ -84,7 +84,7 @@ function advanceAura(
 }
 
 export function createS2(parameters: Parameters, skill: Labyrinth) {
-    const normal = createNormal(parameters);
+    const normal = normalMode(parameters);
     const active: Mode = {
         launch: createProjectile(
             "projectile_chr_indigo_s2",

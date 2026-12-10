@@ -11,7 +11,7 @@ const timing = {
 } as const;
 
 export function createNormal() {
-    return abjurer.normal("projectile_quercu", 10, timing);
+    return abjurer.createNormal("projectile_quercu", 10, timing);
 }
 export function createRestore(healScale: number, releaseTicks: number, onHealed?: Healed) {
     return abjurer.restore(
