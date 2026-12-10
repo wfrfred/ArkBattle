@@ -6,7 +6,7 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import { compose, setHook, removeHook, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { createHeal } from "./attack.js";
+import { createHeal, launcher } from "../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Harold } from "./unit.js";
 
@@ -15,7 +15,7 @@ export function createS2(
     ratio: number,
     normal: Pick<actions.Definition, "id">,
 ) {
-    const attack = createHeal({
+    const attack = createHeal<Harold>({
         id: "harold/critical-care",
         ratio,
         timing: {
@@ -26,7 +26,7 @@ export function createS2(
             minScale: 0.1,
             maxScale: null,
         },
-        projectileId: "projectile_chr_harold_2",
+        launch: launcher("projectile_chr_harold_2"),
         epFirst: true,
     });
     const start = compose(

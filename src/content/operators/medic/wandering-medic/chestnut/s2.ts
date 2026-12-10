@@ -1,4 +1,3 @@
-import { secondsToTicks } from "../../../../../core/tick.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -9,21 +8,14 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
-import * as singleTarget from "../../../../common/projectiles/single-target.js";
-import { receive, type Snapshot } from "../healing.js";
+import { launcher } from "../attack.js";
 import { launchNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
 
-const launchFocus = singleTarget.create<Chestnut, Snapshot>(
-    { id: "projectile_chr_chnut_2", speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) },
-    receive,
-);
+const launchFocus = launcher("projectile_chr_chnut_2");
 
-const launchRepeat = singleTarget.create<Chestnut, Snapshot>(
-    { id: "projectile_chr_chnut_3", speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) },
-    receive,
-);
+const launchRepeat = launcher("projectile_chr_chnut_3");
 
 interface Sequence {
     last: Ref<Unit> | null;
