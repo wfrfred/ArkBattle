@@ -19,7 +19,7 @@ import type { Unit } from "../../unit/unit.js";
 export function hasImmunity(
     battle: BattleState,
     host: Ref<Unit>,
-    provider: Definition<object, Unit>,
+    provider: Pick<Definition<object, Unit>, "id">,
 ): boolean {
     return hasEffectiveEffect(battle, host, provider);
 }
@@ -113,7 +113,7 @@ export function isEffectiveEffect(battle: BattleState, effect: Effect): boolean 
 export function hasEffectiveEffect(
     battle: BattleState,
     host: Ref<Unit>,
-    definition: Effect["definition"],
+    definition: Pick<Effect["definition"], "id">,
 ): boolean {
     return forHost(battle, host).some(
         (effect) => effect.definition.id === definition.id && isEffectiveEffect(battle, effect),

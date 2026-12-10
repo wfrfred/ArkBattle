@@ -1,30 +1,155 @@
-export * from "./stun.js";
+export {
+    type StunDefinition,
+    type StunPurificationDefinition,
+    stunRestriction,
+    stun,
+    stunImmunity,
+    stunAnti,
+    stunPurification,
+} from "./stun.js";
 
-export * from "./silence.js";
+export {
+    type SilenceResponse,
+    type SilenceableAction,
+    type SilenceDefinition,
+    silenceableAction,
+    isSilenceableAction,
+    isSilenced,
+    silenceRestriction,
+    silence,
+    silenceImmunity,
+    silenceAnti,
+} from "./silence.js";
 
-export { suppressWhile, type SuppressionControl } from "./suppression.js";
+export { silenceable, suppressWhile, type SuppressionControl } from "./suppression.js";
 
-export * from "./cold.js";
+export {
+    type FrozenDefinition,
+    type ColdForEnemyState,
+    type ColdForEnemyEffect,
+    type ColdForEnemyDefinition,
+    type ColdForAllyDefinition,
+    type ColdImmunityDefinition,
+    type FrozenImmunityDefinition,
+    applyColdForEnemy,
+    applyColdForAlly,
+    frozenRestriction,
+    frozenForEnemy,
+    frozenForAlly,
+    coldForEnemy,
+    coldForAlly,
+    coldImmunity,
+    frozenImmunity,
+    coldAnti,
+    frozenAnti,
+} from "./cold/index.js";
 
-export * from "./sleep.js";
+export {
+    type SleepDefinition,
+    isSleeping,
+    sleepRestriction,
+    sleepTargetRestriction,
+    sleepHpDamageRestriction,
+    sleepEpDamageRestriction,
+    sleep,
+    sleepImmunity,
+} from "./sleep.js";
 
-export * from "./levitate.js";
+export {
+    type LevitateHost,
+    type LevitateDefinition,
+    applyLevitate,
+    levitateRestriction,
+    levitate,
+    levitateImmunity,
+    levitateAnti,
+} from "./levitate.js";
 
-export * from "./ground-bound.js";
+export {
+    type GroundBoundDefinition,
+    groundBound,
+    groundBoundImmunity,
+    groundBoundAnti,
+} from "./ground-bound.js";
 
-export * from "./tremble.js";
+export {
+    type TrembleDefinition,
+    trembleRestriction,
+    tremble,
+    trembleImmunity,
+    trembleAnti,
+} from "./tremble.js";
 
-export * from "./bind.js";
+export {
+    type BindDefinition,
+    isBound,
+    bindRestriction,
+    bind,
+    bindImmunity,
+    bindAnti,
+} from "./bind.js";
 
-export * from "./sluggish.js";
+export {
+    type SluggishDefinition,
+    type SluggishImmunityDefinition,
+    sluggish,
+    sluggishImmunity,
+} from "./sluggish.js";
 
-export * from "./induced-movement.js";
+export {
+    type InducedMovementHost,
+    type InducedRouteState,
+    type FearState,
+    type AttractState,
+    type FearDefinition,
+    type FearEffect,
+    type AttractDefinition,
+    type AttractEffect,
+    type FearTerrainExclusion,
+    createFear,
+    createAttract,
+    fearImmunity,
+    fearAnti,
+    attractImmunity,
+    attractAnti,
+} from "./induced-movement/index.js";
 
-export * from "./disarm.js";
+export {
+    type DisarmDefinition,
+    disarmRestriction,
+    disarm,
+    disarmImmunity,
+    disarmAnti,
+} from "./disarm.js";
 
-export * from "./skill-restrictions.js";
+export {
+    type BlockSkillActivationDefinition,
+    type BlockSpRecoveryDefinition,
+    blockSkillActivationRestriction,
+    spRecoveryRestriction,
+    blockSkillActivation,
+    blockSpRecovery,
+} from "./skill-restrictions.js";
 
-export * from "./resistance.js";
+export {
+    type ResistanceState,
+    type AbnormalResistanceState,
+    type ResistanceDefinition,
+    type ResistanceEffect,
+    type AbnormalResistanceDefinition,
+    type AbnormalResistanceEffect,
+    type Resistance,
+    type Acquisition,
+    type ResistablePurificationDefinition,
+    type ResistableAntiDefinition,
+    resolveResistance,
+    remainingResistance,
+    resistance,
+    abnormalResistance,
+    acquired,
+    resistablePurification,
+    resistableAnti,
+} from "./resistance.js";
 
 export {
     type ParalysisExemptAction,

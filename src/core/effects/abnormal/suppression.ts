@@ -5,7 +5,7 @@ import {
 } from "../../effect/definition.js";
 import type { Effect, StackEffect } from "../../effect/effect.js";
 import type { Unit } from "../../unit/unit.js";
-import { frozenForAlly, frozenForEnemy } from "./cold.js";
+import { frozenForAlly, frozenForEnemy } from "./cold/frozen.js";
 import { groundBound } from "./ground-bound.js";
 import { GROUND_BOUND_ID, LEVITATE_ID, winningLayerControl } from "./layer-control.js";
 import { levitate } from "./levitate.js";
@@ -66,4 +66,16 @@ export function suppressWhile<S extends object, H extends Unit, Self extends Eff
             }) &&
             (definition.canEnable?.(battle, self) ?? true),
     };
+}
+
+export function silenceable<S extends object, H extends Unit, Self extends StackEffect<S, H>>(
+    definition: StackDefinition<S, H, Self>,
+): StackDefinition<S, H, Self>;
+export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
+    definition: Definition<S, H, Self>,
+): Definition<S, H, Self>;
+export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
+    definition: Definition<S, H, Self>,
+): Definition<S, H, Self> {
+    return suppressWhile(definition, ["SILENCE"]);
 }

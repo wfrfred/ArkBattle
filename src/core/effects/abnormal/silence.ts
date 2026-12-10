@@ -1,8 +1,8 @@
 import type { State as BattleState } from "../../battle/state.js";
 import type { Ref } from "../../common/ref.js";
 import { update as updateUnit } from "../../unit/operations.js";
-import type { Definition, StackDefinition } from "../../effect/definition.js";
-import { reconcile, type Effect, type StackEffect } from "../../effect/index.js";
+import type { Definition } from "../../effect/definition.js";
+import { reconcile } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import * as action from "../../unit/capability/action/capability.js";
 import type { Action, Definition as ActionDefinition } from "../../unit/capability/action/index.js";
@@ -18,7 +18,6 @@ import {
     type AntiDefinition,
     type ImmunityDefinition,
 } from "./rules.js";
-import { suppressWhile } from "./suppression.js";
 
 export type SilenceResponse = "BLOCK_START" | "INTERRUPT" | "BLOCK_START_AND_INTERRUPT";
 
@@ -57,18 +56,6 @@ const silenceActionRestriction: action.Restriction = {
 
 export function isSilenced(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, silence);
-}
-
-export function silenceable<S extends object, H extends Unit, Self extends StackEffect<S, H>>(
-    definition: StackDefinition<S, H, Self>,
-): StackDefinition<S, H, Self>;
-export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
-    definition: Definition<S, H, Self>,
-): Definition<S, H, Self>;
-export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
-    definition: Definition<S, H, Self>,
-): Definition<S, H, Self> {
-    return suppressWhile(definition, ["SILENCE"]);
 }
 
 export type SilenceDefinition = Definition<object, Unit>;
