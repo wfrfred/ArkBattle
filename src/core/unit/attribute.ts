@@ -43,16 +43,22 @@ export function resolve<H>(
     state: State<Input<H>>,
     battle: BattleState,
     self: H,
+    extraModifiers?: readonly Modifier[],
 ): number;
 export function resolve<H>(
     definition: Definition,
     state: State<Input<H>>,
     battle?: BattleState,
     self?: H,
+    extraModifiers?: readonly Modifier[],
 ): number {
     const modifiers = contribution
         .resolve(state.contributions)
         .flatMap((input) => (typeof input === "function" ? input(battle!, self!) : input));
+    if (extraModifiers !== undefined) {
+        modifiers.push(...extraModifiers);
+    }
+
     const value = apply(clamp(definition.default, definition), modifiers);
 
     return clamp(value, state);

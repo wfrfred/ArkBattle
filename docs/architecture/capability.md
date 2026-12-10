@@ -77,7 +77,9 @@ Unit Capability 装配时要求每份初始 Restriction 列表的登记 ID 唯�
 
 ### Offense
 
-Offense 保存 attack Attribute，默认下限为0；选择有效来源后按当前范围求值，不取整。另保存 physicalHitRate／artsHitRate 两项独立属性，固定底值1、范围[0,1]，不由每个 Unit Definition 重复配置。两项命中率分别通过 setHitRateContribution／removeHitRateContribution 管理来源，resolveHitRate 按类型和当前 BattleState／宿主求值。查询不附加生命／空间资格，调用者先取得所需能力。
+Offense 保存 attack Attribute，默认下限为0；选择有效来源后按当前范围求值，不取整。另以 `hitRate.physical`／`hitRate.arts` 保存两项独立命中率，固定底值1、范围[0,1]，不由每个 Unit Definition 重复配置。两项命中率分别通过 setHitRateContribution／removeHitRateContribution 管理来源，resolveHitRate 按类型和当前 BattleState／宿主求值。
+
+`penetration.physical`／`penetration.arts` 各有独立的 `fixed`、`proportional` Attribute，默认0，固定穿透默认范围[0,+∞)，比例穿透默认范围[0,1]；无需 Unit Definition 新配置。通过 setPenetrationContribution／removePenetrationContribution 及 setPenetrationRange／clearPenetrationRange 按物法类型、固定／比例种类操作对应属性。resolvePenetration 按类型同时解析固定量与比例，可将本笔穿透数值作为独立的加算修正并入属性求值，缺少宿主时使用空贡献与默认范围。查询本身不附加生命／空间资格，HP Damage 在公式 Hook 结束后检查当前来源是否 ACTIVE 且具备 Offense；具体穿透合并规则见 [Resource](resource.md#基础公式与弱点选择)，不从攻击力快照读取穿透。
 
 攻击力的采样归输出业务：普通攻击可逐输出读取；弩箭保存发射样本并按来源是否存在选择实时／缓存；泥岩 S2 在自疗和目标循环前采样一次。Offense 不统一这些时点，不在贡献变化后自动维护 Blocking。
 

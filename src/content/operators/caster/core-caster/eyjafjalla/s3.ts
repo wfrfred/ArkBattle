@@ -18,11 +18,11 @@ import { all, compose, ref, update, type Unit } from "../../../../../core/unit/i
 import { roundHit, createPrepared } from "../../../../common/actions/attack.js";
 import type { createNormal } from "./attack.js";
 import { release } from "./projectile.js";
-import type { Parameters, Volcano } from "./parameters.js";
+import type { Volcano } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 
-function createAction(parameters: Parameters, skill: Volcano) {
-    const releaseVolcano = release("projectile_amgoat_s3", 6, parameters.penetration);
+function createAction(skill: Volcano) {
+    const releaseVolcano = release("projectile_amgoat_s3", 6);
 
     function sample(battle: BattleState, host: Ref<Eyjafjalla>) {
         const unit = host.get(battle)!;
@@ -180,12 +180,8 @@ function createSkill(
     } satisfies Definition<object, object, Eyjafjalla>;
 }
 
-export function createS3(
-    parameters: Parameters,
-    skill: Volcano,
-    normal: ReturnType<typeof createNormal>,
-) {
-    const action = createAction(parameters, skill);
+export function createS3(skill: Volcano, normal: ReturnType<typeof createNormal>) {
+    const action = createAction(skill);
 
     return { action, skill: createSkill(skill, normal, action) };
 }

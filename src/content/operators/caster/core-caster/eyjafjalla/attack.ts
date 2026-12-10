@@ -12,7 +12,6 @@ import {
 } from "../../../../common/actions/attack.js";
 
 import { hatred } from "../../../../common/targeting.js";
-import type { Parameters } from "./parameters.js";
 import { release } from "./projectile.js";
 
 import type { Eyjafjalla } from "./unit.js";
@@ -43,10 +42,8 @@ export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
     ).map(ref);
 }
 
-export function definition(
-    parameters: Parameters,
-): PreparedAttackDefinition<object, object, Eyjafjalla> {
-    const releaseNormal = release("projectile_amgoat", 10, parameters.penetration);
+export function definition(): PreparedAttackDefinition<object, object, Eyjafjalla> {
+    const releaseNormal = release("projectile_amgoat", 10);
 
     return {
         id: "normal-attack",
@@ -73,6 +70,6 @@ export function definition(
     };
 }
 
-export function createNormal(parameters: Parameters) {
-    return createPrepared(definition(parameters));
+export function createNormal() {
+    return createPrepared(definition());
 }

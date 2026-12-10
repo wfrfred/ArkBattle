@@ -9,7 +9,7 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import type { Eyjafjalla } from "./unit.js";
 
-export function release(id: string, speed: number, penetration: number) {
+export function release(id: string, speed: number) {
     const launch = singleTarget.create<
         Eyjafjalla,
         { readonly attack: number; readonly attackHit: AttackHit }
@@ -30,7 +30,6 @@ export function release(id: string, speed: number, penetration: number) {
                                 ? snapshot.attack
                                 : resolveAttack(battle, attacker),
                     },
-                    penetration: { fixed: attacker === undefined ? 0 : penetration },
                 },
             });
 

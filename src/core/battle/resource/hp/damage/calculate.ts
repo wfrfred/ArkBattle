@@ -1,5 +1,7 @@
 import type { Options } from "../../../../hook.js";
 import type { Result, State as BattleState } from "../../../state.js";
+import { hasOffense } from "../../../../unit/capability/offense/capability.js";
+import { resolvePenetration } from "../../../../unit/capability/offense/query.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";
 import {
@@ -44,7 +46,7 @@ export function calculateDamage(
         return { state: battle, value: undefined };
     }
 
-    const amount = formula(battle, target, parameters);
+    const amount = formula(battle, request.source?.get(battle), target, parameters);
     const output = dispatch(
         battle,
         request.source,
@@ -63,27 +65,35 @@ export function calculateDamage(
     };
 }
 
-function formula(battle: BattleState, target: Unit & Vitality, parameters: Parameters): number {
+function formula(
+    battle: BattleState,
+    source: Unit | undefined,
+    target: Unit & Vitality,
+    parameters: Parameters,
+): number {
     const attack = parameters.attack;
     const power = Math.max(0, attack.power * attack.multiplier + attack.addition);
 
     switch (parameters.type) {
-        case "PHYSICAL": {
-            const defense = resolveDefense(battle, target);
-            const effective =
-                Math.max(0, defense - parameters.penetration.fixed) *
-                Math.max(0, 1 - parameters.penetration.proportional);
-
-            return Math.max(power * 0.05, power - effective);
-        }
-
+        case "PHYSICAL":
         case "ARTS": {
-            const resistance = resolveResistance(battle, target);
+            const penetration = resolvePenetration(
+                battle,
+                source?.lifecycle === "ACTIVE" && hasOffense(source) ? source : undefined,
+                parameters.type,
+                parameters.penetration,
+            );
+            const physical = parameters.type === "PHYSICAL";
+            const defense = physical
+                ? resolveDefense(battle, target)
+                : resolveResistance(battle, target);
             const effective =
-                Math.max(0, resistance - parameters.penetration.fixed) *
-                Math.max(0, 1 - parameters.penetration.proportional);
+                Math.max(0, defense - penetration.fixed) * (1 - penetration.proportional);
 
-            return Math.max(power * 0.05, power * (1 - effective / 100));
+            return Math.max(
+                power * 0.05,
+                physical ? power - effective : power * (1 - effective / 100),
+            );
         }
 
         case "TRUE":

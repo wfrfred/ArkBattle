@@ -69,7 +69,7 @@ function resistanceReduction(
     };
 }
 
-export function createProjectile(skill: Ignition, penetration: number): Projectile {
+export function createProjectile(skill: Ignition): Projectile {
     function deal(
         battle: BattleState,
         self: projectiles.Projectile<State>,
@@ -93,7 +93,6 @@ export function createProjectile(skill: Ignition, penetration: number): Projecti
                     power: attacker === undefined ? cachedAttack : resolveAttack(battle, attacker),
                     multiplier: extra ? skill.secondaryAttackScale : skill.attackScale,
                 },
-                penetration: { fixed: attacker === undefined ? 0 : penetration },
             },
         });
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_180_amgoat`：普攻、二重咏唱、点燃、火山、炎息、乱火及 CCR-X（`uniequip_002_amgoat`）／CCR-Y（`uniequip_003_amgoat`）各阶段。
-- 验收：[艾雅法拉测试](../../../../../test/content/operators/caster/core-caster/eyjafjalla.test.js)、[CCR-Y 共享机制](../../../../../test/content/operators/caster/core-caster/core-caster.test.js)。
+- 验收：[艾雅法拉测试](../../../../../test/content/operators/caster/core-caster/eyjafjalla.test.js)、[CCR-X／Y 共享机制](../../../../../test/content/operators/caster/core-caster/core-caster.test.js)。
 
 ## 关键机制与依据
 
@@ -16,5 +16,5 @@
 
 ## 取舍与未核实项
 
-- 普攻与技能弹道来源仍有效时读当前 ATK，来源失效时退回发射缓存，不保留固定法穿及来源计算 Hook；点燃仍可溅射但无停止时额外主目标伤害。点燃减抗以发射时 Card Ref（无 Card 时为 Unit Ref）作来源分区，旧弹道跨撤退、再部署保持原分区，是 [Effect 项目简化](../../../../architecture/effect.md#来源分组)，不复刻匿名分组迁移。
+- 普攻与技能弹道仍能读取原来源 Ref 时使用当前 ATK，来源注销后退回发射缓存；不缓存固定法穿属性，只有 ACTIVE 来源参与穿透属性求值及来源计算 Hook；点燃仍可溅射但无停止时额外主目标伤害。点燃减抗以发射时 Card Ref（无 Card 时为 Unit Ref）作来源分区，旧弹道跨撤退、再部署保持原分区，是 [Effect 项目简化](../../../../architecture/effect.md#来源分组)，不复刻匿名分组迁移。
 - 火山沿用引擎动作取消及模式切换，不复刻所有协程同帧顺序；范围模式绑定依据 `[uc]skills.ab` CastSkill PathID `5643925426478290171` 的 `_rangeIdModeIndex=1`。乱火只判断敌人根格，不支持多部位敌人的部位格。

@@ -1,8 +1,10 @@
-// Contract: [Eyjafjalla CCR-Y](../../../../../docs/content/operators/caster/core-caster/eyjafjalla.md).
+// Contract: [Core caster](../../../../../docs/content/operators/caster/core-caster/README.md#分支验收).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target } from "../../../../helpers/scenario.js";
+import { advanceUntil, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import { install } from "../../../../../dist/core/effect/index.js";
@@ -29,4 +31,16 @@ test("CCR-Y gains SP during calculation against elite and boss targets even if t
     const blocked = hit(strong.state, boss.ref);
     assert.equal(blocked.value.type, "REJECTED");
     assert.equal(sp(blocked.state), sp(strong.state) + 1);
+});
+
+
+test("CCR-X supplies fixed arts penetration to ordinary projectile output", () => {
+    const parameters = resolve({ ...max, module: { id: "uniequip_002_amgoat", level: 1 } }, tables);
+    const source = placeOperator(battle(), create(parameters), [1, 1]);
+    const receiver = target(source.state, [3, 1], {
+        vitality: vitality(10000, { resistance: attribute(50, 0, 100) }),
+    });
+    const state = advanceUntil(receiver.state, current => receiver.ref.get(current).vitality.health.hp < 10000, 90);
+    const attack = resolveAttack(state, source.ref.get(state));
+    near(receiver.ref.get(state).vitality.health.hp, 10000 - attack * 0.6);
 });

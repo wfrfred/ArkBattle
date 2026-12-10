@@ -1,26 +1,29 @@
-import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
+import { create as modifier } from "../../../../core/common/modifier.js";
 import { Hooks } from "../../../../core/hook.js";
+import {
+    hasOffense,
+    setPenetrationContribution,
+} from "../../../../core/unit/capability/offense/index.js";
+import { entered, ref, update } from "../../../../core/unit/index.js";
 
 export function fixedDefensePenetration(fixed: number): Hooks {
     if (fixed === 0) {
         return Hooks.empty();
     }
 
-    return Hooks.empty().set(damage.sourceFormula, {
-        id: "artilleryman/fixed-defense-penetration",
+    const id = "artilleryman/fixed-defense-penetration";
+    const change = setPenetrationContribution("PHYSICAL", "fixed", {
+        id,
+        group: null,
+        value: [modifier({ addition: fixed })],
+    });
+
+    return Hooks.empty().set(entered, {
+        id,
         priority: 0,
-        invoke: (battle, _context, parameters) => ({
-            state: battle,
-            value:
-                parameters.type === "PHYSICAL"
-                    ? {
-                          ...parameters,
-                          penetration: {
-                              ...parameters.penetration,
-                              fixed: parameters.penetration.fixed + fixed,
-                          },
-                      }
-                    : parameters,
+        invoke: (battle, host) => ({
+            state: hasOffense(host) ? update(battle, ref(host), change) : battle,
+            value: undefined,
         }),
     });
 }

@@ -5,12 +5,12 @@ import { all } from "../../../../../../core/unit/index.js";
 import * as replacement from "../../../../../common/actions/replacement.js";
 import { createProjectile, launch } from "./projectile.js";
 import { definition } from "../attack.js";
-import type { Ignition, Parameters } from "../parameters.js";
+import type { Ignition } from "../parameters.js";
 import type { Eyjafjalla } from "../unit.js";
 
-export function createS2(parameters: Parameters, ignition: Ignition) {
-    const projectile = createProjectile(ignition, parameters.penetration);
-    const normal = definition(parameters);
+export function createS2(ignition: Ignition) {
+    const projectile = createProjectile(ignition);
+    const normal = definition();
 
     return replacement.create<object, object, Eyjafjalla>({
         ...normal,

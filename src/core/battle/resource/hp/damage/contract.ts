@@ -1,3 +1,4 @@
+import type { Penetration } from "../../../../unit/capability/offense/capability.js";
 import type { Pending } from "../decrease.js";
 import type { AttackType, AttackHit, ApplyWay } from "../../damage.js";
 import type { DecreaseApplication } from "../../../../unit/capability/vitality/operations.js";
@@ -23,10 +24,7 @@ export interface AttackParameters {
     readonly addition: number;
 }
 
-export interface Penetration {
-    readonly fixed: number;
-    readonly proportional: number;
-}
+export type { Penetration } from "../../../../unit/capability/offense/capability.js";
 
 export type Parameters =
     | {

@@ -13,6 +13,8 @@ import * as hpHealing from "../../../dist/core/battle/resource/hp/healing/index.
 import * as epHealing from "../../../dist/core/battle/resource/ep/healing/index.js";
 import * as vitality from "../../../dist/core/unit/capability/vitality/index.js";
 import * as elemental from "../../../dist/core/unit/capability/elemental/index.js";
+import * as offense from "../../../dist/core/unit/capability/offense/index.js";
+import { spawn } from "../../helpers/unit.js";
 import * as modifier from "../../../dist/core/common/modifier.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
 
@@ -139,6 +141,71 @@ test("HP-01: formulas use the calculated type and sampled defenses without begin
     assert.equal(applied.value.killed, false);
     assert.equal(get(applied.state, 1).vitality.health.hp, 800);
     assert.equal(receptions, 1);
+});
+
+test("HP penetration merges per-hit additions into the current source's final-type attributes", () => {
+    const sourceDefinition = { id: "source", hooks: Hooks.empty(), offense: { attack: defineAttribute(1000) } };
+    const entry = (id, input, group = null) => ({ id, group, value: [modifier.create(input)] });
+    const origin = spawn(battle(), sourceDefinition, [0, 0]);
+    const source = origin.ref;
+    const receiver = spawn(origin.state, {
+        id: "target",
+        vitality: defineVitality(10000, { defense: defineAttribute(150), resistance: defineAttribute(80, 0, 100) }),
+        hooks: Hooks.empty().set(hpDamage.targetFormula, {
+            id: "convert-and-update",
+            priority: 0,
+            invoke(current, { request }, parameters) {
+                if (request.source?.get(current)?.lifecycle === "ACTIVE" && offense.hasOffense(request.source.get(current))) {
+                    current = units.update(current, request.source, offense.setPenetrationContribution(
+                        "ARTS", "fixed", entry("winner", { addition: 15, multiplier: 1, finalScaler: 1.5 }, { id: "fixed", priority: 2 }),
+                    ));
+                }
+                return { state: current, value: parameters.type === "ARTS" ? parameters : { ...parameters, type: "ARTS", penetration: { fixed: 5, proportional: 0.2 } } };
+            },
+        }),
+    }, [1, 0]);
+    let state = units.update(receiver.state, source, units.compose(
+        offense.setPenetrationContribution("PHYSICAL", "fixed", entry("physical", { addition: 150 })),
+        offense.setPenetrationContribution("ARTS", "fixed", entry("loser", { addition: 100 }, { id: "fixed", priority: 1 })),
+        offense.setPenetrationContribution("ARTS", "proportional", entry("proportional", { addition: 0.9, multiplier: 0.5 })),
+        offense.setPenetrationRange("ARTS", "proportional", { min: null, max: 1.5 }),
+    ));
+    const request = damageRequest(source, receiver.ref, 1000, "PHYSICAL");
+    const calculate = (current, input = request) => hpDamage.calculateDamage(current, input, null);
+    // Fixed = (15 + 5) * 2 * 1.5 = 60; proportional = min(1.5, (0.9 + 0.2) * 1.5).
+    // Effective RES = (80 - 60) * (1 - 1.5) = -10.
+    const calculated = calculate(state);
+    assert.deepEqual(calculated.value, { type: "ARTS", amount: 1100 });
+    state = calculated.state;
+    assert.deepEqual(offense.resolvePenetration(state, source.get(state), "PHYSICAL"), { fixed: 150, proportional: 0 });
+    assert.deepEqual(offense.resolvePenetration(state, source.get(state), "ARTS"), { fixed: 45, proportional: 1.35 });
+
+    // No source capability or invalid source identity uses default attribute bounds, independent of killer.
+    const plain = spawn(state, { id: "plain", hooks: Hooks.empty() }, [2, 0]);
+    state = plain.state;
+    assert.equal(calculate(state, { ...request, source: plain.ref }).value.amount, 400);
+    assert.equal(calculate(state, { ...request, source: null }).value.amount, 400);
+    assert.equal(calculate(state, { ...damageRequest(null, receiver.ref, 1000, "ARTS", { fixed: -20, proportional: 1.5 }), killer: source }).value.amount, 1000);
+
+    state = units.update(state, source, units.compose(
+        offense.clearPenetrationRange("ARTS", "proportional"),
+        offense.removePenetrationContribution("ARTS", "proportional", "proportional"),
+        units.setHook(units.removing, {
+            id: "ending-source",
+            priority: 0,
+            invoke(current) {
+                assert.equal(source.get(current).lifecycle, "ENDING");
+                assert.equal(calculate(current).value.amount, 400);
+                return { state: current, value: undefined };
+            },
+        }),
+    ));
+    assert.equal(calculate(state).value.amount, 840);
+    state = units.remove(state, source, { reason: "RETREAT" });
+    const redeployed = spawn(state, sourceDefinition, [0, 0]);
+    state = units.update(redeployed.state, redeployed.ref, offense.setPenetrationContribution("ARTS", "proportional", entry("current", { addition: 0.5 })));
+    assert.equal(calculate(state, { ...request, killer: redeployed.ref }).value.amount, 400);
+    assert.equal(calculate(state, { ...request, source: redeployed.ref }).value.amount, 940);
 });
 
 test("HP-02: independent Calculate results retain their own business state and only the supplied result is applied", () => {

@@ -72,11 +72,13 @@ HP Damage 的 `attackHit: AttackHit | null` 必须显式声明，无构造默认
 
 ## 基础公式与弱点选择
 
-HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK；单笔乘加量与单位属性贡献是不同输入。物理／法术只携带当前类型使用的一份穿透，类型转换及跨类型采样由内容保证含义正确。
+HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK；单笔乘加量与单位属性贡献是不同输入。物理／法术在来源、目标 Formula Hook 结束后，按最终伤害类型读取最新 source 的对应 [Offense](capability.md#offense) 穿透属性。仅 ACTIVE 且具有 Offense 的来源有效；不存在、ENDING 或无 Offense 的来源使用零基础、空贡献和默认范围，不以 killer 代替来源，不随 ATK 采样缓存穿透。
+
+物法 Parameters 保留本笔 fixed／proportional 数值，各自作为不参与组竞争的临时 addition 修正，与该叶属性胜出贡献统一归并，在 multiplier、finalAddition、finalScaler 之前进入加算层，最终按该叶当前范围一次钳制；无有效来源仍按相应默认范围处理本笔修正。不先钳制来源属性再独立叠加本笔穿透，也不登记临时贡献 ID。类型转换时由最终 Parameters 提供本笔修正。默认范围内固定穿透不会令有效防御为负；比例范围若显式允许超过1，则负有效防御或抗性可提高伤害，不再钳制 `1-proportional`。来源实时求值及公式依据 [Case 38](../research/cases/38-damage-classification-and-permissions.md)；保留逐笔穿透修正是项目扩展。
 
 | 输出 | 基础公式 |
 | --- | --- |
-| HP 物理 | `max(0.05p, p-d)`，`d=max(0, DEF-fixed)×max(0, 1-proportional)` |
+| HP 物理 | `max(0.05p, p-d)`，`d=max(0, DEF-fixed)×(1-proportional)` |
 | HP 法术 | `max(0.05p, p×(1-r/100))`，r 对 RES 使用相同穿透顺序 |
 | HP 真实 | p |
 | HP 元素 | `max(0.05p, p×(1-damageResistance/100))`；无 Elemental 时抗性为 0 |

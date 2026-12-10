@@ -10,7 +10,7 @@ Definition.default 是配置输入，先按 Definition 的默认边界规范化�
     → Clamp(currentMin, currentMax)
 ```
 
-通用求值保留小数。明确的整数消费者在所属领域取整，动态输入只读当前 BattleState／宿主，范围本身在写入时求值并保存。
+求值时若有本次请求专属的临时 Modifier（如 HP Damage 单笔穿透），可在竞争胜出项的数值输入之后附加非竞争 Modifier，一次进入同一公式与最终限幅；不登记或修改 Attribute State。通用求值保留小数。明确的整数消费者在所属领域取整，动态输入只读当前 BattleState／宿主，范围本身在写入时求值并保存。
 
 范围采用原生单槽：后写替换整个区间，未提供的一侧采用 Definition 默认边界；两侧均空不操作。clear 一次恢复 Definition 的完整上下限，不记录提供者，不恢复旧写入。清范围保留数值 Contribution，撤销 Contribution 也不撤销范围。
 

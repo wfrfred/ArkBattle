@@ -1,8 +1,13 @@
 import { sourceFormula } from "../../../../core/battle/resource/hp/damage/index.js";
+import { create as modifier } from "../../../../core/common/modifier.js";
 import { Hooks } from "../../../../core/hook.js";
 import { rank } from "../../../../core/unit/capability/classification/index.js";
 import { hasSkill, modify } from "../../../../core/unit/capability/skill/index.js";
-import { ref } from "../../../../core/unit/index.js";
+import {
+    hasOffense,
+    setPenetrationContribution,
+} from "../../../../core/unit/capability/offense/index.js";
+import { entered, ref, update } from "../../../../core/unit/index.js";
 
 const eliteRank = rank(["ELITE", "BOSS"]);
 
@@ -28,5 +33,27 @@ export function eliteHitSp(sp: number): Hooks {
 
             return { state, value: parameters };
         },
+    });
+}
+
+export function fixedResistancePenetration(fixed: number): Hooks {
+    if (fixed === 0) {
+        return Hooks.empty();
+    }
+
+    const id = "core-caster/fixed-resistance-penetration";
+    const change = setPenetrationContribution("ARTS", "fixed", {
+        id,
+        group: null,
+        value: [modifier({ addition: fixed })],
+    });
+
+    return Hooks.empty().set(entered, {
+        id,
+        priority: 0,
+        invoke: (battle, host) => ({
+            state: hasOffense(host) ? update(battle, ref(host), change) : battle,
+            value: undefined,
+        }),
     });
 }
