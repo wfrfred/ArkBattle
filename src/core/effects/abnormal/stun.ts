@@ -3,11 +3,13 @@ import type { Restriction } from "../../restriction.js";
 import { containsDefinition, reconcile, type Definition } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
-import { immunity, anti, purify } from "./rules.js";
+import { immunity, anti, purify, type AntiDefinition, type ImmunityDefinition } from "./rules.js";
 
 export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
-export const stun: Definition<object, Unit> = {
+export type StunDefinition = Definition<object, Unit>;
+
+export const stun: StunDefinition = {
     id: "control/stun",
     group: null,
     initialize: () => ({}),
@@ -26,11 +28,13 @@ export const stun: Definition<object, Unit> = {
     },
 };
 
-export const stunImmunity = immunity("immunity/stun", [stun.id]);
+export const stunImmunity: ImmunityDefinition = immunity("immunity/stun", [stun.id]);
 
-export const stunAnti = anti("anti/stun", [stun.id]);
+export const stunAnti: AntiDefinition = anti("anti/stun", [stun.id]);
 
-export const stunPurification: Definition<object, Unit> = {
+export type StunPurificationDefinition = Definition<object, Unit>;
+
+export const stunPurification: StunPurificationDefinition = {
     id: "purification/stun",
     group: null,
     initialize: () => ({}),

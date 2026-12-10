@@ -38,17 +38,12 @@ import {
     hasImmunity,
 } from "arkbattle/core/effects/abnormal/index.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import {
-    BARRIER,
-    healFree,
-    invincible,
-    type BarrierState,
-} from "arkbattle/core/effects/protection.js";
+import { BARRIER, healFree, invincible, isBarrier } from "arkbattle/core/effects/protection.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import {
     SHIELD as MUDROCK_SHIELD,
-    type ShieldState,
+    isMudrockShield,
 } from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import {
@@ -225,8 +220,7 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
                 flags.add("HEAL_FREE");
                 break;
             case MUDROCK_SHIELD: {
-                const { layers } = effect.state as ShieldState;
-                if (layers > 0) {
+                if (isMudrockShield(effect) && effect.state.layers > 0) {
                     flags.add("SHIELD");
                 }
                 break;
@@ -235,9 +229,8 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
                 flags.add("SHIELD");
                 break;
             case BARRIER: {
-                const { amount } = effect.state as BarrierState;
-                if (amount > 0) {
-                    barrierTotal += amount;
+                if (isBarrier(effect) && effect.state.amount > 0) {
+                    barrierTotal += effect.state.amount;
                 }
                 break;
             }

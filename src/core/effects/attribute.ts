@@ -12,7 +12,9 @@ import * as vitality from "../unit/capability/vitality/index.js";
 import { update, type Change, type Unit } from "../unit/index.js";
 import { hasEffectiveEffect } from "./abnormal/rules.js";
 
-export function weaken(ratio: number): Definition<object, Unit & offense.Offense> {
+export type WeakenDefinition = Definition<object, Unit & offense.Offense>;
+
+export function weaken(ratio: number): WeakenDefinition {
     assert(
         Number.isFinite(ratio) && ratio >= 0 && ratio <= 1,
         "weaken ratio must be in [0, 1]",
@@ -64,7 +66,9 @@ function competingAttribute<H extends Unit>(
     };
 }
 
-export function encourageAttack(amount: number): Definition<object, Unit & offense.Offense> {
+export type EncourageAttackDefinition = Definition<object, Unit & offense.Offense>;
+
+export function encourageAttack(amount: number): EncourageAttackDefinition {
     assertNonnegativeNumber(amount, "attack encourage amount");
 
     return competingAttribute(
@@ -76,7 +80,9 @@ export function encourageAttack(amount: number): Definition<object, Unit & offen
     );
 }
 
-export function encourageDefense(amount: number): Definition<object, Unit & vitality.Vitality> {
+export type EncourageDefenseDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export function encourageDefense(amount: number): EncourageDefenseDefinition {
     assertNonnegativeNumber(amount, "defense encourage amount");
 
     return competingAttribute(
@@ -88,7 +94,9 @@ export function encourageDefense(amount: number): Definition<object, Unit & vita
     );
 }
 
-export function encourageMaxHp(amount: number): Definition<object, Unit & vitality.Vitality> {
+export type EncourageMaxHpDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export function encourageMaxHp(amount: number): EncourageMaxHpDefinition {
     assertNonnegativeNumber(amount, "maximum HP encourage amount");
 
     return competingAttribute(
@@ -100,7 +108,9 @@ export function encourageMaxHp(amount: number): Definition<object, Unit & vitali
     );
 }
 
-export const encourageImmunity: Definition<object, Unit> = {
+export type EncourageImmunityDefinition = Definition<object, Unit>;
+
+export const encourageImmunity: EncourageImmunityDefinition = {
     id: "attribute/encourage-immunity",
     group: null,
     initialize: () => ({}),
@@ -110,7 +120,9 @@ export function isEncourageImmune(battle: BattleState, host: Ref<Unit>): boolean
     return hasEffectiveEffect(battle, host, encourageImmunity);
 }
 
-export const massLoss: Definition<object, Unit & Shiftable> = competingAttribute(
+export type MassLossDefinition = Definition<object, Unit & Shiftable>;
+
+export const massLoss: MassLossDefinition = competingAttribute(
     "attribute/mass-loss",
     0,
     modifier({ addition: -1 }),
@@ -118,7 +130,9 @@ export const massLoss: Definition<object, Unit & Shiftable> = competingAttribute
     shiftable.removeMassLevelContribution,
 );
 
-export function peakPerformanceAttack(ratio: number): Definition<object, Unit & offense.Offense> {
+export type PeakPerformanceAttackDefinition = Definition<object, Unit & offense.Offense>;
+
+export function peakPerformanceAttack(ratio: number): PeakPerformanceAttackDefinition {
     assertNonnegativeNumber(ratio, "peak performance attack bonus");
 
     return competingAttribute(
@@ -130,9 +144,12 @@ export function peakPerformanceAttack(ratio: number): Definition<object, Unit & 
     );
 }
 
-export function peakPerformanceAttackSpeed(
-    amount: number,
-): Definition<object, Unit & action.ActionCapability> {
+export type PeakPerformanceAttackSpeedDefinition = Definition<
+    object,
+    Unit & action.ActionCapability
+>;
+
+export function peakPerformanceAttackSpeed(amount: number): PeakPerformanceAttackSpeedDefinition {
     assertNonnegativeNumber(amount, "peak performance attack speed bonus");
 
     return competingAttribute(
@@ -144,7 +161,9 @@ export function peakPerformanceAttackSpeed(
     );
 }
 
-export function spRecover(amount: number): Definition<object, Unit & skill.SkillCapability> {
+export type SpRecoverDefinition = Definition<object, Unit & skill.SkillCapability>;
+
+export function spRecover(amount: number): SpRecoverDefinition {
     assertNonnegativeNumber(amount, "SP recovery speed bonus");
 
     return competingAttribute(

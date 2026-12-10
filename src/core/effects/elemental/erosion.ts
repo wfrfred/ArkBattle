@@ -47,7 +47,9 @@ function reduction(amount: number): EffectDefinition<object, Unit & Vitality> {
     };
 }
 
-export function create(parameters: Parameters): burst.Definition {
+export type ErosionDefinition = burst.Definition;
+
+export function create(parameters: Parameters): ErosionDefinition {
     const defense = reduction(parameters.defReduction);
 
     return burst.create<burst.State>({

@@ -27,10 +27,14 @@ export interface Contact {
     readonly effect: Ref<Effect> | null;
 }
 
-export interface ContactState {
+export interface TerrainControllerState {
     readonly indices: readonly number[] | null;
     readonly contacts: ReadonlyMap<Ref<Unit>, Contact>;
 }
+
+export type TerrainControllerEffect = Effect<TerrainControllerState, null>;
+
+export type TerrainControllerDefinition = EffectDefinition<TerrainControllerState, null>;
 
 interface Behaviour<P extends object> {
     readonly id: string;
@@ -55,7 +59,7 @@ function create<P extends object>(
     definition: Terrain<P>["definition"],
     indices: readonly number[] | null,
     behaviour: Behaviour<P>,
-): EffectDefinition<ContactState, null> {
+): TerrainControllerDefinition {
     return {
         id: behaviour.id,
         group: null,
@@ -261,7 +265,7 @@ function create<P extends object>(
 export function createTerrainEffect(
     definition: Terrain["definition"],
     indices: readonly number[] | null,
-): EffectDefinition<ContactState, null> {
+): TerrainControllerDefinition {
     if (definition === terrain.infection) {
         return create(terrain.infection, indices, {
             id: "terrain/infection/controller",

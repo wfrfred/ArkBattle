@@ -27,6 +27,12 @@ export interface ShieldState {
     readonly remainingTicks: number;
 }
 
+export type ShieldHost = Unit & Vitality;
+
+export type ShieldEffect = Effect<ShieldState, ShieldHost>;
+
+export type ShieldDefinition = EffectDefinition<ShieldState, ShieldHost>;
+
 export interface ShieldParameters {
     readonly interval: number;
     readonly initialLayers: number;
@@ -37,7 +43,7 @@ export interface ShieldParameters {
 
 export const SHIELD = "mudrock/shield";
 
-export function isMudrockShield(effect: Effect): effect is Effect<ShieldState, Unit & Vitality> {
+export function isMudrockShield(effect: Effect): effect is ShieldEffect {
     return effect.definition.id === SHIELD;
 }
 
@@ -51,8 +57,8 @@ function shieldEffect({
     capacity,
     healRatio,
     extraSp,
-}: ShieldParameters): EffectDefinition<ShieldState, Unit & Vitality> {
-    const definition: EffectDefinition<ShieldState, Unit & Vitality> = {
+}: ShieldParameters): ShieldDefinition {
+    const definition: ShieldDefinition = {
         id: SHIELD,
         group: null,
         initialize: () => ({ layers: initialLayers, remainingTicks: interval }),

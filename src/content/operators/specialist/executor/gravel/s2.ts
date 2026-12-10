@@ -1,14 +1,13 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ref, type Definition, type Expiration } from "../../../../../core/effect/index.js";
+import { ref, type Expiration } from "../../../../../core/effect/index.js";
 import { remainingTime } from "../../../../../core/effect/expiration.js";
 import {
     barrier,
     setBarrierAmount,
-    type BarrierState,
+    type BarrierDefinition,
 } from "../../../../../core/effects/protection.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../../core/unit/index.js";
 import { passive, timedEffect } from "./deployment-skill.js";
 import type { Parameters } from "./parameters.js";
 
@@ -24,10 +23,7 @@ function remainingBarrierRatio(
     return Math.max(0, 1 - (elapsedSeconds * TICKS_PER_SECOND) / durationTicks);
 }
 
-function fadingBarrier(
-    amount: number,
-    durationTicks: number,
-): Definition<BarrierState, Unit & vitality.Vitality> {
+function fadingBarrier(amount: number, durationTicks: number): BarrierDefinition {
     return {
         ...barrier(amount),
         onTick(battle, self, previous) {

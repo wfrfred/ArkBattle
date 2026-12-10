@@ -20,7 +20,9 @@ export interface ParalysisParameters {
     readonly paralysisStacks: number;
 }
 
-export function createStun(parameters: StunParameters): burst.Definition {
+export type StunDefinition = burst.Definition;
+
+export function createStun(parameters: StunParameters): StunDefinition {
     return burst.create<burst.State>({
         id: "elemental/neural-stun/burst",
         durationTicks: parameters.durationTicks,
@@ -46,7 +48,9 @@ export function createStun(parameters: StunParameters): burst.Definition {
     });
 }
 
-export function createParalysis(parameters: ParalysisParameters): burst.Definition {
+export type ParalysisDefinition = burst.Definition;
+
+export function createParalysis(parameters: ParalysisParameters): ParalysisDefinition {
     const paralysis = createParalysisEffect(parameters.paralysisStacks);
 
     return burst.create<burst.State>({

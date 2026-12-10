@@ -18,13 +18,13 @@ import { removeHook, setHook } from "../../unit/hook.js";
 import { update } from "../../unit/operations.js";
 import type { Unit } from "../../unit/unit.js";
 
-type Host = Unit & Vitality;
+export type DamageProtectionHost = Unit & Vitality;
 
 type Context = Extract<decrease.ReceivingContext, { readonly type: "DAMAGE" }>;
 
 type Receive<S extends object> = <T extends PendingState, R extends decrease.Reason>(
     battle: BattleState,
-    self: Effect<S, Host>,
+    self: Effect<S, DamageProtectionHost>,
     context: Context,
     pending: Pending<R, T>,
 ) => Result<Next<T, R, decrease.Reason>>;
@@ -32,10 +32,11 @@ type Receive<S extends object> = <T extends PendingState, R extends decrease.Rea
 function receivingEffect<S extends object>(
     id: string,
     group: Group | null,
-    initialize: Definition<S, Host>["initialize"],
+    initialize: Definition<S, DamageProtectionHost>["initialize"],
     priority: number,
     receive: Receive<S>,
-): Definition<S, Host> & Required<Pick<Definition<S, Host>, "onInstall">> {
+): Definition<S, DamageProtectionHost> &
+    Required<Pick<Definition<S, DamageProtectionHost>, "onInstall">> {
     return {
         id,
         group,
@@ -82,11 +83,13 @@ function assertRatio(value: number, name: string): void {
     );
 }
 
+export type DodgeDefinition = Definition<object, DamageProtectionHost>;
+
 export function dodge(
     chance: number,
     damageTypes: readonly DamageType[],
     priority = 0,
-): Definition<object, Host> {
+): DodgeDefinition {
     assertRatio(chance, "dodge chance");
     const types = new Set(damageTypes);
 
@@ -110,7 +113,9 @@ export function dodge(
     );
 }
 
-export function damageBlockOnce(priority = 0): Definition<object, Host> {
+export type DamageBlockOnceDefinition = Definition<object, DamageProtectionHost>;
+
+export function damageBlockOnce(priority = 0): DamageBlockOnceDefinition {
     return receivingEffect(
         "protection/damage-block-once",
         { id: "protection/damage-block-once", type: "DEFAULT", priority: 0 },
@@ -137,15 +142,19 @@ export interface BarrierState {
     readonly endWhenDepleted: boolean;
 }
 
+export type BarrierDefinition = Definition<BarrierState, DamageProtectionHost>;
+
+export type BarrierEffect = Effect<BarrierState, DamageProtectionHost>;
+
 export const BARRIER = "protection/barrier";
 
-export function isBarrier(effect: Effect): effect is Effect<BarrierState, Host> {
+export function isBarrier(effect: Effect): effect is BarrierEffect {
     return effect.definition.id === BARRIER;
 }
 
 export function setBarrierAmount(
     battle: BattleState,
-    reference: Ref<Effect<BarrierState, Host>>,
+    reference: Ref<BarrierEffect>,
     amount: number,
 ): BattleState {
     assertNonnegativeNumber(amount, "barrier amount");
@@ -161,11 +170,7 @@ export function setBarrierAmount(
         : battle;
 }
 
-export function barrier(
-    amount: number,
-    endWhenDepleted = true,
-    priority = 0,
-): Definition<BarrierState, Host> {
+export function barrier(amount: number, endWhenDepleted = true, priority = 0): BarrierDefinition {
     assertNonnegativeNumber(amount, "barrier amount");
     const definition = receivingEffect(
         BARRIER,
@@ -212,7 +217,9 @@ export function barrier(
     };
 }
 
-export function shelter(ratio: number, priority = 0): Definition<object, Host> {
+export type ShelterDefinition = Definition<object, DamageProtectionHost>;
+
+export function shelter(ratio: number, priority = 0): ShelterDefinition {
     assertRatio(ratio, "shelter ratio");
 
     return receivingEffect(
@@ -239,7 +246,7 @@ function fragileFor(
     damageTypes: readonly DamageType[],
     ratio: number,
     priority: number,
-): Definition<object, Host> {
+): Definition<object, DamageProtectionHost> {
     assertNonnegativeNumber(ratio, "fragile ratio");
 
     return receivingEffect(
@@ -261,18 +268,20 @@ function fragileFor(
     );
 }
 
-export function fragile(ratio: number, priority = 0): Definition<object, Host> {
+export type FragileDefinition = Definition<object, DamageProtectionHost>;
+
+export function fragile(ratio: number, priority = 0): FragileDefinition {
     return fragileFor("damage/fragile", ["PHYSICAL", "ARTS", "TRUE"], ratio, priority);
 }
 
-export function artsFragile(ratio: number, priority = 0): Definition<object, Host> {
+export function artsFragile(ratio: number, priority = 0): FragileDefinition {
     return fragileFor("damage/arts-fragile", ["ARTS"], ratio, priority);
 }
 
-export function physicalFragile(ratio: number, priority = 0): Definition<object, Host> {
+export function physicalFragile(ratio: number, priority = 0): FragileDefinition {
     return fragileFor("damage/physical-fragile", ["PHYSICAL"], ratio, priority);
 }
 
-export function elementalFragile(ratio: number, priority = 0): Definition<object, Host> {
+export function elementalFragile(ratio: number, priority = 0): FragileDefinition {
     return fragileFor("damage/elemental-fragile", ["ELEMENTAL"], ratio, priority);
 }

@@ -12,7 +12,9 @@ export const blockSkillActivationRestriction: ActivationRestriction = { allows: 
 
 export const spRecoveryRestriction: RecoveryRestriction = { allows: () => false };
 
-export const blockSkillActivation: Definition<object, Unit> = {
+export type BlockSkillActivationDefinition = Definition<object, Unit>;
+
+export const blockSkillActivation: BlockSkillActivationDefinition = {
     id: "control/block-skill-activation",
     group: null,
     initialize: () => ({}),
@@ -45,7 +47,9 @@ export const blockSkillActivation: Definition<object, Unit> = {
     },
 };
 
-export const blockSpRecovery: Definition<object, Unit> = {
+export type BlockSpRecoveryDefinition = Definition<object, Unit>;
+
+export const blockSpRecovery: BlockSpRecoveryDefinition = {
     id: "control/block-sp-recovery",
     group: null,
     initialize: () => ({}),

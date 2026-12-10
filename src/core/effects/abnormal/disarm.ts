@@ -8,7 +8,13 @@ import { optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
 import { isInvincible } from "../protection.js";
 import { interruptActions } from "./restrictions.js";
-import { anti, hasEffectiveEffect, immunity } from "./rules.js";
+import {
+    anti,
+    hasEffectiveEffect,
+    immunity,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./rules.js";
 
 export const disarmRestriction: action.Restriction = {
     allows: (battle, { self, definition }) =>
@@ -19,7 +25,9 @@ function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, disarm) && !isInvincible(battle, host);
 }
 
-export const disarm: Definition<object, Unit> = {
+export type DisarmDefinition = Definition<object, Unit>;
+
+export const disarm: DisarmDefinition = {
     id: "control/disarm",
     group: null,
     initialize: () => ({}),
@@ -56,6 +64,6 @@ export const disarm: Definition<object, Unit> = {
         ),
 };
 
-export const disarmImmunity = immunity("immunity/disarm", [disarm.id]);
+export const disarmImmunity: ImmunityDefinition = immunity("immunity/disarm", [disarm.id]);
 
-export const disarmAnti = anti("anti/disarm", [disarm.id]);
+export const disarmAnti: AntiDefinition = anti("anti/disarm", [disarm.id]);

@@ -9,14 +9,18 @@ import {
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/unit.js";
 
-interface State<H extends Unit> {
+export interface BelowHpState<H extends Unit & vitality.Vitality> {
     readonly child: Ref<Effect<object, H>> | null;
 }
+
+export type BelowHpEffect<H extends Unit & vitality.Vitality> = Effect<BelowHpState<H>, H>;
+
+export type BelowHpDefinition<H extends Unit & vitality.Vitality> = Definition<BelowHpState<H>, H>;
 
 export function belowHp<H extends Unit & vitality.Vitality>(
     threshold: number,
     child: Definition<object, H>,
-): Definition<State<H>, H> {
+): BelowHpDefinition<H> {
     return {
         id: `soloblade/threshold/${child.id}`,
         group: null,

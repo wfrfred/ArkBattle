@@ -120,6 +120,25 @@ const definition = {
 
 Effect 也通过 Definition 声明宿主要求，安装时显式提供统一的 Initial，由 Definition.initialize 构造私有状态。
 
+### 公共机制的类型契约
+
+先声明机制的公开契约，再实现构造与操作。公开工厂显式返回契约类型，签名中的具名类型通过该领域的公开入口提供；仅在实现内使用的状态和辅助程序保持私有。具体装配文件之间的内部 export 不自动构成公共机制。
+
+公开 Effect 使用具名 Definition 契约，名称表达具体机制；有实际状态或专属实例操作时，用同一 State 与 Host 配对实例和 Definition。例如：
+
+```typescript
+export interface BarrierState {
+    readonly amount: number;
+    readonly endWhenDepleted: boolean;
+}
+
+export type DamageProtectionHost = Unit & Vitality;
+export type BarrierEffect = Effect<BarrierState, DamageProtectionHost>;
+export type BarrierDefinition = Definition<BarrierState, DamageProtectionHost>;
+```
+
+工厂、类型守卫与专属操作分别引用其对应的公开类型；Stack 机制使用配对的 StackEffect／StackDefinition。无状态机制直接声明如 `FragileDefinition = Definition<object, Unit & Vitality>`，不另建空状态或无消费者的实例类型。具名契约用于表达职责和便于阅读，保留 TypeScript 结构化类型及既有 Effect 身份查询，不提供名义或运行期隔离。Definition 不从已擦除回调的实例 definition 反推。仅暴露施加器的机制以具名施加函数为公开契约，内部 Definition 与状态不因此公开；透明通用组合器保留其实际泛型契约。
+
 调用者先确定具体构造分支，不单独维护联合 Definition 校验层。Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的已知能力输入允许提供并忽略，未知键由普通对象类型检查。精确构造约束见 [Capability](capability.md#初始化与装配)。
 
 `Battle.Input` 使用非泛型的 `InitialCard`、`InitialEffect`、`InitialUnit` 只读数组。在开场集合中储存尚未构造的异构输入前，调用者分别用 `Battle.initialCard`、`Battle.initialEffect`、`Battle.initialUnit` 传入具备准确配对的创建参数。这三个入口只在类型层面标记已校验的擦除输入，不构造实例、不运行 Definition 程序也不改写输入；Battle 初始化在内部恢复必要类型并按数组次序调用领域构造与登记入口。不要求 Content 使用断言或以泛型元组描述整个集合。

@@ -13,10 +13,14 @@ import {
 import { isPresent } from "../../core/unit/capability/presence/index.js";
 import { all, type Unit } from "../../core/unit/index.js";
 
-export interface State {
+export interface EntryAuraState {
     readonly recipients: readonly Ref<Effect>[];
     readonly pendingReconnects: ReadonlyMap<Ref<Unit>, Ref<Effect>>;
 }
+
+export type EntryAuraDefinition = Definition<EntryAuraState, Unit>;
+
+export type EntryAuraEffect = Effect<EntryAuraState, Unit>;
 
 export function entryAura<S extends object, H extends object>(
     id: string,
@@ -24,8 +28,8 @@ export function entryAura<S extends object, H extends object>(
         readonly group: Extract<Group, { type: "DEFAULT" }> | null;
     },
     eligible: (battle: BattleState, source: Unit, target: Unit) => target is Unit & H,
-): Definition<State, Unit> {
-    function attach(battle: BattleState, parent: Ref<Effect<State, Unit>>, reference: Ref<Unit>) {
+): EntryAuraDefinition {
+    function attach(battle: BattleState, parent: Ref<EntryAuraEffect>, reference: Ref<Unit>) {
         const self = parent.get(battle);
         const source = self?.ref.host.get(battle);
         const target = reference.get(battle);
@@ -160,22 +164,26 @@ export function entryAura<S extends object, H extends object>(
     };
 }
 
-export interface ContactState {
+export interface ContactAuraState {
     readonly contacts: ReadonlyMap<Ref<Unit>, Ref<Effect> | null>;
     readonly generation: number;
 }
+
+export type ContactAuraDefinition<H extends Unit> = Definition<ContactAuraState, H>;
+
+export type ContactAuraEffect<H extends Unit> = Effect<ContactAuraState, H>;
 
 export function contactAura<S extends object, H extends Unit, T extends object>(
     id: string,
     child: Definition<S, Unit & T>,
     overlapping: (battle: BattleState, source: H) => Iterable<Unit>,
     eligible: (battle: BattleState, source: H, target: Unit) => target is Unit & T,
-): Definition<ContactState, H> {
+): ContactAuraDefinition<H> {
     if (child.group !== null && child.group.type !== "DEFAULT") {
         throw new TypeError("contact aura children must have independent identities");
     }
 
-    function active(battle: BattleState, parent: Ref<Effect<ContactState, H>>, generation: number) {
+    function active(battle: BattleState, parent: Ref<ContactAuraEffect<H>>, generation: number) {
         const effect = parent.get(battle);
         const host = effect?.ref.host.get(battle);
 
@@ -187,7 +195,7 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
             : null;
     }
 
-    function refresh(battle: BattleState, self: Effect<ContactState, H>): BattleState {
+    function refresh(battle: BattleState, self: ContactAuraEffect<H>): BattleState {
         const parent = ref(self);
         const { generation } = self.state;
         const before = active(battle, parent, generation);

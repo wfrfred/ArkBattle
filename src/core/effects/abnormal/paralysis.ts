@@ -19,7 +19,15 @@ import { compose } from "../../unit/change.js";
 import type { State as BattleState } from "../../battle/state.js";
 import { dispatch, key, type Hook } from "../../hook.js";
 
-import { immunity, anti, hasImmunity, hasEffectiveEffect, isEffectiveEffect } from "./rules.js";
+import {
+    immunity,
+    anti,
+    hasImmunity,
+    hasEffectiveEffect,
+    isEffectiveEffect,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./rules.js";
 
 export interface ParalysisExemptAction {
     readonly paralysisExempt: true;
@@ -41,7 +49,9 @@ const palsyingRestriction: Restriction<unknown> = { allows: () => false };
 
 export const palsyingStarted = key<Hook<Ref<Unit>, void>, Unit>("palsying.started");
 
-export const palsying: EffectDefinition<object, Unit> = {
+export type PalsyingDefinition = EffectDefinition<object, Unit>;
+
+export const palsying: PalsyingDefinition = {
     id: "elemental/neural/palsying",
     group: null,
     initialize: () => ({}),
@@ -82,22 +92,28 @@ export const palsying: EffectDefinition<object, Unit> = {
 
 export const paralysisMechanism = { id: "elemental/neural/paralysis" } as const;
 
-export const paralysisImmunity: EffectDefinition<object, Unit> = {
+export type ParalysisImmunityDefinition = EffectDefinition<object, Unit>;
+
+export const paralysisImmunity: ParalysisImmunityDefinition = {
     id: "immunity/paralysis",
     group: null,
     initialize: () => ({}),
 };
 
-export const paralysisAnti = anti("anti/paralysis", [paralysisMechanism.id]);
+export const paralysisAnti: AntiDefinition = anti("anti/paralysis", [paralysisMechanism.id]);
 
-export const palsyingImmunity = immunity("immunity/palsying", [palsying.id]);
+export const palsyingImmunity: ImmunityDefinition = immunity("immunity/palsying", [palsying.id]);
 
-export const palsyingAnti = anti("anti/palsying", [palsying.id]);
+export const palsyingAnti: AntiDefinition = anti("anti/palsying", [palsying.id]);
 
-interface ParalysisState {
+export interface ParalysisState {
     readonly used: number;
     readonly decayAt: number | null;
 }
+
+export type ParalysisDefinition = EffectDefinition<ParalysisState, Unit & Action>;
+
+export type ParalysisEffect = effects.Effect<ParalysisState, Unit & Action>;
 
 const canDecay = ({ ordinary, abnormal }: Resistance): boolean => ordinary !== null || abnormal > 0;
 
@@ -109,7 +125,7 @@ function nextDecay(battle: BattleState, resistance: Resistance): number {
 
 function startDecay(
     battle: BattleState,
-    self: effects.Effect<ParalysisState, Unit & Action>,
+    self: ParalysisEffect,
     ordinaryStart: boolean,
 ): BattleState {
     if (self.state.decayAt !== null) {
@@ -128,9 +144,7 @@ function startDecay(
         : battle;
 }
 
-export function createParalysisEffect(
-    paralysisStacks: number,
-): EffectDefinition<ParalysisState, Unit & Action> {
+export function createParalysisEffect(paralysisStacks: number): ParalysisDefinition {
     return {
         id: paralysisMechanism.id,
         group: null,
@@ -249,7 +263,7 @@ export function createParalysisEffect(
 export function applyParalysis(
     battle: BattleState,
     host: Ref<Unit & Action>,
-    paralysis: EffectDefinition<ParalysisState, Unit & Action>,
+    paralysis: ParalysisDefinition,
 ): BattleState {
     if (hasImmunity(battle, host, paralysisImmunity)) {
         return battle;

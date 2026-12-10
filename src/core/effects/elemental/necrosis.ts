@@ -34,11 +34,11 @@ export interface AttackReductionParameters {
     readonly attackReductionDurationTicks: number;
 }
 
-interface ClockState extends State {
+export interface NecrosisClockState extends State {
     readonly elapsedTicks: number;
 }
 
-function advanceClock<S extends ClockState>(
+function advanceClock<S extends NecrosisClockState>(
     battle: BattleState,
     self: Burst<S>,
     elapsedTicks: number,
@@ -46,8 +46,12 @@ function advanceClock<S extends ClockState>(
     return effects.setState(battle, ref(self), { ...self.state, elapsedTicks });
 }
 
-export function createSpDrain(parameters: SpDrainParameters): Definition<ClockState> {
-    return create<ClockState>({
+export type SpDrainDefinition = Definition<NecrosisClockState>;
+
+export type SpDrainEffect = Burst<NecrosisClockState>;
+
+export function createSpDrain(parameters: SpDrainParameters): SpDrainDefinition {
+    return create<NecrosisClockState>({
         id: "elemental/necrosis/sp-drain",
         durationTicks: parameters.durationTicks,
         initialize: () => ({ type: Type.NECROSIS, elapsedTicks: 0 }),
@@ -95,13 +99,17 @@ export function createSpDrain(parameters: SpDrainParameters): Definition<ClockSt
     });
 }
 
-interface ReductionState extends ClockState {
+export interface AttackReductionState extends NecrosisClockState {
     readonly reduction: Ref<Effect> | null;
 }
 
+export type AttackReductionDefinition = Definition<AttackReductionState>;
+
+export type AttackReductionEffect = Burst<AttackReductionState>;
+
 export function createAttackReduction(
     parameters: AttackReductionParameters,
-): Definition<ReductionState> {
+): AttackReductionDefinition {
     assertPositiveSafeInteger(
         parameters.attackReductionDurationTicks,
         "necrosis attack reduction duration",
@@ -110,7 +118,7 @@ export function createAttackReduction(
 
     function updateAttack(
         battle: BattleState,
-        reference: Ref<Burst<ReductionState>>,
+        reference: Ref<AttackReductionEffect>,
         elapsedTicks: number | null,
     ): BattleState {
         const self = reference.get(battle);
@@ -157,7 +165,7 @@ export function createAttackReduction(
         return effects.setState(battle, reference, { ...latest.state, reduction: installed.value });
     }
 
-    return create<ReductionState>({
+    return create<AttackReductionState>({
         id: "elemental/necrosis/attack-reduction",
         durationTicks: parameters.durationTicks,
         initialize: () => ({ type: Type.NECROSIS, elapsedTicks: 0, reduction: null }),

@@ -9,7 +9,7 @@ import * as targetable from "../../unit/capability/targetable/capability.js";
 import * as vitality from "../../unit/capability/vitality/index.js";
 import { controlRestrictions, interruptActions } from "./restrictions.js";
 import { untargetableRestriction } from "../visibility.js";
-import { immunity, hasEffectiveEffect } from "./rules.js";
+import { immunity, hasEffectiveEffect, type ImmunityDefinition } from "./rules.js";
 
 export const sleepRestriction: Restriction<unknown> = { allows: () => false };
 
@@ -25,7 +25,9 @@ export const sleepEpDamageRestriction: elemental.DamageRestriction = {
     allows: () => false,
 };
 
-export const sleep: Definition<object, Unit> = {
+export type SleepDefinition = Definition<object, Unit>;
+
+export const sleep: SleepDefinition = {
     id: "control/sleep",
     group: null,
     initialize: () => ({}),
@@ -83,4 +85,4 @@ function restrictions(id: string, enabled: boolean): Change<Unit> {
     );
 }
 
-export const sleepImmunity = immunity("immunity/sleep", [sleep.id]);
+export const sleepImmunity: ImmunityDefinition = immunity("immunity/sleep", [sleep.id]);

@@ -7,11 +7,19 @@ import type { Unit } from "../../unit/unit.js";
 import * as locomotion from "../../unit/capability/locomotion/capability.js";
 import { optional } from "../../unit/change.js";
 
-import { hasEffectiveEffect, immunity, anti } from "./rules.js";
+import {
+    hasEffectiveEffect,
+    immunity,
+    anti,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./rules.js";
 
 export const bindRestriction: Restriction<unknown> = { allows: () => false };
 
-export const bind: Definition<object, Unit> = {
+export type BindDefinition = Definition<object, Unit>;
+
+export const bind: BindDefinition = {
     id: "control/bind",
     group: null,
     initialize: () => ({}),
@@ -43,6 +51,6 @@ export function isBound(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, bind);
 }
 
-export const bindImmunity = immunity("immunity/bind", [bind.id]);
+export const bindImmunity: ImmunityDefinition = immunity("immunity/bind", [bind.id]);
 
-export const bindAnti = anti("anti/bind", [bind.id]);
+export const bindAnti: AntiDefinition = anti("anti/bind", [bind.id]);

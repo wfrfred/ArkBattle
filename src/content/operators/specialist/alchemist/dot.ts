@@ -1,18 +1,20 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { ref } from "../../../../core/common/ref.js";
-import { setState, type Definition } from "../../../../core/effect/index.js";
+import { setState, type Definition, type Effect } from "../../../../core/effect/index.js";
 import { nextPeriodicTick, secondsToTicks } from "../../../../core/tick.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import { installContact, type ContactEffect } from "./alchemy-unit.js";
 
-type Recipient = Unit & Vitality;
+export interface DotState {
+    readonly next: number;
+}
 
-export function createDot(
-    id: string,
-    power: number,
-    interval: number,
-): Definition<{ readonly next: number }, Recipient> {
+export type DotEffect = Effect<DotState, Unit & Vitality>;
+
+export type DotDefinition = Definition<DotState, Unit & Vitality>;
+
+export function createDot(id: string, power: number, interval: number): DotDefinition {
     return {
         id,
         group: null,

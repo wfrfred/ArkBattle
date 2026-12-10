@@ -42,7 +42,9 @@ export function removeImmunity(battle: BattleState, self: Effect<object, Unit>):
     return removeEnableRestriction(battle, self.ref.host, `@effect/${self.id}/immunity`);
 }
 
-export function immunity(id: string, mechanisms: readonly string[]): Definition<object, Unit> {
+export type ImmunityDefinition = Definition<object, Unit>;
+
+export function immunity(id: string, mechanisms: readonly string[]): ImmunityDefinition {
     return {
         id,
         group: null,
@@ -66,7 +68,9 @@ function matchesAny(mechanisms: readonly string[]) {
         mechanisms.some((mechanism) => containsDefinition(definition, mechanism));
 }
 
-export function anti(id: string, mechanisms: readonly string[]): Definition<object, Unit> {
+export type AntiDefinition = Definition<object, Unit>;
+
+export function anti(id: string, mechanisms: readonly string[]): AntiDefinition {
     const matches = matchesAny(mechanisms);
 
     return {

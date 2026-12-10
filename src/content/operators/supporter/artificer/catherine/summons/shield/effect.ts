@@ -37,7 +37,7 @@ import {
 import { contactAura } from "../../../../../../common/aura.js";
 import type { DeviceParameters } from "../../parameters.js";
 
-type Host = Unit & vitality.Vitality;
+export type ShieldHost = Unit & vitality.Vitality;
 
 const SHIELD = "catherine/device-shield";
 const allies = side("ALLY");
@@ -47,13 +47,17 @@ const eligibleProfession = profession(
 );
 const defaultCategory = inCategories(["DEFAULT"]);
 
-interface ShieldState {
+export interface ShieldState {
     readonly owner: Ref<Unit>;
-    readonly barrier: Ref<effects.Effect<object, Host>> | null;
+    readonly barrier: Ref<effects.Effect<object, ShieldHost>> | null;
     readonly due: number;
     readonly capRatio: number;
     readonly recoveryRatio: number;
 }
+
+export type ShieldEffect = effects.Effect<ShieldState, ShieldHost>;
+
+export type ShieldDefinition = effects.Definition<ShieldState, ShieldHost>;
 
 const infinite = {
     resistable: false,
@@ -62,11 +66,11 @@ const infinite = {
     enabled: true,
 };
 
-function isShield(effect: effects.Effect): effect is effects.Effect<ShieldState, Host> {
+function isShield(effect: effects.Effect): effect is ShieldEffect {
     return effect.definition.id === SHIELD;
 }
 
-function ownerHp(battle: BattleState, self: effects.Effect<ShieldState, Host>): number | null {
+function ownerHp(battle: BattleState, self: ShieldEffect): number | null {
     const owner = self.state.owner.get(battle);
 
     return owner?.lifecycle === "ACTIVE" && vitality.hasVitality(owner)
@@ -74,18 +78,16 @@ function ownerHp(battle: BattleState, self: effects.Effect<ShieldState, Host>): 
         : null;
 }
 
-export function activeShield(battle: BattleState, target: Ref<Unit>) {
-    return effects
-        .forHost(battle, target)
-        .find((effect): effect is effects.Effect<ShieldState, Host> => {
-            if (!isShield(effect) || !isEffectiveEffect(battle, effect)) {
-                return false;
-            }
+export function activeShield(battle: BattleState, target: Ref<Unit>): ShieldEffect | undefined {
+    return effects.forHost(battle, target).find((effect): effect is ShieldEffect => {
+        if (!isShield(effect) || !isEffectiveEffect(battle, effect)) {
+            return false;
+        }
 
-            const child = effect.state.barrier?.get(battle);
+        const child = effect.state.barrier?.get(battle);
 
-            return child !== undefined && isBarrier(child) && isEffectiveEffect(battle, child);
-        });
+        return child !== undefined && isBarrier(child) && isEffectiveEffect(battle, child);
+    });
 }
 
 export function shieldAmount(battle: BattleState, target: Ref<Unit>): number {
@@ -96,7 +98,7 @@ export function shieldAmount(battle: BattleState, target: Ref<Unit>): number {
 
 export function refill(
     battle: BattleState,
-    reference: Ref<effects.Effect<ShieldState, Host>>,
+    reference: Ref<ShieldEffect>,
     ratio?: number,
 ): BattleState {
     const current = reference.get(battle);
@@ -125,10 +127,7 @@ export function refill(
     );
 }
 
-function shield(
-    parameters: DeviceParameters,
-    owner: Ref<Unit>,
-): effects.Definition<ShieldState, Host> {
+function shield(parameters: DeviceParameters, owner: Ref<Unit>): ShieldDefinition {
     const resetDelay = parameters.delayTicks + parameters.intervalTicks;
 
     return {
@@ -249,7 +248,7 @@ function aura(parameters: DeviceParameters, owner: Ref<Unit>) {
                 return target === undefined ? [] : [target];
             });
         },
-        (battle, source, target): target is Host =>
+        (battle, source, target): target is ShieldHost =>
             allies(target) &&
             eligibleProfession(target) &&
             defaultCategory(target) &&

@@ -9,7 +9,7 @@ import {
 } from "../../core/battle/resource/hp/damage/index.js";
 
 import * as effects from "../../core/effect/index.js";
-import { type Definition, ref as effectRef } from "../../core/effect/index.js";
+import { type Definition, type Effect, ref as effectRef } from "../../core/effect/index.js";
 
 import * as units from "../../core/unit/index.js";
 import type { Unit } from "../../core/unit/index.js";
@@ -33,17 +33,30 @@ interface Modifiers {
     readonly movementSpeed: modifier.Modifier | null;
 }
 
-interface PeriodicState {
-    readonly nextTick: number;
-}
-
-interface InfectionState {
+export interface InfectionState {
     readonly remainingTicks: number;
 }
 
-interface MireState extends PeriodicState {
+export type InfectionEffect = Effect<InfectionState, Unit>;
+
+export type InfectionDefinition = Definition<InfectionState, Unit>;
+
+export interface DeepseaState {
+    readonly nextTick: number;
+}
+
+export type DeepseaEffect = Effect<DeepseaState, Unit>;
+
+export type DeepseaDefinition = Definition<DeepseaState, Unit>;
+
+export interface MireState {
+    readonly nextTick: number;
     readonly stacks: number;
 }
+
+export type MireEffect = Effect<MireState, Unit>;
+
+export type MireDefinition = Definition<MireState, Unit>;
 
 function changeModifiers(
     battle: BattleState,
@@ -108,7 +121,7 @@ function damage(battle: BattleState, host: Ref<Unit>, amount: number, nature: Na
     return applyDamage(request, calculateDamage(battle, request, null), null).state;
 }
 
-export function createInfectionEffect(params: InfectionParams): Definition<InfectionState, Unit> {
+export function createInfectionEffect(params: InfectionParams): InfectionDefinition {
     return {
         id: "terrain/infection",
         group: {
@@ -144,7 +157,7 @@ export function createInfectionEffect(params: InfectionParams): Definition<Infec
     };
 }
 
-export function createDeepseaEffect(params: DeepseaParams): Definition<PeriodicState, Unit> {
+export function createDeepseaEffect(params: DeepseaParams): DeepseaDefinition {
     return {
         id: "terrain/deepsea",
         group: null,
@@ -177,7 +190,7 @@ export function createDeepseaEffect(params: DeepseaParams): Definition<PeriodicS
     };
 }
 
-export function createMireEffect(params: MireParams): Definition<MireState, Unit> {
+export function createMireEffect(params: MireParams): MireDefinition {
     function stackModifiers(stacks: number, enemy: boolean): Modifiers {
         return {
             attack: null,

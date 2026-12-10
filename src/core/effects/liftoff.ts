@@ -4,9 +4,11 @@ import { blocker } from "../unit/capability/blocking/index.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 import { motionTargetFreeRestriction } from "./visibility.js";
 
-type Host = Unit & blocker.Blocker & targetable.Targetable;
+export type LiftoffHost = Unit & blocker.Blocker & targetable.Targetable;
 
-export const liftoff: Definition<object, Host> = {
+export type LiftoffDefinition = Definition<object, LiftoffHost>;
+
+export const liftoff: LiftoffDefinition = {
     id: "space/liftoff",
     group: null,
     initialize: () => ({}),

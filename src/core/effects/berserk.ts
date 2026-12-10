@@ -57,14 +57,18 @@ export interface Parameters {
     readonly sample: "HOST" | "SOURCE";
 }
 
-export interface State {
+export interface BerserkState {
     readonly bonus: number | null;
 }
+
+export type BerserkDefinition<H extends Unit> = Definition<BerserkState, H>;
+
+export type BerserkEffect<H extends Unit> = Effect<BerserkState, H>;
 
 export function berserk<H extends Unit>(
     attribute: BerserkAttribute<H>,
     { maxBonus, minHpRatio, sample }: Parameters,
-): Definition<State, H> {
+): BerserkDefinition<H> {
     assertNonnegativeNumber(maxBonus, "berserk maximum bonus");
     assertNonnegativeNumber(minHpRatio, "berserk minimum HP ratio");
 
@@ -76,7 +80,7 @@ export function berserk<H extends Unit>(
 
     function output(
         battle: BattleState,
-        self: Effect<State, H>,
+        self: BerserkEffect<H>,
         bonus: number | null,
     ): BattleState {
         const id = `@effect/${self.id}/berserk`;
@@ -90,7 +94,7 @@ export function berserk<H extends Unit>(
         );
     }
 
-    function refresh(battle: BattleState, self: Effect<State, H>): BattleState {
+    function refresh(battle: BattleState, self: BerserkEffect<H>): BattleState {
         const unit = sample === "HOST" ? self.ref.host.get(battle) : self.source?.get(battle);
         const bonus =
             unit?.lifecycle === "ACTIVE" && vitality.hasVitality(unit)

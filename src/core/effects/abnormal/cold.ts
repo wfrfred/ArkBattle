@@ -27,7 +27,7 @@ import * as vitality from "../../unit/capability/vitality/index.js";
 import { compose, optional, type Change } from "../../unit/change.js";
 import { update as updateUnit } from "../../unit/operations.js";
 import type { Unit } from "../../unit/unit.js";
-import { hasImmunity, setImmunity, removeImmunity, anti } from "./rules.js";
+import { hasImmunity, setImmunity, removeImmunity, anti, type AntiDefinition } from "./rules.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
 
 export const frozenRestriction: Restriction<unknown> = { allows: () => false };
@@ -102,17 +102,29 @@ function createFrozen(
     };
 }
 
-export const frozenForEnemy = createFrozen("control/frozen/for-enemy", frozenWithResistance);
+export type FrozenDefinition = Definition<object, Unit>;
 
-export const frozenForAlly = createFrozen("control/frozen/for-ally", frozenControl);
+export const frozenForEnemy: FrozenDefinition = createFrozen(
+    "control/frozen/for-enemy",
+    frozenWithResistance,
+);
 
-interface ColdForEnemyState {
+export const frozenForAlly: FrozenDefinition = createFrozen(
+    "control/frozen/for-ally",
+    frozenControl,
+);
+
+export interface ColdForEnemyState {
     readonly triggered: boolean;
     readonly derivedFreeze: Ref<Effect> | null;
     readonly speedDebuff: Ref<Effect> | null;
 }
 
-function isColdForEnemy(effect: Effect): effect is Effect<ColdForEnemyState, Unit> {
+export type ColdForEnemyEffect = Effect<ColdForEnemyState, Unit>;
+
+export type ColdForEnemyDefinition = Definition<ColdForEnemyState, Unit>;
+
+function isColdForEnemy(effect: Effect): effect is ColdForEnemyEffect {
     return effect.definition.id === coldForEnemy.id;
 }
 
@@ -121,7 +133,7 @@ function live(battle: BattleState, reference: Ref<Effect> | null): reference is 
 }
 
 // Frozen immunity does not recreate an ended speed debuff while its derived freeze survives.
-function syncColdSpeed(battle: BattleState, self: Effect<ColdForEnemyState, Unit>): BattleState {
+function syncColdSpeed(battle: BattleState, self: ColdForEnemyEffect): BattleState {
     const reference = ref(self);
     if (self.lifecycle !== "ACTIVE" || !available(battle, reference)) {
         return battle;
@@ -164,13 +176,13 @@ function syncColdSpeeds(battle: BattleState, host: Ref<Unit>): BattleState {
     return battle;
 }
 
-function triggerable(effect: Effect<ColdForEnemyState, Unit>): boolean {
+function triggerable(effect: ColdForEnemyEffect): boolean {
     return effect.lifecycle === "ACTIVE" && effect.componentOf === null && !effect.state.triggered;
 }
 
 function installDerivedFreeze(
     battle: BattleState,
-    reference: Ref<Effect<ColdForEnemyState, Unit>>,
+    reference: Ref<ColdForEnemyEffect>,
 ): BattleState {
     const self = reference.get(battle);
     if (self?.lifecycle !== "ACTIVE" || !available(battle, reference)) {
@@ -201,7 +213,7 @@ function installDerivedFreeze(
     return syncColdSpeed(battle, { ...current, state: next });
 }
 
-export const coldForEnemy: Definition<ColdForEnemyState, Unit> = {
+export const coldForEnemy: ColdForEnemyDefinition = {
     id: "control/cold/for-enemy",
     group: null,
     initialize: () => ({ triggered: false, derivedFreeze: null, speedDebuff: null }),
@@ -310,7 +322,9 @@ function convertColdForAlly(
     return battle;
 }
 
-export const coldForAlly: Definition<object, Unit> = {
+export type ColdForAllyDefinition = Definition<object, Unit>;
+
+export const coldForAlly: ColdForAllyDefinition = {
     id: "control/cold/for-ally",
     group: null,
     initialize: () => ({}),
@@ -339,7 +353,9 @@ export const coldForAlly: Definition<object, Unit> = {
     },
 };
 
-export const coldImmunity: Definition<object, Unit> = {
+export type ColdImmunityDefinition = Definition<object, Unit>;
+
+export const coldImmunity: ColdImmunityDefinition = {
     id: "immunity/cold",
     group: null,
     initialize: () => ({}),
@@ -347,7 +363,9 @@ export const coldImmunity: Definition<object, Unit> = {
     onDisable: (battle, self) => syncColdSpeeds(battle, self.ref.host),
 };
 
-export const frozenImmunity: Definition<object, Unit> = {
+export type FrozenImmunityDefinition = Definition<object, Unit>;
+
+export const frozenImmunity: FrozenImmunityDefinition = {
     id: "immunity/frozen",
     group: null,
     initialize: () => ({}),
@@ -402,6 +420,9 @@ export function applyColdForAlly(
     return apply(battle, target, source, durationTicks, coldForAlly);
 }
 
-export const coldAnti = anti("anti/cold", [coldForEnemy.id, coldForAlly.id]);
+export const coldAnti: AntiDefinition = anti("anti/cold", [coldForEnemy.id, coldForAlly.id]);
 
-export const frozenAnti = anti("anti/frozen", [frozenForEnemy.id, frozenForAlly.id]);
+export const frozenAnti: AntiDefinition = anti("anti/frozen", [
+    frozenForEnemy.id,
+    frozenForAlly.id,
+]);

@@ -23,6 +23,7 @@ import { Type } from "../../unit/capability/elemental/capability.js";
 import {
     create,
     type Definition,
+    type Burst,
     type State as BurstState,
 } from "../../unit/capability/elemental/burst.js";
 import { hurt } from "./damage.js";
@@ -50,7 +51,7 @@ interface ActionDamageState {
     readonly executions: readonly ExecutionRef[];
 }
 
-interface TimeDamageState extends BurstState {
+export interface TimeScaledDamageState extends BurstState {
     readonly damage: number;
     readonly timer: number;
 }
@@ -81,7 +82,11 @@ function setSpeed(
     );
 }
 
-export function createActionScaledDamage(parameters: ActionScaledDamageParameters): Definition {
+export type ActionScaledDamageDefinition = Definition;
+
+export function createActionScaledDamage(
+    parameters: ActionScaledDamageParameters,
+): ActionScaledDamageDefinition {
     const damage: EffectDefinition<ActionDamageState, Unit> = {
         id: "elemental/mania/action-damage",
         group: {
@@ -224,10 +229,14 @@ export function createActionScaledDamage(parameters: ActionScaledDamageParameter
     });
 }
 
+export type TimeScaledDamageDefinition = Definition<TimeScaledDamageState>;
+
+export type TimeScaledDamageEffect = Burst<TimeScaledDamageState>;
+
 export function createTimeScaledDamage(
     parameters: TimeScaledDamageParameters,
-): Definition<TimeDamageState> {
-    return create<TimeDamageState>({
+): TimeScaledDamageDefinition {
+    return create<TimeScaledDamageState>({
         id: "elemental/mania/time-scaled",
         durationTicks: parameters.durationTicks,
         initialize: () => ({

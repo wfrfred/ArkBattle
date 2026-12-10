@@ -9,7 +9,9 @@ import { isEffectiveEffect } from "./abnormal/rules.js";
 
 const spareAmmoGroup = "skill/spare-ammo";
 
-export function spareAmmo(probability: number): Definition<object, Unit & SkillCapability> {
+export type SpareAmmoDefinition = Definition<object, Unit & SkillCapability>;
+
+export function spareAmmo(probability: number): SpareAmmoDefinition {
     assert(
         Number.isFinite(probability) && probability >= 0 && probability <= 1,
         "spare ammunition probability must be in [0, 1]",

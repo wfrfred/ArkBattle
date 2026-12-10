@@ -22,14 +22,22 @@ import { purify, isEffectiveEffect } from "./rules.js";
 const ORDINARY = "status/resistance";
 const ABNORMAL = "status/abnormal-resistance";
 
-interface OrdinaryState {
+export interface ResistanceState {
     readonly ratio: number;
 }
 
-interface AbnormalState {
+export interface AbnormalResistanceState {
     readonly mechanisms: readonly string[];
     readonly ratio: number;
 }
+
+export type ResistanceDefinition = Definition<ResistanceState, Unit>;
+
+export type ResistanceEffect = Effect<ResistanceState, Unit>;
+
+export type AbnormalResistanceDefinition = Definition<AbnormalResistanceState, Unit>;
+
+export type AbnormalResistanceEffect = Effect<AbnormalResistanceState, Unit>;
 
 export interface Resistance {
     // A zero-ratio ordinary provider still counts as a present provider.
@@ -37,11 +45,11 @@ export interface Resistance {
     readonly abnormal: number;
 }
 
-function isOrdinary(self: Effect): self is Effect<OrdinaryState, Unit> {
+function isOrdinary(self: Effect): self is ResistanceEffect {
     return self.definition.id === ORDINARY;
 }
 
-function isAbnormal(self: Effect): self is Effect<AbnormalState, Unit> {
+function isAbnormal(self: Effect): self is AbnormalResistanceEffect {
     return self.definition.id === ABNORMAL;
 }
 
@@ -89,7 +97,7 @@ const rateRule: RateRule = {
 
 // Ordinary START is observed before the new provider contributes; an ENABLED
 // notification sees the current active providers (including the new one).
-type Acquisition = "ORDINARY_START" | "ENABLED";
+export type Acquisition = "ORDINARY_START" | "ENABLED";
 
 export const acquired = key<Hook<Acquisition, void>, Unit>("statusResistance.acquired");
 
@@ -115,7 +123,7 @@ function disable(battle: BattleState, self: Effect<object, Unit>): BattleState {
     return removeRateContribution(battle, self.ref.host, `@effect/${self.id}/resistance`);
 }
 
-export function resistance(ratio: number): Definition<OrdinaryState, Unit> {
+export function resistance(ratio: number): ResistanceDefinition {
     assertNonnegativeNumber(ratio, "status resistance ratio");
 
     if (ratio > 1) {
@@ -135,7 +143,7 @@ export function resistance(ratio: number): Definition<OrdinaryState, Unit> {
 export function abnormalResistance(
     mechanism: Pick<Definition, "id"> | readonly Pick<Definition, "id">[],
     ratio: number,
-): Definition<AbnormalState, Unit> {
+): AbnormalResistanceDefinition {
     assertNonnegativeNumber(ratio, "abnormal resistance ratio");
 
     const definitions = "id" in mechanism ? [mechanism] : mechanism;
@@ -150,7 +158,9 @@ export function abnormalResistance(
     };
 }
 
-export const resistablePurification: Definition<object, Unit> = {
+export type ResistablePurificationDefinition = Definition<object, Unit>;
+
+export const resistablePurification: ResistablePurificationDefinition = {
     id: "purification/status-resistable",
     group: null,
     initialize: () => ({}),
@@ -165,7 +175,9 @@ export const resistablePurification: Definition<object, Unit> = {
 
 // The explicit purification program and the persistent admission denial are
 // different mechanisms; the latter does not clear existing instances.
-export const resistableAnti: Definition<object, Unit> = {
+export type ResistableAntiDefinition = Definition<object, Unit>;
+
+export const resistableAnti: ResistableAntiDefinition = {
     id: "anti/status-resistable",
     group: null,
     initialize: () => ({}),

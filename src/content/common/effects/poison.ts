@@ -14,7 +14,13 @@ interface Poison {
     readonly nextPulse: number;
 }
 
-export function create(id: string, power: number, durationTicks: number) {
+export type PoisonApplicator = (
+    battle: BattleState,
+    source: Ref<Unit>,
+    target: Ref<Unit & Vitality>,
+) => BattleState;
+
+export function create(id: string, power: number, durationTicks: number): PoisonApplicator {
     const definition: Definition<Poison, Unit & Vitality> = {
         id,
         group: { id, type: "EXTEND" },
@@ -48,7 +54,7 @@ export function create(id: string, power: number, durationTicks: number) {
         },
     };
 
-    return (battle: BattleState, source: Ref<Unit>, target: Ref<Unit & Vitality>): BattleState =>
+    return (battle, source, target) =>
         install(battle, target, definition, {
             source,
             scopes: [],

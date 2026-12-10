@@ -6,13 +6,15 @@ import { ref, type Unit } from "../../unit/index.js";
 import * as layer from "../../unit/capability/layer/index.js";
 import { shiftable, type Shiftable } from "../../unit/capability/shifting/index.js";
 import { LEVITATE_ID, updateLayerControl } from "./layer-control.js";
-import { immunity, anti } from "./rules.js";
+import { immunity, anti, type AntiDefinition, type ImmunityDefinition } from "./rules.js";
 
-type Host = Unit & layer.Layer & Shiftable;
+export type LevitateHost = Unit & layer.Layer & Shiftable;
 
 export { levitateRestriction } from "./layer-control.js";
 
-export const levitate: Definition<object, Host> = {
+export type LevitateDefinition = Definition<object, LevitateHost>;
+
+export const levitate: LevitateDefinition = {
     id: LEVITATE_ID,
     group: null,
     initialize: () => ({}),
@@ -55,6 +57,6 @@ export function applyLevitate(
     }).state;
 }
 
-export const levitateImmunity = immunity("immunity/levitate", [levitate.id]);
+export const levitateImmunity: ImmunityDefinition = immunity("immunity/levitate", [levitate.id]);
 
-export const levitateAnti = anti("anti/levitate", [levitate.id]);
+export const levitateAnti: AntiDefinition = anti("anti/levitate", [levitate.id]);

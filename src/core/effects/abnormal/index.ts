@@ -28,6 +28,8 @@ export * from "./resistance.js";
 
 export {
     type ParalysisExemptAction,
+    type PalsyingDefinition,
+    type ParalysisImmunityDefinition,
     paralysisExemptAction,
     isParalysisExemptAction,
     paralysisMechanism,
@@ -39,4 +41,4 @@ export {
     palsyingAnti,
 } from "./paralysis.js";
 
-export { hasImmunity } from "./rules.js";
+export { hasImmunity, type ImmunityDefinition, type AntiDefinition } from "./rules.js";

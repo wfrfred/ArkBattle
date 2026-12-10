@@ -18,25 +18,39 @@ import { compose, optional, ref as unitRef, update, type Unit } from "../../unit
 import { blockable, blocker } from "../../unit/capability/blocking/index.js";
 import * as route from "../../unit/capability/route/index.js";
 
-import { anti, immunity, isEffectiveEffect } from "./rules.js";
+import {
+    anti,
+    immunity,
+    isEffectiveEffect,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./rules.js";
 
-type Host = Unit & route.Route;
+export type InducedMovementHost = Unit & route.Route;
 
-interface RouteState {
+export interface InducedRouteState {
     readonly context: Ref<route.Context> | null;
 }
 
-interface FearState extends RouteState {
+export interface FearState extends InducedRouteState {
     readonly candidates: readonly TilePosition[];
 }
 
-interface AttractState extends RouteState {
+export interface AttractState extends InducedRouteState {
     readonly target: TilePosition;
 }
 
+export type FearDefinition = Definition<FearState, InducedMovementHost>;
+
+export type FearEffect = Effect<FearState, InducedMovementHost>;
+
+export type AttractDefinition = Definition<AttractState, InducedMovementHost>;
+
+export type AttractEffect = Effect<AttractState, InducedMovementHost>;
+
 type InducedState = FearState | AttractState;
 
-type InducedEffect = Effect<InducedState, Host>;
+type InducedEffect = Effect<InducedState, InducedMovementHost>;
 
 const FEAR = "control/fear";
 const ATTRACT = "control/attract";
@@ -60,7 +74,7 @@ function plan(start: TilePosition, target: TilePosition | null, offset: WorldPos
 
 function restrict(
     battle: BattleState,
-    self: Effect<RouteState, Host>,
+    self: Effect<InducedRouteState, InducedMovementHost>,
     enabled: boolean,
 ): BattleState {
     const host = self.ref.host;
@@ -108,11 +122,11 @@ function isInduced(self: Effect): self is InducedEffect {
     return self.definition.id === FEAR || self.definition.id === ATTRACT;
 }
 
-function isFear(self: InducedEffect): self is Effect<FearState, Host> {
+function isFear(self: InducedEffect): self is FearEffect {
     return self.definition.id === FEAR;
 }
 
-function isAttract(self: InducedEffect): self is Effect<AttractState, Host> {
+function isAttract(self: InducedEffect): self is AttractEffect {
     return self.definition.id === ATTRACT;
 }
 
@@ -122,7 +136,7 @@ function isAttract(self: InducedEffect): self is Effect<AttractState, Host> {
  */
 function reconcileController(
     battle: BattleState,
-    host: Ref<Host>,
+    host: Ref<InducedMovementHost>,
     id: keyof typeof PRIORITIES,
     force: boolean,
 ): BattleState {
@@ -179,13 +193,19 @@ function reconcileController(
     return isAttract(latest) ? refreshAttract(battle, latest) : battle;
 }
 
-function isSelected(battle: BattleState, self: Effect<RouteState, Host>): boolean {
+function isSelected(
+    battle: BattleState,
+    self: Effect<InducedRouteState, InducedMovementHost>,
+): boolean {
     const unit = self.ref.host.get(battle);
 
     return unit?.lifecycle === "ACTIVE" && route.activeContext(unit).ref === self.state.context;
 }
 
-function canRefresh(battle: BattleState, self: Effect<RouteState, Host>): boolean {
+function canRefresh(
+    battle: BattleState,
+    self: Effect<InducedRouteState, InducedMovementHost>,
+): boolean {
     const unit = self.ref.host.get(battle);
 
     return (
@@ -198,7 +218,7 @@ function canRefresh(battle: BattleState, self: Effect<RouteState, Host>): boolea
 
 function pathDistance(
     battle: BattleState,
-    self: Host,
+    self: InducedMovementHost,
     start: TilePosition,
     target: TilePosition,
 ): number | null {
@@ -210,7 +230,7 @@ export type FearTerrainExclusion = (battle: BattleState, position: TilePosition)
 
 function fearCandidates(
     battle: BattleState,
-    unit: Host,
+    unit: InducedMovementHost,
     source: Ref<Unit> | null,
     excluded: FearTerrainExclusion,
 ): readonly TilePosition[] {
@@ -253,7 +273,7 @@ function fearCandidates(
     return candidates;
 }
 
-function refreshFear(battle: BattleState, self: Effect<FearState, Host>): BattleState {
+function refreshFear(battle: BattleState, self: FearEffect): BattleState {
     const host = self.ref.host;
     const unit = host.get(battle);
     const context = self.state.context;
@@ -305,7 +325,7 @@ function refreshFear(battle: BattleState, self: Effect<FearState, Host>): Battle
  * the host's current tile.
  * The existing Route override retains the ordinary route's identity and clock.
  */
-export function createFear(excluded: FearTerrainExclusion): Definition<FearState, Host> {
+export function createFear(excluded: FearTerrainExclusion): FearDefinition {
     return {
         id: FEAR,
         group: null,
@@ -345,7 +365,7 @@ export function createFear(excluded: FearTerrainExclusion): Definition<FearState
     };
 }
 
-function refreshAttract(battle: BattleState, self: Effect<AttractState, Host>): BattleState {
+function refreshAttract(battle: BattleState, self: AttractEffect): BattleState {
     const host = self.ref.host;
     const unit = host.get(battle);
     const context = self.state.context;
@@ -368,7 +388,7 @@ function refreshAttract(battle: BattleState, self: Effect<AttractState, Host>): 
 }
 
 /** Attract registers a fixed target tile; source lifetime/scopes are chosen by the installing content. */
-export function createAttract(target: TilePosition): Definition<AttractState, Host> {
+export function createAttract(target: TilePosition): AttractDefinition {
     if (!Tile.is(target)) {
         throw new TypeError("attract requires an integer target tile");
     }
@@ -405,10 +425,10 @@ export function createAttract(target: TilePosition): Definition<AttractState, Ho
     };
 }
 
-export const fearImmunity = immunity("immunity/fear", [FEAR]);
+export const fearImmunity: ImmunityDefinition = immunity("immunity/fear", [FEAR]);
 
-export const fearAnti = anti("anti/fear", [FEAR]);
+export const fearAnti: AntiDefinition = anti("anti/fear", [FEAR]);
 
-export const attractImmunity = immunity("immunity/attract", [ATTRACT]);
+export const attractImmunity: ImmunityDefinition = immunity("immunity/attract", [ATTRACT]);
 
-export const attractAnti = anti("anti/attract", [ATTRACT]);
+export const attractAnti: AntiDefinition = anti("anti/attract", [ATTRACT]);

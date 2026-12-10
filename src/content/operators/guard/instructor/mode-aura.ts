@@ -1,21 +1,15 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import {
-    forHost,
-    install,
-    setEnabled,
-    type Definition,
-    type HostRef,
-} from "../../../../core/effect/index.js";
+import { forHost, install, setEnabled, type HostRef } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { entered, type Unit } from "../../../../core/unit/index.js";
-import type { ContactState } from "../../../common/aura.js";
+import type { ContactAuraDefinition } from "../../../common/aura.js";
 
 export function createModeAura<H extends Unit>(
     id: string,
     resolveHost: (unit: Unit) => HostRef<H> | null,
-    normal: Definition<ContactState, H>,
-    enhanced: Definition<ContactState, H> | null,
+    normal: ContactAuraDefinition<H>,
+    enhanced: ContactAuraDefinition<H> | null,
 ) {
     const hooks = Hooks.empty().set(entered, {
         id,

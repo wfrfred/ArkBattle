@@ -46,7 +46,9 @@ function resistanceReduction(amount: number): EffectDefinition<object, Unit & Vi
     };
 }
 
-export function create(parameters: Parameters): burst.Definition {
+export type BurnDefinition = burst.Definition;
+
+export function create(parameters: Parameters): BurnDefinition {
     const reduction = resistanceReduction(parameters.resReduction);
 
     return burst.create<burst.State>({

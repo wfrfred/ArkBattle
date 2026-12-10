@@ -4,14 +4,16 @@ import type { Unit } from "../../unit/unit.js";
 import * as action from "../../unit/capability/action/capability.js";
 import { hasBlockable } from "../../unit/capability/blocking/blockable/blockable.js";
 import { optional } from "../../unit/change.js";
-import { immunity, anti } from "./rules.js";
+import { immunity, anti, type AntiDefinition, type ImmunityDefinition } from "./rules.js";
 
 export const trembleRestriction: action.Restriction = {
     allows: (_battle, { self, definition }) =>
         !definition.normalAttack || !hasBlockable(self) || self.blockable.relation === null,
 };
 
-export const tremble: Definition<object, Unit> = {
+export type TrembleDefinition = Definition<object, Unit>;
+
+export const tremble: TrembleDefinition = {
     id: "control/tremble",
     group: null,
     initialize: () => ({}),
@@ -36,6 +38,6 @@ export const tremble: Definition<object, Unit> = {
         ),
 };
 
-export const trembleImmunity = immunity("immunity/tremble", [tremble.id]);
+export const trembleImmunity: ImmunityDefinition = immunity("immunity/tremble", [tremble.id]);
 
-export const trembleAnti = anti("anti/tremble", [tremble.id]);
+export const trembleAnti: AntiDefinition = anti("anti/tremble", [tremble.id]);

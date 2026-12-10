@@ -11,7 +11,13 @@ import type { ActivationRestriction } from "../../unit/capability/skill/restrict
 import { compose, optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
 import { interruptActions } from "./restrictions.js";
-import { hasEffectiveEffect, immunity, anti } from "./rules.js";
+import {
+    hasEffectiveEffect,
+    immunity,
+    anti,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./rules.js";
 import { suppressWhile } from "./suppression.js";
 
 export type SilenceResponse = "BLOCK_START" | "INTERRUPT" | "BLOCK_START_AND_INTERRUPT";
@@ -65,7 +71,9 @@ export function silenceable<S extends object, H extends Unit, Self extends Effec
     return suppressWhile(definition, ["SILENCE"]);
 }
 
-export const silence: Definition<object, Unit> = {
+export type SilenceDefinition = Definition<object, Unit>;
+
+export const silence: SilenceDefinition = {
     id: "control/silence",
     group: null,
     initialize: () => ({}),
@@ -118,6 +126,6 @@ export const silence: Definition<object, Unit> = {
     },
 };
 
-export const silenceImmunity = immunity("immunity/silence", [silence.id]);
+export const silenceImmunity: ImmunityDefinition = immunity("immunity/silence", [silence.id]);
 
-export const silenceAnti = anti("anti/silence", [silence.id]);
+export const silenceAnti: AntiDefinition = anti("anti/silence", [silence.id]);

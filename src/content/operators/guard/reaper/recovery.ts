@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { output } from "../../../../core/battle/resource/hp/damage/index.js";
 import * as hp from "../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { install, setState, type Definition } from "../../../../core/effect/index.js";
+import { install, setState, type Definition, type Effect } from "../../../../core/effect/index.js";
 import { healFree } from "../../../../core/effects/protection.js";
 import { Hooks } from "../../../../core/hook.js";
 import { secondsToTicks } from "../../../../core/tick.js";
@@ -15,26 +15,30 @@ import { entered, setHook, removeHook, update, type Unit } from "../../../../cor
 import { hasElemental, type Elemental } from "../../../../core/unit/capability/elemental/index.js";
 import { hasVitality, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 
-interface State {
+export interface OutputRecoveryState {
     readonly window: { readonly due: number; readonly count: number } | null;
     readonly pending: number;
     readonly next: number;
 }
 
+export type RecoveryHost = Unit & Blocker & Vitality & Elemental;
+
+export type OutputRecoveryEffect = Effect<OutputRecoveryState, RecoveryHost>;
+
+export type OutputRecoveryDefinition = Definition<OutputRecoveryState, RecoveryHost>;
+
+export type Recovery = (battle: BattleState, host: Ref<RecoveryHost>) => BattleState;
+
 const windowTicks = secondsToTicks(0.05);
 const intervalTicks = secondsToTicks(0.12);
 
-function flush(state: State, tick: number): State {
+function flush(state: OutputRecoveryState, tick: number): OutputRecoveryState {
     return state.window !== null && state.window.due <= tick
         ? { ...state, window: null, pending: state.pending + state.window.count }
         : state;
 }
 
-type Host = Unit & Blocker & Vitality & Elemental;
-
-export type Recovery = (battle: BattleState, host: Ref<Host>) => BattleState;
-
-export function outputRecovery(id: string, recover: Recovery): Definition<State, Host> {
+export function outputRecovery(id: string, recover: Recovery): OutputRecoveryDefinition {
     return {
         id,
         group: null,
@@ -91,7 +95,7 @@ export function outputRecovery(id: string, recover: Recovery): Definition<State,
     };
 }
 
-export function recoveryHooks<S extends object>(effect: Definition<S, Host>) {
+export function recoveryHooks<S extends object>(effect: Definition<S, RecoveryHost>): Hooks {
     return Hooks.empty().set(entered, {
         id: effect.id,
         priority: 0,
@@ -117,7 +121,7 @@ export function recoveryHooks<S extends object>(effect: Definition<S, Host>) {
     });
 }
 
-export function traitHooks(amount: number) {
+export function traitHooks(amount: number): Hooks {
     return recoveryHooks(
         outputRecovery("reaper/attack-healing", (battle, host) => {
             const request: hp.Request = {

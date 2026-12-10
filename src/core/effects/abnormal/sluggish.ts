@@ -39,6 +39,14 @@ function sluggishContribution(
     };
 }
 
-export const sluggish = sluggishContribution("control/sluggish", 0, 0.2);
+export type SluggishDefinition = Definition<object, Unit>;
 
-export const sluggishImmunity = sluggishContribution("immunity/sluggish", 10, 1);
+export const sluggish: SluggishDefinition = sluggishContribution("control/sluggish", 0, 0.2);
+
+export type SluggishImmunityDefinition = Definition<object, Unit>;
+
+export const sluggishImmunity: SluggishImmunityDefinition = sluggishContribution(
+    "immunity/sluggish",
+    10,
+    1,
+);

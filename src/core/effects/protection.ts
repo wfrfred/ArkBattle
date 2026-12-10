@@ -27,6 +27,13 @@ export {
     physicalFragile,
     elementalFragile,
     type BarrierState,
+    type BarrierEffect,
+    type BarrierDefinition,
+    type DamageProtectionHost,
+    type DodgeDefinition,
+    type DamageBlockOnceDefinition,
+    type ShelterDefinition,
+    type FragileDefinition,
 } from "./protection/damage.js";
 
 export const invincibleRestriction: targetable.Restriction = {
@@ -43,7 +50,9 @@ export const invincibleEpDamageRestriction: elemental.DamageRestriction = {
 
 const forceImmunity: shiftable.Restriction = { allows: () => false };
 
-export const unbalanceImmunity: Definition<object, Unit & shiftable.Shiftable> = {
+export type UnbalanceImmunityDefinition = Definition<object, Unit & shiftable.Shiftable>;
+
+export const unbalanceImmunity: UnbalanceImmunityDefinition = {
     id: "protection/unbalance-immunity",
     group: null,
     initialize: () => ({}),
@@ -67,7 +76,9 @@ export const unbalanceImmunity: Definition<object, Unit & shiftable.Shiftable> =
     },
 };
 
-export const invincible: Definition<object, Unit & targetable.Targetable> = {
+export type InvincibleDefinition = Definition<object, Unit & targetable.Targetable>;
+
+export const invincible: InvincibleDefinition = {
     id: "protection/invincible",
     group: null,
     initialize: () => ({}),
@@ -107,7 +118,9 @@ export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
     );
 }
 
-export const undead: Definition<object, Unit & vitality.Vitality> = {
+export type UndeadDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export const undead: UndeadDefinition = {
     id: "protection/undead",
     group: null,
     initialize: () => ({}),
@@ -158,7 +171,9 @@ export function isUndead(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, undead);
 }
 
-export const healFree: Definition<object, Unit> = {
+export type HealFreeDefinition = Definition<object, Unit>;
+
+export const healFree: HealFreeDefinition = {
     id: "protection/heal-free",
     group: null,
     initialize: () => ({}),

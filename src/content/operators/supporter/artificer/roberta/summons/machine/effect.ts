@@ -50,10 +50,10 @@ const eligibleProfession = profession(
 
 const inDefaultCategory = inCategories(["DEFAULT"]);
 
-type Host = Unit & vitality.Vitality;
+export type MachineShieldHost = Unit & vitality.Vitality;
 
 interface Contact {
-    readonly target: Ref<Host>;
+    readonly target: Ref<MachineShieldHost>;
     readonly defense: Ref<effects.Effect> | null;
     readonly shield: Ref<effects.Effect> | null;
 }
@@ -63,15 +63,17 @@ interface AuraState {
     readonly contact: Contact | null;
 }
 
+export type MachineShieldDefinition = effects.Definition<object, MachineShieldHost>;
+
+export type MachineShieldEffect = effects.Effect<object, MachineShieldHost>;
+
 export const MACHINE_SHIELD = "roberta/machine-shield";
 
-export function isMachineShield(effect: effects.Effect): effect is effects.Effect<object, Host> {
+export function isMachineShield(effect: effects.Effect): effect is MachineShieldEffect {
     return effect.definition.id === MACHINE_SHIELD;
 }
 
-function machineShield(
-    auraRef: Ref<effects.Effect<AuraState, Unit>>,
-): effects.Definition<object, Host> {
+function machineShield(auraRef: Ref<effects.Effect<AuraState, Unit>>): MachineShieldDefinition {
     return {
         id: MACHINE_SHIELD,
         group: { id: MACHINE_SHIELD, type: "DEFAULT", priority: 0 },
@@ -132,7 +134,7 @@ function machineShield(
     };
 }
 
-function defenseBonus(ratio: number): effects.Definition<object, Host> {
+function defenseBonus(ratio: number): effects.Definition<object, MachineShieldHost> {
     return {
         id: "roberta/machine-defense",
         group: { id: "roberta/machine-defense", type: "DEFAULT", priority: 0 },
@@ -160,7 +162,7 @@ function findTarget(
     battle: BattleState,
     machine: Unit,
     parameters: MachineParameters,
-): Ref<Host> | null {
+): Ref<MachineShieldHost> | null {
     if (!isPresent(machine) || !hasOccupancy(machine)) {
         return null;
     }
@@ -207,7 +209,7 @@ function leaveContact(battle: BattleState, self: effects.Effect<AuraState, Unit>
     return battle;
 }
 
-export function aura(parameters: MachineParameters): effects.Definition<AuraState, Unit> {
+function aura(parameters: MachineParameters): effects.Definition<AuraState, Unit> {
     const defense = defenseBonus(parameters.defense);
 
     function refresh(battle: BattleState, self: effects.Effect<AuraState, Unit>): BattleState {

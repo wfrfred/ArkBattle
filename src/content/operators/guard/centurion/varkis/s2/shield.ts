@@ -1,16 +1,10 @@
 import * as healing from "../../../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../../../core/common/ref.js";
-import {
-    install,
-    get,
-    setState,
-    type Definition,
-    type Effect,
-} from "../../../../../../core/effect/index.js";
+import { install, get, setState, type Definition } from "../../../../../../core/effect/index.js";
 import {
     barrier,
     setBarrierAmount,
-    type BarrierState,
+    type BarrierEffect,
 } from "../../../../../../core/effects/protection.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import { Hooks } from "../../../../../../core/hook.js";
@@ -30,7 +24,7 @@ type Host = units.Unit & Vitality & SkillCapability;
 
 interface Shield {
     readonly next: number;
-    readonly shield: Ref<Effect<BarrierState, units.Unit & Vitality>> | null;
+    readonly shield: Ref<BarrierEffect> | null;
 }
 
 function shieldController(
