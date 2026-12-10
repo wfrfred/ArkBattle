@@ -1,27 +1,17 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
 import { type State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { allowsEnable, install } from "../../../../../core/effect/index.js";
 import { available } from "../../../../../core/lifetime/index.js";
 import { tremble } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { blockable, blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import { blockable } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import {
-    roundHit,
-    create as attack,
-    createRelease,
-    faceTarget,
-    resetAttack,
-} from "../../../../common/actions/attack.js";
-import { melee } from "../../../../common/targeting.js";
+import { createRelease, resetAttack } from "../../../../common/actions/attack.js";
+import { hatred } from "../../../../common/targeting.js";
+import { createGroupAttack } from "../attack.js";
 import type { Operator } from "../../../common/unit.js";
 import type { Parameters } from "./parameters.js";
 
@@ -85,59 +75,7 @@ function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, t
 }
 
 function createS2Actions(normal: ReturnType<typeof createNormal>, { range, trembleTicks }: S2) {
-    const group = attack<Host>({
-        id: "branch/s2-group",
-        hitType: "PHYSICAL",
-        normalAttack: true,
-        applyWay: "MELEE",
-        period: { type: "ATTACK_SPEED" },
-        timing: attackTiming(46, 24),
-        onStart: faceTarget,
-        select(battle, host) {
-            const self = host.get(battle)!;
-
-            return {
-                state: battle,
-                value: melee(
-                    battle,
-                    self,
-                    self.range.tiles,
-                    Math.max(1, blocker.resolveCapacity(self.definition.blocker, self.blocker)),
-                ),
-            };
-        },
-        output(battle, host, self) {
-            const execution = ref(self);
-
-            for (const target of self.state.round.targets) {
-                const attacker = host.get(battle);
-                if (
-                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                    attacker?.lifecycle !== "ACTIVE"
-                ) {
-                    break;
-                }
-
-                if (!vitality.canReceiveHp(battle, target)) {
-                    continue;
-                }
-
-                const request = createRequest({
-                    attackHit: roundHit(self.state.round),
-                    source: host,
-                    target,
-                    applyWay: "MELEE",
-                    parameters: {
-                        type: "PHYSICAL",
-                        attack: { power: offense.resolveAttack(battle, attacker) },
-                    },
-                });
-                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
-            }
-
-            return battle;
-        },
-    });
+    const group = createGroupAttack("branch/s2-group", attackTiming(46, 24), hatred);
 
     const opening = createRelease<OpeningState, OpeningRound, Host>({
         id: "branch/s2-opening",

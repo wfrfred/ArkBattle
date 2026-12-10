@@ -9,7 +9,8 @@
 ## 共享程序与边界
 
 - [trait.ts](../../../../../src/content/operators/defender/juggernaut/trait.ts) 的 `hooks(blockedDamageScale)` 安装永久标准 `healFree` Effect；倍率非 1 时另安装针对当前阻挡来源的接收 Hook，只改未取消的正值 NORMAL 工作量、排除 LOSS。
-- 普通攻击使用[公共配方](../../../common/README.md)的近战目标选择和标准行动，普通阻挡容量由基础属性配置；各角色的技能攻击模式与自疗／护盾不是绝食的共享实现。泥岩、折桠特殊群攻的容量上限也不应推为普通攻击义务。
+- 普通攻击使用[公共配方](../../../common/README.md)的近战目标选择和标准行动，普通阻挡容量由基础属性配置；各角色的技能攻击模式与自疗／护盾不是绝食的共享实现。泥岩、折桠特殊群攻的容量上限不应推为普通攻击义务。
+- [attack.ts](../../../../../src/content/operators/defender/juggernaut/attack.ts) 的 `createGroupAttack(id, timing, compare)` 承载泥岩 S3 和折桠 S2 后续群攻：先取合格的实际阻挡目标，再按各自排序从当前普攻范围补足有效阻挡容量（至少一）。物理近战普通攻击与输出循环共享，保留同一轮命中样本，逐目标读取当前执行、宿主、接收资格与攻击力。泥岩按创建顺序补足，折桠按仇恨补足；技能各自定义拉伸上限和释放时点，不共享开场及技能生命周期。
 - Y 的邻格条件与 X 的阻挡关系是不同扩展轴，未来需依实际证据决定属性贡献与刷新规则。
 
 ## 已接入干员
@@ -18,4 +19,4 @@
 
 ## 分支验收
 
-- [不屈者 L3](../../../../../test/content/operators/defender/juggernaut/trait.test.js)：入场禁普通疗及当前阻挡来源减伤；Y 尚无验收，个体自疗及技能另见单干员验收。
+- [不屈者 L3](../../../../../test/content/operators/defender/juggernaut/trait.test.js)：入场禁普通疗及当前阻挡来源减伤；Y 尚无验收。群攻容量及排序变化由[折桠](../../../../../test/content/operators/defender/juggernaut/branch.test.js)和[泥岩](../../../../../test/content/operators/defender/juggernaut/mudrock.test.js)的实际技能代表场景验收；个体自疗及技能另见单干员验收。

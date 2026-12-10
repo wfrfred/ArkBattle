@@ -18,6 +18,7 @@ import { update } from "../../../../../dist/core/unit/index.js";
 import { tables } from "../../../../helpers/tables.js";
 import { actionCapability } from "../../../../helpers/actions.js";
 import { battle } from "../../../../helpers/battle.js";
+import { attribute } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { placeOperator, target, advanceTo, advanceUntil, near, chargeAndActivate } from "../../../../helpers/scenario.js";
 
@@ -88,15 +89,15 @@ test("Branch S2 group caps targets by effective block capacity, with a minimum o
     const blocked = target(state, [1.3, 1], { blockable: { volume: 1, restrictions: [] } });
     const nearby = target(blocked.state, [1.1, 1]);
     const third = target(nearby.state, [1.2, 1]);
-    const fourth = target(third.state, [1.4, 1]);
+    const fourth = target(third.state, [1.4, 1], {
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(1, -2, 2), restrictions: [] },
+    });
     let current = acquire(fourth.state, host, blocked.ref);
     const active = activate(current, host);
     current = active.state;
     current = advanceUntil(current, s => hasExecution(s, host, group), 110);
     const targets = host.get(current).action.actions.get(group).execution.state.round.targets;
-    assert.equal(targets.length, 3);
-    assert.equal(targets[0], blocked.ref);
-    assert.ok(targets.includes(nearby.ref) || targets.includes(third.ref));
+    assert.deepEqual(targets, [blocked.ref, fourth.ref, nearby.ref]);
     current = advanceUntil(current, s => [blocked.ref, nearby.ref, third.ref, fourth.ref].filter(ref => hp(s, ref) < 10000).length === 3, 100);
     near(hp(current, blocked.ref), 10000 - config.attributes.attack * 2.5);
 

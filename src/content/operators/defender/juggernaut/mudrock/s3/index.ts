@@ -1,20 +1,8 @@
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../../core/battle/resource/hp/damage/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/state.js";
-import { melee } from "../../../../../common/targeting.js";
-import {
-    roundHit,
-    create as createAttack,
-    faceTarget,
-    resetAttack,
-    type Attack,
-} from "../../../../../common/actions/attack.js";
-import { ref as executionRef } from "../../../../../../core/unit/capability/action/index.js";
+import { resetAttack } from "../../../../../common/actions/attack.js";
+import { createGroupAttack } from "../../attack.js";
 import { all, compose, ref, update } from "../../../../../../core/unit/index.js";
 
 import {
@@ -22,7 +10,6 @@ import {
     type Definition as SkillDefinition,
 } from "../../../../../../core/unit/capability/skill/index.js";
 
-import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import { sort } from "../../../../../../core/common/collection/order.js";
 
 import { stun } from "../../../../../../core/effects/abnormal/index.js";
@@ -34,76 +21,9 @@ import { create as modifier } from "../../../../../../core/common/modifier.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
-import { type AttackHost, type createNormal } from "../attack.js";
+import type { createNormal } from "../attack.js";
 import type { Mudrock } from "../unit.js";
 import { createShelter } from "./shelter.js";
-
-function createAttackS3(): Attack<object, object, AttackHost> {
-    return createAttack<AttackHost>({
-        id: "mudrock/s3",
-        hitType: "PHYSICAL",
-        normalAttack: true,
-        period: { type: "ATTACK_SPEED" },
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 34,
-            triggers: [{ type: "RELEASE", offsetTicks: 17 }],
-            minScale: 0.1,
-            maxScale: null,
-        },
-        onStart: faceTarget,
-        applyWay: "MELEE",
-        select(battle, source) {
-            const self = source.get(battle);
-            if (self === undefined) {
-                return { state: battle, value: [] };
-            }
-
-            return {
-                state: battle,
-                value: melee(
-                    battle,
-                    self,
-                    self.range.tiles,
-                    Math.max(1, blocker.resolveCapacity(self.definition.blocker, self.blocker)),
-                    (left, right) => left.ref.id - right.ref.id,
-                ),
-            };
-        },
-        output(battle, host, self) {
-            const execution = executionRef(self);
-
-            for (const target of self.state.round.targets) {
-                const attacker = host.get(battle);
-                if (
-                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                    attacker?.lifecycle !== "ACTIVE"
-                ) {
-                    break;
-                }
-
-                if (!vitality.canReceiveHp(battle, target)) {
-                    continue;
-                }
-
-                const request = createRequest({
-                    attackHit: roundHit(self.state.round),
-                    source: host,
-                    target,
-                    applyWay: "MELEE",
-                    parameters: {
-                        type: "PHYSICAL",
-                        attack: { power: offense.resolveAttack(battle, attacker) },
-                    },
-                });
-                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
-            }
-
-            return battle;
-        },
-    });
-}
 
 type S3State =
     | { readonly phase: "SHELTER"; readonly effect: Ref<Effect> | null }
@@ -113,7 +33,18 @@ export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
     normal: ReturnType<typeof createNormal>,
 ) {
-    const special = createAttackS3();
+    const special = createGroupAttack(
+        "mudrock/s3",
+        {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 34,
+            triggers: [{ type: "RELEASE", offsetTicks: 17 }],
+            minScale: 0.1,
+            maxScale: null,
+        },
+        () => (left, right) => left.ref.id - right.ref.id,
+    );
     const {
         id,
         range,
@@ -271,7 +202,10 @@ export function createS3(
             return {
                 state: battle,
                 value:
-                    active.lifecycle === "ACTIVE" && (active.state as S3State).phase === "AWAKE"
+                    self.skill.definition === definition &&
+                    active.lifecycle === "ACTIVE" &&
+                    "phase" in active.state &&
+                    active.state.phase === "AWAKE"
                         ? [special.id]
                         : [],
             };

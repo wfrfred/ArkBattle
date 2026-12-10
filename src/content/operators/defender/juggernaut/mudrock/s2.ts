@@ -38,7 +38,8 @@ import { duration, install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./healing.js";
 import type { Parameters } from "./parameters.js";
 
-import { type AttackHost, type createNormal } from "./attack.js";
+import type { AttackHost } from "../attack.js";
+import type { createNormal } from "./attack.js";
 
 interface SkillAttackState {
     readonly activation: ActivationRef;

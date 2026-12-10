@@ -13,14 +13,8 @@ import {
     type Attack,
 } from "../../../../common/actions/attack.js";
 
-import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
-import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
-
-import { type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
-import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import type { Range } from "../../../../../core/unit/capability/range/index.js";
-
-export type AttackHost = Sided & Occupancy & Blocker & Offense & Range;
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import type { AttackHost } from "../attack.js";
 
 const timing = {
     type: "SCALED",

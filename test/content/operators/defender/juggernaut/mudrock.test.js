@@ -104,7 +104,11 @@ test("S3 shelters, slows nearby enemies, then awakens with a stun and multi-targ
     const second = target(first.state, [1, 0], fields, { locomotion: { mode: "WALK" } });
     const third = target(second.state, [1, 0], fields, { locomotion: { mode: "WALK" } });
     const blocked = target(third.state, [0.6, 0], { ...fields, blockable: { volume: 1, restrictions: [] } }, { locomotion: { mode: "WALK" } });
-    const state = advanceBlocking(blocked.state);
+    const highHatred = target(blocked.state, [1, 0], {
+        ...fields,
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(1, -2, 2), restrictions: [] },
+    }, { locomotion: { mode: "WALK" } });
+    const state = advanceBlocking(highHatred.state);
     assert.equal(host.get(state).blocker.relations.length, 1);
     const activated = chargeAndActivate(state, host, 100);
     assert.ok(activated.value);
@@ -119,7 +123,10 @@ test("S3 shelters, slows nearby enemies, then awakens with a stun and multi-targ
 
     current = advanceUntil(current, next => next.events.some(event => event.type === "DAMAGE" && event.targetUnitId !== host.id), 60);
     const hits = current.events.filter(event => event.type === "DAMAGE" && event.targetUnitId !== host.id);
-    assert.equal(new Set(hits.map(event => event.targetUnitId)).size, 3);
+    const hitIds = new Set(hits.map(event => event.targetUnitId));
+    assert.equal(hitIds.size, 3);
+    assert.ok(hitIds.has(first.ref.id) && hitIds.has(second.ref.id));
+    assert.equal(hitIds.has(highHatred.ref.id), false);
     for (const hit of hits) near(hit.amount, baseAttack * 2);
 
     current = advanceUntil(current, next => host.get(next).skill.activation === null, 630);
