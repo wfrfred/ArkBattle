@@ -122,7 +122,7 @@ output 接收当前从零开始的段序。RELEASE 每次完整执行释放许�
 
 afterOutput 只在对应执行仍 ACTIVE 时进入，不是无条件清理回调；它自身也可取消执行或结束技能。回调后重新读取同一身份，避免重复完成。已经发生的输出、耗弹与后继责任由具体内容的消费时序决定。
 
-[弹药行动组合器](../../src/content/common/actions/ammo.ts)仅接收单释放点 SingleAttackTiming，在启动时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，另按必填 checkAt 选择 AFTER_OUTPUT（正常 afterOutput 清除待检查事实后检查）或 ACTION_END（留待 onEnd 检查）。本轮先结束时均由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
+[弹药行动组合器](../../src/content/common/actions/ammo.ts)仅接收单释放点 SingleAttackTiming，在准备时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。必填 spareable 声明本行动是否享受标准免耗；有资格时在 Core 同步启动回调中完成命中采样后，复查宿主、精确 Execution 和原 AMMO Activation 均 ACTIVE，再采样当前有效概率（0 和 1 不抽随机数）。决定绑定本轮，不随提供者变化重新采样，不传播到下一轮；已决定免耗的消费仍发名义计数通知，实际扣减为 0。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，另按必填 checkAt 选择 AFTER_OUTPUT（正常 afterOutput 清除待检查事实后检查）或 ACTION_END（留待 onEnd 检查）。本轮先结束时均由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
 
 Locomotion 的移动许可独立判断当前状态；敌人可登记 casting 限制。Action 字段发布不自动维护 Blocking，改变阻挡资格的内容须显式复核关系。
 

@@ -38,7 +38,7 @@
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
 | [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；选择性时间倍率周期独立接续冷却比例 | [Action](../../test/core/action.test.js) |
-| [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算 | [Skill](../../test/core/skill.test.js) |
+| [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算，弹药报告区分名义消耗与实扣（含免耗） | [Skill](../../test/core/skill.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；分组竞争和合并保留正确实例及时间预算；清洗按独立实例耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
@@ -51,6 +51,7 @@
 | [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效；有效震颤从无到有同步通知 | [麻痹](../../test/core/effects/paralysis.test.js) |
 | [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序；分类型脆弱竞争、公共单次抵挡成功消费；持续不死多来源及 HP／债务保底而不拦显式离场 | [保护](../../test/core/effects/protection.test.js) |
 | [Effect](effect.md#标准属性效果) | 虚弱、三类鼓舞、轻量化、两类精力充沛及标准自然 SP 加值各自竞争，鼓舞标记独立于准入 | [属性效果](../../test/core/effects/attribute.test.js) |
+| [Effect](effect.md#标准弹药免耗) | 标准免耗竞争按最高概率，禁用胜者不改选弱者 | [弹药免耗](../../test/core/effects/skill.test.js) |
 | [Effect](effect.md) | 坚忍的生命采样与独立属性绑定及乘区；起飞的层级与阻挡变化 | [坚忍](../../test/core/effects/berserk.test.js)、[起飞](../../test/core/effects/liftoff.test.js) |
 
 ## Battlefield、空间与调度
@@ -103,7 +104,7 @@
 | [Data](data.md) | 养成与选中技能、天赋及模组按原表解析，入口拒绝未支持配置 | [干员参数](../../test/content/operators/parameters.test.js) |
 | [Data](data.md) | 敌人继承与关卡覆盖规范化 | [敌人参数](../../test/content/enemies/parameters.test.js) |
 | [Level](level.md)、[Data](data.md) | 关卡装配独立于编队、原表预置及波次解析绑定实际内容 | [关卡](../../test/content/level/create.test.js)、[预置](../../test/content/level/predefined.test.js)、[路线调度](../../test/content/level/route-schedule.test.js) |
-| [公共配方](../content/common/README.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
+| [公共配方](../content/common/README.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药名义计数与同步命中后免耗抽样 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
 | [公共配方](../content/common/README.md)、[Skill](skill.md) | 未支付开场同步取消并禁止常规攻击，结束解锁，不派发攻击释放 | [Startup](../../test/content/actions/startup.test.js) |
 | [公共配方](../content/common/README.md)、[Skill](skill.md) | 机会驱动替代攻击在实际攻击准备中激活，未启动执行时清理该轮激活 | [Replacement](../../test/content/actions/replacement.test.js) |
 | [公共配方](../content/common/README.md) | 入场型光环在启用与目标入场时判断资格，子效果随所属作用域清理；CLEARED 仅重连被清洗目标 | [Aura](../../test/content/common/aura.test.js) |

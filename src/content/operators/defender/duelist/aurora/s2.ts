@@ -31,6 +31,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         ammoPerAction: 1,
+        spareable: true,
         consumeAt: "RELEASE",
         checkAt: "ACTION_END",
         prepare(battle, host) {

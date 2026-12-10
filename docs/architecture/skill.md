@@ -63,11 +63,11 @@ TIME 保存本轮截止 Tick，extendTime 明确调整它；INFINITE 由内容�
 
 Ammo 贡献的登记和撤销不依赖静态或当前 Duration 类型，也不改变已运行预算。只有本轮返回 AMMO 时，才以本轮 amount 为基础，在支付前采样贡献。公式为 `max(1, base + Σaddition + RoundToEven(base × Σratio))`，固定追加不参与比例乘算。当前覆盖初始基础上限与原始上限相同的普通情况，运行中基础上限变化尚未支持。
 
-consume 按完整指定数额消费，允许负余量，不自动结束；check 独立检查同一 Activation 并结束耗尽轮次。replenish 同时受本次容量和累计补弹额度限制；grant 是内容自身增加，不占普通补弹额度，但仍受容量限制。结束丢弃余量不算消费。
+consume 接收正整数名义数额 requested，默认按完整指定数额消费，允许负余量，不自动结束；合法普通计数节点可显式传入 `{ spare: true }`，此时实际扣减 amount 为 0，不改余额，但仍派发 ammoConsumed。通知区分 requested、实际 amount 和前后快照；免耗时 previous 与 current 相同，不先扣后返。check 独立检查同一 Activation 并结束耗尽轮次。replenish 同时受本次容量和累计补弹额度限制；grant 是内容自身增加，不占普通补弹额度，但仍受容量限制。结束丢弃余量不算消费。
 
 ammoReplenished 仅通知普通补弹的正实际增量，保存 requested、实际量和前后快照；grant 不派发该通知。嵌套业务不重算已经确定的报告。
 
-具体行动决定消费节点。[弹药行动组合器](action.md#8-普通攻击释放-hook-与移动)在启动时采样 Activation Ref，由具体消费时点决定 RELEASE 或 AFTER_OUTPUT；消费后即使行动中断也检查同轮耗尽，末弹输出与耗尽结束分离。旧行动不能消费新激活，取消本身不推导消费或返还。AMMO 是预算模型，不是全部“弹药类技能”加成资格。
+具体行动决定消费节点。[弹药行动组合器](action.md#8-普通攻击释放-hook-与移动)在准备时采样 Activation Ref，由具体消费时点决定 RELEASE 或 AFTER_OUTPUT；消费后即使行动中断也检查同轮耗尽，末弹输出与耗尽结束分离。旧行动不能消费新激活，取消本身不推导消费或返还。标准免耗效果通过共享 DEFAULT 组选择有效概率，只有内容显式允许的行动在登记后启动时抽样，直接 consume 默认不享受免耗。AMMO 是预算模型，不是全部“弹药类技能”加成资格。
 
 ## 4. Restriction、程序与 Hook
 

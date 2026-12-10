@@ -1,4 +1,6 @@
 import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
+import { chance } from "../../../core/battle/rng.js";
+import { resolveSpareAmmoProbability } from "../../../core/effects/skill.js";
 
 import {
     ref as executionRef,
@@ -32,6 +34,7 @@ import type { Trigger } from "./timeline.js";
 export interface State {
     readonly activation: ActivationRef | null;
     readonly pendingCheck: boolean;
+    readonly spared: boolean;
 }
 
 export interface AmmoPrepared<T extends Unit = Unit & Vitality> {
@@ -49,6 +52,7 @@ export interface AmmoAttackDefinition<H extends object = object, T extends Unit 
         Result<AmmoPrepared<T> | null>
     >;
     readonly ammoPerAction: number;
+    readonly spareable: boolean;
     readonly consumeAt: "RELEASE" | "AFTER_OUTPUT";
     readonly checkAt: "AFTER_OUTPUT" | "ACTION_END";
 }
@@ -79,7 +83,9 @@ function spend<T extends Unit>(
         },
     });
     // A successful consume publishes ammunition before dispatching its reentrant notification.
-    const consumed = consume(pending, activation, amount);
+    const consumed = consume(pending, activation, amount, {
+        spare: current.state.round.data.spared,
+    });
 
     return consumed.value.type === "APPLIED" ? consumed.state : battle;
 }
@@ -93,7 +99,7 @@ export function create<H extends object = object, T extends Unit = Unit & Vitali
     const onEnd = definition.onEnd;
     assertPositiveSafeInteger(amount, "attack ammunition consumption");
 
-    return createPrepared<object, State, H & SkillCapability, T>({
+    const program = createPrepared<object, State, H & SkillCapability, T>({
         ...definition,
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host, self) {
@@ -115,6 +121,7 @@ export function create<H extends object = object, T extends Unit = Unit & Vitali
                         activation:
                             activation?.duration.type === "AMMO" ? activationRef(activation) : null,
                         pendingCheck: false,
+                        spared: false,
                     },
                 },
             };
@@ -161,4 +168,43 @@ export function create<H extends object = object, T extends Unit = Unit & Vitali
             return pendingCheck && activation !== null ? check(battle, activation) : battle;
         },
     });
+
+    return {
+        ...program,
+        onStart(battle, host, self, action) {
+            battle = program.onStart?.(battle, host, self, action) ?? battle;
+
+            if (!definition.spareable) {
+                return battle;
+            }
+
+            const reference = executionRef(self);
+            const current = reference.get(battle);
+            const unit = host.get(battle);
+            if (current?.lifecycle !== "ACTIVE" || unit?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
+            const activation = current.state.round.data.activation?.get(battle);
+            if (activation?.lifecycle !== "ACTIVE" || activation.duration.type !== "AMMO") {
+                return battle;
+            }
+
+            const probability = resolveSpareAmmoProbability(battle, host);
+            if (probability === 0) {
+                return battle;
+            }
+
+            const sampled =
+                probability === 1 ? { state: battle, value: true } : chance(battle, probability);
+
+            return setExecutionState(sampled.state, reference, {
+                ...current.state,
+                round: {
+                    ...current.state.round,
+                    data: { ...current.state.round.data, spared: sampled.value },
+                },
+            });
+        },
+    };
 }

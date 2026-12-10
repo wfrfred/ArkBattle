@@ -284,6 +284,10 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 - `peakPerformanceAttack(ratio)` 与 `peakPerformanceAttackSpeed(amount)` 为精力充沛的两个标准子项，分别在 `attribute/peak-performance/attack` 和 `attribute/peak-performance/attack-speed` DEFAULT 组取最高，输出普通攻击力乘数和实际攻速加值。血线门槛、父效果生命周期和具体参数归 Content，不能用一个竞争父项代替两个独立子项。
 - `spRecover(amount)`（`attribute/sp-recover`）为自然 SP 回复速度加值的标准 DEFAULT 组，取最高实际值；不同于回复倍率、外部技力回复及独立的坚忍回复速度贡献。
 
+### 标准弹药免耗
+
+[spareAmmo(probability)](../../src/core/effects/skill.ts)（`skill/spare-ammo`）使用唯一共享 DEFAULT 竞争组，概率在 [0,1]，priority 取相同数值。`resolveSpareAmmoProbability(battle, host)` 查询当前有效胜者，无宿主或没有有效胜者时返回 0；最高竞争者被停用时遵循 DEFAULT 既有规则，不改选弱者。效果自身不写 Skill State、扣弹或抽样；有明确免耗资格的程序在本轮 Action 的同步启动时取得一次样本，后续实际计数仍调用统一 `consume`。名义量／实扣量及取消契约见 [Skill](skill.md) 和 [Action](action.md)，不为所有 AMMO 或直接消耗节点自动加免耗。依据 [Case 09](../research/cases/09-skill-mechanisms-and-requirements.md) 及[免耗证据](../research/evidence/p1g-spare-shot-20261210/README.md)。
+
 ### 起飞与坚忍
 
 `liftoff` 组合空中阻挡规则和独立的 motionTargetFreeRestriction，一次提交变更再结算解除关系，自身 Layer 不变。对异阵营来源，普通单层阻挡规则比较其目标层与来源 Layer；缺少来源层不满足该规则，同阵营不受影响，选择器可以按 Restriction 身份豁免。多个独立起飞实例中只有最后一个 ACTIVE 实例结束／停用才恢复默认阻挡规则。外部地块独立覆盖 BlockMode 与混合阻挡规则的完整组合仍按真实内容接入。依据[空中阻挡研究](../research/cases/21-tippi-air-blocking.md)。

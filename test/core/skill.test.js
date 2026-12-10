@@ -854,6 +854,47 @@ test("AMMO samples its charged base before payment and applies capacity, consump
     assert.equal(first.value.get(state), undefined);
 });
 
+test("spared consumption notifies its nominal count without deducting or replacing the budget", () => {
+    const reports = [];
+    const definition = {
+        id: "operator",
+        hooks: Hooks.empty().set(skills.ammoConsumed, {
+            id: "observe-consume", priority: 0,
+            invoke(state, { event }) {
+                reports.push(event);
+                assert.equal(event.ref.get(state).duration, event.current);
+                return { state, value: undefined };
+            },
+        }),
+        skill: { definition: {
+            id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
+            activation: {
+                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
+                initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
+            },
+        } },
+    };
+    const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    const source = units.ref(get(initial, 0));
+    const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
+    const before = activated.value.get(activated.state);
+
+    assert.throws(() => skills.consume(activated.state, activated.value, 0, { spare: true }), RangeError);
+    const spared = skills.consume(activated.state, activated.value, 2, { spare: true });
+    assert.deepEqual(spared.value, { type: "APPLIED", amount: 0, remaining: 1 });
+    assert.equal(activated.value.get(spared.state), before);
+    assert.deepEqual(reports, [{ ref: activated.value, requested: 2, amount: 0, previous: before.duration, current: before.duration }]);
+    const paid = skills.consume(spared.state, activated.value, 2);
+    assert.deepEqual(paid.value, { type: "APPLIED", amount: 2, remaining: -1 });
+    assert.deepEqual(reports[1], {
+        ref: activated.value, requested: 2, amount: 2,
+        previous: before.duration, current: activated.value.get(paid.state).duration,
+    });
+    const finished = skills.check(paid.state, activated.value);
+    assert.equal(skills.consume(finished, activated.value, 1, { spare: true }).value.type, "REJECTED");
+    assert.equal(reports.length, 2);
+});
+
 test("Ammo contributions registered and withdrawn during TIME affect only later AMMO durations", () => {
     const program = {
         id: "changing-duration",

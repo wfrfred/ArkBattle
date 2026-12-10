@@ -41,6 +41,7 @@ export function resolveCapacity(base: number, modifiers: Iterable<Modifier>): nu
 
 export interface Consumed {
     readonly ref: ActivationRef;
+    readonly requested: number;
     readonly amount: number;
     readonly previous: Ammo;
     readonly current: Ammo;
@@ -61,9 +62,10 @@ export type Outcome =
 export function consume(
     battle: BattleState,
     reference: ActivationRef,
-    amount = 1,
+    requested = 1,
+    options: { readonly spare?: boolean } = {},
 ): Result<Outcome> {
-    assertPositiveSafeInteger(amount, "skill ammunition consumption");
+    assertPositiveSafeInteger(requested, "skill ammunition consumption");
 
     const self = reference.host.get(battle);
     if (self === undefined) {
@@ -79,16 +81,22 @@ export function consume(
     }
 
     const previous = active.duration;
-    const current = { ...previous, remaining: previous.remaining - amount };
+    const amount = options.spare ? 0 : requested;
+    const current =
+        amount === 0 ? previous : { ...previous, remaining: previous.remaining - amount };
 
-    battle = replaceUnits(battle, [
-        {
-            ...self,
-            skill: { ...self.skill, activation: { ...active, duration: current } },
-        },
-    ]);
+    if (amount !== 0) {
+        battle = replaceUnits(battle, [
+            {
+                ...self,
+                skill: { ...self.skill, activation: { ...active, duration: current } },
+            },
+        ]);
+    }
+
     battle = dispatch(battle, units.ref(self), ammoConsumed, {
         ref: reference,
+        requested,
         amount,
         previous,
         current,
