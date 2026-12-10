@@ -3,14 +3,11 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
 import {
-    roundHit,
     createPrepared,
-    faceTarget,
     resetAttack,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import { targets } from "../targeting.js";
-import { createLaunch, normal, normalTiming, slot } from "./attack.js";
+import { createLaunch, normal, normalTiming, slot, volley } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { BluePoison } from "./unit.js";
 
@@ -36,26 +33,9 @@ export function createS2(
     const enhanced = createPrepared<object, object, BluePoison>({
         ...slot,
         id: "blue-poison/venom-spread",
-        prepare: (battle, host) => ({
-            state: battle,
-            value: {
-                hitType: "PHYSICAL",
-                targets: targets(battle, host.get(battle)!, 3),
-                timing,
-                data: {},
-            },
-        }),
-        onStart: faceTarget,
-        output(battle, host, self, _action, segmentIndex) {
-            const receivers = self.state.round.targets;
-
-            return launch(
-                battle,
-                host,
-                segmentIndex === 0 ? receivers : [receivers[0]],
-                roundHit(self.state.round),
-            );
-        },
+        ...volley(launch, 3, timing, (locked, segmentIndex) =>
+            segmentIndex === 0 ? locked : [locked[0]],
+        ),
     });
     const definition: SkillDefinition<object, object, BluePoison> = {
         id: skill.id,

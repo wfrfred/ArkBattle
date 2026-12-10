@@ -9,7 +9,9 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import {
     roundHit,
     faceTarget,
+    type AttackRound,
     type PreparedAttackDefinition,
+    type ScaledAttackTiming,
     type SingleScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
@@ -90,22 +92,39 @@ export function createLaunch(talent: Parameters["talent"], scale: number) {
 
 export type Launch = ReturnType<typeof createLaunch>;
 
-export function normal(launch: Launch) {
+export function volley(
+    launch: Launch,
+    count: number,
+    timing: ScaledAttackTiming,
+    receivers: (
+        locked: AttackRound<object>["targets"],
+        segmentIndex: number,
+    ) => readonly Ref<Unit & Vitality>[],
+) {
     return {
         prepare: (battle, host) => ({
             state: battle,
             value: {
                 hitType: "PHYSICAL",
-                targets: targets(battle, host.get(battle)!, 1),
-                timing: normalTiming,
+                targets: targets(battle, host.get(battle)!, count),
+                timing,
                 data: {},
             },
         }),
         onStart: faceTarget,
-        output: (battle, host, self) =>
-            launch(battle, host, self.state.round.targets, roundHit(self.state.round)),
+        output: (battle, host, self, _action, segmentIndex) =>
+            launch(
+                battle,
+                host,
+                receivers(self.state.round.targets, segmentIndex),
+                roundHit(self.state.round),
+            ),
     } satisfies Pick<
         PreparedAttackDefinition<object, object, BluePoison>,
         "prepare" | "onStart" | "output"
     >;
+}
+
+export function normal(launch: Launch) {
+    return volley(launch, 1, normalTiming, (locked) => locked);
 }
