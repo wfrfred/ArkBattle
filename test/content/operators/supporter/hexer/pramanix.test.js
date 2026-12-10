@@ -63,7 +63,7 @@ test("S1 supplies two-target attacks even before T2 unlock, with speed reduction
     near(resolveSpeed(a.ref.get(state)), 100);
 });
 
-test("T2 attacks two enemies with independent module cold rolls and S2 lowers both defenses of all contacts", () => {
+test("T2 attacks two enemies with independent module cold rolls", () => {
     const p = resolve({ ...profile, module: { id: "uniequip_002_slbell", level: 3 } }, tables);
     const source = placeOperator(battle([], { rngState: 8 }), create(p), [2, 1]);
     const stats = health(10000, { defense: attribute(100), resistance: attribute(50) });
@@ -73,8 +73,17 @@ test("T2 attacks two enemies with independent module cold rolls and S2 lowers bo
     let state = advanceUntil(c.state, current => [a,b,c].filter(enemy => hp(current, enemy.ref) < 10000).length === 2, 100);
     assert.equal([a,b,c].filter(enemy => hp(state, enemy.ref) === 10000).length, 1);
     assert.equal([a,b,c].filter(enemy => forHost(state, enemy.ref).some(effect => effect.definition === coldForEnemy)).length, 1);
-    const started = chargeAndActivate(state, source.ref, p.skill.cost);
-    state = started.state;
+});
+
+test("S2 lowers both defenses of all contacts, independently for each source", () => {
+    const p = resolve(profile, tables);
+    const source = placeOperator(battle(), create(p), [2, 1]);
+    const stats = health(10000, { defense: attribute(100), resistance: attribute(50) });
+    const a = target(source.state, [3, 1], { vitality: stats });
+    const b = target(a.state, [3, 0], { vitality: stats });
+    const c = target(b.state, [4, 1], { vitality: stats });
+    const started = chargeAndActivate(c.state, source.ref, p.skill.cost);
+    let state = started.state;
     for (const enemy of [a, b, c]) {
         near(vitality.resolveDefense(state, enemy.ref.get(state)), 100 * (1 + p.skill.defense));
         near(vitality.resolveResistance(state, enemy.ref.get(state)), 50 * (1 + p.skill.resistance));

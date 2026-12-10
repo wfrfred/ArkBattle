@@ -1,4 +1,4 @@
-import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
+import type { ApplyWay, AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
@@ -16,7 +16,7 @@ import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import {
     roundHit,
     create as attack,
-    type AttackTiming,
+    type AttackDefinition,
 } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
@@ -44,30 +44,40 @@ function selectTargets(battle: BattleState, self: Operator, targets: number) {
     ).map(ref);
 }
 
-export function createAttack(parameters: Parameters, id: string, targets: number, direct: boolean) {
-    const applyWeaken = moduleHit(parameters.module);
+type HitParameters = Pick<Parameters, "module" | "cold">;
 
-    function hit(
+function createHit({ module, cold }: HitParameters, applyWay: ApplyWay) {
+    const applyWeaken = moduleHit(module);
+
+    const applyCold: (
+        battle: BattleState,
+        source: Ref<Unit> | null,
+        target: Ref<Unit & Vitality>,
+    ) => BattleState =
+        cold === null
+            ? (battle) => battle
+            : (battle, source, target) => {
+                  const roll = rng.chance(battle, cold.chance);
+
+                  return roll.value
+                      ? applyColdForEnemy(roll.state, target, source, cold.ticks)
+                      : roll.state;
+              };
+
+    return (
         battle: BattleState,
         host: Ref<Operator>,
         target: Ref<Unit & Vitality>,
         snapshot: number,
         attackHit: AttackHit,
-    ) {
+    ) => {
         if (!canReceiveHp(battle, target)) {
             return battle;
         }
 
         const owner = host.get(battle);
         const source = owner === undefined ? null : host;
-        battle = applyWeaken(battle, source, target);
-
-        if (parameters.cold !== null) {
-            const roll = rng.chance(battle, parameters.cold.chance);
-            battle = roll.value
-                ? applyColdForEnemy(roll.state, target, source, parameters.cold.ticks)
-                : roll.state;
-        }
+        battle = applyCold(applyWeaken(battle, source, target), source, target);
 
         if (!canReceiveHp(battle, target)) {
             return battle;
@@ -78,7 +88,7 @@ export function createAttack(parameters: Parameters, id: string, targets: number
             attackHit,
             source: current === undefined ? null : host,
             target,
-            applyWay: direct ? "MELEE" : "RANGED",
+            applyWay,
             parameters: {
                 type: "ARTS",
                 attack: {
@@ -89,39 +99,19 @@ export function createAttack(parameters: Parameters, id: string, targets: number
 
         return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
             .state;
-    }
-
-    const launch = singleTarget.create<Operator, { attack: number; readonly attackHit: AttackHit }>(
-        { id: "projectile_slbell", speedPerSecond: 6, lifetimeTicks: secondsToTicks(10) },
-        (battle, host, target, snapshot) =>
-            hit(battle, host, target, snapshot.attack, snapshot.attackHit),
-    );
-    const timing: AttackTiming = {
-        type: "SCALED",
-        beginTicks: 0,
-        durationTicks: 35,
-        triggers: [{ type: "RELEASE", offsetTicks: 15 }],
-        minScale: 0.1,
-        maxScale: 1,
     };
+}
 
+function createAttack(
+    targets: number,
+    configuration: Pick<AttackDefinition<Operator>, "id" | "applyWay" | "timing">,
+    output: ReturnType<typeof createHit>,
+) {
     return attack<Operator>({
-        id,
+        ...configuration,
         normalAttack: true,
         hitType: "ARTS",
-        applyWay: direct ? "MELEE" : "RANGED",
         period: { type: "ATTACK_SPEED" },
-        timing: direct
-            ? (battle, host: Ref<Operator & ActionCapability>) => {
-                  const period = Math.max(1, roundToEven(resolveAttackPeriod(host.get(battle)!)));
-
-                  return {
-                      type: "FIXED",
-                      durationTicks: period,
-                      triggers: [{ type: "RELEASE", offsetTicks: Math.min(15, period) }],
-                  };
-              }
-            : timing,
         select: (battle, host) => ({
             state: battle,
             value: selectTargets(battle, host.get(battle)!, targets),
@@ -137,15 +127,57 @@ export function createAttack(parameters: Parameters, id: string, targets: number
                 }
 
                 const power = resolveAttack(battle, owner);
-                battle = direct
-                    ? hit(battle, host, target, power, roundHit(self.state.round))
-                    : launch(battle, host, target, {
-                          attack: power,
-                          attackHit: roundHit(self.state.round),
-                      });
+                battle = output(battle, host, target, power, roundHit(self.state.round));
             }
 
             return battle;
         },
     });
+}
+
+export function createNormal(parameters: Pick<Parameters, "module" | "cold" | "targets">) {
+    const hit = createHit(parameters, "RANGED");
+    const launch = singleTarget.create<Operator, { attack: number; readonly attackHit: AttackHit }>(
+        { id: "projectile_slbell", speedPerSecond: 6, lifetimeTicks: secondsToTicks(10) },
+        (battle, host, target, snapshot) =>
+            hit(battle, host, target, snapshot.attack, snapshot.attackHit),
+    );
+
+    return createAttack(
+        parameters.targets,
+        {
+            id: "normal-attack",
+            applyWay: "RANGED",
+            timing: {
+                type: "SCALED",
+                beginTicks: 0,
+                durationTicks: 35,
+                triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+                minScale: 0.1,
+                maxScale: 1,
+            },
+        },
+        (battle, host, target, power, attackHit) =>
+            launch(battle, host, target, { attack: power, attackHit }),
+    );
+}
+
+export function createDirect(parameters: HitParameters, targets: number) {
+    return createAttack(
+        targets,
+        {
+            id: "pramanix/skill-attack",
+            applyWay: "MELEE",
+            timing: (battle, host: Ref<Operator & ActionCapability>) => {
+                const period = Math.max(1, roundToEven(resolveAttackPeriod(host.get(battle)!)));
+
+                return {
+                    type: "FIXED",
+                    durationTicks: period,
+                    triggers: [{ type: "RELEASE", offsetTicks: Math.min(15, period) }],
+                };
+            },
+        },
+        createHit(parameters, "MELEE"),
+    );
 }

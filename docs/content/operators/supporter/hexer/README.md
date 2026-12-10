@@ -9,7 +9,7 @@
 ## 共享程序与边界
 
 - [trait.ts](../../../../../src/content/operators/supporter/hexer/trait.ts) 的 `moduleHit` 安装限时标准虚弱，参数由实际模组 trait 解析，目标须具有 Offense；最高比例竞争由 Core 处理。
-- 当前普通法术攻击在初雪的 [attack.ts](../../../../../src/content/operators/supporter/hexer/pramanix/attack.ts)，锁定 Range 内按仇恨优先的 DEFAULT 地空敌人，普通用追踪弹；多目标与技能直接攻击、寒冷及光环为个人机制，不是分支共享入口。
+- 当前普通法术攻击在初雪的 [attack.ts](../../../../../src/content/operators/supporter/hexer/pramanix/attack.ts)，锁定 Range 内按仇恨优先的 DEFAULT 地空敌人，普通用追踪弹；普攻和技能的静态攻击方式在构造期选择，共享初雪的输出程序。多目标、技能直接攻击、寒冷及光环为个人机制，不是分支共享入口。
 - 后续应区分法术攻击形式、实际名单及 UMD-X 附件资格；UMD-Y 的存在检测属于分支职责，需核实与凝滞师 DEC-X 类机制的范围／位阶差异，再决定足够共享的抽象，不从现有代码推断其绑定。
 
 ## 已接入干员

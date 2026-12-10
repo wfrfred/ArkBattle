@@ -10,17 +10,18 @@ export interface Module {
     readonly durationTicks: number;
 }
 
-export function moduleHit(parameters: Module | null) {
-    const definition = parameters === null ? null : weaken(parameters.reduction);
+export function moduleHit(
+    parameters: Module | null,
+): (battle: BattleState, source: Ref<Unit> | null, target: Ref<Unit>) => BattleState {
+    if (parameters === null) {
+        return (battle) => battle;
+    }
+
+    const definition = weaken(parameters.reduction);
 
     return (battle: BattleState, source: Ref<Unit> | null, target: Ref<Unit>) => {
         const receiver = target.get(battle);
-        if (
-            definition === null ||
-            parameters === null ||
-            receiver === undefined ||
-            !hasOffense(receiver)
-        ) {
+        if (receiver === undefined || !hasOffense(receiver)) {
             return battle;
         }
 
