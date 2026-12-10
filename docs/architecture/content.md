@@ -84,7 +84,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 具体内容依据实际机制选择时序、资格与后继。例如技能取代普攻必须明确取消及冷却处理；抵挡类效果须判定实际接收类型、性质与许可，只有取消成功后才执行耗盾、治疗或额外 SP 等后继，普通 HIT 资格仍独立。通用运行协议见 [Action](action.md)、[Resource](resource.md) 与 [Effect](effect.md)。
 
-具体内容必须区分原生证据、已经确认的项目选择及尚未核实的差异。已确认的空间、调度及查询策略见 [Tactical](semantics.md#已确认的项目政策)。随机机制核实生效资格、概率及抽样独立性，固定种子的随机序列和消费方式沿用项目实现，不将客户端随机序列作为独立战术要求。公开玩法与原生运行证据不能互相冒充；未支持的配置由具体内容入口明确拒绝。
+具体内容必须区分原生证据、已经确认的项目选择及尚未核实的差异。已确认的空间、调度及查询策略见 [战斗语义与支持范围](semantics.md#已确认的项目政策)。随机机制核实生效资格、概率及抽样独立性，固定种子的随机序列和消费方式沿用项目实现，不将客户端随机序列作为独立战术要求。公开玩法与原生运行证据不能互相冒充；未支持的配置由具体内容入口明确拒绝。
 
 ### 行动时序取证
 
@@ -92,7 +92,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的部署限制（此前核对的 55 名均与[实际 Prefab 初值](../research/evidence/placement-20261209/README.md)一致）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的部署限制（[原表与 Prefab 初值的核对证据](../research/evidence/placement-20261209/README.md)）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &

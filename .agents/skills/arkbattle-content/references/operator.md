@@ -1,25 +1,24 @@
 # 干员装配与参数
 
-先读所属子职业 README、单干员备忘（若已有）及[共享目录](../../../../docs/content/common/README.md)，对照实际源码；分支契约不等于当前实现覆盖。权威入口：[Content 装配](../../../../docs/architecture/content.md#单位内容的归属)、[接口约定](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)、[干员资料](../../../../docs/architecture/data.md#干员静态资料)。
+先读所属子职业 README、单干员备忘（若已有）及[共享目录](../../../../docs/content/common/README.md)，了解已证分支契约和当前覆盖。权威入口：[Content 装配](../../../../docs/architecture/content.md#单位内容的归属)、[接口约定](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)、[干员资料](../../../../docs/architecture/data.md#干员静态资料)。
+
+**第一次接入先看完整范例**：[极光目录](../../../../src/content/operators/defender/duelist/aurora/)。按 `parameters.ts` → `unit.ts` → `attack.ts` / `s1.ts` / `s2.ts` 阅读，认识参数、能力装配和行为之间的关系。范例只展示写法，机制配置仍以对应证据和契约为准。
 
 ## 1. 从资料到明确的构造配置
 
-- 确认角色 ID、基础职业与子职业，目录/测试/备忘使用原表 appellation 的 lower kebab-case，职业和分支按本地 Classification。额外职业不改变目录和行为归属。
-- `resolve(configuration, tables)` 选择实际支持的配置，读取属性、技能等级、天赋、模组、范围及专属召唤参数；统一使用现有标准解析，再解释本内容的黑板。不要把原表整个角色返回给战斗程序，也不要重复保存 Card 费用或手写本可解析的部署类型。
-- 无模组明确 `null`；有技能使用 SkillSelection。技能解析核对声明的实际 SP 回复方式；无资源被动按无 SP 入口验证合法占位，容量/弹药按真实技能配置，不从原表调度标签反推行为。未知/未支持配置明确拒绝，不吞异常兜底。
-- Parameters 只包含已选中的行为所需事实。多槽用 `type: "S1" | "S2" | "S3"`，槽内保存实际配置。不用可空字段猜槽，不把 `undefined` 当业务模式；合法缺省回调与数学中性值不是此规则禁止的对象。
+1. 确认角色 ID、基础职业和子职业。职业及分支按本地 Classification；干员目录、测试、备忘使用原表 appellation 的 lower kebab-case。额外职业不改变目录归属。
+2. 写 `resolve(configuration, tables)`：先用标准解析取得选中配置的属性、范围、技能、天赋和模组，再解释个体黑板及召唤物参数。无模组显式 `null`，有技能使用 SkillSelection。核对 SP 回复方式、合法无 SP 占位及真实容量；未支持配置明确拒绝。
+3. 用 Parameters 保存实际行为需要的事实。多槽使用 `type: "S1" | "S2" | "S3"`；不同槽各自声明配置。合法可选回调、数学中性值保留既有缺省语义。
+
+**范例**：[极光 parameters.ts](../../../../src/content/operators/defender/duelist/aurora/parameters.ts)，重点看标准解析、按槽返回参数；真实弹药容量由对应技能定义提供。
+
+高频误区：直接把原表角色传给战斗程序；重复保存 Card 费用与可解析的部署类型；靠 `undefined` 或原表调度标签猜测技能行为。
 
 ## 2. 划分文件与构造期分派
 
-| 情形 | 写法 |
-| --- | --- |
-| 普通攻击 | 完整工厂 `createNormal`；供替代组合器的未封装行为按实际职责命名，复用分支工厂时不建空壳。 |
-| 所有技能简单 | `skill.ts` 分别导出 `createS1/createS2/...`。 |
-| 任一技能含独立专属攻击、状态机、光环或弹道 | 所有已实现槽改为 `sN.ts`；较大槽用 `sN/index.ts` 加职责文件，与 `skill.ts` 互斥。 |
-| 分支基础特性/一级模组 | 已证共性归子职业，即使只有首名消费者；只实际不同的内容程序留个体。标准能力能直接表达的不额外包装。 |
-| 真正的静态差异 | 在构造时决定选哪个行为工厂、附件或程序；动态激活、目标、状态等仍在相应运行时读取。 |
-
-示意（保持既有具体技能返回类型；不是要求新建统一技能基型）：
+1. 从分支 README 找到已证基础特性、一级模组与已有实现，将个体差异留在所属机制。共有语义从首名消费者起归分支；标准能力可以直接装配。
+2. 选择文件组织：完整普通攻击工厂为 `createNormal`，供组合器使用的未封装行为按实际职责命名；复用分支入口时省去个体空壳。技能均简单时在 `skill.ts` 分别导出 `createS1/createS2/...`；任一槽需要独立攻击、状态机、光环或弹道时，所有已实现槽按 `sN.ts` 拆分，较大槽使用 `sN/index.ts` 加职责文件，与 `skill.ts` 互斥。
+3. 在 `unit.ts` 按静态槽、模组和天赋解锁选择工厂；相同机制仅数值不同时复用参数化程序。运行中按实际 Activation 生命周期选择普通或技能 Action。
 
 ```ts
 const skill = parameters.skill.type === "S1"
@@ -27,21 +26,36 @@ const skill = parameters.skill.type === "S1"
     : createS2(parameters.skill);
 ```
 
-当两槽攻击形态不同，按实际 Activation 生命周期显式选择普通/技能 Action；不要让普通攻击的每次输出反推静态槽。仅数值差异可复用同一参数化工厂。不要因文件规范强拆真正共同的协议。
+**范例**：[极光 unit.ts](../../../../src/content/operators/defender/duelist/aurora/unit.ts)，看各槽构造选择和当前激活模式的独立分派；实际共享设施查分支 README。
+
+高频误区：普通攻击每次输出都反推静态技能槽；仅为目录对称而拆开真正共同的协议。
 
 ## 3. 能力和精确类型
 
-`unit.ts` 明确具体宿主能力，在 Unit Definition 中组合实际行为和 Hook，使用 `satisfies` 或具体返回类型检查配对。Action/Skill 泛型指向相应宿主；局部程序仅要求其实际读取或修改的能力。已具备精确类型的身份保留类型；从宽 Unit 读取时用现有能力守卫，禁止用断言恢复擦除的私有状态。
+1. 在 `unit.ts` 声明具体宿主能力，以自身的 `definition` 类型组合共享 Operator 基型、实际能力、Action/Skill 和 Hook，使用 `satisfies` 或具体返回类型检查配对。
+2. 为局部程序声明实际读取或修改的最小能力；从宽 Unit 取得能力时使用现有守卫，已经精确配对的 Ref 保留类型。高台、零阻挡按真实配置装配，部署格统一使用 Placement。
+3. 将局部状态放在所属程序；领域操作返回新战斗后，按精确身份获取接续所需的当前事实，区分当前 ACTIVE、ENDING 与历史来源。
 
-- 使用共享普通 Operator 基型及配置片段，不给基型挂局部匿名字段，不把部署属性等领域量塞进标签。高台/零阻挡按实际能力配置，部署格使用统一 Placement。
-- Hook/Effect/Action 的局部状态归所属程序；领域操作返回新战斗后用精确身份读取最新事实，不从旧对象推断资格。需要当前执行时区分 ACTIVE 与 ENDING，需历史来源时按相应领域契约。
+**范例**：[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的 `Definition<Poison, Unit & Vitality>`，只要求独立周期伤害实际使用的宿主能力；完整 Unit 能力装配见上节极光。
+
+高频误区：用断言恢复擦除的私有状态；在公共基型增加匿名字段或把部署属性塞进标签。
 
 ## 4. Card、编队和召唤物
 
-同一份 Parameters 分别提供 `create(parameters)` 和 `createCard(parameters)`，使用合法的 Battle 初始配对入口；普通 Card 不用中心注册表。普通卡只表达实际部署资格、费用、冷却，专属费用/供给规则在 Card 模块或相关内容配方。编队级初始效果由所属程序提供，不绑定 Card 初始化或 Unit 入场。
+1. 由同一份 Parameters 分别生成 `create(parameters)` 与 `createCard(parameters)`，供合法 Battle 初始配对入口使用。普通 Card 表达实际部署资格、费用、冷却；专属规则归所属 Card 模块或内容配方。
+2. 编队初始效果由所属程序提供，初始化、入场和后续行为各按实际时点装配。
+3. 专属召唤物放在 `summons/`：明确 TOKEN/TRAP 等实际身份，核实属性实时/历史继承、合法格子、费用/部署位、库存/冷却、主人、终结及返费规则。区分稳定 Card 主人身份和当次部署 Unit Ref，将依赖绑定到实际需结束的单位或 Activation。供给与主人查询先查共享目录和分支。
 
-召唤物归 `summons/`：核实身份、属性实时/历史继承、合法格、费用/部署位、库存/冷却、主人身份、结束与返费，各自显式配置 TOKEN/TRAP 等实际资料。稳定 Card 主人身份与具体部署实例 Ref 是不同事实；绑定到实际需结束的单位或 Activation，不默认把主人退场、技能结束、手撤、自毁混成同一终结原因。已有查询及供给机制查共享目录/分支，不为一项装置发明公共生命周期。
+**范例**：[凯瑟琳 unit.ts](../../../../src/content/operators/supporter/artificer/catherine/unit.ts) 的干员/Card 双入口与[专属装置 unit.ts](../../../../src/content/operators/supporter/artificer/catherine/summons/shield/unit.ts) 的独立身份、能力与主人关系。
+
+高频误区：用中心映射替代独立 Card 构造；把手撤、自毁、技能结束和主人退场当作同一种终结原因。
 
 ## 5. 交付检查
 
-按[四层验收](../../../../test/README.md#content-四层验收)用公共/分支代表证明共有程序，个体验收真正特殊语义；新干员显式登记 [Roster](../../../../test/content/operators/roster.test.js) 的 parameters/unit 导入及 entry 代表配置（不是自动发现）；Roster 验收接入，不逐技能等级验证普通配置。具体备忘写三段，并更新分支 README 的实现/待支持范围与真实验收入口。已证分支契约不因暂未实现而删除。
+1. 按[四层验收](../../../../test/README.md#content-四层验收)选择代表场景，共性归 L2/L3，具体特殊语义归 L4。新干员显式登记 [Roster](../../../../test/content/operators/roster.test.js) 的 parameters/unit 导入及 entry 代表配置。
+2. 写三段式备忘，更新分支 README 的实现与待支持范围，保留已证但尚未实现的分支契约。
+3. 按 Skill 主流程定向验收、复审、原子提交。
+
+**范例**：[决战者 L3](../../../../test/content/operators/defender/duelist/duelist.test.js) 与[极光 L4](../../../../test/content/operators/defender/duelist/aurora.test.js)，看分支共享与个体行为的测试归属。
+
+高频误区：以为 Roster 自动发现新干员；为普通配置和已验收的公共机制重复铺测试矩阵。

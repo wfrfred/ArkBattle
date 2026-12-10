@@ -1,4 +1,4 @@
-# 哨戒铁卫（sentry-protector）
+# 哨戒铁卫（Sentry Protector）
 
 ## 分支特性与一级模组
 

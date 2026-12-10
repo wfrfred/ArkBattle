@@ -1,4 +1,4 @@
-# 本源铁卫（primal-protector）
+# 本源铁卫（Primal Protector）
 
 ## 分支特性与一级模组
 

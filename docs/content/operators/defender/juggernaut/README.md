@@ -1,4 +1,4 @@
-# 不屈者（juggernaut）
+# 不屈者（Juggernaut）
 
 ## 分支特性与一级模组
 

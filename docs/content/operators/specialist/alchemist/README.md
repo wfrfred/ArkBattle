@@ -1,4 +1,4 @@
-# 炼金师（alchemist）
+# 炼金师（Alchemist）
 
 ## 分支特性与一级模组
 

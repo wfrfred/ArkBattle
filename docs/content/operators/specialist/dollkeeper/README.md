@@ -1,4 +1,4 @@
-# 傀儡师（dollkeeper）
+# 傀儡师（Dollkeeper）
 
 ## 分支特性与一级模组
 
@@ -11,7 +11,7 @@
 - [trait.ts](../../../../../src/content/operators/specialist/dollkeeper/trait.ts) 的 `formHooks` 管理同一 Unit Ref／Card 的本体、入替身过渡、替身、返身过渡；`phase` 供内容选择对应行动。致死干预须在已有不死等保护不足以避免归零时发生，夹 HP 至 1；替身可真正死亡，任何阶段仍允许手撤。
 - 当前以风丸实际绑定证明切换：过渡期间保护并清理普通效果、保留耐久和精确阶段保护，释放阻挡、取消旧攻击与技能，清空 SP 余额及回复时钟而不重置 EP；过渡内恢复满 HP，替身禁用技能和 SP 回复，返身再次清理、恢复及启用本体，不产生新部署或初始 SP。依据 [Case 11](../../../../research/cases/11-damage-apply-and-hp-application.md)、[Case 01](../../../../research/cases/01-buff-installation-and-parent-scope.md) 与[实际 Buff 审计](../../../../research/evidence/core-buff-audit-20261209/README.md)。
 - 持续时间、范围、X 攻击贡献、入返过渡时长及可选入场输出由内容配置，本体普通近战候选可用[公共 targeting](../../../../../src/content/common/targeting.ts)，具体替身攻击由个体装配（风丸替身可选地空目标）；Y 的生命变化未实现，其他角色替身的时序、范围（含原表 `talent_override_rangeid_flag` 差异）、伤害形式与其他特性绑定应核实后再接入。
-- 风丸的入替身 T38 群伤及 S2 独立纸偶是个人机制；纸偶是另一个召唤物实例，不属于分支本体切换生命周期。
+- 风丸的入替身过渡开始后第 38 Tick 的群伤及 S2 独立纸偶是个人机制；纸偶是另一个召唤物实例，不属于分支本体切换生命周期。
 
 ## 已接入干员
 

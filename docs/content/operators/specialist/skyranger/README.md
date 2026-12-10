@@ -1,4 +1,4 @@
-# 巡空者（skyranger）
+# 巡空者（Skyranger）
 
 ## 分支特性与一级模组
 

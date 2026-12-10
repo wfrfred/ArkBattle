@@ -1,40 +1,59 @@
 # Action、技能时序与伤疗输出
 
-领域权威：[Action](../../../../docs/architecture/action.md)、[Skill](../../../../docs/architecture/skill.md)、[Resource](../../../../docs/architecture/resource.md)、[Targeting](../../../../docs/architecture/targeting.md)、[Projectile](../../../../docs/architecture/projectile.md)。先查[公共设施目录](../../../../docs/content/common/README.md)选已有配方、边界及 L2 代表，分支已有攻击/治疗查看分支 README。不要在此维护不断增长的接口列表。
+领域权威：[Action](../../../../docs/architecture/action.md)、[Skill](../../../../docs/architecture/skill.md)、[Resource](../../../../docs/architecture/resource.md)、[Targeting](../../../../docs/architecture/targeting.md)、[Projectile](../../../../docs/architecture/projectile.md)。实际配方及 L2 入口查[公共设施目录](../../../../docs/content/common/README.md)，分支攻击与治疗查所属 README。以下从行动身份开始，逐层确定时序、绑定与输出。
 
 ## 1. 先确定行动与技能的关系
 
+1. 根据真实机制选择行动组织方式：
+
 | 真实行为 | 表达 |
 | --- | --- |
-| 常规普通攻击 | 完整普通 Action 工厂 `createNormal`，明确选敌、面向、攻击时钟、释放和输出，`normal-attack`/`normal-heal`。 |
-| 共享一个攻击机会的强力击 | 复用替代型组合器，普通行为不封装成第二份完整时钟；强化成功后锁定该轮行为和激活。 |
-| 技能独占攻击形态 | 独立 Action，由构造期选定技能所提供；按实际激活态切换，保留已证时钟、取消与恢复规则。普通行为不反向读取技能槽决定伤害。 |
-| 不攻击的开场/装填/独立施法 | 表达独立 Action；只在真的攻击 RELEASE 时发布攻击事实、贡献攻回。未付费开场与已激活独立施法不同。 |
-| 弹药攻击 | 明确实际容量、消费时点、耗尽检查时点、取消/STOP 的收尾。扣弹不等同技能立刻结束；使用对应配方和既定精确激活身份。 |
+| 常规普通攻击 | 完整 `createNormal` 工厂，使用 `normal-attack`/`normal-heal`，声明选敌、面向、时钟、释放及输出。 |
+| 共享攻击机会的强力击 | 普通与强化使用未封装行为，交给替代型组合器共享时钟；强化成功后锁定该轮行为及激活。 |
+| 技能独占攻击形态 | 由选中技能提供独立 Action，按真实激活态切换，明确中断与恢复。 |
+| 不攻击的开场/装填/独立施法 | 表达独立 Action，按实际行为决定是否有攻击 RELEASE；分别处理未付费开场及已激活施法。 |
+| 弹药攻击 | 明确容量、消费时点、耗尽检查时点和取消/STOP 收尾，按精确激活选择对应配方；扣弹与技能结束是两个时点。 |
 
-完整 Definition 显式提供实际 `normalAttack`、`applyWay`、period/时序、prepare 或 select、输出与 hitType。不能用 run-time 伤害类型反推行动方式，也不要给纯计时 Action 伪造攻击释放。
+2. 构造实际 Definition：显式 `normalAttack`、`applyWay`、period/时序、prepare 或 select、output 及 hitType（无攻击的定时 Action 使用其对应定义）。
+3. 在 Unit 装配中按已选技能提供实际 Action，并按其生命周期实现选择及结束。
+
+**范例**：[极光 attack.ts](../../../../src/content/operators/defender/duelist/aurora/attack.ts) 的完整单目标普通攻击；[海沫 s1.ts](../../../../src/content/operators/guard/reaper/highmore/s1.ts) 的替代型强力击，重点看两种行为如何交给同一个轮次组合器。
+
+高频误区：用第二套普通攻击时钟模拟强力击；给纯装填或等待伪造攻击释放/攻回；根据运行时伤害类型反推行动方式。
 
 ## 2. 时序、选择与绑定
 
-按[时序取证](../../../../docs/architecture/content.md#行动时序取证)核对实际能力配置、动画绑定、触发点、倍率、前后摇、中断及作用域。持续、消耗、冷却、执行占用是不同事实；选敌失败不支付/付费的处理按具体机制证据。不用延长 Action 占用代替资源或在途门禁。
+1. 按[时序取证](../../../../docs/architecture/content.md#行动时序取证)确认实际能力配置、动画绑定、触发点、倍率、前后摇、中断及作用域；分别记录执行占用、冷却、持续时间、资源消耗，按证据处理选敌失败与支付边界。
+2. 标明锁定、各 RELEASE/OUTPUT 触发、资源接收及结束的实际先后。锁定后应用真实接收/复验策略；确有跳跃、重选或动态模式时声明其独立资格和时点。
+3. 独立施法与 Skill 的相互终结使用精确 ActivationRef/ExecutionRef，启动失败取消原轮、消费和结束回调按原身份收尾。取消、替换或同步结算后，按精确 Ref 重读执行资格，区分 ACTIVE、ENDING。发射弹道后明确其独立寿命、命中、返回、消除、停止与超时；逻辑 Projectile ID 使用实际发射键，来源采样和回退按 [Projectile 命中](../../../../docs/architecture/projectile.md#7-命中与内容状态)。
 
-- 明确锁定、RELEASE、OUTPUT、资源接收及结束的先后。锁定后按真实接收/复验策略，不把普通选敌重跑当作默认兜底；确有跳跃、重选/动态模式等行为才声明。
-- 独立施法与 Skill 的相互终结绑定精确 ActivationRef/ExecutionRef；不依赖宿主当前任意另一轮激活。启动失败取消原轮，消费及技能/执行结束后的回调按原身份收尾。取消、替换、同步结算后重读最新 Ref，判断 ACTIVE 或 ENDING 而非只判非 null。
-- 弹道与攻击 Action 的寿命是独立的，明确出程、命中资格、消除、停止及超时后继。逻辑 Projectile ID 取实际发射键，不从角色内部简写自造；来源仍可读取与已注销的采样回退按 [Projectile 命中](../../../../docs/architecture/projectile.md#7-命中与内容状态)。特殊独立脉冲不直接套用普通弹道回退规则。
+**范例**：[极光 s2.ts](../../../../src/content/operators/defender/duelist/aurora/s2.ts) 将激活、开场和弹药消耗/耗尽检查组织在技能内；[回环射手 projectile.ts](../../../../src/content/operators/sniper/loopshooter/projectile.ts) 展示独立弹道身份、终结和来源读回边界。
+
+高频误区：锁定失败后默认重新完整索敌；将当前任意激活当成原轮；延长 Action 占用替代资源或在途门禁、把普通追踪回退当作所有独立输出的规则。
 
 ## 3. 输出请求与命中上下文
 
+1. 根据实际行动/输出选择资源类别、攻击方式、性质、来源和归属，并确定威力实时读取还是快照、HIT 许可及公式豁免。
+2. 为普通攻击保留其真实攻击轮命中样本；独立输出使用自身上下文。治疗明确区分选敌与接收：
+
 | 情形 | 要点 |
 | --- | --- |
-| 纯治疗 Action | **`applyWay: "NONE"`，`hitType: null`**。治疗弹是运输，不因此变成远程伤害。多模式伤疗声明各实际 Action/输出分类。 |
-| 普通物理/法术攻击 | 按真实方式、类型及攻击轮命中样本构造伤害请求；普通攻击有物法命中率等样本时沿轮次传递 `roundHit(self.state.round)`，不每次弹跳/多目标重新抽轮级事实。 |
-| 独立 DOT、反伤、自损、元素爆发等 | 按自身资源性质、来源/归属和实际作用途径声明，不偷继承发起攻击的 hit 样本；不属于攻击轮则 `attackHit: null`。独立附加是否绑定该轮由证据决定。 |
-| 明确目标的 Healing | **healFree 只限制普通 HP 治疗选择，不是接收免疫**。新选目标（含实际落点重选、后续跳跃）及附件准入按自身资格；已绑定目标的直接结算及已附着的周期治疗不再以 healFree 拦接收，不把真正的选敌阶段与接收阶段混为一谈。 |
+| 纯治疗 Action | **`applyWay: "NONE"`、`hitType: null`**。弹道是运输；多模式伤疗按各实际 Action/输出分类。 |
+| 普通物理/法术攻击 | 按真实方式与类型构造请求，轮级命中样本沿输出传递 `roundHit(self.state.round)`，弹跳/多目标共享实际轮级事实。 |
+| 独立 DOT、反伤、自损、元素爆发等 | 依据自身资源性质、来源及作用方式；不属于攻击轮时显式 `attackHit: null`，是否绑定该轮依证据。 |
+| 明确目标的 Healing | **healFree 只限制普通 HP 治疗选择，不是接收免疫**。落点重选、后续跳跃与附件准入按实际资格，已绑定的直接结算与附着后周期治疗按接收契约。 |
 
-实际 Calculate/Apply 使用所属完整操作，攻击方/受击方公式与接收阶段不要混成单笔标签。输出程序决定威力实时/快照、是否绕过公式、来源、HIT 许可及死亡归属，不能仅从距离、范围、技能状态或名义来源猜测。负生命、直接 LOSS、正常物法伤害与治疗的分类按 Resource 契约。
+3. 使用所属 Calculate/Apply 完整操作，保持公式与接收阶段的职责；负生命、LOSS、正常伤害和治疗的分类见 Resource 契约。
+
+**范例**：[守望者 healing.ts](../../../../src/content/operators/medic/watchman/healing.ts) 的纯治疗 `applyWay` 与 `hitType` 配置（仅参考分类）；[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的独立周期伤害、来源与公式豁免。普通伤害轮样本见第 1 节极光 attack.ts。
+
+高频误区：每个输出重新抽攻击轮命中率；因弹道或治疗者部署位而使用 RANGED；在已绑定的直接/周期 Healing 接收阶段再次检查 healFree。
 
 ## 4. 组合和验收
 
-优先选择满足真实语义的已有原语/配方，必要时直接合法 Definition；不改写工厂私有轮状态或通过匿名字段绕过能力边界。选型时区分运动与命中、持续接触与独立驻留周期、普通锁定与重新选链；具体变化轴查共享设施文档。原生已证不同停止、来源或时钟政策不能为去重而抹平。
+1. 按实际机制在公共目录和分支 README 选择配方：区分运动与命中、接触与独立驻留、普通锁定与重新选链；现有配方足够时组合，否则使用合法 Definition 或先评审真实缺口。
+2. 保留已证停止、来源、时钟等变化轴。L2 负责公共时序/消费/输出，L3 负责共有特性，L4 选个体特殊机制的最小代表场景，记录原生依据、项目取舍与未闭合边界。
 
-L2 负责公共时序/消费/输出，L3 负责共有特性，L4 只选具体独立机制的一条最小代表（真正影响结果的时点、触发、目标、生命周期等）；利用现有场景，不重复证明每个配置值。具体备忘注明原生依据、项目取舍和未闭合边界。
+**范例**：[替代攻击 L2](../../../../test/content/actions/replacement.test.js) 和[极光 L4](../../../../test/content/operators/defender/duelist/aurora.test.js)：公共合同与具体弹药、技能行为分别验收。
+
+高频误区：改写工厂私有轮状态或新增匿名字段绕过能力边界；为去重抹平真实语义，或为同一公共契约在各干员重复铺测试。
