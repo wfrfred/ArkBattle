@@ -101,7 +101,7 @@ function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<obj
             }
 
             battle = battleUnits.setHook(battle, battleUnits.entered, {
-                id,
+                id: `@effect/${self.id}/entered`,
                 priority: 0,
                 invoke: (state, target) => ({ state: apply(state, target), value: undefined }),
             });
@@ -114,7 +114,11 @@ function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<obj
         },
         onDisable(battle, self) {
             const id = `${breathId}/${self.id}`;
-            battle = battleUnits.removeHook(battle, battleUnits.entered, id);
+            battle = battleUnits.removeHook(
+                battle,
+                battleUnits.entered,
+                `@effect/${self.id}/entered`,
+            );
 
             for (const target of units.all(battle).filter(hasOffense)) {
                 battle = units.update(battle, units.ref(target), removeAttackContribution(id));

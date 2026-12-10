@@ -178,7 +178,7 @@ export function blockedArtsFragile(ratio: number) {
         onEnable(state, self) {
             const parent = ref(self);
             const refresh = {
-                id,
+                id: `@effect/${self.id}/refresh`,
                 priority: 0,
                 invoke: (battle: State) => ({ state: rebuild(battle, parent), value: undefined }),
             };
@@ -194,7 +194,10 @@ export function blockedArtsFragile(ratio: number) {
             state = update(
                 state,
                 self.ref.host,
-                compose(removeHook(blocker.acquired, id), removeHook(blocker.released, id)),
+                compose(
+                    removeHook(blocker.acquired, `@effect/${self.id}/refresh`),
+                    removeHook(blocker.released, `@effect/${self.id}/refresh`),
+                ),
             );
 
             return clear(state, self);

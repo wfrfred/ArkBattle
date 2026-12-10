@@ -63,7 +63,7 @@ function shieldEffect({
                 state,
                 self.ref.host,
                 unitHooks.setHook(receiving, {
-                    id: `${SHIELD}/${self.id}`,
+                    id: `@effect/${self.id}/shield`,
                     priority: 0,
                     accepts: (_battle, context) =>
                         context.type === "DAMAGE" && context.request.nature !== "LOSS",
@@ -107,7 +107,7 @@ function shieldEffect({
             updateUnit(
                 state,
                 self.ref.host,
-                unitHooks.removeHook(receiving, `${SHIELD}/${self.id}`),
+                unitHooks.removeHook(receiving, `@effect/${self.id}/shield`),
             ),
         onTick(state, self) {
             const { layers, remainingTicks } = self.state;

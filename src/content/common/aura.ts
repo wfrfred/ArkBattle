@@ -112,7 +112,7 @@ export function entryAura<S extends object, H extends object>(
         onEnable(battle, self) {
             const identity = ref(self);
             battle = observers.setHook(battle, observers.entered, {
-                id: `${id}/${self.id}`,
+                id: `@effect/${self.id}/entered`,
                 priority: 0,
                 invoke: (state, target) => ({
                     state: attach(state, identity, ref(target)),
@@ -148,7 +148,7 @@ export function entryAura<S extends object, H extends object>(
             return battle;
         },
         onDisable(battle, self) {
-            battle = observers.removeHook(battle, observers.entered, `${id}/${self.id}`);
+            battle = observers.removeHook(battle, observers.entered, `@effect/${self.id}/entered`);
             battle = setState(battle, ref(self), { recipients: [], pendingReconnects: new Map() });
 
             for (const recipient of self.state.recipients) {

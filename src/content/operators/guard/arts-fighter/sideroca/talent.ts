@@ -56,7 +56,7 @@ function endurance(talent: NonNullable<Parameters["talent"]>) {
                 battle,
                 host,
                 setHook(targetKilled, {
-                    id,
+                    id: `@effect/${self.id}/kill-count`,
                     priority: 0,
                     invoke(state) {
                         const current = identity.get(state);
@@ -92,7 +92,12 @@ function endurance(talent: NonNullable<Parameters["talent"]>) {
                 }),
             );
         },
-        onDisable: (battle, self) => update(battle, self.ref.host, removeHook(targetKilled, id)),
+        onDisable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                removeHook(targetKilled, `@effect/${self.id}/kill-count`),
+            ),
     } satisfies Definition<{ readonly remaining: number }, Host>;
 }
 

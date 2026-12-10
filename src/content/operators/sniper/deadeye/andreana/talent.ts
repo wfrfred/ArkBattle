@@ -43,7 +43,7 @@ function abyssalSpeed(speed: number): Definition<object, null> {
             }
 
             battle = observers.setHook(battle, observers.entered, {
-                id: registration,
+                id: `@effect/${self.id}/entered`,
                 priority: 0,
                 invoke: (state, target) => ({ state: apply(state, target), value: undefined }),
             });
@@ -56,7 +56,7 @@ function abyssalSpeed(speed: number): Definition<object, null> {
         },
         onDisable(battle, self) {
             const registration = `${id}/${self.id}`;
-            battle = observers.removeHook(battle, observers.entered, registration);
+            battle = observers.removeHook(battle, observers.entered, `@effect/${self.id}/entered`);
 
             for (const target of all(battle).filter(actions.hasAction)) {
                 battle = update(battle, ref(target), actions.removeSpeedContribution(registration));

@@ -217,7 +217,7 @@ export function protectionAura(
         onEnable(battle, self) {
             const identity = effectRef(self);
             battle = observers.setHook(battle, observers.entered, {
-                id: `${id}/${self.id}`,
+                id: `@effect/${self.id}/entered`,
                 priority: 0,
                 invoke: (state, target) => ({
                     state: vitality.hasVitality(target)
@@ -231,7 +231,7 @@ export function protectionAura(
         },
         onTick: refreshAll,
         onDisable(battle, self) {
-            battle = observers.removeHook(battle, observers.entered, `${id}/${self.id}`);
+            battle = observers.removeHook(battle, observers.entered, `@effect/${self.id}/entered`);
             battle = setState(battle, effectRef(self), { children: new Map() });
 
             for (const child of self.state.children.values()) {

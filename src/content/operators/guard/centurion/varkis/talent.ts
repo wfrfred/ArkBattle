@@ -25,7 +25,7 @@ function aura(scale: number) {
                 battle,
                 self.ref.host,
                 units.setHook(damage.sourceFormula, {
-                    id: `${id}/${self.id}`,
+                    id: `@effect/${self.id}/damage`,
                     priority: 0,
                     invoke(state, { request }, parameters) {
                         const owner = self.ref.host.get(state);
@@ -57,7 +57,7 @@ function aura(scale: number) {
             units.update(
                 battle,
                 self.ref.host,
-                units.removeHook(damage.sourceFormula, `${id}/${self.id}`),
+                units.removeHook(damage.sourceFormula, `@effect/${self.id}/damage`),
             ),
     } satisfies Definition<object, units.Unit>;
 

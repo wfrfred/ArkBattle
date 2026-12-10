@@ -65,7 +65,7 @@ function shieldController(
                 battle,
                 self.ref.host,
                 units.setHook(healing.targetApplied, {
-                    id: `varkis/overflow/${self.id}`,
+                    id: `@effect/${self.id}/overflow`,
                     priority: -1000,
                     invoke(state, { application }) {
                         const controller = ref(self).get(state);
@@ -118,7 +118,7 @@ function shieldController(
             units.update(
                 battle,
                 self.ref.host,
-                units.removeHook(healing.targetApplied, `varkis/overflow/${self.id}`),
+                units.removeHook(healing.targetApplied, `@effect/${self.id}/overflow`),
             ),
     };
 }
