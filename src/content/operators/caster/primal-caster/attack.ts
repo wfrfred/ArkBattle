@@ -18,7 +18,7 @@ import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-export function selectTargets(battle: BattleState, self: Operator, maxTargets = 1) {
+export function selectTargets(battle: BattleState, self: Operator, maxTargets: number) {
     return topK(
         all(battle)
             .filter(targeting.damage(self)(battle))
@@ -87,7 +87,7 @@ interface AttackConfig<H extends Operator> {
     readonly id: string;
     readonly timing: ScaledAttackTiming;
     readonly projectile: singleTarget.Parameters;
-    readonly maxTargets?: number;
+    readonly maxTargets: number;
     readonly beforeHit?: BeforeHit<H>;
 }
 

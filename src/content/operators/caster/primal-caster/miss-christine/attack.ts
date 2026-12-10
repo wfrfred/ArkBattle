@@ -5,6 +5,7 @@ import type { Christ } from "./unit.js";
 export function createNormal() {
     return createAttack<Christ>({
         id: "normal-attack",
+        maxTargets: 1,
         projectile: {
             id: "projectile_chr_christ",
             speedPerSecond: 10,

@@ -9,8 +9,9 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/caster/primal-caster/attack.ts) 组织普通选敌、选择数量、法术弹道及可选命中前业务；前置元素 HP 伤害可由技能显式绑定，而非普攻统一施加。
+- [attack.ts](../../../../../src/content/operators/caster/primal-caster/attack.ts) 组织普通选敌、显式目标名额、法术弹道及可选命中前业务；前置元素 HP 伤害可由技能显式绑定，而非普攻统一施加。
 - [trait.ts](../../../../../src/content/operators/caster/primal-caster/trait.ts) 提供元素爆发资格和按已接收的法术伤害工作值转 EP 的来源伤害后程序，明确元素类型和比例（非 ATK、非实际 HP 截差、不接受被拒绝的伤害）；[module.ts](../../../../../src/content/operators/caster/primal-caster/module.ts) 提供 PRI-X 输出倍率 Hook。
+- [skill.ts](../../../../../src/content/operators/caster/primal-caster/skill.ts) 组织折光及 Miss.Christine S1 的持续攻击形态：起止切换时取消旧攻击、清目的行动冷却，期间施加固定攻击力增益和法伤转 EP Hook，激活结束时撤销两者（包括宿主已进入 ENDING 的清理）。具体技能选择攻击形态、目标名额、元素种类及前置命中业务；折光 S2 攻速强化与 Miss.Christine S2 独立驻留弹道不使用该程序。
 - 具体元素种类、伤害触发、技能生效资格及范围附着按角色机制；PRI-Y 待实际范围和回复路径证实，不把折光天赋的凋亡存在条件直接当成其所有资格。
 
 ## 已接入干员
@@ -20,4 +21,4 @@
 
 ## 分支验收
 
-- [primal-caster.test.js](../../../../../test/content/operators/caster/primal-caster/primal-caster.test.js)：异种元素爆发下的 PRI-X 元素 HP 输出，与已结算法伤值衍生 EP。
+- [primal-caster.test.js](../../../../../test/content/operators/caster/primal-caster/primal-caster.test.js)：异种元素爆发下的 PRI-X 元素 HP 输出，与已结算法伤值衍生 EP、技能结束恢复普通法术攻击。

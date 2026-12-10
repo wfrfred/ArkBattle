@@ -11,7 +11,7 @@ import type { Kaitou } from "./unit.js";
 
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
-    normal: { readonly id: string },
+    normal: Pick<actions.Definition, "id">,
 ) {
     const attack = createAttack<Kaitou>({
         id: "diamante/s2",

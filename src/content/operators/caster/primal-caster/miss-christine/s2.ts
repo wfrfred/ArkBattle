@@ -240,7 +240,7 @@ function createCast(skill: Skill) {
         prepare(battle, host) {
             const unit = host.get(battle)!;
             const active = unit.skill.activation;
-            const [target] = selectTargets(battle, unit);
+            const [target] = selectTargets(battle, unit, 1);
             if (active?.lifecycle !== "ACTIVE" || target === undefined) {
                 return { state: battle, value: null };
             }
@@ -298,7 +298,7 @@ export function createS2(skill: Skill, normal: ReturnType<typeof createNormal>) 
             requirement: skill.cost,
             cost: skill.cost,
             ignoreRestrictions: [],
-            accepts: (battle, host) => selectTargets(battle, host.get(battle)!).length > 0,
+            accepts: (battle, host) => selectTargets(battle, host.get(battle)!, 1).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");

@@ -22,6 +22,7 @@ const normalTiming: ScaledAttackTiming = {
 export function createNormal() {
     return createAttack<Kaitou>({
         id: "normal-attack",
+        maxTargets: 1,
         timing: normalTiming,
         projectile: { id: "projectile_chr_kaitou", speedPerSecond: 10, lifetimeTicks: 300 },
     });
