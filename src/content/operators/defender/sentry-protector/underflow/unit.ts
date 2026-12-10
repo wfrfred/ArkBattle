@@ -5,7 +5,7 @@ import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { reveal } from "../module.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
-import { createRangedAttack } from "../attack.js";
+import { createNormal } from "../attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -16,7 +16,7 @@ export type Underflow = Operator & ActionCapability<Underflow> & SkillCapability
 export function create(parameters: Parameters): Underflow["definition"] {
     const { attributes, skill } = parameters;
     const attach = createTalent(parameters.talent);
-    const normal = createRangedAttack(
+    const normal = createNormal(
         { id: "projectile_chr_udflow", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
         {
             type: "SCALED",

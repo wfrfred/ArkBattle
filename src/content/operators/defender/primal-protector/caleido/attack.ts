@@ -92,7 +92,7 @@ export const slot = {
     initialize: (battle: BattleState) => ({ state: battle, value: {} }),
 };
 
-export function createNormal() {
+export function normalBehavior() {
     return {
         prepare: (battle: BattleState, host: Ref<Caleido>) => ({
             state: battle,

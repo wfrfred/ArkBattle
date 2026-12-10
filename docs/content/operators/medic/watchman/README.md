@@ -7,7 +7,7 @@
 
 ## 共享程序与边界
 
-- [healing.ts](../../../../../src/content/operators/medic/watchman/healing.ts) 提供 `candidates`、`inRange`、`priority`、`heal` 与 `normal`：默认治疗选择 Range 内单个缺血、可受疗的 DEFAULT 地空盟友（可含自身），先血比后普通仇恨，`normal` 使用[普通单目标追踪治疗配方](../../../common/README.md)，读取实时攻击力、来源注销时回退发射样本；`heal` 仍供飞行技能的专属治疗输出使用。
+- [healing.ts](../../../../../src/content/operators/medic/watchman/healing.ts) 提供 `candidates`、`inRange`、`priority`、`heal` 与 `createNormal`：默认治疗选择 Range 内单个缺血、可受疗的 DEFAULT 地空盟友（可含自身），先血比后普通仇恨，`createNormal` 使用[普通单目标追踪治疗配方](../../../common/README.md)，读取实时攻击力、来源注销时回退发射样本；`heal` 仍供飞行技能的专属治疗输出使用。
 - 起降目前归风絮的 [flight.ts](../../../../../src/content/operators/medic/watchman/taraxacum/flight.ts)，使用 [Core liftoff](../../../../../src/core/effects/liftoff.ts) 及独立行动切换；起飞改写阻挡与受选资格而非单位 Layer，不能解读为所有守望者固定可阻挡两个空中敌人。见 [Case 21](../../../../research/cases/21-tippi-air-blocking.md) 及[风絮实际绑定](../../../../research/evidence/3c-mechanisms-20261209/README.md)。
 - 后续接入需核对另一角色的起降触发、阶段、阻挡与飞行治疗形态，再收敛共有流程；天赋飞行筛选、随机治疗、次级弹和溅射是风絮个人行为，不作分支义务。
 

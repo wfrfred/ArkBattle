@@ -5,13 +5,13 @@ import { selectTargets } from "../action.js";
 import type { Parameters } from "./parameters.js";
 import type { Caleido } from "./unit.js";
 
-import { createNormal, slot, strike, timing } from "./attack.js";
+import { normalBehavior, slot, strike, timing } from "./attack.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const selected = replacement.create<object, object, Caleido>({
         ...slot,
         skill,
-        normal: createNormal(),
+        normal: normalBehavior(),
         enhanced: {
             hasTarget: (battle, unit) => hasMelee(battle, unit, unit.range.tiles),
             prepare: (battle, host) => ({

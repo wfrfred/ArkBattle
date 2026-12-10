@@ -13,7 +13,7 @@ import { compose, setHook, removeHook, update, ref } from "../../../../../core/u
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { selectTargets } from "../action.js";
-import { createNormal, slot, strike, timing } from "./attack.js";
+import { normalBehavior, slot, strike, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Caleido } from "./unit.js";
 
@@ -108,7 +108,7 @@ function createSkill(
 
 export function createS2(skill: Skill) {
     const opening = startup.create("caleido/skill-startup", 15);
-    const normal = createNormal();
+    const normal = normalBehavior();
     const action = createPrepared<object, { readonly maniaRatio: number }, Caleido>({
         ...slot,
         onStart: faceTarget,

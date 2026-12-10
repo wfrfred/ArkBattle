@@ -9,7 +9,7 @@
 ## 共享程序与边界
 
 - [targeting.ts](../../../../../src/content/operators/defender/sentry-protector/targeting.ts) 的 `targets` 组合自身阻挡列表、范围资格和可选比较器，返回指定数量的去重受选目标；不扩大普通受选资格，深巡 S2 的特殊排序由技能传入。
-- [attack.ts](../../../../../src/content/operators/defender/sentry-protector/attack.ts) 的 `createRangedAttack` 构造普通单目标追踪弹道，输入时序、弹道参数与命中附加程序；在命中时采样当前 ATK、来源不存在时使用发射快照，保留攻击轮命中结果。具体技能的攻击形态和附加机制不归分支工厂。
+- [attack.ts](../../../../../src/content/operators/defender/sentry-protector/attack.ts) 的 `createNormal` 构造普通单目标追踪弹道，输入时序、弹道参数与命中附加程序；在命中时采样当前 ATK、来源不存在时使用发射快照，保留攻击轮命中结果。具体技能的攻击形态和附加机制不归分支工厂。
 - [module.ts](../../../../../src/content/operators/defender/sentry-protector/module.ts) 的 `reveal` 提供 X 的入场光环，采用公共接触配方加标准 `invisibleImmunity`；反隐候选不套普通攻击受选门禁。Y 的范围延伸与 X 的当前范围消费是不同职责，容量直接使用标准配置。
 
 ## 已接入干员

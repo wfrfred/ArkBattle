@@ -20,7 +20,7 @@ interface Shot {
     readonly attackHit: AttackHit;
 }
 
-export function createRangedAttack(
+export function createNormal(
     projectile: singleTarget.Parameters,
     timing: SingleScaledAttackTiming,
     attach: (battle: BattleState, source: Ref<Unit>, target: Ref<Unit & Vitality>) => BattleState,

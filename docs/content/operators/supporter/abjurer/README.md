@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/supporter/abjurer/action.ts)：`normal` 发射单目标地空法术弹，按普通仇恨；`restore` 选择范围内低血比可受疗 DEFAULT 友军（自身亦可），按给定倍率发射治疗弹，治疗使用[普通单目标追踪治疗配方](../../../common/README.md)，实际成功应用（含零恢复量）后可调用指定 `Healed` 后继。
+- [action.ts](../../../../../src/content/operators/supporter/abjurer/action.ts)：`createNormal` 发射单目标地空法术弹，按普通仇恨；`restore` 选择范围内低血比可受疗 DEFAULT 友军（自身亦可），按给定倍率发射治疗弹，治疗使用[普通单目标追踪治疗配方](../../../common/README.md)，实际成功应用（含零恢复量）后可调用指定 `Healed` 后继。
 - `select` 根据 Skill Activation 选择普通攻击或治疗行动；具体技能负责模式切换、取消与冷却处理，附加的庇护、治疗成功回技等留给个人机制，分支名称不赋予所有友方庇护。
 - 当前两种模式各固定一名；BLS-Y 是攻击和治疗各自的名额变化轴，需核对其选择及技能实际配置后扩展，不先行将所有角色技能统一成一种治疗形态。
 
