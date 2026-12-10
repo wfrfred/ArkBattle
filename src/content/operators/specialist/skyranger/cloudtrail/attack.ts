@@ -14,38 +14,42 @@ import type { Cloudtrail } from "./unit.js";
 export interface Snapshot {
     readonly attackHit: AttackHit;
     readonly attack: number;
-    readonly slowTicks: number;
+}
+
+export function hitPhysical(
+    battle: BattleState,
+    host: Ref<Cloudtrail>,
+    target: Ref<Unit & Vitality>,
+    hit: Snapshot,
+) {
+    const attacker = host.get(battle);
+    const source = attacker === undefined ? null : host;
+
+    const request = damage.createRequest({
+        attackHit: hit.attackHit,
+        source,
+        target,
+        applyWay: "RANGED",
+        parameters: {
+            type: "PHYSICAL",
+            attack: {
+                power: attacker === undefined ? hit.attack : resolveAttack(battle, attacker),
+            },
+        },
+    });
+
+    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
 }
 
 const launchNormal = singleTarget.create<Cloudtrail, Snapshot>(
     { id: "projectile_chr_ctrail", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
-    (battle, host, target, hit) => {
-        const attacker = host.get(battle);
-        const source = attacker === undefined ? null : host;
-
-        const request = damage.createRequest({
-            attackHit: hit.attackHit,
-            source,
-            target,
-            applyWay: "RANGED",
-            parameters: {
-                type: "PHYSICAL",
-                attack: {
-                    power: attacker === undefined ? hit.attack : resolveAttack(battle, attacker),
-                },
-            },
-        });
-
-        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-            .state;
-    },
+    hitPhysical,
 );
 
 export function ranged(
     id: string,
     select: (battle: BattleState, self: Cloudtrail) => readonly Ref<Unit & Vitality>[],
     launch: typeof launchNormal,
-    slowTicks = 0,
 ) {
     return attack<Cloudtrail>({
         id,
@@ -68,7 +72,6 @@ export function ranged(
             const hit = {
                 attackHit: roundHit(swing.state.round),
                 attack: resolveAttack(battle, source),
-                slowTicks,
             };
 
             for (const target of swing.state.round.targets) {
