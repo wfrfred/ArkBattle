@@ -380,3 +380,15 @@ EP恢复资格的组合依据复用[当前控制器原件](../evidence/resource-
 来源法术倍率两配置沿用 `damage_enhance_magical` 公共竞争组；`yukari_s_2` 创建的 `damage_scale[out_mag]` 只按 MAGICAL 筛选；`yato2_e_003_t_2[magic_damage_up]` 另有前置 FilterDamageModifer，要求来源 BUFF_OWNER 且未取消，不限定攻击分类或方式。二者共同的 `DamageScale #100394` 对取消 HP Damage 不改值，并经 set_value 受固定值权限约束；此次两节点均按黑板倍率直接乘当前工作量（非叠层、非 one-minus）。原生来源事件11位于目标前置之后、普通接收之前。项目沿用源 Output 位于 Calculate 的契约，来源宿主本已由派发确定，不新增前置取消维度；共享竞争不等于共享任意内容的额外资格，也不在本笔递补不符合资格的候补。
 
 **边界提示（当前同指纹静态分支）**：get_isCancelled #73003 在 deltaType=0 外还调用 MathUtil.IsZero(value)；与 §5 零值补核的原生概括存在证据不一致。本次仅记录所见直接 getter 分支，不变更项目已定零工作值与取消的分离政策、不延伸到旧案例全部执行链或实机。详见 [本次指纹、选段与配置](../evidence/p1g-damage-permissions-20261210/README.md)。
+
+## 2026-12-11 补核：来源命中样本与成功闪避 marker 的边界
+
+焰尾 S2 是同一 Ability 的 AT_SPELL 双段重选（[Case27](27-attack-additions-and-damage-events.md)），正常共享 §13 的来源命中样本，重选不重抽。焰尾 T1 的延后附着则是 [Case16](16-projectile-motion-and-hit-boundaries.md) 已核实的独立延迟路径，不继承原轮样本。两者不据此改变接收方每笔伤害自身的闪避资格。
+
+实际 Holder 871/874 进一步确认成功闪避 event15 先检查对应 `flamtl_t_1+[evade]`／`flamtl_t_1[evade]` marker，再经 IfNot 创建 UNIQUE、INFINITY、maxStackCnt=1 的空模板 marker；已有 marker 的重复成功闪避不积累额外下次攻击次数。Holder 870/873 在附着的 event0 检查并结束来源相应 marker。此为一次性资格而非成功闪避历史队列，不改变 §5 中 Cancel(MISS) 成功才派通知等既有证据。当前静态配置、方法选段见 [本次证据](../evidence/pioneer-context-20261211/README.md)。
+
+### 2026-12-11 补核：同步附伤的轮级命中与有源公式事件
+
+忍冬 S1 实际 ON_BUFF_START 的额外法伤（NORMAL/NONE）与 T1 ON_OUTPUT_MODIFIER 额外法伤（ADDITION/NONE）均保留有效 source、无缓存、force=false。#64595 的 Ability 栈 push、#64589 的前置 AddBuff 以及 #67204/#67206 复制 guard 证实同步执行仍保留实际外围 context；#66902 的 modifier guard 亦不重设 ability/projectile。#68246 调 #68245 读取 live Projectile 或 Ability miss flag，未对 ADDITION/NONE 特判或重新抽样。项目同步同轮请求传递原 `attackHit`，独立无轮触发 T1 仍 null；焰尾独立延迟附着另见 Case16。
+
+**有源公式订正**：上述两个实际 AdvancedApplyDamage 配置虽均 _emitSourceOnCalculateDamage=false，但 #100290 0x181152608–634 实走 CalculateDamageBySource；0x180b6d6f6–712 向 #66419 传有效 source、triggerTargetEvent=true、triggerSourceEvent=true（r8/r9=1）。因而来源和目标公式均启用，不能把其它 helper 或 noSource 分支的事件选择推广该节点。项目普通同步请求走完整 Calculate；独立来源语义、去重、额外伤害触发时点仍各自明确。详细方法与实际配置见 [本批证据](../evidence/pioneer-context-20261211/README.md#忍冬同步附伤-c2-与公式许可)。静态当前 fallback，未核实运行时 XLua。

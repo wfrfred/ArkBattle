@@ -197,3 +197,13 @@ skip 的范围不能简称为跳过全部 Modifier 事件：当前0x80路径绕�
 雪猎的普通射击、S1 和不消费常驻弹匣的 S2 实际都绑定 UpdateAtkScaleFromSourceData。组件按 source=1 读取特性黑板的裸 atk_scale，并在施法开始将其组合到攻击能力的倍率；它不以普通弹匣消耗为条件。S2 每颗弹另在目标计算时选择移动／非移动倍率。实际同名来源 Buff 没有静态黑板值，未穷尽运行时同名键生成，故当前模型只施加一次特性倍率而不重复叠加。见[配置与关键静态路径](../evidence/snow-hunter-attack-scale-20261209/README.md)。本结论限定于已核绑定，不将所有特殊弹或独立天赋输出一律视为普通攻击。
 
 教官攻击未由自身阻挡目标时的倍率判定与精英／领袖索敌实例，见 [Case 33](33-targeting-and-targetable-pipeline.md) 2026-12-09 补核；无需把其它单位的阻挡误作本体阻挡。
+
+## 2026-12-11 补核：同一施放内 AT_SPELL 多段重选
+
+焰尾 S2 的实际 MultiMeleeAttack（PathID 7892325273490919587）为 FROM_OWNER/AT_SPELL、additionalTimes=1、triggerDelta=.2，允许空名单，两段均附 stun。当前静态 `AbilityStandard/<_DoCast>d__91.MoveNext #64667` 在 ExecuteSpell 后增加 spellCnt，再调用 CheckAnotherSpell；继续则保存 state2 并等待，恢复后不重新初始化 spellCnt，重新经过 timing=1 的 UpdateTargets(true)。因此正常执行第二段时使用该时点的目标名单，不锁定首次名单。实际 `_refreshInputTargetOnCheckSpell=0` 不关闭 AT_SPELL 的普通名单重选。不是第二次技能发动，亦不由重选推导重新抽取来源命中率，后者沿用 [Case38 §13](38-damage-classification-and-permissions.md)。
+
+当前方法入口、续段、实际配置和复查见 [本次证据](../evidence/pioneer-context-20261211/README.md)；未实时验证 XLua、异常中断或精确同帧次序。
+
+### 2026-12-11 补核：同步前置附件及来源 modifier 保留攻击上下文
+
+忍冬 S1 实际近战能力的前置 AdvancedApplyDamage 附着 isDamageMissable=false，#64589 在轮级失手时仍安装（但这并不保证附伤通过后续接收）；#66824 NewBuff 同步 OnStart 发生于 #64595 ExecuteSpell 的 Ability 栈 push 与 pop 之间。忍冬 T1 ON_OUTPUT_MODIFIER 的 #66902 复制 guard 后只写 modifier，再进入普通 Buff action；当前 #67203/#67206 复制已有 ability/projectile，退出 pop。两者生成的同步 HP 请求仍处在原上下文内；独立来源触发 T1 若原上下文为空仍为空。普通 HP 接收的实际命中验证、两类公式许可见 [Case38](38-damage-classification-and-permissions.md) 2026-12-11 补核和 [选中证据](../evidence/pioneer-context-20261211/README.md#忍冬同步附伤-c2-与公式许可)。不推断所有嵌套程序都继承上下文。

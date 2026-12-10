@@ -157,3 +157,11 @@ HitBehaviour.OnTriggerEnter2D [86269] 0x180d358a0
 - **历史与当前目标分别处理。** 88999 记当前目标身份，以其位置（失效时按配置用记忆位置）重新查询候选；先从近邻排序名单中选未访问者。若没有未访问者且实际配置允许重复并启用 fix，则在同一名单选不同于当前追踪身份的已访问者（0x180ded023、0x180ded065、0x180ded10e、0x180ded150）。所以 A→B→A 可以，单一 A 不会 A→A；有未访问 C 时优先 C，即便已访 A 更近。77015/77016 直接证实按相对查询中心的二维平方距离主排序；等距次序未穷尽。实际碰撞体半径及 selector 见配置摘录，不从其推出所有候选中心的绝对距离契约。跳与跳之间真实飞行，不能代成同步出伤链。
 - **弹道攻击快照与延后附着输出可分离。** 73383 Projectile.Init 从 Ability 复制 miss 标记；73505 弹道动作设置 projectile / ability context，68245 接收端先取 projectile miss 再回退 ability。故同一实例弹跳共享该样本，不重新抽取。实际随首击附着的周期 Buff（Holder 5949）另在后续 event2 调 AdvancedApplyDamage；66755 普通 Buff 动作设置 buff/source/target，不设置 projectile/ability context，100290 不构造新的攻击上下文。虽关联来源弹道，独立周期作用不继承其样本；在项目映射为 NORMAL/RANGED 的独立 Damage 请求（`attackHit=null`），并非新攻击或必然 BUFF attackType。未推及嵌套同步事件。
 - **来源输出不是成功命中或实际 HP 损失。** 68202 ApplyModifier 先 BeforeApplying，再 OnOutputModifier，检查 damage 并派 OnOutputDamage，随后才进入目标 _OnApplyingModifier（0x1807338ad、0x180733ae3、0x180733c09、0x180733cab）；68207 转 BuffContainer，66675 按事件11运行，实际 Holder 5948 用该事件累加输出次数。已核实的是应用请求的来源输出阶段，晚于独立计算、早于目标接收；不可按最终掉血或成功命中计数。未断言此前取消的请求也必然派发。
+
+## 2026-12-11 补核：非弹道的独立延迟附着输出
+
+焰尾 T1／T1+ 的普攻配置亦使用独立延迟 Buff：实际 Attack_T1／Attack_T1+ 给选定目标附着对应 `flamtl_t_1[attack]`／`flamtl_t_1+[attack]`，单次 trigger、waitFirst、0.2s；Holder 873／870 在 event2 执行 AdvancedApplyDamage 后结束。当前客户端与 §2026-12-09 回旋补核同指纹：普通 66755 Buff 动作不设置 Ability/Projectile，100290 不构造新轮级上下文。故这条独立延迟路径同样不继承此前攻击的 hit sample，项目映射为 `attackHit=null` 的独立 NORMAL/PHYSICAL/MELEE Damage，并非另起攻击动作；仍执行自身普通 HP 接收。
+
+此配置不缓存 ATK（两种缓存开关均 false、`_baseOnHostAtk=false`、`_noSource=false`）。100294 构造时将 `m_cachedAtk` 初始化为 FP(-1)；100290 在 source 为 Unity-null 且无可用缓存时返回，不凭历史 ATK 补伤，有效来源则走 CalculateDamageBySource，采样届时 ATK。源业务离场但引用仍可解析的短期情况并未闭合，不等同于 Unity-null；不因此规定额外退场取消规则。独立延迟与嵌套同步事件的上下文不能互相推导。实际绑定、当前方法选段和复查入口见 [本次证据](../evidence/pioneer-context-20261211/README.md)。
+
+2026-12-11 同指纹同步嵌套补核：Context.BeginChangeGard #67204→_DuplicateAll #67206 复制而非清空当前 Ability/Projectile 栈，普通 Buff actions 只改其显式上下文字段，退出恢复外围层。因此上述独立延迟附着结论不能推广到实际攻击正在执行时的同步附件或同步 modifier 事件。忍冬 S1/T1 两条实际链见 [Case27](27-attack-additions-and-damage-events.md) 与 [本批选择证据](../evidence/pioneer-context-20261211/README.md#忍冬同步附伤-c2-与公式许可)。

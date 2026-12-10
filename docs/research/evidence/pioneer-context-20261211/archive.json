@@ -1,0 +1,405 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "flametail-native.json#/provenance/client/dll",
+          "vulpis-native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "flametail-native.json#/provenance/client/metadata",
+          "vulpis-native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "flametail-animation-mapping.json",
+      "flametail-holder.json",
+      "flametail-native.json",
+      "flametail-prefabs.json",
+      "vulpis-content.json",
+      "vulpis-native.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "flametail-animation-mapping.json",
+        "kind": "record",
+        "bytes": 13568,
+        "sha256": "bb2c038d72d834b3e8e80d0e171a409b6e9bb427f12ce1775a72d79fe893acfb"
+      },
+      {
+        "path": "flametail-holder.json",
+        "kind": "record",
+        "bytes": 14081,
+        "sha256": "b53471358ae6a1d256b4cb29426422eed3c486c1ddb351c13008df86f54979db"
+      },
+      {
+        "path": "flametail-native.json",
+        "kind": "record",
+        "bytes": 109643,
+        "sha256": "ff1f3d36562185d904ef1cfea489fa421431f2c524ee704260f33a0ae04e1042"
+      },
+      {
+        "path": "flametail-prefabs.json",
+        "kind": "record",
+        "bytes": 35697,
+        "sha256": "34690860b05e86b06b5db2b9cf458cab88e13570286a246d8cfa8db1bedc05e8"
+      },
+      {
+        "path": "replay-flametail-config.py",
+        "kind": "historical-script",
+        "bytes": 4297,
+        "sha256": "79058b8c0e22339bf2cbb594805ecad9e58ac2f5a4dcb8ae479c61dbc26418ec"
+      },
+      {
+        "path": "vulpis-content.json",
+        "kind": "record",
+        "bytes": 23433,
+        "sha256": "fc1ea40f5817ff5d4c03853f67cf8dbfb979f27a039f64069d7950fabe36e992"
+      },
+      {
+        "path": "vulpis-native.json",
+        "kind": "record",
+        "bytes": 762293,
+        "sha256": "ac518d670741e9c5844398fd97039241783eb21fce42393c3736a9675c29f3f2"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64589,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/6",
+            "vulpis-native.json#/result/bodies/6/method",
+            "vulpis-native.json#/result/abilityTypes/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.OnCastOnTarget",
+          "address": "0x180607020"
+        },
+        {
+          "index": 64590,
+          "mode": "metadata",
+          "records": [
+            "vulpis-native.json#/result/abilityTypes/3/methods/1"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.DoApplyActionsOnTarget",
+          "address": "0x180604e20"
+        },
+        {
+          "index": 64595,
+          "mode": "disasm",
+          "records": [
+            "flametail-native.json#/result/methods/3",
+            "vulpis-native.json#/result/bodies/4",
+            "vulpis-native.json#/result/bodies/4/method",
+            "vulpis-native.json#/result/abilityTypes/3/methods/2"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.ExecuteSpell",
+          "address": "0x180605c40"
+        },
+        {
+          "index": 64609,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/5",
+            "vulpis-native.json#/result/bodies/5/method",
+            "vulpis-native.json#/result/abilityTypes/3/methods/3"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.DoCastOnTargets",
+          "address": "0x180604f10"
+        },
+        {
+          "index": 64611,
+          "mode": "metadata",
+          "records": [
+            "flametail-native.json#/result/methods/2"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.UpdateTargets",
+          "address": "0x180608c60"
+        },
+        {
+          "index": 64612,
+          "mode": "metadata",
+          "records": [
+            "flametail-native.json#/result/methods/4"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.CheckAnotherSpell",
+          "address": "0x180604ab0"
+        },
+        {
+          "index": 64667,
+          "mode": "disasm",
+          "records": [
+            "flametail-native.json#/result/methods/0",
+            "flametail-native.json#/result/bodies/0",
+            "flametail-native.json#/result/bodies/0/method"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard/<_DoCast>d__91.MoveNext",
+          "address": "0x1806331d0"
+        },
+        {
+          "index": 66566,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/10",
+            "vulpis-native.json#/result/bodies/10/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.get_context",
+          "address": "0x1806cfa20"
+        },
+        {
+          "index": 66644,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/14",
+            "vulpis-native.json#/result/bodies/14/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnStart",
+          "address": "0x1806c7090"
+        },
+        {
+          "index": 66664,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/8",
+            "vulpis-native.json#/result/bodies/8/method"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnOutputModifier",
+          "address": "0x1806c5920"
+        },
+        {
+          "index": 66754,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/9",
+            "vulpis-native.json#/result/bodies/9/method"
+          ],
+          "fullname": "Torappu.Battle.Buff._RunActions",
+          "address": "0x1806ce230"
+        },
+        {
+          "index": 66824,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/13",
+            "vulpis-native.json#/result/bodies/13/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.NewBuff",
+          "address": "0x1806db390"
+        },
+        {
+          "index": 66902,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/7",
+            "vulpis-native.json#/result/bodies/7/method"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnOutputModifier",
+          "address": "0x1806e7290"
+        },
+        {
+          "index": 67203,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/1",
+            "vulpis-native.json#/result/bodies/1/method"
+          ],
+          "fullname": "Torappu.Battle.Context.TakeSnapshot",
+          "address": "0x180709130"
+        },
+        {
+          "index": 67204,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/0",
+            "vulpis-native.json#/result/bodies/0/method"
+          ],
+          "fullname": "Torappu.Battle.Context.BeginChangeGard",
+          "address": "0x180708f80"
+        },
+        {
+          "index": 67206,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/2",
+            "vulpis-native.json#/result/bodies/2/method"
+          ],
+          "fullname": "Torappu.Battle.Context._DuplicateAll",
+          "address": "0x180709420"
+        },
+        {
+          "index": 67240,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/3",
+            "vulpis-native.json#/result/bodies/3/method"
+          ],
+          "fullname": "Torappu.Battle.Context/ChangeGuard.Dispose",
+          "address": "0x180706030"
+        },
+        {
+          "index": 68079,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/12",
+            "vulpis-native.json#/result/bodies/12/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.AddBuff",
+          "address": "0x180732b50"
+        },
+        {
+          "index": 68204,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/15",
+            "vulpis-native.json#/result/bodies/15/method"
+          ],
+          "fullname": "Torappu.Battle.Entity._OnApplyingModifier",
+          "address": "0x1807437f0"
+        },
+        {
+          "index": 68246,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/16",
+            "vulpis-native.json#/result/bodies/16/method"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnTakeDamage",
+          "address": "0x18073db90"
+        },
+        {
+          "index": 100294,
+          "mode": "disasm",
+          "records": [
+            "flametail-native.json#/result/methods/1",
+            "flametail-native.json#/result/bodies/1",
+            "flametail-native.json#/result/bodies/1/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AdvancedApplyDamage..ctor",
+          "address": "0x181152f40"
+        },
+        {
+          "index": 104171,
+          "mode": "disasm",
+          "records": [
+            "vulpis-native.json#/result/bodies/11",
+            "vulpis-native.json#/result/bodies/11/method"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x181299800"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Abilities.AbstractAnimatedAbility",
+          "records": [
+            "vulpis-native.json#/result/abilityTypes/0/type"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.AbstractBasicAttack",
+          "records": [
+            "vulpis-native.json#/result/abilityTypes/1/type"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Abilities.MeleeAttack",
+          "records": [
+            "vulpis-native.json#/result/abilityTypes/2/type"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AbilityStandard",
+          "records": [
+            "vulpis-native.json#/result/abilityTypes/3/type"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_420_flamtl.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_420_flamtl.ab",
+          "sha256": "af261ceb9d44e2dd20ff0202fb93f1aefda04f3a1df65854d8a6dc2386df4851",
+          "records": [
+            "flametail-animation-mapping.json#/provenance/source"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "flametail-holder.json#/provenance/source",
+            "vulpis-content.json#/source/holder/source"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_420_flamtl.adceb1.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_420_flamtl.adceb1.ab",
+          "sha256": "0a02e4f16f0354804dc6aeaf2ca8b092e0eb5bffc242c065aaf39eca696f8626",
+          "records": [
+            "flametail-prefabs.json#/provenance/sources/0"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "flametail-prefabs.json#/provenance/sources/1",
+            "vulpis-content.json#/source/prefabs"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4026_vulpis.e74109.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4026_vulpis.e74109.ab",
+          "sha256": "4f741becda7c326f14112817f9ce79c4c7d2e8a115da9bf7a3d390b86837b958",
+          "records": [
+            "vulpis-content.json#/source/prefabs"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
