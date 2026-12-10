@@ -81,6 +81,13 @@
 | [86 夜莺法伤屏障及幻影](86-nightingale-arts-barrier-and-cage.md) | 夜莺、幻影、RIN-X/Y | 伤害类型筛选的额度屏障、供牌与留场 |
 | [87 纯烬元素治疗与共享屏障](87-eyjafjalla-elemental-healing-and-shared-barrier.md) | 纯烬艾雅法拉、WDM-X/Y | 共享 EP 屏障、五段重选、双轴资格 |
 | [88 流明抵抗、净化与治疗](88-lumen-resistable-healing.md) | 流明、疗养师 X/Y | 可抵抗开始通知、远距资格、弹药净化 |
+| [89 本源术师麻痹及伤害基准](89-primal-caster-paralysis-and-damage-bases.md) | 烛煌、妮芙、真言 | 元素伤害基数、加层溢出、实际麻痹触发 |
+| [90 中坚术师风旋及伤害](90-core-caster-winds-and-spells.md) | 术师阿米娅、霍尔海雅、逻各斯 | 到期撤回、风旋倍率、元素附伤及模式资格 |
+| [91 扩散术师小自在及冰凌](91-dusk-freeling-and-santalla-ice.md) | 寒檀、夕、小自在 | 定点溅射、原位刷新与模式替换 |
+| [92 秘术师储能及弹药结算](92-mystic-charge-and-ammunition.md) | 黑键、维伊、旧日残影 | 储能档位、聚合原子耗弹与双计数 |
+| [93 异客雷暴与弹链](93-passenger-storm-and-chain.md) | 异客、链术师 X/Y | 多段脉冲、强停、锁目标与弹速 |
+| [94 荒芜拉普兰德浮游槽与狼](94-lappland-funnel-locks-and-wolves.md) | 拉普兰德、浮游 | 多槽轮次、倍率推进与附着/盘旋 |
+| [95 阵法术师蓄力与积雪](95-phalanx-charge-and-snow.md) | 卡涅利安、圣聆初雪、冻结目标 | 非攻击模式、充能技能、积雪层与蓝门独立 Token |
 
 证据文件及复现范围见[批次索引](../evidence/README.md)。案例负责维护问题、结论及适用条件、直接证据／调用链推断、未决项和项目关联；批次 README 负责版本、指纹、文件用途和实际复现入口。
 

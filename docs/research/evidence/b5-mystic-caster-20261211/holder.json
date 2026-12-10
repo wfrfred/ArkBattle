@@ -1,0 +1,1341 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    }
+  },
+  "result": {
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+    "rows": [
+      {
+        "index": 259,
+        "key": "mint_s_2[pull]",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_source": "SOURCE",
+                "_target": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+DragTowardSource"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 321,
+        "key": "suicide",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_withdrawSource": true,
+                "_switchToDeadState": true,
+                "_force": false,
+                "_needLog": false,
+                "$type": "Torappu.Battle.Action.Nodes+Withdraw"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 323,
+        "key": "suicide_after_buff[switch_to_dead]",
+        "events": [
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_withdrawSource": true,
+                "_switchToDeadState": true,
+                "_force": true,
+                "_needLog": false,
+                "$type": "Torappu.Battle.Action.Nodes+Withdraw"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 335,
+        "key": "switch_mode_restart_fsm",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_modeIndex": 1,
+                "_loadModeFromBlackboard": true,
+                "_restoreDefault": false,
+                "_restartFSM": true,
+                "_targetType": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+              }
+            ]
+          },
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_modeIndex": 0,
+                "_loadModeFromBlackboard": false,
+                "_restoreDefault": true,
+                "_restartFSM": true,
+                "_targetType": "TARGET",
+                "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1155,
+        "key": "ebnhlz_t_2",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_soureceType": "BUFF_OWNER",
+                "_rangeId": "",
+                "_useAttackRange": false,
+                "_needCheckCount": true,
+                "_assignToBB": false,
+                "_assignBBKey": "value",
+                "_condType": "LE",
+                "_countKey": "cnt",
+                "_checkRadius": true,
+                "_rangeRadius": 0.0,
+                "_excludeSource": true,
+                "_checkId": false,
+                "_includedBuffIds": null,
+                "_excludedBuffIds": null,
+                "$type": "Torappu.Battle.Action.Nodes+CheckHasEnemyInRange"
+              },
+              {
+                "_sourceType": "SOURCE",
+                "_targetType": "TARGET",
+                "_damageType": "MAGICAL",
+                "_atkScaleVar": "atk_scale",
+                "_defaultAtkScale": 1.0,
+                "_applyWay": "NONE",
+                "_baseOnHostAtk": false,
+                "_emitSourceOnCalculateDamage": false,
+                "_attackType": "NORMAL",
+                "_forceUseProjectileCachedAtk": false,
+                "_ignoreForSp": false,
+                "_ignoreMissFlag": "NONE",
+                "_ignoreCancelReasonMask": "NONE",
+                "_modifierKey": "",
+                "_assignRealDamageToBB": false,
+                "_assignFinalDamageToBB": false,
+                "_skipModifierEvent": false,
+                "_noSource": false,
+                "_onlyUseSourceOnCalculateDamage": false,
+                "_getCachedAtkFromBlackboard": false,
+                "_cachedAtkKey": "atk",
+                "_useSourceWhenUseCachedAtk": false,
+                "_setSharedFlag": false,
+                "_sharedFlagIndex": "IS_CONTINUOUS",
+                "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+              },
+              {
+                "_targetType": "BUFF_OWNER",
+                "_sourceType": "BUFF_SOURCE",
+                "_effectKey": "ebnhlz_beidong_hit",
+                "_useSourceFaceVactor": false,
+                "_useSourceToTargetDirection": false,
+                "_useConstDirection": false,
+                "_constDirection": "UP",
+                "_createEffectHoldBySource": false,
+                "_createEffectConstDirectionHoldBySource": false,
+                "_useAttackPlaybackSpeed": false,
+                "_manualSetPlaybackSpeed": false,
+                "_blackboardKey": "",
+                "_playbackSpeed": 1.0,
+                "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 1156,
+        "key": "ebnhlz_s_2[kill_token]",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_checkContainsBuff": false,
+                "_buffKey": "",
+                "_checkModes": false,
+                "_modes": [],
+                "_snapshotSourceAsTarget": false,
+                "$type": "Torappu.Battle.Action.Nodes+KillTokens"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6333,
+        "key": "veen_s_2_buff_merged_ctrl",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": [
+                      {
+                        "attributeType": "ATK",
+                        "formulaItem": "MULTIPLIER",
+                        "value": 0.0,
+                        "loadFromBlackboard": true,
+                        "fetchBaseValueFromSourceEntity": false
+                      },
+                      {
+                        "attributeType": "ATTACK_SPEED",
+                        "formulaItem": "ADDITION",
+                        "value": 0.0,
+                        "loadFromBlackboard": true,
+                        "fetchBaseValueFromSourceEntity": false
+                      }
+                    ]
+                  },
+                  "buffKey": "veen_s_2_buff[stack]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "veen_s_2_buff[stack]",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "STACK",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "INFINITY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": true,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_stackCntKey": "merge_cnt",
+                "_stackCnt": 1,
+                "_isDisableOverrideBuff": false,
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffStacked"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6334,
+        "key": "veen_s_2_buff[stack]",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_sourceType": "BUFF_OWNER",
+                "_buffKey": "veen_s_2_switch_mode",
+                "_loadFromBlackboard": false,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_attachToSourceHost": false,
+                "_finishDerivedBuffIfNoParent": true,
+                "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuffById"
+              },
+              {
+                "_conditionNode": {
+                  "_targetType": "BUFF_OWNER",
+                  "_buffKey": "veen_s_2_buff[stack]",
+                  "_stackCount": 0,
+                  "_stackCountKey": "max_stack_cnt",
+                  "_stackCountPeeling": -1,
+                  "_condType": "GE",
+                  "_checkFromUnoverridableBuffCount": false,
+                  "_checkSnapshotBuff": false,
+                  "_checkBuffSource": false,
+                  "_sourceType": "BUFF_OWNER",
+                  "_checkTargetHost": false,
+                  "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                },
+                "_succeedNodes": [
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKeys": [
+                      "veen_s_2_buff_full[effect]"
+                    ],
+                    "isAND": true,
+                    "_loadFromBlackboard": false,
+                    "_checkBuffSource": false,
+                    "_buffSourceType": "BUFF_SOURCE",
+                    "_checkSourceHost": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "veen_s_2_buff[effect]",
+                    "_loadFromBlackboard": false,
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "_targetType": "BUFF_OWNER",
+                    "_checkBuffSource": false,
+                    "_sourceType": "BUFF_SOURCE",
+                    "_alsoClearNullSource": false,
+                    "_finishHostBuff": false,
+                    "_excludeThisBuff": false,
+                    "_decCntKey": null,
+                    "_decCnt": 1,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+                  },
+                  {
+                    "_buff": {
+                      "attributes": {
+                        "abnormalFlags": [],
+                        "abnormalImmunes": [],
+                        "abnormalAntis": [],
+                        "abnormalCombos": [],
+                        "abnormalComboImmunes": [],
+                        "attributeModifiers": []
+                      },
+                      "buffKey": "veen_s_2_buff_full[effect]",
+                      "loadFromDB": false,
+                      "isDurableBuff": false,
+                      "isDamageMissable": false,
+                      "isSilenceable": false,
+                      "isStunnable": false,
+                      "isFreezable": false,
+                      "isLevitatable": false,
+                      "isGroundBoundable": false,
+                      "statusResistable": "AUTOMATIC",
+                      "templateKey": "empty",
+                      "disableOverride": false,
+                      "overrideKey": null,
+                      "overrideType": "UNIQUE",
+                      "maxStackCnt": 1,
+                      "refreshRemainingTimeWhenStackMax": false,
+                      "clearAllStackCntWhenTimeUp": false,
+                      "maxValidStackCnt": -1,
+                      "independentCharacterSource": false,
+                      "overrideEffectKey": "veen_skill_02_buff_03",
+                      "overrideOnEventPriority": false,
+                      "onEventPriority": "DEFAULT",
+                      "audioSignal": null,
+                      "lifeTimeType": "INFINITY",
+                      "takeSnapshotWhenExtend": false,
+                      "durationKey": null,
+                      "remainingTimeKey": null,
+                      "lifeTime": 0.0,
+                      "triggerLifeType": "IMMEDIATELY",
+                      "triggerCnt": 0,
+                      "triggerInterval": -1.0,
+                      "waitFirstTriggerInterval": true,
+                      "firstTriggerInterval": -1.0,
+                      "priority": -1,
+                      "priorityBBKeys": [],
+                      "stripBlackboardParamsWithBuffKey": false,
+                      "blackboard": [],
+                      "enableInitDirectionFromSource": false
+                    },
+                    "_buffOwner": "BUFF_OWNER",
+                    "_useSpecialBuffSource": false,
+                    "_specialBuffSource": "BUFF_SOURCE",
+                    "_isDerivedBuff": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_inherateSourceProjectileFromParentBuff": false,
+                    "_hookEffectKeyFromSourceProjectile": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKeys": [
+                      "veen_s_2_buff[effect]"
+                    ],
+                    "isAND": true,
+                    "_loadFromBlackboard": false,
+                    "_checkBuffSource": false,
+                    "_buffSourceType": "BUFF_SOURCE",
+                    "_checkSourceHost": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buffKey": "veen_s_2_buff_full[effect]",
+                    "_loadFromBlackboard": false,
+                    "_decCntIfStack": false,
+                    "_updateOverrideMap": true,
+                    "_targetType": "BUFF_OWNER",
+                    "_checkBuffSource": false,
+                    "_sourceType": "BUFF_SOURCE",
+                    "_alsoClearNullSource": false,
+                    "_finishHostBuff": false,
+                    "_excludeThisBuff": false,
+                    "_decCntKey": null,
+                    "_decCnt": 1,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+                  },
+                  {
+                    "_buff": {
+                      "attributes": {
+                        "abnormalFlags": [],
+                        "abnormalImmunes": [],
+                        "abnormalAntis": [],
+                        "abnormalCombos": [],
+                        "abnormalComboImmunes": [],
+                        "attributeModifiers": []
+                      },
+                      "buffKey": "veen_s_2_buff[effect]",
+                      "loadFromDB": false,
+                      "isDurableBuff": false,
+                      "isDamageMissable": false,
+                      "isSilenceable": false,
+                      "isStunnable": false,
+                      "isFreezable": false,
+                      "isLevitatable": false,
+                      "isGroundBoundable": false,
+                      "statusResistable": "AUTOMATIC",
+                      "templateKey": "empty",
+                      "disableOverride": false,
+                      "overrideKey": null,
+                      "overrideType": "UNIQUE",
+                      "maxStackCnt": 1,
+                      "refreshRemainingTimeWhenStackMax": false,
+                      "clearAllStackCntWhenTimeUp": false,
+                      "maxValidStackCnt": -1,
+                      "independentCharacterSource": false,
+                      "overrideEffectKey": "veen_skill_02_buff_02",
+                      "overrideOnEventPriority": false,
+                      "onEventPriority": "DEFAULT",
+                      "audioSignal": null,
+                      "lifeTimeType": "INFINITY",
+                      "takeSnapshotWhenExtend": false,
+                      "durationKey": null,
+                      "remainingTimeKey": null,
+                      "lifeTime": 0.0,
+                      "triggerLifeType": "IMMEDIATELY",
+                      "triggerCnt": 0,
+                      "triggerInterval": -1.0,
+                      "waitFirstTriggerInterval": true,
+                      "firstTriggerInterval": -1.0,
+                      "priority": -1,
+                      "priorityBBKeys": [],
+                      "stripBlackboardParamsWithBuffKey": false,
+                      "blackboard": [],
+                      "enableInitDirectionFromSource": false
+                    },
+                    "_buffOwner": "BUFF_OWNER",
+                    "_useSpecialBuffSource": false,
+                    "_specialBuffSource": "BUFF_SOURCE",
+                    "_isDerivedBuff": false,
+                    "_finishDerivedBuffIfParentFinish": false,
+                    "_inherateSourceProjectileFromParentBuff": false,
+                    "_hookEffectKeyFromSourceProjectile": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          },
+          {
+            "event": 1,
+            "actions": [
+              {
+                "_targetType": "BUFF_OWNER",
+                "_buffKey": "veen_s_2_buff[stack]",
+                "_stackCount": 0,
+                "_stackCountKey": "_",
+                "_stackCountPeeling": 0,
+                "_condType": "LE",
+                "_checkFromUnoverridableBuffCount": false,
+                "_checkSnapshotBuff": false,
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_OWNER",
+                "_checkTargetHost": false,
+                "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+              },
+              {
+                "_buffKey": "veen_s_2_buff_full[effect]",
+                "_loadFromBlackboard": false,
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_alsoClearNullSource": false,
+                "_finishHostBuff": false,
+                "_excludeThisBuff": false,
+                "_decCntKey": null,
+                "_decCnt": 1,
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+              },
+              {
+                "_buffKey": "veen_s_2_buff[effect]",
+                "_loadFromBlackboard": false,
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_alsoClearNullSource": false,
+                "_finishHostBuff": false,
+                "_excludeThisBuff": false,
+                "_decCntKey": null,
+                "_decCnt": 1,
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6335,
+        "key": "veen_t_2_merged[damage]",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": []
+                  },
+                  "buffKey": "veen_t_2[damage]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "veen_t_2[damage]",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "STACK",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": true,
+                  "clearAllStackCntWhenTimeUp": true,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": true,
+                  "overrideEffectKey": "veen_talent_02_debuff_01",
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "LIMITED",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "INFINITY",
+                  "triggerCnt": 0,
+                  "triggerInterval": 1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [
+                    {
+                      "key": "self_cnt",
+                      "value": 1.0,
+                      "valueStr": ""
+                    }
+                  ],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_stackCntKey": "merge_cnt",
+                "_stackCnt": 1,
+                "_isDisableOverrideBuff": false,
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffStacked"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6336,
+        "key": "veen_t_2[damage]",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_damageType": "MAGICAL",
+                "_damageKey": "final_value",
+                "_atkScaleKey": "_",
+                "_ignoreForSp": false,
+                "_attackType": "NORMAL",
+                "_skipModifierEvent": false,
+                "_considerUnhurtable": false,
+                "_noSourceDamage": false,
+                "_targetType": "BUFF_OWNER",
+                "_assignRealDamageToBB": false,
+                "_assignFinalDamageToBB": false,
+                "_multiplierByKey": false,
+                "_multiplierKey": "cnt",
+                "_damageSourceType": "BUFF_SOURCE",
+                "_damageTargetType": "BUFF_OWNER",
+                "_triggerOnCalculateDamage": false,
+                "_isEnvDamage": false,
+                "_ignoreCancelReasonMask": "NONE",
+                "_forceDisplayDamageNum": false,
+                "_undeadable": false,
+                "_modifierKey": "",
+                "_devideDamageFromAbilityCnt": false,
+                "$type": "Torappu.Battle.Action.Nodes+FixedValueDamage"
+              }
+            ]
+          },
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_sourceType": "BUFF_SOURCE",
+                  "_buffKey": "veen_t_2_mark",
+                  "_loadFromBlackboard": false,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_attachToSourceHost": false,
+                  "_finishDerivedBuffIfNoParent": true,
+                  "$type": "Torappu.Battle.Action.Nodes+AttachAsDerivedBuffById"
+                },
+                "_succeedNodes": [
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKey": "veen_t_2[damage]",
+                    "_stackCount": 0,
+                    "_stackCountKey": "max_stack_cnt",
+                    "_stackCountPeeling": 0,
+                    "_condType": "LT",
+                    "_checkFromUnoverridableBuffCount": false,
+                    "_checkSnapshotBuff": false,
+                    "_checkBuffSource": true,
+                    "_sourceType": "BUFF_SOURCE",
+                    "_checkTargetHost": false,
+                    "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount"
+                  },
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_blackboardKey": "old_final_value",
+                    "_valueKey": "final_value",
+                    "_buffKey": "veen_t_2[damage]",
+                    "_filterBuffSource": true,
+                    "_sourceType": "BUFF_SOURCE",
+                    "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+                  },
+                  {
+                    "_buffOwner": "BUFF_OWNER",
+                    "_useSnapshotBuff": false,
+                    "_buffKey": "veen_t_2[damage]",
+                    "_checkBuffCntSource": true,
+                    "_buffCntSource": "BUFF_SOURCE",
+                    "_assignToSnapshot": true,
+                    "_buffToAssignKey": "",
+                    "_blackboardKey": "cnt",
+                    "$type": "Torappu.Battle.Action.Nodes+AssignBuffStackCntToBlackboard"
+                  },
+                  {
+                    "_inputKey": "cnt",
+                    "_outputKey": "cnt",
+                    "_multiplyParamKey": "",
+                    "_dividedParamKey": null,
+                    "_useRemainder": false,
+                    "_addParamKey": "self_cnt",
+                    "_minusParamKey": null,
+                    "_minValueKey": null,
+                    "_maxValueKey": "max_stack_cnt",
+                    "_finalAbs": false,
+                    "_finalCeil": false,
+                    "_finalFloor": false,
+                    "_finalRound": false,
+                    "_useAbilityBlackboard": false,
+                    "_abilityName": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+                  },
+                  {
+                    "_inputKey": "value",
+                    "_outputKey": "final_value",
+                    "_multiplyParamKey": "cnt",
+                    "_dividedParamKey": null,
+                    "_useRemainder": false,
+                    "_addParamKey": null,
+                    "_minusParamKey": null,
+                    "_minValueKey": "old_final_value",
+                    "_maxValueKey": null,
+                    "_finalAbs": false,
+                    "_finalCeil": false,
+                    "_finalFloor": false,
+                    "_finalRound": false,
+                    "_useAbilityBlackboard": false,
+                    "_abilityName": "",
+                    "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+                  },
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_blackboardKey": "final_value",
+                    "_valueKey": "final_value",
+                    "_buffKey": "veen_t_2[damage]",
+                    "_useBlackboardBuffKey": false,
+                    "_buffKeyAssignFrom": "",
+                    "_useCurBuffBB": false,
+                    "_assignString": false,
+                    "_defaultValue": 0.0,
+                    "_assignFirstBuff": true,
+                    "_checkAssignToBuffSource": true,
+                    "_assignToBuffSourceType": "BUFF_SOURCE",
+                    "_assignMode": "OVERRIDE",
+                    "_assignToMainBuff": false,
+                    "_includeDisableBuffs": false,
+                    "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_decCntIfStack": true,
+                    "_updateOverrideMap": true,
+                    "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6941,
+        "key": "ebnhlz_e_003_t_2",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_soureceType": "BUFF_OWNER",
+                  "_rangeId": "",
+                  "_useAttackRange": false,
+                  "_needCheckCount": true,
+                  "_assignToBB": false,
+                  "_assignBBKey": "value",
+                  "_condType": "LE",
+                  "_countKey": "cnt",
+                  "_checkRadius": true,
+                  "_rangeRadius": 0.0,
+                  "_excludeSource": true,
+                  "_checkId": false,
+                  "_includedBuffIds": null,
+                  "_excludedBuffIds": null,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckHasEnemyInRange"
+                },
+                "_succeedNodes": [
+                  {
+                    "_sourceType": "SOURCE",
+                    "_targetType": "TARGET",
+                    "_damageType": "MAGICAL",
+                    "_atkScaleVar": "atk_scale",
+                    "_defaultAtkScale": 1.0,
+                    "_applyWay": "NONE",
+                    "_baseOnHostAtk": false,
+                    "_emitSourceOnCalculateDamage": false,
+                    "_attackType": "NORMAL",
+                    "_forceUseProjectileCachedAtk": false,
+                    "_ignoreForSp": false,
+                    "_ignoreMissFlag": "NONE",
+                    "_ignoreCancelReasonMask": "NONE",
+                    "_modifierKey": "",
+                    "_assignRealDamageToBB": false,
+                    "_assignFinalDamageToBB": false,
+                    "_skipModifierEvent": false,
+                    "_noSource": false,
+                    "_onlyUseSourceOnCalculateDamage": false,
+                    "_getCachedAtkFromBlackboard": false,
+                    "_cachedAtkKey": "atk",
+                    "_useSourceWhenUseCachedAtk": false,
+                    "_setSharedFlag": false,
+                    "_sharedFlagIndex": "IS_CONTINUOUS",
+                    "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+                  },
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_sourceType": "BUFF_SOURCE",
+                    "_effectKey": "ebnhlz_beidong_hit",
+                    "_useSourceFaceVactor": false,
+                    "_useSourceToTargetDirection": false,
+                    "_useConstDirection": false,
+                    "_constDirection": "UP",
+                    "_createEffectHoldBySource": false,
+                    "_createEffectConstDirectionHoldBySource": false,
+                    "_useAttackPlaybackSpeed": false,
+                    "_manualSetPlaybackSpeed": false,
+                    "_blackboardKey": "",
+                    "_playbackSpeed": 1.0,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_useAbilitySourceSide": true,
+                    "_sourceType": "BUFF_SOURCE",
+                    "_targetType": "BUFF_OWNER",
+                    "_damageType": "MAGICAL",
+                    "_sourceApplyWay": "NONE",
+                    "_targetOptions": {
+                      "targetSide": "ENEMY",
+                      "targetMotion": "ALL",
+                      "targetCategory": "NONE,DEFAULT",
+                      "enableAdvancedOptions": true,
+                      "ignoreTargetFree": false,
+                      "ignoreAllyTargetFree": false,
+                      "ignoreHealFree": false,
+                      "ignoreMotionMode": false,
+                      "ignoreTargetSide": false,
+                      "excludeSomeAbnormalFlags": false,
+                      "containSomeAbnormalFlags": false,
+                      "excludeAbnormalFlag": "STUNNED",
+                      "containAbnormalFlag": "STUNNED",
+                      "excludedBuffKeys": null,
+                      "purposeMask": "NONE",
+                      "professionMask": "NONE",
+                      "checkUnitType": false,
+                      "unitTypeMask": "NONE",
+                      "onlyIgnoreSomeOfTargetFreeCase": false,
+                      "abnormalFlag": "STUNNED",
+                      "abnormalCombo": "SLEEPING"
+                    },
+                    "_excludeTarget": true,
+                    "_rangeId": null,
+                    "_useRadius": true,
+                    "_useDynamicTreeForRadius": false,
+                    "_radius": 0.0,
+                    "_useAbilitySelector": false,
+                    "_abilityName": null,
+                    "_damageScale": "atk_scale_2",
+                    "_buffs": [],
+                    "_attackType": "SPLASH",
+                    "_createEffect": false,
+                    "_hitEffectKey": null,
+                    "_hitEffectUseSourceFaceTo": false,
+                    "_useDamageFromBB": false,
+                    "_damageKey": "value",
+                    "_isNoSourceDamage": false,
+                    "_checkTargetAlive": false,
+                    "_modifierKey": "",
+                    "_maxTargetCountKey": "",
+                    "_filterType": "ALL",
+                    "$type": "Torappu.Battle.Action.Nodes+AOEDamage"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+                  },
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_sourceType": "BUFF_SOURCE",
+                    "_effectKey": "ebnhlz_mozu_hit",
+                    "_useSourceFaceVactor": false,
+                    "_useSourceToTargetDirection": false,
+                    "_useConstDirection": false,
+                    "_constDirection": "UP",
+                    "_createEffectHoldBySource": false,
+                    "_createEffectConstDirectionHoldBySource": false,
+                    "_useAttackPlaybackSpeed": false,
+                    "_manualSetPlaybackSpeed": false,
+                    "_blackboardKey": "",
+                    "_playbackSpeed": 1.0,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 6942,
+        "key": "ebnhlz_e_003_trait",
+        "events": [
+          {
+            "event": 2,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_targetType": "BUFF_OWNER",
+                  "_times": 0,
+                  "_isExCharge": false,
+                  "_compareType": "GT",
+                  "$type": "Torappu.Battle.Action.Nodes+FilterChargeTimes"
+                },
+                "_succeedNodes": [
+                  {
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKeys": [
+                      "ebnhlz_e_003_trait[attr]"
+                    ],
+                    "isAND": true,
+                    "_loadFromBlackboard": false,
+                    "_checkBuffSource": false,
+                    "_buffSourceType": "BUFF_SOURCE",
+                    "_checkSourceHost": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                  },
+                  {
+                    "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                  },
+                  {
+                    "_buff": {
+                      "attributes": {
+                        "abnormalFlags": [],
+                        "abnormalImmunes": [],
+                        "abnormalAntis": [],
+                        "abnormalCombos": [],
+                        "abnormalComboImmunes": [],
+                        "attributeModifiers": [
+                          {
+                            "attributeType": "ATTACK_SPEED",
+                            "formulaItem": "ADDITION",
+                            "value": 0.0,
+                            "loadFromBlackboard": true,
+                            "fetchBaseValueFromSourceEntity": false
+                          }
+                        ]
+                      },
+                      "buffKey": "ebnhlz_e_003_trait[attr]",
+                      "loadFromDB": false,
+                      "isDurableBuff": false,
+                      "isDamageMissable": false,
+                      "isSilenceable": false,
+                      "isStunnable": false,
+                      "isFreezable": false,
+                      "isLevitatable": false,
+                      "isGroundBoundable": false,
+                      "statusResistable": "AUTOMATIC",
+                      "templateKey": "empty",
+                      "disableOverride": false,
+                      "overrideKey": null,
+                      "overrideType": "DEFAULT",
+                      "maxStackCnt": 1,
+                      "refreshRemainingTimeWhenStackMax": false,
+                      "clearAllStackCntWhenTimeUp": false,
+                      "maxValidStackCnt": -1,
+                      "independentCharacterSource": false,
+                      "overrideEffectKey": null,
+                      "overrideOnEventPriority": false,
+                      "onEventPriority": "DEFAULT",
+                      "audioSignal": null,
+                      "lifeTimeType": "INFINITY",
+                      "takeSnapshotWhenExtend": false,
+                      "durationKey": null,
+                      "remainingTimeKey": null,
+                      "lifeTime": 0.0,
+                      "triggerLifeType": "IMMEDIATELY",
+                      "triggerCnt": 0,
+                      "triggerInterval": -1.0,
+                      "waitFirstTriggerInterval": true,
+                      "firstTriggerInterval": -1.0,
+                      "priority": -1,
+                      "priorityBBKeys": [],
+                      "stripBlackboardParamsWithBuffKey": false,
+                      "blackboard": [],
+                      "enableInitDirectionFromSource": false
+                    },
+                    "_buffOwner": "BUFF_OWNER",
+                    "_useSpecialBuffSource": false,
+                    "_specialBuffSource": "BUFF_SOURCE",
+                    "_isDerivedBuff": true,
+                    "_finishDerivedBuffIfParentFinish": true,
+                    "_inherateSourceProjectileFromParentBuff": false,
+                    "_hookEffectKeyFromSourceProjectile": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                  }
+                ],
+                "_failNodes": [
+                  {
+                    "_conditionNode": {
+                      "_targetType": "BUFF_OWNER",
+                      "_times": 0,
+                      "_isExCharge": true,
+                      "_compareType": "GT",
+                      "$type": "Torappu.Battle.Action.Nodes+FilterChargeTimes"
+                    },
+                    "_succeedNodes": [
+                      {
+                        "_targetType": "BUFF_OWNER",
+                        "_buffKeys": [
+                          "ebnhlz_e_003_trait[attr]"
+                        ],
+                        "isAND": true,
+                        "_loadFromBlackboard": false,
+                        "_checkBuffSource": false,
+                        "_buffSourceType": "BUFF_SOURCE",
+                        "_checkSourceHost": false,
+                        "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                      },
+                      {
+                        "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                      },
+                      {
+                        "_buff": {
+                          "attributes": {
+                            "abnormalFlags": [],
+                            "abnormalImmunes": [],
+                            "abnormalAntis": [],
+                            "abnormalCombos": [],
+                            "abnormalComboImmunes": [],
+                            "attributeModifiers": [
+                              {
+                                "attributeType": "ATTACK_SPEED",
+                                "formulaItem": "ADDITION",
+                                "value": 0.0,
+                                "loadFromBlackboard": true,
+                                "fetchBaseValueFromSourceEntity": false
+                              }
+                            ]
+                          },
+                          "buffKey": "ebnhlz_e_003_trait[attr]",
+                          "loadFromDB": false,
+                          "isDurableBuff": false,
+                          "isDamageMissable": false,
+                          "isSilenceable": false,
+                          "isStunnable": false,
+                          "isFreezable": false,
+                          "isLevitatable": false,
+                          "isGroundBoundable": false,
+                          "statusResistable": "AUTOMATIC",
+                          "templateKey": "empty",
+                          "disableOverride": false,
+                          "overrideKey": null,
+                          "overrideType": "DEFAULT",
+                          "maxStackCnt": 1,
+                          "refreshRemainingTimeWhenStackMax": false,
+                          "clearAllStackCntWhenTimeUp": false,
+                          "maxValidStackCnt": -1,
+                          "independentCharacterSource": false,
+                          "overrideEffectKey": null,
+                          "overrideOnEventPriority": false,
+                          "onEventPriority": "DEFAULT",
+                          "audioSignal": null,
+                          "lifeTimeType": "INFINITY",
+                          "takeSnapshotWhenExtend": false,
+                          "durationKey": null,
+                          "remainingTimeKey": null,
+                          "lifeTime": 0.0,
+                          "triggerLifeType": "IMMEDIATELY",
+                          "triggerCnt": 0,
+                          "triggerInterval": -1.0,
+                          "waitFirstTriggerInterval": true,
+                          "firstTriggerInterval": -1.0,
+                          "priority": -1,
+                          "priorityBBKeys": [],
+                          "stripBlackboardParamsWithBuffKey": false,
+                          "blackboard": [],
+                          "enableInitDirectionFromSource": false
+                        },
+                        "_buffOwner": "BUFF_OWNER",
+                        "_useSpecialBuffSource": false,
+                        "_specialBuffSource": "BUFF_SOURCE",
+                        "_isDerivedBuff": true,
+                        "_finishDerivedBuffIfParentFinish": true,
+                        "_inherateSourceProjectileFromParentBuff": false,
+                        "_hookEffectKeyFromSourceProjectile": false,
+                        "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                      }
+                    ],
+                    "_failNodes": [
+                      {
+                        "_updateOverrideMap": true,
+                        "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                      }
+                    ],
+                    "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                  }
+                ],
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7028,
+        "key": "ebnhlz_e_004[t_2_ele]",
+        "events": [
+          {
+            "event": 0,
+            "actions": [
+              {
+                "_conditionNode": {
+                  "_target": "BUFF_OWNER",
+                  "_checkRecoveryType": true,
+                  "_elementType": "DARK",
+                  "$type": "Torappu.Battle.Action.Nodes+IsTargetInEPBreakRecovery"
+                },
+                "_succeedNodes": [
+                  {
+                    "_sourceType": "SOURCE",
+                    "_targetType": "TARGET",
+                    "_damageType": "ELEMENT",
+                    "_atkScaleVar": "element_atk_scale",
+                    "_defaultAtkScale": 1.0,
+                    "_applyWay": "NONE",
+                    "_baseOnHostAtk": false,
+                    "_emitSourceOnCalculateDamage": false,
+                    "_attackType": "NORMAL",
+                    "_forceUseProjectileCachedAtk": false,
+                    "_ignoreForSp": false,
+                    "_ignoreMissFlag": "NONE",
+                    "_ignoreCancelReasonMask": "NONE",
+                    "_modifierKey": "",
+                    "_assignRealDamageToBB": false,
+                    "_assignFinalDamageToBB": false,
+                    "_skipModifierEvent": false,
+                    "_noSource": false,
+                    "_onlyUseSourceOnCalculateDamage": false,
+                    "_getCachedAtkFromBlackboard": false,
+                    "_cachedAtkKey": "atk",
+                    "_useSourceWhenUseCachedAtk": false,
+                    "_setSharedFlag": false,
+                    "_sharedFlagIndex": "IS_CONTINUOUS",
+                    "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+                  }
+                ],
+                "_failNodes": null,
+                "$type": "Torappu.Battle.Action.Nodes+IfElse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7029,
+        "key": "ebnhlz_e_004_tr[token]",
+        "events": [
+          {
+            "event": 21,
+            "actions": [
+              {
+                "_filterAttackType": false,
+                "_attackTypeFilter": "NONE",
+                "_filterDamageType": true,
+                "_damageMask": "MAGICAL",
+                "_filterSharedMask": false,
+                "_sharedFlag": "IS_CONTINUOUS",
+                "_filterModifierSource": false,
+                "_source": "BUFF_OWNER",
+                "_filterBySourceId": false,
+                "_sourceId": null,
+                "_checkHasScource": false,
+                "_isNoSource": false,
+                "_filterModifierCancelled": false,
+                "_filterApplyWay": false,
+                "_applyWay": "NONE",
+                "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer"
+              },
+              {
+                "_owner": "MODIFIER_TARGET",
+                "_damageType": "MAGICAL",
+                "_assignValueWithoutCalculate": true,
+                "_scaleKey": "scale_not_used",
+                "_assignRealDelta": false,
+                "$type": "Torappu.Battle.Action.Nodes+AssignDamageValueToBlackboard"
+              },
+              {
+                "_inputKey": "value",
+                "_outputKey": "value",
+                "_multiplyParamKey": "ep_damage_ratio",
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": null,
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": true,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": "",
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+              },
+              {
+                "_elementDamageType": "DARK",
+                "_sourceType": "BUFF_OWNER",
+                "_isFixedEpDamage": true,
+                "_baseOnHostAtk": false,
+                "_baseOnEnemyHostAtk": false,
+                "_fixedEpDamageKey": "value",
+                "_fixedEpDamage": 0.0,
+                "_noSource": false,
+                "_forceUseProjectileCachedAtk": false,
+                "_multiplyWithBuffValidStackCnt": false,
+                "_buffKey": null,
+                "_buffSourceType": "BUFF_OWNER",
+                "_targetType": "MODIFIER_TARGET",
+                "_isEnvElementDamage": false,
+                "_loadElementTypeFromBb": false,
+                "_fixedEpDamageScale": "",
+                "_epDamageScale": "ep_damage_ratio",
+                "$type": "Torappu.Battle.Action.Nodes+ApplyElementDamage"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "index": 7030,
+        "key": "ebnhlz_e_004_tr",
+        "events": [
+          {
+            "event": 21,
+            "actions": [
+              {
+                "_filterAttackType": false,
+                "_attackTypeFilter": "NONE",
+                "_filterDamageType": true,
+                "_damageMask": "MAGICAL",
+                "_filterSharedMask": false,
+                "_sharedFlag": "IS_CONTINUOUS",
+                "_filterModifierSource": false,
+                "_source": "BUFF_OWNER",
+                "_filterBySourceId": false,
+                "_sourceId": null,
+                "_checkHasScource": false,
+                "_isNoSource": false,
+                "_filterModifierCancelled": false,
+                "_filterApplyWay": false,
+                "_applyWay": "NONE",
+                "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer"
+              },
+              {
+                "_owner": "MODIFIER_TARGET",
+                "_damageType": "MAGICAL",
+                "_assignValueWithoutCalculate": true,
+                "_scaleKey": "scale_not_used",
+                "_assignRealDelta": false,
+                "$type": "Torappu.Battle.Action.Nodes+AssignDamageValueToBlackboard"
+              },
+              {
+                "_inputKey": "value",
+                "_outputKey": "value",
+                "_multiplyParamKey": "ep_damage_ratio",
+                "_dividedParamKey": null,
+                "_useRemainder": false,
+                "_addParamKey": null,
+                "_minusParamKey": null,
+                "_minValueKey": null,
+                "_maxValueKey": null,
+                "_finalAbs": true,
+                "_finalCeil": false,
+                "_finalFloor": false,
+                "_finalRound": false,
+                "_useAbilityBlackboard": false,
+                "_abilityName": "",
+                "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+              },
+              {
+                "_elementDamageType": "DARK",
+                "_sourceType": "BUFF_OWNER",
+                "_isFixedEpDamage": true,
+                "_baseOnHostAtk": false,
+                "_baseOnEnemyHostAtk": false,
+                "_fixedEpDamageKey": "value",
+                "_fixedEpDamage": 0.0,
+                "_noSource": false,
+                "_forceUseProjectileCachedAtk": false,
+                "_multiplyWithBuffValidStackCnt": false,
+                "_buffKey": null,
+                "_buffSourceType": "BUFF_OWNER",
+                "_targetType": "MODIFIER_TARGET",
+                "_isEnvElementDamage": false,
+                "_loadElementTypeFromBb": false,
+                "_fixedEpDamageScale": "",
+                "_epDamageScale": "ep_damage_ratio",
+                "$type": "Torappu.Battle.Action.Nodes+ApplyElementDamage"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "templateEventPriorities": {
+      "mint_s_2[pull]": 0,
+      "suicide": 0,
+      "suicide_after_buff[switch_to_dead]": 0,
+      "switch_mode_restart_fsm": 0,
+      "ebnhlz_t_2": 0,
+      "ebnhlz_s_2[kill_token]": 0,
+      "veen_s_2_buff_merged_ctrl": 0,
+      "veen_s_2_buff[stack]": 0,
+      "veen_t_2_merged[damage]": 0,
+      "veen_t_2[damage]": 0,
+      "ebnhlz_e_003_t_2": 0,
+      "ebnhlz_e_003_trait": 0,
+      "ebnhlz_e_004[t_2_ele]": 0,
+      "ebnhlz_e_004_tr[token]": 0,
+      "ebnhlz_e_004_tr": 0
+    }
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_2015_dusk.48e0d9.ab",
+        "sha256": "02b13d3292b73841602a590afad3220d5121b6bf52360d91fa1817aa14879406"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_341_sntlla.475f95.ab",
+        "sha256": "b529dc81f2efad0d362e59812f37343e10112d9ba2b17b0b24364b5dd74791e5"
+      }
+    ]
+  },
+  "result": [
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "5561714195431876307",
+      "hierarchy": [
+        "projectile_chr_sntlla_s2",
+        "Selector"
+      ],
+      "objectSha256": "af2c6c49c97e67a4e7ed54438de1a8a9dde82090cb454adb853bb4a7fffd6a86",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.5
+      }
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "1752249413556383776",
+      "hierarchy": [
+        "skchr_dusk_1",
+        "Selector"
+      ],
+      "objectSha256": "65888bd2da07b254bed009500f325a7385571c8288fc91adf718d236913762bd",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "char_2015_dusk.48e0d9.ab",
+      "file": "CAB-2a7d35a82f23ce31de6da282c2f6bab0",
+      "pathId": "-7832267218494223416",
+      "hierarchy": [
+        "char_2015_dusk",
+        "Modes",
+        "Default",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "objectSha256": "82252d89c8e0a2d0aa733c2f4325d5bf18d62ab4d488c94906e0ec88d6301804",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.100000023841858
+      }
+    },
+    {
+      "bundle": "char_2015_dusk.48e0d9.ab",
+      "file": "CAB-2a7d35a82f23ce31de6da282c2f6bab0",
+      "pathId": "3737895508064078792",
+      "hierarchy": [
+        "char_2015_dusk",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "objectSha256": "dd0e31b4fdf4f8c480ca7cc67de632ffa7bf15e2eb8be902252a37f8f211f984",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "char_341_sntlla.475f95.ab",
+      "file": "CAB-06d768bcc322c0eb4e9643d450572223",
+      "pathId": "-7331156334637240759",
+      "hierarchy": [
+        "char_341_sntlla",
+        "Modes",
+        "Default",
+        "Body",
+        "Attack",
+        "Selector"
+      ],
+      "objectSha256": "0485bb831e4988d310ded0900bc0120a74cc9cd2027c9f1e78cbe2f22bc1cefe",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.100000023841858
+      }
+    },
+    {
+      "bundle": "char_341_sntlla.475f95.ab",
+      "file": "CAB-06d768bcc322c0eb4e9643d450572223",
+      "pathId": "4060474753377939017",
+      "hierarchy": [
+        "char_341_sntlla",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "LAttack",
+        "Selector"
+      ],
+      "objectSha256": "606272b2604582f20952862c44ad5dc3ed6f5192148edaf32114180f4f265170",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 61,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 1.0,
+          "y": 1.5
+        },
+        "m_SpriteTilingProperty": {
+          "border": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "oldSize": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "newSize": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "adaptiveTilingThreshold": 0.0,
+          "drawMode": 0,
+          "adaptiveTiling": {
+            "type": "common:76",
+            "hex": "00"
+          }
+        },
+        "m_AutoTiling": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Size": {
+          "x": 1.0,
+          "y": 4.0
+        },
+        "m_EdgeRadius": 0.0
+      }
+    },
+    {
+      "bundle": "char_341_sntlla.475f95.ab",
+      "file": "CAB-06d768bcc322c0eb4e9643d450572223",
+      "pathId": "6553185370625977929",
+      "hierarchy": [
+        "char_341_sntlla",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "MAttack",
+        "Selector"
+      ],
+      "objectSha256": "dae0e7abfcf42a7aa1f834bd7bf29f7ecfbf8765d5c11bceba4f1f29498b2fb6",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 61,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 1.5
+        },
+        "m_SpriteTilingProperty": {
+          "border": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "oldSize": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "newSize": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "adaptiveTilingThreshold": 0.0,
+          "drawMode": 0,
+          "adaptiveTiling": {
+            "type": "common:76",
+            "hex": "00"
+          }
+        },
+        "m_AutoTiling": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Size": {
+          "x": 1.0,
+          "y": 4.0
+        },
+        "m_EdgeRadius": 0.0
+      }
+    },
+    {
+      "bundle": "char_341_sntlla.475f95.ab",
+      "file": "CAB-06d768bcc322c0eb4e9643d450572223",
+      "pathId": "8487439182967909961",
+      "hierarchy": [
+        "char_341_sntlla",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "RAttack",
+        "Selector"
+      ],
+      "objectSha256": "46432dab1407bf692d92238de6f4276159bde3925fae6181597d0772beb00263",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 61,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": -1.0,
+          "y": 1.5
+        },
+        "m_SpriteTilingProperty": {
+          "border": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "w": 0.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "oldSize": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "newSize": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "adaptiveTilingThreshold": 0.0,
+          "drawMode": 0,
+          "adaptiveTiling": {
+            "type": "common:76",
+            "hex": "00"
+          }
+        },
+        "m_AutoTiling": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Size": {
+          "x": 1.0,
+          "y": 4.0
+        },
+        "m_EdgeRadius": 0.0
+      }
+    }
+  ]
+}

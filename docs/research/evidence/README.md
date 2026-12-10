@@ -189,3 +189,10 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [b4-multi-target-medic-20261211](b4-multi-target-medic-20261211/README.md) | 伤害类型筛选的额度屏障、供牌与留场 |
 | [b4-wandering-medic-20261211](b4-wandering-medic-20261211/README.md) | 共享 EP 屏障、五段重选、双轴资格 |
 | [b4-therapist-20261211](b4-therapist-20261211/README.md) | 可抵抗开始通知、远距资格、弹药净化 |
+| [b5-primal-caster-20261211](b5-primal-caster-20261211/README.md) | 元素伤害基数、加层溢出、实际麻痹触发 |
+| [b5-core-caster-20261211](b5-core-caster-20261211/README.md) | 到期撤回、风旋倍率、元素附伤及模式资格 |
+| [b5-splash-caster-20261211](b5-splash-caster-20261211/README.md) | 定点溅射、原位刷新与模式替换 |
+| [b5-mystic-caster-20261211](b5-mystic-caster-20261211/README.md) | 储能档位、聚合原子耗弹与双计数 |
+| [b5-chain-caster-20261211](b5-chain-caster-20261211/README.md) | 多段脉冲、强停、锁目标与弹速 |
+| [b5-mech-accord-caster-20261211](b5-mech-accord-caster-20261211/README.md) | 多槽轮次、倍率推进与附着/盘旋 |
+| [b5-phalanx-20261211](b5-phalanx-20261211/README.md) | 非攻击模式、充能技能、积雪层与蓝门独立 Token |

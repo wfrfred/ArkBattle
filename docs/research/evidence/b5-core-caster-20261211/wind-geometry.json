@@ -1,0 +1,123 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      }
+    ],
+    "scope": "Default battle wind selector collider and scale curve key values. A positive-infinite outgoing tangent is represented by text."
+  },
+  "result": {
+    "colliders": [
+      {
+        "bundle": "[uc]projectiles.c4ef20.ab",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "pathId": "1965631581915638249",
+        "hierarchy": [
+          "projectile_chr_heyak_s3",
+          "Selector"
+        ],
+        "objectSha256": "1c7d6698df3abcaa420664fc0cfc360e8db557460d95b7fe053040eef1d6a80c",
+        "scriptFile": null,
+        "scriptPPtr": {},
+        "script": 61,
+        "value": {
+          "m_Density": 1.0,
+          "m_Material": {
+            "m_FileID": 0,
+            "m_PathID": 0
+          },
+          "m_IsTrigger": {
+            "type": "common:76",
+            "hex": "00"
+          },
+          "m_UsedByEffector": {
+            "type": "common:76",
+            "hex": "00"
+          },
+          "m_UsedByComposite": {
+            "type": "common:76",
+            "hex": "00"
+          },
+          "m_Offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "m_SpriteTilingProperty": {
+            "border": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0,
+              "w": 0.0
+            },
+            "pivot": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "oldSize": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "newSize": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "adaptiveTilingThreshold": 0.0,
+            "drawMode": 0,
+            "adaptiveTiling": {
+              "type": "common:76",
+              "hex": "00"
+            }
+          },
+          "m_AutoTiling": {
+            "type": "common:76",
+            "hex": "00"
+          },
+          "m_Size": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "m_EdgeRadius": 0.0
+        }
+      }
+    ],
+    "curves": [
+      {
+        "pathId": "-2635006690143639063",
+        "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+        "objectSha256": "74337b7443414786a4ef21f762f2a5f48fa686fe4225184d698ea54bd65c446c",
+        "curveKey": "_scaleCurve",
+        "keys": [
+          {
+            "time": 0.0,
+            "value": 0.0,
+            "inSlope": 2.258312463760376,
+            "outSlope": 2.258312463760376,
+            "weightedMode": 0,
+            "inWeight": 0.3333333432674408,
+            "outWeight": 0.3333333432674408
+          },
+          {
+            "time": 0.44280850887298584,
+            "value": 1.0,
+            "inSlope": 2.258312463760376,
+            "outSlope": "positive infinity",
+            "weightedMode": 0,
+            "inWeight": 0.3333333432674408,
+            "outWeight": 0.3333333432674408
+          },
+          {
+            "time": 1.0,
+            "value": 1.0,
+            "inSlope": 0.0,
+            "outSlope": 0.0,
+            "weightedMode": 0,
+            "inWeight": 0.3333333432674408,
+            "outWeight": 0.3333333432674408
+          }
+        ]
+      }
+    ]
+  }
+}

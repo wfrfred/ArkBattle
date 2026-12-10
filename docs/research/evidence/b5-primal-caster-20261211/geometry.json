@@ -1,0 +1,396 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1040_blaze2.ba69e0.ab",
+        "sha256": "ccd4a3dd1fd94181efd1352c25e591e5794d38a82ff3148ecfc06d6ec13f44f0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      }
+    ]
+  },
+  "result": [
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-5100262976928956288",
+      "hierarchy": [
+        "projectile_chr_blaze2_s3"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-1663018837628896068",
+      "hierarchy": [
+        "projectile_chr_mantra_s3_2",
+        "Selector"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 2.0
+      }
+    },
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-498898292618653857",
+      "hierarchy": [
+        "projectile_chr_nymph_s2"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.5
+      }
+    },
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "5553694549807716155",
+      "hierarchy": [
+        "projectile_chr_mantra_s3",
+        "Selector"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "6598941074157668629",
+      "hierarchy": [
+        "projectile_chr_mantra_s2",
+        "Selector"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 2.0
+      }
+    },
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1040_blaze2.ba69e0.ab",
+      "file": "CAB-cc427b67fc248bb7044b182af254e181",
+      "pathId": "-2652025546142162183",
+      "hierarchy": [
+        "char_1040_blaze2"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.25
+      }
+    },
+    {
+      "bundle": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1040_blaze2.ba69e0.ab",
+      "file": "CAB-cc427b67fc248bb7044b182af254e181",
+      "pathId": "-280470876647890183",
+      "hierarchy": [
+        "char_1040_blaze2",
+        "Others",
+        "Direction",
+        "CommonAbilities",
+        "blaze2[to_default_state]",
+        "CauseStun",
+        "Selector"
+      ],
+      "type": {
+        "level": 0,
+        "flags": 0,
+        "type": "CircleCollider2D",
+        "name": "common:55",
+        "width": 44,
+        "meta": 32768,
+        "children": [
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12,
+          15
+        ]
+      },
+      "scriptFile": null,
+      "script": null,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    }
+  ]
+}

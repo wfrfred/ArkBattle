@@ -1,0 +1,2861 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "inputs": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "bytes": 15698022,
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "bytes": 11916803,
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "bytes": 5926229,
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "bytes": 3473882,
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "bytes": 53865,
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "bytes": 181081,
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      }
+    ]
+  },
+  "result": {
+    "characters": {
+      "char_1038_whitw2": {
+        "name": "荒芜拉普兰德",
+        "profession": "CASTER",
+        "subProfessionId": "funnel",
+        "position": "RANGED",
+        "phases": [
+          {
+            "characterPrefabKey": "char_1038_whitw2",
+            "rangeId": "3-6",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 615,
+                  "atk": 158,
+                  "def": 46,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 879,
+                  "atk": 223,
+                  "def": 71,
+                  "magicResistance": 10.0,
+                  "cost": 20,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_1038_whitw2",
+            "rangeId": "3-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 879,
+                  "atk": 223,
+                  "def": 71,
+                  "magicResistance": 15.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1142,
+                  "atk": 287,
+                  "def": 98,
+                  "magicResistance": 15.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3251",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30062",
+                "count": 3,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_1038_whitw2",
+            "rangeId": "3-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1142,
+                  "atk": 287,
+                  "def": 98,
+                  "magicResistance": 20.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 1503,
+                  "atk": 342,
+                  "def": 117,
+                  "magicResistance": 20.0,
+                  "cost": 22,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.3,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3253",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30145",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30044",
+                "count": 2,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 60,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+25",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 25.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "头狼",
+                "description": "每在场上停留30秒，浮游单元依次获得以下一个效果：伤害上限提高6%、造成伤害时使目标特殊能力失效1秒、数量+1",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 30.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "scale",
+                    "value": 1.06,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attack@silence_duration",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 5,
+                "prefabKey": "1",
+                "name": "头狼",
+                "description": "每在场上停留26<@ba.talpu>（-4）</>秒，浮游单元依次获得以下一个效果：伤害上限提高6%、造成伤害时使目标特殊能力失效1秒、数量+1",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 26.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "scale",
+                    "value": 1.06,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attack@silence_duration",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "头狼",
+                "description": "每在场上停留20秒，浮游单元依次获得以下一个效果：伤害上限提高10%、造成伤害时使目标特殊能力失效2秒、数量+1",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 20.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "scale",
+                    "value": 1.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attack@silence_duration",
+                    "value": 2.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 5,
+                "prefabKey": "1",
+                "name": "头狼",
+                "description": "每在场上停留16<@ba.talpu>（-4）</>秒，浮游单元依次获得以下一个效果：伤害上限提高10%、造成伤害时使目标特殊能力失效2秒、数量+1",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 16.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "scale",
+                    "value": 1.1,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attack@silence_duration",
+                    "value": 2.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "叙拉古的荣幸",
+                "description": "编入队伍时所有【叙拉古】干员的初始技力+5",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "sp",
+                    "value": 5.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attack_speed",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 2,
+                "prefabKey": "2",
+                "name": "叙拉古的荣幸",
+                "description": "编入队伍时所有【叙拉古】干员的初始技力+6<@ba.talpu>（+1）</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "sp",
+                    "value": 6.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "attack_speed",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "3",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [],
+                "tokenKey": null,
+                "isHideTalent": true
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "M0_1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "attack@cnt",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_whitw2_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30043",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 1,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_whitw2_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30013",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31064",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_whitw2_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30093",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31084",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "displayTokenDict": null,
+        "nationId": "siracusa",
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "init_atk_scale",
+                  "value": 0.2,
+                  "valueStr": null
+                },
+                {
+                  "key": "delta_atk_scale",
+                  "value": 0.15,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_atk_scale",
+                  "value": 1.1,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_stack_cnt",
+                  "value": 6.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "操作<@ba.kw>浮游单元</>造成<@ba.kw>法术伤害</>\\n单元攻击同一敌人伤害提升（最高造成干员110%攻击力的伤害）",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    "skills": {
+      "skchr_whitw2_1": [
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 20,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.05,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 19,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.08,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 18,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.11,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 16,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.14,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 15,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.17,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 14,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.23,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 10,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.27,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.31,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "慵怠者悲鸣",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_whitw2_2": [
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 12.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 13.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 2,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 14.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 4,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 15.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 6,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 16.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 8,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.65,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 17.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 18.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 14,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.95,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 21.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 16,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 1.05,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "逐猎狂飙",
+          "rangeId": "3-18",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 22.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 18,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_whitw2_3": [
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 75,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 73,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 71,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 69,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 67,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 65,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 63,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.65,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 57,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "终幕·浩劫",
+          "rangeId": null,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 40.0,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 54,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@cnt",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@times",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@move_speed",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@magic_atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@fear",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_move_speed",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@range_radius",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@projectile_turn_speed",
+              "value": 5.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "charEquip": {
+      "char_1038_whitw2": [
+        "uniequip_001_whitw2",
+        "uniequip_002_whitw2"
+      ]
+    },
+    "equipment": {
+      "uniequip_001_whitw2": {
+        "uniEquipName": "荒芜拉普兰德证章",
+        "typeIcon": "original",
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "isSpecialEquip": false,
+        "uniEquipIcon": "uniequip_001_whitw2",
+        "charId": "char_1038_whitw2",
+        "equipShiningColor": "grey",
+        "type": "INITIAL",
+        "showEvolvePhase": "PHASE_2"
+      },
+      "uniequip_002_whitw2": {
+        "uniEquipName": "狼时",
+        "typeIcon": "fun-x",
+        "typeName1": "FUN",
+        "typeName2": "X",
+        "isSpecialEquip": false,
+        "uniEquipIcon": "uniequip_002_whitw2",
+        "charId": "char_1038_whitw2",
+        "equipShiningColor": "red",
+        "type": "ADVANCED",
+        "showEvolvePhase": "PHASE_2"
+      }
+    },
+    "battleEquip": {
+      "uniequip_002_whitw2": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "init_atk_scale",
+                          "value": 0.35,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delta_atk_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_atk_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "操作<@ba.kw>浮游单元</>造成<@ba.kw>法术伤害</>\\n单元攻击同一敌人伤害提升（单元初始伤害提高，最高造成干员110%攻击力的伤害）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 95.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "init_atk_scale",
+                          "value": 0.35,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delta_atk_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_atk_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "操作<@ba.kw>浮游单元</>造成<@ba.kw>法术伤害</>\\n单元攻击同一敌人伤害提升（单元初始伤害提高，最高造成干员110%攻击力的伤害）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "编入队伍时所有【叙拉古】干员的初始技力+5，且首次触发技能后攻击速度+6",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "叙拉古的荣幸",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 6.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "编入队伍时所有【叙拉古】干员的初始技力+6<@ba.talpu>（+1）</>，且首次触发技能后攻击速度+6",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 2,
+                      "prefabKey": "2",
+                      "name": "叙拉古的荣幸",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 6.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 6.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 130.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 29.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "init_atk_scale",
+                          "value": 0.35,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delta_atk_scale",
+                          "value": 0.15,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_atk_scale",
+                          "value": 1.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "操作<@ba.kw>浮游单元</>造成<@ba.kw>法术伤害</>\\n单元攻击同一敌人伤害提升（单元初始伤害提高，最高造成干员110%攻击力的伤害）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "编入队伍时所有【叙拉古】干员的初始技力+5，且首次触发技能后攻击速度+10",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "叙拉古的荣幸",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 10.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "编入队伍时所有【叙拉古】干员的初始技力+6<@ba.talpu>（+1）</>，且首次触发技能后攻击速度+10",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 2,
+                      "prefabKey": "2",
+                      "name": "叙拉古的荣幸",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp",
+                          "value": 6.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack_speed",
+                          "value": 10.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 160.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 33.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "3-1": {
+        "id": "3-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      },
+      "3-18": {
+        "id": "3-18",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 2,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -2,
+            "col": 0
+          },
+          {
+            "row": -2,
+            "col": 1
+          }
+        ]
+      },
+      "3-6": {
+        "id": "3-6",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      }
+    },
+    "buffDB": {
+      "fear": {
+        "attributes": {
+          "abnormalFlags": [
+            "FEARED"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "fear",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "YES",
+        "templateKey": "fear_buff",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "common_buff_fear",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "fear",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      }
+    },
+    "eventNames": {
+      "modify_sp[born]": [
+        "ON_OWNER_BORN"
+      ],
+      "switch_mode_restart_fsm": [
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH"
+      ],
+      "whitw2_s3_t[slow_and_damage]": [
+        "ON_BUFF_TRIGGER"
+      ],
+      "whitw2_m3_t[trigger_ability]": [
+        "ON_BUFF_FINISH"
+      ],
+      "whitw2_s1[passive]": [
+        "ON_BUFF_START"
+      ],
+      "whitw2_t[try_silenced]": [
+        "ON_BUFF_START"
+      ],
+      "whitw2_t[extra_ability]": [
+        "ON_BUFF_TRIGGER"
+      ],
+      "whitw2_s[fear]": [
+        "ON_BUFF_START"
+      ],
+      "whitw2_s3_p[create_projectile]": [
+        "ON_BUFF_START"
+      ],
+      "whitw2_e[attack_speed_up_after_skill]": [
+        "ON_SKILL_START",
+        "ON_TOGGLE_SKILL_START"
+      ]
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      }
+    ]
+  },
+  "result": [
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-2589490412853076872",
+      "hierarchy": [
+        "projectile_chr_pasngr_s1",
+        "Range"
+      ],
+      "objectSha256": "3150edc2cf76eb97957445a947a83b3b2274685fcf5b1ccd4903afe65faf6f9e",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-398978136156603273",
+      "hierarchy": [
+        "projectile_chr_pasngr",
+        "Range"
+      ],
+      "objectSha256": "4c88b4e563f0672ff91c23b341e0fa1908ffaf6ed19e3cd8bac1ef4941ed66dd",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "3725521978022893689",
+      "hierarchy": [
+        "projectile_chr_pasngr_s2",
+        "Range"
+      ],
+      "objectSha256": "53dc35607fdd8ca04b2888878fea47922120a5272f07aca10dc53cbea1192cb0",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "8139316647197874621",
+      "hierarchy": [
+        "projectile_chr_pasngr_s3",
+        "GroupSelector",
+        "Range"
+      ],
+      "objectSha256": "82c13f4a05049ccbadc3a8e5aaef92130f025a1028c7c80ff88c6e11c5cca82e",
+      "scriptFile": null,
+      "scriptPPtr": {},
+      "script": 58,
+      "value": {
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.7000000476837158
+      }
+    }
+  ]
+}

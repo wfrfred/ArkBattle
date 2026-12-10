@@ -1,0 +1,1647 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        },
+        "Torappu.Common.dll": {
+          "address": 6578948016,
+          "methodPointers": 6593946048,
+          "count": 6299,
+          "fileBacked": true
+        },
+        "ThirdPartyAssembly.dll": {
+          "address": 6578947360,
+          "methodPointers": 6593838176,
+          "count": 12671,
+          "fileBacked": true
+        },
+        "mscorlib.dll": {
+          "address": 6578598064,
+          "methodPointers": 6593514672,
+          "count": 14069,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsModule.dll": {
+          "address": 6579137328,
+          "methodPointers": 6594321056,
+          "count": 6132,
+          "fileBacked": true
+        },
+        "System.dll": {
+          "address": 6578863392,
+          "methodPointers": 6593779952,
+          "count": 7005,
+          "fileBacked": true
+        },
+        "Unity.InputSystem.dll": {
+          "address": 6579012288,
+          "methodPointers": 6594003520,
+          "count": 5703,
+          "fileBacked": true
+        },
+        "Unity.Mathematics.dll": {
+          "address": 6579074880,
+          "methodPointers": 6594069008,
+          "count": 9336,
+          "fileBacked": true
+        },
+        "UnityEngine.CoreModule.dll": {
+          "address": 6579123264,
+          "methodPointers": 6594253344,
+          "count": 4162,
+          "fileBacked": true
+        },
+        "System.Xml.dll": {
+          "address": 6578853440,
+          "methodPointers": 6593751696,
+          "count": 3283,
+          "fileBacked": true
+        },
+        "Newtonsoft.Json.dll": {
+          "address": 6578708352,
+          "methodPointers": 6593643424,
+          "count": 2998,
+          "fileBacked": true
+        },
+        "Unity.TextMeshPro.dll": {
+          "address": 6579088512,
+          "methodPointers": 6594222576,
+          "count": 1618,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.dll": {
+          "address": 6578765584,
+          "methodPointers": 6593693744,
+          "count": 1885,
+          "fileBacked": true
+        },
+        "spine-unity.dll": {
+          "address": 6578795232,
+          "methodPointers": 6593716736,
+          "count": 1988,
+          "fileBacked": true
+        },
+        "protobuf-net.Core.dll": {
+          "address": 6578710624,
+          "methodPointers": 6593669712,
+          "count": 1952,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Runtime.dll": {
+          "address": 6566151040,
+          "methodPointers": 6589042560,
+          "count": 2565,
+          "fileBacked": true
+        },
+        "UnityEngine.UI.dll": {
+          "address": 6579192096,
+          "methodPointers": 6594383152,
+          "count": 2042,
+          "fileBacked": true
+        },
+        "Cinemachine.dll": {
+          "address": 6566128240,
+          "methodPointers": 6589023168,
+          "count": 1160,
+          "fileBacked": true
+        },
+        "ICSharpCode.SharpZipLib.dll": {
+          "address": 6566177280,
+          "methodPointers": 6589088352,
+          "count": 1256,
+          "fileBacked": true
+        },
+        "DOTween.dll": {
+          "address": 6566159760,
+          "methodPointers": 6589066512,
+          "count": 1188,
+          "fileBacked": true
+        },
+        "System.Core.dll": {
+          "address": 6578837824,
+          "methodPointers": 6593739856,
+          "count": 1117,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreTextEngineModule.dll": {
+          "address": 6579136400,
+          "methodPointers": 6594316976,
+          "count": 370,
+          "fileBacked": true
+        },
+        "Unity.Postprocessing.Runtime.dll": {
+          "address": 6579079408,
+          "methodPointers": 6594215728,
+          "count": 810,
+          "fileBacked": true
+        },
+        "Sirenix.Utilities.dll": {
+          "address": 6578784336,
+          "methodPointers": 6593708944,
+          "count": 968,
+          "fileBacked": true
+        },
+        "Mono.Security.dll": {
+          "address": 6578597904,
+          "methodPointers": 6593510176,
+          "count": 562,
+          "fileBacked": true
+        },
+        "UnityEngine.IMGUIModule.dll": {
+          "address": 6579127024,
+          "methodPointers": 6594296000,
+          "count": 724,
+          "fileBacked": true
+        },
+        "Unity.Timeline.dll": {
+          "address": 6579092784,
+          "methodPointers": 6594237280,
+          "count": 876,
+          "fileBacked": true
+        },
+        "Sirenix.OdinInspector.Attributes.dll": {
+          "address": 6578742304,
+          "methodPointers": 6593689760,
+          "count": 462,
+          "fileBacked": true
+        },
+        "Hypergryph.OneChannel.dll": {
+          "address": 6566166960,
+          "methodPointers": 6589080128,
+          "count": 758,
+          "fileBacked": true
+        },
+        "System.Collections.Immutable.dll": {
+          "address": 6578819264,
+          "methodPointers": 6593732960,
+          "count": 825,
+          "fileBacked": true
+        },
+        "ConsolePro.dll": {
+          "address": 6566140304,
+          "methodPointers": 6589036048,
+          "count": 793,
+          "fileBacked": true
+        },
+        "Assembly-CSharp-firstpass.dll": {
+          "address": 6564982464,
+          "methodPointers": 6587158432,
+          "count": 747,
+          "fileBacked": true
+        },
+        "P31RestKit.dll": {
+          "address": 6578710464,
+          "methodPointers": 6593667408,
+          "count": 287,
+          "fileBacked": true
+        },
+        "UnityEngine.ParticleSystemModule.dll": {
+          "address": 6579130144,
+          "methodPointers": 6594303440,
+          "count": 491,
+          "fileBacked": true
+        },
+        "clipper_library.dll": {
+          "address": 6566129264,
+          "methodPointers": 6589034064,
+          "count": 216,
+          "fileBacked": true
+        },
+        "Hypergryph.StateSync.dll": {
+          "address": 6566172080,
+          "methodPointers": 6589086672,
+          "count": 210,
+          "fileBacked": true
+        },
+        "torappu.CrashSight.Standalone.dll": {
+          "address": 6579001056,
+          "methodPointers": 6594000736,
+          "count": 280,
+          "fileBacked": true
+        },
+        "UnityEngine.AnimationModule.dll": {
+          "address": 6579097216,
+          "methodPointers": 6594248432,
+          "count": 368,
+          "fileBacked": true
+        },
+        "UnityEngine.AndroidJNIModule.dll": {
+          "address": 6579095424,
+          "methodPointers": 6594246416,
+          "count": 252,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsNativeModule.dll": {
+          "address": 6579181936,
+          "methodPointers": 6594380176,
+          "count": 245,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestModule.dll": {
+          "address": 6579193088,
+          "methodPointers": 6594400768,
+          "count": 143,
+          "fileBacked": true
+        },
+        "DOTween.Modules.dll": {
+          "address": 6566152368,
+          "methodPointers": 6589064432,
+          "count": 235,
+          "fileBacked": true
+        },
+        "System.Xml.Linq.dll": {
+          "address": 6578840016,
+          "methodPointers": 6593749808,
+          "count": 210,
+          "fileBacked": true
+        },
+        "XNode.dll": {
+          "address": 6579196592,
+          "methodPointers": 6594404080,
+          "count": 199,
+          "fileBacked": true
+        },
+        "UnityEngine.PhysicsModule.dll": {
+          "address": 6579131920,
+          "methodPointers": 6594311936,
+          "count": 182,
+          "fileBacked": true
+        },
+        "UnityEngine.Physics2DModule.dll": {
+          "address": 6579131008,
+          "methodPointers": 6594310144,
+          "count": 172,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreFontEngineModule.dll": {
+          "address": 6579134496,
+          "methodPointers": 6594314848,
+          "count": 121,
+          "fileBacked": true
+        },
+        "System.Numerics.dll": {
+          "address": 6578838304,
+          "methodPointers": 6593748848,
+          "count": 77,
+          "fileBacked": true
+        },
+        "UnityEngine.AIModule.dll": {
+          "address": 6579093568,
+          "methodPointers": 6594244832,
+          "count": 153,
+          "fileBacked": true
+        },
+        "UnityEngine.AudioModule.dll": {
+          "address": 6579098224,
+          "methodPointers": 6594252352,
+          "count": 96,
+          "fileBacked": true
+        },
+        "UnityEngine.UIModule.dll": {
+          "address": 6579182576,
+          "methodPointers": 6594382224,
+          "count": 116,
+          "fileBacked": true
+        },
+        "Hypergryph.Browser.dll": {
+          "address": 6566161136,
+          "methodPointers": 6589076416,
+          "count": 196,
+          "fileBacked": true
+        },
+        "UnityEngine.XRModule.dll": {
+          "address": 6579195040,
+          "methodPointers": 6594402800,
+          "count": 67,
+          "fileBacked": true
+        },
+        "Torappu.CETest.dll": {
+          "address": 6578947856,
+          "methodPointers": 6593945376,
+          "count": 84,
+          "fileBacked": true
+        },
+        "UnityEngine.TextRenderingModule.dll": {
+          "address": 6579136800,
+          "methodPointers": 6594320176,
+          "count": 50,
+          "fileBacked": true
+        },
+        "UnityEngine.InputLegacyModule.dll": {
+          "address": 6579127488,
+          "methodPointers": 6594302384,
+          "count": 71,
+          "fileBacked": true
+        },
+        "UnityEngine.TerrainModule.dll": {
+          "address": 6579133520,
+          "methodPointers": 6594314496,
+          "count": 41,
+          "fileBacked": true
+        },
+        "UnityEngine.SharedInternalsModule.dll": {
+          "address": 6579132544,
+          "methodPointers": 6594313728,
+          "count": 68,
+          "fileBacked": true
+        },
+        "UnityEngine.TilemapModule.dll": {
+          "address": 6579137152,
+          "methodPointers": 6594320624,
+          "count": 42,
+          "fileBacked": true
+        },
+        "UnityEngine.VFXModule.dll": {
+          "address": 6579193904,
+          "methodPointers": 6594402144,
+          "count": 33,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.Config.dll": {
+          "address": 6578742576,
+          "methodPointers": 6593693568,
+          "count": 22,
+          "fileBacked": true
+        },
+        "UnityEngine.AssetBundleModule.dll": {
+          "address": 6579097664,
+          "methodPointers": 6594252128,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.SubsystemsModule.dll": {
+          "address": 6579133168,
+          "methodPointers": 6594314272,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestWWWModule.dll": {
+          "address": 6579193568,
+          "methodPointers": 6594402016,
+          "count": 15,
+          "fileBacked": true
+        },
+        "UnityEngine.VideoModule.dll": {
+          "address": 6579194160,
+          "methodPointers": 6594402432,
+          "count": 18,
+          "fileBacked": true
+        },
+        "UnityEngine.DirectorModule.dll": {
+          "address": 6579123584,
+          "methodPointers": 6594295680,
+          "count": 34,
+          "fileBacked": true
+        },
+        "UnityEngine.InputModule.dll": {
+          "address": 6579127744,
+          "methodPointers": 6594303248,
+          "count": 17,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityAnalyticsModule.dll": {
+          "address": 6579192304,
+          "methodPointers": 6594400672,
+          "count": 12,
+          "fileBacked": true
+        },
+        "Hypergryph.EventLogSDK.dll": {
+          "address": 6566162032,
+          "methodPointers": 6589077984,
+          "count": 181,
+          "fileBacked": true
+        },
+        "UnityEngine.JSONSerializeModule.dll": {
+          "address": 6579128000,
+          "methodPointers": 6594303384,
+          "count": 7,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestTextureModule.dll": {
+          "address": 6579193312,
+          "methodPointers": 6594401920,
+          "count": 12,
+          "fileBacked": true
+        },
+        "UnityEngine.VRModule.dll": {
+          "address": 6579194368,
+          "methodPointers": 6594402608,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Torappu.Sofdec.dll": {
+          "address": 6579001504,
+          "methodPointers": 6594002976,
+          "count": 66,
+          "fileBacked": true
+        },
+        "UnityEngine.ImageConversionModule.dll": {
+          "address": 6579123952,
+          "methodPointers": 6594295960,
+          "count": 4,
+          "fileBacked": true
+        },
+        "UnityEngine.WindModule.dll": {
+          "address": 6579194592,
+          "methodPointers": 6594402688,
+          "count": 13,
+          "fileBacked": true
+        },
+        "UnityEngine.GridModule.dll": {
+          "address": 6579123760,
+          "methodPointers": 6594295952,
+          "count": 1,
+          "fileBacked": true
+        },
+        "UnityEngine.ScreenCaptureModule.dll": {
+          "address": 6579132096,
+          "methodPointers": 6594313712,
+          "count": 1,
+          "fileBacked": true
+        },
+        "Hypergryph.GameUpdate.dll": {
+          "address": 6566162496,
+          "methodPointers": 6589079440,
+          "count": 71,
+          "fileBacked": true
+        },
+        "Unity.Profiling.Core.dll": {
+          "address": 6579079792,
+          "methodPointers": 6594222240,
+          "count": 41,
+          "fileBacked": true
+        },
+        "System.Configuration.dll": {
+          "address": 6578819584,
+          "methodPointers": 6593739568,
+          "count": 35,
+          "fileBacked": true
+        },
+        "System.Runtime.Serialization.dll": {
+          "address": 6578838688,
+          "methodPointers": 6593749760,
+          "count": 6,
+          "fileBacked": true
+        },
+        "System.Runtime.CompilerServices.Unsafe.dll": {
+          "address": 6578838480,
+          "methodPointers": 6593749744,
+          "count": 2,
+          "fileBacked": true
+        },
+        "Unity.MemoryProfiler.dll": {
+          "address": 6579075072,
+          "methodPointers": 6594215664,
+          "count": 8,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Vp9.Runtime.dll": {
+          "address": 6566151248,
+          "methodPointers": 6589064352,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Hypergryph.Log.dll": {
+          "address": 6566162720,
+          "methodPointers": 6589080016,
+          "count": 14,
+          "fileBacked": true
+        },
+        "XNode.Groups.dll": {
+          "address": 6579195392,
+          "methodPointers": 6594404048,
+          "count": 3,
+          "fileBacked": true
+        },
+        "AntiSDK.dll": {
+          "address": 6564978624,
+          "methodPointers": 6587158400,
+          "count": 3,
+          "fileBacked": true
+        },
+        "Torappu.UICommonEditor.dll": {
+          "address": 6579001680,
+          "methodPointers": 6594003504,
+          "count": 2,
+          "fileBacked": true
+        },
+        "enum2int.dll": {
+          "address": 6566159920,
+          "methodPointers": 6594669632,
+          "count": 2,
+          "fileBacked": false
+        },
+        "__Generated": {
+          "address": 6579196768,
+          "methodPointers": 6594405672,
+          "count": 3,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "result": {
+    "literals": [
+      {
+        "instruction": "0x180e3f796",
+        "slot": "0x188daa640",
+        "token": "0xa0010ca3",
+        "index": 34385,
+        "text": "range_radius"
+      },
+      {
+        "instruction": "0x180e3f7a2",
+        "slot": "0x188d98c78",
+        "token": "0xa0010baf",
+        "index": 34263,
+        "text": "projectile_move_speed"
+      },
+      {
+        "instruction": "0x180e44438",
+        "slot": "0x188d06de0",
+        "token": "0xa0005921",
+        "index": 11408,
+        "text": "GroupMovement Controller: lack init infomation, missing blackboards"
+      },
+      {
+        "instruction": "0x180e448e5",
+        "slot": "0x188c4fe20",
+        "token": "0xa0012493",
+        "index": 37449,
+        "text": "wolf_appear"
+      },
+      {
+        "instruction": "0x180e448f1",
+        "slot": "0x188d83a00",
+        "token": "0xa0007535",
+        "index": 15002,
+        "text": "ON_CUSTOM_TRIGGER"
+      },
+      {
+        "instruction": "0x180f9e6ca",
+        "slot": "0x188d255c8",
+        "token": "0xa000dac7",
+        "index": 28003,
+        "text": "cnt"
+      },
+      {
+        "instruction": "0x180f9d3aa",
+        "slot": "0x188c9f9c8",
+        "token": "0xa0005395",
+        "index": 10698,
+        "text": "Funnel projectile keys or funnel actions is not satisfied."
+      }
+    ],
+    "fields": {
+      "HoveringInPlaceMovement": [
+        {
+          "nameIndex": 2082718,
+          "typeIndex": 77113,
+          "token": 67211717,
+          "index": 102852,
+          "name": "_speed",
+          "typeName": "float",
+          "static": false,
+          "offset": 176,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3231235,
+          "typeIndex": 77113,
+          "token": 67211718,
+          "index": 102853,
+          "name": "_radius",
+          "typeName": "float",
+          "static": false,
+          "offset": 180,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254543,
+          "typeIndex": 46496,
+          "token": 67211719,
+          "index": 102854,
+          "name": "_initKeepLastDirection",
+          "typeName": "bool",
+          "static": false,
+          "offset": 184,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254566,
+          "typeIndex": 77132,
+          "token": 67211720,
+          "index": 102855,
+          "name": "PI",
+          "typeName": "float",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 1952123,
+          "typeIndex": 77113,
+          "token": 67211721,
+          "index": 102856,
+          "name": "m_moveSpeed",
+          "typeName": "float",
+          "static": false,
+          "offset": 188,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254569,
+          "typeIndex": 77113,
+          "token": 67211722,
+          "index": 102857,
+          "name": "m_angularSpeed",
+          "typeName": "float",
+          "static": false,
+          "offset": 192,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3231260,
+          "typeIndex": 77113,
+          "token": 67211723,
+          "index": 102858,
+          "name": "m_radius",
+          "typeName": "float",
+          "static": false,
+          "offset": 196,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254584,
+          "typeIndex": 77113,
+          "token": 67211724,
+          "index": 102859,
+          "name": "m_angleCircle",
+          "typeName": "float",
+          "static": false,
+          "offset": 200,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254598,
+          "typeIndex": 77113,
+          "token": 67211725,
+          "index": 102860,
+          "name": "m_angleSemiCircle",
+          "typeName": "float",
+          "static": false,
+          "offset": 204,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254616,
+          "typeIndex": 84997,
+          "token": 67211726,
+          "index": 102861,
+          "name": "m_initPosition",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 208,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254631,
+          "typeIndex": 84997,
+          "token": 67211727,
+          "index": 102862,
+          "name": "m_circleCenter",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 220,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254646,
+          "typeIndex": 84997,
+          "token": 67211728,
+          "index": 102863,
+          "name": "m_semicircleCenter",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 232,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254665,
+          "typeIndex": 84997,
+          "token": 67211729,
+          "index": 102864,
+          "name": "m_previousPosition",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 244,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254684,
+          "typeIndex": 84997,
+          "token": 67211730,
+          "index": 102865,
+          "name": "m_currentPosition",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 256,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 8884,
+          "typeIndex": 46496,
+          "token": 67211731,
+          "index": 102866,
+          "name": "m_inited",
+          "typeName": "bool",
+          "static": false,
+          "offset": 268,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254702,
+          "typeIndex": 100919,
+          "token": 67211732,
+          "index": 102867,
+          "name": "m_hoveringStage",
+          "typeName": "Torappu.Battle.Projectiles.HoveringInPlaceMovement/HoveringStage",
+          "static": false,
+          "offset": 272,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254718,
+          "typeIndex": 77113,
+          "token": 67211733,
+          "index": 102868,
+          "name": "m_semicircleStageTime",
+          "typeName": "float",
+          "static": false,
+          "offset": 276,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3254740,
+          "typeIndex": 77113,
+          "token": 67211734,
+          "index": 102869,
+          "name": "m_curSpendTime",
+          "typeName": "float",
+          "static": false,
+          "offset": 280,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2783721,
+          "typeIndex": 52860,
+          "token": 67211735,
+          "index": 102870,
+          "name": "__Hotfix0_get_movementAdjustable",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2639,
+          "typeIndex": 52860,
+          "token": 67211736,
+          "index": 102871,
+          "name": "__Hotfix0_Init",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 63433,
+          "typeIndex": 52860,
+          "token": 67211737,
+          "index": 102872,
+          "name": "__Hotfix0_OnTick",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 58798,
+          "typeIndex": 52860,
+          "token": 67211738,
+          "index": 102873,
+          "name": "__Hotfix0_SetInitState",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67211739,
+          "index": 102874,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        }
+      ],
+      "MovementSwitchControllerForWhitw2": [
+        {
+          "nameIndex": 2457144,
+          "typeIndex": 79913,
+          "token": 67211821,
+          "index": 102956,
+          "name": "_targetOptions",
+          "typeName": "Torappu.Battle.TargetOptions",
+          "static": false,
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3256770,
+          "typeIndex": 24675,
+          "token": 67211822,
+          "index": 102957,
+          "name": "_periodTimeBBKeys",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "static": false,
+          "offset": 176,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257192,
+          "typeIndex": 25918,
+          "token": 67211823,
+          "index": 102958,
+          "name": "_movementTypes",
+          "typeName": "type(kind=0x15, data=0x188eac650)",
+          "static": false,
+          "offset": 184,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257207,
+          "typeIndex": 46778,
+          "token": 67211824,
+          "index": 102959,
+          "name": "_traceTargetBuff",
+          "typeName": "Torappu.BuffData",
+          "static": false,
+          "offset": 192,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257224,
+          "typeIndex": 79314,
+          "token": 67211825,
+          "index": 102960,
+          "name": "_traceTargetBuffManagerBuffKey",
+          "typeName": "string",
+          "static": false,
+          "offset": 200,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257255,
+          "typeIndex": 84997,
+          "token": 67211826,
+          "index": 102961,
+          "name": "_randomOffsetMin",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 208,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257272,
+          "typeIndex": 84997,
+          "token": 67211827,
+          "index": 102962,
+          "name": "_randomOffsetMax",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 220,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3256875,
+          "typeIndex": 24492,
+          "token": 67211828,
+          "index": 102963,
+          "name": "m_timeSlots",
+          "typeName": "type(kind=0x15, data=0x188f9b030)",
+          "static": false,
+          "offset": 232,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 885440,
+          "typeIndex": 65893,
+          "token": 67211829,
+          "index": 102964,
+          "name": "m_timer",
+          "typeName": "Torappu.PeriodicTimer",
+          "static": false,
+          "offset": 240,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257289,
+          "typeIndex": 102828,
+          "token": 67211830,
+          "index": 102965,
+          "name": "m_curMovementType",
+          "typeName": "Torappu.Battle.Projectiles.MovementSwitchControllerForWhitw2/MovementType",
+          "static": false,
+          "offset": 248,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257307,
+          "typeIndex": 59378,
+          "token": 67211831,
+          "index": 102966,
+          "name": "m_curTargetLocation",
+          "typeName": "Torappu.Battle.ILocatable",
+          "static": false,
+          "offset": 256,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2943207,
+          "typeIndex": 54420,
+          "token": 67211832,
+          "index": 102967,
+          "name": "m_curTarget",
+          "typeName": "Torappu.Battle.Entity",
+          "static": false,
+          "offset": 264,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257327,
+          "typeIndex": 84997,
+          "token": 67211833,
+          "index": 102968,
+          "name": "m_randomOffsetAfterAttach",
+          "typeName": "UnityEngine.Vector3",
+          "static": false,
+          "offset": 272,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257353,
+          "typeIndex": 77132,
+          "token": 67211834,
+          "index": 102969,
+          "name": "LARGE_VALUE",
+          "typeName": "float",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257365,
+          "typeIndex": 79340,
+          "token": 67211835,
+          "index": 102970,
+          "name": "PROJECTILE_EFFECT_APPEAR",
+          "typeName": "string",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2639,
+          "typeIndex": 52860,
+          "token": 67211836,
+          "index": 102971,
+          "name": "__Hotfix0_Init",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 63433,
+          "typeIndex": 52860,
+          "token": 67211837,
+          "index": 102972,
+          "name": "__Hotfix0_OnTick",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257390,
+          "typeIndex": 52860,
+          "token": 67211838,
+          "index": 102973,
+          "name": "__Hotfix0__SwitchToMovementType",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3255153,
+          "typeIndex": 52860,
+          "token": 67211839,
+          "index": 102974,
+          "name": "__Hotfix0_UpdateTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3257422,
+          "typeIndex": 52860,
+          "token": 67211840,
+          "index": 102975,
+          "name": "__Hotfix0__AddTraceTargetBuff",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3251456,
+          "typeIndex": 52860,
+          "token": 67211841,
+          "index": 102976,
+          "name": "__Hotfix0__CheckProjectileMissTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2451658,
+          "typeIndex": 52860,
+          "token": 67211842,
+          "index": 102977,
+          "name": "__Hotfix0_GatherBuffs",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 48,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67211843,
+          "index": 102978,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 56,
+          "unboxedOffset": null
+        }
+      ],
+      "MultiFunnelRemoteAttack": [
+        {
+          "nameIndex": 3370595,
+          "typeIndex": 46496,
+          "token": 67217127,
+          "index": 108262,
+          "name": "_alwaysUseFunnelSelector",
+          "typeName": "bool",
+          "static": false,
+          "offset": 688,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3370620,
+          "typeIndex": 46496,
+          "token": 67217128,
+          "index": 108263,
+          "name": "_useExtraActiveCntAbility",
+          "typeName": "bool",
+          "static": false,
+          "offset": 689,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3370646,
+          "typeIndex": 33834,
+          "token": 67217129,
+          "index": 108264,
+          "name": "_funnelActions",
+          "typeName": "Torappu.Battle.Ability[]",
+          "static": false,
+          "offset": 696,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3370661,
+          "typeIndex": 60860,
+          "token": 67217130,
+          "index": 108265,
+          "name": "m_activeCnt",
+          "typeName": "int",
+          "static": false,
+          "offset": 704,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2901169,
+          "typeIndex": 64163,
+          "token": 67217131,
+          "index": 108266,
+          "name": "m_trait",
+          "typeName": "Torappu.Battle.Abilities.MultiFunnelTrait",
+          "static": false,
+          "offset": 712,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3370673,
+          "typeIndex": 64158,
+          "token": 67217132,
+          "index": 108267,
+          "name": "m_extraActiveCntStorage",
+          "typeName": "Torappu.Battle.Abilities.MultiFunnelExtraActiveCntAbility",
+          "static": false,
+          "offset": 720,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2455377,
+          "typeIndex": 52860,
+          "token": 67217133,
+          "index": 108268,
+          "name": "__Hotfix0_DoCastOnTargets",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2451205,
+          "typeIndex": 52860,
+          "token": 67217134,
+          "index": 108269,
+          "name": "__Hotfix0_DoAttach",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2451224,
+          "typeIndex": 52860,
+          "token": 67217135,
+          "index": 108270,
+          "name": "__Hotfix0_DoDetach",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2447603,
+          "typeIndex": 52860,
+          "token": 67217136,
+          "index": 108271,
+          "name": "__Hotfix0_DoSetData",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 63433,
+          "typeIndex": 52860,
+          "token": 67217137,
+          "index": 108272,
+          "name": "__Hotfix0_OnTick",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3370697,
+          "typeIndex": 52860,
+          "token": 67217138,
+          "index": 108273,
+          "name": "__Hotfix0_UpdateActiveCntIfAdded",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67217139,
+          "index": 108274,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 48,
+          "unboxedOffset": null
+        }
+      ],
+      "MultiFunnelTrait": [
+        {
+          "nameIndex": 3237266,
+          "typeIndex": 77113,
+          "token": 67220518,
+          "index": 111653,
+          "name": "_initAtkScale",
+          "typeName": "float",
+          "static": false,
+          "offset": 320,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3415669,
+          "typeIndex": 77113,
+          "token": 67220519,
+          "index": 111654,
+          "name": "_deltaAtkScale",
+          "typeName": "float",
+          "static": false,
+          "offset": 324,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3415684,
+          "typeIndex": 77113,
+          "token": 67220520,
+          "index": 111655,
+          "name": "_maxAtkScale",
+          "typeName": "float",
+          "static": false,
+          "offset": 328,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3418973,
+          "typeIndex": 60860,
+          "token": 67220521,
+          "index": 111656,
+          "name": "_maxStackCnt",
+          "typeName": "int",
+          "static": false,
+          "offset": 332,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3418986,
+          "typeIndex": 46496,
+          "token": 67220522,
+          "index": 111657,
+          "name": "_normalAttackMultiFunnelsButSingleAbility",
+          "typeName": "bool",
+          "static": false,
+          "offset": 336,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419028,
+          "typeIndex": 46496,
+          "token": 67220523,
+          "index": 111658,
+          "name": "_useFunnelSearchNameAsDataKey",
+          "typeName": "bool",
+          "static": false,
+          "offset": 337,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3415721,
+          "typeIndex": 77113,
+          "token": 67220524,
+          "index": 111659,
+          "name": "m_initAtkScale",
+          "typeName": "float",
+          "static": false,
+          "offset": 340,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3415736,
+          "typeIndex": 77113,
+          "token": 67220525,
+          "index": 111660,
+          "name": "m_deltaAtkScale",
+          "typeName": "float",
+          "static": false,
+          "offset": 344,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3415752,
+          "typeIndex": 77113,
+          "token": 67220526,
+          "index": 111661,
+          "name": "m_maxAtkScale",
+          "typeName": "float",
+          "static": false,
+          "offset": 348,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2535525,
+          "typeIndex": 60860,
+          "token": 67220527,
+          "index": 111662,
+          "name": "m_maxStackCnt",
+          "typeName": "int",
+          "static": false,
+          "offset": 352,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419058,
+          "typeIndex": 77113,
+          "token": 67220528,
+          "index": 111663,
+          "name": "m_maxAtkScaleMultiplier",
+          "typeName": "float",
+          "static": false,
+          "offset": 356,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419082,
+          "typeIndex": 36213,
+          "token": 67220529,
+          "index": 111664,
+          "name": "m_mainFunnel",
+          "typeName": "Torappu.Battle.Ability",
+          "static": false,
+          "offset": 360,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419095,
+          "typeIndex": 102852,
+          "token": 67220530,
+          "index": 111665,
+          "name": "m_mainFunnelData",
+          "typeName": "Torappu.Battle.Abilities.MultiFunnelTrait/AttackData",
+          "static": false,
+          "offset": 368,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419112,
+          "typeIndex": 36213,
+          "token": 67220531,
+          "index": 111666,
+          "name": "m_normalFirstFunnel",
+          "typeName": "Torappu.Battle.Ability",
+          "static": false,
+          "offset": 400,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419132,
+          "typeIndex": 36213,
+          "token": 67220532,
+          "index": 111667,
+          "name": "m_modeFirstFunnel",
+          "typeName": "Torappu.Battle.Ability",
+          "static": false,
+          "offset": 408,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419150,
+          "typeIndex": 14917,
+          "token": 67220533,
+          "index": 111668,
+          "name": "m_activeFunnels",
+          "typeName": "type(kind=0x15, data=0x188f21a40)",
+          "static": false,
+          "offset": 416,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419166,
+          "typeIndex": 14917,
+          "token": 67220534,
+          "index": 111669,
+          "name": "m_toRemoveFromActiveFunnels",
+          "typeName": "type(kind=0x15, data=0x188f21a40)",
+          "static": false,
+          "offset": 424,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419194,
+          "typeIndex": 9302,
+          "token": 67220535,
+          "index": 111670,
+          "name": "m_funnels",
+          "typeName": "type(kind=0x15, data=0x188fcc8c0)",
+          "static": false,
+          "offset": 432,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419204,
+          "typeIndex": 10172,
+          "token": 67220536,
+          "index": 111671,
+          "name": "m_funnelDataKeyAbilityMap",
+          "typeName": "type(kind=0x15, data=0x188e80310)",
+          "static": false,
+          "offset": 440,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419230,
+          "typeIndex": 14918,
+          "token": 67220537,
+          "index": 111672,
+          "name": "s_activeFunnelsToRemove",
+          "typeName": "type(kind=0x15, data=0x188f21a40)",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419254,
+          "typeIndex": 52860,
+          "token": 67220538,
+          "index": 111673,
+          "name": "__Hotfix0_get_maxAtkScale",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2447603,
+          "typeIndex": 52860,
+          "token": 67220539,
+          "index": 111674,
+          "name": "__Hotfix0_DoSetData",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419280,
+          "typeIndex": 52860,
+          "token": 67220540,
+          "index": 111675,
+          "name": "__Hotfix0_SetFunnelActive",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419306,
+          "typeIndex": 52860,
+          "token": 67220541,
+          "index": 111676,
+          "name": "__Hotfix0_IsFunnelActive",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419331,
+          "typeIndex": 52860,
+          "token": 67220542,
+          "index": 111677,
+          "name": "__Hotfix0_SetNormalAtkScale",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3415788,
+          "typeIndex": 52860,
+          "token": 67220543,
+          "index": 111678,
+          "name": "__Hotfix0_SetFunnelAtkScale",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 48,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2774702,
+          "typeIndex": 52860,
+          "token": 67220544,
+          "index": 111679,
+          "name": "__Hotfix0_OnProjectileStop",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 56,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419359,
+          "typeIndex": 52860,
+          "token": 67220545,
+          "index": 111680,
+          "name": "__Hotfix1_OnProjectileStop",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419386,
+          "typeIndex": 52860,
+          "token": 67220546,
+          "index": 111681,
+          "name": "__Hotfix0_UpdateMaxAtkScaleMultiplier",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 72,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419424,
+          "typeIndex": 52860,
+          "token": 67220547,
+          "index": 111682,
+          "name": "__Hotfix0_DelayToRestore",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 80,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3419449,
+          "typeIndex": 52860,
+          "token": 67220548,
+          "index": 111683,
+          "name": "__Hotfix0__GetFunnelDataAbility",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 88,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 554795,
+          "typeIndex": 52860,
+          "token": 67220549,
+          "index": 111684,
+          "name": "__Hotfix0_Reset",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 96,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67220550,
+          "index": 111685,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 104,
+          "unboxedOffset": null
+        }
+      ]
+    }
+  }
+}
